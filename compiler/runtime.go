@@ -2982,9 +2982,17 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 	if sigils == nil {
 		sigils = make(sigilTable)
 	}
+	// Preserve the enclosing OMEN context across nested execution.
+	previousOmenContext, hadOmenContext := sigils[sicOmenTryMetaKey]
 	sigils[sicOmenTryMetaKey] = "1"
+
 	raised, err := execBlockWithOmen(prog, tokens[bodyStart:tryEnd], sigils)
-	delete(sigils, sicOmenTryMetaKey)
+
+	if hadOmenContext {
+		sigils[sicOmenTryMetaKey] = previousOmenContext
+	} else {
+		delete(sigils, sicOmenTryMetaKey)
+	}
 
 	if err != nil {
 		return endPos + 1, err
