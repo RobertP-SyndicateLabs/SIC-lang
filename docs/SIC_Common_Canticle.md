@@ -19,6 +19,9 @@ WORK CONTROL_RITES WITH SIGIL UNUSED AS TEXT:
     SAY: "CONTROL".
     SAY: "  IF SIGIL name EQUALS <expr> THEN: ... ELSE: ... END.".
     SAY: "  IF OMEN \"name\" IS PRESENT THEN: ... END.".
+    SAY: "  Advisory OMEN inspection is retained internally.".
+    SAY: "  RAISE OMEN does not establish advisory state.".
+    SAY: "  Public advisory-state creation is pending specification.".
     SAY: "  WHILE SIGIL name EQUALS <expr>: ... ENDWHILE.".
 ENDWORK
 
@@ -33,7 +36,12 @@ WORK OMEN_RITES WITH SIGIL UNUSED AS TEXT:
     SAY: "OMENS".
     SAY: "  RAISE OMEN \"name\".".
     SAY: "  OMEN \"name\": ... FALLS_TO_RUIN: ... ENDOMEN.".
-    SAY: "  Matching OMEN rolls back SIGILs to the pre-OMEN state.".
+    SAY: "  RAISE OMEN immediately interrupts execution.".
+    SAY: "  A matching FALLS_TO_RUIN handler may recover.".
+    SAY: "  Unhandled OMENs propagate outward.".
+    SAY: "  Completed ordinary SIGIL mutations are preserved.".
+    SAY: "  Protected-body EPHEMERAL bindings are cleaned up before recovery.".
+    SAY: "  Recovery inherits the enclosing lifetime owner.".
 ENDWORK
 
 WORK ALTAR_RITES WITH SIGIL UNUSED AS TEXT:

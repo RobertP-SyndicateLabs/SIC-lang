@@ -16,7 +16,7 @@ WORK MAIN WITH SIGIL UNUSED AS TEXT:
 
         RAISE OMEN "bad_luck".
     FALLS_TO_RUIN:
-        SAY: "An omen struck; rolling back.".
+        SAY: "An omen struck; completed mutations are preserved.".
     ENDOMEN.
 
     SAY: "Gold after OMEN is " + gold + ".".

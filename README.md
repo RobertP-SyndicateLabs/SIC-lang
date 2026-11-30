@@ -211,6 +211,14 @@ FALLS_TO_RUIN:
     SAY: "Recovered gracefully.".
 ENDOMEN.
 
+RAISE OMEN immediately interrupts execution. A matching
+FALLS_TO_RUIN handler may recover; otherwise the failure
+propagates outward.
+
+Completed ordinary mutations are preserved. EPHEMERAL
+bindings are cleaned up according to their lifetime owner.
+OMEN recovery is not transactional rollback.
+
 
 
 WEAVE / CHOIR — Orchestration

@@ -35,8 +35,17 @@ SIC recognizes multiple “classes” of sigils:
 - Any attempt to emit it externally must be redacted or rejected per output rules.
 
 ### EPHEMERAL SIGIL
-- A sigil that is **scrubbed on scope exit** (WORK exit, including error/OMEN paths).
-- Used for secrets, temporary tokens, transient request data, and short-lived control state.
+- A sigil whose temporary binding is **cleaned up when its
+  owning lifetime exits**, including normal, error, and OMEN paths.
+- Cleanup removes newly created bindings or restores shadowed
+  predecessor bindings and their original visibility metadata.
+- WORK, explicit EPHEMERAL blocks, and protected OMEN bodies
+  establish independent lifetimes. OMEN recovery inherits
+  its immediately enclosing lifetime owner.
+- Used for secrets, temporary tokens, transient request data,
+  and short-lived control state.
+- Binding cleanup is logical state restoration, not a guarantee
+  of secure physical memory erasure.
 
 ### INVISIBLE + EPHEMERAL
 - Allowed and encouraged for secrets:
@@ -49,7 +58,9 @@ SIC recognizes multiple “classes” of sigils:
 
 ### WORK execution (same environment)
 - A WORK executes against a sigil table.
-- EPHEMERAL sigils created in the WORK are scrubbed on exit.
+- EPHEMERAL bindings owned by the WORK are cleaned up on exit.
+- Nested lifetime owners clean up their own bindings.
+- Completed ordinary mutations are not rolled back by OMEN recovery.
 
 ### SUMMON boundary
 When SUMMON executes a WORK, it creates a child environment.

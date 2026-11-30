@@ -129,30 +129,36 @@ alter execution order.
 
 When an OMEN is raised:
 
-1. Execution halts immediately
+1. The current execution path halts immediately.
 
-2. Control transfers to the nearest enclosing OMEN handler
+2. The failure propagates toward the nearest enclosing
+   matching OMEN block with a FALLS_TO_RUIN handler.
 
-3. All EPHEMERAL sigils in the active scope are scrubbed
+3. EPHEMERAL bindings owned by exited scopes are cleaned up
+   before recovery begins. Shadowed predecessor bindings
+   and their visibility metadata are restored.
 
-4. Ownership checks are enforced before handler entry
+4. Required ownership checks must be enforced before
+   handler entry.
 
+A protected OMEN body owns an independent EPHEMERAL lifetime.
+Its recovery handler inherits the immediately enclosing
+lifetime owner.
 
+Nonmatching and handlerless OMEN blocks propagate failure.
+Failures raised during recovery propagate outward.
 
-If no handler exists:
-
-the OMEN propagates upward
-
-execution terminates at top-level
-
+If no eligible handler exists, the OMEN propagates upward
+and execution terminates at top-level.
 
 OMEN handling:
 
-does not rewind execution
+- does not rewind execution;
+- does not roll back completed ordinary mutations;
+- restores shadowed bindings as part of lifetime cleanup;
+- does not suppress cleanup.
 
-does not restore prior state
-
-does not suppress cleanup
+See SEMANTICS.md, section 6.2, for the detailed contract.
 
 
 
