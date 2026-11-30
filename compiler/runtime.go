@@ -299,7 +299,7 @@ func (e *omenError) Error() string {
 	return "OMEN raised: " + e.name
 }
 
-// cloneSigils makes a shallow copy of the sigil table for transactional rollback.
+// cloneSigils makes a shallow copy of the sigil table.
 func cloneSigils(in sigilTable) sigilTable {
 	out := make(sigilTable, len(in))
 	for k, v := range in {
@@ -1407,7 +1407,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 
 		case TOK_RAISE:
 			// RAISE OMEN "name".
-			next, err := execRaiseOmen(tokens, i, sigils)
+			next, err := execRaiseOmen(tokens, i)
 			if err != nil {
 				return "", err
 			}
@@ -2866,7 +2866,7 @@ func execBlockWithOmen(prog *Program, tokens []Token, sigils sigilTable) (*omenE
 // ---------------- OMEN statements ----------------
 
 // RAISE OMEN "network_failure".
-func execRaiseOmen(tokens []Token, i int, sigils sigilTable) (int, error) {
+func execRaiseOmen(tokens []Token, i int) (int, error) {
 	startTok := tokens[i] // RAISE
 	i++
 
@@ -2896,10 +2896,8 @@ func execRaiseOmen(tokens []Token, i int, sigils sigilTable) (int, error) {
 		i++
 	}
 
-	// Mark the OMEN as present (no longer a fatal runtime error here).
-	raiseOmen(sigils, omenName)
-
-	return i, nil
+	// Explicitly raised OMENs interrupt execution.
+	return i, &omenError{name: omenName}
 }
 
 // FALLS_TO_RUIN: <expr>.
@@ -3066,9 +3064,9 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 	// The protected body's lifetime ledger has already restored
 	// or removed its temporary bindings before recovery.
 
-	// If there is no FALLS_TO_RUIN block, swallow the OMEN.
+	// Without a recovery handler, propagate the OMEN.
 	if ruinStart == -1 {
-		return endPos + 1, nil
+		return endPos + 1, raised
 	}
 
 	// RUIN block starts after "FALLS_TO_RUIN" and optional COLON/NEWLINEs.

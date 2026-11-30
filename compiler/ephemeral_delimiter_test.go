@@ -122,9 +122,10 @@ func TestEphemeralDelimiterInsideWhile(t *testing.T) {
 
 func TestEphemeralDelimiterInsideIfOmen(t *testing.T) {
 	sigils := make(sigilTable)
+	// Seed advisory state independently of RAISE.
+	raiseOmen(sigils, "scope_probe")
 
 	_, err := runEphemeralLifetimeSource(t, `
-  RAISE OMEN "scope_probe".
 
   IF OMEN "scope_probe" IS PRESENT THEN:
       EPHEMERAL:
