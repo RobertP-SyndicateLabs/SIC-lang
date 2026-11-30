@@ -1237,23 +1237,68 @@ func classifySigilValue(val string) exprValue {
 	return makeText(val)
 }
 
+// bindingSnapshot preserves a predecessor binding and its metadata.
+type bindingSnapshot struct {
+	value          string
+	existed        bool
+	invisibleValue string
+	hadInvisible   bool
+}
+
+type ephemeralScope map[string]bindingSnapshot
+
+// capture records the predecessor before the first temporary assignment.
+func (scope ephemeralScope) capture(sigils sigilTable, name string) {
+	if scope == nil {
+		return
+	}
+
+	if _, captured := scope[name]; captured {
+		return
+	}
+
+	value, existed := sigils[name]
+	invisibleValue, hadInvisible := sigils[sicInvisibleMetaPrefix+name]
+
+	scope[name] = bindingSnapshot{
+		value:          value,
+		existed:        existed,
+		invisibleValue: invisibleValue,
+		hadInvisible:   hadInvisible,
+	}
+}
+
+// restore relinquishes temporary bindings without destroying predecessors.
+func (scope ephemeralScope) restore(sigils sigilTable) {
+	for name, snapshot := range scope {
+		if snapshot.existed {
+			sigils[name] = snapshot.value
+		} else {
+			delete(sigils, name)
+		}
+
+		metaKey := sicInvisibleMetaPrefix + name
+
+		if snapshot.hadInvisible {
+			sigils[metaKey] = snapshot.invisibleValue
+		} else {
+			delete(sigils, metaKey)
+		}
+	}
+}
+
 // execWork runs a single WORK. If captureAnswer is true, it returns the
 // first THUS WE ANSWER / SEND BACK value instead of printing it.
 func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool) (string, error) {
-	ephemeral := make(map[string]bool)
+	ephemeral := make(ephemeralScope)
 
-	defer func() {
-		for name := range ephemeral {
-			delete(sigils, name)
-			delete(sigils, sicInvisibleMetaPrefix+name)
-		}
-	}()
+	defer ephemeral.restore(sigils)
 
 	return execWorkInScope(prog, w, sigils, captureAnswer, ephemeral)
 }
 
 // execWorkInScope executes statements without owning lifetime cleanup.
-func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool, ephemeral map[string]bool) (string, error) {
+func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool, ephemeral ephemeralScope) (string, error) {
 	tokens := cleanWorkBody(w.Body)
 	i := 0
 
@@ -1344,12 +1389,10 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			//  2) EPHEMERAL: ... END EPHEMERAL
 			if i+1 < len(tokens) && tokens[i+1].Type == TOK_SIGIL {
 				// EPHEMERAL SIGIL ...
-				next, name, err := execEphemeralSigil(prog, tokens, i, sigils)
+				next, _, err := execEphemeralSigil(prog, tokens, i, sigils, ephemeral)
 				if err != nil {
 					return "", err
 				}
-				// Mark this sigil as ephemeral for scrubbing at WORK exit.
-				ephemeral[name] = true
 				i = next
 				continue
 			}
@@ -1931,7 +1974,7 @@ func execInvisibleSigil(prog *Program, tokens []Token, i int, sigils sigilTable)
 //
 //	LET EPHEMERAL SIGIL name BE <expr>.
 //	LET EPHEMERAL name BE <expr>.
-func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
+func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
 	startTok := tokens[i] // TOK_LET
 	i++
 
@@ -1996,6 +2039,10 @@ func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral 
 		return i, err
 	}
 
+	if isEphemeral {
+		ephemeral.capture(sigils, name)
+	}
+
 	// Assign sigil with visibility semantics
 	if isInvisible || tainted {
 		setSigilInvisible(sigils, name, val) // sets value + marks invisible
@@ -2005,11 +2052,6 @@ func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral 
 		// - keep prior invisibility unless explicitly cleared (current behavior)
 		// - OR force visible on normal LET:
 		// unmarkInvisibleSigil(sigils, name)
-	}
-
-	// Mark EPHEMERAL cleanup
-	if isEphemeral && ephemeral != nil {
-		ephemeral[name] = true
 	}
 
 	// Optional trailing DOT
@@ -2022,9 +2064,9 @@ func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral 
 
 // EPHEMERAL SIGIL name BE <expr>.
 //
-// Binds a sigil exactly like LET SIGIL, but the caller of this function
-// (execWork) is responsible for marking it as ephemeral for scrubbing.
-func execEphemeralSigil(prog *Program, tokens []Token, i int, sigils sigilTable) (int, string, error) {
+// Binds a temporary sigil using the owning scope's restoration ledger.
+// The predecessor is captured before assignment.
+func execEphemeralSigil(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, string, error) {
 	i++ // after EPHEMERAL
 
 	// Optional LET: "EPHEMERAL LET SIGIL ..." is tolerated.
@@ -2064,6 +2106,7 @@ func execEphemeralSigil(prog *Program, tokens []Token, i int, sigils sigilTable)
 	if err != nil {
 		return i, "", err
 	}
+	ephemeral.capture(sigils, name)
 	if tainted {
 		setSigilInvisible(sigils, name, val)
 	} else {
@@ -2294,7 +2337,7 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 //	SAY: "nope".
 //
 // END.
-func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
+func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
 	startTok := tokens[i]
 	i++ // after IF
 
@@ -2435,7 +2478,7 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral m
 //	...
 //
 // END.
-func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
+func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
 	startTok := tokens[i]
 	i++ // after IF
 
@@ -2601,7 +2644,7 @@ func execEphemeral(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 //	ENDARCWORK
 //
 // ENDWHILE.
-func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
+func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
 	startTok := tokens[i] // TOK_WHILE
 	i++                   // after WHILE
 
@@ -2783,7 +2826,7 @@ foundEnd:
 }
 
 // execBlockInScope executes a block using its enclosing lifetime registry.
-func execBlockInScope(prog *Program, tokens []Token, sigils sigilTable, ephemeral map[string]bool) error {
+func execBlockInScope(prog *Program, tokens []Token, sigils sigilTable, ephemeral ephemeralScope) error {
 	w := &WorkDecl{
 		Name: "BLOCK",
 		Body: tokens,
@@ -3429,7 +3472,7 @@ func execWeaveBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 // - Each SUMMON runs in parallel, bounded by a worker pool.
 // - Each task receives an isolated sigil environment (clone).
 // - First error is returned after all tasks complete.
-func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
+func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
 	startTok := tokens[i] // TOK_CHOIR
 	i++                   // after CHOIR
 
