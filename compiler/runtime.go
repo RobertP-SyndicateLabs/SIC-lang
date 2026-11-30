@@ -1290,6 +1290,19 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			_ = next
 			return "", nil
 
+		case TOK_SEND:
+			// SEND BACK ...
+			msg, next, err := execSendBack(prog, tokens, i, sigils)
+			if err != nil {
+				return "", err
+			}
+			if captureAnswer {
+				return msg, nil
+			}
+			fmt.Println(msg)
+			_ = next
+			return "", nil
+
 		case TOK_SAY:
 			// SAY: <expr>.
 			next, err := execSay(prog, tokens, i, sigils)
@@ -1437,19 +1450,6 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			}
 
 			switch tok.Lexeme {
-			case "SEND":
-				// SEND BACK ...
-				msg, next, err := execSendBack(prog, tokens, i, sigils)
-				if err != nil {
-					return "", err
-				}
-				if captureAnswer {
-					return msg, nil
-				}
-				fmt.Println(msg)
-				_ = next
-				return "", nil
-
 			case "FALLS_TO_RUIN":
 				next, err := execFallsToRuin(prog, tokens, i, sigils)
 				if err != nil {
