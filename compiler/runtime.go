@@ -1377,7 +1377,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			continue
 
 		case TOK_CHOIR:
-			next, err := execChoirBlock(prog, tokens, i, sigils)
+			next, err := execChoirBlock(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
 				return "", err
 			}
@@ -3407,7 +3407,7 @@ func execWeaveBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 // - Each SUMMON runs in parallel, bounded by a worker pool.
 // - Each task receives an isolated sigil environment (clone).
 // - First error is returned after all tasks complete.
-func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
+func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
 	startTok := tokens[i] // TOK_CHOIR
 	i++                   // after CHOIR
 
@@ -3642,7 +3642,7 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 
 		// Execute statements until ENDCHOIR
 		if k < endPos {
-			if err := execBlock(prog, tokens[k:endPos], sigils); err != nil {
+			if err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil {
 				after := endPos + 1
 				if after < len(tokens) && tokens[after].Type == TOK_DOT {
 					after++
