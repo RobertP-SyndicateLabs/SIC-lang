@@ -2344,6 +2344,13 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral m
 	for j := i; j < len(tokens); j++ {
 		t := tokens[j]
 
+		// END EPHEMERAL closes an EPHEMERAL block, not an IF.
+		if t.Type == TOK_END && j+1 < len(tokens) &&
+			tokens[j+1].Type == TOK_EPHEMERAL {
+			j++
+			continue
+		}
+
 		// Nested IF
 		if t.Type == TOK_IF {
 			depth++
@@ -2482,6 +2489,13 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemer
 
 	for j := i; j < len(tokens); j++ {
 		t := tokens[j]
+
+		// END EPHEMERAL closes an EPHEMERAL block, not an IF.
+		if t.Type == TOK_END && j+1 < len(tokens) &&
+			tokens[j+1].Type == TOK_EPHEMERAL {
+			j++
+			continue
+		}
 		if t.Type == TOK_IF {
 			depth++
 		} else if t.Type == TOK_ELSE && depth == 1 {
