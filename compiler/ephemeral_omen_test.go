@@ -2,7 +2,7 @@ package compiler
 
 import "testing"
 
-func TestEphemeralOmenMatchingRollback(t *testing.T) {
+func TestEphemeralOmenMatchingPreservation(t *testing.T) {
 	sigils := make(sigilTable)
 	sigils["EXISTING"] = "original"
 
@@ -12,7 +12,7 @@ func TestEphemeralOmenMatchingRollback(t *testing.T) {
   OMEN "missing":
       LET SIGIL EXISTING BE "mutated".
       LET EPHEMERAL INVISIBLE SIGIL TEMP BE "private".
-      LET SIGIL ROLLED_BACK BE TEMP.
+      LET SIGIL PRESERVED BE TEMP.
       LET SIGIL FAILED BE MISSING_PROBE.
       LET SIGIL UNREACHABLE BE "unexpected".
   FALLS_TO_RUIN:
@@ -27,19 +27,23 @@ func TestEphemeralOmenMatchingRollback(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertLifetimeValue(t, sigils, "EXISTING", "original")
+	assertLifetimeValue(t, sigils, "EXISTING", "mutated")
+	assertLifetimeValue(t, sigils, "PRESERVED", "private")
+
+	if !isInvisibleSigil(sigils, "PRESERVED") {
+		t.Fatal("preserved binding lost invisibility")
+	}
 	assertLifetimeValue(t, sigils, "RECOVERED", "yes")
 	assertLifetimeValue(t, sigils, "CONTINUED", "yes")
 	assertLifetimeValue(t, sigils, "OBSERVED_OUTER", "outer")
 
 	if !isInvisibleSigil(sigils, "OBSERVED_OUTER") {
-		t.Fatal("rollback lost outer invisibility")
+		t.Fatal("recovery lost outer invisibility")
 	}
 
 	for _, name := range []string{
 		"OUTER",
 		"TEMP",
-		"ROLLED_BACK",
 		"FAILED",
 		"UNREACHABLE",
 	} {
@@ -123,12 +127,12 @@ func TestEphemeralOmenNestedContext(t *testing.T) {
 	}
 
 	assertLifetimeValue(t, sigils, "RECOVERED", "yes")
+	assertLifetimeValue(t, sigils, "INNER_SUCCESS", "yes")
 	assertLifetimeValue(t, sigils, "CONTINUED", "yes")
 
 	for _, name := range []string{
 		"OUTER",
 		"TEMP",
-		"INNER_SUCCESS",
 		"FAILED",
 		"UNREACHABLE",
 	} {
@@ -168,6 +172,7 @@ func TestEphemeralOmenNestedMatchingRecovery(t *testing.T) {
 	}
 
 	assertLifetimeValue(t, sigils, "RECOVERED", "yes")
+	assertLifetimeValue(t, sigils, "INNER_RECOVERED", "yes")
 	assertLifetimeValue(t, sigils, "CONTINUED", "yes")
 	assertLifetimeValue(t, sigils, "OBSERVED_OUTER", "outer")
 
@@ -180,7 +185,6 @@ func TestEphemeralOmenNestedMatchingRecovery(t *testing.T) {
 		"INNER",
 		"FAILED_INNER",
 		"FAILED_OUTER",
-		"INNER_RECOVERED",
 	} {
 		assertEphemeralRemoved(t, sigils, name)
 	}

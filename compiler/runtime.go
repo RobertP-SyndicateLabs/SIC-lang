@@ -3029,9 +3029,6 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		tryEnd = ruinStart
 	}
 
-	// Snapshot sigils BEFORE the OMEN body for rollback.
-	snapshot := cloneSigils(sigils)
-
 	// ------------------------------
 	// Option A: mark "inside OMEN try"
 	// ONLY while running the protected body.
@@ -3065,13 +3062,9 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		return endPos + 1, raised
 	}
 
-	// Matching OMEN: rollback sigils to snapshot.
-	for k := range sigils {
-		delete(sigils, k)
-	}
-	for k, v := range snapshot {
-		sigils[k] = v
-	}
+	// Matching OMEN: completed ordinary mutations remain intact.
+	// The protected body's lifetime ledger has already restored
+	// or removed its temporary bindings before recovery.
 
 	// If there is no FALLS_TO_RUIN block, swallow the OMEN.
 	if ruinStart == -1 {
