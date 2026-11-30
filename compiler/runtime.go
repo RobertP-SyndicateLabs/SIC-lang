@@ -902,7 +902,6 @@ func parseUnary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprV
 	return parsePrimary(prog, tokens, i, sigils)
 }
 
-
 func evalTimePrimitiveToken(tt TokenType) (exprValue, bool) {
 	switch tt {
 	case TOK_TIME_NOW:
@@ -1600,8 +1599,11 @@ func execBindJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 		return i, fmt.Errorf("BIND JSON: expected AS at %s:%d:%d", startTok.File, startTok.Line, startTok.Column)
 	}
 
-	val, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
+	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
+		if oe, ok := err.(*omenError); ok {
+			return i, oe
+		}
 		return i, fmt.Errorf("BIND JSON: expression error: %v", err)
 	}
 	compact, err := compactJSONText(val)
@@ -1615,7 +1617,11 @@ func execBindJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 		return next, err
 	}
 	i = next
-	setSigil(sigils, name, compact)
+	if tainted {
+		setSigilInvisible(sigils, name, compact)
+	} else {
+		setSigil(sigils, name, compact)
+	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
@@ -1641,8 +1647,11 @@ func execWriteJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		return i, fmt.Errorf("WRITE JSON: expected AS at %s:%d:%d", startTok.File, startTok.Line, startTok.Column)
 	}
 
-	val, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
+	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
+		if oe, ok := err.(*omenError); ok {
+			return i, oe
+		}
 		return i, fmt.Errorf("WRITE JSON: expression error: %v", err)
 	}
 	compact, err := compactJSONText(val)
@@ -1662,7 +1671,11 @@ func execWriteJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		return next, err
 	}
 	i = next
-	setSigil(sigils, name, compact)
+	if tainted {
+		setSigilInvisible(sigils, name, compact)
+	} else {
+		setSigil(sigils, name, compact)
+	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
