@@ -1989,13 +1989,13 @@ func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral 
 		i++
 	}
 
-	val, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
+	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return i, err
 	}
 
 	// Assign sigil with visibility semantics
-	if isInvisible {
+	if isInvisible || tainted {
 		setSigilInvisible(sigils, name, val) // sets value + marks invisible
 	} else {
 		setSigil(sigils, name, val)
@@ -2058,11 +2058,15 @@ func execEphemeralSigil(prog *Program, tokens []Token, i int, sigils sigilTable)
 		i++
 	}
 
-	val, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
+	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return i, "", err
 	}
-	setSigil(sigils, name, val)
+	if tainted {
+		setSigilInvisible(sigils, name, val)
+	} else {
+		setSigil(sigils, name, val)
+	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
