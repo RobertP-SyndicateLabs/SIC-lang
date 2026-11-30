@@ -3043,23 +3043,41 @@ func execEphemeralBlock(prog *Program, tokens []Token, i int, sigils sigilTable)
 	for j := i; j < len(tokens); j++ {
 		t := tokens[j]
 
-		// Nested EPHEMERAL blocks (rare, but we handle them)
-		if t.Type == TOK_EPHEMERAL {
-			depth++
+		// Consume END EPHEMERAL as one closing delimiter.
+		if t.Type == TOK_END && j+1 < len(tokens) &&
+			tokens[j+1].Type == TOK_EPHEMERAL {
+			depth--
+			if depth == 0 {
+				endPos = j
+				break
+			}
+			j++
 			continue
 		}
 
-		// Look for "END EPHEMERAL"
-		if t.Type == TOK_END {
-			if j+1 < len(tokens) && tokens[j+1].Type == TOK_EPHEMERAL {
-				depth--
-				if depth == 0 {
-					endPos = j
-					break
-				}
-				continue
-			}
+		if t.Type != TOK_EPHEMERAL {
+			continue
 		}
+
+		// EPHEMERAL SIGIL is a declaration, not a block.
+		if j+1 < len(tokens) && tokens[j+1].Type == TOK_SIGIL {
+			continue
+		}
+
+		// LET may contain EPHEMERAL and INVISIBLE modifiers
+		// in either order. Neither modifier opens a block.
+		k := j - 1
+		for k >= bodyStart && (tokens[k].Type == TOK_INVISIBLE ||
+			tokens[k].Type == TOK_EPHEMERAL) {
+			k--
+		}
+		if k >= bodyStart && tokens[k].Type == TOK_LET {
+			continue
+		}
+
+		// Remaining EPHEMERAL tokens are block openers.
+		// Preserve the existing optional-colon syntax.
+		depth++
 	}
 
 	if endPos == -1 {
