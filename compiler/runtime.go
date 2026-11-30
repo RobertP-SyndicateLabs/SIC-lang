@@ -1416,7 +1416,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 
 		case TOK_OMEN:
 			// OMEN "name": ... FALLS_TO_RUIN: ... ENDOMEN.
-			next, err := execOmenBlock(prog, tokens, i, sigils)
+			next, err := execOmenBlock(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
 				return "", err
 			}
@@ -2948,7 +2948,7 @@ func execFallsToRuin(prog *Program, tokens []Token, i int, sigils sigilTable) (i
 //	... recovery / logging ...
 //
 // ENDOMEN.
-func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
+func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
 	startTok := tokens[i] // TOK_OMEN
 	i++
 
@@ -3080,8 +3080,8 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		k++
 	}
 
-	// Execute the FALLS_TO_RUIN block.
-	if err := execBlock(prog, tokens[k:endPos], sigils); err != nil {
+	// Recovery inherits the immediately enclosing lifetime owner.
+	if err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil {
 		return endPos + 1, err
 	}
 
