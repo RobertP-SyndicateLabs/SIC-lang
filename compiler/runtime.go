@@ -1240,6 +1240,20 @@ func classifySigilValue(val string) exprValue {
 // execWork runs a single WORK. If captureAnswer is true, it returns the
 // first THUS WE ANSWER / SEND BACK value instead of printing it.
 func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool) (string, error) {
+	ephemeral := make(map[string]bool)
+
+	defer func() {
+		for name := range ephemeral {
+			delete(sigils, name)
+			delete(sigils, sicInvisibleMetaPrefix+name)
+		}
+	}()
+
+	return execWorkInScope(prog, w, sigils, captureAnswer, ephemeral)
+}
+
+// execWorkInScope executes statements without owning lifetime cleanup.
+func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool, ephemeral map[string]bool) (string, error) {
 	tokens := cleanWorkBody(w.Body)
 	i := 0
 
@@ -1251,18 +1265,6 @@ func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool)
 	if w.Ephemeral {
 		fmt.Printf("[SIC] Entering EPHEMERAL WORK %s.\n", w.Name)
 	}
-
-	// Track EPHEMERAL sigils created in this Work so we can scrub them
-	// on *any* exit path (normal, OMEN path, etc.).
-	ephemeral := make(map[string]bool)
-
-	defer func() {
-		for name := range ephemeral {
-			delete(sigils, name)
-			// Also scrub invisibility metadata if present
-			delete(sigils, sicInvisibleMetaPrefix+name)
-		}
-	}()
 
 	for i < len(tokens) {
 		tok := tokens[i]
@@ -1384,7 +1386,7 @@ func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool)
 
 		case TOK_WHILE:
 			// WHILE condition ... ENDWHILE.
-			next, err := execWhile(prog, tokens, i, sigils)
+			next, err := execWhile(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
 				return "", err
 			}
@@ -1471,7 +1473,7 @@ func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool)
 		case TOK_IF:
 			// IF OMEN ... IS PRESENT THEN: (OMEN-aware IF)
 			if i+1 < len(tokens) && tokens[i+1].Type == TOK_OMEN {
-				next, err := execIfOmen(prog, tokens, i, sigils)
+				next, err := execIfOmen(prog, tokens, i, sigils, ephemeral)
 				if err != nil {
 					return "", err
 				}
@@ -1480,7 +1482,7 @@ func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool)
 			}
 
 			// Normal IF ...
-			next, err := execIf(prog, tokens, i, sigils)
+			next, err := execIf(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
 				return "", err
 			}
@@ -2292,7 +2294,7 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 //	SAY: "nope".
 //
 // END.
-func execIf(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
+func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
 	startTok := tokens[i]
 	i++ // after IF
 
@@ -2392,7 +2394,7 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error
 		if elseStart != -1 {
 			thenEnd = elseStart
 		}
-		if err := execBlock(prog, tokens[thenStart:thenEnd], sigils); err != nil {
+		if err := execBlockInScope(prog, tokens[thenStart:thenEnd], sigils, ephemeral); err != nil {
 			return endPos + 1, err
 		}
 	} else if elseStart != -1 {
@@ -2406,7 +2408,7 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error
 		for k < endPos && tokens[k].Type == TOK_NEWLINE {
 			k++
 		}
-		if err := execBlock(prog, tokens[k:endPos], sigils); err != nil {
+		if err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil {
 			return endPos + 1, err
 		}
 	}
@@ -2426,7 +2428,7 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error
 //	...
 //
 // END.
-func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
+func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
 	startTok := tokens[i]
 	i++ // after IF
 
@@ -2504,7 +2506,7 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable) (int, e
 		if elseStart != -1 {
 			thenEnd = elseStart
 		}
-		if err := execBlock(prog, tokens[thenStart:thenEnd], sigils); err != nil {
+		if err := execBlockInScope(prog, tokens[thenStart:thenEnd], sigils, ephemeral); err != nil {
 			return endPos + 1, err
 		}
 	} else if elseStart != -1 {
@@ -2515,7 +2517,7 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable) (int, e
 		for k < endPos && tokens[k].Type == TOK_NEWLINE {
 			k++
 		}
-		if err := execBlock(prog, tokens[k:endPos], sigils); err != nil {
+		if err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil {
 			return endPos + 1, err
 		}
 	}
@@ -2585,7 +2587,7 @@ func execEphemeral(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 //	ENDARCWORK
 //
 // ENDWHILE.
-func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
+func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral map[string]bool) (int, error) {
 	startTok := tokens[i] // TOK_WHILE
 	i++                   // after WHILE
 
@@ -2653,7 +2655,7 @@ func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 			break
 		}
 
-		if err := execBlock(prog, tokens[bodyStart:endPos], sigils); err != nil {
+		if err := execBlockInScope(prog, tokens[bodyStart:endPos], sigils, ephemeral); err != nil {
 			return endPos + 1, err
 		}
 	}
@@ -2766,7 +2768,18 @@ foundEnd:
 	return i, nil
 }
 
-// execBlock executes a slice of tokens as if it were a mini-Work.
+// execBlockInScope executes a block using its enclosing lifetime registry.
+func execBlockInScope(prog *Program, tokens []Token, sigils sigilTable, ephemeral map[string]bool) error {
+	w := &WorkDecl{
+		Name: "BLOCK",
+		Body: tokens,
+	}
+
+	_, err := execWorkInScope(prog, w, sigils, false, ephemeral)
+	return err
+}
+
+// execBlock executes a block with an independent lifetime registry.
 func execBlock(prog *Program, tokens []Token, sigils sigilTable) error {
 	w := &WorkDecl{
 		Name: "BLOCK",
