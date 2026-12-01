@@ -1874,13 +1874,13 @@ func execLog(prog *Program, tokens []Token, i int, sigils sigilTable) (int, erro
 		i++
 	}
 
-	msg, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
+	msg, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return i, err
 	}
 
 	// Ritual logging prefix; you can change this styling later.
-	fmt.Println("[SIC SCRIBE]", msg)
+	fmt.Println("[SIC SCRIBE]", redactIfTainted(msg, tainted))
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
@@ -2958,12 +2958,12 @@ func execFallsToRuin(prog *Program, tokens []Token, i int, sigils sigilTable) (i
 		i++
 	}
 
-	msg, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
+	msg, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return i, err
 	}
 
-	fmt.Println("[SIC RUIN]", msg)
+	fmt.Println("[SIC RUIN]", redactIfTainted(msg, tainted))
 	clearAllOmens(sigils)
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
