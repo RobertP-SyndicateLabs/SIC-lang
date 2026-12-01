@@ -120,6 +120,9 @@ func getSigilInt(sigils sigilTable, name string) (int64, error) {
 	}
 	n, err := strconv.ParseInt(raw, 10, 64)
 	if err != nil {
+		if isInvisibleSigil(sigils, name) {
+			return 0, fmt.Errorf("SIGIL %s does not hold integer", name)
+		}
 		return 0, fmt.Errorf("SIGIL %s does not hold integer %q", name, raw)
 	}
 	return n, nil
@@ -3247,7 +3250,7 @@ func execArcworkBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (
 
 		// RAISE SIGIL ...
 		if tok.Type == TOK_RAISE {
-			next, err := execArcRaise(tokens, i, sigils)
+			next, err := execArcRaise(prog, tokens, i, sigils)
 			if err != nil {
 				return next, err
 			}
@@ -3273,9 +3276,9 @@ func execArcworkBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (
 		startTok.File, startTok.Line, startTok.Column)
 }
 
-func readArcOperand(tokens []Token, i int, sigils sigilTable) (int64, int, error) {
+func readArcOperand(tokens []Token, i int, sigils sigilTable) (int64, bool, int, error) {
 	if i >= len(tokens) {
-		return 0, i, fmt.Errorf("ARCWORK: missing operand")
+		return 0, false, i, fmt.Errorf("ARCWORK: missing operand")
 	}
 	tok := tokens[i]
 
@@ -3283,33 +3286,33 @@ func readArcOperand(tokens []Token, i int, sigils sigilTable) (int64, int, error
 	case TOK_NUM:
 		v, err := strconv.ParseInt(tok.Lexeme, 10, 64)
 		if err != nil {
-			return 0, i + 1, fmt.Errorf("ARCWORK: invalid number %q", tok.Lexeme)
+			return 0, false, i + 1, fmt.Errorf("ARCWORK: invalid number %q", tok.Lexeme)
 		}
-		return v, i + 1, nil
+		return v, false, i + 1, nil
 
 	case TOK_SIGIL:
 		i++
 		if i >= len(tokens) || tokens[i].Type != TOK_IDENT {
-			return 0, i, fmt.Errorf("ARCWORK: expected SIGIL name after SIGIL at %s:%d:%d",
+			return 0, false, i, fmt.Errorf("ARCWORK: expected SIGIL name after SIGIL at %s:%d:%d",
 				tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 		}
 		name := tokens[i].Lexeme
 		v, err := getSigilInt(sigils, name)
-		return v, i + 1, err
+		return v, isInvisibleSigil(sigils, name), i + 1, err
 
 	case TOK_IDENT:
 		// bare SIGIL name
 		name := tok.Lexeme
 		v, err := getSigilInt(sigils, name)
-		return v, i + 1, err
+		return v, isInvisibleSigil(sigils, name), i + 1, err
 
 	default:
-		return 0, i + 1, fmt.Errorf("ARCWORK: unexpected operand token %s at %s:%d:%d",
+		return 0, false, i + 1, fmt.Errorf("ARCWORK: unexpected operand token %s at %s:%d:%d",
 			tok.Type, tok.File, tok.Line, tok.Column)
 	}
 }
 
-func execArcRaise(tokens []Token, i int, sigils sigilTable) (int, error) {
+func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
 	startTok := tokens[i] // TOK_RAISE
 	i++                   // after RAISE
 
@@ -3352,7 +3355,7 @@ func execArcRaise(tokens []Token, i int, sigils sigilTable) (int, error) {
 	// Evaluate amount using existing expression parser (normalized)
 	amtTokens := normalizeExprTokens(tokens[exprStart:i])
 	idx := 0
-	amtVal, err := parseOr(nil, amtTokens, &idx, sigils)
+	amtVal, err := parseOr(prog, amtTokens, &idx, sigils)
 	if err != nil {
 		return i, err
 	}
@@ -3367,9 +3370,11 @@ func execArcRaise(tokens []Token, i int, sigils sigilTable) (int, error) {
 	curStr, _ := getSigil(sigils, name)
 	cur := 0.0
 	if strings.TrimSpace(curStr) != "" {
-		if f, perr := strconv.ParseFloat(strings.TrimSpace(curStr), 64); perr == nil {
-			cur = f
+		f, perr := strconv.ParseFloat(strings.TrimSpace(curStr), 64)
+		if perr != nil {
+			return i, fmt.Errorf("RAISE: destination SIGIL %s must be numeric", name)
 		}
+		cur = f
 	}
 
 	newVal := cur + amt
@@ -3379,6 +3384,10 @@ func execArcRaise(tokens []Token, i int, sigils sigilTable) (int, error) {
 		setSigil(sigils, name, fmt.Sprintf("%d", int64(newVal)))
 	} else {
 		setSigil(sigils, name, fmt.Sprintf("%g", newVal))
+	}
+
+	if amtVal.tainted {
+		markInvisibleSigil(sigils, name)
 	}
 
 	// Optional DOT
@@ -3415,7 +3424,7 @@ func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
 	}
 	i++
 
-	delta, next, err := readArcOperand(tokens, i, sigils)
+	delta, tainted, next, err := readArcOperand(tokens, i, sigils)
 	if err != nil {
 		return next, err
 	}
@@ -3426,6 +3435,9 @@ func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
 		return i, err
 	}
 	setSigilInt(sigils, name, cur-delta)
+	if tainted {
+		markInvisibleSigil(sigils, name)
+	}
 
 	// consume until DOT / NEWLINE / ENDWORK
 	for i < len(tokens) &&
