@@ -112,24 +112,34 @@ func setSigil(sigils sigilTable, name, v string) {
 	sigils[name] = v
 }
 
-func getSigilInt(sigils sigilTable, name string) (int64, error) {
+func getSigilInt(sigils sigilTable, name string) (sicInteger, error) {
 	raw, ok := sigils[name]
 	if !ok || raw == "" {
-		// default 0 if unset
-		return 0, nil
+		return integerFromInt64(0), nil
 	}
-	n, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil {
-		if isInvisibleSigil(sigils, name) {
-			return 0, fmt.Errorf("SIGIL %s does not hold integer", name)
-		}
-		return 0, fmt.Errorf("SIGIL %s does not hold integer %q", name, raw)
+
+	n, err := parseInteger(raw)
+	if err == nil {
+		return n, nil
 	}
-	return n, nil
+
+	if err == errIntegerLimit {
+		return sicInteger{}, err
+	}
+
+	if isInvisibleSigil(sigils, name) {
+		return sicInteger{}, fmt.Errorf(
+			"SIGIL %s does not hold integer", name,
+		)
+	}
+
+	return sicInteger{}, fmt.Errorf(
+		"SIGIL %s does not hold integer %q", name, raw,
+	)
 }
 
-func setSigilInt(sigils sigilTable, name string, v int64) {
-	sigils[name] = strconv.FormatInt(v, 10)
+func setSigilInt(sigils sigilTable, name string, v sicInteger) {
+	sigils[name] = v.String()
 }
 
 const sicInvisibleMetaPrefix = "__SIC_META_INVISIBLE__"
@@ -426,7 +436,7 @@ const (
 type exprValue struct {
 	kind    exprKind
 	s       string
-	i       int64
+	i       sicInteger
 	f       float64
 	b       bool
 	tainted bool // true if this value depends on an INVISIBLE sigil
@@ -435,7 +445,7 @@ type exprValue struct {
 func (v exprValue) String() string {
 	switch v.kind {
 	case exprInt:
-		return fmt.Sprintf("%d", v.i)
+		return v.i.String()
 	case exprFloat:
 		return fmt.Sprintf("%g", v.f)
 	case exprBool:
@@ -450,8 +460,14 @@ func (v exprValue) String() string {
 	}
 }
 
-func makeText(s string) exprValue   { return exprValue{kind: exprText, s: s} }
-func makeInt(i int64) exprValue     { return exprValue{kind: exprInt, i: i} }
+func makeText(s string) exprValue { return exprValue{kind: exprText, s: s} }
+func makeInt(i int64) exprValue {
+	return makeInteger(integerFromInt64(i))
+}
+
+func makeInteger(i sicInteger) exprValue {
+	return exprValue{kind: exprInt, i: i}
+}
 func makeFloat(f float64) exprValue { return exprValue{kind: exprFloat, f: f} }
 func makeBool(b bool) exprValue     { return exprValue{kind: exprBool, b: b} }
 
@@ -471,7 +487,23 @@ func combineTaint(out, a, b exprValue) exprValue {
 func (v exprValue) asFloat() (float64, bool) {
 	switch v.kind {
 	case exprInt:
-		return float64(v.i), true
+		// Legacy conversion is permitted only when exact.
+		// Mixed-domain promotion is handled separately.
+		if v.i.large == nil {
+			f := float64(v.i.small)
+			if f >= 9223372036854775808.0 {
+				return 0, false
+			}
+			if int64(f) != v.i.small {
+				return 0, false
+			}
+			return f, true
+		}
+		f, accuracy := v.i.bigCopy().Float64()
+		if accuracy != 0 {
+			return 0, false
+		}
+		return f, true
 	case exprFloat:
 		return v.f, true
 	case exprText:
@@ -493,7 +525,7 @@ func (v exprValue) asBool() bool {
 	case exprBool:
 		return v.b
 	case exprInt:
-		return v.i != 0
+		return v.i.sign() != 0
 	case exprFloat:
 		return v.f != 0
 	case exprText:
@@ -670,14 +702,26 @@ sliced:
 // Unary (-, NOT)
 // Primary
 
+type exprEvalPolicy uint8
+
+const (
+	exprPolicyLegacy exprEvalPolicy = iota
+	exprPolicyExactInteger
+)
+
+// parseOr preserves the existing expression entry point.
 func parseOr(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
-	left, err := parseAnd(prog, tokens, i, sigils)
+	return parseOrWithPolicy(prog, tokens, i, sigils, exprPolicyLegacy)
+}
+
+func parseOrWithPolicy(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
+	left, err := parseAnd(prog, tokens, i, sigils, policy)
 	if err != nil {
 		return exprValue{}, err
 	}
 	for *i < len(tokens) && tokens[*i].Type == TOK_OR {
 		*i++
-		right, err := parseAnd(prog, tokens, i, sigils)
+		right, err := parseAnd(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
@@ -686,14 +730,14 @@ func parseOr(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValu
 	return left, nil
 }
 
-func parseAnd(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
-	left, err := parseEquality(prog, tokens, i, sigils)
+func parseAnd(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
+	left, err := parseEquality(prog, tokens, i, sigils, policy)
 	if err != nil {
 		return exprValue{}, err
 	}
 	for *i < len(tokens) && tokens[*i].Type == TOK_AND {
 		*i++
-		right, err := parseEquality(prog, tokens, i, sigils)
+		right, err := parseEquality(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
@@ -702,28 +746,50 @@ func parseAnd(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprVal
 	return left, nil
 }
 
-func parseEquality(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
-	left, err := parseComparison(prog, tokens, i, sigils)
+// legacyNumericPair distinguishes failed INTEGER conversion
+// from genuinely nonnumeric operands. Exact INTEGER operators
+// must dispatch before entering this compatibility path.
+func legacyNumericPair(left, right exprValue) (float64, float64, bool, error) {
+	lf, okL := left.asFloat()
+	rf, okR := right.asFloat()
+
+	if (left.kind == exprInt && !okL &&
+		(okR || right.kind == exprInt)) ||
+		(right.kind == exprInt && !okR &&
+			(okL || left.kind == exprInt)) {
+		return 0, 0, false, fmt.Errorf("INTEGER conversion would lose precision")
+	}
+
+	return lf, rf, okL && okR, nil
+}
+
+func parseEquality(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
+	left, err := parseComparison(prog, tokens, i, sigils, policy)
 	if err != nil {
 		return exprValue{}, err
 	}
 	for *i < len(tokens) && (tokens[*i].Type == TOK_EQ || tokens[*i].Type == TOK_NEQ) {
 		op := tokens[*i].Type
 		*i++
-		right, err := parseComparison(prog, tokens, i, sigils)
+		right, err := parseComparison(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
 
 		var eq bool
-		if lf, okL := left.asFloat(); okL {
-			if rf, okR := right.asFloat(); okR {
+		// INTEGER equality is mathematical equality.
+		if left.kind == exprInt && right.kind == exprInt {
+			eq = left.i.cmp(right.i) == 0
+		} else {
+			lf, rf, numeric, conversionErr := legacyNumericPair(left, right)
+			if conversionErr != nil {
+				return exprValue{}, conversionErr
+			}
+			if numeric {
 				eq = lf == rf
 			} else {
 				eq = left.String() == right.String()
 			}
-		} else {
-			eq = left.String() == right.String()
 		}
 
 		var out exprValue
@@ -737,8 +803,8 @@ func parseEquality(prog *Program, tokens []Token, i *int, sigils sigilTable) (ex
 	return left, nil
 }
 
-func parseComparison(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
-	left, err := parseTerm(prog, tokens, i, sigils)
+func parseComparison(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
+	left, err := parseTerm(prog, tokens, i, sigils, policy)
 	if err != nil {
 		return exprValue{}, err
 	}
@@ -750,16 +816,38 @@ func parseComparison(prog *Program, tokens []Token, i *int, sigils sigilTable) (
 
 		op := tokens[*i].Type
 		*i++
-		right, err := parseTerm(prog, tokens, i, sigils)
+		right, err := parseTerm(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
 
-		lf, okL := left.asFloat()
-		rf, okR := right.asFloat()
+		// INTEGER ordering never passes through binary64.
+		if left.kind == exprInt && right.kind == exprInt {
+			cmp := left.i.cmp(right.i)
+			var res bool
+
+			switch op {
+			case TOK_LT:
+				res = cmp < 0
+			case TOK_LTE:
+				res = cmp <= 0
+			case TOK_GT:
+				res = cmp > 0
+			case TOK_GTE:
+				res = cmp >= 0
+			}
+
+			left = combineTaint(makeBool(res), left, right)
+			continue
+		}
+
+		lf, rf, numeric, conversionErr := legacyNumericPair(left, right)
+		if conversionErr != nil {
+			return exprValue{}, conversionErr
+		}
 
 		var res bool
-		if okL && okR {
+		if numeric {
 			switch op {
 			case TOK_LT:
 				res = lf < rf
@@ -790,23 +878,45 @@ func parseComparison(prog *Program, tokens []Token, i *int, sigils sigilTable) (
 	return left, nil
 }
 
-func parseTerm(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
-	left, err := parseFactor(prog, tokens, i, sigils)
+func parseTerm(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
+	left, err := parseFactor(prog, tokens, i, sigils, policy)
 	if err != nil {
 		return exprValue{}, err
 	}
 	for *i < len(tokens) && (tokens[*i].Type == TOK_PLUS || tokens[*i].Type == TOK_MINUS) {
 		op := tokens[*i].Type
 		*i++
-		right, err := parseFactor(prog, tokens, i, sigils)
+		right, err := parseFactor(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
 
-		lf, okL := left.asFloat()
-		rf, okR := right.asFloat()
+		// INTEGER arithmetic never passes through binary64.
+		if left.kind == exprInt && right.kind == exprInt {
+			var n sicInteger
+			var integerErr error
 
-		if okL && okR {
+			switch op {
+			case TOK_PLUS:
+				n, integerErr = left.i.add(right.i)
+			case TOK_MINUS:
+				n, integerErr = left.i.sub(right.i)
+			}
+
+			if integerErr != nil {
+				return exprValue{}, integerErr
+			}
+
+			left = combineTaint(makeInteger(n), left, right)
+			continue
+		}
+
+		lf, rf, numeric, conversionErr := legacyNumericPair(left, right)
+		if conversionErr != nil {
+			return exprValue{}, conversionErr
+		}
+
+		if numeric {
 			var out exprValue
 			switch op {
 			case TOK_PLUS:
@@ -827,8 +937,8 @@ func parseTerm(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprVa
 	return left, nil
 }
 
-func parseFactor(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
-	left, err := parseUnary(prog, tokens, i, sigils)
+func parseFactor(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
+	left, err := parseUnary(prog, tokens, i, sigils, policy)
 	if err != nil {
 		return exprValue{}, err
 	}
@@ -839,14 +949,39 @@ func parseFactor(prog *Program, tokens []Token, i *int, sigils sigilTable) (expr
 
 		op := tokens[*i].Type
 		*i++
-		right, err := parseUnary(prog, tokens, i, sigils)
+		right, err := parseUnary(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
 
-		lf, okL := left.asFloat()
-		rf, okR := right.asFloat()
-		if !okL || !okR {
+		// Exact INTEGER multiplication and remainder.
+		// Division awaits exact rational promotion.
+		if left.kind == exprInt && right.kind == exprInt &&
+			op != TOK_SLASH {
+
+			var n sicInteger
+			var integerErr error
+
+			switch op {
+			case TOK_STAR:
+				n, integerErr = left.i.mul(right.i)
+			case TOK_PERCENT:
+				n, integerErr = left.i.rem(right.i)
+			}
+
+			if integerErr != nil {
+				return exprValue{}, integerErr
+			}
+
+			left = combineTaint(makeInteger(n), left, right)
+			continue
+		}
+
+		lf, rf, numeric, conversionErr := legacyNumericPair(left, right)
+		if conversionErr != nil {
+			return exprValue{}, conversionErr
+		}
+		if !numeric {
 			return exprValue{}, fmt.Errorf("non-numeric value in arithmetic expression")
 		}
 
@@ -860,6 +995,12 @@ func parseFactor(prog *Program, tokens []Token, i *int, sigils sigilTable) (expr
 			}
 			out = makeFloat(lf / rf)
 		case TOK_PERCENT:
+			const lower = -9223372036854775808.0
+			const upper = 9223372036854775808.0
+			if !(lf >= lower && lf < upper &&
+				rf >= lower && rf < upper) {
+				return exprValue{}, fmt.Errorf("remainder operand outside int64 range")
+			}
 			li := int64(lf)
 			ri := int64(rf)
 			if ri == 0 {
@@ -873,7 +1014,7 @@ func parseFactor(prog *Program, tokens []Token, i *int, sigils sigilTable) (expr
 	return left, nil
 }
 
-func parseUnary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
+func parseUnary(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
 	if *i >= len(tokens) {
 		return exprValue{}, fmt.Errorf("unexpected end of expression")
 	}
@@ -882,10 +1023,20 @@ func parseUnary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprV
 
 	if tok.Type == TOK_MINUS {
 		*i++
-		val, err := parseUnary(prog, tokens, i, sigils)
+		val, err := parseUnary(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
+		if val.kind == exprInt {
+			n, integerErr := val.i.neg()
+
+			if integerErr != nil {
+				return exprValue{}, integerErr
+			}
+
+			return withTaint(makeInteger(n), val.tainted), nil
+		}
+
 		lf, ok := val.asFloat()
 		if !ok {
 			return exprValue{}, fmt.Errorf("cannot negate non-numeric value")
@@ -895,14 +1046,14 @@ func parseUnary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprV
 
 	if tok.Type == TOK_NOT {
 		*i++
-		val, err := parseUnary(prog, tokens, i, sigils)
+		val, err := parseUnary(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
 		return withTaint(makeBool(!val.asBool()), val.tainted), nil
 	}
 
-	return parsePrimary(prog, tokens, i, sigils)
+	return parsePrimary(prog, tokens, i, sigils, policy)
 }
 
 func evalTimePrimitiveToken(tt TokenType) (exprValue, bool) {
@@ -996,7 +1147,7 @@ func isHandsFunctionName(name string) bool {
 	}
 }
 
-func parseHandsFunctionCall(prog *Program, nameTok Token, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
+func parseHandsFunctionCall(prog *Program, nameTok Token, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
 	name := nameTok.Lexeme
 	*i++ // function name
 
@@ -1013,7 +1164,7 @@ func parseHandsFunctionCall(prog *Program, nameTok Token, tokens []Token, i *int
 	}
 
 	for {
-		arg, err := parseOr(prog, tokens, i, sigils)
+		arg, err := parseOrWithPolicy(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
@@ -1037,26 +1188,37 @@ func parseHandsFunctionCall(prog *Program, nameTok Token, tokens []Token, i *int
 	return evalHandsFunction(name, args)
 }
 
-func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValue, error) {
+func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
 	if *i >= len(tokens) {
 		return exprValue{}, fmt.Errorf("unexpected end of expression")
 	}
 
-	coerce := func(val string) exprValue {
+	coerce := func(val string) (exprValue, error) {
 		s := strings.TrimSpace(val)
+
+		if policy == exprPolicyExactInteger {
+			n, err := parseInteger(s)
+			if err == nil {
+				return makeInteger(n), nil
+			}
+			if err == errIntegerLimit {
+				return exprValue{}, err
+			}
+		}
+
 		if strings.EqualFold(s, "true") {
-			return makeBool(true)
+			return makeBool(true), nil
 		}
 		if strings.EqualFold(s, "false") {
-			return makeBool(false)
+			return makeBool(false), nil
 		}
 		if f, err := strconv.ParseFloat(s, 64); err == nil {
-			return makeFloat(f)
+			return makeFloat(f), nil
 		}
 		if n, err := strconv.ParseInt(s, 10, 64); err == nil {
-			return makeInt(n)
+			return makeInt(n), nil
 		}
-		return makeText(val)
+		return makeText(val), nil
 	}
 
 	tok := tokens[*i]
@@ -1068,7 +1230,7 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exp
 			strings.EqualFold(tok.Lexeme, "FOR") ||
 			strings.EqualFold(tok.Lexeme, "SECONDS"))) {
 		*i++
-		return parsePrimary(prog, tokens, i, sigils)
+		return parsePrimary(prog, tokens, i, sigils, policy)
 	}
 
 	switch tok.Type {
@@ -1103,7 +1265,10 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exp
 				name, nameTok.File, nameTok.Line, nameTok.Column)
 		}
 
-		v := coerce(val)
+		v, err := coerce(val)
+		if err != nil {
+			return exprValue{}, err
+		}
 		if isInvisibleSigil(sigils, name) {
 			v = withTaint(v, true)
 		}
@@ -1141,7 +1306,10 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exp
 				name, nameTok.File, nameTok.Line, nameTok.Column)
 		}
 
-		v := coerce(val)
+		v, err := coerce(val)
+		if err != nil {
+			return exprValue{}, err
+		}
 		if isInvisibleSigil(sigils, name) {
 			v = withTaint(v, true)
 		}
@@ -1157,16 +1325,16 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exp
 			}
 			return makeFloat(f), nil
 		}
-		n, err := strconv.ParseInt(lex, 10, 64)
+		n, err := parseInteger(lex)
 		if err != nil {
-			return exprValue{}, fmt.Errorf("invalid int literal %q", tok.Lexeme)
+			return exprValue{}, err
 		}
-		return makeInt(n), nil
+		return makeInteger(n), nil
 
 	// Bare IDENT => sigil lookup
 	case TOK_IDENT:
 		if isHandsFunctionName(tok.Lexeme) && *i+1 < len(tokens) && tokens[*i+1].Type == TOK_LPAREN {
-			return parseHandsFunctionCall(prog, tok, tokens, i, sigils)
+			return parseHandsFunctionCall(prog, tok, tokens, i, sigils, policy)
 		}
 
 		if v, ok := evalTimePrimitiveName(tok.Lexeme); ok {
@@ -1185,7 +1353,10 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exp
 
 		*i++
 
-		v := coerce(val)
+		v, err := coerce(val)
+		if err != nil {
+			return exprValue{}, err
+		}
 		if isInvisibleSigil(sigils, tok.Lexeme) {
 			v = withTaint(v, true)
 		}
@@ -1193,7 +1364,7 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable) (exp
 
 	case TOK_LPAREN:
 		*i++
-		inner, err := parseOr(prog, tokens, i, sigils)
+		inner, err := parseOrWithPolicy(prog, tokens, i, sigils, policy)
 		if err != nil {
 			return exprValue{}, err
 		}
@@ -3276,24 +3447,27 @@ func execArcworkBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (
 		startTok.File, startTok.Line, startTok.Column)
 }
 
-func readArcOperand(tokens []Token, i int, sigils sigilTable) (int64, bool, int, error) {
+func readArcOperand(tokens []Token, i int, sigils sigilTable) (sicInteger, bool, int, error) {
 	if i >= len(tokens) {
-		return 0, false, i, fmt.Errorf("ARCWORK: missing operand")
+		return sicInteger{}, false, i, fmt.Errorf("ARCWORK: missing operand")
 	}
 	tok := tokens[i]
 
 	switch tok.Type {
 	case TOK_NUM:
-		v, err := strconv.ParseInt(tok.Lexeme, 10, 64)
+		v, err := parseInteger(tok.Lexeme)
 		if err != nil {
-			return 0, false, i + 1, fmt.Errorf("ARCWORK: invalid number %q", tok.Lexeme)
+			if err == errIntegerLimit {
+				return sicInteger{}, false, i + 1, err
+			}
+			return sicInteger{}, false, i + 1, fmt.Errorf("ARCWORK: invalid number %q", tok.Lexeme)
 		}
 		return v, false, i + 1, nil
 
 	case TOK_SIGIL:
 		i++
 		if i >= len(tokens) || tokens[i].Type != TOK_IDENT {
-			return 0, false, i, fmt.Errorf("ARCWORK: expected SIGIL name after SIGIL at %s:%d:%d",
+			return sicInteger{}, false, i, fmt.Errorf("ARCWORK: expected SIGIL name after SIGIL at %s:%d:%d",
 				tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 		}
 		name := tokens[i].Lexeme
@@ -3307,9 +3481,75 @@ func readArcOperand(tokens []Token, i int, sigils sigilTable) (int64, bool, int,
 		return v, isInvisibleSigil(sigils, name), i + 1, err
 
 	default:
-		return 0, false, i + 1, fmt.Errorf("ARCWORK: unexpected operand token %s at %s:%d:%d",
+		return sicInteger{}, false, i + 1, fmt.Errorf("ARCWORK: unexpected operand token %s at %s:%d:%d",
 			tok.Type, tok.File, tok.Line, tok.Column)
 	}
+}
+
+// decodeArcRaiseDestination preserves exact INTEGER
+// identity while retaining legacy fractional storage.
+func decodeArcRaiseDestination(raw string) (exprValue, error) {
+	s := strings.TrimSpace(raw)
+
+	if s == "" {
+		return makeInteger(integerFromInt64(0)), nil
+	}
+
+	n, err := parseInteger(s)
+	if err == nil {
+		return makeInteger(n), nil
+	}
+
+	if err == errIntegerLimit {
+		return exprValue{}, err
+	}
+
+	f, err := strconv.ParseFloat(s, 64)
+	if err != nil {
+		return exprValue{}, fmt.Errorf(
+			"destination must be numeric",
+		)
+	}
+
+	return makeFloat(f), nil
+}
+
+// addArcRaiseValues uses exact INTEGER arithmetic
+// whenever both operands retain INTEGER identity.
+func addArcRaiseValues(cur, amt exprValue) (string, error) {
+	if cur.kind == exprInt && amt.kind == exprInt {
+		result, err := cur.i.add(amt.i)
+		if err != nil {
+			return "", err
+		}
+		return result.String(), nil
+	}
+
+	cf, okC := cur.asFloat()
+	af, okA := amt.asFloat()
+
+	if (cur.kind == exprInt && !okC) ||
+		(amt.kind == exprInt && !okA) {
+		return "", fmt.Errorf(
+			"INTEGER conversion would lose precision",
+		)
+	}
+
+	if !okC || !okA {
+		return "", fmt.Errorf("amount must be numeric")
+	}
+
+	result := cf + af
+
+	// Never cast a legacy float outside the
+	// representable int64 interval.
+	if result >= -9223372036854775808.0 &&
+		result < 9223372036854775808.0 &&
+		float64(int64(result)) == result {
+		return strconv.FormatInt(int64(result), 10), nil
+	}
+
+	return strconv.FormatFloat(result, 'g', -1, 64), nil
 }
 
 func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
@@ -3339,6 +3579,13 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 	name := tokens[i].Lexeme
 	i++
 
+	// Consume the optional statement separator before
+	// entering expression evaluation.
+	if i < len(tokens) && tokens[i].Type == TOK_IDENT &&
+		strings.EqualFold(tokens[i].Lexeme, "BY") {
+		i++
+	}
+
 	// Amount expression until DOT/NEWLINE/ENDARCWORK
 	exprStart := i
 	for i < len(tokens) &&
@@ -3355,36 +3602,28 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 	// Evaluate amount using existing expression parser (normalized)
 	amtTokens := normalizeExprTokens(tokens[exprStart:i])
 	idx := 0
-	amtVal, err := parseOr(prog, amtTokens, &idx, sigils)
+	amtVal, err := parseOrWithPolicy(prog, amtTokens, &idx, sigils, exprPolicyExactInteger)
 	if err != nil {
 		return i, err
 	}
 
-	amt, ok := amtVal.asFloat()
-	if !ok {
-		return i, fmt.Errorf("RAISE: amount must be numeric for SIGIL %s at %s:%d:%d",
-			name, startTok.File, startTok.Line, startTok.Column)
-	}
-
-	// Get current value (default 0)
+	// Evaluate and validate before committing.
 	curStr, _ := getSigil(sigils, name)
-	cur := 0.0
-	if strings.TrimSpace(curStr) != "" {
-		f, perr := strconv.ParseFloat(strings.TrimSpace(curStr), 64)
-		if perr != nil {
-			return i, fmt.Errorf("RAISE: destination SIGIL %s must be numeric", name)
-		}
-		cur = f
+	curVal, err := decodeArcRaiseDestination(curStr)
+	if err != nil {
+		return i, fmt.Errorf(
+			"RAISE: destination SIGIL %s: %w", name, err,
+		)
 	}
 
-	newVal := cur + amt
-
-	// Preserve integer-ness when possible
-	if float64(int64(newVal)) == newVal {
-		setSigil(sigils, name, fmt.Sprintf("%d", int64(newVal)))
-	} else {
-		setSigil(sigils, name, fmt.Sprintf("%g", newVal))
+	result, err := addArcRaiseValues(curVal, amtVal)
+	if err != nil {
+		return i, fmt.Errorf(
+			"RAISE: SIGIL %s: %w", name, err,
+		)
 	}
+
+	setSigil(sigils, name, result)
 
 	if amtVal.tainted {
 		markInvisibleSigil(sigils, name)
@@ -3434,7 +3673,11 @@ func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
 	if err != nil {
 		return i, err
 	}
-	setSigilInt(sigils, name, cur-delta)
+	result, err := cur.sub(delta)
+	if err != nil {
+		return i, err
+	}
+	setSigilInt(sigils, name, result)
 	if tainted {
 		markInvisibleSigil(sigils, name)
 	}
