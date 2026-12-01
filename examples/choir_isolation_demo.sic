@@ -11,9 +11,9 @@ WORK MAIN WITH SIGIL UNUSED AS TEXT:
     LET SIGIL shared BE "original".
 
     CHOIR:
-        SUMMON WORK TASK WITH name AS "A".
-        SUMMON WORK TASK WITH name AS "B".
-        SUMMON WORK TASK WITH name AS "C".
+        SUMMON WORK TASK WITH SIGIL "A".
+        SUMMON WORK TASK WITH SIGIL "B".
+        SUMMON WORK TASK WITH SIGIL "C".
     ENDCHOIR.
 
     SAY: "After CHOIR, shared is: " + SIGIL shared + ".".

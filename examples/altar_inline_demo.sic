@@ -6,8 +6,18 @@ WORK MAIN WITH SIGIL UNUSED AS TEXT:
   SAY: "Raising ALTAR inline demo.".
 
   ALTAR AT :15080:
-    ROUTE GET "/hello" TO SEND BACK "Hello from " + REQUEST_METHOD + " " + REQUEST_PATH + ".".
-    ROUTE GET "/who"   TO SEND BACK "You are " + Q_NAME + ".".
+    ROUTE GET "/hello" TO SEND BACK "Hello from SIC.".
+    ROUTE GET "/request" TO SEND BACK "Request: " + REQUEST_METHOD + " " + REQUEST_PATH.
+    ROUTE GET "/who" TO SEND BACK "You are " + Q_NAME + ".".
   ENDALTAR.
 
+  SAY: "ALTAR inline demo active on :15080.".
+  SAY: "GET /hello returns a public response.".
+  SAY: "GET /request returns [REDACTED].".
+  SAY: "GET /who?name=Ada returns [REDACTED].".
+
+  LET forever BE "yes".
+  WHILE forever IS "yes":
+    SLEEP 1000.
+  ENDWHILE.
 ENDWORK.

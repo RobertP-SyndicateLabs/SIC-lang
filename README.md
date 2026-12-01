@@ -5,7 +5,7 @@ SIC-lang — The Ritual Orchestration Language
 
 **Version:** v0.4.0  
 **License:** Apache 2.0  
-**Status:** Active Development  
+**Status:** Active Development — Runtime Stabilization
 
 
 ## Build From Source
@@ -25,7 +25,7 @@ A language of intention, discipline, and deterministic orchestration.
 
 ## What is SIC?
 
-**SIC** is a human-readable orchestration language designed to unify how humans — and AI systems — express:
+**SIC (Sacred Index Code)** is a human-readable orchestration language designed to unify how humans — and AI systems — express:
 
 - behavior
 - state
@@ -48,7 +48,7 @@ It behaves like a disciplined runtime.
 SIC is built on four foundational principles:
 
 ### 🜁 Intention  
-Explicit behavior via **WORKs** — nothing implicit, nothing hidden.
+Explicit behavior via **WORKs**, with inspectable execution boundaries.
 
 ### 🜂 Responsibility  
 Deterministic failure, recovery, and scoping.  
@@ -58,7 +58,7 @@ Failure is named. Recovery is structured.
 Sequential, parallel, and service-level execution as first-class language concepts.
 
 ### 🜄 Clarity  
-No hidden state. No magic propagation. No ambiguous side effects.
+Explicit state, controlled propagation, and well-defined side effects are core design requirements.
 
 
 ## Why SIC Exists
@@ -76,9 +76,9 @@ Modern systems fragment intent across:
 
 This leads to brittle systems and unclear behavior.
 
-**SIC unifies all of it.**
+**SIC aims to unify these responsibilities.**
 
-SIC provides a single, explicit, deterministic language for expressing:
+SIC is designed as a single, explicit language for expressing:
 
 - workflows
 - automation
@@ -109,7 +109,7 @@ SIC is designed for:
 
 ### MIRRORS — Minimal JSON
 
-MIRRORS currently provides compact JSON text validation and serialization through statement forms. JSON is stored in SIGILs as canonical compact text.
+MIRRORS currently provides compact JSON text validation and serialization through statement forms. JSON is stored in SIGILs as compact normalized text.
 
 ```sic
 BIND JSON FROM raw AS SIGIL cfg.
@@ -148,50 +148,88 @@ HANDS does not define LIST, COLLECTION, SPLIT, JOIN, FIELD, OBSERVE, FRAME, JSON
 WORK GREET WITH SIGIL name AS TEXT:
     SAY: "Hello, " + name + ".".
 ENDWORK.
+```
 
+A WORK owns its execution and temporary-binding lifetime.
 
+### SIGIL — Named State
 
-SIGIL — Named State
+```sic
+LET SIGIL mood BE "joyful".
+```
 
-SIGIL mood BE "joyful".
+### EPHEMERAL SIGIL — Scoped State
 
-
-
-EPHEMERAL SIGIL — Auto-Scrubbed Scoped State
-
+```sic
 EPHEMERAL SIGIL secret BE "hidden".
+```
 
-Automatically removed on all exit paths (normal or failure).
+EPHEMERAL bindings are cleaned up when their owning
+lifetime exits, including normal completion, early return,
+OMEN failure, and runtime error.
 
+Cleanup removes new bindings or restores shadowed
+predecessors and their original visibility metadata.
 
+Logical cleanup does not guarantee physical memory erasure.
 
-INVISIBLE SIGIL — Non-Propagating State
+### INVISIBLE SIGIL — Confidential State
 
-Invisible sigils do not propagate to:
+```sic
+INVISIBLE SIGIL secret BE "protected".
+```
 
-SUMMONed WORKs
+INVISIBLE bindings may participate in protected computation.
 
-CHOIR tasks
+They are excluded from default child inheritance.
+Explicit SUMMON arguments retain their confidentiality
+classification.
 
+SAY, SEND BACK, and THUS WE ANSWER expressions
+derived from INVISIBLE values are redacted as [REDACTED].
+ALTAR return boundaries are described separately below.
 
-Unless explicitly passed.
+INVISIBLE is a confidentiality classification, not complete
+capability authorization or comprehensive exfiltration prevention.
 
-This is how secrets stay secret.
+### SUMMON — Call a WORK
 
+```sic
+SUMMON WORK GREET WITH SIGIL "Ada".
+```
 
+SUMMON isolates ordinary child SIGIL mutations.
 
-SUMMON — Call a WORK
+Expression SUMMON captures the child result.
+Statement SUMMON discards the result.
 
-SUMMON WORK GREET WITH name AS "Ada".
+A successful child return does not terminate its caller.
+Unhandled child failures propagate outward.
 
-SUMMON can also be used as an expression.
+Protected return values are redacted before transfer
+to the caller.
 
+### SEND BACK / THUS WE ANSWER — Return Values
 
-
-SEND BACK — Return Values
-
+```sic
 SEND BACK "Done.".
+```
 
+The equivalent return form is:
+
+```sic
+THUS WE ANSWER WITH "Done.".
+```
+
+Both forms terminate their owning WORK after successful
+expression evaluation.
+
+Returns propagate through nested control flow.
+Required lifetime cleanup and ownership validation
+precede successful result delivery.
+
+Explicit empty returns remain distinct internally from
+normal completion without a return.
 
 
 IF / WHILE — Deterministic Control Flow
@@ -225,7 +263,19 @@ WEAVE / CHOIR — Orchestration
 
 WEAVE: sequential orchestration
 
-CHOIR: parallel multi-task orchestration using isolated sigil snapshots and deterministic source-order error reporting
+CHOIR: parallel multi-task orchestration using isolated
+ordinary SIGIL snapshots and deterministic source-order
+error selection.
+
+Worker output ordering is not guaranteed.
+
+Successful child returns complete their own invocations.
+BIND_CHANT runs after successful worker completion.
+
+A return executed by BIND_CHANT terminates its owning WORK.
+
+Concurrent runtime internals remain subject to isolation
+and race-freedom verification.
 
 
 
@@ -234,7 +284,15 @@ CHAMBER / ENTANGLE / RELEASE — Ownership Discipline
 
 Scoped state ownership with runtime enforcement.
 
-Think Rust-like borrow discipline, but ritualized.
+A successful return cannot bypass ownership validation.
+
+Unreleased entanglements invalidate an otherwise
+successful return. Rejected return values are not emitted.
+
+The enclosing ownership frame is restored on exit.
+
+This is runtime ownership enforcement, not a claim of
+compile-time borrow checking or verified concurrent isolation.
 
 
 
@@ -242,13 +300,13 @@ SEALED WORK (v0.4.0)
 
 A SEALED WORK requires a matching SEAL token to execute.
 
-WORK SEALED VAULT SEAL "vault_key":
+WORK SEALED VAULT WITH SIGIL UNUSED AS TEXT SEAL "vault_key":
     SEND BACK "TREASURE".
 ENDWORK.
 
 Invocation:
 
-SUMMON WORK VAULT SEAL "vault_key".
+SUMMON WORK VAULT WITH SIGIL UNUSED SEAL "vault_key".
 
 Without the correct seal, execution raises:
 
@@ -258,7 +316,33 @@ OMEN "sealed_work"
 
 ALTAR — HTTP Services
 
-ALTAR raises an HTTP server and binds routes to WORKs or inline responses.
+ALTAR raises an HTTP server and binds routes to WORKs
+or inline responses.
+
+The current runtime uses a process-level ALTAR singleton.
+
+Each request receives a fresh SIGIL environment containing
+eligible visible parent bindings and INVISIBLE request data.
+
+Mapped WORK returns and inline SEND BACK expressions
+derived from INVISIBLE bindings are redacted.
+
+An explicit empty return produces a zero-byte response body
+when no RESPONSE_BODY override is present.
+
+Normal mapped WORK completion without a return or body
+override produces OK followed by a newline.
+
+A present RESPONSE_BODY override takes precedence,
+including empty and whitespace-only values.
+
+Nonempty response bodies currently receive a trailing newline.
+
+Unhandled execution failures reject successful response
+delivery and its response controls.
+
+Complete response-control authorization and concurrent
+request isolation remain under development.
 
 Canonical Route Syntax
 
@@ -284,7 +368,7 @@ WORK MAIN WITH SIGIL UNUSED AS TEXT:
 
     SAY: "ALTAR active.".
 
-    SIGIL forever BE "yes".
+    LET SIGIL forever BE "yes".
     WHILE forever IS "yes":
         SLEEP 1000.
     ENDWHILE.
@@ -314,88 +398,82 @@ OMEN "sealed_altar"
 
 SEAL is only allowed in the ALTAR header, never in the body.
 
-Negative tests enforce this strictly.
+ALTAR sealing controls route-registration modifications;
+it does not authenticate HTTP clients or authorize requests.
+
+Registration is currently incremental, not transactional.
+A later declaration failure may leave earlier routes registered.
+Listener activation and complete declaration validation
+are not atomic.
+
+Sealing behavior remains subject to further capability
+and security verification.
 
 
 
-Current Status — v0.4.0
+## Current Status — v0.4.0
 
-✔ Fully Implemented
+### Implemented Runtime Features
 
-Lexer, parser, runtime
+- Lexer, parser, and Go execution runtime.
+- WORK execution and SIGIL state.
+- LET mutation.
+- EPHEMERAL lifetime ownership and restoration.
+- INVISIBLE classification and ordinary expression redaction.
+- IF and WHILE control flow.
+- SUMMON statement and expression invocation.
+- SEND BACK and THUS WE ANSWER return propagation.
+- OMEN, RAISE OMEN, and FALLS_TO_RUIN recovery.
+- WEAVE sequential orchestration.
+- CHOIR concurrent orchestration and BIND_CHANT.
+- CHAMBER, ENTANGLE, and RELEASE ownership enforcement.
+- Arithmetic, boolean, comparison, and text expressions.
+- HANDS text expression functions.
+- MIRRORS minimal JSON operations.
+- TIME primitives and SLEEP.
+- ALTAR HTTP routing and response controls.
+- SEALED WORK and SEALED ALTAR mechanisms.
+- Positive and negative examples and regression tests.
 
-WORK execution model
+Implementation does not imply complete semantic,
+security, or concurrency verification.
 
-SIGIL state system
+### Runtime Stabilization
 
-LET mutation
+Current verification priorities include:
 
-EPHEMERAL sigils (auto-scrubbed)
+- Expression consumption, coercion, and evaluation integrity.
+- Capability authorization and protected-value transfer.
+- Runtime metadata and response-control provenance.
+- Concurrent execution and ownership isolation.
+- Temporal semantics.
+- Diagnostics and specification reconciliation.
 
-INVISIBLE sigils
+### Planned Language Evolution
 
-IF / WHILE
+Approved vocabulary direction includes:
 
-SUMMON (statement + expression)
+- DISCERN for conditional execution.
+- BESTOW for WORK returns.
+- CEASE with named structural delimiters.
 
-SEND BACK semantics
+These are future canonical forms, not currently
+implemented replacements for existing syntax.
 
-OMEN / FALLS / FALLS_TO_RUIN
+Migration and compatibility rules remain to be specified.
 
-WEAVE orchestration
+### Future Architecture
 
-CHOIR worker pool with isolated snapshots and deterministic source-order errors
+- Remote SUMMON and distributed workflows.
+- Persistent CHAMBERs.
+- Scheduler primitives.
+- SIC_D and canonical intermediate representation.
+- SIC_VM bytecode execution.
+- Cluster orchestration.
+- Native compilation and transpilation research.
 
-CHAMBER scoping
-
-ENTANGLE / RELEASE enforcement
-
-Expression engine:
-
-arithmetic
-
-boolean logic
-
-comparisons
-
-nested expressions
-
-
-ALTAR HTTP server
-
-ALTAR inline SEND BACK → HTTP response
-
-SEALED WORK
-
-SEALED ALTAR
-
-Positive + negative example suite
-
-
-In Progress
-
-Richer diagnostics
-
-Typed sigil visualization
-
-
-Coming in v0.5+
-
-Remote SUMMON (cross-process workflows)
-
-Persistent CHAMBERs
-
-Scheduler primitives (EVERY N SECONDS:)
-
-SIC_D dialect (canonical IR layer)
-
-SIC_VM (bytecode engine)
-
-Cluster orchestration model
-
-SIC → Go / Python transpilers
-
-
+Future architecture items are design objectives,
+not promises of availability in a particular release.
 
 
 Repository Structure
@@ -407,7 +485,7 @@ SIC-lang/
 │   ├── parser.go
 │   ├── runtime.go
 │   └── tokens.go
-├── examples/         # Fully working SIC scrolls (incl. negative tests)
+├── examples/         # Example SIC scrolls, including negative cases
 ├── scrolls/          # Design scrolls & philosophy
 ├── go.mod
 ├── LICENSE
@@ -514,6 +592,11 @@ SIC will orchestrate your systems.
 
 ## Language Semantics
 
-The official runtime semantics for SIC v0.4 are defined here:
+The semantic and security contracts for SIC v0.4
+are maintained in the following documents:
 
-📜 [SIC v0.4 Runtime Semantics](docs/semantics/v0.4-runtime-semantics.md)
+📜 [SIC Language Semantics](SEMANTICS.md)
+
+[SIC v0.4 Runtime Semantics](SEMANTICS_v0.4.md)
+
+[SIC Security and Capabilities](SECURITY_CAPABILITIES.md)

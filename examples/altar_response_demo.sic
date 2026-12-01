@@ -3,31 +3,55 @@ SCROLL altar_response_demo
 MODE CHANT.
 
 WORK JSON_INFO WITH SIGIL UNUSED AS TEXT:
-    // Response controls (ALTAR reads these invisible sigils)
     INVISIBLE SIGIL RESPONSE_STATUS BE "201".
     INVISIBLE SIGIL RESPONSE_CONTENT_TYPE BE "application/json; charset=utf-8".
     INVISIBLE SIGIL RESPONSE_HEADER_X_Request_ID BE "req-123".
     INVISIBLE SIGIL RESPONSE_HEADER_Cache_Control BE "no-store".
 
-    // Valid JSON body (SIC string quoting)
-    SEND BACK "{""ok"":true,""service"":""SIC"",""mode"":""ALTAR"",""endpoint"":""/info""}".
+    SEND BACK "{\"ok\":true,\"service\":\"SIC\",\"mode\":\"ALTAR\",\"endpoint\":\"/info\"}".
 ENDWORK.
 
 WORK PLAIN_OK WITH SIGIL UNUSED AS TEXT:
-    // No response sigils set -> should default to 200 + text/plain
     SEND BACK "plain ok".
+ENDWORK.
+
+WORK EMPTY_RETURN WITH SIGIL UNUSED AS TEXT:
+    SEND BACK "".
+ENDWORK.
+
+WORK NORMAL_COMPLETION WITH SIGIL UNUSED AS TEXT:
+    SAY: "Normal WORK completion without an explicit return.".
+ENDWORK.
+
+WORK BODY_OVERRIDE WITH SIGIL UNUSED AS TEXT:
+    INVISIBLE SIGIL RESPONSE_BODY BE "override wins".
+    SEND BACK "ordinary return".
+ENDWORK.
+
+WORK EMPTY_OVERRIDE WITH SIGIL UNUSED AS TEXT:
+    INVISIBLE SIGIL RESPONSE_BODY BE "".
+    SEND BACK "ordinary return".
 ENDWORK.
 
 WORK MAIN WITH SIGIL UNUSED AS TEXT:
     SAY: "Raising ALTAR response demo.".
 
     ALTAR AT :15083:
-        ROUTE GET /info TO WORK JSON_INFO.
-        ROUTE GET /plain TO WORK PLAIN_OK.
+        ROUTE GET "/info" TO WORK JSON_INFO.
+        ROUTE GET "/plain" TO WORK PLAIN_OK.
+        ROUTE GET "/empty" TO WORK EMPTY_RETURN.
+        ROUTE GET "/normal" TO WORK NORMAL_COMPLETION.
+        ROUTE GET "/override" TO WORK BODY_OVERRIDE.
+        ROUTE GET "/empty-override" TO WORK EMPTY_OVERRIDE.
     ENDALTAR.
 
-    SAY: "ALTAR response demo active on :15083 (/info and /plain).".
-    SAY: "Now curl from another terminal (or keep this running).".
+    SAY: "ALTAR response demo active on :15083.".
+    SAY: "GET /info returns HTTP 201 and public JSON.".
+    SAY: "GET /plain returns plain ok.".
+    SAY: "GET /empty returns an empty body.".
+    SAY: "GET /normal returns OK.".
+    SAY: "GET /override returns override wins.".
+    SAY: "GET /empty-override returns an empty body.".
 
     LET forever BE "yes".
     WHILE forever IS "yes":

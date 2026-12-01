@@ -1287,24 +1287,46 @@ func (scope ephemeralScope) restore(sigils sigilTable) {
 	}
 }
 
-// execWork runs a single WORK. If captureAnswer is true, it returns the
-// first THUS WE ANSWER / SEND BACK value instead of printing it.
-func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool) (string, error) {
-	ephemeral := make(ephemeralScope)
+// executionOutcome distinguishes explicit returns from normal completion.
+type executionOutcome struct {
+	returned bool
+	value    string
+}
 
+// execWork consumes an explicit return at the WORK invocation boundary.
+// If captureAnswer is false, the validated answer is printed instead.
+func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool) (string, error) {
+	outcome, err := execOwnedWork(prog, w, sigils)
+	if err != nil {
+		return "", err
+	}
+
+	if outcome.returned {
+		if captureAnswer {
+			return outcome.value, nil
+		}
+		fmt.Println(outcome.value)
+	}
+
+	return "", nil
+}
+
+// execOwnedWork owns lifetime cleanup without consuming returns.
+func execOwnedWork(prog *Program, w *WorkDecl, sigils sigilTable) (executionOutcome, error) {
+	ephemeral := make(ephemeralScope)
 	defer ephemeral.restore(sigils)
 
-	return execWorkInScope(prog, w, sigils, captureAnswer, ephemeral)
+	return execWorkInScope(prog, w, sigils, ephemeral)
 }
 
 // execWorkInScope executes statements without owning lifetime cleanup.
-func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool, ephemeral ephemeralScope) (string, error) {
+func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope) (executionOutcome, error) {
 	tokens := cleanWorkBody(w.Body)
 	i := 0
 
 	// Enforce SEALED WORK capability
 	if w.Sealed && !hasValidSeal(sigils, w) {
-		return "", &omenError{name: "sealed_work"}
+		return executionOutcome{}, &omenError{name: "sealed_work"}
 	}
 
 	if w.Ephemeral {
@@ -1326,33 +1348,25 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			// THUS WE ANSWER WITH <expr>.
 			msg, next, err := execThus(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
-			if captureAnswer {
-				return msg, nil
-			}
-			fmt.Println(msg)
 			_ = next
-			return "", nil
+			return executionOutcome{returned: true, value: msg}, nil
 
 		case TOK_SEND:
 			// SEND BACK ...
 			msg, next, err := execSendBack(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
-			if captureAnswer {
-				return msg, nil
-			}
-			fmt.Println(msg)
 			_ = next
-			return "", nil
+			return executionOutcome{returned: true, value: msg}, nil
 
 		case TOK_SAY:
 			// SAY: <expr>.
 			next, err := execSay(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1361,7 +1375,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			// INVISIBLE SIGIL X BE ...
 			next, _, err := execInvisibleSigil(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1370,7 +1384,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			// LET SIGIL name BE <expr>.
 			next, err := execLet(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1378,7 +1392,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		case TOK_BIND:
 			next, err := execBindJSON(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1391,16 +1405,19 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 				// EPHEMERAL SIGIL ...
 				next, _, err := execEphemeralSigil(prog, tokens, i, sigils, ephemeral)
 				if err != nil {
-					return "", err
+					return executionOutcome{}, err
 				}
 				i = next
 				continue
 			}
 
 			// Otherwise treat as an EPHEMERAL block.
-			next, err := execEphemeralBlock(prog, tokens, i, sigils)
+			next, outcome, err := execEphemeralBlock(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
+			}
+			if outcome.returned {
+				return outcome, nil
 			}
 			i = next
 			continue
@@ -1409,16 +1426,19 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			// RAISE OMEN "name".
 			next, err := execRaiseOmen(tokens, i)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
 
 		case TOK_OMEN:
 			// OMEN "name": ... FALLS_TO_RUIN: ... ENDOMEN.
-			next, err := execOmenBlock(prog, tokens, i, sigils, ephemeral)
+			next, outcome, err := execOmenBlock(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
+			}
+			if outcome.returned {
+				return outcome, nil
 			}
 			i = next
 			continue
@@ -1427,24 +1447,30 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			// WEAVE: ... ENDWEAVE.
 			next, err := execWeaveBlock(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
 
 		case TOK_CHOIR:
-			next, err := execChoirBlock(prog, tokens, i, sigils, ephemeral)
+			next, outcome, err := execChoirBlock(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
+			}
+			if outcome.returned {
+				return outcome, nil
 			}
 			i = next
 			continue
 
 		case TOK_WHILE:
 			// WHILE condition ... ENDWHILE.
-			next, err := execWhile(prog, tokens, i, sigils, ephemeral)
+			next, outcome, err := execWhile(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
+			}
+			if outcome.returned {
+				return outcome, nil
 			}
 			i = next
 			continue
@@ -1452,7 +1478,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		case TOK_ALTAR:
 			next, err := execAltarBlock(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1461,7 +1487,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			// Standalone SUMMON as a statement.
 			next, err := execSummonStmt(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1469,7 +1495,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		case TOK_SLEEP:
 			next, err := execSleep(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1477,7 +1503,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		case TOK_LOG:
 			next, err := execLog(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1486,7 +1512,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			if strings.EqualFold(tok.Lexeme, "WRITE") {
 				next, err := execWriteJSON(prog, tokens, i, sigils)
 				if err != nil {
-					return "", err
+					return executionOutcome{}, err
 				}
 				i = next
 				continue
@@ -1496,7 +1522,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			case "FALLS_TO_RUIN":
 				next, err := execFallsToRuin(prog, tokens, i, sigils)
 				if err != nil {
-					return "", err
+					return executionOutcome{}, err
 				}
 				i = next
 				continue
@@ -1504,7 +1530,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 			case "SLEEP":
 				next, err := execSleep(prog, tokens, i, sigils)
 				if err != nil {
-					return "", err
+					return executionOutcome{}, err
 				}
 				i = next
 				continue
@@ -1516,26 +1542,35 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		case TOK_IF:
 			// IF OMEN ... IS PRESENT THEN: (OMEN-aware IF)
 			if i+1 < len(tokens) && tokens[i+1].Type == TOK_OMEN {
-				next, err := execIfOmen(prog, tokens, i, sigils, ephemeral)
+				next, outcome, err := execIfOmen(prog, tokens, i, sigils, ephemeral)
 				if err != nil {
-					return "", err
+					return executionOutcome{}, err
+				}
+				if outcome.returned {
+					return outcome, nil
 				}
 				i = next
 				continue
 			}
 
 			// Normal IF ...
-			next, err := execIf(prog, tokens, i, sigils, ephemeral)
+			next, outcome, err := execIf(prog, tokens, i, sigils, ephemeral)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
+			}
+			if outcome.returned {
+				return outcome, nil
 			}
 			i = next
 			continue
 
 		case TOK_CHAMBER:
-			next, err := execChamberBlock(prog, tokens, i, sigils)
+			next, outcome, err := execChamberBlock(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
+			}
+			if outcome.returned {
+				return outcome, nil
 			}
 			i = next
 			continue
@@ -1543,7 +1578,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		case TOK_ENTANGLE:
 			next, err := execEntangle(tokens, i)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1551,7 +1586,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		case TOK_RELEASE:
 			next, err := execRelease(tokens, i)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1559,7 +1594,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		case TOK_ARCWORK:
 			next, err := execArcworkBlock(prog, tokens, i, sigils)
 			if err != nil {
-				return "", err
+				return executionOutcome{}, err
 			}
 			i = next
 			continue
@@ -1569,15 +1604,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswe
 		i++
 	}
 
-	// If we were summoned and expected to answer, but never did,
-	// treat that as "empty answer" instead of an error.
-	if captureAnswer {
-		return "", nil
-	}
-
-	// Top-level or side-effect-only WORKs are allowed to finish
-	// without an explicit THUS/SEND BACK.
-	return "", nil
+	return executionOutcome{}, nil
 }
 
 // ---------------- MIRRORS / JSON ----------------
@@ -2227,7 +2254,7 @@ func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 		i++
 	}
 
-	val, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
+	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return "", i, err
 	}
@@ -2237,7 +2264,7 @@ func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 		i++
 	}
 
-	return val, i, nil
+	return redactIfTainted(val, tainted), i, nil
 }
 
 // SEND BACK canticle
@@ -2271,8 +2298,15 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 		i++
 	}
 
-	// Special-case: SEND BACK SIGIL name.
-	if i < len(tokens) && tokens[i].Type == TOK_SIGIL {
+	// Preserve raw text for standalone explicit SIGIL references.
+	// Compound expressions use the general taint-aware evaluator.
+	if i+1 < len(tokens) &&
+		tokens[i].Type == TOK_SIGIL &&
+		tokens[i+1].Type == TOK_IDENT &&
+		(i+2 == len(tokens) ||
+			tokens[i+2].Type == TOK_DOT ||
+			tokens[i+2].Type == TOK_NEWLINE ||
+			tokens[i+2].Type == TOK_ENDWORK) {
 		i++
 
 		if i >= len(tokens) || tokens[i].Type != TOK_IDENT {
@@ -2282,15 +2316,19 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 			)
 		}
 		name := tokens[i].Lexeme
-		val, _ := getSigil(sigils, name)
+		val, ok := getSigil(sigils, name)
+		if !ok {
+			if inOmenTry(sigils) {
+				return "", i, &omenError{name: "missing"}
+			}
+			return "", i, fmt.Errorf(
+				"unknown SIGIL %s at %s:%d:%d",
+				name, tokens[i].File,
+				tokens[i].Line, tokens[i].Column,
+			)
+		}
 		i++
 
-		for i < len(tokens) &&
-			tokens[i].Type != TOK_DOT &&
-			tokens[i].Type != TOK_NEWLINE &&
-			tokens[i].Type != TOK_ENDWORK {
-			i++
-		}
 		if i < len(tokens) && tokens[i].Type == TOK_DOT {
 			i++
 		}
@@ -2337,7 +2375,7 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 //	SAY: "nope".
 //
 // END.
-func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
+func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, executionOutcome, error) {
 	startTok := tokens[i]
 	i++ // after IF
 
@@ -2355,7 +2393,7 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral e
 	}
 	condTokens := tokens[condStart:i]
 	if len(condTokens) == 0 {
-		return i, fmt.Errorf("IF: expected condition after IF at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("IF: expected condition after IF at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
@@ -2366,7 +2404,7 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral e
 
 	// Expect COLON
 	if i >= len(tokens) || tokens[i].Type != TOK_COLON {
-		return i, fmt.Errorf("IF: expected COLON after condition at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("IF: expected COLON after condition at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 	i++ // after COLON
@@ -2429,14 +2467,14 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral e
 
 	if endPos == -1 {
 		// Match your existing wording style
-		return i, fmt.Errorf("IF: unmatched ENDIF for IF at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("IF: unmatched ENDIF for IF at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
 	// Evaluate condition (boolean expression)
 	cond, err := evalBoolExpr(prog, condTokens, sigils)
 	if err != nil {
-		return i, err
+		return i, executionOutcome{}, err
 	}
 
 	if cond {
@@ -2444,8 +2482,8 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral e
 		if elseStart != -1 {
 			thenEnd = elseStart
 		}
-		if err := execBlockInScope(prog, tokens[thenStart:thenEnd], sigils, ephemeral); err != nil {
-			return endPos + 1, err
+		if outcome, err := execBlockInScope(prog, tokens[thenStart:thenEnd], sigils, ephemeral); err != nil || outcome.returned {
+			return endPos + 1, outcome, err
 		}
 	} else if elseStart != -1 {
 		k := elseStart + 1
@@ -2458,8 +2496,8 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral e
 		for k < endPos && tokens[k].Type == TOK_NEWLINE {
 			k++
 		}
-		if err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil {
-			return endPos + 1, err
+		if outcome, err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil || outcome.returned {
+			return endPos + 1, outcome, err
 		}
 	}
 
@@ -2468,7 +2506,7 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral e
 	if k < len(tokens) && tokens[k].Type == TOK_DOT {
 		k++
 	}
-	return k, nil
+	return k, executionOutcome{}, nil
 }
 
 // OMEN-based IF:
@@ -2478,13 +2516,13 @@ func execIf(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral e
 //	...
 //
 // END.
-func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
+func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, executionOutcome, error) {
 	startTok := tokens[i]
 	i++ // after IF
 
 	// Expect OMEN
 	if i >= len(tokens) || tokens[i].Type != TOK_OMEN {
-		return i, fmt.Errorf("IF OMEN: expected OMEN after IF at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("IF OMEN: expected OMEN after IF at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 	i++
@@ -2492,7 +2530,7 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemer
 	// OMEN name: STRING or IDENT
 	if i >= len(tokens) ||
 		(tokens[i].Type != TOK_STRING && tokens[i].Type != TOK_IDENT) {
-		return i, fmt.Errorf("IF OMEN: expected OMEN name at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("IF OMEN: expected OMEN name at %s:%d:%d",
 			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 	}
 	omenName := tokens[i].Lexeme
@@ -2514,7 +2552,7 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemer
 
 	// Expect COLON
 	if i >= len(tokens) || tokens[i].Type != TOK_COLON {
-		return i, fmt.Errorf("IF OMEN: expected COLON after condition at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("IF OMEN: expected COLON after condition at %s:%d:%d",
 			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 	}
 	i++ // after COLON
@@ -2552,7 +2590,7 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemer
 	}
 
 	if endPos == -1 {
-		return i, fmt.Errorf("IF OMEN: unmatched END for IF at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("IF OMEN: unmatched END for IF at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
@@ -2563,8 +2601,8 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemer
 		if elseStart != -1 {
 			thenEnd = elseStart
 		}
-		if err := execBlockInScope(prog, tokens[thenStart:thenEnd], sigils, ephemeral); err != nil {
-			return endPos + 1, err
+		if outcome, err := execBlockInScope(prog, tokens[thenStart:thenEnd], sigils, ephemeral); err != nil || outcome.returned {
+			return endPos + 1, outcome, err
 		}
 	} else if elseStart != -1 {
 		k := elseStart + 1
@@ -2574,12 +2612,12 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemer
 		for k < endPos && tokens[k].Type == TOK_NEWLINE {
 			k++
 		}
-		if err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil {
-			return endPos + 1, err
+		if outcome, err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil || outcome.returned {
+			return endPos + 1, outcome, err
 		}
 	}
 
-	return endPos + 1, nil
+	return endPos + 1, executionOutcome{}, nil
 }
 
 // EPHEMERAL SIGIL name BE <expr>.
@@ -2644,7 +2682,7 @@ func execEphemeral(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 //	ENDARCWORK
 //
 // ENDWHILE.
-func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
+func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, executionOutcome, error) {
 	startTok := tokens[i] // TOK_WHILE
 	i++                   // after WHILE
 
@@ -2659,7 +2697,7 @@ func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemera
 		i++
 	}
 	if i >= len(tokens) || tokens[i].Type != TOK_COLON {
-		return i, fmt.Errorf("WHILE: expected COLON after condition at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("WHILE: expected COLON after condition at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 	condTokens := tokens[condStart:i]
@@ -2690,7 +2728,7 @@ func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemera
 		}
 	}
 	if endPos == -1 {
-		return i, fmt.Errorf("WHILE: unmatched ENDWHILE for WHILE at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("WHILE: unmatched ENDWHILE for WHILE at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
@@ -2700,20 +2738,20 @@ func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemera
 
 	for {
 		if iterations >= maxWhileIterations {
-			return endPos + 1, fmt.Errorf("WHILE: exceeded %d iterations", maxWhileIterations)
+			return endPos + 1, executionOutcome{}, fmt.Errorf("WHILE: exceeded %d iterations", maxWhileIterations)
 		}
 		iterations++
 
 		ok, err := evalBoolExpr(prog, condTokens, sigils)
 		if err != nil {
-			return endPos + 1, err
+			return endPos + 1, executionOutcome{}, err
 		}
 		if !ok {
 			break
 		}
 
-		if err := execBlockInScope(prog, tokens[bodyStart:endPos], sigils, ephemeral); err != nil {
-			return endPos + 1, err
+		if outcome, err := execBlockInScope(prog, tokens[bodyStart:endPos], sigils, ephemeral); err != nil || outcome.returned {
+			return endPos + 1, outcome, err
 		}
 	}
 
@@ -2722,7 +2760,7 @@ func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemera
 	if k < len(tokens) && tokens[k].Type == TOK_DOT {
 		k++
 	}
-	return k, nil
+	return k, executionOutcome{}, nil
 }
 
 // ---------------- CHAMBER v0.1 ----------------
@@ -2750,7 +2788,7 @@ func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemera
 //   - executes its body
 //   - discards any sigil changes on exit
 //   - enforces ENTANGLE/RELEASE correctness within its body
-func execChamberBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
+func execChamberBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int, executionOutcome, error) {
 	startTok := tokens[i] // TOK_CHAMBER
 	i++
 
@@ -2762,7 +2800,7 @@ func execChamberBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (
 
 	// Expect COLON.
 	if i >= len(tokens) || tokens[i].Type != TOK_COLON {
-		return i, fmt.Errorf("CHAMBER: expected COLON after header at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("CHAMBER: expected COLON after header at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 	i++ // move past COLON
@@ -2788,7 +2826,7 @@ func execChamberBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (
 foundEnd:
 
 	if endPos == -1 {
-		return i, fmt.Errorf("CHAMBER: unmatched ENDCHAMBER for CHAMBER at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("CHAMBER: unmatched ENDCHAMBER for CHAMBER at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
@@ -2800,15 +2838,16 @@ foundEnd:
 	entangledCores = map[string]bool{}
 
 	// Execute the chamber body.
-	if err := execBlock(prog, tokens[bodyStart:endPos], childSigils); err != nil {
+	outcome, err := execBlock(prog, tokens[bodyStart:endPos], childSigils)
+	if err != nil {
 		entangledCores = oldEntangled
-		return endPos + 1, err
+		return endPos + 1, executionOutcome{}, err
 	}
 
 	// Check for entangle leaks.
 	if len(entangledCores) != 0 {
 		entangledCores = oldEntangled
-		return endPos + 1, fmt.Errorf(
+		return endPos + 1, executionOutcome{}, fmt.Errorf(
 			"EPHEMERAL: entangle leak in CHAMBER at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column,
 		)
@@ -2822,45 +2861,43 @@ foundEnd:
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
 	}
-	return i, nil
+	return i, outcome, nil
 }
 
 // execBlockInScope executes a block using its enclosing lifetime registry.
-func execBlockInScope(prog *Program, tokens []Token, sigils sigilTable, ephemeral ephemeralScope) error {
+func execBlockInScope(prog *Program, tokens []Token, sigils sigilTable, ephemeral ephemeralScope) (executionOutcome, error) {
 	w := &WorkDecl{
 		Name: "BLOCK",
 		Body: tokens,
 	}
 
-	_, err := execWorkInScope(prog, w, sigils, false, ephemeral)
-	return err
+	return execWorkInScope(prog, w, sigils, ephemeral)
 }
 
 // execBlock executes a block with an independent lifetime registry.
-func execBlock(prog *Program, tokens []Token, sigils sigilTable) error {
+func execBlock(prog *Program, tokens []Token, sigils sigilTable) (executionOutcome, error) {
 	w := &WorkDecl{
 		Name: "BLOCK",
 		Body: tokens,
 	}
-	_, err := execWork(prog, w, sigils, false)
-	return err
+	return execOwnedWork(prog, w, sigils)
 }
 
-// execBlockWithOmen executes a slice of tokens like a mini-Work,
-// but returns (possibly nil) *omenError separately from other errors.
-func execBlockWithOmen(prog *Program, tokens []Token, sigils sigilTable) (*omenError, error) {
+// execBlockWithOmen owns a protected body's lifetime and propagates
+// explicit returns, typed OMENs, and ordinary errors separately.
+func execBlockWithOmen(prog *Program, tokens []Token, sigils sigilTable) (executionOutcome, *omenError, error) {
 	w := &WorkDecl{
 		Name: "BLOCK",
 		Body: tokens,
 	}
-	_, err := execWork(prog, w, sigils, true)
+	outcome, err := execOwnedWork(prog, w, sigils)
 	if err == nil {
-		return nil, nil
+		return outcome, nil, nil
 	}
 	if oe, ok := err.(*omenError); ok {
-		return oe, nil
+		return executionOutcome{}, oe, nil
 	}
-	return nil, err
+	return executionOutcome{}, nil, err
 }
 
 // ---------------- OMEN statements ----------------
@@ -2946,13 +2983,13 @@ func execFallsToRuin(prog *Program, tokens []Token, i int, sigils sigilTable) (i
 //	... recovery / logging ...
 //
 // ENDOMEN.
-func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
+func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, executionOutcome, error) {
 	startTok := tokens[i] // TOK_OMEN
 	i++
 
 	// Expect STRING omen name
 	if i >= len(tokens) || tokens[i].Type != TOK_STRING {
-		return i, fmt.Errorf(
+		return i, executionOutcome{}, fmt.Errorf(
 			"OMEN: expected OMEN name string after OMEN at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column,
 		)
@@ -3015,7 +3052,7 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 	}
 
 	if endPos == -1 {
-		return i, fmt.Errorf(
+		return i, executionOutcome{}, fmt.Errorf(
 			"OMEN: unmatched ENDOMEN for OMEN at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column,
 		)
@@ -3038,7 +3075,7 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 	previousOmenContext, hadOmenContext := sigils[sicOmenTryMetaKey]
 	sigils[sicOmenTryMetaKey] = "1"
 
-	raised, err := execBlockWithOmen(prog, tokens[bodyStart:tryEnd], sigils)
+	outcome, raised, err := execBlockWithOmen(prog, tokens[bodyStart:tryEnd], sigils)
 
 	if hadOmenContext {
 		sigils[sicOmenTryMetaKey] = previousOmenContext
@@ -3047,17 +3084,22 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 	}
 
 	if err != nil {
-		return endPos + 1, err
+		return endPos + 1, executionOutcome{}, err
+	}
+
+	// A successful return is not an OMEN.
+	if outcome.returned {
+		return endPos + 1, outcome, nil
 	}
 
 	// If no OMEN was raised, skip any FALLS_TO_RUIN block.
 	if raised == nil {
-		return endPos + 1, nil
+		return endPos + 1, executionOutcome{}, nil
 	}
 
 	// If a different OMEN was raised, bubble it up.
 	if raised.name != omenName {
-		return endPos + 1, raised
+		return endPos + 1, executionOutcome{}, raised
 	}
 
 	// Matching OMEN: completed ordinary mutations remain intact.
@@ -3066,7 +3108,7 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 
 	// Without a recovery handler, propagate the OMEN.
 	if ruinStart == -1 {
-		return endPos + 1, raised
+		return endPos + 1, executionOutcome{}, raised
 	}
 
 	// RUIN block starts after "FALLS_TO_RUIN" and optional COLON/NEWLINEs.
@@ -3079,11 +3121,11 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 	}
 
 	// Recovery inherits the immediately enclosing lifetime owner.
-	if err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil {
-		return endPos + 1, err
+	if outcome, err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil || outcome.returned {
+		return endPos + 1, outcome, err
 	}
 
-	return endPos + 1, nil
+	return endPos + 1, executionOutcome{}, nil
 }
 
 // ---------------- EPHEMERAL block ----------------
@@ -3094,7 +3136,7 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 //	SAY: "Inside ONE_SHOT, SECRET is " + SECRET + ".".
 //
 // END EPHEMERAL.
-func execEphemeralBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
+func execEphemeralBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (int, executionOutcome, error) {
 	startTok := tokens[i] // TOK_EPHEMERAL
 	i++                   // after EPHEMERAL
 
@@ -3150,13 +3192,13 @@ func execEphemeralBlock(prog *Program, tokens []Token, i int, sigils sigilTable)
 	}
 
 	if endPos == -1 {
-		return i, fmt.Errorf("EPHEMERAL: unmatched END EPHEMERAL for block at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("EPHEMERAL: unmatched END EPHEMERAL for block at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
 	// Execute the EPHEMERAL body.
-	if err := execBlock(prog, tokens[bodyStart:endPos], sigils); err != nil {
-		return endPos + 1, err
+	if outcome, err := execBlock(prog, tokens[bodyStart:endPos], sigils); err != nil || outcome.returned {
+		return endPos + 1, outcome, err
 	}
 
 	// Skip past "END EPHEMERAL" and optional trailing DOT.
@@ -3164,7 +3206,7 @@ func execEphemeralBlock(prog *Program, tokens []Token, i int, sigils sigilTable)
 	if k < len(tokens) && tokens[k].Type == TOK_DOT {
 		k++
 	}
-	return k, nil
+	return k, executionOutcome{}, nil
 }
 
 // ---------------- ARCWORK v0.1 ----------------
@@ -3463,7 +3505,7 @@ func execWeaveBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 // - Each SUMMON runs in parallel, bounded by a worker pool.
 // - Each task receives an isolated sigil environment (clone).
 // - First error is returned after all tasks complete.
-func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
+func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, executionOutcome, error) {
 	startTok := tokens[i] // TOK_CHOIR
 	i++                   // after CHOIR
 
@@ -3490,7 +3532,7 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 			i++
 		}
 		if i >= len(tokens) {
-			return i, fmt.Errorf("CHOIR: missing SEAL value at %s:%d:%d",
+			return i, executionOutcome{}, fmt.Errorf("CHOIR: missing SEAL value at %s:%d:%d",
 				tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 		}
 
@@ -3505,13 +3547,13 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 		case TOK_SIGIL:
 			i++
 			if i >= len(tokens) || tokens[i].Type != TOK_IDENT {
-				return i, fmt.Errorf("CHOIR: expected SIGIL name after SEAL SIGIL at %s:%d:%d",
+				return i, executionOutcome{}, fmt.Errorf("CHOIR: expected SIGIL name after SEAL SIGIL at %s:%d:%d",
 					tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 			}
 			choirSealVal, _ = getSigil(sigils, tokens[i].Lexeme)
 			i++
 		default:
-			return i, fmt.Errorf("CHOIR: invalid SEAL value token %s at %s:%d:%d",
+			return i, executionOutcome{}, fmt.Errorf("CHOIR: invalid SEAL value token %s at %s:%d:%d",
 				tokens[i].Type, tokens[i].File, tokens[i].Line, tokens[i].Column)
 		}
 
@@ -3539,7 +3581,7 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 		}
 	}
 	if endPos == -1 {
-		return i, fmt.Errorf("CHOIR: missing ENDCHOIR for block starting at %s:%d:%d",
+		return i, executionOutcome{}, fmt.Errorf("CHOIR: missing ENDCHOIR for block starting at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
@@ -3578,7 +3620,7 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 		}
 
 		if tok.Type != TOK_SUMMON {
-			return j, fmt.Errorf(
+			return j, executionOutcome{}, fmt.Errorf(
 				"CHOIR: only SUMMON statements are allowed before BIND_CHANT (got %s) at %s:%d:%d",
 				tok.Type, tok.File, tok.Line, tok.Column,
 			)
@@ -3677,7 +3719,7 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 				if k < len(tokens) && tokens[k].Type == TOK_DOT {
 					k++
 				}
-				return k, err
+				return k, executionOutcome{}, err
 			}
 		}
 	}
@@ -3698,12 +3740,12 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 
 		// Execute statements until ENDCHOIR
 		if k < endPos {
-			if err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil {
+			if outcome, err := execBlockInScope(prog, tokens[k:endPos], sigils, ephemeral); err != nil || outcome.returned {
 				after := endPos + 1
 				if after < len(tokens) && tokens[after].Type == TOK_DOT {
 					after++
 				}
-				return after, err
+				return after, outcome, err
 			}
 		}
 	}
@@ -3713,7 +3755,7 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 	if k < len(tokens) && tokens[k].Type == TOK_DOT {
 		k++
 	}
-	return k, nil
+	return k, executionOutcome{}, nil
 }
 
 // choirWorkerCount reads a SIGIL override, else uses runtime default.
@@ -3842,9 +3884,9 @@ func getInternalSigil(sigils sigilTable, name string) (string, bool) {
 	return v, ok
 }
 
-// pickResponseBody returns RESPONSE_BODY if present and non-empty; otherwise returns computed.
+// pickResponseBody returns RESPONSE_BODY if present, including empty or whitespace values.
 func pickResponseBody(computed string, sigils sigilTable) string {
-	if v, ok := getInternalSigil(sigils, sicResponseBodySigil); ok && strings.TrimSpace(v) != "" {
+	if v, ok := getInternalSigil(sigils, sicResponseBodySigil); ok {
 		return v
 	}
 	return computed
@@ -4356,12 +4398,13 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 				cloneVisibleSigils(child, parent)
 				injectRequestSigils(child, r)
 
-				body, err := execWork(prog, work, child, true)
+				outcome, err := execOwnedWork(prog, work, child)
 				if err != nil {
 					http.Error(w, "internal error", http.StatusInternalServerError)
 					return
 				}
-				if body == "" {
+				body := outcome.value
+				if !outcome.returned {
 					body = "OK"
 				}
 
@@ -4373,7 +4416,9 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 
 				status := getResponseStatus(child)
 				w.WriteHeader(status)
-				_, _ = w.Write([]byte(body + "\n"))
+				if body != "" {
+					_, _ = w.Write([]byte(body + "\n"))
+				}
 			})
 
 			altarMu.Unlock()
@@ -4437,16 +4482,12 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 				cloneVisibleSigils(child, parent)
 				injectRequestSigils(child, r)
 
-				val, err := evalStringExpr(prog, exprCopy, child)
+				val, tainted, err := evalStringExprTainted(prog, exprCopy, child)
 				if err != nil {
 					http.Error(w, "internal error", http.StatusInternalServerError)
 					return
 				}
-				if val == "" {
-					val = "OK"
-				}
-
-				val = pickResponseBody(val, child)
+				val = pickResponseBody(redactIfTainted(val, tainted), child)
 				applyResponseHeaders(w, child)
 
 				ct := chooseContentType("text/plain; charset=utf-8", val, child)
@@ -4454,7 +4495,9 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 
 				status := getResponseStatus(child)
 				w.WriteHeader(status)
-				_, _ = w.Write([]byte(val + "\n"))
+				if val != "" {
+					_, _ = w.Write([]byte(val + "\n"))
+				}
 			})
 
 			altarMu.Unlock()

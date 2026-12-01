@@ -4,20 +4,34 @@ MODE CHANT.
 PROFILE "CIVIL"
 
 WORK EPHEMERAL ONE_SHOT WITH SIGIL UNUSED AS TEXT:
-    EPHEMERAL SIGIL SECRET BE "doom".
-    SAY: "Inside ONE_SHOT, SECRET is " + SECRET + ".".
+    EPHEMERAL SIGIL TEMP BE "work-local".
+    SAY: "Inside ONE_SHOT, TEMP is " + TEMP + ".".
     THUS WE ANSWER WITH "done".
-ENDWORK
+ENDWORK.
 
 WORK MAIN WITH SIGIL UNUSED AS TEXT:
     SAY: "Entering EPHEMERAL demo.".
 
-    SUMMON WORK ONE_SHOT WITH SIGIL UNUSED.
+    LET SIGIL STATE BE "original".
+    SAY: "Before EPHEMERAL, STATE is " + STATE + ".".
 
-    // EPHEMERAL block for debug that must not leak SIGILs.
     EPHEMERAL:
-        SAY: "Inside EPHEMERAL debug block.".
+        EPHEMERAL SIGIL STATE BE "temporary".
+        EPHEMERAL SIGIL LOCAL BE "block-local".
+        SAY: "Inside EPHEMERAL, STATE is " + STATE + ".".
+        SAY: "Inside EPHEMERAL, LOCAL is " + LOCAL + ".".
     END EPHEMERAL.
 
+    SAY: "After EPHEMERAL, STATE is " + STATE + ".".
+
+    OMEN "missing":
+        SAY: LOCAL.
+        SAY: "BAD: LOCAL survived its lifetime.".
+    FALLS_TO_RUIN:
+        SAY: "Correct: LOCAL was removed.".
+    ENDOMEN.
+
+    SUMMON WORK ONE_SHOT WITH SIGIL UNUSED.
+
     THUS WE ANSWER WITH "EPHEMERAL demo complete.".
-ENDWORK
+ENDWORK.

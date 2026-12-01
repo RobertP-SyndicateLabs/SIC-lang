@@ -1,9 +1,9 @@
 SIC Language Semantics
 
 Version: v0.4.0 — Orchestration Canticle
-Status: Stable, deterministic, normative
+Status: Normative contract under runtime stabilization
 
-This document defines the core execution semantics of SIC (Structured Intent Canticle).
+This document defines the core execution semantics of SIC (Sacred Index Code).
 
 It specifies:
 
@@ -73,29 +73,19 @@ it returns an empty result,
 this is not an error.
 
 
-2.1 EPHEMERAL WORKs
+2.1 WORK Lifetime Ownership
 
-A WORK may be declared EPHEMERAL.
+Every WORK owns an EPHEMERAL lifetime, whether or not
+the WORK is explicitly declared EPHEMERAL.
 
-For EPHEMERAL WORKs:
+Owned temporary bindings are cleaned up on normal
+completion, early return, OMEN failure, and runtime error.
 
-all EPHEMERAL sigils created within the WORK
+Cleanup removes new bindings or restores shadowed
+predecessors and their original visibility metadata.
 
-are scrubbed on any exit path:
-
-normal completion,
-
-early return,
-
-OMEN failure,
-
-runtime error.
-
-
-
-EPHEMERAL cleanup is mandatory and enforced by the runtime.
-
-
+Nested lifetime owners perform their own cleanup.
+Logical cleanup does not guarantee physical memory erasure.
 
 
 3. Sigils (State)
@@ -158,63 +148,53 @@ This is the default.
 
 4.2 Invisible Sigils
 
-Invisible sigils:
+INVISIBLE is a confidentiality classification.
 
-are runtime-reserved,
+User-declared INVISIBLE sigils may participate in protected
+computation within an environment that possesses them.
 
-are not addressable by user expressions,
+Explicit information flow through assignments, expressions,
+and transformations must preserve confidentiality.
 
-do not appear in output,
+Invisible sigils are excluded from default child inheritance.
+Explicit SUMMON arguments retain their invisibility.
 
-do not leak across scope boundaries unless explicitly permitted.
+Ordinary output and return expressions derived from
+INVISIBLE values are redacted as [REDACTED].
 
+Runtime-reserved metadata and response controls require
+separate access and authorization rules.
 
-Invisible sigils may influence:
-
-execution behavior,
-
-orchestration control,
-
-ALTAR request handling,
-
-runtime metadata.
-
-
-Invisibility is semantic, not cosmetic.
-To user code, invisible sigils are treated as nonexistent.
-
-
+Invisibility does not authorize declassification.
+Complete capability enforcement and implicit information-flow
+protection are not established by the current runtime.
 
 
 5. Expressions
 
-Expressions are deterministic and side-effect free.
+Ordinary expression operators and HANDS functions are
+side-effect free for fixed operands.
 
-Supported features include:
+Expressions support arithmetic, boolean logic, comparisons,
+text concatenation, grouping, and SUMMON invocation.
 
-arithmetic,
+Expressions may read visible sigils and accessible
+INVISIBLE sigils while preserving confidentiality.
 
-boolean logic,
+Explicit RAISE OMEN is a statement, not an expression.
 
-comparisons,
+Evaluation may fail, including through runtime-generated
+OMENs or failures propagated from invoked WORKs.
 
-string concatenation,
+SUMMON is an invocation operation, not a pure expression
+primitive. Its child environment isolates ordinary mutations.
 
-parentheses,
+A failed initializer must not commit its target assignment.
+Previously completed effects are not implicitly rolled back.
 
-SUMMON as an expression.
-
-
-Expressions:
-
-may read visible sigils,
-
-may not mutate state directly,
-
-may not raise OMENs.
-
-
-
+TIME operations depend on their temporal inputs.
+Complete evaluation and coercion rules remain subject
+to expression-integrity verification.
 
 
 6. Control Flow
@@ -292,7 +272,20 @@ execute the target WORK,
 return its result (if any).
 
 
-SUMMON does not share mutable state. Each invocation is isolated unless explicitly designed otherwise.
+SUMMON isolates ordinary child SIGIL mutations.
+
+Explicit INVISIBLE arguments retain their confidentiality
+classification in the child environment.
+
+A protected return is redacted before transfer to the caller.
+Capability-authorized transfer of raw protected results
+is reserved for a future security model.
+
+Expression SUMMON captures the child result.
+Statement SUMMON discards the result.
+
+A child return does not terminate its caller.
+An unhandled child failure propagates to the caller.
 
 
 
@@ -311,6 +304,9 @@ failure halts the WEAVE immediately.
 
 
 WEAVE introduces no concurrency.
+
+A successful child return completes only that invocation.
+The next SUMMON may then execute.
 
 
 
@@ -339,6 +335,10 @@ no sigil leakage between SUMMONs,
 errors are collected and reported deterministically in source order,
 
 BIND_CHANT, when present, runs only after all CHOIR SUMMONs complete.
+
+Child returns do not terminate the enclosing WORK.
+Worker output ordering is not guaranteed to follow source order.
+A return executed by BIND_CHANT terminates its owning WORK.
 
 
 
@@ -382,7 +382,16 @@ execution fails with a runtime error,
 cleanup still occurs.
 
 
-This discipline is enforced and non-optional.
+A successful return cannot bypass ownership validation.
+
+An unreleased entanglement invalidates an otherwise
+successful return. No rejected return value is emitted.
+
+The enclosing ownership frame must be restored on exit.
+Existing failure propagation and cleanup remain mandatory.
+
+Concurrent ownership isolation and simultaneous failure
+precedence require further verification.
 
 
 
@@ -437,9 +446,33 @@ Each request:
 
 executes in a fresh sigil environment,
 
-receives injected request sigils,
+receives injected INVISIBLE request sigils,
 
-cannot mutate shared runtime state.
+isolates ordinary request-local SIGIL mutations.
+
+Mapped WORK returns and inline SEND BACK expressions
+redact values derived from INVISIBLE sigils.
+
+An explicit empty return produces a zero-byte response body.
+Normal mapped WORK completion without a return or body
+override produces the default body OK followed by a newline.
+
+An explicitly present RESPONSE_BODY override takes precedence,
+including empty and whitespace-only values.
+
+Nonempty response bodies currently receive a trailing newline.
+
+Required cleanup and ownership validation occur before
+successful response selection and emission.
+
+An unhandled execution failure produces an error response
+instead of the rejected return or response controls.
+
+Response-control authorization is not yet complete.
+Raw response overrides, headers, status, and content type
+require separate capability and provenance enforcement.
+
+Concurrent request isolation remains subject to verification.
 
 
 
@@ -463,43 +496,58 @@ SEAL usage inside the ALTAR body is a runtime error.
 
 
 
-12. Determinism Guarantees
+12. Determinism Contract
 
-SIC guarantees:
+SIC requires explicit execution, structured failure,
+and controlled state ownership.
 
-deterministic execution for identical inputs,
+Deterministic computation must produce equivalent results
+for equivalent inputs and execution conditions.
 
-explicit failure paths,
+External inputs, TIME operations, and concurrent worker
+output must be distinguished from pure computation.
 
-no hidden state,
+Deterministic CHOIR error selection does not imply
+deterministic ordering of worker output.
 
-no implicit concurrency effects,
+The current runtime has not established comprehensive
+race freedom or deterministic concurrent behavior.
 
-no observable race conditions.
-
-
-Parallelism (where introduced) must preserve these guarantees.
-
-
+These remain requirements for runtime stabilization,
+not claims of completed verification.
 
 
 13. Completion Semantics
 
-If a WORK is executed with capture enabled:
+SEND BACK and THUS WE ANSWER terminate the current
+owning WORK after successful expression evaluation,
+regardless of whether its result is captured.
 
-the first SEND BACK or THUS WE ANSWER terminates execution immediately.
+Returns propagate through nested control flow and
+lifetime boundaries without executing later statements
+on the terminated execution path.
 
+Required lifetime cleanup and ownership validation
+must complete before a successful result is delivered.
 
-If no answer is produced:
+A successful explicit empty return is distinct internally
+from normal completion without a return.
 
-the result is empty,
+SUMMON expressions currently expose an empty string
+for either of these outcomes.
 
-this is not an error.
+Statement invocations discard successful child results.
+Top-level execution emits successful explicit returns.
 
+An unhandled failure is not a successful return.
 
-Top-level WORKs may complete without returning a value.
+Missing explicit SIGIL references must fail rather than
+silently manufacture an empty return value.
 
+An explicit SIGIL reference followed by expression
+operators must not discard the remaining expression.
 
+Protected return values are redacted before delivery.
 
 
 14. Semantic Stability
@@ -524,7 +572,7 @@ SIC is a language of intention.
 What is written is what executes.
 What executes is what was written.
 
-13. HANDS Expression Functions
+15. HANDS Expression Functions
 
 HANDS functions are pure expression-level text operations.
 
@@ -558,7 +606,7 @@ ENDS_WITH(text, suffix) returns true if text ends with suffix.
 
 HANDS does not define LIST, COLLECTION, SPLIT, JOIN, FIELD, OBSERVE, FRAME, JSON, FILE, or HTTP behavior.
 
-14. MIRRORS Minimal JSON
+16. MIRRORS Minimal JSON
 
 MIRRORS provides minimal JSON validation and text serialization.
 

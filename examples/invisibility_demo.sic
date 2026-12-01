@@ -3,26 +3,44 @@ SCROLL invisibility_demo
 MODE CHANT.
 
 WORK CHILD WITH SIGIL UNUSED AS TEXT:
-    SAY: "CHILD attempting SECRET.".
+    SAY: "CHILD attempting default access to SECRET.".
 
     OMEN "missing":
         SAY: SECRET.
+        SAY: "BAD: SECRET was inherited.".
     FALLS_TO_RUIN:
-        SAY: "SECRET is not visible to CHILD (correct).".
+        SAY: "Correct: SECRET was not inherited.".
     ENDOMEN.
 
     SEND BACK "OK".
 ENDWORK.
 
+WORK PROTECTED_CHILD WITH SIGIL ARG AS TEXT:
+    LET SIGIL DERIVED BE UPPER(ARG).
+    SAY: "Explicit protected argument output:".
+    SAY: ARG.
+    SAY: "Derived protected argument output:".
+    SAY: DERIVED.
+    SEND BACK DERIVED.
+ENDWORK.
+
 WORK MAIN WITH SIGIL UNUSED AS TEXT:
-    SAY: "Setting invisible SECRET in parent.".
     INVISIBLE SIGIL SECRET BE "doom".
 
-    SAY: "Parent can still use SECRET internally:".
-    SAY: SECRET.
+    SAY: "Protected values remain available for computation.".
+    LET SIGIL DERIVED BE UPPER(SECRET).
 
-    SAY: "Now SUMMON CHILD. CHILD should NOT receive SECRET.".
+    SAY: "Direct protected output:".
+    SAY: SECRET.
+    SAY: "Derived protected output:".
+    SAY: DERIVED.
+
+    SAY: "Testing default SUMMON inheritance.".
     SUMMON WORK CHILD.
 
-    SAY: "End.".
+    SAY: "Testing explicit protected argument transfer.".
+    LET SIGIL RESULT BE SUMMON WORK PROTECTED_CHILD WITH SIGIL SECRET.
+
+    SAY: "Captured protected return: " + RESULT.
+    SAY: "Invisibility demo complete.".
 ENDWORK.
