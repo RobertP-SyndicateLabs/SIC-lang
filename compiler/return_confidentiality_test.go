@@ -120,7 +120,7 @@ LET EPHEMERAL INVISIBLE SIGIL TEMP BE "` + private + `".
 
 					body += `RAISE OMEN "unreachable_return".`
 
-					sigils := make(sigilTable)
+					sigils := fixtureNewSigilTable()
 
 					got, err := runEphemeralLifetimeSource(
 						t, body, sigils,
@@ -149,7 +149,7 @@ LET EPHEMERAL INVISIBLE SIGIL TEMP BE "` + private + `".
 				body := form.prefix + "SIGIL MISSING_PROBE."
 
 				got, err := runEphemeralLifetimeSource(
-					t, body, make(sigilTable),
+					t, body, fixtureNewSigilTable(),
 				)
 
 				if err == nil {
@@ -174,7 +174,7 @@ ENDOMEN.
 %s"recovered_probe".
 `, form.prefix, form.prefix)
 
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				got, err := runEphemeralLifetimeSource(
 					t, body, sigils,
@@ -200,7 +200,7 @@ LET SIGIL NUMERIC_TEXT BE "00123".
 ` + form.prefix + "SIGIL NUMERIC_TEXT."
 
 				got, err := runEphemeralLifetimeSource(
-					t, body, make(sigilTable),
+					t, body, fixtureNewSigilTable(),
 				)
 
 				if err != nil {

@@ -6,7 +6,7 @@ import (
 )
 
 func TestEphemeralScopeBlockCleanup(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL:
@@ -25,7 +25,7 @@ func TestEphemeralScopeBlockCleanup(t *testing.T) {
 }
 
 func TestEphemeralScopeOuterSurvivesInner(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL SIGIL OUTER BE "outer_value".
@@ -57,7 +57,7 @@ func TestEphemeralScopeOuterSurvivesInner(t *testing.T) {
 }
 
 func TestEphemeralScopeIfLifetime(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF 1 EQUALS 1 THEN:
@@ -75,7 +75,7 @@ func TestEphemeralScopeIfLifetime(t *testing.T) {
 }
 
 func TestEphemeralScopeElseLifetime(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF 1 EQUALS 0 THEN:
@@ -90,7 +90,7 @@ func TestEphemeralScopeElseLifetime(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, exists := sigils["UNEXPECTED"]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, "UNEXPECTED"); exists {
 		t.Fatal("incorrect IF branch executed")
 	}
 
@@ -99,7 +99,7 @@ func TestEphemeralScopeElseLifetime(t *testing.T) {
 }
 
 func TestEphemeralScopeWhileLifetime(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET SIGIL RUNNING BE 1.
@@ -120,7 +120,7 @@ func TestEphemeralScopeWhileLifetime(t *testing.T) {
 }
 
 func TestEphemeralScopeImmediateCleanup(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL:
@@ -143,13 +143,13 @@ func TestEphemeralScopeImmediateCleanup(t *testing.T) {
 	assertLifetimeValue(t, sigils, "AFTER_BLOCK", "continued")
 	assertEphemeralRemoved(t, sigils, "TEMP")
 
-	if _, exists := sigils["UNEXPECTED"]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, "UNEXPECTED"); exists {
 		t.Fatal("assignment from expired binding succeeded")
 	}
 }
 
 func TestEphemeralScopeNestedControl(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF 1 EQUALS 1 THEN:
@@ -171,7 +171,7 @@ func TestEphemeralScopeNestedControl(t *testing.T) {
 }
 
 func TestEphemeralScopeRepeatedWhile(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET SIGIL COUNTER BE 0.
@@ -195,7 +195,7 @@ func TestEphemeralScopeRepeatedWhile(t *testing.T) {
 }
 
 func TestEphemeralScopeIfOmenLifetime(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 	// Seed advisory state independently of RAISE.
 	raiseOmen(sigils, "scope_probe")
 
@@ -220,7 +220,7 @@ func TestEphemeralScopeIfOmenLifetime(t *testing.T) {
 }
 
 func TestEphemeralScopeAcrossIterations(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET SIGIL COUNTER BE 0.

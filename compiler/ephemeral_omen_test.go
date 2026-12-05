@@ -3,8 +3,8 @@ package compiler
 import "testing"
 
 func TestEphemeralOmenMatchingPreservation(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["EXISTING"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "EXISTING", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL OUTER BE "outer".
@@ -50,13 +50,13 @@ func TestEphemeralOmenMatchingPreservation(t *testing.T) {
 		assertEphemeralRemoved(t, sigils, name)
 	}
 
-	if _, exists := sigils[sicOmenTryMetaKey]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, sicOmenTryMetaKey); exists {
 		t.Fatal("OMEN context marker leaked")
 	}
 }
 
 func TestEphemeralOmenUnmatchedCleanup(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL OUTER BE "outer".
@@ -94,14 +94,14 @@ func TestEphemeralOmenUnmatchedCleanup(t *testing.T) {
 		"UNREACHABLE",
 		sicOmenTryMetaKey,
 	} {
-		if _, exists := sigils[name]; exists {
+		if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 			t.Fatalf("unexpected binding: %s", name)
 		}
 	}
 }
 
 func TestEphemeralOmenNestedContext(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL OUTER BE "outer".
@@ -139,13 +139,13 @@ func TestEphemeralOmenNestedContext(t *testing.T) {
 		assertEphemeralRemoved(t, sigils, name)
 	}
 
-	if _, exists := sigils[sicOmenTryMetaKey]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, sicOmenTryMetaKey); exists {
 		t.Fatal("OMEN context marker leaked")
 	}
 }
 
 func TestEphemeralOmenNestedMatchingRecovery(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL OUTER BE "outer".
@@ -189,13 +189,13 @@ func TestEphemeralOmenNestedMatchingRecovery(t *testing.T) {
 		assertEphemeralRemoved(t, sigils, name)
 	}
 
-	if _, exists := sigils[sicOmenTryMetaKey]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, sicOmenTryMetaKey); exists {
 		t.Fatal("OMEN context marker leaked")
 	}
 }
 
 func TestEphemeralOmenNestedRecoveryFailure(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL OUTER BE "outer".
@@ -237,7 +237,7 @@ func TestEphemeralOmenNestedRecoveryFailure(t *testing.T) {
 		assertEphemeralRemoved(t, sigils, name)
 	}
 
-	if _, exists := sigils[sicOmenTryMetaKey]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, sicOmenTryMetaKey); exists {
 		t.Fatal("OMEN context marker leaked")
 	}
 }

@@ -60,9 +60,9 @@ func TestArcworkNumericalArithmetic(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.group+"/"+tc.name, func(t *testing.T) {
-			sigils := sigilTable{
+			sigils := fixtureSigilTableFromEntries(map[string]string{
 				"value": tc.initial,
-			}
+			})
 
 			tokens := arcworkNumericalTokens(
 				tc.verb, tc.operand,
@@ -439,7 +439,7 @@ func TestArcworkNumericalContainment(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.group+"/"+tc.name, func(t *testing.T) {
-			sigils := sigilTable{}
+			sigils := fixtureNewSigilTable()
 
 			if !tc.missing {
 				setSigil(sigils, "value", tc.initial)
@@ -457,10 +457,7 @@ func TestArcworkNumericalContainment(t *testing.T) {
 				markInvisibleSigil(sigils, "amount")
 			}
 
-			before := sigilTable{}
-			for key, value := range sigils {
-				before[key] = value
-			}
+			before := fixtureSnapshotSigilEntries(sigils)
 
 			tokens := arcworkNumericalMutationTokens(
 				tc.verb, tc.operand,
@@ -500,7 +497,7 @@ func TestArcworkNumericalContainment(t *testing.T) {
 			}
 
 			if tc.wantError != "" {
-				if !reflect.DeepEqual(before, sigils) {
+				if !reflect.DeepEqual(before, fixtureSnapshotSigilEntries(sigils)) {
 					t.Error(
 						"failed mutation changed SIGIL environment",
 					)
@@ -545,14 +542,15 @@ func TestArcworkNumericalContainment(t *testing.T) {
 				t.Error("incorrect destination confidentiality")
 			}
 
+			// Expected state is independent of production storage.
 			expected := before
 			expected["value"] = tc.want
 
 			if tc.wantProtected {
-				markInvisibleSigil(expected, "value")
+				expected[sicInvisibleMetaPrefix+"value"] = "1"
 			}
 
-			if !reflect.DeepEqual(expected, sigils) {
+			if !reflect.DeepEqual(expected, fixtureSnapshotSigilEntries(sigils)) {
 				t.Error("unexpected SIGIL environment mutation")
 			}
 		})

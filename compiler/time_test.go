@@ -12,7 +12,7 @@ import (
 
 func evalSingleTokenString(t *testing.T, tt TokenType) string {
 	t.Helper()
-	v, err := evalStringExpr(nil, []Token{{Type: tt, Lexeme: string(tt)}}, make(sigilTable))
+	v, err := evalStringExpr(nil, []Token{{Type: tt, Lexeme: string(tt)}}, fixtureNewSigilTable())
 	if err != nil {
 		t.Fatalf("evalStringExpr(%s) returned error: %v", tt, err)
 	}

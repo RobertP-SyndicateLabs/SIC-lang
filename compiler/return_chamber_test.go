@@ -127,8 +127,8 @@ func TestReturnChamber(t *testing.T) {
 					entangledCores = previous
 				}()
 
-				sigils := make(sigilTable)
-				sigils["SHARED"] = "parent"
+				sigils := fixtureNewSigilTable()
+				fixtureWriteSigilEntry(sigils, "SHARED", "parent")
 
 				body := `
   LET SIGIL COMPLETED BE "yes".
@@ -190,7 +190,7 @@ func TestReturnChamber(t *testing.T) {
 					"UNREACHABLE_INNER",
 					"UNREACHABLE_OUTER",
 				} {
-					if _, exists := sigils[name]; exists {
+					if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 						t.Errorf(
 							"unexpected surviving binding: %s",
 							name,
@@ -232,7 +232,7 @@ func TestReturnChamberEmpty(t *testing.T) {
 
 	for _, form := range forms {
 		t.Run(form.name, func(t *testing.T) {
-			sigils := make(sigilTable)
+			sigils := fixtureNewSigilTable()
 
 			body := `
   LET EPHEMERAL INVISIBLE SIGIL TEMP BE "private".
@@ -258,7 +258,7 @@ func TestReturnChamberEmpty(t *testing.T) {
 
 			assertEphemeralRemoved(t, sigils, "TEMP")
 
-			if _, exists := sigils["UNREACHABLE_OUTER"]; exists {
+			if _, exists := fixtureLookupSigilEntry(sigils, "UNREACHABLE_OUTER"); exists {
 				t.Error("execution continued after empty return")
 			}
 		})

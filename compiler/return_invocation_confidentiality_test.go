@@ -110,7 +110,7 @@ LET SIGIL ARG BE "replacement".
 
 			for _, tc := range cases {
 				t.Run(tc.name, func(t *testing.T) {
-					sigils := make(sigilTable)
+					sigils := fixtureNewSigilTable()
 
 					parentExpression := tc.parentExpression
 					if parentExpression == "" {
@@ -189,7 +189,7 @@ ENDWORK.
 			}
 
 			t.Run("DefaultInvisibleInheritance", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				mainBody := `
 INVISIBLE SIGIL SECRET BE "` + private + `".
@@ -218,7 +218,7 @@ ENDWORK.
 					t.Error("failed invocation produced a return")
 				}
 
-				if _, exists := sigils["RESULT"]; exists {
+				if _, exists := fixtureLookupSigilEntry(sigils, "RESULT"); exists {
 					t.Error("failed initializer committed")
 				}
 
@@ -232,7 +232,7 @@ ENDWORK.
 			})
 
 			t.Run("NestedInvocation", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				mainBody := `
 INVISIBLE SIGIL SECRET BE "` + private + `".

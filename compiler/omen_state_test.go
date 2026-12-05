@@ -3,8 +3,8 @@ package compiler
 import "testing"
 
 func TestOmenStatePreservesOrdinaryMutation(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["GOLD"] = "100"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "GOLD", "100")
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":
@@ -35,7 +35,7 @@ func TestOmenStatePreservesOrdinaryMutation(t *testing.T) {
 }
 
 func TestOmenStatePreservesDerivedInvisibility(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":
@@ -67,8 +67,8 @@ func TestOmenStatePreservesDerivedInvisibility(t *testing.T) {
 }
 
 func TestOmenStateRestoresShadowedBinding(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":
@@ -101,9 +101,9 @@ func TestOmenStateRestoresShadowedBinding(t *testing.T) {
 }
 
 func TestOmenStateSuccessfulBodyCleanup(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["GOLD"] = "100"
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "GOLD", "100")
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":

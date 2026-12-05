@@ -46,11 +46,11 @@ func assertEphemeralRemoved(
 ) {
 	t.Helper()
 
-	if _, exists := sigils[name]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 		t.Errorf("EPHEMERAL binding %q survived scope exit", name)
 	}
 
-	if _, exists := sigils[sicInvisibleMetaPrefix+name]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, sicInvisibleMetaPrefix+name); exists {
 		t.Errorf("invisibility metadata for %q survived scope exit", name)
 	}
 }
@@ -63,7 +63,7 @@ func assertLifetimeValue(
 ) {
 	t.Helper()
 
-	got, exists := sigils[name]
+	got, exists := fixtureLookupSigilEntry(sigils, name)
 
 	if !exists {
 		t.Fatalf("expected binding %q to exist", name)
@@ -75,7 +75,7 @@ func assertLifetimeValue(
 }
 
 func TestEphemeralLifetimeDirect(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL SIGIL TEMP BE "temporary".
@@ -91,7 +91,7 @@ func TestEphemeralLifetimeDirect(t *testing.T) {
 }
 
 func TestEphemeralLifetimeLet(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL SIGIL TEMP BE "temporary".
@@ -107,7 +107,7 @@ func TestEphemeralLifetimeLet(t *testing.T) {
 }
 
 func TestEphemeralLifetimeExplicitInvisible(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL TEMP BE "private".
@@ -128,7 +128,7 @@ func TestEphemeralLifetimeExplicitInvisible(t *testing.T) {
 }
 
 func TestEphemeralLifetimeDerivedInvisible(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   INVISIBLE SIGIL SOURCE BE "private".
@@ -155,9 +155,9 @@ func TestEphemeralLifetimeDerivedInvisible(t *testing.T) {
 }
 
 func TestEphemeralLifetimePersistentControl(t *testing.T) {
-	sigils := sigilTable{
+	sigils := fixtureSigilTableFromEntries(map[string]string{
 		"EXISTING": "original",
-	}
+	})
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET SIGIL PERSISTENT BE "retained".

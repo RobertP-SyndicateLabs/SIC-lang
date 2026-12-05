@@ -283,7 +283,7 @@ ENDWORK.
 						t,
 						`ROUTE GET "/probe" TO WORK ALTAR_RETURN_PROBE.`,
 						works,
-						make(sigilTable),
+						fixtureNewSigilTable(),
 					)
 
 					req := httptest.NewRequest(
@@ -379,7 +379,7 @@ func TestReturnAltarInline(t *testing.T) {
 				t,
 				routes,
 				"",
-				make(sigilTable),
+				fixtureNewSigilTable(),
 			)
 
 			rec := httptest.NewRecorder()
@@ -409,9 +409,9 @@ func TestReturnAltarInline(t *testing.T) {
 }
 
 func TestReturnAltarRequestIsolation(t *testing.T) {
-	parent := sigilTable{
+	parent := fixtureSigilTableFromEntries(map[string]string{
 		"SHARED": "parent",
-	}
+	})
 
 	works := `
 WORK ALTAR_RETURN_PROBE WITH SIGIL UNUSED AS TEXT:
@@ -465,7 +465,7 @@ ENDWORK.
 			"REQUEST_METHOD",
 			"REQUEST_PATH",
 		} {
-			if _, exists := parent[name]; exists {
+			if _, exists := fixtureLookupSigilEntry(parent, name); exists {
 				t.Errorf(
 					"request state escaped: %s",
 					name,

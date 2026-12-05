@@ -134,7 +134,7 @@ func TestReturnPropagation(t *testing.T) {
 	for _, form := range forms {
 		for _, context := range contexts {
 			t.Run(form.name+"/"+context.name, func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				// Advisory state is independent of explicit failure.
 				if context.name == "IfOmen" {
@@ -179,7 +179,7 @@ func TestReturnPropagation(t *testing.T) {
 					"WRONG_HANDLER",
 					sicOmenTryMetaKey,
 				} {
-					if _, exists := sigils[name]; exists {
+					if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 						t.Errorf(
 							"unexpected surviving binding: %s",
 							name,
@@ -228,7 +228,7 @@ func TestReturnPropagationEmpty(t *testing.T) {
 
 	for _, form := range forms {
 		t.Run(form.name, func(t *testing.T) {
-			sigils := make(sigilTable)
+			sigils := fixtureNewSigilTable()
 
 			body := `
   LET SIGIL COMPLETED BE "yes".
@@ -267,7 +267,7 @@ func TestReturnPropagationEmpty(t *testing.T) {
 				"UNREACHABLE_INNER",
 				"UNREACHABLE_OUTER",
 			} {
-				if _, exists := sigils[name]; exists {
+				if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 					t.Errorf(
 						"execution continued after empty return: %s",
 						name,

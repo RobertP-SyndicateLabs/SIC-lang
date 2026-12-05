@@ -3,7 +3,7 @@ package compiler
 import "testing"
 
 func TestOmenLifetimeRecoveryInheritance(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":
@@ -30,7 +30,7 @@ func TestOmenLifetimeRecoveryInheritance(t *testing.T) {
 }
 
 func TestOmenLifetimeRecoveryInvisible(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":
@@ -56,8 +56,8 @@ func TestOmenLifetimeRecoveryInvisible(t *testing.T) {
 }
 
 func TestOmenLifetimeRecoveryShadowing(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":
@@ -86,8 +86,8 @@ func TestOmenLifetimeRecoveryShadowing(t *testing.T) {
 }
 
 func TestOmenLifetimeExplicitBlockOwnership(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL:
@@ -122,8 +122,8 @@ func TestOmenLifetimeExplicitBlockOwnership(t *testing.T) {
 }
 
 func TestOmenLifetimeNestedOwnership(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":
@@ -163,7 +163,7 @@ func TestOmenLifetimeNestedOwnership(t *testing.T) {
 	assertEphemeralRemoved(t, sigils, "FAILED_INNER")
 	assertEphemeralRemoved(t, sigils, "FAILED_OUTER")
 
-	if _, exists := sigils[sicOmenTryMetaKey]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, sicOmenTryMetaKey); exists {
 		t.Fatal("OMEN context marker leaked")
 	}
 }

@@ -12,7 +12,7 @@ func assertRaisedOmen(t *testing.T, err error, name string) {
 }
 
 func TestOmenPropagationUnhandledRaise(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET SIGIL COMPLETED BE "yes".
@@ -30,8 +30,8 @@ func TestOmenPropagationUnhandledRaise(t *testing.T) {
 }
 
 func TestOmenPropagationMatchingRaise(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["GOLD"] = "100"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "GOLD", "100")
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "explicit_failure":
@@ -63,7 +63,7 @@ func TestOmenPropagationMatchingRaise(t *testing.T) {
 }
 
 func TestOmenPropagationUnmatchedRaise(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "different":
@@ -92,7 +92,7 @@ func TestOmenPropagationUnmatchedRaise(t *testing.T) {
 }
 
 func TestOmenPropagationHandlerlessRaise(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "explicit_failure":
@@ -112,7 +112,7 @@ func TestOmenPropagationHandlerlessRaise(t *testing.T) {
 }
 
 func TestOmenPropagationHandlerlessRuntimeFailure(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "missing":
@@ -133,7 +133,7 @@ func TestOmenPropagationHandlerlessRuntimeFailure(t *testing.T) {
 }
 
 func TestOmenPropagationNearestHandler(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "explicit_failure":
@@ -165,7 +165,7 @@ func TestOmenPropagationNearestHandler(t *testing.T) {
 }
 
 func TestOmenPropagationOuterHandler(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "explicit_failure":
@@ -198,8 +198,8 @@ func TestOmenPropagationOuterHandler(t *testing.T) {
 }
 
 func TestOmenPropagationRecoveryRaise(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   OMEN "explicit_failure":
@@ -242,7 +242,7 @@ func TestOmenPropagationRecoveryRaise(t *testing.T) {
 	assertEphemeralRemoved(t, sigils, "UNREACHABLE")
 	assertEphemeralRemoved(t, sigils, "AFTER_INNER")
 
-	if _, exists := sigils[sicOmenTryMetaKey]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, sicOmenTryMetaKey); exists {
 		t.Fatal("OMEN context marker leaked")
 	}
 }

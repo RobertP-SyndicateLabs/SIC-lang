@@ -6,8 +6,8 @@ import (
 )
 
 func TestEphemeralExitThus(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["EXISTING"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "EXISTING", "original")
 
 	answer, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL TEMP BE "private".
@@ -32,13 +32,13 @@ func TestEphemeralExitThus(t *testing.T) {
 		t.Fatal("derived binding lost invisibility")
 	}
 
-	if _, exists := sigils["UNREACHABLE"]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, "UNREACHABLE"); exists {
 		t.Fatal("execution continued after THUS")
 	}
 }
 
 func TestEphemeralExitSendBack(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	answer, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL SIGIL TEMP BE "temporary".
@@ -60,14 +60,14 @@ func TestEphemeralExitSendBack(t *testing.T) {
 	assertEphemeralRemoved(t, sigils, "TEMP")
 	assertEphemeralRemoved(t, sigils, "PRIVATE")
 
-	if _, exists := sigils["UNREACHABLE"]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, "UNREACHABLE"); exists {
 		t.Fatal("execution continued after SEND BACK")
 	}
 }
 
 func TestEphemeralExitRuntimeError(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["EXISTING"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "EXISTING", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL SIGIL TEMP BE "temporary".
@@ -95,14 +95,14 @@ func TestEphemeralExitRuntimeError(t *testing.T) {
 	}
 
 	for _, name := range []string{"FAILED", "UNREACHABLE"} {
-		if _, exists := sigils[name]; exists {
+		if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 			t.Fatalf("unexpected binding: %s", name)
 		}
 	}
 }
 
 func TestEphemeralExitNestedRuntimeError(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL OUTER BE "outer".
@@ -136,7 +136,7 @@ func TestEphemeralExitNestedRuntimeError(t *testing.T) {
 	}
 
 	for _, name := range []string{"FAILED", "UNREACHABLE"} {
-		if _, exists := sigils[name]; exists {
+		if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 			t.Fatalf("unexpected binding: %s", name)
 		}
 	}

@@ -24,15 +24,15 @@ func evalHandsSource(t *testing.T, src string, sigils sigilTable) string {
 }
 
 func TestHandsTextFunctions(t *testing.T) {
-	sigils := sigilTable{"Name": "  Sic Lang  "}
+	sigils := fixtureSigilTableFromEntries(map[string]string{"Name": "  Sic Lang  "})
 	cases := map[string]string{
-		`LOWER("SIC")`:       "sic",
-		`UPPER("sic")`:       "SIC",
-		`TRIM(Name)`:          "Sic Lang",
-		`LENGTH("SIC")`:      "3",
-		`LENGTH("Sigil")`:    "5",
-		`LOWER(TRIM(Name))`:   "sic lang",
-		`UPPER(TRIM(Name))`:   "SIC LANG",
+		`LOWER("SIC")`:      "sic",
+		`UPPER("sic")`:      "SIC",
+		`TRIM(Name)`:        "Sic Lang",
+		`LENGTH("SIC")`:     "3",
+		`LENGTH("Sigil")`:   "5",
+		`LOWER(TRIM(Name))`: "sic lang",
+		`UPPER(TRIM(Name))`: "SIC LANG",
 	}
 	for src, want := range cases {
 		if got := evalHandsSource(t, src, sigils); got != want {
@@ -43,15 +43,15 @@ func TestHandsTextFunctions(t *testing.T) {
 
 func TestHandsPredicateFunctions(t *testing.T) {
 	cases := map[string]string{
-		`CONTAINS("SIC language", "lang")`:       "true",
-		`CONTAINS("SIC language", "missing")`:    "false",
-		`STARTS_WITH("SIC language", "SIC")`:     "true",
+		`CONTAINS("SIC language", "lang")`:        "true",
+		`CONTAINS("SIC language", "missing")`:     "false",
+		`STARTS_WITH("SIC language", "SIC")`:      "true",
 		`STARTS_WITH("SIC language", "language")`: "false",
 		`ENDS_WITH("SIC language", "language")`:   "true",
 		`ENDS_WITH("SIC language", "SIC")`:        "false",
 	}
 	for src, want := range cases {
-		if got := evalHandsSource(t, src, make(sigilTable)); got != want {
+		if got := evalHandsSource(t, src, fixtureNewSigilTable()); got != want {
 			t.Fatalf("%s = %q, want %q", src, got, want)
 		}
 	}

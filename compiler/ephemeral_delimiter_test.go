@@ -3,7 +3,7 @@ package compiler
 import "testing"
 
 func TestEphemeralDelimiterInsideIf(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF 1 EQUALS 1 THEN:
@@ -33,7 +33,7 @@ func TestEphemeralDelimiterInsideIf(t *testing.T) {
 }
 
 func TestEphemeralDelimiterInsideElse(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF 1 EQUALS 0 THEN:
@@ -62,7 +62,7 @@ func TestEphemeralDelimiterInsideElse(t *testing.T) {
 }
 
 func TestEphemeralDelimiterSkippedIf(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF 1 EQUALS 0 THEN:
@@ -93,7 +93,7 @@ func TestEphemeralDelimiterSkippedIf(t *testing.T) {
 }
 
 func TestEphemeralDelimiterInsideWhile(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET SIGIL COUNTER BE 0.
@@ -121,7 +121,7 @@ func TestEphemeralDelimiterInsideWhile(t *testing.T) {
 }
 
 func TestEphemeralDelimiterInsideIfOmen(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 	// Seed advisory state independently of RAISE.
 	raiseOmen(sigils, "scope_probe")
 
@@ -154,7 +154,7 @@ func TestEphemeralDelimiterInsideIfOmen(t *testing.T) {
 }
 
 func TestEphemeralDelimiterSkippedIfOmen(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF OMEN "absent_probe" IS PRESENT THEN:
@@ -185,7 +185,7 @@ func TestEphemeralDelimiterSkippedIfOmen(t *testing.T) {
 }
 
 func TestEphemeralDelimiterNestedIf(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF 1 EQUALS 1 THEN:

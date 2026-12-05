@@ -6,7 +6,7 @@ import (
 )
 
 func TestEphemeralChoirBindChantLifetime(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   CHOIR:
@@ -25,7 +25,7 @@ func TestEphemeralChoirBindChantLifetime(t *testing.T) {
 }
 
 func TestEphemeralChoirBindChantInvisible(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   CHOIR:
@@ -49,7 +49,7 @@ func TestEphemeralChoirBindChantInvisible(t *testing.T) {
 }
 
 func TestEphemeralChoirBindChantNestedScope(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL SIGIL OUTER BE "outer_value".
@@ -82,14 +82,14 @@ func TestEphemeralChoirBindChantNestedScope(t *testing.T) {
 	assertEphemeralRemoved(t, sigils, "INNER")
 	assertEphemeralRemoved(t, sigils, "OUTER")
 
-	if _, exists := sigils["UNEXPECTED"]; exists {
+	if _, exists := fixtureLookupSigilEntry(sigils, "UNEXPECTED"); exists {
 		t.Fatal("assignment from expired INNER succeeded")
 	}
 }
 
 func TestEphemeralChoirBindChantPersistentControl(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["EXISTING"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "EXISTING", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL SIGIL OUTER BE "outer_value".
@@ -120,8 +120,8 @@ func TestEphemeralChoirBindChantPersistentControl(t *testing.T) {
 }
 
 func TestEphemeralChoirBindChantErrorCleanup(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["EXISTING"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "EXISTING", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL OUTER BE "outer_value".
@@ -153,7 +153,7 @@ func TestEphemeralChoirBindChantErrorCleanup(t *testing.T) {
 	assertEphemeralRemoved(t, sigils, "OUTER")
 
 	for _, name := range []string{"UNEXPECTED", "AFTER_CHOIR"} {
-		if _, exists := sigils[name]; exists {
+		if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 			t.Fatalf("unexpected binding after error: %s", name)
 		}
 	}
@@ -210,7 +210,7 @@ ENDWORK.
 		t.Fatal("MAIN WORK not found")
 	}
 
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := execWork(prog, mainWork, sigils, true)
 

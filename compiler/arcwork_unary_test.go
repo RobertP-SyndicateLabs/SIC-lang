@@ -194,10 +194,10 @@ func TestArcworkUnaryStoredResult(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			sigils := sigilTable{
+			sigils := fixtureSigilTableFromEntries(map[string]string{
 				"result":  "0",
 				"operand": tc.operand,
-			}
+			})
 
 			if tc.protected {
 				markInvisibleSigil(sigils, "operand")
@@ -233,7 +233,7 @@ func TestArcworkUnaryStoredResult(t *testing.T) {
 				t.Fatal("incorrect token consumption")
 			}
 
-			if sigils["result"] != tc.want {
+			if got, _ := fixtureLookupSigilEntry(sigils, "result"); got != tc.want {
 				t.Fatal("incorrect exact stored INTEGER")
 			}
 

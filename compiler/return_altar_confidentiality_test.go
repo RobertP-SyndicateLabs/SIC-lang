@@ -114,9 +114,9 @@ LET EPHEMERAL INVISIBLE SIGIL TEMP BE "` + private + `".
 				}
 
 				t.Run(tc.name, func(t *testing.T) {
-					parent := sigilTable{
+					parent := fixtureSigilTableFromEntries(map[string]string{
 						"PUBLIC_VALUE": "public_probe",
-					}
+					})
 
 					setSigilInvisible(
 						parent, "PARENT_SECRET", private,

@@ -89,7 +89,7 @@ func setRequestSigil(sigils sigilTable, name, value string) {
 	if sigils == nil || name == "" {
 		return
 	}
-	sigils[name] = clampSigilValue(value)
+	writeSigilEntry(sigils, name, clampSigilValue(value))
 	markInvisibleSigil(sigils, name)
 }
 
@@ -104,16 +104,15 @@ var entangledCores = map[string]bool{}
 type sigilTable map[string]string
 
 func getSigil(sigils sigilTable, name string) (string, bool) {
-	v, ok := sigils[name]
-	return v, ok
+	return lookupSigilEntry(sigils, name)
 }
 
 func setSigil(sigils sigilTable, name, v string) {
-	sigils[name] = v
+	writeSigilEntry(sigils, name, v)
 }
 
 func getSigilInt(sigils sigilTable, name string) (sicInteger, error) {
-	raw, ok := sigils[name]
+	raw, ok := lookupSigilEntry(sigils, name)
 	if !ok || raw == "" {
 		return integerFromInt64(0), nil
 	}
@@ -139,7 +138,7 @@ func getSigilInt(sigils sigilTable, name string) (sicInteger, error) {
 }
 
 func setSigilInt(sigils sigilTable, name string, v sicInteger) {
-	sigils[name] = v.String()
+	writeSigilEntry(sigils, name, v.String())
 }
 
 const sicInvisibleMetaPrefix = "__SIC_META_INVISIBLE__"
@@ -149,7 +148,7 @@ func isInvisibleSigil(sigils sigilTable, name string) bool {
 	if sigils == nil || name == "" {
 		return false
 	}
-	_, ok := sigils[sicInvisibleMetaPrefix+name]
+	_, ok := lookupSigilEntry(sigils, sicInvisibleMetaPrefix+name)
 	return ok
 }
 
@@ -158,7 +157,7 @@ func markInvisibleSigil(sigils sigilTable, name string) {
 	if sigils == nil || name == "" {
 		return
 	}
-	sigils[sicInvisibleMetaPrefix+name] = "1"
+	writeSigilEntry(sigils, sicInvisibleMetaPrefix+name, "1")
 }
 
 // unmarkInvisibleSigil removes invisibility from `name` (optional, but handy).
@@ -166,7 +165,7 @@ func unmarkInvisibleSigil(sigils sigilTable, name string) {
 	if sigils == nil || name == "" {
 		return
 	}
-	delete(sigils, sicInvisibleMetaPrefix+name)
+	deleteSigilEntry(sigils, sicInvisibleMetaPrefix+name)
 }
 
 // setSigilInvisible sets a sigil value and marks it invisible.
@@ -178,17 +177,17 @@ func setSigilInvisible(sigils sigilTable, name, v string) {
 // cloneVisibleSigils copies only visible sigils from src->dst.
 // It also skips all internal meta keys.
 func cloneVisibleSigils(dst, src sigilTable) {
-	for k, v := range src {
+	rangeSigilEntries(src, func(k, v string) {
 		// skip meta keys entirely
 		if strings.HasPrefix(k, sicInvisibleMetaPrefix) {
-			continue
+			return
 		}
 		// skip invisibles by default
 		if isInvisibleSigil(src, k) {
-			continue
+			return
 		}
-		dst[k] = v
-	}
+		writeSigilEntry(dst, k, v)
+	})
 }
 
 const sicOmenSealedWork = "sealed_work"
@@ -299,7 +298,7 @@ func inOmenTry(sigils sigilTable) bool {
 	if sigils == nil {
 		return false
 	}
-	_, ok := sigils[sicOmenTryMetaKey]
+	_, ok := lookupSigilEntry(sigils, sicOmenTryMetaKey)
 	return ok
 }
 
@@ -314,11 +313,7 @@ func (e *omenError) Error() string {
 
 // cloneSigils makes a shallow copy of the sigil table.
 func cloneSigils(in sigilTable) sigilTable {
-	out := make(sigilTable, len(in))
-	for k, v := range in {
-		out[k] = v
-	}
-	return out
+	return snapshotSigilEntries(in)
 }
 
 // ---- OMEN STORAGE (layered on sigils) ----
@@ -330,20 +325,20 @@ func raiseOmen(sigils sigilTable, name string) {
 }
 
 func clearOmen(sigils sigilTable, name string) {
-	delete(sigils, omenPrefix+name)
+	deleteSigilEntry(sigils, omenPrefix+name)
 }
 
 func omenPresent(sigils sigilTable, name string) bool {
-	v, ok := sigils[omenPrefix+name]
+	v, ok := lookupSigilEntry(sigils, omenPrefix+name)
 	return ok && v != "" && v != "0"
 }
 
 func clearAllOmens(sigils sigilTable) {
-	for k := range sigils {
+	rangeSigilEntries(sigils, func(k, _ string) {
 		if strings.HasPrefix(k, omenPrefix) {
-			delete(sigils, k)
+			deleteSigilEntry(sigils, k)
 		}
-	}
+	})
 }
 
 // ---- PUBLIC ENTRYPOINT ----
@@ -386,7 +381,7 @@ func interpretProgram(prog *Program) error {
 		return fmt.Errorf("no MAIN Work found")
 	}
 
-	sigils := make(sigilTable)
+	sigils := newSigilTable()
 	_, err := execWork(prog, mainWork, sigils, false)
 	return err
 }
@@ -1256,7 +1251,7 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 		name := nameTok.Lexeme
 		*i++
 
-		val, ok := sigils[name]
+		val, ok := lookupSigilEntry(sigils, name)
 		if !ok {
 			if inOmenTry(sigils) {
 				return exprValue{}, &omenError{name: "missing"} // OMEN "missing"
@@ -1297,7 +1292,7 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 				nameTok.File, nameTok.Line, nameTok.Column)
 		}
 
-		val, ok := sigils[name]
+		val, ok := lookupSigilEntry(sigils, name)
 		if !ok {
 			if inOmenTry(sigils) {
 				return exprValue{}, &omenError{name: "missing"} // OMEN "missing"
@@ -1342,7 +1337,7 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 			return v, nil
 		}
 
-		val, ok := sigils[tok.Lexeme]
+		val, ok := lookupSigilEntry(sigils, tok.Lexeme)
 		if !ok {
 			if inOmenTry(sigils) {
 				return exprValue{}, &omenError{name: "missing"} // OMEN "missing"
@@ -1431,33 +1426,13 @@ func (scope ephemeralScope) capture(sigils sigilTable, name string) {
 		return
 	}
 
-	value, existed := sigils[name]
-	invisibleValue, hadInvisible := sigils[sicInvisibleMetaPrefix+name]
-
-	scope[name] = bindingSnapshot{
-		value:          value,
-		existed:        existed,
-		invisibleValue: invisibleValue,
-		hadInvisible:   hadInvisible,
-	}
+	scope[name] = captureSigilBinding(sigils, name)
 }
 
 // restore relinquishes temporary bindings without destroying predecessors.
 func (scope ephemeralScope) restore(sigils sigilTable) {
 	for name, snapshot := range scope {
-		if snapshot.existed {
-			sigils[name] = snapshot.value
-		} else {
-			delete(sigils, name)
-		}
-
-		metaKey := sicInvisibleMetaPrefix + name
-
-		if snapshot.hadInvisible {
-			sigils[metaKey] = snapshot.invisibleValue
-		} else {
-			delete(sigils, metaKey)
-		}
+		restoreSigilBinding(sigils, name, snapshot)
 	}
 }
 
@@ -3243,18 +3218,18 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 	// ONLY while running the protected body.
 	// ------------------------------
 	if sigils == nil {
-		sigils = make(sigilTable)
+		sigils = newSigilTable()
 	}
 	// Preserve the enclosing OMEN context across nested execution.
-	previousOmenContext, hadOmenContext := sigils[sicOmenTryMetaKey]
-	sigils[sicOmenTryMetaKey] = "1"
+	previousOmenContext, hadOmenContext := lookupSigilEntry(sigils, sicOmenTryMetaKey)
+	writeSigilEntry(sigils, sicOmenTryMetaKey, "1")
 
 	outcome, raised, err := execBlockWithOmen(prog, tokens[bodyStart:tryEnd], sigils)
 
 	if hadOmenContext {
-		sigils[sicOmenTryMetaKey] = previousOmenContext
+		writeSigilEntry(sigils, sicOmenTryMetaKey, previousOmenContext)
 	} else {
-		delete(sigils, sicOmenTryMetaKey)
+		deleteSigilEntry(sigils, sicOmenTryMetaKey)
 	}
 
 	if err != nil {
@@ -3902,12 +3877,10 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 
 	// ---- SNAPSHOT ONCE (determinism) ----
 	// baseSnapshot is what every task sees (then each gets its own copy).
-	baseSnapshot := make(sigilTable)
+	baseSnapshot := newSigilTable()
 	if inheritInvisible {
 		// Copy everything including invisibility meta markers.
-		for k, v := range sigils {
-			baseSnapshot[k] = v
-		}
+		copySigilEntries(baseSnapshot, sigils)
 	} else {
 		// Default: only visible sigils.
 		cloneVisibleSigils(baseSnapshot, sigils)
@@ -3947,10 +3920,8 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 				defer wg.Done()
 				for jb := range jobs {
 					// Per-task env: clone the snapshot into a new environment
-					taskSigils := make(sigilTable, len(baseSnapshot)+8)
-					for k, v := range baseSnapshot {
-						taskSigils[k] = v
-					}
+					taskSigils := newSigilTableWithCapacity(countSigilEntries(baseSnapshot) + 8)
+					copySigilEntries(taskSigils, baseSnapshot)
 
 					// Execute the SUMMON statement using the per-task environment
 					_, err := execSummonStmt(prog, tokens, jb.startIdx, taskSigils)
@@ -4016,7 +3987,7 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 // choirWorkerCount reads a SIGIL override, else uses runtime default.
 // Suggested: SIGIL CHOIR_WORKERS BE 4.
 func choirWorkerCount(sigils sigilTable) int {
-	raw, ok := sigils["CHOIR_WORKERS"]
+	raw, ok := lookupSigilEntry(sigils, "CHOIR_WORKERS")
 	if !ok || strings.TrimSpace(raw) == "" {
 		// Default: a sane small number for edge devices (phone).
 		// You can later switch to runtime.NumCPU().
@@ -4135,7 +4106,7 @@ func getInternalSigil(sigils sigilTable, name string) (string, bool) {
 	if sigils == nil || name == "" {
 		return "", false
 	}
-	v, ok := sigils[name]
+	v, ok := lookupSigilEntry(sigils, name)
 	return v, ok
 }
 
@@ -4231,28 +4202,28 @@ func applyResponseHeaders(w http.ResponseWriter, sigils sigilTable) {
 		return
 	}
 
-	for k, v := range sigils {
+	rangeSigilEntries(sigils, func(k, v string) {
 		if strings.HasPrefix(k, sicInvisibleMetaPrefix) {
-			continue
+			return
 		}
 		if !strings.HasPrefix(k, sicResponseHeaderPrefix) {
-			continue
+			return
 		}
 
 		name := strings.TrimPrefix(k, sicResponseHeaderPrefix)
 		name = strings.ReplaceAll(name, "_", "-")
 		name = strings.TrimSpace(name)
 		if name == "" {
-			continue
+			return
 		}
 
 		if isDisallowedResponseHeader(name) {
 			// silently ignore (or you could raise an OMEN later)
-			continue
+			return
 		}
 
 		w.Header().Set(name, cleanHeaderValue(v))
-	}
+	})
 }
 
 // ---------------- ALTAR / ROUTE Canticle ----------------
@@ -4649,7 +4620,7 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 					return
 				}
 
-				child := make(sigilTable)
+				child := newSigilTable()
 				cloneVisibleSigils(child, parent)
 				injectRequestSigils(child, r)
 
@@ -4733,7 +4704,7 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 					return
 				}
 
-				child := make(sigilTable)
+				child := newSigilTable()
 				cloneVisibleSigils(child, parent)
 				injectRequestSigils(child, r)
 
@@ -4907,13 +4878,13 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 	// Build child environment:
 	// - inherit only VISIBLE sigils by default
 	// - set the first param to argVal if present
-	childSigils := make(sigilTable)
+	childSigils := newSigilTable()
 	cloneVisibleSigils(childSigils, sigils)
 
 	// If the callee expects a first parameter, bind it.
 	if len(target.SigilParams) > 0 {
 		param := target.SigilParams[0]
-		childSigils[param] = argVal
+		writeSigilEntry(childSigils, param, argVal)
 
 		// If caller explicitly referenced an invisible sigil as the arg,
 		// that is an intentional copy into the callee param; keep it invisible.
@@ -4957,7 +4928,7 @@ func evalExpr(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 
 	switch leftTok.Type {
 	case TOK_IDENT:
-		v, ok := sigils[leftTok.Lexeme]
+		v, ok := lookupSigilEntry(sigils, leftTok.Lexeme)
 		if !ok {
 			return "", 0, fmt.Errorf("unknown SIGIL %s at %s:%d:%d",
 				leftTok.Lexeme, leftTok.File, leftTok.Line, leftTok.Column)
@@ -4997,7 +4968,7 @@ func evalExpr(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 
 	switch rightTok.Type {
 	case TOK_IDENT:
-		v, ok := sigils[rightTok.Lexeme]
+		v, ok := lookupSigilEntry(sigils, rightTok.Lexeme)
 		if !ok {
 			return "", 0, fmt.Errorf("unknown SIGIL %s", rightTok.Lexeme)
 		}

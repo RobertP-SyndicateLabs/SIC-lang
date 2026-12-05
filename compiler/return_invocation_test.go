@@ -80,7 +80,7 @@ ENDWORK.
 `
 
 			t.Run("Expression", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				answer, err := runReturnInvocationSource(
 					t,
@@ -111,7 +111,7 @@ ENDWORK.
 			})
 
 			t.Run("Standalone", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				answer, err := runReturnInvocationSource(
 					t,
@@ -138,7 +138,7 @@ ENDWORK.
 			})
 
 			t.Run("EmptyReturn", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				works := `
 WORK CHILD WITH SIGIL ARG AS TEXT:
@@ -179,7 +179,7 @@ ENDWORK.
 			})
 
 			t.Run("NormalCompletion", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				works := `
 WORK CHILD WITH SIGIL ARG AS TEXT:
@@ -216,7 +216,7 @@ ENDWORK.
 			})
 
 			t.Run("NestedInvocation", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				works := child + `
 WORK MIDDLE WITH SIGIL ARG AS TEXT:
@@ -259,7 +259,7 @@ ENDWORK.
 			})
 
 			t.Run("StateIsolation", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				answer, err := runReturnInvocationSource(
 					t,
@@ -304,13 +304,13 @@ ENDWORK.
 				assertEphemeralRemoved(t, sigils, "OUTER")
 				assertEphemeralRemoved(t, sigils, "TEMP")
 
-				if _, exists := sigils["CHILD_ONLY"]; exists {
+				if _, exists := fixtureLookupSigilEntry(sigils, "CHILD_ONLY"); exists {
 					t.Error("child state escaped invocation")
 				}
 			})
 
 			t.Run("OmenPropagation", func(t *testing.T) {
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				works := `
 WORK CHILD WITH SIGIL ARG AS TEXT:
@@ -363,7 +363,7 @@ ENDWORK.
 					"UNREACHABLE",
 					sicOmenTryMetaKey,
 				} {
-					if _, exists := sigils[name]; exists {
+					if _, exists := fixtureLookupSigilEntry(sigils, name); exists {
 						t.Errorf("unexpected binding: %s", name)
 					}
 				}
@@ -379,7 +379,7 @@ ENDWORK.
 					entangledCores = previous
 				}()
 
-				sigils := make(sigilTable)
+				sigils := fixtureNewSigilTable()
 
 				works := `
 WORK CHILD WITH SIGIL ARG AS TEXT:
@@ -424,7 +424,7 @@ ENDWORK.
 
 				assertEphemeralRemoved(t, sigils, "OUTER")
 
-				if _, exists := sigils["UNREACHABLE"]; exists {
+				if _, exists := fixtureLookupSigilEntry(sigils, "UNREACHABLE"); exists {
 					t.Error("caller continued after failure")
 				}
 

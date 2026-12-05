@@ -6,8 +6,8 @@ import (
 )
 
 func TestEphemeralCollisionLetRestore(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL SIGIL TARGET BE "temporary".
@@ -27,8 +27,8 @@ func TestEphemeralCollisionLetRestore(t *testing.T) {
 }
 
 func TestEphemeralCollisionDirectRestore(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL SIGIL TARGET BE "temporary".
@@ -44,8 +44,8 @@ func TestEphemeralCollisionDirectRestore(t *testing.T) {
 }
 
 func TestEphemeralCollisionNestedRestore(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL SIGIL TARGET BE "outer".
@@ -68,7 +68,7 @@ func TestEphemeralCollisionNestedRestore(t *testing.T) {
 }
 
 func TestEphemeralCollisionInvisibleRestore(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 	setSigilInvisible(sigils, "TARGET", "original_private")
 
 	_, err := runEphemeralLifetimeSource(t, `
@@ -93,8 +93,8 @@ func TestEphemeralCollisionInvisibleRestore(t *testing.T) {
 }
 
 func TestEphemeralCollisionPublicRestore(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   EPHEMERAL:
@@ -124,8 +124,8 @@ func TestEphemeralCollisionPublicRestore(t *testing.T) {
 }
 
 func TestEphemeralCollisionRepeatedDeclaration(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL SIGIL TARGET BE "first".
@@ -157,7 +157,7 @@ func TestEphemeralCollisionRepeatedDeclaration(t *testing.T) {
 }
 
 func TestEphemeralCollisionErrorRestore(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 	setSigilInvisible(sigils, "TARGET", "original_private")
 
 	_, err := runEphemeralLifetimeSource(t, `
@@ -185,8 +185,8 @@ func TestEphemeralCollisionErrorRestore(t *testing.T) {
 }
 
 func TestEphemeralCollisionReturnRestore(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	answer, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL SIGIL TARGET BE "temporary".
@@ -207,8 +207,8 @@ func TestEphemeralCollisionReturnRestore(t *testing.T) {
 }
 
 func TestEphemeralCollisionInheritedScope(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   IF 1 EQUALS 1 THEN:
@@ -227,7 +227,7 @@ func TestEphemeralCollisionInheritedScope(t *testing.T) {
 }
 
 func TestEphemeralCollisionFailedInitializer(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 	setSigilInvisible(sigils, "TARGET", "original_private")
 
 	_, err := runEphemeralLifetimeSource(t, `
@@ -247,8 +247,8 @@ func TestEphemeralCollisionFailedInitializer(t *testing.T) {
 }
 
 func TestEphemeralCollisionEmptyPredecessor(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = ""
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "")
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL INVISIBLE SIGIL TARGET BE "temporary".
@@ -272,7 +272,7 @@ func TestEphemeralCollisionEmptyPredecessor(t *testing.T) {
 }
 
 func TestEphemeralCollisionRepeatedNewBinding(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL SIGIL TARGET BE "first".
@@ -294,7 +294,7 @@ func TestEphemeralCollisionRepeatedNewBinding(t *testing.T) {
 }
 
 func TestEphemeralCollisionDirectFailedInitializer(t *testing.T) {
-	sigils := make(sigilTable)
+	sigils := fixtureNewSigilTable()
 	setSigilInvisible(sigils, "TARGET", "original_private")
 
 	_, err := runEphemeralLifetimeSource(t, `
@@ -314,8 +314,8 @@ func TestEphemeralCollisionDirectFailedInitializer(t *testing.T) {
 }
 
 func TestEphemeralCollisionNestedErrorRestore(t *testing.T) {
-	sigils := make(sigilTable)
-	sigils["TARGET"] = "original"
+	sigils := fixtureNewSigilTable()
+	fixtureWriteSigilEntry(sigils, "TARGET", "original")
 
 	_, err := runEphemeralLifetimeSource(t, `
   LET EPHEMERAL SIGIL TARGET BE "outer".
