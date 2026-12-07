@@ -79,3 +79,18 @@ Security is not an afterthought.
 It is part of the ritual.
 
 Thank you for helping keep SIC disciplined and safe.
+
+## Developer Preview Status
+
+The Phase 7D / R4 development milestone is an experimental
+developer preview, not a new general-availability release.
+
+The existing supported-version policy above is retained
+pending an explicit maintainer support-policy update.
+
+Passing regression and contextual qualification does not
+constitute a security certification.
+
+Current security boundaries and outstanding capability
+requirements are described in
+[Security and Capabilities](SECURITY_CAPABILITIES.md).

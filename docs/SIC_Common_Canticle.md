@@ -15,7 +15,8 @@ WORK SIGIL_RITES WITH SIGIL UNUSED AS TEXT:
     SAY: "  LET SIGIL name BE <expr>.".
     SAY: "  EPHEMERAL SIGIL name BE <expr>.".
     SAY: "  INVISIBLE SIGIL name BE <expr>.".
-    SAY: "  SIGILs hold string values; expressions may interpret them.".
+    SAY: "  SIGILs preserve applicable textual behavior.".
+    SAY: "  The runtime may retain canonical INTEGER values.".
     SAY: "  EPHEMERAL bindings belong to a lifetime owner.".
     SAY: "  Owner exit removes temporary bindings or restores predecessors.".
     SAY: "  Cleanup also restores predecessor visibility metadata.".
@@ -25,6 +26,8 @@ WORK SIGIL_RITES WITH SIGIL UNUSED AS TEXT:
     SAY: "  Default child inheritance excludes INVISIBLE bindings.".
     SAY: "  Explicit protected arguments retain their classification.".
     SAY: "  Tainted SAY and WORK return expressions become [REDACTED].".
+    SAY: "  Protected SCRIBE and LOG expressions are redacted.".
+    SAY: "  Standalone FALLS_TO_RUIN output preserves redaction.".
     SAY: "  Confidentiality classification is not complete authorization.".
 ENDWORK
 
@@ -209,3 +212,18 @@ Migration and compatibility rules remain to be specified.
 - [Language Semantics](../SEMANTICS.md)
 - [Operational Semantics](../SEMANTICS_v0.4.md)
 - [Security and Capabilities](../SECURITY_CAPABILITIES.md)
+
+## Phase 7D — Representation Integrity
+
+The R4 developer preview preserves the language's established
+rites while refining their internal execution.
+
+Exact INTEGER arithmetic, canonical value retention,
+representation-aware state transfer and visible environment
+construction form part of the adopted runtime.
+
+The ceremonial vocabulary remains distinct from its internal
+representation.
+
+- [Runtime Architecture](RUNTIME_ARCHITECTURE.md)
+- [Research and Validation](RESEARCH_VALIDATION.md)

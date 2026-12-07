@@ -156,6 +156,9 @@ WEAVE is sequential orchestration; it still uses SUMMON semantics per summon sta
 Relevant information-disclosure channels include:
 
 - SAY output.
+- SCRIBE output.
+- LOG output.
+- Standalone FALLS_TO_RUIN expression output.
 - SEND BACK and THUS WE ANSWER return values.
 - SUMMON result transfer.
 - ALTAR mapped WORK response expressions.
@@ -189,6 +192,16 @@ These policies are not currently configurable.
 
 Phase 7C verifies ordinary return-expression confidentiality
 across WORK, SUMMON, orchestration, and ALTAR boundaries.
+
+Phase 7D extends explicit-flow confidentiality verification
+to SCRIBE, LOG and standalone FALLS_TO_RUIN output, and
+addresses selected ARCWORK and representation-transfer paths.
+
+R4 preserves the established visibility classification model
+while optimizing marker lookup and visible snapshot construction.
+
+These changes do not constitute a new capability authorization
+system or a comprehensive information-flow security proof.
 
 This does not establish comprehensive information-flow
 security.
@@ -298,3 +311,21 @@ It is not currently implemented or verified.
 
 Future syntax remains subject to canonical language
 vocabulary and structural-delimiter specification.
+
+## Representation and Memory Boundaries
+
+Retained canonical values must preserve the confidentiality
+classification associated with their SIGIL bindings.
+
+Visibility lookup does not require rendering the marker value.
+
+Environment construction excludes invisible bindings and
+reserved visibility markers where the default visible-only
+inheritance rule applies.
+
+Logical cleanup and bounded retained-heap observations
+must not be interpreted as secure memory erasure.
+
+Complete diagnostic containment, implicit-flow protection,
+response-control authorization and concurrent isolation
+remain separate security objectives.

@@ -28,7 +28,7 @@ func TestFixtureSnapshotSigilEntries(t *testing.T) {
 	})
 
 	t.Run("CompleteRawState", func(t *testing.T) {
-		sigils := sigilTable{
+		sigils := fixtureSigilTableFromEntries(map[string]string{
 			"":                                   "empty-name",
 			"EMPTY":                              "",
 			"TEXT":                               "  00042  ",
@@ -37,7 +37,7 @@ func TestFixtureSnapshotSigilEntries(t *testing.T) {
 			sicInvisibleMetaPrefix + "PROTECTED": "custom-marker",
 			sicInvisibleMetaPrefix + "ORPHAN":    "",
 			sicInvisibleMetaPrefix + "ABSENT":    "orphan-marker",
-		}
+		})
 
 		want := map[string]string{
 			"":                                   "empty-name",
@@ -57,18 +57,18 @@ func TestFixtureSnapshotSigilEntries(t *testing.T) {
 	})
 
 	t.Run("SourceMutation", func(t *testing.T) {
-		sigils := sigilTable{
+		sigils := fixtureSigilTableFromEntries(map[string]string{
 			"VALUE":                          "original",
 			"REMOVE":                         "",
 			sicInvisibleMetaPrefix + "VALUE": "original-marker",
-		}
+		})
 
 		got := fixtureSnapshotSigilEntries(sigils)
 
-		sigils["VALUE"] = "changed"
+		fixtureWriteSigilEntry(sigils, "VALUE", "changed")
 		delete(sigils, "REMOVE")
-		sigils["NEW"] = "added"
-		sigils[sicInvisibleMetaPrefix+"VALUE"] = "changed-marker"
+		fixtureWriteSigilEntry(sigils, "NEW", "added")
+		fixtureWriteSigilEntry(sigils, sicInvisibleMetaPrefix+"VALUE", "changed-marker")
 
 		want := map[string]string{
 			"VALUE":                          "original",
@@ -82,11 +82,11 @@ func TestFixtureSnapshotSigilEntries(t *testing.T) {
 	})
 
 	t.Run("SnapshotMutation", func(t *testing.T) {
-		sigils := sigilTable{
+		sigils := fixtureSigilTableFromEntries(map[string]string{
 			"VALUE":                          "original",
 			"REMOVE":                         "",
 			sicInvisibleMetaPrefix + "VALUE": "original-marker",
-		}
+		})
 
 		got := fixtureSnapshotSigilEntries(sigils)
 
@@ -95,11 +95,11 @@ func TestFixtureSnapshotSigilEntries(t *testing.T) {
 		got["NEW"] = "added"
 		got[sicInvisibleMetaPrefix+"VALUE"] = "changed-marker"
 
-		want := sigilTable{
+		want := fixtureSigilTableFromEntries(map[string]string{
 			"VALUE":                          "original",
 			"REMOVE":                         "",
 			sicInvisibleMetaPrefix + "VALUE": "original-marker",
-		}
+		})
 
 		if !reflect.DeepEqual(sigils, want) {
 			t.Fatal("snapshot mutation changed source environment")

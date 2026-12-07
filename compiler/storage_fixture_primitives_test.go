@@ -14,53 +14,53 @@ func TestFixtureDeleteSigilEntry(t *testing.T) {
 	}{
 		{
 			"ExistingEntry",
-			sigilTable{"target": "value", "other": "keep"},
+			fixtureSigilTableFromEntries(map[string]string{"target": "value", "other": "keep"}),
 			"target",
-			sigilTable{"other": "keep"},
+			fixtureSigilTableFromEntries(map[string]string{"other": "keep"}),
 		},
 		{
 			"MissingEntry",
-			sigilTable{"other": "keep"},
+			fixtureSigilTableFromEntries(map[string]string{"other": "keep"}),
 			"target",
-			sigilTable{"other": "keep"},
+			fixtureSigilTableFromEntries(map[string]string{"other": "keep"}),
 		},
 		{
 			"EmptyName",
-			sigilTable{"": "value", "other": "keep"},
+			fixtureSigilTableFromEntries(map[string]string{"": "value", "other": "keep"}),
 			"",
-			sigilTable{"other": "keep"},
+			fixtureSigilTableFromEntries(map[string]string{"other": "keep"}),
 		},
 		{
 			"EmptyPayload",
-			sigilTable{"target": ""},
+			fixtureSigilTableFromEntries(map[string]string{"target": ""}),
 			"target",
-			sigilTable{},
+			fixtureSigilTableFromEntries(map[string]string{}),
 		},
 		{
 			"PreserveVisibilityMarker",
-			sigilTable{
+			fixtureSigilTableFromEntries(map[string]string{
 				"target":                       "secret",
 				"__SIC_META_INVISIBLE__target": "",
 				"other":                        "keep",
-			},
+			}),
 			"target",
-			sigilTable{
+			fixtureSigilTableFromEntries(map[string]string{
 				"__SIC_META_INVISIBLE__target": "",
 				"other":                        "keep",
-			},
+			}),
 		},
 		{
 			"DeleteMetadataIndependently",
-			sigilTable{
+			fixtureSigilTableFromEntries(map[string]string{
 				"target":                       "secret",
 				"__SIC_META_INVISIBLE__target": "custom",
 				"__SIC_META_INVISIBLE__other":  "",
-			},
+			}),
 			"__SIC_META_INVISIBLE__target",
-			sigilTable{
+			fixtureSigilTableFromEntries(map[string]string{
 				"target":                      "secret",
 				"__SIC_META_INVISIBLE__other": "",
-			},
+			}),
 		},
 		{
 			"NilEnvironment",
@@ -97,44 +97,44 @@ func TestFixtureCountSigilEntries(t *testing.T) {
 		},
 		{
 			"EmptyEnvironment",
-			sigilTable{},
+			fixtureSigilTableFromEntries(map[string]string{}),
 			0,
 		},
 		{
 			"OrdinaryEntry",
-			sigilTable{"alpha": "value"},
+			fixtureSigilTableFromEntries(map[string]string{"alpha": "value"}),
 			1,
 		},
 		{
 			"EmptyNameAndPayload",
-			sigilTable{"": ""},
+			fixtureSigilTableFromEntries(map[string]string{"": ""}),
 			1,
 		},
 		{
 			"ProtectedBinding",
-			sigilTable{
+			fixtureSigilTableFromEntries(map[string]string{
 				"alpha":                       "secret",
 				"__SIC_META_INVISIBLE__alpha": "",
-			},
+			}),
 			2,
 		},
 		{
 			"OrphanMetadata",
-			sigilTable{
+			fixtureSigilTableFromEntries(map[string]string{
 				"__SIC_META_INVISIBLE__missing": "custom",
-			},
+			}),
 			1,
 		},
 		{
 			"MixedRawEntries",
-			sigilTable{
+			fixtureSigilTableFromEntries(map[string]string{
 				"":                            "",
 				"alpha":                       "\x00\xff",
 				"__SIC_META_INVISIBLE__alpha": "custom",
 				"__SIC_META_INVISIBLE__other": "",
 				"__OMEN__:failure":            "0",
 				"RESPONSE_BODY":               "",
-			},
+			}),
 			6,
 		},
 	}

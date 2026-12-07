@@ -193,3 +193,29 @@ concurrent request safety require further hardening.
 - [Security and Capabilities](../SECURITY_CAPABILITIES.md)
 - [Common Canticle](../docs/SIC_Common_Canticle.md)
 - [Project README](../README.md)
+
+## Phase 7D / R4 Contextual Qualification
+
+The final contextual campaign accepted:
+
+- 51 paired finite-program executions.
+- 33 paired HTTP response comparisons.
+- One negative execution case.
+- 600 additional paired executions across 12 finite workloads.
+
+The additional contextual workloads were:
+
+hello, arcwork_demo, chamber_demo, choir_demo,
+choir_invisibility_demo, choir_isolation_demo,
+choir_sealed_demo, choir_sealed_negative_demo,
+expr_demo, invisibility_demo, omen_demo and summon_demo.
+
+Seventeen authentic programs were outside the contextual
+execution coverage. This is distinct from the older
+example smoke-suite inventory.
+
+Service examples may continue running until explicitly
+stopped. Negative examples must be interpreted according
+to their expected failure behavior.
+
+See [Research and Validation](../docs/RESEARCH_VALIDATION.md).

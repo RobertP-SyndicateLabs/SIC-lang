@@ -1,11 +1,14 @@
 SIC-lang — The Ritual Orchestration Language
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
-**CI:** pending
+**Verification:** Local regression, static analysis, contextual acceptance and executable qualification
 
 **Version:** v0.4.0  
 **License:** Apache 2.0  
-**Status:** Active Development — Runtime Stabilization
+**Status:** Active Development — Phase 7D Verified Developer Preview
+**Runtime architecture:** R4
+**Preview identifier:** developer-preview-r4
+**Broad release:** Pending creator-defined release gates
 
 
 ## Build From Source
@@ -185,8 +188,9 @@ They are excluded from default child inheritance.
 Explicit SUMMON arguments retain their confidentiality
 classification.
 
-SAY, SEND BACK, and THUS WE ANSWER expressions
-derived from INVISIBLE values are redacted as [REDACTED].
+SAY, SCRIBE, LOG, standalone FALLS_TO_RUIN,
+SEND BACK, and THUS WE ANSWER expression output
+derived from INVISIBLE values is redacted as [REDACTED].
 ALTAR return boundaries are described separately below.
 
 INVISIBLE is a confidentiality classification, not complete
@@ -411,7 +415,7 @@ and security verification.
 
 
 
-## Current Status — v0.4.0
+## Current Status — v0.4.0 Development Line / R4 Preview
 
 ### Implemented Runtime Features
 
@@ -438,11 +442,40 @@ and security verification.
 Implementation does not imply complete semantic,
 security, or concurrency verification.
 
-### Runtime Stabilization
+### Phase 7D — Expression and Representation Integrity
+
+Phase 7D completed a bounded engineering and verification
+campaign covering:
+
+- Expression-output confidentiality.
+- ARCWORK confidentiality and failure containment.
+- Adaptive exact INTEGER arithmetic.
+- Canonical value representation.
+- SIGIL storage encapsulation.
+- Representation-aware assignment, invocation and return paths.
+- Direct visibility metadata lookup.
+- Capacity-aware visible environment snapshots.
+
+The adopted R4 runtime retains canonical integer representations
+where supported while preserving raw text behavior at relevant
+language boundaries.
+
+The developer preview executable has been constructed,
+installed and verified on Android ARM64.
+
+The final qualification includes 250 authenticated regression
+tests, 51 finite program comparisons, 33 HTTP comparisons and
+600 additional paired contextual executions without correctness
+exceptions in those accepted comparisons.
+
+These results do not establish universal performance superiority,
+complete security enforcement or comprehensive race freedom.
+
+### Remaining Runtime Stabilization
 
 Current verification priorities include:
 
-- Expression consumption, coercion, and evaluation integrity.
+- Expression behavior outside the completed verification scope.
 - Capability authorization and protected-value transfer.
 - Runtime metadata and response-control provenance.
 - Concurrent execution and ownership isolation.
@@ -600,3 +633,15 @@ are maintained in the following documents:
 [SIC v0.4 Runtime Semantics](SEMANTICS_v0.4.md)
 
 [SIC Security and Capabilities](SECURITY_CAPABILITIES.md)
+
+## Developer Preview Documentation
+
+- [Developer Guide](docs/DEVELOPER_GUIDE.md)
+- [Runtime Architecture](docs/RUNTIME_ARCHITECTURE.md)
+- [Research and Validation](docs/RESEARCH_VALIDATION.md)
+- [Changelog](CHANGELOG.md)
+- [Development Roadmap](ROADMAP.md)
+
+The developer preview is a development milestone.
+It is not a general-availability release or an announcement
+that all creator-defined release gates have been satisfied.

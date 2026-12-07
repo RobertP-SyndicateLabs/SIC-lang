@@ -6,6 +6,7 @@ Language: SIC (Sacred Index Code)
 Version: v0.4.0
 Scope: Runtime-level, operational semantics
 Status: Operational contract under runtime stabilization
+Development milestone: Phase 7D / R4 developer preview
 
 This document extends SEMANTICS.md by defining the precise operational behavior of SIC v0.4 constructs.
 
@@ -124,8 +125,15 @@ Expression evaluation may generate or propagate failures.
 
 A failed initializer must not commit its target assignment.
 
-Complete expression consumption, coercion, and evaluation
-rules remain subject to expression-integrity verification.
+Phase 7D establishes verified expression, numerical and
+representation behavior within the executed regression scope.
+
+Raw textual bindings and retained canonical integer
+representations coexist in SIGIL storage. Representation-aware
+operations avoid unnecessary conversion where supported.
+
+Expression combinations outside the verified scope remain
+subject to further stabilization.
 
 
 4. OMEN Propagation Semantics
@@ -422,7 +430,8 @@ manufacturing an empty return.
 
 SEND BACK retains its standalone explicit SIGIL text
 behavior, including leading-zero numeric text.
-General expression coercion remains subject to Phase 7D.
+Phase 7D verifies selected coercion and representation paths.
+The established standalone textual return contract remains.
 
 Explicit SIGIL references with following operators
 are evaluated as expressions rather than silently
@@ -521,3 +530,28 @@ Invalid JSON produces the stable OMEN name invalid_json.
 
 No JSON object graph is exposed to user code in this phase. Field access, mutation, LIST, COLLECTION, FILE, HTTP client, VM, analyzer, SPLIT, and JOIN semantics are outside this runtime patch.
 
+## 16. R4 Operational Representation
+
+The adopted SIGIL table stores entries containing raw text
+or a retained canonical value reference.
+
+Visibility metadata remains in the unified SIGIL table.
+
+Visibility checks inspect marker existence directly rather
+than rendering the marker's stored value.
+
+Selected SUMMON and ALTAR child-environment construction
+paths discover the eligible visible binding count before
+allocating and populating a new SIGIL table.
+
+Complete snapshots and binding restoration preserve
+representation and visibility metadata.
+
+CHOIR retains its established snapshot and worker construction
+strategy. R4 does not replace the CHOIR inheritance model.
+
+The runtime continues to rely on Go-managed memory reclamation.
+No secure physical erasure or independent SIC garbage collector
+is established by this implementation.
+
+See [Runtime Architecture](docs/RUNTIME_ARCHITECTURE.md).

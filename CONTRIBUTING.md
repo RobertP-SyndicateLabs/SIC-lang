@@ -125,3 +125,24 @@ intended to outlive trends, frameworks, and fashions.
 If you contribute — do so with care.
 
 Thank you for helping make SIC real.
+
+## Phase 7D Developer Preview
+
+The current development line includes the verified R4 runtime.
+
+Feedback and participation remain subject to maintainer
+approval and the contribution boundaries described in the
+project README.
+
+For runtime changes, use local verification:
+
+    go test -count=1 ./...
+    go vet ./...
+    CGO_ENABLED=0 go build -o sic ./cli
+    git diff --check
+
+Include the actual verification scope and any skipped,
+expected-failure or unresolved cases.
+
+See [Developer Guide](docs/DEVELOPER_GUIDE.md) and
+[Research and Validation](docs/RESEARCH_VALIDATION.md).

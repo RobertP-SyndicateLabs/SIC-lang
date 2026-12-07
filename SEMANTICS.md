@@ -2,6 +2,7 @@ SIC Language Semantics
 
 Version: v0.4.0 — Orchestration Canticle
 Status: Normative contract under runtime stabilization
+Development milestone: Phase 7D / R4 developer preview
 
 This document defines the core execution semantics of SIC (Sacred Index Code).
 
@@ -96,11 +97,18 @@ SIGILs are named state values.
 
 Properties:
 
-all values are text at rest,
+values have language-visible textual behavior where required,
 
-values may be interpreted as numbers or booleans by expressions,
+raw text and retained canonical representations may coexist
+inside the runtime,
 
-mutation is allowed only via LET.
+expressions may interpret values numerically or logically,
+
+state changes occur through the defined declaration, assignment,
+arithmetic and other state-producing constructs.
+
+Internal representation is not itself a new user-visible
+type declaration or a change to the established text contract.
 
 
 There is no global mutable state outside SIGILs.
@@ -162,6 +170,10 @@ Explicit SUMMON arguments retain their invisibility.
 Ordinary output and return expressions derived from
 INVISIBLE values are redacted as [REDACTED].
 
+Phase 7D extends verified explicit-flow output coverage to
+SCRIBE, LOG and standalone FALLS_TO_RUIN in addition to
+the previously established SAY and return boundaries.
+
 Runtime-reserved metadata and response controls require
 separate access and authorization rules.
 
@@ -193,8 +205,16 @@ A failed initializer must not commit its target assignment.
 Previously completed effects are not implicitly rolled back.
 
 TIME operations depend on their temporal inputs.
-Complete evaluation and coercion rules remain subject
-to expression-integrity verification.
+Phase 7D verifies selected expression consumption,
+coercion, confidentiality and numerical execution paths.
+
+INTEGER arithmetic uses an adaptive exact representation.
+Results are not limited to machine-sized signed integers
+within the supported arithmetic domain.
+
+This does not establish unrestricted resource consumption,
+arbitrary-precision floating-point arithmetic or complete
+verification of every expression combination.
 
 
 6. Control Flow
@@ -622,3 +642,22 @@ Invalid JSON raises the stable OMEN name invalid_json.
 
 MIRRORS does not define an object model, field access, JSON mutation, LIST, COLLECTION, FILE, HTTP client, FIELD, OBSERVE, FRAME, VM, analyzer, SPLIT, or JOIN behavior.
 
+## 17. Representation Integrity
+
+SIGIL storage may retain canonical integer values internally
+rather than repeatedly rendering and parsing numeric text.
+
+Raw textual bindings remain distinct from retained canonical
+representations. Textual observations must preserve the
+applicable language contract, including established standalone
+explicit SIGIL return behavior.
+
+Representation transfer, environment snapshots and lifetime
+restoration must preserve the relevant value and visibility
+semantics.
+
+Implementation details are documented in
+[Runtime Architecture](docs/RUNTIME_ARCHITECTURE.md).
+
+The completed verification scope is documented in
+[Research and Validation](docs/RESEARCH_VALIDATION.md).

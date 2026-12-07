@@ -8,12 +8,12 @@ func fixtureNewSigilTable() sigilTable {
 }
 
 func fixtureWriteSigilEntry(sigils sigilTable, name, value string) {
-	sigils[name] = value
+	sigils[name] = sigilEntry{raw: value}
 }
 
 func fixtureLookupSigilEntry(sigils sigilTable, name string) (string, bool) {
 	value, exists := sigils[name]
-	return value, exists
+	return fixtureEntryText(value), exists
 }
 
 func fixtureSigilTableFromEntries(entries map[string]string) sigilTable {
@@ -22,7 +22,7 @@ func fixtureSigilTableFromEntries(entries map[string]string) sigilTable {
 	}
 	sigils := make(sigilTable, len(entries))
 	for name, value := range entries {
-		sigils[name] = value
+		sigils[name] = sigilEntry{raw: value}
 	}
 	return sigils
 }
@@ -36,7 +36,7 @@ func fixtureSnapshotSigilEntries(sigils sigilTable) map[string]string {
 
 	snapshot := make(map[string]string, len(sigils))
 	for name, value := range sigils {
-		snapshot[name] = value
+		snapshot[name] = fixtureEntryText(value)
 	}
 	return snapshot
 }
@@ -49,4 +49,18 @@ func fixtureDeleteSigilEntry(sigils sigilTable, name string) {
 // fixtureCountSigilEntries counts all raw backing entries.
 func fixtureCountSigilEntries(sigils sigilTable) int {
 	return len(sigils)
+}
+
+// Observe backing state without invoking production
+// storage access or canonical rendering.
+func fixtureEntryText(entry sigilEntry) string {
+	if entry.canonical == nil {
+		return entry.raw
+	}
+
+	if entry.canonical.kind != valueInteger {
+		panic("unexpected fixture canonical domain")
+	}
+
+	return entry.canonical.i.String()
 }

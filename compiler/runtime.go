@@ -101,7 +101,7 @@ var entangledCores = map[string]bool{}
 
 // ---- SIGIL ENVIRONMENT ----
 
-type sigilTable map[string]string
+type sigilTable map[string]sigilEntry
 
 func getSigil(sigils sigilTable, name string) (string, bool) {
 	return lookupSigilEntry(sigils, name)
@@ -112,6 +112,9 @@ func setSigil(sigils sigilTable, name, v string) {
 }
 
 func getSigilInt(sigils sigilTable, name string) (sicInteger, error) {
+	if value, ok := lookupRetainedSigilInteger(sigils, name); ok {
+		return value, nil
+	}
 	raw, ok := lookupSigilEntry(sigils, name)
 	if !ok || raw == "" {
 		return integerFromInt64(0), nil
@@ -138,7 +141,7 @@ func getSigilInt(sigils sigilTable, name string) (sicInteger, error) {
 }
 
 func setSigilInt(sigils sigilTable, name string, v sicInteger) {
-	writeSigilEntry(sigils, name, v.String())
+	writeSigilInteger(sigils, name, v)
 }
 
 const sicInvisibleMetaPrefix = "__SIC_META_INVISIBLE__"
@@ -148,7 +151,13 @@ func isInvisibleSigil(sigils sigilTable, name string) bool {
 	if sigils == nil || name == "" {
 		return false
 	}
-	_, ok := lookupSigilEntry(sigils, sicInvisibleMetaPrefix+name)
+
+	var storage [256]byte
+	key := storage[:0]
+	key = append(key, sicInvisibleMetaPrefix...)
+	key = append(key, name...)
+
+	_, ok := sigils[string(key)]
 	return ok
 }
 
@@ -177,17 +186,36 @@ func setSigilInvisible(sigils sigilTable, name, v string) {
 // cloneVisibleSigils copies only visible sigils from src->dst.
 // It also skips all internal meta keys.
 func cloneVisibleSigils(dst, src sigilTable) {
-	rangeSigilEntries(src, func(k, v string) {
-		// skip meta keys entirely
+	rangeSigilRepresentations(src, func(k string, entry sigilEntry) {
+		// Metadata is not inherited as a visible payload.
 		if strings.HasPrefix(k, sicInvisibleMetaPrefix) {
 			return
 		}
-		// skip invisibles by default
+		// Determine eligibility before textual realization.
 		if isInvisibleSigil(src, k) {
 			return
 		}
-		writeSigilEntry(dst, k, v)
+		transferSigilEntry(dst, k, entry)
 	})
+}
+
+// newVisibleSigilSnapshot constructs an independent
+// visible-only environment using on-demand capacity discovery.
+func newVisibleSigilSnapshot(src sigilTable) sigilTable {
+	count := 0
+
+	rangeSigilRepresentations(src, func(name string, _ sigilEntry) {
+		if strings.HasPrefix(name, sicInvisibleMetaPrefix) {
+			return
+		}
+		if !isInvisibleSigil(src, name) {
+			count++
+		}
+	})
+
+	dst := newSigilTableWithCapacity(count)
+	cloneVisibleSigils(dst, src)
+	return dst
 }
 
 const sicOmenSealedWork = "sealed_work"
@@ -657,10 +685,19 @@ sliced:
 }
 
 func evalStringExprTainted(prog *Program, tokens []Token, sigils sigilTable) (string, bool, error) {
-	if len(tokens) == 0 {
-		return "", false, nil
-	}
+	return evalPreparedStringExprTainted(
+		prog, prepareExpression(tokens), sigils,
+	)
+}
 
+// prepareExpressionTokens preserves the established expression
+// boundary and normalization responsibilities.
+type preparedExpression struct {
+	tokens []Token
+	absent bool
+}
+
+func prepareExpression(tokens []Token) preparedExpression {
 	end := len(tokens)
 	for idx, tok := range tokens {
 		switch tok.Type {
@@ -670,15 +707,25 @@ func evalStringExprTainted(prog *Program, tokens []Token, sigils sigilTable) (st
 		}
 	}
 sliced:
-	tokens = tokens[:end]
-	if len(tokens) == 0 {
+	return preparedExpression{
+		tokens: normalizeExprTokens(tokens[:end]),
+		absent: end == 0,
+	}
+}
+
+func prepareExpressionTokens(tokens []Token) []Token {
+	return prepareExpression(tokens).tokens
+}
+
+// evalPreparedStringExprTainted retains the established legacy
+// expression interpretation for already prepared tokens.
+func evalPreparedStringExprTainted(prog *Program, prepared preparedExpression, sigils sigilTable) (string, bool, error) {
+	if prepared.absent {
 		return "", false, nil
 	}
 
-	tokens = normalizeExprTokens(tokens)
-
 	i := 0
-	val, err := parseOr(prog, tokens, &i, sigils)
+	val, err := parseOr(prog, prepared.tokens, &i, sigils)
 	if err != nil {
 		return "", false, err
 	}
@@ -1216,6 +1263,34 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 		return makeText(val), nil
 	}
 
+	// Exact numerical access preserves retained identity.
+	// Legacy policy continues through textual coercion.
+	readBinding := func(name string) (exprValue, bool, error) {
+		if policy == exprPolicyExactInteger {
+			if retained, ok := lookupRetainedSigilInteger(sigils, name); ok {
+				return withTaint(
+					makeInteger(retained),
+					isInvisibleSigil(sigils, name),
+				), true, nil
+			}
+		}
+
+		raw, exists := lookupSigilEntry(sigils, name)
+		if !exists {
+			return exprValue{}, false, nil
+		}
+
+		value, err := coerce(raw)
+		if err != nil {
+			return exprValue{}, true, err
+		}
+
+		return withTaint(
+			value,
+			isInvisibleSigil(sigils, name),
+		), true, nil
+	}
+
 	tok := tokens[*i]
 
 	// Skip glue words inside expressions
@@ -1251,7 +1326,7 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 		name := nameTok.Lexeme
 		*i++
 
-		val, ok := lookupSigilEntry(sigils, name)
+		v, ok, err := readBinding(name)
 		if !ok {
 			if inOmenTry(sigils) {
 				return exprValue{}, &omenError{name: "missing"} // OMEN "missing"
@@ -1260,12 +1335,8 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 				name, nameTok.File, nameTok.Line, nameTok.Column)
 		}
 
-		v, err := coerce(val)
 		if err != nil {
 			return exprValue{}, err
-		}
-		if isInvisibleSigil(sigils, name) {
-			v = withTaint(v, true)
 		}
 		return v, nil
 
@@ -1292,7 +1363,7 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 				nameTok.File, nameTok.Line, nameTok.Column)
 		}
 
-		val, ok := lookupSigilEntry(sigils, name)
+		v, ok, err := readBinding(name)
 		if !ok {
 			if inOmenTry(sigils) {
 				return exprValue{}, &omenError{name: "missing"} // OMEN "missing"
@@ -1301,12 +1372,8 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 				name, nameTok.File, nameTok.Line, nameTok.Column)
 		}
 
-		v, err := coerce(val)
 		if err != nil {
 			return exprValue{}, err
-		}
-		if isInvisibleSigil(sigils, name) {
-			v = withTaint(v, true)
 		}
 		return v, nil
 
@@ -1337,7 +1404,7 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 			return v, nil
 		}
 
-		val, ok := lookupSigilEntry(sigils, tok.Lexeme)
+		v, ok, err := readBinding(tok.Lexeme)
 		if !ok {
 			if inOmenTry(sigils) {
 				return exprValue{}, &omenError{name: "missing"} // OMEN "missing"
@@ -1348,12 +1415,8 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 
 		*i++
 
-		v, err := coerce(val)
 		if err != nil {
 			return exprValue{}, err
-		}
-		if isInvisibleSigil(sigils, tok.Lexeme) {
-			v = withTaint(v, true)
 		}
 		return v, nil
 
@@ -1408,10 +1471,12 @@ func classifySigilValue(val string) exprValue {
 
 // bindingSnapshot preserves a predecessor binding and its metadata.
 type bindingSnapshot struct {
-	value          string
-	existed        bool
-	invisibleValue string
-	hadInvisible   bool
+	retainedValue       *sicValue
+	retainedMarkerValue *sicValue
+	value               string
+	existed             bool
+	invisibleValue      string
+	hadInvisible        bool
 }
 
 type ephemeralScope map[string]bindingSnapshot
@@ -1438,8 +1503,18 @@ func (scope ephemeralScope) restore(sigils sigilTable) {
 
 // executionOutcome distinguishes explicit returns from normal completion.
 type executionOutcome struct {
-	returned bool
-	value    string
+	returned  bool
+	value     string
+	canonical *sicValue
+}
+
+// text realizes an eligible returned value only when a
+// textual consumer requires it.
+func (outcome executionOutcome) text() string {
+	if outcome.canonical == nil {
+		return outcome.value
+	}
+	return (sigilEntry{canonical: outcome.canonical}).text()
 }
 
 // execWork consumes an explicit return at the WORK invocation boundary.
@@ -1452,9 +1527,9 @@ func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool)
 
 	if outcome.returned {
 		if captureAnswer {
-			return outcome.value, nil
+			return outcome.text(), nil
 		}
-		fmt.Println(outcome.value)
+		fmt.Println(outcome.text())
 	}
 
 	return "", nil
@@ -1504,12 +1579,12 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ep
 
 		case TOK_SEND:
 			// SEND BACK ...
-			msg, next, err := execSendBack(prog, tokens, i, sigils)
+			outcome, next, err := execSendBackOutcome(prog, tokens, i, sigils)
 			if err != nil {
 				return executionOutcome{}, err
 			}
 			_ = next
-			return executionOutcome{returned: true, value: msg}, nil
+			return outcome, nil
 
 		case TOK_SAY:
 			// SAY: <expr>.
@@ -2123,12 +2198,12 @@ func execInvisibleSigil(prog *Program, tokens []Token, i int, sigils sigilTable)
 		i++
 	}
 
-	val, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
+	entry, _, err := evalAssignmentInitializer(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return i, "", err
 	}
 
-	setSigilInvisible(sigils, name, val)
+	assignSigilRepresentation(sigils, name, entry, true)
 
 	// Optional DOT
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
@@ -2150,6 +2225,99 @@ func execInvisibleSigil(prog *Program, tokens []Token, i int, sigils sigilTable)
 //
 //	LET EPHEMERAL SIGIL name BE <expr>.
 //	LET EPHEMERAL name BE <expr>.
+
+// isDirectSummonInitializer recognizes a deliberately narrow,
+// complete invocation shape without executing any computation.
+// Other expressions remain under the general expression evaluator.
+func isDirectSummonInitializer(tokens []Token) bool {
+	if len(tokens) < 3 ||
+		tokens[0].Type != TOK_SUMMON ||
+		tokens[1].Type != TOK_WORK ||
+		tokens[2].Type != TOK_IDENT {
+		return false
+	}
+
+	if len(tokens) == 3 {
+		return true
+	}
+
+	if tokens[3].Type != TOK_WITH {
+		return false
+	}
+
+	i := 4
+
+	if i < len(tokens) && tokens[i].Type == TOK_SIGIL {
+		i++
+	}
+
+	if i+1 != len(tokens) {
+		return false
+	}
+
+	switch tokens[i].Type {
+	case TOK_IDENT, TOK_STRING, TOK_UNUSED:
+		return true
+	default:
+		return false
+	}
+}
+
+// evalAssignmentInitializer preserves eligible canonical outcomes
+// while retaining the established textual interpretation of all
+// other assignment expressions.
+func evalAssignmentInitializer(prog *Program, tokens []Token, sigils sigilTable) (sigilEntry, bool, error) {
+	prepared := prepareExpression(tokens)
+
+	if isDirectSummonInitializer(prepared.tokens) {
+		outcome, consumed, err := evalSummonOutcome(
+			prog, prepared.tokens, 0, sigils,
+		)
+		if err != nil {
+			return sigilEntry{}, false, err
+		}
+
+		// Eligibility must agree with the invocation consumer.
+		// Never repeat an invocation after it has executed.
+		if consumed != len(prepared.tokens) {
+			return sigilEntry{}, false, fmt.Errorf(
+				"internal SUMMON initializer boundary mismatch",
+			)
+		}
+
+		if !outcome.returned {
+			return sigilEntry{}, false, nil
+		}
+
+		// SUMMON outcomes have already crossed the WORK
+		// confidentiality boundary. Preserve that established
+		// behavior rather than introducing new taint semantics.
+		return sigilEntry{
+			raw:       outcome.value,
+			canonical: outcome.canonical,
+		}, false, nil
+	}
+
+	raw, tainted, err := evalPreparedStringExprTainted(
+		prog, prepared, sigils,
+	)
+	if err != nil {
+		return sigilEntry{}, false, err
+	}
+
+	return sigilEntry{raw: raw}, tainted, nil
+}
+
+// assignSigilRepresentation commits a validated initializer without
+// forcing textual realization or clearing existing invisibility.
+func assignSigilRepresentation(sigils sigilTable, name string, entry sigilEntry, invisible bool) {
+	transferSigilEntry(sigils, name, entry)
+
+	if invisible {
+		markInvisibleSigil(sigils, name)
+	}
+}
+
 func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
 	startTok := tokens[i] // TOK_LET
 	i++
@@ -2210,7 +2378,7 @@ func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral 
 		i++
 	}
 
-	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
+	entry, tainted, err := evalAssignmentInitializer(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return i, err
 	}
@@ -2219,16 +2387,11 @@ func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral 
 		ephemeral.capture(sigils, name)
 	}
 
-	// Assign sigil with visibility semantics
-	if isInvisible || tainted {
-		setSigilInvisible(sigils, name, val) // sets value + marks invisible
-	} else {
-		setSigil(sigils, name, val)
-		// choose your policy:
-		// - keep prior invisibility unless explicitly cleared (current behavior)
-		// - OR force visible on normal LET:
-		// unmarkInvisibleSigil(sigils, name)
-	}
+	// Preserve existing visibility semantics while
+	// transferring the initializer representation.
+	assignSigilRepresentation(
+		sigils, name, entry, isInvisible || tainted,
+	)
 
 	// Optional trailing DOT
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
@@ -2278,16 +2441,14 @@ func execEphemeralSigil(prog *Program, tokens []Token, i int, sigils sigilTable,
 		i++
 	}
 
-	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
+	entry, tainted, err := evalAssignmentInitializer(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return i, "", err
 	}
 	ephemeral.capture(sigils, name)
-	if tainted {
-		setSigilInvisible(sigils, name, val)
-	} else {
-		setSigil(sigils, name, val)
-	}
+	assignSigilRepresentation(
+		sigils, name, entry, tainted,
+	)
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
@@ -2427,7 +2588,20 @@ func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 // BACK is required in CHANT scrolls, but we match by lexeme so the
 // token type (IDENT vs keyword) can't break us. We also tolerate an
 // optional colon:  SEND BACK: "OK".
+// execSendBack preserves the established textual interface.
 func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (string, int, error) {
+	outcome, next, err := execSendBackOutcome(prog, tokens, i, sigils)
+	if err != nil {
+		return "", next, err
+	}
+	return outcome.text(), next, nil
+}
+
+// execSendBackOutcome retains eligible computational identity.
+// Protected values are reduced to the established redaction
+// representation before crossing the return boundary.
+func execSendBackOutcome(prog *Program, tokens []Token, i int, sigils sigilTable) (executionOutcome, int, error) {
+
 	startTok := tokens[i] // "SEND"
 	i++
 
@@ -2436,7 +2610,7 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 	}
 
 	if i >= len(tokens) || !strings.EqualFold(tokens[i].Lexeme, "BACK") {
-		return "", i, fmt.Errorf(
+		return executionOutcome{}, i, fmt.Errorf(
 			"SEND BACK: expected BACK after SEND at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column,
 		)
@@ -2459,18 +2633,18 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 		i++
 
 		if i >= len(tokens) || tokens[i].Type != TOK_IDENT {
-			return "", i, fmt.Errorf(
+			return executionOutcome{}, i, fmt.Errorf(
 				"SEND BACK: expected SIGIL name after SIGIL at %s:%d:%d",
 				tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column,
 			)
 		}
 		name := tokens[i].Lexeme
-		val, ok := getSigil(sigils, name)
+		entry, ok := captureSigilEntry(sigils, name)
 		if !ok {
 			if inOmenTry(sigils) {
-				return "", i, &omenError{name: "missing"}
+				return executionOutcome{}, i, &omenError{name: "missing"}
 			}
-			return "", i, fmt.Errorf(
+			return executionOutcome{}, i, fmt.Errorf(
 				"unknown SIGIL %s at %s:%d:%d",
 				name, tokens[i].File,
 				tokens[i].Line, tokens[i].Column,
@@ -2484,9 +2658,16 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 
 		// Redact if invisible
 		if isInvisibleSigil(sigils, name) {
-			return sicRedacted, i, nil
+			return executionOutcome{
+				returned: true,
+				value:    sicRedacted,
+			}, i, nil
 		}
-		return val, i, nil
+		return executionOutcome{
+			returned:  true,
+			value:     entry.raw,
+			canonical: entry.canonical,
+		}, i, nil
 	}
 
 	// General: SEND BACK <expr>.
@@ -2501,14 +2682,17 @@ func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (stri
 
 	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:exprEnd], sigils)
 	if err != nil {
-		return "", i, err
+		return executionOutcome{}, i, err
 	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
 	}
 
-	return redactIfTainted(val, tainted), i, nil
+	return executionOutcome{
+		returned: true,
+		value:    redactIfTainted(val, tainted),
+	}, i, nil
 }
 
 // ---------------- IF / ELSE / END ----------------
@@ -2770,56 +2954,6 @@ func execIfOmen(prog *Program, tokens []Token, i int, sigils sigilTable, ephemer
 }
 
 // EPHEMERAL SIGIL name BE <expr>.
-func execEphemeral(prog *Program, tokens []Token, i int, sigils sigilTable) (int, string, error) {
-	// tokens[i] = TOK_EPHEMERAL
-	startTok := tokens[i]
-	i++
-
-	// Expect SIGIL
-	if i >= len(tokens) || tokens[i].Type != TOK_SIGIL {
-		return i, "", fmt.Errorf("EPHEMERAL: expected SIGIL after EPHEMERAL at %s:%d:%d",
-			startTok.File, startTok.Line, startTok.Column)
-	}
-	i++
-
-	// Expect IDENT (name)
-	if i >= len(tokens) || tokens[i].Type != TOK_IDENT {
-		return i, "", fmt.Errorf("EPHEMERAL: expected SIGIL name after SIGIL at %s:%d:%d",
-			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
-	}
-	name := tokens[i].Lexeme
-	i++
-
-	// Expect BE
-	if i >= len(tokens) || tokens[i].Type != TOK_BE {
-		return i, "", fmt.Errorf("EPHEMERAL: expected BE after SIGIL %s at %s:%d:%d",
-			name, tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
-	}
-	i++ // after BE
-
-	// Collect expression until DOT / NEWLINE / ENDWORK
-	exprStart := i
-	for i < len(tokens) &&
-		tokens[i].Type != TOK_DOT &&
-		tokens[i].Type != TOK_NEWLINE &&
-		tokens[i].Type != TOK_ENDWORK {
-		i++
-	}
-
-	val, err := evalStringExpr(prog, tokens[exprStart:i], sigils)
-	if err != nil {
-		return i, "", err
-	}
-
-	setSigil(sigils, name, val)
-
-	// Optional trailing DOT
-	if i < len(tokens) && tokens[i].Type == TOK_DOT {
-		i++
-	}
-
-	return i, name, nil
-}
 
 // ---------------- WHILE ----------------
 //
@@ -3491,6 +3625,15 @@ func decodeArcRaiseDestination(raw string) (exprValue, error) {
 
 // addArcRaiseValues uses exact INTEGER arithmetic
 // whenever both operands retain INTEGER identity.
+// readArcRaiseDestination preserves retained INTEGER identity.
+func readArcRaiseDestination(sigils sigilTable, name string) (exprValue, error) {
+	if retained, ok := lookupRetainedSigilInteger(sigils, name); ok {
+		return makeInteger(retained), nil
+	}
+	raw, _ := getSigil(sigils, name)
+	return decodeArcRaiseDestination(raw)
+}
+
 func addArcRaiseValues(cur, amt exprValue) (string, error) {
 	if cur.kind == exprInt && amt.kind == exprInt {
 		result, err := cur.i.add(amt.i)
@@ -3583,22 +3726,30 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 	}
 
 	// Evaluate and validate before committing.
-	curStr, _ := getSigil(sigils, name)
-	curVal, err := decodeArcRaiseDestination(curStr)
+	curVal, err := readArcRaiseDestination(sigils, name)
 	if err != nil {
 		return i, fmt.Errorf(
 			"RAISE: destination SIGIL %s: %w", name, err,
 		)
 	}
 
-	result, err := addArcRaiseValues(curVal, amtVal)
-	if err != nil {
-		return i, fmt.Errorf(
-			"RAISE: SIGIL %s: %w", name, err,
-		)
+	if curVal.kind == exprInt && amtVal.kind == exprInt {
+		result, err := curVal.i.add(amtVal.i)
+		if err != nil {
+			return i, fmt.Errorf(
+				"RAISE: SIGIL %s: %w", name, err,
+			)
+		}
+		setSigilInt(sigils, name, result)
+	} else {
+		result, err := addArcRaiseValues(curVal, amtVal)
+		if err != nil {
+			return i, fmt.Errorf(
+				"RAISE: SIGIL %s: %w", name, err,
+			)
+		}
+		setSigil(sigils, name, result)
 	}
-
-	setSigil(sigils, name, result)
 
 	if amtVal.tainted {
 		markInvisibleSigil(sigils, name)
@@ -4112,10 +4263,14 @@ func getInternalSigil(sigils sigilTable, name string) (string, bool) {
 
 // pickResponseBody returns RESPONSE_BODY if present, including empty or whitespace values.
 func pickResponseBody(computed string, sigils sigilTable) string {
+	return pickResponseBodyDeferred(func() string { return computed }, sigils)
+}
+
+func pickResponseBodyDeferred(fallbackBody func() string, sigils sigilTable) string {
 	if v, ok := getInternalSigil(sigils, sicResponseBodySigil); ok {
 		return v
 	}
-	return computed
+	return fallbackBody()
 }
 
 // getResponseStatus reads RESPONSE_STATUS as an int in [100..599]. Defaults to 200.
@@ -4620,8 +4775,7 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 					return
 				}
 
-				child := newSigilTable()
-				cloneVisibleSigils(child, parent)
+				child := newVisibleSigilSnapshot(parent)
 				injectRequestSigils(child, r)
 
 				outcome, err := execOwnedWork(prog, work, child)
@@ -4629,12 +4783,12 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 					http.Error(w, "internal error", http.StatusInternalServerError)
 					return
 				}
-				body := outcome.value
-				if !outcome.returned {
-					body = "OK"
-				}
-
-				body = pickResponseBody(body, child)
+				body := pickResponseBodyDeferred(func() string {
+					if !outcome.returned {
+						return "OK"
+					}
+					return outcome.text()
+				}, child)
 				applyResponseHeaders(w, child)
 
 				ct := chooseContentType("text/plain; charset=utf-8", body, child)
@@ -4704,8 +4858,7 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 					return
 				}
 
-				child := newSigilTable()
-				cloneVisibleSigils(child, parent)
+				child := newVisibleSigilSnapshot(parent)
 				injectRequestSigils(child, r)
 
 				val, tainted, err := evalStringExprTainted(prog, exprCopy, child)
@@ -4741,7 +4894,7 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 // SUMMON as a statement: ignore the returned value, keep side-effects.
 // Also consume trailing '.' or newline so WEAVE doesn't see stray tokens.
 func execSummonStmt(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
-	_, consumed, err := evalSummonExpr(prog, tokens, i, sigils)
+	_, consumed, err := evalSummonOutcome(prog, tokens, i, sigils)
 	if err != nil {
 		return i + consumed, err
 	}
@@ -4766,12 +4919,28 @@ func execSummonStmt(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 // SUMMON expression:
 //
 //	SUMMON WORK GREETING WITH SIGIL "World"
+//
+// evalSummonExpr preserves the established textual expression
+// interface while the invocation mechanism retains its outcome.
 func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable) (string, int, error) {
+	outcome, consumed, err := evalSummonOutcome(prog, tokens, start, sigils)
+	if err != nil {
+		return "", consumed, err
+	}
+	if !outcome.returned {
+		return "", consumed, nil
+	}
+	return outcome.text(), consumed, nil
+}
+
+// evalSummonOutcome executes an isolated invocation and preserves
+// its validated return representation after lifetime cleanup.
+func evalSummonOutcome(prog *Program, tokens []Token, start int, sigils sigilTable) (executionOutcome, int, error) {
 	i := start // tokens[i] is TOK_SUMMON
 
 	i++
 	if i >= len(tokens) || tokens[i].Type != TOK_WORK {
-		return "", 0, fmt.Errorf(
+		return executionOutcome{}, 0, fmt.Errorf(
 			"SUMMON: expected WORK after SUMMON at %s:%d:%d",
 			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column,
 		)
@@ -4779,7 +4948,7 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 	i++
 
 	if i >= len(tokens) || tokens[i].Type != TOK_IDENT {
-		return "", 0, fmt.Errorf(
+		return executionOutcome{}, 0, fmt.Errorf(
 			"SUMMON: expected WORK name after WORK at %s:%d:%d",
 			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column,
 		)
@@ -4787,7 +4956,7 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 	targetName := tokens[i].Lexeme
 	i++
 
-	argVal := ""
+	argEntry := sigilEntry{}
 	argFromSigil := ""       // if the arg was IDENT, track which sigil name
 	argWasInvisible := false // if argFromSigil was invisible, propagate invisibility
 
@@ -4802,27 +4971,27 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 		}
 
 		if i >= len(tokens) {
-			return "", 0, fmt.Errorf("SUMMON: missing argument after WITH")
+			return executionOutcome{}, 0, fmt.Errorf("SUMMON: missing argument after WITH")
 		}
 
 		switch tokens[i].Type {
 		case TOK_STRING:
-			argVal = tokens[i].Lexeme
+			argEntry = sigilEntry{raw: tokens[i].Lexeme}
 			i++
 
 		case TOK_IDENT:
 			// Treat as sigil name (explicit reference = intentional)
 			argFromSigil = tokens[i].Lexeme
-			argVal, _ = getSigil(sigils, argFromSigil)
+			argEntry, _ = captureSigilEntry(sigils, argFromSigil)
 			argWasInvisible = isInvisibleSigil(sigils, argFromSigil)
 			i++
 
 		case TOK_UNUSED:
-			argVal = ""
+			argEntry = sigilEntry{}
 			i++
 
 		default:
-			return "", 0, fmt.Errorf(
+			return executionOutcome{}, 0, fmt.Errorf(
 				"SUMMON: unsupported argument token %s at %s:%d:%d",
 				tokens[i].Type, tokens[i].File, tokens[i].Line, tokens[i].Column,
 			)
@@ -4831,7 +5000,7 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 
 	target := findWork(prog, targetName)
 	if target == nil {
-		return "", 0, fmt.Errorf("SUMMON: WORK %s not found", targetName)
+		return executionOutcome{}, 0, fmt.Errorf("SUMMON: WORK %s not found", targetName)
 	}
 
 	// If SUMMON didn't specify SEAL explicitly, allow CHOIR default seal.
@@ -4850,7 +5019,7 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 		hasSeal = true
 
 		if i >= len(tokens) {
-			return "", 0, fmt.Errorf("SUMMON: missing SEAL value")
+			return executionOutcome{}, 0, fmt.Errorf("SUMMON: missing SEAL value")
 		}
 
 		switch tokens[i].Type {
@@ -4865,26 +5034,25 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 		case TOK_SIGIL:
 			i++
 			if i >= len(tokens) || tokens[i].Type != TOK_IDENT {
-				return "", 0, fmt.Errorf("SUMMON: expected SIGIL name after SEAL SIGIL")
+				return executionOutcome{}, 0, fmt.Errorf("SUMMON: expected SIGIL name after SEAL SIGIL")
 			}
 			sealVal, _ = getSigil(sigils, tokens[i].Lexeme)
 			i++
 
 		default:
-			return "", 0, fmt.Errorf("SUMMON: invalid SEAL value token %s", tokens[i].Type)
+			return executionOutcome{}, 0, fmt.Errorf("SUMMON: invalid SEAL value token %s", tokens[i].Type)
 		}
 	}
 
 	// Build child environment:
 	// - inherit only VISIBLE sigils by default
-	// - set the first param to argVal if present
-	childSigils := newSigilTable()
-	cloneVisibleSigils(childSigils, sigils)
+	// - transfer the argument representation to the first param
+	childSigils := newVisibleSigilSnapshot(sigils)
 
 	// If the callee expects a first parameter, bind it.
 	if len(target.SigilParams) > 0 {
 		param := target.SigilParams[0]
-		writeSigilEntry(childSigils, param, argVal)
+		transferSigilEntry(childSigils, param, argEntry)
 
 		// If caller explicitly referenced an invisible sigil as the arg,
 		// that is an intentional copy into the callee param; keep it invisible.
@@ -4906,17 +5074,16 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 		// Missing or wrong seal => raise OMEN and do not execute target.
 		if got == "" || got != want {
 			consumed := i - start
-			return "", consumed, &omenError{name: "sealed_work"}
+			return executionOutcome{}, consumed, &omenError{name: "sealed_work"}
 		}
 	}
 
-	result, err := execWork(prog, target, childSigils, true)
+	outcome, err := execOwnedWork(prog, target, childSigils)
 	if err != nil {
-		return "", 0, err
+		return executionOutcome{}, 0, err
 	}
-
 	consumed := i - start
-	return result, consumed, nil
+	return outcome, consumed, nil
 }
 
 func evalExpr(prog *Program, tokens []Token, i int, sigils sigilTable) (string, int, error) {
