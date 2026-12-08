@@ -1,0 +1,46 @@
+{
+  "checkpoint": "II",
+  "gate": "I-D.5.2",
+  "status": "DESIGN_DRAFT_PREPARED",
+  "created_utc": "2026-12-08T16:11:48.262140+00:00",
+  "parent_head": "d074c145a53cb9dba38b0a5977e871c7a2f25aaf",
+  "implementation_baseline": "a005d4e27199593325205d82720658390aa268cf",
+  "branch": "monday/phase-7d-expression-integrity",
+  "r4_binary_sha256": "6ef986075b7a48c116ec9141a3784f0741c78305098cd84c5fb90f0858d20e27",
+  "protected_original_tracked_files": 139,
+  "documents": [
+    "CANONICAL_C1.md",
+    "CANONICAL_VOCABULARY.md",
+    "CONFORMANCE_STANDARD.md",
+    "COORDINATION_GRAMMAR.md",
+    "DIAGNOSTIC_CONTRACT.md",
+    "DISTILLATION_FIDELITY.md",
+    "IMPLEMENTATION_PLAN.md",
+    "LOGICAL_NEWLINES.md",
+    "NETWORK_GRAMMAR.md"
+  ],
+  "historical_authority": [
+    "Original docs/language-design checkpoint",
+    "SIC-GATE-I-D5-INTEGRATION-AUTHORITY.txt",
+    "SIC-GATE-I-D5.2-BASELINE.txt",
+    "Monday-SIC-Lang language design and clarification.txt"
+  ],
+  "authority_limitations": [
+    "Historical conversation export contains assistant responses",
+    "Not all preferred grammar is Creator-ratified",
+    "Source evidence is referenced, not embedded",
+    "Canonical C1 grammar remains incomplete",
+    "No new compiler execution performed"
+  ],
+  "superseded_canonical_directions": [
+    "LET-based establishment",
+    "LET-based mutation",
+    "ENTANGLE for ownership",
+    "Condensed invocation without WORK in C1"
+  ],
+  "baseline_regression": "PASS_REPORTED",
+  "grammar_adopted": false,
+  "production_modified": false,
+  "canonical_implementation_started": false,
+  "broad_release_authorized": false
+}
