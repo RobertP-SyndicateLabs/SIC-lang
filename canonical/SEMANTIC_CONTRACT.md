@@ -1,0 +1,179 @@
+# SIC C1-S1 Experimental Semantic Validation
+
+Status: Experimental implementation candidate.
+Authority: Checkpoint II, C1-L1 and C1-P1.
+Grammar adoption: Pending.
+
+## Responsibility
+
+Check performs lexical recognition, structural recognition
+and bounded static semantic validation.
+
+It does not execute a manuscript.
+
+It does not allocate runtime bindings, evaluate expressions,
+implement invocation or replace the qualified R4 runtime.
+
+The resulting AST remains mutable and must not be treated
+as an immutable execution certificate.
+
+## Undertakings
+
+Exactly one case-sensitive MAIN is required.
+
+MAIN has no parameters or return contract.
+MAIN cannot be invoked by another undertaking.
+
+WORK names are unique.
+Signatures are collected before body validation.
+Forward references and recursive invocation are recognized.
+
+Runtime recursion limits remain an execution responsibility.
+
+## Binding scope
+
+Each WORK has an independent binding scope.
+Parameters establish bindings within that scope.
+
+Nested DISCERN and REPEAT passages have child scopes.
+Outer bindings are accessible and may be mutated.
+
+New child-scope bindings do not escape the passage.
+Shadowing accessible names is rejected.
+
+Independent sibling branches may establish identical names.
+
+These scope rules are experimental C1 choices and require
+behavioral reconciliation with existing R4 storage.
+
+## Types
+
+Initial domains are INTEGER, TEXT and BOOLEAN.
+
+Establishment infers the initializer type when no explicit
+type is specified.
+
+Explicit initializer types must match.
+Mutation preserves the established type.
+Implicit mixed-domain coercion is prohibited.
+
+INTEGER arithmetic operators require INTEGER operands.
+
+TEXT plus TEXT is permitted as a candidate concatenation
+operation. Mixed TEXT and INTEGER addition is rejected.
+
+Equality and inequality require identical operand types.
+Ordered comparisons initially require INTEGER operands.
+
+Logical operations and conditions require BOOLEAN.
+
+Runtime evaluation and representation must be integrated
+with existing R4 facilities and separately qualified.
+
+## Integer integrity
+
+INTEGER literals remain textual in the parsed AST.
+
+Static magnitude checks enforce an experimental 65536-bit
+absolute-value ceiling, reflecting the R4 numerical limit.
+
+Go math/big is used solely to verify literal magnitude.
+It does not implement a replacement execution engine.
+
+Leading zero digits are accepted.
+
+Arithmetic result bounds, division and remainder behavior
+and division-by-zero failures remain runtime obligations.
+
+## Invocation
+
+The target WORK must exist.
+Argument count must match the declared parameters.
+Argument types must match exactly.
+
+Result capture requires a declared return contract.
+
+TO YIELD SIGIL establishes a new binding.
+Existing accessible names cannot be capture destinations.
+
+Successful returned values may be discarded when no
+capture is requested.
+
+The actual publication, failure and ownership behavior
+must be implemented and qualified at runtime.
+
+## Return obligations
+
+BESTOW requires an explicit MUST YIELD contract.
+Its expression type must match that contract.
+
+Every successful terminating path must return the
+required value.
+
+The validator conservatively rejects possible fallthrough.
+
+An unconditional BESTOW or RAISE OMEN terminates a path.
+
+DISCERN guarantees termination only when it has a final
+OTHERWISE and every branch guarantees termination.
+
+REPEAT is conservatively treated as capable of fallthrough,
+even when its condition is a literal TRUE.
+
+Invocation is not assumed to terminate its caller.
+
+These rules are intentionally conservative rather than
+a complete control-flow or termination analysis.
+
+Explicit empty TEXT remains a legitimate return value.
+
+## Whole-manuscript integrity
+
+All instructions are validated, including those following
+unconditional terminators or inside nonexecuted branches.
+
+Short-circuit evaluation does not exempt operands from
+static validation.
+
+Actual short-circuit runtime behavior remains pending.
+
+## Resource guards
+
+Semantic expression and passage depth are limited to 256.
+
+The expression guard addresses deeply nested ASTs produced
+by long flat operator sequences despite parser recursion
+limits.
+
+No comprehensive execution resource ceiling is asserted.
+
+## Diagnostics
+
+C1-S001 Invalid entry point.
+C1-S002 Duplicate WORK.
+C1-S003 Duplicate binding.
+C1-S004 Unbound SIGIL.
+C1-S005 Type mismatch.
+C1-S006 Unknown WORK.
+C1-S007 Invalid invocation arity.
+C1-S008 Invalid return.
+C1-S009 Missing mandatory return.
+C1-S010 Invalid capture.
+C1-S011 Semantic resource limit.
+C1-S012 Invalid semantic structure.
+
+Lexical and grammatical diagnostics propagate unchanged.
+
+## Integration boundary
+
+Successful static validation is not successful execution.
+
+The execution bridge must preserve canonical meaning,
+exact INTEGER behavior, source correspondence, effects
+and all applicable R4 guarantees.
+
+Ownership, visibility, authority, coordination and network
+semantics remain subsequent integration responsibilities.
+
+No comparative runtime performance qualification,
+canonical grammar adoption or broad release is authorized.

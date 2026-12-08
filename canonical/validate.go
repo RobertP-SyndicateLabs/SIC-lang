@@ -1,0 +1,636 @@
+package canonical
+
+import (
+	"math/big"
+	"strings"
+)
+
+const (
+	InvalidEntryPoint   DiagnosticCode = "C1-S001"
+	DuplicateWork       DiagnosticCode = "C1-S002"
+	DuplicateBinding    DiagnosticCode = "C1-S003"
+	UnboundSigil        DiagnosticCode = "C1-S004"
+	TypeMismatch        DiagnosticCode = "C1-S005"
+	UnknownWork         DiagnosticCode = "C1-S006"
+	InvalidArity        DiagnosticCode = "C1-S007"
+	InvalidReturn       DiagnosticCode = "C1-S008"
+	MissingReturn       DiagnosticCode = "C1-S009"
+	InvalidCapture      DiagnosticCode = "C1-S010"
+	SemanticLimit       DiagnosticCode = "C1-S011"
+	InvalidSemanticNode DiagnosticCode = "C1-S012"
+)
+
+const maxSemanticDepth = 256
+const maxIntegerBits = 65536
+const maxIntegerDigits = 19729
+
+type semanticAbort struct {
+	diagnostic *Diagnostic
+}
+
+type bindingScope struct {
+	parent *bindingScope
+	values map[string]string
+}
+
+func newBindingScope(parent *bindingScope) *bindingScope {
+	return &bindingScope{
+		parent: parent,
+		values: make(map[string]string),
+	}
+}
+
+func (s *bindingScope) lookup(name string) (string, bool) {
+	for current := s; current != nil; current = current.parent {
+		if value, ok := current.values[name]; ok {
+			return value, true
+		}
+	}
+
+	return "", false
+}
+
+type semanticValidator struct {
+	source string
+	works  map[string]*Undertaking
+}
+
+// Check recognizes and statically validates a manuscript.
+// It does not execute SIC.
+//
+// A successful result is not an immutable execution
+// certificate. Subsequent AST mutation would invalidate
+// the completed validation.
+func Check(source, name string) (
+	result *Manuscript,
+	err error,
+) {
+	manuscript, err := Parse(source, name)
+
+	if err != nil {
+		return nil, err
+	}
+
+	validator := &semanticValidator{
+		source: name,
+		works:  make(map[string]*Undertaking),
+	}
+
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			if failure, ok := recovered.(semanticAbort); ok {
+				result = nil
+				err = failure.diagnostic
+				return
+			}
+
+			panic(recovered)
+		}
+	}()
+
+	validator.manuscript(manuscript)
+
+	return manuscript, nil
+}
+
+func (v *semanticValidator) fail(
+	code DiagnosticCode,
+	span Span,
+	message string,
+) {
+	panic(semanticAbort{
+		diagnostic: &Diagnostic{
+			Source:  v.source,
+			Code:    code,
+			Span:    span,
+			Message: message,
+		},
+	})
+}
+
+func (v *semanticValidator) requireType(
+	actual, expected string,
+	span Span,
+) {
+	if actual != expected {
+		v.fail(
+			TypeMismatch,
+			span,
+			"expected "+expected+", received "+actual,
+		)
+	}
+}
+
+func (v *semanticValidator) establish(
+	scope *bindingScope,
+	name, kind string,
+	span Span,
+) {
+	if _, exists := scope.lookup(name); exists {
+		v.fail(
+			DuplicateBinding,
+			span,
+			"binding already exists in accessible scope",
+		)
+	}
+
+	scope.values[name] = kind
+}
+
+func (v *semanticValidator) binding(
+	scope *bindingScope,
+	name string,
+	span Span,
+) string {
+	kind, exists := scope.lookup(name)
+
+	if !exists {
+		v.fail(
+			UnboundSigil,
+			span,
+			"reference requires an established SIGIL",
+		)
+	}
+
+	return kind
+}
+
+func (v *semanticValidator) manuscript(m *Manuscript) {
+	// Collect signatures first to permit forward invocation.
+	for i := range m.Works {
+		work := &m.Works[i]
+
+		if _, exists := v.works[work.Name]; exists {
+			v.fail(
+				DuplicateWork,
+				work.Span,
+				"duplicate WORK name",
+			)
+		}
+
+		v.works[work.Name] = work
+	}
+
+	main, exists := v.works["MAIN"]
+
+	if !exists {
+		v.fail(
+			InvalidEntryPoint,
+			m.Span,
+			"exactly one MAIN undertaking is required",
+		)
+	}
+
+	if len(main.Parameters) != 0 ||
+		main.ReturnType != "" {
+
+		v.fail(
+			InvalidEntryPoint,
+			main.Span,
+			"MAIN cannot declare parameters or a return obligation",
+		)
+	}
+
+	for i := range m.Works {
+		v.undertaking(&m.Works[i])
+	}
+}
+
+func (v *semanticValidator) undertaking(work *Undertaking) {
+	scope := newBindingScope(nil)
+
+	for _, parameter := range work.Parameters {
+		v.establish(
+			scope,
+			parameter.Name,
+			parameter.Type,
+			parameter.Span,
+		)
+	}
+
+	terminates := v.passage(
+		work.Body,
+		scope,
+		work.ReturnType,
+		0,
+	)
+
+	if work.ReturnType != "" && !terminates {
+		v.fail(
+			MissingReturn,
+			work.Span,
+			"mandatory return has a possible fallthrough path",
+		)
+	}
+}
+
+// passage reports whether every path is structurally
+// guaranteed to terminate through BESTOW or RAISE OMEN.
+//
+// Iteration is conservatively assumed capable of falling
+// through. Invocation does not imply termination.
+func (v *semanticValidator) passage(
+	instructions []Instruction,
+	scope *bindingScope,
+	returnType string,
+	depth int,
+) bool {
+	if depth > maxSemanticDepth {
+		span := Span{}
+
+		if len(instructions) > 0 {
+			span = instructions[0].Span
+		}
+
+		v.fail(
+			SemanticLimit,
+			span,
+			"semantic passage depth exceeded",
+		)
+	}
+
+	terminated := false
+
+	for _, instruction := range instructions {
+		// Validate even after an unconditional terminator.
+		current := v.instruction(
+			instruction,
+			scope,
+			returnType,
+			depth,
+		)
+
+		terminated = terminated || current
+	}
+
+	return terminated
+}
+
+func (v *semanticValidator) instruction(
+	instruction Instruction,
+	scope *bindingScope,
+	returnType string,
+	depth int,
+) bool {
+	switch instruction.Kind {
+
+	case Establishment:
+		actual := v.expression(
+			instruction.Expression,
+			scope,
+			0,
+		)
+
+		if instruction.Type != "" {
+			v.requireType(
+				actual,
+				instruction.Type,
+				instruction.Span,
+			)
+		}
+
+		v.establish(
+			scope,
+			instruction.Name,
+			actual,
+			instruction.Span,
+		)
+
+	case Mutation:
+		expected := v.binding(
+			scope,
+			instruction.Name,
+			instruction.Span,
+		)
+
+		actual := v.expression(
+			instruction.Expression,
+			scope,
+			0,
+		)
+
+		v.requireType(
+			actual,
+			expected,
+			instruction.Span,
+		)
+
+	case Invocation:
+		v.invocation(instruction, scope)
+
+	case Return:
+		if returnType == "" {
+			v.fail(
+				InvalidReturn,
+				instruction.Span,
+				"BESTOW requires an explicit return contract",
+			)
+		}
+
+		actual := v.expression(
+			instruction.Expression,
+			scope,
+			0,
+		)
+
+		v.requireType(
+			actual,
+			returnType,
+			instruction.Span,
+		)
+
+		return true
+
+	case Communication:
+		v.expression(
+			instruction.Expression,
+			scope,
+			0,
+		)
+
+	case Failure:
+		actual := v.expression(
+			instruction.Expression,
+			scope,
+			0,
+		)
+
+		v.requireType(
+			actual,
+			"TEXT",
+			instruction.Span,
+		)
+
+		return true
+
+	case Conditional:
+		allTerminate := len(instruction.Branches) > 0
+		hasOtherwise := false
+
+		for _, branch := range instruction.Branches {
+			if branch.Condition == nil {
+				hasOtherwise = true
+			} else {
+				actual := v.expression(
+					branch.Condition,
+					scope,
+					0,
+				)
+
+				v.requireType(
+					actual,
+					"BOOLEAN",
+					branch.Condition.Span,
+				)
+			}
+
+			branchTerminates := v.passage(
+				branch.Body,
+				newBindingScope(scope),
+				returnType,
+				depth+1,
+			)
+
+			allTerminate = allTerminate && branchTerminates
+		}
+
+		return hasOtherwise && allTerminate
+
+	case Iteration:
+		actual := v.expression(
+			instruction.Expression,
+			scope,
+			0,
+		)
+
+		v.requireType(
+			actual,
+			"BOOLEAN",
+			instruction.Span,
+		)
+
+		v.passage(
+			instruction.Body,
+			newBindingScope(scope),
+			returnType,
+			depth+1,
+		)
+
+	default:
+		v.fail(
+			InvalidSemanticNode,
+			instruction.Span,
+			"unsupported semantic instruction",
+		)
+	}
+
+	return false
+}
+
+func (v *semanticValidator) invocation(
+	instruction Instruction,
+	scope *bindingScope,
+) {
+	target, exists := v.works[instruction.Name]
+
+	if !exists {
+		v.fail(
+			UnknownWork,
+			instruction.Span,
+			"invocation target is not defined",
+		)
+	}
+
+	if target.Name == "MAIN" {
+		v.fail(
+			InvalidEntryPoint,
+			instruction.Span,
+			"MAIN is not an invocation target",
+		)
+	}
+
+	if len(instruction.Arguments) != len(target.Parameters) {
+		v.fail(
+			InvalidArity,
+			instruction.Span,
+			"invocation argument count does not match WORK",
+		)
+	}
+
+	for i, argument := range instruction.Arguments {
+		actual := v.expression(argument, scope, 0)
+
+		v.requireType(
+			actual,
+			target.Parameters[i].Type,
+			argument.Span,
+		)
+	}
+
+	if instruction.Capture == "" {
+		return
+	}
+
+	if target.ReturnType == "" {
+		v.fail(
+			InvalidCapture,
+			instruction.Span,
+			"result capture requires a return contract",
+		)
+	}
+
+	v.establish(
+		scope,
+		instruction.Capture,
+		target.ReturnType,
+		instruction.Span,
+	)
+}
+
+func (v *semanticValidator) integerLiteral(e *Expression) {
+	digits := strings.TrimLeft(e.Value, "0")
+
+	if digits == "" {
+		return
+	}
+
+	// Avoid unbounded big integer construction.
+	if len(digits) > maxIntegerDigits {
+		v.fail(
+			SemanticLimit,
+			e.Span,
+			"INTEGER literal exceeds the magnitude ceiling",
+		)
+	}
+
+	value, valid := new(big.Int).SetString(digits, 10)
+
+	if !valid {
+		v.fail(
+			InvalidSemanticNode,
+			e.Span,
+			"invalid INTEGER literal representation",
+		)
+	}
+
+	if value.BitLen() > maxIntegerBits {
+		v.fail(
+			SemanticLimit,
+			e.Span,
+			"INTEGER literal exceeds the magnitude ceiling",
+		)
+	}
+}
+
+func (v *semanticValidator) expression(
+	e *Expression,
+	scope *bindingScope,
+	depth int,
+) string {
+	if e == nil {
+		position := initialPosition()
+
+		v.fail(
+			InvalidSemanticNode,
+			Span{Start: position, End: position},
+			"missing expression structure",
+		)
+	}
+
+	// Parser recursion limits do not bound the depth
+	// of a long left-associative expression tree.
+	if depth > maxSemanticDepth {
+		v.fail(
+			SemanticLimit,
+			e.Span,
+			"semantic expression depth exceeded",
+		)
+	}
+
+	switch e.Kind {
+
+	case IntegerExpression:
+		v.integerLiteral(e)
+		return "INTEGER"
+
+	case TextExpression:
+		return "TEXT"
+
+	case BooleanExpression:
+		return "BOOLEAN"
+
+	case ReferenceExpression:
+		return v.binding(scope, e.Value, e.Span)
+
+	case UnaryExpression:
+		actual := v.expression(
+			e.Right,
+			scope,
+			depth+1,
+		)
+
+		switch e.Operator {
+		case OpNegate:
+			v.requireType(actual, "INTEGER", e.Span)
+			return "INTEGER"
+
+		case OpNot:
+			v.requireType(actual, "BOOLEAN", e.Span)
+			return "BOOLEAN"
+		}
+
+	case BinaryExpression:
+		left := v.expression(
+			e.Left,
+			scope,
+			depth+1,
+		)
+
+		right := v.expression(
+			e.Right,
+			scope,
+			depth+1,
+		)
+
+		switch e.Operator {
+
+		case OpAdd:
+			if left == "TEXT" && right == "TEXT" {
+				return "TEXT"
+			}
+
+			v.requireType(left, "INTEGER", e.Left.Span)
+			v.requireType(right, "INTEGER", e.Right.Span)
+			return "INTEGER"
+
+		case OpSubtract, OpMultiply, OpDivide, OpRemainder:
+			v.requireType(left, "INTEGER", e.Left.Span)
+			v.requireType(right, "INTEGER", e.Right.Span)
+			return "INTEGER"
+
+		case OpEqual, OpNotEqual:
+			v.requireType(right, left, e.Right.Span)
+			return "BOOLEAN"
+
+		case OpGreater, OpLess,
+			OpGreaterEqual, OpLessEqual:
+
+			v.requireType(left, "INTEGER", e.Left.Span)
+			v.requireType(right, "INTEGER", e.Right.Span)
+			return "BOOLEAN"
+
+		case OpAnd, OpOr:
+			v.requireType(left, "BOOLEAN", e.Left.Span)
+			v.requireType(right, "BOOLEAN", e.Right.Span)
+			return "BOOLEAN"
+		}
+	}
+
+	v.fail(
+		InvalidSemanticNode,
+		e.Span,
+		"unsupported semantic expression",
+	)
+
+	return ""
+}
