@@ -1,0 +1,871 @@
+package compiler
+
+import (
+	"fmt"
+	"io"
+	"math"
+	"math/big"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+// Experimental execution limits.
+// These are not adopted language-wide limits.
+const canonicalMaxCalls = 128
+const canonicalMaxSteps = 1000000
+const canonicalMaxTextBytes = 4 * 1024 * 1024
+
+// CanonicalRuntimeError retains original source coordinates.
+// Cause preserves the underlying computational failure.
+type CanonicalRuntimeError struct {
+	Source string
+	Code   string
+	Span   canonical.Span
+	Cause  error
+}
+
+func (e *CanonicalRuntimeError) Error() string {
+	return fmt.Sprintf(
+		"%s:%d:%d: %s: %v",
+		e.Source,
+		e.Span.Start.Line,
+		e.Span.Start.Column,
+		e.Code,
+		e.Cause,
+	)
+}
+
+func (e *CanonicalRuntimeError) Unwrap() error {
+	return e.Cause
+}
+
+type canonicalAbort struct {
+	err *CanonicalRuntimeError
+}
+
+// CanonicalOmen represents an explicitly raised OMEN.
+type CanonicalOmen struct {
+	Name string
+}
+
+func (e *CanonicalOmen) Error() string {
+	return "OMEN: " + e.Name
+}
+
+// canonicalFrame uses the existing SIC storage table
+// and retained sigilEntry representation.
+//
+// Lexical child frames govern accessibility.
+// No independent numerical or value representation
+// is introduced.
+type canonicalFrame struct {
+	parent *canonicalFrame
+	sigils sigilTable
+}
+
+func newCanonicalFrame(
+	parent *canonicalFrame,
+) *canonicalFrame {
+	return &canonicalFrame{
+		parent: parent,
+		sigils: newSigilTable(),
+	}
+}
+
+func (f *canonicalFrame) resolve(
+	name string,
+) (*canonicalFrame, sigilEntry, bool) {
+	for current := f; current != nil; current = current.parent {
+		entry, exists := captureSigilEntry(
+			current.sigils, name,
+		)
+
+		if exists {
+			return current, entry, true
+		}
+	}
+
+	return nil, sigilEntry{}, false
+}
+
+// Canonical admission preserves typed values directly.
+// The existing legacy write functions remain unchanged.
+func canonicalEntry(value sicValue) sigilEntry {
+	return sigilEntry{
+		canonical: &value,
+	}
+}
+
+// canonicalIntegerQuotient extends existing sicInteger
+// operations with truncated INTEGER division.
+//
+// Legacy floating-point division is not modified.
+func canonicalIntegerQuotient(
+	a, b sicInteger,
+) (sicInteger, error) {
+	if b.sign() == 0 {
+		return sicInteger{}, errIntegerZeroDivisor
+	}
+
+	if a.large == nil && b.large == nil {
+		if !(a.small == math.MinInt64 && b.small == -1) {
+			return integerFromInt64(a.small / b.small), nil
+		}
+	}
+
+	quotient := new(big.Int).Quo(
+		a.bigCopy(),
+		b.bigCopy(),
+	)
+
+	return integerFromBig(quotient)
+}
+
+type canonicalResult struct {
+	present bool
+	value   sicValue
+}
+
+type canonicalExecutor struct {
+	name   string
+	output io.Writer
+	works  map[string]*canonical.Undertaking
+	calls  int
+	steps  int
+}
+
+// ExecuteCanonical validates fresh source before any
+// computational effects are permitted.
+//
+// It never falls back to the legacy parser.
+//
+// This experimental API supports only the bounded C1
+// semantic contract. It does not enable canonical CLI
+// execution or advanced governance and coordination.
+func ExecuteCanonical(
+	source, name string,
+	output io.Writer,
+) (err error) {
+	manuscript, err := canonical.Check(source, name)
+
+	if err != nil {
+		return err
+	}
+
+	if output == nil {
+		return fmt.Errorf("canonical output writer is required")
+	}
+
+	executor := &canonicalExecutor{
+		name:   name,
+		output: output,
+		works:  make(map[string]*canonical.Undertaking),
+	}
+
+	for i := range manuscript.Works {
+		work := &manuscript.Works[i]
+		executor.works[work.Name] = work
+	}
+
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			if failure, ok := recovered.(canonicalAbort); ok {
+				err = failure.err
+				return
+			}
+
+			// Unexpected implementation defects must
+			// not masquerade as ordinary SIC failures.
+			panic(recovered)
+		}
+	}()
+
+	main := executor.works["MAIN"]
+
+	executor.invoke(
+		main,
+		nil,
+		main.Span,
+	)
+
+	return nil
+}
+
+func (e *canonicalExecutor) fail(
+	code string,
+	span canonical.Span,
+	cause error,
+) {
+	panic(canonicalAbort{
+		err: &CanonicalRuntimeError{
+			Source: e.name,
+			Code:   code,
+			Span:   span,
+			Cause:  cause,
+		},
+	})
+}
+
+func (e *canonicalExecutor) tick(
+	span canonical.Span,
+) {
+	e.steps++
+
+	if e.steps > canonicalMaxSteps {
+		e.fail(
+			"C1-R001",
+			span,
+			fmt.Errorf("execution step limit exceeded"),
+		)
+	}
+}
+
+func canonicalValueMatches(
+	value sicValue,
+	kind string,
+) bool {
+	switch kind {
+	case "INTEGER":
+		_, ok := value.asInteger()
+		return ok
+
+	case "TEXT":
+		_, ok := value.asText()
+		return ok
+
+	case "BOOLEAN":
+		_, ok := value.asBoolean()
+		return ok
+	}
+
+	return false
+}
+
+func (e *canonicalExecutor) establish(
+	frame *canonicalFrame,
+	name string,
+	value sicValue,
+	span canonical.Span,
+) {
+	if _, _, exists := frame.resolve(name); exists {
+		e.fail(
+			"C1-R002",
+			span,
+			fmt.Errorf("duplicate runtime binding"),
+		)
+	}
+
+	if value.kind == valueInvalid {
+		e.fail(
+			"C1-R003",
+			span,
+			fmt.Errorf("invalid runtime value"),
+		)
+	}
+
+	transferSigilEntry(
+		frame.sigils,
+		name,
+		canonicalEntry(value),
+	)
+}
+
+func (e *canonicalExecutor) reference(
+	frame *canonicalFrame,
+	name string,
+	span canonical.Span,
+) sicValue {
+	_, entry, exists := frame.resolve(name)
+
+	if !exists || entry.canonical == nil {
+		e.fail(
+			"C1-R004",
+			span,
+			fmt.Errorf("unbound or invalid typed SIGIL"),
+		)
+	}
+
+	return *entry.canonical
+}
+
+func (e *canonicalExecutor) invoke(
+	work *canonical.Undertaking,
+	arguments []sicValue,
+	span canonical.Span,
+) canonicalResult {
+	e.tick(span)
+
+	e.calls++
+
+	if e.calls > canonicalMaxCalls {
+		e.fail(
+			"C1-R001",
+			span,
+			fmt.Errorf("invocation depth limit exceeded"),
+		)
+	}
+
+	defer func() {
+		e.calls--
+	}()
+
+	if work == nil ||
+		len(arguments) != len(work.Parameters) {
+
+		e.fail(
+			"C1-R005",
+			span,
+			fmt.Errorf("invalid invocation"),
+		)
+	}
+
+	frame := newCanonicalFrame(nil)
+
+	for i, parameter := range work.Parameters {
+		if !canonicalValueMatches(
+			arguments[i],
+			parameter.Type,
+		) {
+			e.fail(
+				"C1-R003",
+				span,
+				fmt.Errorf("argument type mismatch"),
+			)
+		}
+
+		e.establish(
+			frame,
+			parameter.Name,
+			arguments[i],
+			parameter.Span,
+		)
+	}
+
+	result := e.passage(work.Body, frame)
+
+	if work.ReturnType != "" {
+		if !result.present {
+			e.fail(
+				"C1-R006",
+				work.Span,
+				fmt.Errorf("mandatory result missing"),
+			)
+		}
+
+		if !canonicalValueMatches(
+			result.value,
+			work.ReturnType,
+		) {
+			e.fail(
+				"C1-R003",
+				work.Span,
+				fmt.Errorf("returned value type mismatch"),
+			)
+		}
+	} else if result.present {
+		e.fail(
+			"C1-R006",
+			work.Span,
+			fmt.Errorf("unexpected returned value"),
+		)
+	}
+
+	return result
+}
+
+func (e *canonicalExecutor) passage(
+	body []canonical.Instruction,
+	frame *canonicalFrame,
+) canonicalResult {
+	for _, instruction := range body {
+		result := e.instruction(
+			instruction,
+			frame,
+		)
+
+		if result.present {
+			return result
+		}
+	}
+
+	return canonicalResult{}
+}
+
+func (e *canonicalExecutor) instruction(
+	instruction canonical.Instruction,
+	frame *canonicalFrame,
+) canonicalResult {
+	e.tick(instruction.Span)
+
+	switch instruction.Kind {
+
+	case canonical.Establishment:
+		value := e.expression(
+			instruction.Expression,
+			frame,
+		)
+
+		if instruction.Type != "" &&
+			!canonicalValueMatches(
+				value,
+				instruction.Type,
+			) {
+
+			e.fail(
+				"C1-R003",
+				instruction.Span,
+				fmt.Errorf("initializer type mismatch"),
+			)
+		}
+
+		e.establish(
+			frame,
+			instruction.Name,
+			value,
+			instruction.Span,
+		)
+
+	case canonical.Mutation:
+		owner, previous, exists := frame.resolve(
+			instruction.Name,
+		)
+
+		if !exists || previous.canonical == nil {
+			e.fail(
+				"C1-R004",
+				instruction.Span,
+				fmt.Errorf("mutation requires existing binding"),
+			)
+		}
+
+		value := e.expression(
+			instruction.Expression,
+			frame,
+		)
+
+		if value.kind != previous.canonical.kind {
+			e.fail(
+				"C1-R003",
+				instruction.Span,
+				fmt.Errorf("mutation changes binding type"),
+			)
+		}
+
+		// Publish only after successful evaluation.
+		transferSigilEntry(
+			owner.sigils,
+			instruction.Name,
+			canonicalEntry(value),
+		)
+
+	case canonical.Invocation:
+		if instruction.Capture != "" {
+			if _, _, exists := frame.resolve(
+				instruction.Capture,
+			); exists {
+				e.fail(
+					"C1-R002",
+					instruction.Span,
+					fmt.Errorf("duplicate result capture"),
+				)
+			}
+		}
+
+		var arguments []sicValue
+
+		for _, argument := range instruction.Arguments {
+			arguments = append(
+				arguments,
+				e.expression(argument, frame),
+			)
+		}
+
+		target := e.works[instruction.Name]
+
+		result := e.invoke(
+			target,
+			arguments,
+			instruction.Span,
+		)
+
+		// A failed invocation cannot reach publication.
+		if instruction.Capture != "" {
+			if !result.present {
+				e.fail(
+					"C1-R006",
+					instruction.Span,
+					fmt.Errorf("captured result missing"),
+				)
+			}
+
+			e.establish(
+				frame,
+				instruction.Capture,
+				result.value,
+				instruction.Span,
+			)
+		}
+
+	case canonical.Return:
+		return canonicalResult{
+			present: true,
+			value: e.expression(
+				instruction.Expression,
+				frame,
+			),
+		}
+
+	case canonical.Communication:
+		value := e.expression(
+			instruction.Expression,
+			frame,
+		)
+
+		text, err := value.render()
+
+		if err != nil {
+			e.fail(
+				"C1-R003",
+				instruction.Span,
+				err,
+			)
+		}
+
+		if _, err := fmt.Fprintln(
+			e.output,
+			text,
+		); err != nil {
+			e.fail(
+				"C1-R007",
+				instruction.Span,
+				err,
+			)
+		}
+
+	case canonical.Failure:
+		value := e.expression(
+			instruction.Expression,
+			frame,
+		)
+
+		name, ok := value.asText()
+
+		if !ok {
+			e.fail(
+				"C1-R003",
+				instruction.Span,
+				fmt.Errorf("OMEN requires TEXT"),
+			)
+		}
+
+		e.fail(
+			"C1-R008",
+			instruction.Span,
+			&CanonicalOmen{Name: name},
+		)
+
+	case canonical.Conditional:
+		for _, branch := range instruction.Branches {
+			if branch.Condition == nil ||
+				e.boolean(
+					e.expression(branch.Condition, frame),
+					branch.Span,
+				) {
+
+				return e.passage(
+					branch.Body,
+					newCanonicalFrame(frame),
+				)
+			}
+		}
+
+	case canonical.Iteration:
+		for {
+			// Empty bodies cannot bypass the step guard.
+			e.tick(instruction.Span)
+
+			condition := e.expression(
+				instruction.Expression,
+				frame,
+			)
+
+			if !e.boolean(condition, instruction.Span) {
+				break
+			}
+
+			result := e.passage(
+				instruction.Body,
+				newCanonicalFrame(frame),
+			)
+
+			if result.present {
+				return result
+			}
+		}
+
+	default:
+		e.fail(
+			"C1-R009",
+			instruction.Span,
+			fmt.Errorf("unsupported canonical operation"),
+		)
+	}
+
+	return canonicalResult{}
+}
+
+func (e *canonicalExecutor) integer(
+	value sicValue,
+	span canonical.Span,
+) sicInteger {
+	result, ok := value.asInteger()
+
+	if !ok {
+		e.fail(
+			"C1-R003",
+			span,
+			fmt.Errorf("INTEGER operand required"),
+		)
+	}
+
+	return result
+}
+
+func (e *canonicalExecutor) boolean(
+	value sicValue,
+	span canonical.Span,
+) bool {
+	result, ok := value.asBoolean()
+
+	if !ok {
+		e.fail(
+			"C1-R003",
+			span,
+			fmt.Errorf("BOOLEAN operand required"),
+		)
+	}
+
+	return result
+}
+
+func (e *canonicalExecutor) integerResult(
+	value sicInteger,
+	err error,
+	span canonical.Span,
+) sicValue {
+	if err != nil {
+		e.fail("C1-R010", span, err)
+	}
+
+	return valueFromInteger(value)
+}
+
+func (e *canonicalExecutor) expression(
+	expression *canonical.Expression,
+	frame *canonicalFrame,
+) sicValue {
+	e.tick(expression.Span)
+
+	switch expression.Kind {
+
+	case canonical.IntegerExpression:
+		value, err := parseInteger(expression.Value)
+		return e.integerResult(
+			value,
+			err,
+			expression.Span,
+		)
+
+	case canonical.TextExpression:
+		if len(expression.Value) > canonicalMaxTextBytes {
+			e.fail(
+				"C1-R001",
+				expression.Span,
+				fmt.Errorf("TEXT resource limit exceeded"),
+			)
+		}
+
+		return valueFromText(expression.Value)
+
+	case canonical.BooleanExpression:
+		return valueFromBoolean(
+			expression.Value == "TRUE",
+		)
+
+	case canonical.ReferenceExpression:
+		return e.reference(
+			frame,
+			expression.Value,
+			expression.Span,
+		)
+
+	case canonical.UnaryExpression:
+		right := e.expression(
+			expression.Right,
+			frame,
+		)
+
+		switch expression.Operator {
+		case canonical.OpNot:
+			return valueFromBoolean(
+				!e.boolean(right, expression.Span),
+			)
+
+		case canonical.OpNegate:
+			value, err := e.integer(
+				right,
+				expression.Span,
+			).neg()
+
+			return e.integerResult(
+				value,
+				err,
+				expression.Span,
+			)
+		}
+
+	case canonical.BinaryExpression:
+		return e.binary(expression, frame)
+	}
+
+	e.fail(
+		"C1-R009",
+		expression.Span,
+		fmt.Errorf("unsupported expression operation"),
+	)
+
+	return sicValue{}
+}
+
+func (e *canonicalExecutor) binary(
+	expression *canonical.Expression,
+	frame *canonicalFrame,
+) sicValue {
+	left := e.expression(
+		expression.Left,
+		frame,
+	)
+
+	op := expression.Operator
+
+	// Canonical short-circuit evaluation.
+	// Static checking has already inspected both operands.
+	if op == canonical.OpAnd {
+		if !e.boolean(left, expression.Left.Span) {
+			return valueFromBoolean(false)
+		}
+
+		return valueFromBoolean(
+			e.boolean(
+				e.expression(expression.Right, frame),
+				expression.Right.Span,
+			),
+		)
+	}
+
+	if op == canonical.OpOr {
+		if e.boolean(left, expression.Left.Span) {
+			return valueFromBoolean(true)
+		}
+
+		return valueFromBoolean(
+			e.boolean(
+				e.expression(expression.Right, frame),
+				expression.Right.Span,
+			),
+		)
+	}
+
+	right := e.expression(
+		expression.Right,
+		frame,
+	)
+
+	if op == canonical.OpEqual ||
+		op == canonical.OpNotEqual {
+
+		if left.kind != right.kind {
+			e.fail(
+				"C1-R003",
+				expression.Span,
+				fmt.Errorf("comparison domain mismatch"),
+			)
+		}
+
+		// Identity and equality coincide for the
+		// bounded INTEGER, TEXT and BOOLEAN domains.
+		equal := left.identical(right)
+
+		if op == canonical.OpNotEqual {
+			equal = !equal
+		}
+
+		return valueFromBoolean(equal)
+	}
+
+	if op == canonical.OpAdd {
+		a, aText := left.asText()
+		b, bText := right.asText()
+
+		if aText && bText {
+			if len(a) > canonicalMaxTextBytes-len(b) {
+				e.fail(
+					"C1-R001",
+					expression.Span,
+					fmt.Errorf("TEXT resource limit exceeded"),
+				)
+			}
+
+			return valueFromText(a + b)
+		}
+	}
+
+	a := e.integer(left, expression.Left.Span)
+	b := e.integer(right, expression.Right.Span)
+
+	var result sicInteger
+	var err error
+
+	switch op {
+
+	case canonical.OpAdd:
+		result, err = a.add(b)
+
+	case canonical.OpSubtract:
+		result, err = a.sub(b)
+
+	case canonical.OpMultiply:
+		result, err = a.mul(b)
+
+	case canonical.OpDivide:
+		result, err = canonicalIntegerQuotient(a, b)
+
+	case canonical.OpRemainder:
+		result, err = a.rem(b)
+
+	case canonical.OpGreater:
+		return valueFromBoolean(a.cmp(b) > 0)
+
+	case canonical.OpLess:
+		return valueFromBoolean(a.cmp(b) < 0)
+
+	case canonical.OpGreaterEqual:
+		return valueFromBoolean(a.cmp(b) >= 0)
+
+	case canonical.OpLessEqual:
+		return valueFromBoolean(a.cmp(b) <= 0)
+
+	default:
+		e.fail(
+			"C1-R009",
+			expression.Span,
+			fmt.Errorf("unsupported binary operation"),
+		)
+	}
+
+	return e.integerResult(
+		result,
+		err,
+		expression.Span,
+	)
+}
