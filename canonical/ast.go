@@ -1,0 +1,101 @@
+package canonical
+
+// Manuscript is a structurally recognized C1 source.
+// Structural recognition does not certify semantic validity.
+type Manuscript struct {
+	Language string
+	Grammar  string
+	Scroll   string
+	Mode     string
+	Profile  string
+	Works    []Undertaking
+	Span     Span
+}
+
+type Undertaking struct {
+	Name       string
+	Parameters []Parameter
+	ReturnType string
+	Body       []Instruction
+	Span       Span
+}
+
+type Parameter struct {
+	Name string
+	Type string
+	Span Span
+}
+
+type InstructionKind string
+
+const (
+	Establishment InstructionKind = "ESTABLISH"
+	Mutation      InstructionKind = "MUTATE"
+	Invocation    InstructionKind = "INVOKE"
+	Return        InstructionKind = "RETURN"
+	Communication InstructionKind = "SAY"
+	Conditional   InstructionKind = "DISCERN"
+	Iteration     InstructionKind = "REPEAT"
+	Failure       InstructionKind = "RAISE_OMEN"
+)
+
+type Instruction struct {
+	Kind       InstructionKind
+	Name       string
+	Type       string
+	Expression *Expression
+	Arguments  []*Expression
+	Capture    string
+	Branches   []Branch
+	Body       []Instruction
+	Span       Span
+}
+
+// A nil Condition identifies a final OTHERWISE branch.
+type Branch struct {
+	Condition *Expression
+	Body      []Instruction
+	Span      Span
+}
+
+type ExpressionKind string
+
+const (
+	IntegerExpression   ExpressionKind = "INTEGER"
+	TextExpression      ExpressionKind = "TEXT"
+	BooleanExpression   ExpressionKind = "BOOLEAN"
+	ReferenceExpression ExpressionKind = "REFERENCE"
+	UnaryExpression     ExpressionKind = "UNARY"
+	BinaryExpression    ExpressionKind = "BINARY"
+)
+
+type Expression struct {
+	Kind     ExpressionKind
+	Value    string
+	Operator string
+	Left     *Expression
+	Right    *Expression
+	Span     Span
+}
+
+// Expression operators identify normalized operations.
+// Literal values remain textual until semantic validation.
+const (
+	OpAdd       = "ADD"
+	OpSubtract  = "SUBTRACT"
+	OpMultiply  = "MULTIPLY"
+	OpDivide    = "DIVIDE"
+	OpRemainder = "REMAINDER"
+	OpNegate    = "NEGATE"
+
+	OpEqual        = "EQUAL"
+	OpNotEqual     = "NOT_EQUAL"
+	OpGreater      = "GREATER"
+	OpLess         = "LESS"
+	OpGreaterEqual = "GREATER_OR_EQUAL"
+	OpLessEqual    = "LESS_OR_EQUAL"
+
+	OpNot = "NOT"
+	OpAnd = "AND"
+	OpOr  = "OR"
+)

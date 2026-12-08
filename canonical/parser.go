@@ -1,0 +1,559 @@
+package canonical
+
+const (
+	UnexpectedToken   DiagnosticCode = "C1-P001"
+	ExpectedToken     DiagnosticCode = "C1-P002"
+	InvalidHeader     DiagnosticCode = "C1-P003"
+	InvalidClosure    DiagnosticCode = "C1-P004"
+	InvalidBoundary   DiagnosticCode = "C1-P005"
+	InvalidExpression DiagnosticCode = "C1-P006"
+	ParserLimit       DiagnosticCode = "C1-P007"
+)
+
+// Experimental structural resource guards.
+// These are not finalized language-wide resource limits.
+const maxParserDepth = 256
+const maxParserSourceBytes = 4 * 1024 * 1024
+const maxParserTokens = 500000
+
+type parserAbort struct {
+	diagnostic *Diagnostic
+}
+
+type structuralParser struct {
+	tokens []Token
+	index  int
+	name   string
+	depth  int
+	groups int
+}
+
+// Parse recognizes a complete manuscript without executing it.
+// It returns no partial manuscript on lexical or grammar failure.
+func Parse(source, name string) (
+	result *Manuscript,
+	err error,
+) {
+	if len(source) > maxParserSourceBytes {
+		start := initialPosition()
+
+		return nil, &Diagnostic{
+			Source:  name,
+			Code:    ParserLimit,
+			Message: "experimental source-size limit exceeded",
+			Span:    Span{Start: start, End: start},
+		}
+	}
+
+	tokens, err := Lex(source, name)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(tokens) > maxParserTokens {
+		return nil, &Diagnostic{
+			Source:  name,
+			Code:    ParserLimit,
+			Message: "experimental token limit exceeded",
+			Span:    tokens[maxParserTokens].Span,
+		}
+	}
+
+	p := &structuralParser{
+		tokens: tokens,
+		name:   name,
+	}
+
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			if failure, ok := recovered.(parserAbort); ok {
+				result = nil
+				err = failure.diagnostic
+				return
+			}
+
+			// Unexpected implementation faults must
+			// not masquerade as source diagnostics.
+			panic(recovered)
+		}
+	}()
+
+	return p.manuscript(), nil
+}
+
+func (p *structuralParser) current() Token {
+	return p.tokens[p.index]
+}
+
+func (p *structuralParser) previous() Token {
+	if p.index == 0 {
+		return p.current()
+	}
+	return p.tokens[p.index-1]
+}
+
+func (p *structuralParser) take() Token {
+	token := p.current()
+	if token.Kind != EOF {
+		p.index++
+	}
+	return token
+}
+
+func (p *structuralParser) at(kind Kind) bool {
+	return p.current().Kind == kind
+}
+
+func (p *structuralParser) word(word string) bool {
+	token := p.current()
+	return token.Kind == Keyword && token.Value == word
+}
+
+func (p *structuralParser) fail(
+	code DiagnosticCode,
+	message string,
+) {
+	panic(parserAbort{
+		diagnostic: &Diagnostic{
+			Source:  p.name,
+			Code:    code,
+			Message: message,
+			Span:    p.current().Span,
+		},
+	})
+}
+
+func (p *structuralParser) expect(kind Kind) Token {
+	if !p.at(kind) {
+		p.fail(ExpectedToken, "expected "+string(kind))
+	}
+	return p.take()
+}
+
+func (p *structuralParser) expectWord(word string) Token {
+	if !p.word(word) {
+		p.fail(ExpectedToken, "expected "+word)
+	}
+	return p.take()
+}
+
+func (p *structuralParser) skipLines() {
+	for p.at(Newline) {
+		p.take()
+	}
+}
+
+// A complete instruction or structural header ends
+// at a physical newline, except the final WORK period
+// which may be followed directly by EOF.
+func (p *structuralParser) lineEnd(allowEOF bool) {
+	if allowEOF && p.at(EOF) {
+		return
+	}
+
+	if !p.at(Newline) {
+		p.fail(
+			InvalidBoundary,
+			"expected end of logical instruction",
+		)
+	}
+
+	p.skipLines()
+}
+
+func (p *structuralParser) span(start Position) Span {
+	return Span{
+		Start: start,
+		End:   p.previous().Span.End,
+	}
+}
+
+func (p *structuralParser) enter() {
+	p.depth++
+	if p.depth > maxParserDepth {
+		p.fail(ParserLimit, "structural nesting limit exceeded")
+	}
+}
+
+func (p *structuralParser) leave() {
+	p.depth--
+}
+
+// Optional continuation clauses may begin on a later
+// physical line. A failed lookahead consumes nothing.
+func (p *structuralParser) optionalWord(word string) bool {
+	saved := p.index
+	p.skipLines()
+
+	if p.word(word) {
+		p.take()
+		return true
+	}
+
+	p.index = saved
+	return false
+}
+
+func (p *structuralParser) manuscript() *Manuscript {
+	p.skipLines()
+	start := p.current().Span.Start
+
+	p.expectWord("LANGUAGE")
+	if !p.at(Text) ||
+		p.current().Value != "SIC 1.0" {
+		p.fail(InvalidHeader, "expected LANGUAGE version SIC 1.0")
+	}
+
+	language := p.take().Value
+	p.expect(Period)
+	p.lineEnd(false)
+
+	p.expectWord("GRAMMAR")
+	p.expectWord("CANONICAL")
+	p.expect(Period)
+	p.lineEnd(false)
+
+	p.expectWord("SCROLL")
+	scroll := p.expect(Identifier).Value
+	p.expect(Period)
+	p.lineEnd(false)
+
+	p.expectWord("MODE")
+	p.expectWord("CHANT")
+	p.expect(Period)
+	p.lineEnd(false)
+
+	p.expectWord("PROFILE")
+	p.expectWord("CIVIL")
+	p.expect(Period)
+	p.lineEnd(false)
+
+	result := &Manuscript{
+		Language: language,
+		Grammar:  "CANONICAL",
+		Scroll:   scroll,
+		Mode:     "CHANT",
+		Profile:  "CIVIL",
+	}
+
+	if !p.word("WORK") {
+		p.fail(ExpectedToken, "expected WORK definition")
+	}
+
+	for p.word("WORK") {
+		result.Works = append(result.Works, p.undertaking())
+		p.skipLines()
+	}
+
+	p.expect(EOF)
+	result.Span = Span{
+		Start: start,
+		End:   p.current().Span.End,
+	}
+
+	return result
+}
+
+func (p *structuralParser) valueType() string {
+	if p.word("INTEGER") ||
+		p.word("TEXT") ||
+		p.word("BOOLEAN") {
+		return p.take().Value
+	}
+
+	p.fail(ExpectedToken, "expected value type")
+	return ""
+}
+
+func (p *structuralParser) parameter() Parameter {
+	start := p.expectWord("SIGIL").Span.Start
+	name := p.expect(Identifier).Value
+	p.expectWord("AS")
+	kind := p.valueType()
+
+	return Parameter{
+		Name: name,
+		Type: kind,
+		Span: p.span(start),
+	}
+}
+
+func (p *structuralParser) undertaking() Undertaking {
+	start := p.expectWord("WORK").Span.Start
+
+	result := Undertaking{
+		Name: p.expect(Identifier).Value,
+	}
+
+	if p.optionalWord("WITH") {
+		p.skipLines()
+
+		for {
+			result.Parameters = append(
+				result.Parameters,
+				p.parameter(),
+			)
+
+			if !p.at(Comma) {
+				break
+			}
+
+			p.take()
+			p.skipLines()
+		}
+	}
+
+	if p.optionalWord("MUST") {
+		p.expectWord("YIELD")
+		result.ReturnType = p.valueType()
+	}
+
+	p.expect(Colon)
+	p.lineEnd(false)
+
+	result.Body = p.passage()
+	p.closePassage("WORK")
+	p.expect(Period)
+
+	result.Span = p.span(start)
+	p.lineEnd(true)
+
+	return result
+}
+
+func (p *structuralParser) passage() []Instruction {
+	p.enter()
+	defer p.leave()
+
+	var body []Instruction
+
+	for {
+		p.skipLines()
+
+		if p.word("CEASE") || p.word("OTHERWISE") {
+			return body
+		}
+
+		if p.at(EOF) {
+			p.fail(InvalidClosure, "unclosed passage")
+		}
+
+		body = append(body, p.instruction())
+	}
+}
+
+func (p *structuralParser) closePassage(owner string) {
+	if !p.word("CEASE") {
+		p.fail(InvalidClosure, "expected CEASE "+owner)
+	}
+
+	p.take()
+
+	if !p.word(owner) {
+		p.fail(InvalidClosure, "expected CEASE "+owner)
+	}
+
+	p.take()
+}
+
+func (p *structuralParser) instruction() Instruction {
+	start := p.current().Span.Start
+	var result Instruction
+
+	switch {
+	case p.word("SIGIL"):
+		p.take()
+		result.Kind = Establishment
+		result.Name = p.expect(Identifier).Value
+
+		if p.word("AS") {
+			p.take()
+			result.Type = p.valueType()
+		}
+
+		p.expectWord("BE")
+		p.skipLines()
+		result.Expression = p.expression(1)
+
+	case p.word("SET"):
+		p.take()
+		result.Kind = Mutation
+		result.Name = p.expect(Identifier).Value
+		p.expectWord("TO")
+		p.skipLines()
+		result.Expression = p.expression(1)
+
+	case p.word("SUMMON"):
+		result = p.invocation()
+
+	case p.word("BESTOW"):
+		p.take()
+		result.Kind = Return
+		p.skipLines()
+		result.Expression = p.expression(1)
+
+	case p.word("SAY"):
+		p.take()
+		p.expect(Colon)
+		p.skipLines()
+		result.Kind = Communication
+		result.Expression = p.expression(1)
+
+	case p.word("RAISE"):
+		p.take()
+		p.expectWord("OMEN")
+		result.Kind = Failure
+
+		literal := p.expect(Text)
+		result.Expression = &Expression{
+			Kind:  TextExpression,
+			Value: literal.Value,
+			Span:  literal.Span,
+		}
+
+	case p.word("DISCERN"):
+		result = p.conditional()
+
+	case p.word("REPEAT"):
+		result = p.iteration()
+
+	default:
+		p.fail(
+			UnexpectedToken,
+			"unrecognized canonical instruction",
+		)
+	}
+
+	result.Span = p.span(start)
+	p.lineEnd(false)
+
+	return result
+}
+
+func (p *structuralParser) invocation() Instruction {
+	p.expectWord("SUMMON")
+	p.expectWord("WORK")
+
+	result := Instruction{
+		Kind: Invocation,
+		Name: p.expect(Identifier).Value,
+	}
+
+	if p.optionalWord("WITH") {
+		p.skipLines()
+
+		for {
+			result.Arguments = append(
+				result.Arguments,
+				p.argument(),
+			)
+
+			if !p.at(Comma) {
+				break
+			}
+
+			p.take()
+			p.skipLines()
+		}
+	}
+
+	if p.optionalWord("TO") {
+		p.expectWord("YIELD")
+		p.expectWord("SIGIL")
+		result.Capture = p.expect(Identifier).Value
+	}
+
+	return result
+}
+
+func (p *structuralParser) argument() *Expression {
+	if p.word("SIGIL") {
+		start := p.take().Span.Start
+		name := p.expect(Identifier)
+
+		return &Expression{
+			Kind:  ReferenceExpression,
+			Value: name.Value,
+			Span:  p.span(start),
+		}
+	}
+
+	if p.at(Integer) || p.at(Text) ||
+		p.word("TRUE") || p.word("FALSE") {
+		return p.primary()
+	}
+
+	p.fail(
+		ExpectedToken,
+		"expected literal or explicit SIGIL argument",
+	)
+
+	return nil
+}
+
+func (p *structuralParser) conditional() Instruction {
+	start := p.expectWord("DISCERN").Span.Start
+
+	result := Instruction{
+		Kind: Conditional,
+	}
+
+	condition := p.expression(1)
+	p.expect(Colon)
+	p.lineEnd(false)
+
+	branch := Branch{
+		Condition: condition,
+		Body:      p.passage(),
+		Span:      p.span(start),
+	}
+
+	result.Branches = append(result.Branches, branch)
+
+	for p.word("OTHERWISE") {
+		branchStart := p.take().Span.Start
+		var alternative *Expression
+
+		if p.word("DISCERN") {
+			p.take()
+			alternative = p.expression(1)
+		}
+
+		p.expect(Colon)
+		p.lineEnd(false)
+
+		next := Branch{
+			Condition: alternative,
+			Body:      p.passage(),
+			Span:      p.span(branchStart),
+		}
+
+		result.Branches = append(result.Branches, next)
+
+		if alternative == nil {
+			break
+		}
+	}
+
+	p.closePassage("DISCERN")
+
+	return result
+}
+
+func (p *structuralParser) iteration() Instruction {
+	p.expectWord("REPEAT")
+	p.expectWord("WHILE")
+
+	result := Instruction{
+		Kind:       Iteration,
+		Expression: p.expression(1),
+	}
+
+	p.expect(Colon)
+	p.lineEnd(false)
+
+	result.Body = p.passage()
+	p.closePassage("REPEAT")
+
+	return result
+}

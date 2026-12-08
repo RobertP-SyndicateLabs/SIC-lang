@@ -1,0 +1,254 @@
+package canonical
+
+type expressionOperator struct {
+	name       string
+	precedence int
+	width      int
+	comparison bool
+}
+
+func (p *structuralParser) phrase(words ...string) bool {
+	for i, word := range words {
+		index := p.index + i
+
+		if index >= len(p.tokens) {
+			return false
+		}
+
+		token := p.tokens[index]
+
+		if token.Kind != Keyword ||
+			token.Value != word {
+			return false
+		}
+	}
+
+	return true
+}
+
+func (p *structuralParser) binaryOperator() expressionOperator {
+	switch p.current().Kind {
+	case Plus:
+		return expressionOperator{OpAdd, 5, 1, false}
+	case Minus:
+		return expressionOperator{OpSubtract, 5, 1, false}
+	case Star:
+		return expressionOperator{OpMultiply, 6, 1, false}
+	case Slash:
+		return expressionOperator{OpDivide, 6, 1, false}
+	case Percent:
+		return expressionOperator{OpRemainder, 6, 1, false}
+	case Equal:
+		return expressionOperator{OpEqual, 4, 1, true}
+	case NotEqual:
+		return expressionOperator{OpNotEqual, 4, 1, true}
+	case Greater:
+		return expressionOperator{OpGreater, 4, 1, true}
+	case Less:
+		return expressionOperator{OpLess, 4, 1, true}
+	case GreaterEq:
+		return expressionOperator{OpGreaterEqual, 4, 1, true}
+	case LessEq:
+		return expressionOperator{OpLessEqual, 4, 1, true}
+	}
+
+	switch {
+	case p.word("OR"):
+		return expressionOperator{OpOr, 1, 1, false}
+
+	case p.word("AND"):
+		return expressionOperator{OpAnd, 2, 1, false}
+
+	case p.word("EQUALS"):
+		return expressionOperator{OpEqual, 4, 1, true}
+
+	case p.phrase("DOES", "NOT", "EQUAL"):
+		return expressionOperator{OpNotEqual, 4, 3, true}
+
+	case p.phrase("IS", "GREATER", "THAN"):
+		return expressionOperator{OpGreater, 4, 3, true}
+
+	case p.phrase("IS", "LESS", "THAN"):
+		return expressionOperator{OpLess, 4, 3, true}
+
+	case p.phrase("IS", "AT", "LEAST"):
+		return expressionOperator{OpGreaterEqual, 4, 3, true}
+
+	case p.phrase("IS", "AT", "MOST"):
+		return expressionOperator{OpLessEqual, 4, 3, true}
+	}
+
+	return expressionOperator{}
+}
+
+// expression uses precedence climbing.
+// It constructs expressions without evaluating them.
+func (p *structuralParser) expression(
+	minimum int,
+) *Expression {
+	p.enter()
+	defer p.leave()
+
+	if p.groups > 0 {
+		p.skipLines()
+	}
+
+	left := p.prefix(minimum)
+	compared := false
+
+	for {
+		if p.groups > 0 {
+			p.skipLines()
+		}
+
+		op := p.binaryOperator()
+
+		if op.width == 0 ||
+			op.precedence < minimum {
+			break
+		}
+
+		if op.comparison && compared {
+			p.fail(
+				InvalidExpression,
+				"comparison chaining is not permitted",
+			)
+		}
+
+		if op.comparison {
+			compared = true
+		}
+
+		for i := 0; i < op.width; i++ {
+			p.take()
+		}
+
+		// An incomplete binary expression may continue
+		// on the following physical line.
+		p.skipLines()
+
+		right := p.expression(op.precedence + 1)
+
+		left = &Expression{
+			Kind:     BinaryExpression,
+			Operator: op.name,
+			Left:     left,
+			Right:    right,
+			Span: Span{
+				Start: left.Span.Start,
+				End:   right.Span.End,
+			},
+		}
+	}
+
+	return left
+}
+
+func (p *structuralParser) prefix(
+	minimum int,
+) *Expression {
+	switch {
+	case p.word("NOT"):
+		if minimum > 3 {
+			p.fail(
+				InvalidExpression,
+				"NOT requires grouping in this expression",
+			)
+		}
+
+		start := p.take().Span.Start
+		p.skipLines()
+
+		right := p.expression(3)
+
+		return &Expression{
+			Kind:     UnaryExpression,
+			Operator: OpNot,
+			Right:    right,
+			Span: Span{
+				Start: start,
+				End:   right.Span.End,
+			},
+		}
+
+	case p.at(Minus):
+		start := p.take().Span.Start
+		p.skipLines()
+
+		right := p.expression(7)
+
+		return &Expression{
+			Kind:     UnaryExpression,
+			Operator: OpNegate,
+			Right:    right,
+			Span: Span{
+				Start: start,
+				End:   right.Span.End,
+			},
+		}
+
+	default:
+		return p.primary()
+	}
+}
+
+func (p *structuralParser) primary() *Expression {
+	token := p.current()
+
+	switch token.Kind {
+	case Integer:
+		p.take()
+		return &Expression{
+			Kind:  IntegerExpression,
+			Value: token.Value,
+			Span:  token.Span,
+		}
+
+	case Text:
+		p.take()
+		return &Expression{
+			Kind:  TextExpression,
+			Value: token.Value,
+			Span:  token.Span,
+		}
+
+	case Identifier:
+		p.take()
+		return &Expression{
+			Kind:  ReferenceExpression,
+			Value: token.Value,
+			Span:  token.Span,
+		}
+
+	case LParen:
+		p.take()
+		p.groups++
+
+		result := p.expression(1)
+
+		p.skipLines()
+		end := p.expect(RParen).Span.End
+
+		p.groups--
+
+		result.Span = Span{
+			Start: token.Span.Start,
+			End:   end,
+		}
+
+		return result
+
+	case Keyword:
+		if p.word("TRUE") || p.word("FALSE") {
+			p.take()
+			return &Expression{
+				Kind:  BooleanExpression,
+				Value: token.Value,
+				Span:  token.Span,
+			}
+		}
+	}
+
+	p.fail(InvalidExpression, "expected expression operand")
+	return nil
+}

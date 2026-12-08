@@ -1,0 +1,187 @@
+(* SIC C1-P1 experimental structural grammar.
+   Not a complete adopted language specification.
+
+   NL is a physical newline token.
+   line_end consumes at least one NL.
+   soft_lines permits zero or more NL tokens.
+
+   Lexical recognition is defined by C1-L1.
+   Keywords are ASCII case-insensitive.
+   Identifiers preserve case.
+*)
+
+manuscript =
+    soft_lines,
+    header,
+    work_definition,
+    { work_definition },
+    EOF ;
+
+header =
+    "LANGUAGE", '"SIC 1.0"', ".", line_end,
+    "GRAMMAR", "CANONICAL", ".", line_end,
+    "SCROLL", identifier, ".", line_end,
+    "MODE", "CHANT", ".", line_end,
+    "PROFILE", "CIVIL", ".", line_end ;
+
+work_definition =
+    "WORK", identifier,
+    [ soft_lines, parameter_clause ],
+    [ soft_lines, return_contract ],
+    ":", line_end,
+    passage,
+    "CEASE", "WORK", ".",
+    work_end ;
+
+work_end = line_end | end_of_source ;
+
+parameter_clause =
+    "WITH", soft_lines, parameter,
+    { ",", soft_lines, parameter } ;
+
+parameter =
+    "SIGIL", identifier, "AS", type ;
+
+return_contract =
+    "MUST", "YIELD", type ;
+
+type = "INTEGER" | "TEXT" | "BOOLEAN" ;
+
+passage = { instruction } ;
+
+instruction =
+    (
+        establishment
+        | mutation
+        | invocation
+        | return_instruction
+        | communication
+        | failure
+        | conditional
+        | iteration
+    ),
+    line_end ;
+
+establishment =
+    "SIGIL", identifier,
+    [ "AS", type ],
+    "BE", soft_lines, expression ;
+
+mutation =
+    "SET", identifier,
+    "TO", soft_lines, expression ;
+
+invocation =
+    "SUMMON", "WORK", identifier,
+    [ soft_lines, argument_clause ],
+    [ soft_lines, result_clause ] ;
+
+argument_clause =
+    "WITH", soft_lines, argument,
+    { ",", soft_lines, argument } ;
+
+argument =
+    "SIGIL", identifier
+    | literal ;
+
+result_clause =
+    "TO", "YIELD", "SIGIL", identifier ;
+
+return_instruction =
+    "BESTOW", soft_lines, expression ;
+
+communication =
+    "SAY", ":", soft_lines, expression ;
+
+failure =
+    "RAISE", "OMEN", string_literal ;
+
+conditional =
+    "DISCERN", expression, ":", line_end,
+    passage,
+    {
+        "OTHERWISE", "DISCERN",
+        expression, ":", line_end,
+        passage
+    },
+    [
+        "OTHERWISE", ":", line_end,
+        passage
+    ],
+    "CEASE", "DISCERN" ;
+
+iteration =
+    "REPEAT", "WHILE", expression, ":", line_end,
+    passage,
+    "CEASE", "REPEAT" ;
+
+expression = disjunction ;
+
+disjunction =
+    conjunction,
+    { "OR", soft_lines, conjunction } ;
+
+conjunction =
+    logical_negation,
+    { "AND", soft_lines, logical_negation } ;
+
+logical_negation =
+    "NOT", soft_lines, logical_negation
+    | comparison ;
+
+comparison =
+    additive,
+    [ comparison_operator, soft_lines, additive ] ;
+
+comparison_operator =
+    "==" | "!=" | ">" | "<" | ">=" | "<="
+    | "EQUALS"
+    | "DOES", "NOT", "EQUAL"
+    | "IS", "GREATER", "THAN"
+    | "IS", "LESS", "THAN"
+    | "IS", "AT", "LEAST"
+    | "IS", "AT", "MOST" ;
+
+additive =
+    multiplicative,
+    { ("+" | "-"), soft_lines, multiplicative } ;
+
+multiplicative =
+    unary,
+    { ("*" | "/" | "%"), soft_lines, unary } ;
+
+unary =
+    "-", soft_lines, unary
+    | primary ;
+
+primary =
+    identifier
+    | literal
+    | "(", expression, ")" ;
+
+literal =
+    integer_literal
+    | string_literal
+    | "TRUE"
+    | "FALSE" ;
+
+line_end = NL, { NL } ;
+soft_lines = { NL } ;
+
+(* Contextual constraints:
+
+   Inside parenthesized expressions, NL may occur
+   between complete expression tokens, but not inside
+   a multiword comparison phrase.
+
+   Outside grouping, NL continues an expression only
+   at the documented incomplete-operand positions.
+
+   Optional continuation clauses are recognized by
+   lookahead without consuming an unrelated newline.
+
+   end_of_source is a zero-width EOF assertion.
+
+   Source-size, token-count and nesting guards are
+   experimental implementation constraints.
+*)
