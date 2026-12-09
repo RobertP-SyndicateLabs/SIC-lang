@@ -193,6 +193,10 @@ type canonicalResult struct {
 }
 
 type canonicalExecutor struct {
+	boundedSteps  bool
+	stepAllowance int
+	choirDepth    int
+
 	name   string
 	output io.Writer
 	works  map[string]*canonical.Undertaking
@@ -275,15 +279,15 @@ func (e *canonicalExecutor) fail(
 func (e *canonicalExecutor) tick(
 	span canonical.Span,
 ) {
-	e.steps++
-
-	if e.steps > canonicalMaxSteps {
+	if e.steps >= e.executionStepLimit() {
 		e.fail(
 			"C1-R001",
 			span,
 			fmt.Errorf("execution step limit exceeded"),
 		)
 	}
+
+	e.steps++
 }
 
 func canonicalValueMatches(
@@ -362,15 +366,15 @@ func (e *canonicalExecutor) invoke(
 ) canonicalResult {
 	e.tick(span)
 
-	e.calls++
-
-	if e.calls > canonicalMaxCalls {
+	if e.calls >= canonicalMaxCalls {
 		e.fail(
 			"C1-R001",
 			span,
 			fmt.Errorf("invocation depth limit exceeded"),
 		)
 	}
+
+	e.calls++
 
 	defer func() {
 		e.calls--
@@ -669,6 +673,10 @@ func (e *canonicalExecutor) instruction(
 		defer child.restoreLifetime()
 
 		return e.passage(instruction.Body, child)
+
+	case canonical.ChoirBlock:
+		e.choir(instruction, frame)
+		return canonicalResult{}
 
 	case canonical.WeaveBlock:
 		// WEAVE coordinates invocation order.

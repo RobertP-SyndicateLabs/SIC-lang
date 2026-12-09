@@ -52,6 +52,12 @@ const OmenBlock InstructionKind = "OMEN_BLOCK"
 
 const WeaveBlock InstructionKind = "WEAVE_BLOCK"
 
+const ChoirBlock InstructionKind = "CHOIR_BLOCK"
+
+// MaxChoirUndertakings bounds a direct experimental
+// coordination group.
+const MaxChoirUndertakings = 256
+
 type Instruction struct {
 	Recovery   []Instruction
 	Seal       *Expression

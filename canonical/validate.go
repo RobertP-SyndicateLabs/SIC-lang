@@ -402,6 +402,64 @@ func (v *semanticValidator) instruction(
 			instruction.Span,
 		)
 
+	case ChoirBlock:
+		if len(instruction.Body) == 0 ||
+			len(instruction.Body) > MaxChoirUndertakings {
+			v.fail(
+				InvalidSemanticNode,
+				instruction.Span,
+				"invalid CHOIR undertaking count",
+			)
+		}
+
+		destinations := make(map[string]bool)
+
+		// Validate all invocations against the same
+		// initial enclosing lexical environment.
+		for _, undertaking := range instruction.Body {
+			if undertaking.Kind != Invocation {
+				v.fail(
+					InvalidSemanticNode,
+					undertaking.Span,
+					"CHOIR permits only SUMMON WORK",
+				)
+			}
+
+			if undertaking.Capture != "" {
+				if destinations[undertaking.Capture] {
+					v.fail(
+						InvalidCapture,
+						undertaking.Span,
+						"duplicate CHOIR capture",
+					)
+				}
+
+				destinations[undertaking.Capture] = true
+			}
+
+			v.invocation(
+				undertaking,
+				newBindingScope(scope),
+			)
+		}
+
+		// No sibling result is visible during the
+		// preceding validation phase.
+		for _, undertaking := range instruction.Body {
+			if undertaking.Capture != "" {
+				target := v.works[undertaking.Name]
+
+				v.establish(
+					scope,
+					undertaking.Capture,
+					target.ReturnType,
+					undertaking.Span,
+				)
+			}
+		}
+
+		return false
+
 	case WeaveBlock:
 		if len(instruction.Body) == 0 {
 			v.fail(

@@ -447,3 +447,70 @@ BIND_CHANT reconciliation remain separate duties.
 The existing R4 runtime and canonical bridge retain
 their current execution paths. No complete runtime
 consolidation or grammar adoption is asserted.
+
+
+## Experimental CHOIR coordination extension
+
+CHOIR coordinates ordinary SUMMON WORK instructions
+against an independent initial input state.
+
+Sibling captures are unavailable during computation.
+Capture destinations must be unique and previously unbound.
+
+All undertakings complete before collective validation.
+
+Requested captures are published into the enclosing
+lexical scope only when every undertaking succeeds.
+
+Ordinary effects are not transactionally rolled back.
+Output ordering between undertakings is unspecified.
+
+Failure selection prioritizes unexpected implementation
+panics, then computational resource-limit failures,
+then other language failures.
+
+Within each category, the first failure in manuscript
+order is selected.
+
+Recoverable named consequences cannot conceal a
+resource-limit failure from another undertaking.
+
+Existing invocation authority, visibility, lifetime,
+containment, ownership, numerical and return obligations
+remain applicable.
+
+The initial bounded policy permits 1 through 256 direct
+undertakings and at most four workers per outermost
+canonical CHOIR group.
+
+Nested CHOIR groups execute serially without constructing
+additional worker pools.
+
+Preparation charges the enclosing execution allowance.
+Remaining steps are divided deterministically among
+undertakings, distributing remainder units in source order.
+
+Actual consumption is charged before outcome propagation.
+Unused allowance remains available to the parent.
+
+A task may exhaust its allocated share despite another
+task having unused allowance.
+
+Invocation depth is inherited rather than reset.
+
+Writer calls are synchronized within coordinated
+execution. Independently initiated executions sharing
+an external writer remain the caller's responsibility.
+
+R4 and canonical CHOIR share indexed worker orchestration.
+Historical R4 modifiers, worker-count configuration and
+BIND_CHANT remain supported by the compatibility path.
+
+Canonical CHOIR introduces no default seal inheritance
+or broad invisible environment inheritance.
+
+These are bounded experimental policies, not adopted
+language-wide requirements.
+
+Compatible-host race qualification and complete runtime
+consolidation remain outstanding.

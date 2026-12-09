@@ -1,0 +1,80 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL Harmony.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK AssessCapacity MUST YIELD INTEGER:
+    BESTOW 120
+CEASE WORK.
+
+WORK AssessDemand MUST YIELD INTEGER:
+    BESTOW 85
+CEASE WORK.
+
+WORK AssessTemperature MUST YIELD INTEGER:
+    BESTOW 42
+CEASE WORK.
+
+WORK Calibrate
+    WITH SIGIL capacity AS INTEGER,
+         SIGIL demand AS INTEGER
+    MUST YIELD INTEGER:
+
+    BESTOW capacity - demand
+
+CEASE WORK.
+
+WORK DetermineIntegrity
+    WITH SIGIL reserve AS INTEGER,
+         SIGIL temperature AS INTEGER
+    MUST YIELD TEXT:
+
+    CHAMBER Assessment:
+        CLAIM CORE integrity_core
+
+        SIGIL stable BE reserve IS AT LEAST 10 AND
+            temperature IS AT MOST 70
+
+        RELEASE CORE integrity_core
+
+        DISCERN stable:
+            BESTOW "STABLE"
+        OTHERWISE:
+            BESTOW "CRITICAL"
+        CEASE DISCERN
+
+    CEASE CHAMBER
+
+CEASE WORK.
+
+WORK MAIN:
+
+    CHOIR:
+        SUMMON WORK AssessCapacity
+            TO YIELD SIGIL capacity
+
+        SUMMON WORK AssessDemand
+            TO YIELD SIGIL demand
+
+        SUMMON WORK AssessTemperature
+            TO YIELD SIGIL temperature
+    CEASE CHOIR
+
+    WEAVE:
+        SUMMON WORK Calibrate
+            WITH SIGIL capacity, SIGIL demand
+            TO YIELD SIGIL reserve
+
+        SUMMON WORK DetermineIntegrity
+            WITH SIGIL reserve, SIGIL temperature
+            TO YIELD SIGIL integrity
+    CEASE WEAVE
+
+    SAY: capacity
+    SAY: demand
+    SAY: temperature
+    SAY: reserve
+    SAY: integrity
+
+CEASE WORK.

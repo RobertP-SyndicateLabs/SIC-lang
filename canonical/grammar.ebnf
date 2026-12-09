@@ -66,6 +66,7 @@ instruction =
         | release_instruction
         | omen_block
         | weave_block
+        | choir_block
     ),
     line_end ;
 
@@ -261,3 +262,15 @@ weave_block =
     invocation, line_end,
     { invocation, line_end },
     "CEASE", "WEAVE" ;
+
+
+(* Experimental concurrent coordination extension. *)
+
+choir_block =
+    "CHOIR", ":", line_end,
+    invocation, line_end,
+    { invocation, line_end },
+    "CEASE", "CHOIR" ;
+
+(* Semantic validation and execution restrict each
+   direct CHOIR group to 1 through 256 undertakings. *)

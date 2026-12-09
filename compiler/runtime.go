@@ -4082,54 +4082,31 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 
 	// If no SUMMONs, we still might have a BIND_CHANT to run.
 	if len(starts) > 0 {
-		// Worker pool size
-		workers := choirWorkerCount(sigils)
-		if workers < 1 {
-			workers = 1
-		}
-		if workers > len(starts) {
-			workers = len(starts)
-		}
 
-		type job struct {
-			order    int
-			startIdx int
-		}
-
-		jobs := make(chan job, len(starts))
 		results := make([]error, len(starts))
 
-		var wg sync.WaitGroup
-		wg.Add(workers)
+		runIndexedUndertakings(
+			len(starts),
+			choirWorkerCount(sigils),
+			func(index int) {
+				taskSigils := newSigilTableWithCapacity(
+					countSigilEntries(baseSnapshot) + 8,
+				)
 
-		// Start workers
-		for w := 0; w < workers; w++ {
-			go func() {
-				defer wg.Done()
-				for jb := range jobs {
-					// Per-task env: clone the snapshot into a new environment
-					taskSigils := newSigilTableWithCapacity(countSigilEntries(baseSnapshot) + 8)
-					copySigilEntries(taskSigils, baseSnapshot)
+				copySigilEntries(
+					taskSigils, baseSnapshot,
+				)
 
-					// Execute the SUMMON statement using the per-task environment
-					_, err := execSummonStmt(
-						freshOwnershipProgram(prog),
-						tokens,
-						jb.startIdx,
-						taskSigils,
-					)
-					results[jb.order] = err
-				}
-			}()
-		}
+				_, err := execSummonStmt(
+					freshOwnershipProgram(prog),
+					tokens,
+					starts[index],
+					taskSigils,
+				)
 
-		// Enqueue jobs in source order
-		for idx, s := range starts {
-			jobs <- job{order: idx, startIdx: s}
-		}
-		close(jobs)
-
-		wg.Wait()
+				results[index] = err
+			},
+		)
 
 		// Deterministic error: first failing SUMMON in source order.
 		for _, err := range results {

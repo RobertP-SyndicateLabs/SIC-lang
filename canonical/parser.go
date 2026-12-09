@@ -455,6 +455,31 @@ func (p *structuralParser) instruction() Instruction {
 		p.skipLines()
 		result.Expression = p.expression(1)
 
+	case p.word("CHOIR"):
+		p.take()
+		result.Kind = ChoirBlock
+
+		p.expect(Colon)
+		p.lineEnd(false)
+
+		// CHOIR contains only ordinary SUMMON
+		// instructions in this bounded increment.
+		for p.word("SUMMON") {
+			result.Body = append(
+				result.Body,
+				p.instruction(),
+			)
+		}
+
+		if len(result.Body) == 0 {
+			p.fail(
+				UnexpectedToken,
+				"CHOIR requires at least one SUMMON WORK",
+			)
+		}
+
+		p.closePassage("CHOIR")
+
 	case p.word("WEAVE"):
 		p.take()
 		result.Kind = WeaveBlock
