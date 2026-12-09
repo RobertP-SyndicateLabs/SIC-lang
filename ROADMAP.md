@@ -227,7 +227,6 @@ Status: PLANNED architectural research.
 - [ ] Semantic lowering and fidelity.
 - [ ] Visual Runic notation.
 - [ ] ASCII accessibility.
-- [ ] SIC_D representation reconciliation.
 - [ ] RuneCode execution research.
 - [ ] SIC_VM bytecode architecture reconciliation.
 - [ ] Stack/register representation research.
@@ -236,12 +235,23 @@ Status: PLANNED architectural research.
 - [ ] Transpilation and target Distillation.
 - [ ] Independent fidelity oracles.
 
-Historical SIC_D and SIC_VM objectives are retained.
+SIC_D and SIC_H are historical architectural concepts
+considered likely superseded by the evolving SIC design.
 
-Their exact relationship to Runic semantic
-representations and RuneCode remains unresolved.
+They are not active implementation requirements.
 
-Do not silently treat their names as interchangeable.
+Preserve their historical references without assuming
+that either concept requires an independent language,
+representation or execution subsystem.
+
+SIC_VM remains a historical architectural proposal
+requiring reconciliation with RuneCode execution research.
+
+SIC remains one unified evolving language.
+
+Runic representation, RuneCode, the SIC Engine and
+Distillation describe complementary proposed
+architectural responsibilities, not competing languages.
 
 Visual glyph identity must not dictate binary encoding.
 

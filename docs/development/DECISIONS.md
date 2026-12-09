@@ -230,15 +230,21 @@ of the experimental canonical grammar.
 
 ## D020 — Runic architectural terminology
 
-Status: unresolved research relationship.
+Status: partially reconciled; architectural research pending.
 
-Historical SIC_D and SIC_VM objectives are retained
-alongside Runic representation and RuneCode research.
+SIC_D and SIC_H are historical concepts considered
+likely superseded by the evolving architecture.
 
-Their exact relationship must be established before
-architectural consolidation or terminology replacement.
+They are retained as historical references rather
+than active implementation obligations.
 
-Do not silently rename or equate these concepts.
+SIC_VM remains an unresolved historical proposal.
+
+Runic representation and RuneCode remain active
+research directions, not implemented production layers.
+
+Do not impose obsolete architectural subdivisions
+upon the unified SIC implementation.
 
 ## D021 — Distributed and persistent architecture
 
@@ -249,6 +255,25 @@ workflows, scheduling and cluster orchestration
 remain planned research.
 
 Release scope and prerequisites remain undecided.
+
+## D022 — Evolving architectural identity
+
+Status: Creator clarification; likely superseded concepts.
+
+The Creator identified SIC_D and SIC_H as likely
+outdated or obsolete due to SIC's overall evolution.
+
+Treat them as nonbinding historical concepts.
+
+Do not infer final architectural equivalence,
+formal retirement of SIC_VM or removal of any
+underlying computational capability.
+
+Retain the historical design records unchanged.
+
+Current architectural research shall proceed from
+semantic responsibilities and qualified engineering,
+not inherited naming conventions.
 
 ## Open decisions
 
@@ -261,7 +286,7 @@ Release scope and prerequisites remain undecided.
 - Temporal and service lifetime policy.
 - Runtime metadata and response-control provenance.
 - Remaining numerical domains and conversions.
-- Runic IR, SIC_D, RuneCode and SIC_VM relationships.
+- Runic IR, RuneCode and historical SIC_VM relationship.
 - Distillation targets and fidelity obligations.
 - Distributed and persistent execution architecture.
 - Canonical adoption and compatibility.

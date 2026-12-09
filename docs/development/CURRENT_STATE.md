@@ -136,6 +136,20 @@ CHAMBER is not an operating-system sandbox.
 CORE ownership is logical chamber-local bookkeeping,
 not physical CPU allocation or global exclusivity.
 
+## Architectural alignment
+
+SIC_D and SIC_H are historical, likely superseded
+architectural concepts.
+
+They are not active implementation requirements.
+
+SIC_VM remains subject to architectural reconciliation.
+
+Runic representation, RuneCode and Distillation
+remain active research objectives.
+
+SIC is one unified evolving language built upon R4.
+
 ## Immediate next responsibility
 
 Proposed Gate I-G.3.4: OMEN consequence integration.
