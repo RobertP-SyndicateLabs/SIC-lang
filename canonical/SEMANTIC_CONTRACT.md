@@ -177,3 +177,52 @@ semantics remain subsequent integration responsibilities.
 
 No comparative runtime performance qualification,
 canonical grammar adoption or broad release is authorized.
+
+
+## C1-G1 governance extension
+
+This experimental extension supersedes the ordinary
+duplicate-binding rule only for explicitly EPHEMERAL
+declarations.
+
+Temporary replacement preserves the predecessor's
+computational domain.
+
+A temporary declaration requires a direct WORK or
+EPHEMERAL lifetime owner. Conditional and iterative
+temporary declarations remain deferred.
+
+EPHEMERAL blocks establish child lexical scopes.
+Ordinary outer mutations remain observable unless
+their target has an active temporary replacement.
+
+Temporary restoration reuses the original R4
+ephemeralScope and bindingSnapshot mechanisms.
+
+Both explicit and derived invisibility remain attached
+through ordinary mutation. Visibility is independent
+of the computational value representation.
+
+Protected explicit arguments retain their classification.
+Protected BESTOW results fail closed at the typed
+return boundary with C1-R012.
+
+Protected return rejection is provisional pending
+authority and protected-transfer design reconciliation.
+
+Expression taint follows evaluated operands.
+Short-circuited operands are statically validated
+but are not dynamically evaluated.
+
+The __SIC_ identifier namespace is reserved.
+
+C1-S013 identifies invalid temporary lifetime placement.
+C1-R011 identifies a missing runtime lifetime owner.
+C1-R012 identifies denied protected result delivery.
+
+This is explicit-flow confidentiality, not comprehensive
+information-flow security. Branch selection, termination,
+timing and other implicit channels remain outside its
+guarantees.
+
+No secure memory erasure or encryption is claimed.

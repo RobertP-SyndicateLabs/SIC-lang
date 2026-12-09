@@ -59,10 +59,12 @@ instruction =
         | failure
         | conditional
         | iteration
+        | lifetime_block
     ),
     line_end ;
 
 establishment =
+    [ governance_modifiers ],
     "SIGIL", identifier,
     [ "AS", type ],
     "BE", soft_lines, expression ;
@@ -185,3 +187,18 @@ soft_lines = { NL } ;
    Source-size, token-count and nesting guards are
    experimental implementation constraints.
 *)
+
+
+(* C1-G1 experimental governance extension. *)
+
+governance_modifiers =
+    "INVISIBLE", [ "EPHEMERAL" ]
+    | "EPHEMERAL", [ "INVISIBLE" ] ;
+
+lifetime_block =
+    "EPHEMERAL", ":", line_end,
+    passage,
+    "CEASE", "EPHEMERAL" ;
+
+(* Internal __SIC_ identifiers are reserved,
+   including case-insensitive variants. *)

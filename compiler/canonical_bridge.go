@@ -59,8 +59,9 @@ func (e *CanonicalOmen) Error() string {
 // No independent numerical or value representation
 // is introduced.
 type canonicalFrame struct {
-	parent *canonicalFrame
-	sigils sigilTable
+	temporary map[*canonicalFrame]ephemeralScope
+	parent    *canonicalFrame
+	sigils    sigilTable
 }
 
 func newCanonicalFrame(
@@ -70,6 +71,39 @@ func newCanonicalFrame(
 		parent: parent,
 		sigils: newSigilTable(),
 	}
+}
+
+func (f *canonicalFrame) beginLifetime() {
+	f.temporary = make(
+		map[*canonicalFrame]ephemeralScope,
+	)
+}
+
+func (f *canonicalFrame) captureTemporary(
+	owner *canonicalFrame,
+	name string,
+) {
+	ledger := f.temporary[owner]
+
+	if ledger == nil {
+		ledger = make(ephemeralScope)
+		f.temporary[owner] = ledger
+	}
+
+	// Reuse R4's exact predecessor snapshot.
+	ledger.capture(owner.sigils, name)
+}
+
+func (f *canonicalFrame) restoreLifetime() {
+	for owner, ledger := range f.temporary {
+		// Reuse R4's representation and marker restoration.
+		ledger.restore(owner.sigils)
+	}
+}
+
+type canonicalArgument struct {
+	value   sicValue
+	tainted bool
 }
 
 func (f *canonicalFrame) resolve(
@@ -141,7 +175,7 @@ type canonicalExecutor struct {
 //
 // This experimental API supports only the bounded C1
 // semantic contract. It does not enable canonical CLI
-// execution or advanced governance and coordination.
+// execution or complete governance and coordination.
 func ExecuteCanonical(
 	source, name string,
 	output io.Writer,
@@ -246,27 +280,27 @@ func (e *canonicalExecutor) establish(
 	name string,
 	value sicValue,
 	span canonical.Span,
+	invisible bool,
 ) {
 	if _, _, exists := frame.resolve(name); exists {
 		e.fail(
-			"C1-R002",
-			span,
+			"C1-R002", span,
 			fmt.Errorf("duplicate runtime binding"),
 		)
 	}
 
 	if value.kind == valueInvalid {
 		e.fail(
-			"C1-R003",
-			span,
+			"C1-R003", span,
 			fmt.Errorf("invalid runtime value"),
 		)
 	}
 
-	transferSigilEntry(
+	assignSigilRepresentation(
 		frame.sigils,
 		name,
 		canonicalEntry(value),
+		invisible,
 	)
 }
 
@@ -290,7 +324,7 @@ func (e *canonicalExecutor) reference(
 
 func (e *canonicalExecutor) invoke(
 	work *canonical.Undertaking,
-	arguments []sicValue,
+	arguments []canonicalArgument,
 	span canonical.Span,
 ) canonicalResult {
 	e.tick(span)
@@ -320,11 +354,12 @@ func (e *canonicalExecutor) invoke(
 	}
 
 	frame := newCanonicalFrame(nil)
+	frame.beginLifetime()
+	defer frame.restoreLifetime()
 
 	for i, parameter := range work.Parameters {
 		if !canonicalValueMatches(
-			arguments[i],
-			parameter.Type,
+			arguments[i].value, parameter.Type,
 		) {
 			e.fail(
 				"C1-R003",
@@ -336,8 +371,9 @@ func (e *canonicalExecutor) invoke(
 		e.establish(
 			frame,
 			parameter.Name,
-			arguments[i],
+			arguments[i].value,
 			parameter.Span,
+			arguments[i].tainted,
 		)
 	}
 
@@ -400,17 +436,15 @@ func (e *canonicalExecutor) instruction(
 	switch instruction.Kind {
 
 	case canonical.Establishment:
-		value := e.expression(
+		value, tainted := e.evaluate(
 			instruction.Expression,
 			frame,
 		)
 
 		if instruction.Type != "" &&
 			!canonicalValueMatches(
-				value,
-				instruction.Type,
+				value, instruction.Type,
 			) {
-
 			e.fail(
 				"C1-R003",
 				instruction.Span,
@@ -418,11 +452,54 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
+		invisible := instruction.Invisible || tainted
+
+		if instruction.Ephemeral {
+			if frame.temporary == nil {
+				e.fail(
+					"C1-R011",
+					instruction.Span,
+					fmt.Errorf("missing lifetime owner"),
+				)
+			}
+
+			owner, previous, exists := frame.resolve(
+				instruction.Name,
+			)
+
+			if !exists {
+				owner = frame
+			} else if previous.canonical == nil ||
+				previous.canonical.kind != value.kind {
+				e.fail(
+					"C1-R003",
+					instruction.Span,
+					fmt.Errorf("temporary binding changes type"),
+				)
+			}
+
+			// Evaluation succeeds before predecessor
+			// capture or publication.
+			frame.captureTemporary(
+				owner, instruction.Name,
+			)
+
+			assignSigilRepresentation(
+				owner.sigils,
+				instruction.Name,
+				canonicalEntry(value),
+				invisible,
+			)
+
+			return canonicalResult{}
+		}
+
 		e.establish(
 			frame,
 			instruction.Name,
 			value,
 			instruction.Span,
+			invisible,
 		)
 
 	case canonical.Mutation:
@@ -438,7 +515,7 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		value := e.expression(
+		value, tainted := e.evaluate(
 			instruction.Expression,
 			frame,
 		)
@@ -451,12 +528,20 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		// Publish only after successful evaluation.
-		transferSigilEntry(
+		// R4 assignment preserves preexisting invisibility.
+		assignSigilRepresentation(
 			owner.sigils,
 			instruction.Name,
 			canonicalEntry(value),
+			tainted,
 		)
+
+	case canonical.LifetimeBlock:
+		child := newCanonicalFrame(frame)
+		child.beginLifetime()
+		defer child.restoreLifetime()
+
+		return e.passage(instruction.Body, child)
 
 	case canonical.Invocation:
 		if instruction.Capture != "" {
@@ -471,13 +556,15 @@ func (e *canonicalExecutor) instruction(
 			}
 		}
 
-		var arguments []sicValue
+		var arguments []canonicalArgument
 
 		for _, argument := range instruction.Arguments {
-			arguments = append(
-				arguments,
-				e.expression(argument, frame),
-			)
+			value, tainted := e.evaluate(argument, frame)
+
+			arguments = append(arguments, canonicalArgument{
+				value:   value,
+				tainted: tainted,
+			})
 		}
 
 		target := e.works[instruction.Name]
@@ -503,37 +590,53 @@ func (e *canonicalExecutor) instruction(
 				instruction.Capture,
 				result.value,
 				instruction.Span,
+				false,
 			)
 		}
 
 	case canonical.Return:
-		return canonicalResult{
-			present: true,
-			value: e.expression(
-				instruction.Expression,
-				frame,
-			),
-		}
-
-	case canonical.Communication:
-		value := e.expression(
-			instruction.Expression,
-			frame,
+		value, tainted := e.evaluate(
+			instruction.Expression, frame,
 		)
 
-		text, err := value.render()
-
-		if err != nil {
+		if tainted {
 			e.fail(
-				"C1-R003",
+				"C1-R012",
 				instruction.Span,
-				err,
+				fmt.Errorf("protected result delivery denied"),
 			)
 		}
 
+		return canonicalResult{
+			present: true,
+			value:   value,
+		}
+
+	case canonical.Communication:
+		value, tainted := e.evaluate(
+			instruction.Expression, frame,
+		)
+
+		// Protected output must not require rendering
+		// the protected computational payload.
+		text := redactIfTainted("", tainted)
+
+		if !tainted {
+			rendered, err := value.render()
+
+			if err != nil {
+				e.fail(
+					"C1-R003",
+					instruction.Span,
+					err,
+				)
+			}
+
+			text = rendered
+		}
+
 		if _, err := fmt.Fprintln(
-			e.output,
-			text,
+			e.output, text,
 		); err != nil {
 			e.fail(
 				"C1-R007",
@@ -660,9 +763,35 @@ func (e *canonicalExecutor) integerResult(
 	return valueFromInteger(value)
 }
 
+// evaluate preserves computational identity independently
+// from expression confidentiality.
+func (e *canonicalExecutor) evaluate(
+	expression *canonical.Expression,
+	frame *canonicalFrame,
+) (sicValue, bool) {
+	tainted := false
+
+	value := e.expressionValue(
+		expression, frame, &tainted,
+	)
+
+	return value, tainted
+}
+
+// expression is used by non-output control-flow consumers.
+// This explicit-flow model is not an implicit-flow sandbox.
 func (e *canonicalExecutor) expression(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
+) sicValue {
+	value, _ := e.evaluate(expression, frame)
+	return value
+}
+
+func (e *canonicalExecutor) expressionValue(
+	expression *canonical.Expression,
+	frame *canonicalFrame,
+	tainted *bool,
 ) sicValue {
 	e.tick(expression.Span)
 
@@ -693,6 +822,15 @@ func (e *canonicalExecutor) expression(
 		)
 
 	case canonical.ReferenceExpression:
+		owner, _, exists := frame.resolve(
+			expression.Value,
+		)
+
+		if exists &&
+			isInvisibleSigil(owner.sigils, expression.Value) {
+			*tainted = true
+		}
+
 		return e.reference(
 			frame,
 			expression.Value,
@@ -700,10 +838,7 @@ func (e *canonicalExecutor) expression(
 		)
 
 	case canonical.UnaryExpression:
-		right := e.expression(
-			expression.Right,
-			frame,
-		)
+		right := e.expressionValue(expression.Right, frame, tainted)
 
 		switch expression.Operator {
 		case canonical.OpNot:
@@ -725,7 +860,7 @@ func (e *canonicalExecutor) expression(
 		}
 
 	case canonical.BinaryExpression:
-		return e.binary(expression, frame)
+		return e.binary(expression, frame, tainted)
 	}
 
 	e.fail(
@@ -740,11 +875,9 @@ func (e *canonicalExecutor) expression(
 func (e *canonicalExecutor) binary(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
+	tainted *bool,
 ) sicValue {
-	left := e.expression(
-		expression.Left,
-		frame,
-	)
+	left := e.expressionValue(expression.Left, frame, tainted)
 
 	op := expression.Operator
 
@@ -757,7 +890,7 @@ func (e *canonicalExecutor) binary(
 
 		return valueFromBoolean(
 			e.boolean(
-				e.expression(expression.Right, frame),
+				e.expressionValue(expression.Right, frame, tainted),
 				expression.Right.Span,
 			),
 		)
@@ -770,16 +903,13 @@ func (e *canonicalExecutor) binary(
 
 		return valueFromBoolean(
 			e.boolean(
-				e.expression(expression.Right, frame),
+				e.expressionValue(expression.Right, frame, tainted),
 				expression.Right.Span,
 			),
 		)
 	}
 
-	right := e.expression(
-		expression.Right,
-		frame,
-	)
+	right := e.expressionValue(expression.Right, frame, tainted)
 
 	if op == canonical.OpEqual ||
 		op == canonical.OpNotEqual {

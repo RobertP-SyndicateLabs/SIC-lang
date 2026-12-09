@@ -39,7 +39,11 @@ const (
 	Failure       InstructionKind = "RAISE_OMEN"
 )
 
+const LifetimeBlock InstructionKind = "EPHEMERAL_BLOCK"
+
 type Instruction struct {
+	Invisible  bool
+	Ephemeral  bool
 	Kind       InstructionKind
 	Name       string
 	Type       string

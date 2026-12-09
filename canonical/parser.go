@@ -1,5 +1,7 @@
 package canonical
 
+import "strings"
+
 const (
 	UnexpectedToken   DiagnosticCode = "C1-P001"
 	ExpectedToken     DiagnosticCode = "C1-P002"
@@ -124,6 +126,17 @@ func (p *structuralParser) fail(
 }
 
 func (p *structuralParser) expect(kind Kind) Token {
+	if kind == Identifier && p.at(Identifier) &&
+		strings.HasPrefix(
+			strings.ToUpper(p.current().Value),
+			"__SIC_",
+		) {
+		p.fail(
+			UnexpectedToken,
+			"identifier uses reserved internal namespace",
+		)
+	}
+
 	if !p.at(kind) {
 		p.fail(ExpectedToken, "expected "+string(kind))
 	}
@@ -361,19 +374,62 @@ func (p *structuralParser) instruction() Instruction {
 	var result Instruction
 
 	switch {
-	case p.word("SIGIL"):
-		p.take()
-		result.Kind = Establishment
-		result.Name = p.expect(Identifier).Value
 
-		if p.word("AS") {
+	case p.word("SIGIL") ||
+		p.word("INVISIBLE") ||
+		p.word("EPHEMERAL"):
+
+		for p.word("INVISIBLE") ||
+			p.word("EPHEMERAL") {
+
+			if p.word("INVISIBLE") {
+				if result.Invisible {
+					p.fail(
+						UnexpectedToken,
+						"duplicate INVISIBLE modifier",
+					)
+				}
+				result.Invisible = true
+			} else {
+				if result.Ephemeral {
+					p.fail(
+						UnexpectedToken,
+						"duplicate EPHEMERAL modifier",
+					)
+				}
+				result.Ephemeral = true
+			}
+
 			p.take()
-			result.Type = p.valueType()
 		}
 
-		p.expectWord("BE")
-		p.skipLines()
-		result.Expression = p.expression(1)
+		if result.Ephemeral &&
+			!result.Invisible &&
+			p.at(Colon) {
+
+			result.Kind = LifetimeBlock
+
+			p.take()
+			p.lineEnd(false)
+
+			result.Body = p.passage()
+			p.closePassage("EPHEMERAL")
+
+		} else {
+			p.expectWord("SIGIL")
+
+			result.Kind = Establishment
+			result.Name = p.expect(Identifier).Value
+
+			if p.word("AS") {
+				p.take()
+				result.Type = p.valueType()
+			}
+
+			p.expectWord("BE")
+			p.skipLines()
+			result.Expression = p.expression(1)
+		}
 
 	case p.word("SET"):
 		p.take()

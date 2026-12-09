@@ -63,7 +63,7 @@ var keywords = func() map[string]struct{} {
         LANGUAGE GRAMMAR CANONICAL SCROLL
         MODE CHANT PROFILE CIVIL
 
-        SIGIL BE AS SET TO
+        SIGIL BE AS SET TO INVISIBLE EPHEMERAL
 
         WORK SUMMON WITH MUST YIELD BESTOW
 

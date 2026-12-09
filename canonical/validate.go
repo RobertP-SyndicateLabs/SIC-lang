@@ -28,9 +28,12 @@ type semanticAbort struct {
 	diagnostic *Diagnostic
 }
 
+const InvalidLifetime DiagnosticCode = "C1-S013"
+
 type bindingScope struct {
-	parent *bindingScope
-	values map[string]string
+	ownsLifetime bool
+	parent       *bindingScope
+	values       map[string]string
 }
 
 func newBindingScope(parent *bindingScope) *bindingScope {
@@ -198,6 +201,7 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 
 func (v *semanticValidator) undertaking(work *Undertaking) {
 	scope := newBindingScope(nil)
+	scope.ownsLifetime = true
 
 	for _, parameter := range work.Parameters {
 		v.establish(
@@ -276,9 +280,7 @@ func (v *semanticValidator) instruction(
 
 	case Establishment:
 		actual := v.expression(
-			instruction.Expression,
-			scope,
-			0,
+			instruction.Expression, scope, 0,
 		)
 
 		if instruction.Type != "" {
@@ -289,11 +291,45 @@ func (v *semanticValidator) instruction(
 			)
 		}
 
+		if instruction.Ephemeral {
+			if !scope.ownsLifetime {
+				v.fail(
+					InvalidLifetime,
+					instruction.Span,
+					"temporary declaration requires a direct lifetime owner",
+				)
+			}
+
+			if previous, exists := scope.lookup(
+				instruction.Name,
+			); exists {
+				v.requireType(
+					actual,
+					previous,
+					instruction.Span,
+				)
+
+				// Existing bindings retain their domain.
+				return false
+			}
+		}
+
 		v.establish(
 			scope,
 			instruction.Name,
 			actual,
 			instruction.Span,
+		)
+
+	case LifetimeBlock:
+		child := newBindingScope(scope)
+		child.ownsLifetime = true
+
+		return v.passage(
+			instruction.Body,
+			child,
+			returnType,
+			depth+1,
 		)
 
 	case Mutation:
