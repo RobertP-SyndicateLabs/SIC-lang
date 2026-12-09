@@ -77,7 +77,14 @@ func (s *altarServer) activateWithPublication(
 	}
 
 	server := &http.Server{
-		Handler: s.mux,
+		Handler: newAltarAdmission(
+			s.mux, altarDefaultAdmissionLimit,
+		),
+		ReadHeaderTimeout: altarReadHeaderTimeout,
+		ReadTimeout:       altarReadTimeout,
+		WriteTimeout:      altarWriteTimeout,
+		IdleTimeout:       altarIdleTimeout,
+		MaxHeaderBytes:    altarMaxHeaderBytes,
 	}
 
 	done := make(chan struct{})
