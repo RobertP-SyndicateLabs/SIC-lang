@@ -282,3 +282,51 @@ is inferred from development qualification.
 
 Creator-controlled release determination remains
 a separate responsibility.
+
+
+## N1.3b.3a — CEA storage encapsulation checkpoint
+
+- Implementation revision: `748599d75e9a5b13cb49bd1f8c4f94d31409c915`.
+- Qualified physical environment identity extends the existing
+  unified R4 storage representation.
+- No new language syntax or computational representation.
+- Existing independent backing-state qualification retained.
+- Alias, snapshot, nil-map and live traversal compatibility
+  passed ten supplemental repetitions against both variants.
+- Integrated candidate regression and go vet passed.
+- Production synchronization and generation publication
+  are not implemented.
+- Original historical executable remains unchanged.
+- Remote synchronization remains pending.
+- External evidence inventory: 46 authenticated reports.
+
+### Evidence identities
+
+SIC-CEA-ENCAPSULATION-CANDIDATE.txt:
+`f80bb41004b16bcb0d73e6fba6f65cdb6addc1a8f2c69cf8b5e232295e702966`
+
+SIC-CEA-ENCAPSULATION-QUALIFICATION.txt:
+`09591fae956e928d87eec793d6e37fa8cf5b952e14eb89856bd7c260a5059137`
+
+Original candidate patch:
+`81f36bf7ea9beffc6de0886154381924d64ad16098897962b6f9ed13163ed105`
+
+The patch is separately preserved under
+SIC-evidence/reference/CEA-Encapsulation.
+
+### Next development responsibilities
+
+1. N1.3b.3b: coherent binding mutation, capture, restoration
+   and request-time snapshot synchronization.
+2. N1.3b.3c: qualified native cloning and immutable generation
+   publication, with demand admission considered separately.
+3. Bounded ALTAR admission and request lifetime/cancellation.
+4. Response provenance.
+5. Canonical networking through the shared R4 foundation.
+6. Core Observatory integrated application qualification.
+7. Complete SIC architectural unification.
+8. Runic architecture and Distillation.
+
+General concurrent shared-writer semantics are not adopted.
+Existing live traversal behavior must remain intact.
+No storage lock may span network I/O or arbitrary execution.

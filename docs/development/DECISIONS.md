@@ -672,3 +672,57 @@ Formal canonical adoption and public release remain open.
 
 Record future decisions with rationale, implementation
 revision, evidence and approval status.
+
+
+## N1.3b.3a — CEA storage encapsulation checkpoint
+
+- Implementation revision: `748599d75e9a5b13cb49bd1f8c4f94d31409c915`.
+- Qualified physical environment identity extends the existing
+  unified R4 storage representation.
+- No new language syntax or computational representation.
+- Existing independent backing-state qualification retained.
+- Alias, snapshot, nil-map and live traversal compatibility
+  passed ten supplemental repetitions against both variants.
+- Integrated candidate regression and go vet passed.
+- Production synchronization and generation publication
+  are not implemented.
+- Original historical executable remains unchanged.
+- Remote synchronization remains pending.
+- External evidence inventory: 46 authenticated reports.
+
+### Architectural research disposition
+
+Three comparative CEA experiments examined synchronized
+acquisition, eager and lazy immutable publication, native
+shallow cloning, selective invalidation and demand thresholds.
+
+The repeated experimental campaigns recorded 2,000,000
+concurrent observations and 720,000 parent operations
+without reported consistency violations within prototype scope.
+
+No universal publication policy or threshold was established.
+Prototype results do not establish complete runtime race
+freedom or superiority over external languages.
+
+Research shall inform integration, not create a competing
+canonical storage engine.
+
+### Measured architectural cost
+
+Six alternating benchmark campaigns covered twelve workloads,
+producing 144 measurements.
+
+Escaping environment construction and snapshot operations
+allocate one additional eight-byte object on the Android
+ARM64 qualification host. Existing private binding mutation
+retains zero allocations.
+
+Canonical median execution times, baseline to candidate:
+
+- FirstLight: 49032.00 to 48119.00 ns/op.
+- Convergence: 66517.50 to 70471.50 ns/op.
+- Harmony: 323934.00 to 313345.00 ns/op.
+
+Timing variation prevents a conclusive speedup or regression
+claim. The measured allocation cost is accepted provisionally
+for this intermediate architecture increment.

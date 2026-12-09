@@ -1053,3 +1053,54 @@ Experimental alternatives must not be presented as
 adopted production features.
 
 See [Research and Validation](docs/RESEARCH_VALIDATION.md).
+
+
+## N1.3b.3a — CEA storage encapsulation checkpoint
+
+- Implementation revision: `748599d75e9a5b13cb49bd1f8c4f94d31409c915`.
+- Qualified physical environment identity extends the existing
+  unified R4 storage representation.
+- No new language syntax or computational representation.
+- Existing independent backing-state qualification retained.
+- Alias, snapshot, nil-map and live traversal compatibility
+  passed ten supplemental repetitions against both variants.
+- Integrated candidate regression and go vet passed.
+- Production synchronization and generation publication
+  are not implemented.
+- Original historical executable remains unchanged.
+- Remote synchronization remains pending.
+- External evidence inventory: 46 authenticated reports.
+
+### Architectural research disposition
+
+Three comparative CEA experiments examined synchronized
+acquisition, eager and lazy immutable publication, native
+shallow cloning, selective invalidation and demand thresholds.
+
+The repeated experimental campaigns recorded 2,000,000
+concurrent observations and 720,000 parent operations
+without reported consistency violations within prototype scope.
+
+No universal publication policy or threshold was established.
+Prototype results do not establish complete runtime race
+freedom or superiority over external languages.
+
+Research shall inform integration, not create a competing
+canonical storage engine.
+
+### Next development responsibilities
+
+1. N1.3b.3b: coherent binding mutation, capture, restoration
+   and request-time snapshot synchronization.
+2. N1.3b.3c: qualified native cloning and immutable generation
+   publication, with demand admission considered separately.
+3. Bounded ALTAR admission and request lifetime/cancellation.
+4. Response provenance.
+5. Canonical networking through the shared R4 foundation.
+6. Core Observatory integrated application qualification.
+7. Complete SIC architectural unification.
+8. Runic architecture and Distillation.
+
+General concurrent shared-writer semantics are not adopted.
+Existing live traversal behavior must remain intact.
+No storage lock may span network I/O or arbitrary execution.
