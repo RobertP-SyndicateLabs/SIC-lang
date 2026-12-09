@@ -1,16 +1,24 @@
 package compiler
 
 import (
+	"maps"
 	"strings"
 	"sync"
+	"sync/atomic"
 )
 
 // sigilEnvironment owns the existing R4 representation.
 // A single computational owner performs mutations.
 // Concurrent observers acquire coherent read-only snapshots.
-type sigilEnvironment struct {
-	mu      sync.RWMutex
+// visibleGeneration is immutable after publication.
+type visibleGeneration struct {
 	entries map[string]sigilEntry
+}
+
+type sigilEnvironment struct {
+	generation atomic.Pointer[visibleGeneration]
+	mu         sync.RWMutex
+	entries    map[string]sigilEntry
 }
 
 // storageBacking preserves historical nil-map behavior.
@@ -109,6 +117,7 @@ func storeSigilBinding(
 	}
 
 	sigils.mu.Lock()
+	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
 
 	sigils.entries[name] = entry
@@ -156,6 +165,7 @@ func deleteSigilEntry(sigils sigilTable, name string) {
 	}
 
 	sigils.mu.Lock()
+	sigils.generation.Store(nil)
 	delete(sigils.entries, name)
 	sigils.mu.Unlock()
 }
@@ -218,6 +228,7 @@ func restoreSigilBinding(
 	}
 
 	sigils.mu.Lock()
+	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
 
 	if snapshot.existed {
@@ -289,25 +300,51 @@ func visibleSnapshot(src sigilTable) sigilTable {
 		return newSigilTable()
 	}
 
-	src.mu.RLock()
-	defer src.mu.RUnlock()
+	generation := acquireVisibleGeneration(src)
+
+	// Every observer receives independent mutable storage.
+	// Retained computational representations remain immutable.
+	return &sigilEnvironment{
+		entries: maps.Clone(generation.entries),
+	}
+}
+
+// acquireVisibleGeneration returns an immutable observation.
+// No mutable environment or backing map is published.
+func acquireVisibleGeneration(src sigilTable) *visibleGeneration {
+	if generation := src.generation.Load(); generation != nil {
+		return generation
+	}
+
+	src.mu.Lock()
+	defer src.mu.Unlock()
+
+	// Another observer may have published while we waited.
+	if generation := src.generation.Load(); generation != nil {
+		return generation
+	}
 
 	count := 0
+
 	for name := range src.entries {
 		if visibleEntryName(src.entries, name) {
 			count++
 		}
 	}
 
-	dst := newSigilTableWithCapacity(count)
+	entries := make(map[string]sigilEntry, count)
 
 	for name, entry := range src.entries {
 		if visibleEntryName(src.entries, name) {
-			dst.entries[name] = entry
+			entries[name] = entry
 		}
 	}
 
-	return dst
+	generation := &visibleGeneration{entries: entries}
+
+	src.generation.Store(generation)
+
+	return generation
 }
 
 // Caller must protect the source or exclusively own it.
@@ -367,6 +404,7 @@ func mergeSigilSnapshot(dst, snapshot sigilTable) {
 	}
 
 	dst.mu.Lock()
+	dst.generation.Store(nil)
 	defer dst.mu.Unlock()
 
 	for name, entry := range snapshot.entries {
