@@ -2,7 +2,7 @@
 
 Status: Living development record.
 Qualified implementation baseline:
-779354ccd0dba316dba430c58ea759db958e9b4c.
+18b7e92ed35cb41f10619f9f1c9e691ea939d7cd.
 
 Canonical grammar adoption: Pending.
 Broad release authorization: Pending.
@@ -132,7 +132,7 @@ Status: CURRENT.
 - [x] Ownership validation before return publication.
 - [x] Concurrent canonical isolation stress testing.
 - [x] Basic RAISE OMEN.
-- [ ] Named OMEN recovery.
+- [x] Named OMEN recovery (bounded C1-G4 qualification).
 - [ ] Complete consequence and cleanup reconciliation.
 - [ ] Protected typed return policy determination.
 - [ ] Capability authorization and protected transfer.
@@ -143,8 +143,18 @@ Status: CURRENT.
 
 Current gate: I-G.3.
 
-Next proposed increment:
+Latest qualified increment:
 I-G.3.4 — OMEN consequence integration.
+
+Immediate next responsibility:
+Remove legacy global ownership-frame orchestration
+before canonical concurrent coordination.
+
+All six initial orthogonal governance dimensions
+have bounded qualified canonical implementations.
+
+Full language-wide governance qualification,
+race testing and semantic reconciliation remain open.
 
 ## E. Coordination
 

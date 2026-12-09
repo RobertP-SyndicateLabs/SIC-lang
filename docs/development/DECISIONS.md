@@ -275,13 +275,45 @@ Current architectural research shall proceed from
 semantic responsibilities and qualified engineering,
 not inherited naming conventions.
 
+## D023 — Named consequence recovery
+
+Status: qualified bounded experiment.
+
+Implementation:
+18b7e92ed35cb41f10619f9f1c9e691ea939d7cd
+
+OMEN introduces a named protected passage.
+FALLS TO RUIN introduces its recovery passage.
+CEASE OMEN concludes the construction.
+
+Recovery is restricted to matching named
+manuscript consequences.
+
+The current recoverable codes are explicit OMEN
+and sealed_work authority denial.
+
+Temporary lifetime restoration precedes recovery.
+Completed ordinary effects remain observable.
+
+Protected and recovery passages have independent
+lexical declaration scopes.
+
+Recovery cannot conceal resource exhaustion,
+arithmetic failure, ownership violation or an
+unexpected implementation panic.
+
+Recovery does not reset execution budgets.
+
+This contract does not adopt the complete grammar
+or reconcile persistent legacy OMEN metadata.
+
 ## Open decisions
 
 - Complete canonical grammar and contextual keywords.
 - Protected typed computational transfer.
 - Ordinary WORK inheritance.
 - Lifetime placement and cleanup boundaries.
-- OMEN and FALLS TO RUIN grammar.
+- Final consequence grammar adoption and legacy OMEN-state reconciliation.
 - Concurrent ownership semantics.
 - Temporal and service lifetime policy.
 - Runtime metadata and response-control provenance.

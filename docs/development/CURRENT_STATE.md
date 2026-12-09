@@ -5,12 +5,12 @@ Status: Living implementation record.
 ## Qualified implementation authority
 
 Implementation commit:
-779354ccd0dba316dba430c58ea759db958e9b4c.
+18b7e92ed35cb41f10619f9f1c9e691ea939d7cd.
 
 Branch:
 monday/phase-7d-expression-integrity.
 
-Implementation baseline inventory: 171 tracked files.
+Implementation baseline inventory: 176 tracked files.
 
 The implementation revision predates the continuity
 documentation commit.
@@ -32,7 +32,8 @@ the permanent repository HEAD.
 | FirstLight | 41ae0d90b94919825567fbab14dd4650fd45a222 | Qualified |
 | Visibility and lifetime | 6794d6221de4f61c2ecfcc1badab10d81a399d4b | Qualified |
 | Authority and containment | ab8b67a5a3673d4523e84c10729a45af9cdaaa7f | Qualified |
-| Ownership | 779354ccd0dba316dba430c58ea759db958e9b4c | Qualified and committed |
+| Ownership | 779354ccd0dba316dba430c58ea759db958e9b4c | Qualified and synchronized |
+| Consequence integration | 18b7e92ed35cb41f10619f9f1c9e691ea939d7cd | Qualified and committed |
 
 ## Implemented canonical capabilities
 
@@ -62,6 +63,7 @@ Implemented bounded capabilities:
 - CHAMBER.
 - CLAIM CORE and RELEASE CORE.
 - RAISE OMEN.
+- OMEN, FALLS TO RUIN and CEASE OMEN.
 
 Canonical CLI execution is not enabled.
 
@@ -84,7 +86,7 @@ Runtime orchestration remains incompletely consolidated.
 Do not assume all original production sources remain
 byte-identical to the historical R4 revision.
 
-## Latest qualification
+## Historical ownership qualification
 
 Ownership integration and preservation passed.
 
@@ -110,9 +112,43 @@ Original executable SHA256:
 
     6ef986075b7a48c116ec9141a3784f0741c78305098cd84c5fb90f0858d20e27
 
+## Latest consequence qualification
+
+Gate I-G.3.4 passed.
+
+- Fourteen recovery behavior fixtures.
+- Six propagation fixtures.
+- Eight static rejection fixtures.
+- Invocation and authority recovery.
+- Protected and recovery return propagation.
+- Unexpected panic propagation.
+- Historical consequence regression.
+- Full regression and static analysis.
+
+Shared name matching resides in compiler/consequence.go.
+
+The R4 runtime and canonical bridge use the shared
+named consequence comparison.
+
+Protected passages restore temporary bindings before
+recovery begins. Recovery does not reset execution
+budgets or roll back completed ordinary effects.
+
+Arithmetic, ownership and other non-OMEN failures
+remain outside ordinary named recovery.
+
+FirstLight measurements:
+
+    36108, 44815, 37327 ns/op
+    41031-41032 B/op
+    107 allocations/op
+
+These are internal reference measurements, not
+controlled comparative performance conclusions.
+
 ## Outstanding limitations
 
-- Structured OMEN recovery.
+- Complete legacy OMEN-state reconciliation.
 - Legacy global entangledCores orchestration.
 - Complete concurrent ownership qualification.
 - Protected typed return policy.
@@ -152,28 +188,31 @@ SIC is one unified evolving language built upon R4.
 
 ## Immediate next responsibility
 
-Proposed Gate I-G.3.4: OMEN consequence integration.
+Legacy ownership-state consolidation.
 
-1. Inspect original omenError, execOmenBlock,
-   execRaiseOmen and associated storage mechanisms.
-2. Inspect existing recovery, propagation, lifetime
-   and return tests.
-3. Recover and reconcile historical OMEN and
-   FALLS TO RUIN grammar.
-4. Establish the bounded canonical recovery contract.
-5. Reuse or extract existing consequence primitives.
-6. Qualify matching and unmatched failure handling.
-7. Qualify nested handlers and invocation propagation.
-8. Verify cleanup before recovery.
-9. Preserve completed ordinary effects.
-10. Verify that resource failures and unexpected
-    implementation defects are not silently concealed.
+Before canonical CHOIR integration:
 
-Structured recovery is not currently implemented
-in the canonical integration.
+1. Inventory every entangledCores reference.
+2. Trace all ownership-sensitive execution boundaries.
+3. Inspect WORK, CHAMBER, WEAVE, CHOIR and ALTAR
+   invocation and execution-context propagation.
+4. Reconcile existing tests that directly modify
+   package-level ownership state.
+5. Replace global current-frame orchestration with
+   explicitly owned execution-local context.
+6. Preserve established nested CHAMBER semantics.
+7. Qualify legacy and canonical ownership behavior.
+8. Qualify concurrent execution isolation.
+9. Obtain race-detector qualification on a
+   compatible environment before claiming race freedom.
 
-Do not adopt a new grammar merely because an
-illustrative specimen was proposed in conversation.
+Do not introduce serialization of all independent
+execution merely to conceal shared-state defects.
+
+Preserve the existing ownership primitives.
+
+After ownership-state consolidation, proceed toward
+WEAVE and CHOIR integration.
 
 ## Evidence storage
 
@@ -189,7 +228,8 @@ Manifest:
 
     ~/sic-workspace/SIC-evidence/SHA256SUMS
 
-Twenty historical reports have been preserved.
+Twenty historical reports were archived initially.
+Twenty-two evidence reports are now preserved.
 
 Historical archive:
 
@@ -213,6 +253,20 @@ the dedicated evidence directory.
 Evidence is not automatically backed up by Git.
 
 Maintain independent off-device archival copies.
+
+## Consequence evidence
+
+Authority report:
+SIC-GATE-I-G3-CONSEQUENCE-AUTHORITY.txt
+
+SHA256:
+8821c62334c45b2637c2e3eae22490d096cec3b7278331ca8a88c677e1b93194
+
+Qualification report:
+SIC-GATE-I-G3-CONSEQUENCE-INTEGRATION.txt
+
+SHA256:
+00e7a17164f547c172784b3ac613f157347d57366a5d356eb4a592af074f2733
 
 ## Adoption and release state
 
