@@ -1479,3 +1479,17 @@ CORE OBSERVATORY remains the next major application objective.
 
 Compatible-host race qualification remains outstanding.
 Public release is not authorized.
+
+
+## Current computational lifetime checkpoint
+
+Implementation: 44683e13afa417d2f331b4a88b9ef59d1a2d25c7.
+Tracked files: 217. Permanent evidence reports: 70.
+
+Essential CEA, admission and cooperative lifetime complete
+within qualified scope.
+
+Next: governed response provenance and delivery.
+Independent race qualification remains pending.
+
+Authoritative decisions: DECISIONS.md.

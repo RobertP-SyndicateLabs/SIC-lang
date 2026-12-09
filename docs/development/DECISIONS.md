@@ -1104,3 +1104,91 @@ CORE OBSERVATORY remains the next major application objective.
 
 Compatible-host race qualification remains outstanding.
 Public release is not authorized.
+
+
+## Unified Computational Mastery Objective
+
+SIC's ultimate objective is to provide one coherent
+computational language through which engineers,
+developers and programmers can accumulate transferable
+mastery across their professional careers.
+
+SIC seeks to reduce dependence upon learning numerous
+unrelated programming, scripting, configuration,
+automation and coordination languages.
+
+Broad computational superiority is an engineering
+objective, not an established claim.
+
+SIC must pursue demonstrable excellence across relevant
+computational domains without sacrificing comprehension,
+precision, coherence, economy, character, governing
+integrity or Distillation fidelity.
+
+A first application or initial practical specialization
+does not restrict SIC's ultimate architectural scope.
+
+CORE OBSERVATORY is a proving ground, not an
+architectural ceiling.
+
+Domain knowledge remains necessary. The objective is
+unified computational expression, not the elimination
+of mathematics, algorithms, systems knowledge or
+professional specialization.
+
+The Optimization and Comparative Excellence Gate must
+evaluate broad capabilities through equivalent external
+comparisons, reproducible evidence, human usability
+qualification and practical application experience.
+
+## N1.3b.5 - Essential computational lifetime
+
+Implementation revision: 44683e13afa417d2f331b4a88b9ef59d1a2d25c7
+
+One runtime-owned executionLifetime is shared across
+historical and canonical execution mechanisms.
+
+ALTAR establishes independent request lifetimes with
+a provisional ten-second computational deadline.
+
+Cancellation is cooperative and does not grant authority,
+alter visibility or imply retroactive rollback.
+
+Canonical runtime cancellation uses provisional C1-R018
+when observed at source-aware execution checkpoints.
+Original host cancellation identity remains available.
+
+Canonical CHOIR precedence after collective completion:
+unexpected implementation defects, observed host
+cancellation, resource exhaustion, then ordinary
+source-ordered computational consequences.
+
+Collective publication is withheld when cancellation
+is observed before the final publication boundary.
+Publication already begun is not retroactively undone.
+
+Existing indexed worker completion, storage, admission
+and governing restoration mechanisms are preserved.
+
+Qualification: 16 targeted tests across 33 repetitions;
+2,112 collective publication trials with no partial
+publication detected. Complete regression and vet passed.
+
+The final cumulative candidate and preceding development
+evidence are preserved in the external evidence archive.
+
+Essential cooperative computational lifetime is complete
+within the qualified scope.
+
+Arbitrary blocking I/O, actual transport timeout expiry,
+additional cancellation precedence cases and independent
+race-detector qualification remain outstanding.
+
+Claude reported a successful whole-suite race-detector
+campaign at checkpoint 4babe30. The exact independent
+execution transcript has not yet been archived. That
+result does not qualify this newer implementation.
+
+Next: N1.3c - Governed response provenance and delivery.
+
+Public release remains unauthorized.

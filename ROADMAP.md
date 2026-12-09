@@ -1489,3 +1489,14 @@ CORE OBSERVATORY remains the next major application objective.
 
 Compatible-host race qualification remains outstanding.
 Public release is not authorized.
+
+
+## Computational lifetime milestone
+
+N1.3b.5 essential implementation complete: 44683e13afa417d2f331b4a88b9ef59d1a2d25c7.
+
+See docs/development/DECISIONS.md for the governing
+lifetime contract and Unified Computational Mastery Objective.
+
+Next: N1.3c response provenance, canonical ALTAR,
+then CORE OBSERVATORY.

@@ -999,3 +999,17 @@ CORE OBSERVATORY remains the next major application objective.
 
 Compatible-host race qualification remains outstanding.
 Public release is not authorized.
+
+
+## Computational lifetime recovery checkpoint
+
+Implementation: 44683e13afa417d2f331b4a88b9ef59d1a2d25c7.
+
+Recover current governing decisions from DECISIONS.md
+and active development sequence from ROADMAP.md.
+
+External evidence: 70 reports and the
+reference/Computational-Lifetime manifest.
+
+Next implementation: N1.3c response provenance.
+Public release unauthorized.
