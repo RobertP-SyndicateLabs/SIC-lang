@@ -50,6 +50,8 @@ const ReleaseCore InstructionKind = "RELEASE_CORE"
 
 const OmenBlock InstructionKind = "OMEN_BLOCK"
 
+const WeaveBlock InstructionKind = "WEAVE_BLOCK"
+
 type Instruction struct {
 	Recovery   []Instruction
 	Seal       *Expression

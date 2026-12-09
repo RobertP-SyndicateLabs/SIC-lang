@@ -1,0 +1,48 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL Convergence.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Calibrate
+    WITH SIGIL capacity AS INTEGER,
+         SIGIL demand AS INTEGER
+    MUST YIELD INTEGER:
+
+    BESTOW capacity - demand
+
+CEASE WORK.
+
+WORK AssessIntegrity
+    WITH SIGIL reserve AS INTEGER
+    MUST YIELD TEXT:
+
+    DISCERN reserve IS AT LEAST 10:
+        BESTOW "STABLE"
+    OTHERWISE:
+        BESTOW "CRITICAL"
+    CEASE DISCERN
+
+CEASE WORK.
+
+WORK MAIN:
+
+    SIGIL capacity BE 120
+    SIGIL demand BE 85
+
+    WEAVE:
+
+        SUMMON WORK Calibrate
+            WITH SIGIL capacity, SIGIL demand
+            TO YIELD SIGIL reserve
+
+        SUMMON WORK AssessIntegrity
+            WITH SIGIL reserve
+            TO YIELD SIGIL integrity
+
+    CEASE WEAVE
+
+    SAY: reserve
+    SAY: integrity
+
+CEASE WORK.

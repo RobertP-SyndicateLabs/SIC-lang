@@ -670,6 +670,33 @@ func (e *canonicalExecutor) instruction(
 
 		return e.passage(instruction.Body, child)
 
+	case canonical.WeaveBlock:
+		// WEAVE coordinates invocation order.
+		// It does not introduce a new binding scope,
+		// ownership frame or lifetime registry.
+		if len(instruction.Body) == 0 {
+			e.fail(
+				"C1-R009",
+				instruction.Span,
+				fmt.Errorf("empty WEAVE passage"),
+			)
+		}
+
+		for _, undertaking := range instruction.Body {
+			if undertaking.Kind != canonical.Invocation {
+				e.fail(
+					"C1-R009",
+					undertaking.Span,
+					fmt.Errorf("invalid WEAVE undertaking"),
+				)
+			}
+		}
+
+		// Existing passage execution accounts for each
+		// instruction, preserves source order and stops
+		// immediately when an invocation fails.
+		return e.passage(instruction.Body, frame)
+
 	case canonical.Invocation:
 		if instruction.Capture != "" {
 			if _, _, exists := frame.resolve(

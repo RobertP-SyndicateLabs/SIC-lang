@@ -455,6 +455,31 @@ func (p *structuralParser) instruction() Instruction {
 		p.skipLines()
 		result.Expression = p.expression(1)
 
+	case p.word("WEAVE"):
+		p.take()
+		result.Kind = WeaveBlock
+
+		p.expect(Colon)
+		p.lineEnd(false)
+
+		// WEAVE contains only ordinary SUMMON
+		// instructions in this bounded increment.
+		for p.word("SUMMON") {
+			result.Body = append(
+				result.Body,
+				p.instruction(),
+			)
+		}
+
+		if len(result.Body) == 0 {
+			p.fail(
+				UnexpectedToken,
+				"WEAVE requires at least one SUMMON WORK",
+			)
+		}
+
+		p.closePassage("WEAVE")
+
 	case p.word("SUMMON"):
 		result = p.invocation()
 

@@ -395,3 +395,55 @@ FALLS_TO_RUIN remain separate reconciliation duties.
 Recovery does not reset execution resource budgets.
 
 This remains a bounded experimental contract.
+
+
+## Experimental WEAVE coordination extension
+
+WEAVE coordinates one or more ordinary invocations
+in manuscript order.
+
+Each direct undertaking uses the existing SUMMON WORK
+instruction, including its existing input, authority
+and typed result capture clauses.
+
+CEASE WEAVE explicitly concludes coordination.
+
+A successful result capture establishes its binding
+in the enclosing lexical scope. The binding becomes
+available to later undertakings and remains accessible
+after CEASE WEAVE, subject to the enclosing scope.
+
+WEAVE does not introduce an independent lifetime,
+containment or ownership frame.
+
+Each summoned WORK retains its ordinary invocation,
+authority, confidentiality, lifetime, return and
+ownership obligations.
+
+Invocation failure stops subsequent undertakings.
+
+No failed invocation publishes a result binding.
+Previously completed bindings and ordinary effects
+are not transactionally rolled back by WEAVE.
+
+An enclosing OMEN may handle an eligible consequence.
+Its existing scope and lifetime rules remain applicable.
+
+Each undertaking consumes the existing execution
+resource budget. WEAVE does not reset that budget.
+
+Successful invocation does not satisfy an enclosing
+WORK's own mandatory return obligation.
+
+Empty WEAVE passages and direct non-invocation
+instructions are rejected in this bounded increment.
+
+WEAVE capture accessibility remains an experimental
+semantic decision pending formal grammar adoption.
+
+CHOIR, concurrent capture publication and legacy
+BIND_CHANT reconciliation remain separate duties.
+
+The existing R4 runtime and canonical bridge retain
+their current execution paths. No complete runtime
+consolidation or grammar adoption is asserted.

@@ -65,6 +65,7 @@ instruction =
         | claim_instruction
         | release_instruction
         | omen_block
+        | weave_block
     ),
     line_end ;
 
@@ -251,3 +252,12 @@ omen_block =
     "FALLS", "TO", "RUIN", ":", line_end,
     passage,
     "CEASE", "OMEN" ;
+
+
+(* Experimental sequential coordination extension. *)
+
+weave_block =
+    "WEAVE", ":", line_end,
+    invocation, line_end,
+    { invocation, line_end },
+    "CEASE", "WEAVE" ;

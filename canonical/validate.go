@@ -402,6 +402,35 @@ func (v *semanticValidator) instruction(
 			instruction.Span,
 		)
 
+	case WeaveBlock:
+		if len(instruction.Body) == 0 {
+			v.fail(
+				InvalidSemanticNode,
+				instruction.Span,
+				"WEAVE requires at least one invocation",
+			)
+		}
+
+		for _, undertaking := range instruction.Body {
+			if undertaking.Kind != Invocation {
+				v.fail(
+					InvalidSemanticNode,
+					undertaking.Span,
+					"WEAVE permits only SUMMON WORK",
+				)
+			}
+
+			// Reuse the ordinary invocation contract.
+			// Successful capture declarations are visible
+			// to subsequent undertakings and to the
+			// enclosing lexical passage.
+			v.invocation(undertaking, scope)
+		}
+
+		// Invoking WORK does not itself satisfy
+		// the enclosing WORK's return obligation.
+		return false
+
 	case Invocation:
 		v.invocation(instruction, scope)
 
