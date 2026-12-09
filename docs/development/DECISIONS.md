@@ -983,3 +983,124 @@ Substantial, complementary and difficult-to-match advantages
 are an engineering objective, not an established claim.
 
 The Creator retains final release authority.
+
+
+## Mandatory CEA optimization at the pre-release gate
+
+Essential CEA was completed in implementation revision
+47aaf8198cd98e76f8094679ffced720b0caa1ca and synchronized
+through revision a52662267d68662e1f8781045045077a73e324d3.
+
+Completion of essential CEA does not conclude its
+optimization research.
+
+The Creator explicitly requires further CEA optimization
+during the Optimization and Comparative Excellence Gate.
+
+Required investigation:
+
+1. Native complete-snapshot cloning, including resolution
+   of previously measured control-workload concerns.
+2. Selective generation invalidation and no-op mutation
+   economy without weakening observation semantics.
+3. Demand-adaptive publication across clustered, alternating,
+   randomized and concurrent observation workloads.
+4. Ownership-aware private environment synchronization.
+5. Persistent representations and structural sharing where
+   they provide demonstrable architectural improvement.
+6. Generation lifetime, peak memory, garbage collection
+   pressure and allocation economy.
+7. Concurrent observation scaling, contention and latency
+   distributions.
+8. Integrated CORE OBSERVATORY and actual ALTAR service
+   performance, including mutation-intensive workloads.
+9. Cross-platform reproduction, compatible-host race
+   qualification and independent comparative verification.
+10. Energy and resource economy under equivalent obligations.
+
+Research authority remains preserved in the external
+CEA-Synchronization and CEA-Publication reference archives.
+
+The research must retain unfavorable findings.
+
+No candidate is entitled to adoption without equivalent
+semantics, preserved governing integrity and sufficient
+reproducible evidence.
+
+Further CEA optimization is a mandatory pre-release research
+responsibility, but not a blocking prerequisite for current
+networking completion or CORE OBSERVATORY development.
+
+SIC R4 remains the accumulated architectural foundation.
+
+The Creator retains release authorization.
+
+
+## N1.3b.4 — Bounded ALTAR admission integrated
+
+Implementation revision: 7c6166944737903a550c9871a400d8658c305e74
+Previous synchronized foundation: a52662267d68662e1f8781045045077a73e324d3
+
+Essential service admission is integrated.
+
+Each activated ALTAR service owns independent capacity.
+The provisional capacity is 32 concurrent admitted requests.
+No internal admission queue is introduced.
+
+Saturated services return HTTP 503 with a generic response.
+
+Admission capacity remains occupied until the downstream
+handler actually terminates, including panic unwinding.
+
+Cancellation notification alone does not release capacity.
+
+Provisional host transport policy:
+
+- Header read timeout: 5 seconds.
+- Request read timeout: 15 seconds.
+- Response write timeout: 30 seconds.
+- Idle connection timeout: 60 seconds.
+- Maximum configured request headers: 64 KiB.
+
+These values are implementation policy, not language semantics.
+
+Qualification included four admission tests across
+33 targeted repetitions, totaling 132 executions.
+
+Live service qualification exercised 1,650 HTTP transactions
+across those targeted repetitions.
+
+Service saturation, independent capacity, normal completion,
+cancellation-related capacity retention and panic unwinding
+were qualified.
+
+Complete integrated regression and go vet passed.
+
+Existing route publication, request acquisition, CEA storage
+and computational semantics remain unchanged.
+
+Transport timeout expiry behavior remains to be qualified.
+Computational cancellation has not yet been implemented.
+Admission does not bound all TCP connections or process memory.
+
+The mandatory future CEA optimization obligation is recorded
+in the Optimization and Comparative Excellence Gate.
+
+Tracked repository inventory: 206 files.
+Permanent external evidence inventory: 62 reports.
+
+Next: N1.3b.5 — Request lifetime and computational cancellation.
+
+The execution lifetime must propagate through invocation,
+ordered and concurrent coordination, and interruptible
+temporal operations while preserving cleanup obligations.
+
+No detached computation may be treated as terminated merely
+because its HTTP request has been cancelled.
+
+Response provenance and canonical networking follow.
+
+CORE OBSERVATORY remains the next major application objective.
+
+Compatible-host race qualification remains outstanding.
+Public release is not authorized.
