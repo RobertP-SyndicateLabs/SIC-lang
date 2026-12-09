@@ -5,12 +5,12 @@ Status: Living implementation record.
 ## Qualified implementation authority
 
 Implementation commit:
-a096015d20cae8d3d46361b99b3997337af2da29.
+7a8add05467a5978a99ebcacb6ffd4af18c2b3f5.
 
 Branch:
 monday/phase-7d-expression-integrity.
 
-Implementation baseline inventory: 178 tracked files.
+Implementation baseline inventory: 181 tracked files.
 
 The implementation revision predates the continuity
 documentation commit.
@@ -34,7 +34,8 @@ the permanent repository HEAD.
 | Authority and containment | ab8b67a5a3673d4523e84c10729a45af9cdaaa7f | Qualified |
 | Ownership | 779354ccd0dba316dba430c58ea759db958e9b4c | Qualified and synchronized |
 | Consequence integration | 18b7e92ed35cb41f10619f9f1c9e691ea939d7cd | Qualified and synchronized |
-| Execution-local ownership | a096015d20cae8d3d46361b99b3997337af2da29 | Qualified and committed |
+| Execution-local ownership | a096015d20cae8d3d46361b99b3997337af2da29 | Qualified and synchronized |
+| WEAVE and Convergence | 7a8add05467a5978a99ebcacb6ffd4af18c2b3f5 | Qualified and committed |
 
 ## Implemented canonical capabilities
 
@@ -147,7 +148,7 @@ FirstLight measurements:
 These are internal reference measurements, not
 controlled comparative performance conclusions.
 
-## Latest ownership consolidation qualification
+## Historical ownership consolidation qualification
 
 The legacy global current ownership frame has been
 removed from the production runtime.
@@ -197,6 +198,56 @@ Observed toolchain response:
 
 Compatible-host race qualification remains required.
 
+## Latest WEAVE qualification
+
+Canonical WEAVE is experimentally implemented and
+qualified.
+
+Direct undertakings use the existing SUMMON WORK
+contract. Successful typed captures become accessible
+to subsequent undertakings in the enclosing scope.
+
+WEAVE does not introduce an independent lexical,
+ownership or lifetime boundary.
+
+Failed invocations do not publish their destinations.
+Earlier successful captures and ordinary effects remain.
+Subsequent undertakings do not execute after failure.
+
+Direct runtime-frame inspections qualified these
+publication rules for named consequences, authority
+denial, protected returns and ownership violations.
+
+Resource exhaustion propagates without resetting
+the execution budget.
+
+Convergence actual output:
+
+    35
+    STABLE
+
+The combined targeted qualification contains 48
+scenarios. The latest ten-run campaign completed
+480 scenario executions.
+
+FirstLight, historical R4 behavior and previous
+governance qualifications remain preserved.
+
+Same-session execution benchmarks:
+
+FirstLight:
+    Mean 32.440 microseconds/op
+    41031 B/op
+    107 allocations/op
+
+Convergence:
+    Mean 50.309 microseconds/op
+    Approximately 45594 B/op
+    132 allocations/op
+
+These are different workloads, not a controlled
+comparison of language or runtime efficiency.
+
 ## Outstanding limitations
 
 - Complete legacy OMEN-state reconciliation.
@@ -239,35 +290,32 @@ SIC is one unified evolving language built upon R4.
 
 ## Immediate next responsibility
 
-Canonical WEAVE sequential coordination.
+Canonical CHOIR concurrent coordination.
 
-Preserve the existing canonical SUMMON WORK contract.
+Preserve contextual consistency through the existing
+SUMMON WORK invocation contract.
 
-Establish:
+Investigate and establish:
 
-1. Ordered execution of coordinated undertakings.
-2. Typed capture visibility for later undertakings.
-3. Preservation of existing authority, confidentiality,
-   lifetime, containment and consequence semantics.
-4. Immediate cessation after a failed undertaking.
-5. No publication of a failed undertaking's result.
-6. Preservation of previously completed ordinary effects.
-7. Defined lexical accessibility of result captures.
-8. No unnecessary duplication of invocation machinery.
+1. Independent task-local execution state.
+2. Reuse or consolidation of R4 worker orchestration.
+3. Input evaluation against the pre-CHOIR environment.
+4. Static rejection of unavailable sibling dependencies.
+5. Unique and previously unbound capture destinations.
+6. Bounded aggregate execution and recursion budgets.
+7. Safe output-writer access.
+8. Deterministic source-ordered failure selection.
+9. Collective validation before any capture publication.
+10. Preservation of typed representations and governance.
+11. Explicit limits on nested coordination.
+12. Propagation of unexpected implementation panics.
 
-Canonical CHOIR follows WEAVE qualification.
+All-or-none capture publication must not be confused
+with rollback of ordinary external effects.
 
-Before CHOIR qualification, establish explicit task
-resource budgets, independent execution state,
-deterministic failure selection and result publication
-semantics.
+Compatible-host race testing remains outstanding.
 
-Ownership isolation is qualified within the recorded
-test scope, but complete runtime concurrency safety
-is not established.
-
-ALTAR service-state reconciliation and compatible-host
-race testing remain outstanding.
+Canonical ALTAR, ROUTE and ANSWER follow coordination.
 
 ## Evidence storage
 
@@ -284,7 +332,7 @@ Manifest:
     ~/sic-workspace/SIC-evidence/SHA256SUMS
 
 Twenty historical reports were archived initially.
-Twenty-four evidence reports are now preserved.
+Twenty-six evidence reports are now preserved.
 
 Historical archive:
 
@@ -336,6 +384,20 @@ SIC-RUNTIME-OWNERSHIP-SUPPLEMENT.txt
 
 SHA256:
 379b92baa7f89724957b51631ba634a8a1c5d1c27453546fdd06fd1c033a9ccb
+
+## WEAVE qualification evidence
+
+Integration:
+SIC-CANONICAL-WEAVE-INTEGRATION.txt
+
+SHA256:
+798d6f207e1560e67a4e10b0e80c5767c74dac24c2263c70156f7c3823a4fc4f
+
+Supplement:
+SIC-CANONICAL-WEAVE-SUPPLEMENT.txt
+
+SHA256:
+7f8a70e88c919e21addffd2016ce5d524664f96a7faff1d55159db467769ba82
 
 ## Adoption and release state
 

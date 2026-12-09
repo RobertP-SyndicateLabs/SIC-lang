@@ -351,6 +351,49 @@ the current Android/ARM64 platform is unsupported.
 ALTAR service state and other shared runtime
 responsibilities remain subject to investigation.
 
+## D025 — Canonical WEAVE sequential coordination
+
+Status: qualified bounded experimental implementation.
+
+Implementation:
+7a8add05467a5978a99ebcacb6ffd4af18c2b3f5
+
+WEAVE contains one or more ordinary SUMMON WORK
+instructions in manuscript order.
+
+Successful captures establish new typed bindings
+within the enclosing lexical scope.
+
+WEAVE does not create a new lifetime, containment
+or ownership boundary.
+
+Completed results may be consumed by later
+undertakings and remain accessible after CEASE WEAVE
+according to the enclosing scope.
+
+A failed invocation publishes no destination.
+Previous successful captures and ordinary effects
+are retained. Later undertakings do not execute.
+
+The enclosing resource budget remains in force.
+
+The existing authority, visibility, lifetime,
+ownership, consequence and return obligations
+remain applicable.
+
+The Convergence specimen has been executed and
+qualified with output 35 followed by STABLE.
+
+Invocation-only passages, nonempty coordination
+and enclosing-scope capture accessibility remain
+experimental decisions pending grammar adoption.
+
+CHOIR collective publication is a separate
+unimplemented coordination contract.
+
+No second computational evaluator was introduced.
+Complete runtime consolidation remains outstanding.
+
 ## Open decisions
 
 - Complete canonical grammar and contextual keywords.

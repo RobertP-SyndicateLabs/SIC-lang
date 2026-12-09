@@ -2,7 +2,7 @@
 
 Status: Living development record.
 Qualified implementation baseline:
-a096015d20cae8d3d46361b99b3997337af2da29.
+7a8add05467a5978a99ebcacb6ffd4af18c2b3f5.
 
 Canonical grammar adoption: Pending.
 Broad release authorization: Pending.
@@ -152,10 +152,15 @@ Execution-local ownership consolidation.
 The legacy package-level current ownership frame
 has been removed from the runtime.
 
-Immediate next responsibility:
-Canonical WEAVE sequential coordination.
+Latest qualified coordination increment:
+Canonical WEAVE and the Convergence specimen.
 
-Canonical CHOIR follows WEAVE.
+Immediate next responsibility:
+Canonical CHOIR concurrent coordination.
+
+CHOIR requires independent task execution, bounded
+aggregate resource consumption, deterministic failure
+selection and collective result publication.
 
 Race-detector qualification remains outstanding
 because Android/ARM64 does not support Go's race
@@ -174,7 +179,7 @@ Status: PLANNED.
 Dependencies include consequence integration and
 ownership isolation suitable for concurrency.
 
-- [ ] WEAVE sequential coordination.
+- [x] WEAVE sequential coordination.
 - [ ] CHOIR independent concurrent undertakings.
 - [ ] Contextually consistent SUMMON syntax.
 - [ ] Capture visibility and dependency validation.
@@ -398,6 +403,26 @@ a005d4e27199593325205d82720658390aa268cf.
 
 Original roadmap SHA256:
 cfda2084def80425e5f49f8183f4bea167a8fdeb8e09d7177cd210146a5138ff.
+
+
+
+### Qualified sequential coordination
+
+- [x] Canonical WEAVE structural recognition.
+- [x] Sequential typed invocation dependencies.
+- [x] Enclosing-scope capture accessibility.
+- [x] Failure cessation and nonpublication.
+- [x] Preservation of completed captures.
+- [x] Resource exhaustion propagation.
+- [x] Integrated Convergence execution.
+
+Convergence actual output:
+
+    35
+    STABLE
+
+These achievements describe the bounded experimental
+canonical implementation, not formal grammar adoption.
 
 # SIC-Lang Development Roadmap
 
