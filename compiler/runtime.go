@@ -2491,11 +2491,10 @@ func execEntangle(tokens []Token, i int) (int, error) {
 	}
 
 	// Bookkeeping.
-	if entangledCores[name] {
+	if !claimCoreOwnership(entangledCores, name) {
 		return i, fmt.Errorf("ENTANGLE: core %s entangled twice in same CHAMBER at %s:%d:%d",
 			name, startTok.File, startTok.Line, startTok.Column)
 	}
-	entangledCores[name] = true
 	return i, nil
 }
 
@@ -2516,11 +2515,10 @@ func execRelease(tokens []Token, i int) (int, error) {
 		i++
 	}
 
-	if !entangledCores[name] {
+	if !releaseCoreOwnership(entangledCores, name) {
 		return i, fmt.Errorf("RELEASE: core %s not entangled in this CHAMBER at %s:%d:%d",
 			name, startTok.File, startTok.Line, startTok.Column)
 	}
-	delete(entangledCores, name)
 	return i, nil
 }
 
@@ -3128,7 +3126,7 @@ foundEnd:
 	}
 
 	// Check for entangle leaks.
-	if len(entangledCores) != 0 {
+	if !coreOwnershipComplete(entangledCores) {
 		entangledCores = oldEntangled
 		return endPos + 1, executionOutcome{}, fmt.Errorf(
 			"EPHEMERAL: entangle leak in CHAMBER at %s:%d:%d",

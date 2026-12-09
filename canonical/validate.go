@@ -31,10 +31,13 @@ type semanticAbort struct {
 const InvalidLifetime DiagnosticCode = "C1-S013"
 const InvalidSeal DiagnosticCode = "C1-S014"
 
+const InvalidOwnership DiagnosticCode = "C1-S015"
+
 type bindingScope struct {
-	ownsLifetime bool
-	parent       *bindingScope
-	values       map[string]string
+	ownsCoreFrame bool
+	ownsLifetime  bool
+	parent        *bindingScope
+	values        map[string]string
 }
 
 func newBindingScope(parent *bindingScope) *bindingScope {
@@ -42,6 +45,16 @@ func newBindingScope(parent *bindingScope) *bindingScope {
 		parent: parent,
 		values: make(map[string]string),
 	}
+}
+
+func (s *bindingScope) hasCoreFrame() bool {
+	for current := s; current != nil; current = current.parent {
+		if current.ownsCoreFrame {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (s *bindingScope) lookup(name string) (string, bool) {
@@ -322,9 +335,19 @@ func (v *semanticValidator) instruction(
 			instruction.Span,
 		)
 
+	case ClaimCore, ReleaseCore:
+		if !scope.hasCoreFrame() {
+			v.fail(
+				InvalidOwnership,
+				instruction.Span,
+				"CORE ownership requires a CHAMBER",
+			)
+		}
+
 	case LifetimeBlock, ChamberBlock:
 		child := newBindingScope(scope)
 		child.ownsLifetime = true
+		child.ownsCoreFrame = instruction.Kind == ChamberBlock
 
 		return v.passage(
 			instruction.Body,

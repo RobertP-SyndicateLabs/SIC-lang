@@ -273,9 +273,8 @@ A successful BESTOW propagates through a CHAMBER
 subject to the existing typed-return and confidentiality
 obligations.
 
-CLAIM and RELEASE ownership obligations are not yet
-integrated. Complete CHAMBER qualification requires
-that subsequent integration.
+CLAIM and RELEASE ownership obligations are extended
+by the experimental C1-G3 contract below.
 
 CHAMBER is not a process sandbox, transactional
 rollback system or cryptographic isolation boundary.
@@ -284,3 +283,54 @@ The current ordinary WORK invocation retains its
 explicit-parameter C1 scope model. Full reconciliation
 with legacy visible-only implicit inheritance remains
 an integration responsibility.
+
+
+## C1-G3 ownership extension
+
+CLAIM CORE and RELEASE CORE operate on named logical
+cores within an active CHAMBER.
+
+Identifiers are case-sensitive. CORE names occupy the
+ownership namespace, independently of SIGIL names.
+
+Acquisition rejects duplicate active ownership.
+Release requires ownership by the nearest CHAMBER.
+
+Ordinary lexical child passages use the nearest
+enclosing ownership frame. Nested CHAMBER passages
+establish independent ownership frames.
+
+Ordinary WORK invocation does not implicitly inherit
+a CHAMBER ownership frame in this bounded extension.
+
+Successful CHAMBER completion requires an empty
+ownership frame. This obligation is evaluated before
+a BESTOW outcome can propagate to its consumer.
+
+Exceptional completion discards the independent
+ownership frame. Existing observable external effects
+are not rolled back.
+
+Shared ownership primitives are extracted from the
+existing R4 acquisition, release and completion rules.
+
+The legacy execution path retains its original global
+frame orchestration. Removal of that dependency remains
+a separate runtime consolidation responsibility.
+
+Canonical ownership frames are independent between
+separate ExecuteCanonical executions.
+
+No hardware allocation, global exclusive resource
+registry or cross-CHAMBER contention mechanism is
+established by this extension.
+
+C1-S015: ownership outside a CHAMBER.
+C1-R014: missing runtime ownership frame.
+C1-R015: duplicate active ownership.
+C1-R016: release without active ownership.
+C1-R017: outstanding ownership at CHAMBER completion.
+
+Legacy diagnostic wording is preserved.
+
+Race-detector qualification remains outstanding.

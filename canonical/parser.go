@@ -481,6 +481,18 @@ func (p *structuralParser) instruction() Instruction {
 			Span:  literal.Span,
 		}
 
+	case p.word("CLAIM"):
+		p.take()
+		p.expectWord("CORE")
+		result.Kind = ClaimCore
+		result.Name = p.expect(Identifier).Value
+
+	case p.word("RELEASE"):
+		p.take()
+		p.expectWord("CORE")
+		result.Kind = ReleaseCore
+		result.Name = p.expect(Identifier).Value
+
 	case p.word("CHAMBER"):
 		p.take()
 

@@ -59,9 +59,10 @@ func (e *CanonicalOmen) Error() string {
 // No independent numerical or value representation
 // is introduced.
 type canonicalFrame struct {
-	temporary map[*canonicalFrame]ephemeralScope
-	parent    *canonicalFrame
-	sigils    sigilTable
+	ownedCores map[string]bool
+	temporary  map[*canonicalFrame]ephemeralScope
+	parent     *canonicalFrame
+	sigils     sigilTable
 }
 
 func newCanonicalFrame(
@@ -123,6 +124,18 @@ func (f *canonicalFrame) restoreLifetime() {
 type canonicalArgument struct {
 	value   sicValue
 	tainted bool
+}
+
+// coreFrame locates the nearest enclosing CHAMBER.
+// Ordinary WORK invocation starts a new lexical root.
+func (f *canonicalFrame) coreFrame() map[string]bool {
+	for current := f; current != nil; current = current.parent {
+		if current.ownedCores != nil {
+			return current.ownedCores
+		}
+	}
+
+	return nil
 }
 
 func (f *canonicalFrame) resolve(
@@ -591,18 +604,64 @@ func (e *canonicalExecutor) instruction(
 			tainted,
 		)
 
+	case canonical.ClaimCore, canonical.ReleaseCore:
+		ownership := frame.coreFrame()
+
+		if ownership == nil {
+			e.fail(
+				"C1-R014",
+				instruction.Span,
+				fmt.Errorf("CORE ownership requires CHAMBER"),
+			)
+		}
+
+		if instruction.Kind == canonical.ClaimCore {
+			if !claimCoreOwnership(
+				ownership,
+				instruction.Name,
+			) {
+				e.fail(
+					"C1-R015",
+					instruction.Span,
+					fmt.Errorf("CORE already claimed"),
+				)
+			}
+		} else {
+			if !releaseCoreOwnership(
+				ownership,
+				instruction.Name,
+			) {
+				e.fail(
+					"C1-R016",
+					instruction.Span,
+					fmt.Errorf("CORE not owned by active CHAMBER"),
+				)
+			}
+		}
+
 	case canonical.ChamberBlock:
 		// No parent pointer: all contained mutation
 		// resolves into the independent snapshot.
 		child := newCanonicalFrame(nil)
 		child.sigils = canonicalChamberSnapshot(frame)
+		child.ownedCores = make(map[string]bool)
 
 		child.beginLifetime()
 		defer child.restoreLifetime()
 
-		// Ownership obligations are integrated in the
-		// subsequent CLAIM / RELEASE increment.
-		return e.passage(instruction.Body, child)
+		result := e.passage(instruction.Body, child)
+
+		// Completion validation precedes return propagation
+		// and publication into the caller's environment.
+		if !coreOwnershipComplete(child.ownedCores) {
+			e.fail(
+				"C1-R017",
+				instruction.Span,
+				fmt.Errorf("outstanding CORE ownership at CHAMBER exit"),
+			)
+		}
+
+		return result
 
 	case canonical.LifetimeBlock:
 		child := newCanonicalFrame(frame)

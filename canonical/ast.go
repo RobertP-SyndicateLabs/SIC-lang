@@ -45,6 +45,9 @@ const LifetimeBlock InstructionKind = "EPHEMERAL_BLOCK"
 
 const ChamberBlock InstructionKind = "CHAMBER_BLOCK"
 
+const ClaimCore InstructionKind = "CLAIM_CORE"
+const ReleaseCore InstructionKind = "RELEASE_CORE"
+
 type Instruction struct {
 	Seal       *Expression
 	Invisible  bool

@@ -62,6 +62,8 @@ instruction =
         | iteration
         | lifetime_block
         | chamber_block
+        | claim_instruction
+        | release_instruction
     ),
     line_end ;
 
@@ -229,3 +231,12 @@ chamber_block =
 
    A seal is valid only for its explicit target WORK.
 *)
+
+
+(* C1-G3 experimental ownership extension. *)
+
+claim_instruction =
+    "CLAIM", "CORE", identifier ;
+
+release_instruction =
+    "RELEASE", "CORE", identifier ;
