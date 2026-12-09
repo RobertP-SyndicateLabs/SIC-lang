@@ -78,8 +78,7 @@ func setRequestSigil(sigils sigilTable, name, value string) {
 	if sigils == nil || name == "" {
 		return
 	}
-	writeSigilEntry(sigils, name, clampSigilValue(value))
-	markInvisibleSigil(sigils, name)
+	storeSigilBinding(sigils, name, sigilEntry{raw: clampSigilValue(value)}, true)
 }
 
 // Global entanglement state for the *current* CHAMBER.
@@ -137,17 +136,7 @@ const sicInvisibleMetaPrefix = "__SIC_META_INVISIBLE__"
 
 // isInvisibleSigil reports whether `name` is marked invisible in this environment.
 func isInvisibleSigil(sigils sigilTable, name string) bool {
-	if sigils == nil || name == "" {
-		return false
-	}
-
-	var storage [256]byte
-	key := storage[:0]
-	key = append(key, sicInvisibleMetaPrefix...)
-	key = append(key, name...)
-
-	_, ok := captureSigilEntry(sigils, string(key))
-	return ok
+	return lookupSigilInvisibility(sigils, name)
 }
 
 // markInvisibleSigil marks `name` as invisible in this environment.
@@ -168,43 +157,23 @@ func unmarkInvisibleSigil(sigils sigilTable, name string) {
 
 // setSigilInvisible sets a sigil value and marks it invisible.
 func setSigilInvisible(sigils sigilTable, name, v string) {
-	setSigil(sigils, name, v)
-	markInvisibleSigil(sigils, name)
+	storeSigilBinding(sigils, name, sigilEntry{raw: v}, true)
 }
 
 // cloneVisibleSigils copies only visible sigils from src->dst.
 // It also skips all internal meta keys.
 func cloneVisibleSigils(dst, src sigilTable) {
-	rangeSigilRepresentations(src, func(k string, entry sigilEntry) {
-		// Metadata is not inherited as a visible payload.
-		if strings.HasPrefix(k, sicInvisibleMetaPrefix) {
-			return
-		}
-		// Determine eligibility before textual realization.
-		if isInvisibleSigil(src, k) {
-			return
-		}
-		transferSigilEntry(dst, k, entry)
-	})
+	if dst == src {
+		return
+	}
+
+	mergeSigilSnapshot(dst, visibleSnapshot(src))
 }
 
 // newVisibleSigilSnapshot constructs an independent
 // visible-only environment using on-demand capacity discovery.
 func newVisibleSigilSnapshot(src sigilTable) sigilTable {
-	count := 0
-
-	rangeSigilRepresentations(src, func(name string, _ sigilEntry) {
-		if strings.HasPrefix(name, sicInvisibleMetaPrefix) {
-			return
-		}
-		if !isInvisibleSigil(src, name) {
-			count++
-		}
-	})
-
-	dst := newSigilTableWithCapacity(count)
-	cloneVisibleSigils(dst, src)
-	return dst
+	return visibleSnapshot(src)
 }
 
 const sicOmenSealedWork = "sealed_work"
@@ -2410,11 +2379,7 @@ func evalAssignmentInitializer(prog *Program, tokens []Token, sigils sigilTable)
 // assignSigilRepresentation commits a validated initializer without
 // forcing textual realization or clearing existing invisibility.
 func assignSigilRepresentation(sigils sigilTable, name string, entry sigilEntry, invisible bool) {
-	transferSigilEntry(sigils, name, entry)
-
-	if invisible {
-		markInvisibleSigil(sigils, name)
-	}
+	storeSigilBinding(sigils, name, entry, invisible)
 }
 
 func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral ephemeralScope) (int, error) {
@@ -3840,7 +3805,8 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 				"RAISE: SIGIL %s: %w", name, err,
 			)
 		}
-		setSigilInt(sigils, name, result)
+		retained := valueFromInteger(result)
+		storeSigilBinding(sigils, name, sigilEntry{canonical: &retained}, amtVal.tainted)
 	} else {
 		result, err := addArcRaiseValues(curVal, amtVal)
 		if err != nil {
@@ -3848,11 +3814,7 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 				"RAISE: SIGIL %s: %w", name, err,
 			)
 		}
-		setSigil(sigils, name, result)
-	}
-
-	if amtVal.tainted {
-		markInvisibleSigil(sigils, name)
+		storeSigilBinding(sigils, name, sigilEntry{raw: result}, amtVal.tainted)
 	}
 
 	// Optional DOT
@@ -3903,10 +3865,8 @@ func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
 	if err != nil {
 		return i, err
 	}
-	setSigilInt(sigils, name, result)
-	if tainted {
-		markInvisibleSigil(sigils, name)
-	}
+	retained := valueFromInteger(result)
+	storeSigilBinding(sigils, name, sigilEntry{canonical: &retained}, tainted)
 
 	// consume until DOT / NEWLINE / ENDWORK
 	for i < len(tokens) &&
@@ -4903,13 +4863,11 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 	// If the callee expects a first parameter, bind it.
 	if len(target.SigilParams) > 0 {
 		param := target.SigilParams[0]
-		transferSigilEntry(childSigils, param, argEntry)
-
-		// If caller explicitly referenced an invisible sigil as the arg,
-		// that is an intentional copy into the callee param; keep it invisible.
-		if argFromSigil != "" && argWasInvisible {
-			markInvisibleSigil(childSigils, param)
-		}
+		// Preserve protection on explicitly transferred invisible arguments.
+		storeSigilBinding(
+			childSigils, param, argEntry,
+			argFromSigil != "" && argWasInvisible,
+		)
 	}
 
 	// Authority is the explicitly presented seal only. It is not

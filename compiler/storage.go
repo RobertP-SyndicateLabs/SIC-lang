@@ -1,13 +1,20 @@
 package compiler
 
+import (
+	"strings"
+	"sync"
+)
+
 // sigilEnvironment owns the existing R4 representation.
-// This construction increment establishes identity only;
-// synchronization and publication remain separate work.
+// A single computational owner performs mutations.
+// Concurrent observers acquire coherent read-only snapshots.
 type sigilEnvironment struct {
+	mu      sync.RWMutex
 	entries map[string]sigilEntry
 }
 
 // storageBacking preserves historical nil-map behavior.
+// Callers require appropriate protection or exclusive ownership.
 // The returned backing must not escape storage operations.
 func storageBacking(sigils sigilTable) map[string]sigilEntry {
 	if sigils == nil {
@@ -43,7 +50,7 @@ func (entry sigilEntry) text() string {
 func lookupRetainedSigilInteger(
 	sigils sigilTable, name string,
 ) (sicInteger, bool) {
-	entry, exists := storageBacking(sigils)[name]
+	entry, exists := captureSigilEntry(sigils, name)
 
 	if !exists || entry.canonical == nil {
 		return sicInteger{}, false
@@ -58,7 +65,7 @@ func writeSigilInteger(
 	sigils sigilTable, name string, value sicInteger,
 ) {
 	retained := valueFromInteger(value)
-	storageBacking(sigils)[name] = sigilEntry{canonical: &retained}
+	storeSigilBinding(sigils, name, sigilEntry{canonical: &retained}, false)
 }
 
 // captureSigilEntry preserves representation without realization.
@@ -66,7 +73,14 @@ func writeSigilInteger(
 func captureSigilEntry(
 	sigils sigilTable, name string,
 ) (sigilEntry, bool) {
-	entry, exists := storageBacking(sigils)[name]
+	if sigils == nil {
+		return sigilEntry{}, false
+	}
+
+	sigils.mu.RLock()
+	entry, exists := sigils.entries[name]
+	sigils.mu.RUnlock()
+
 	return entry, exists
 }
 
@@ -75,11 +89,40 @@ func captureSigilEntry(
 func transferSigilEntry(
 	dst sigilTable, name string, entry sigilEntry,
 ) {
-	storageBacking(dst)[name] = entry
+	storeSigilBinding(dst, name, entry, false)
+}
+
+// storeSigilBinding replaces the exact payload representation.
+// A false protection request preserves existing metadata.
+// A true protection request establishes the historical marker.
+// Payload and protection are committed under one exclusive lock.
+func storeSigilBinding(
+	sigils sigilTable,
+	name string,
+	entry sigilEntry,
+	protect bool,
+) {
+	// Preserve the historical nil-map assignment panic.
+	if sigils == nil {
+		var absent map[string]sigilEntry
+		absent[""] = sigilEntry{}
+	}
+
+	sigils.mu.Lock()
+	defer sigils.mu.Unlock()
+
+	sigils.entries[name] = entry
+
+	if protect && name != "" {
+		sigils.entries[sicInvisibleMetaPrefix+name] =
+			sigilEntry{raw: "1"}
+	}
 }
 
 // rangeSigilRepresentations visits entries without rendering.
 // The caller determines eligibility before transferring them.
+// The caller must own mutation or observe an immutable environment.
+// No lock is held across the callback.
 func rangeSigilRepresentations(
 	sigils sigilTable,
 	visit func(name string, entry sigilEntry),
@@ -96,35 +139,56 @@ func newSigilTable() sigilTable {
 
 // lookupSigilEntry preserves exact payload and entry existence.
 func lookupSigilEntry(sigils sigilTable, name string) (string, bool) {
-	value, exists := storageBacking(sigils)[name]
+	value, exists := captureSigilEntry(sigils, name)
 	return value.text(), exists
 }
 
 // writeSigilEntry replaces only the specified raw entry.
 // Existing metadata and unrelated entries remain unchanged.
 func writeSigilEntry(sigils sigilTable, name string, value string) {
-	storageBacking(sigils)[name] = sigilEntry{raw: value}
+	storeSigilBinding(sigils, name, sigilEntry{raw: value}, false)
 }
 
 // deleteSigilEntry removes only the specified raw entry.
 func deleteSigilEntry(sigils sigilTable, name string) {
-	delete(storageBacking(sigils), name)
+	if sigils == nil {
+		return
+	}
+
+	sigils.mu.Lock()
+	delete(sigils.entries, name)
+	sigils.mu.Unlock()
 }
 
 // snapshotSigilEntries returns an independent complete environment.
 // Raw metadata, empty entries and exact payload bytes are preserved.
 func snapshotSigilEntries(sigils sigilTable) sigilTable {
-	snapshot := newSigilTableWithCapacity(len(storageBacking(sigils)))
+	if sigils == nil {
+		return newSigilTable()
+	}
 
-	for name, value := range storageBacking(sigils) {
-		storageBacking(snapshot)[name] = value
+	sigils.mu.RLock()
+	defer sigils.mu.RUnlock()
+
+	snapshot := newSigilTableWithCapacity(len(sigils.entries))
+
+	for name, value := range sigils.entries {
+		snapshot.entries[name] = value
 	}
 
 	return snapshot
 }
 
-// captureSigilBinding records payload and visibility metadata independently.
+// captureSigilBinding observes payload and metadata coherently,
+// retaining their independent existence and exact representations.
 func captureSigilBinding(sigils sigilTable, name string) bindingSnapshot {
+	if sigils == nil {
+		return bindingSnapshot{}
+	}
+
+	sigils.mu.RLock()
+	defer sigils.mu.RUnlock()
+
 	entry, existed := storageBacking(sigils)[name]
 	marker, hadInvisible := storageBacking(sigils)[sicInvisibleMetaPrefix+name]
 
@@ -145,29 +209,43 @@ func restoreSigilBinding(
 	name string,
 	snapshot bindingSnapshot,
 ) {
+	if sigils == nil {
+		if snapshot.existed || snapshot.hadInvisible {
+			var absent map[string]sigilEntry
+			absent[""] = sigilEntry{}
+		}
+		return
+	}
+
+	sigils.mu.Lock()
+	defer sigils.mu.Unlock()
+
 	if snapshot.existed {
-		storageBacking(sigils)[name] = sigilEntry{
+		sigils.entries[name] = sigilEntry{
 			raw:       snapshot.value,
 			canonical: snapshot.retainedValue,
 		}
 	} else {
-		deleteSigilEntry(sigils, name)
+		delete(sigils.entries, name)
 	}
 
 	metaKey := sicInvisibleMetaPrefix + name
 
 	if snapshot.hadInvisible {
-		storageBacking(sigils)[metaKey] = sigilEntry{
+		sigils.entries[metaKey] = sigilEntry{
 			raw:       snapshot.invisibleValue,
 			canonical: snapshot.retainedMarkerValue,
 		}
 	} else {
-		deleteSigilEntry(sigils, metaKey)
+		delete(sigils.entries, metaKey)
 	}
 }
 
 // rangeSigilEntries visits raw entries using live map traversal
 // semantics. It does not snapshot, sort, or filter entries.
+// Only the exclusive computational owner may mutate during traversal.
+// Concurrent read-only snapshot observers are permitted.
+// No lock is held across the callback.
 func rangeSigilEntries(sigils sigilTable, visit func(name, value string)) {
 	for name, value := range storageBacking(sigils) {
 		visit(name, value.text())
@@ -177,9 +255,12 @@ func rangeSigilEntries(sigils sigilTable, visit func(name, value string)) {
 // copySigilEntries merges all raw source entries into the destination.
 // Existing unrelated destination entries remain unchanged.
 func copySigilEntries(dst, src sigilTable) {
-	for name, value := range storageBacking(src) {
-		storageBacking(dst)[name] = value
+	if src == nil || dst == src {
+		return
 	}
+
+	snapshot := snapshotSigilEntries(src)
+	mergeSigilSnapshot(dst, snapshot)
 }
 
 // newSigilTableWithCapacity constructs an empty initialized environment
@@ -190,5 +271,105 @@ func newSigilTableWithCapacity(capacity int) sigilTable {
 
 // countSigilEntries returns the number of raw stored entries.
 func countSigilEntries(sigils sigilTable) int {
-	return len(storageBacking(sigils))
+	if sigils == nil {
+		return 0
+	}
+
+	sigils.mu.RLock()
+	count := len(sigils.entries)
+	sigils.mu.RUnlock()
+
+	return count
+}
+
+// visibleSnapshot acquires a coherent visible-only environment.
+// No representation is rendered during observation.
+func visibleSnapshot(src sigilTable) sigilTable {
+	if src == nil {
+		return newSigilTable()
+	}
+
+	src.mu.RLock()
+	defer src.mu.RUnlock()
+
+	count := 0
+	for name := range src.entries {
+		if visibleEntryName(src.entries, name) {
+			count++
+		}
+	}
+
+	dst := newSigilTableWithCapacity(count)
+
+	for name, entry := range src.entries {
+		if visibleEntryName(src.entries, name) {
+			dst.entries[name] = entry
+		}
+	}
+
+	return dst
+}
+
+// Caller must protect the source or exclusively own it.
+func visibleEntryName(
+	entries map[string]sigilEntry,
+	name string,
+) bool {
+	return !strings.HasPrefix(name, sicInvisibleMetaPrefix) &&
+		!bindingMarkerPresent(entries, name)
+}
+
+// bindingMarkerPresent checks metadata presence without rendering.
+// The caller must hold protection or exclusively own the backing.
+func bindingMarkerPresent(
+	entries map[string]sigilEntry,
+	name string,
+) bool {
+	if name == "" {
+		return false
+	}
+
+	var storage [256]byte
+	key := storage[:0]
+	key = append(key, sicInvisibleMetaPrefix...)
+	key = append(key, name...)
+
+	_, exists := entries[string(key)]
+	return exists
+}
+
+// lookupSigilInvisibility synchronizes presence-only observation.
+func lookupSigilInvisibility(
+	sigils sigilTable,
+	name string,
+) bool {
+	if sigils == nil || name == "" {
+		return false
+	}
+
+	sigils.mu.RLock()
+	invisible := bindingMarkerPresent(sigils.entries, name)
+	sigils.mu.RUnlock()
+
+	return invisible
+}
+
+// Merge an independently owned, stable snapshot.
+// The source must not be concurrently mutated.
+func mergeSigilSnapshot(dst, snapshot sigilTable) {
+	if snapshot == nil || len(snapshot.entries) == 0 {
+		return
+	}
+
+	if dst == nil {
+		var absent map[string]sigilEntry
+		absent[""] = sigilEntry{}
+	}
+
+	dst.mu.Lock()
+	defer dst.mu.Unlock()
+
+	for name, entry := range snapshot.entries {
+		dst.entries[name] = entry
+	}
 }
