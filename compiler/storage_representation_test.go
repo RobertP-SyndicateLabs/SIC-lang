@@ -32,7 +32,7 @@ func TestStorageRepresentationRawContinuity(t *testing.T) {
 		sigils := fixtureNewSigilTable()
 		fixtureWriteSigilEntry(sigils, "X", raw)
 
-		before := sigils["X"]
+		before := fixtureBacking(sigils)["X"]
 
 		got, err := getSigilInt(sigils, "X")
 		if err != nil {
@@ -45,7 +45,7 @@ func TestStorageRepresentationRawContinuity(t *testing.T) {
 			t.Fatal("raw numerical access changed identity")
 		}
 
-		if sigils["X"] != before {
+		if fixtureBacking(sigils)["X"] != before {
 			t.Fatal("raw read changed backing representation")
 		}
 
@@ -79,7 +79,7 @@ func TestStorageRepresentationIntegerContinuity(t *testing.T) {
 
 		setSigilInt(sigils, "X", value)
 
-		entry, exists := sigils["X"]
+		entry, exists := fixtureBacking(sigils)["X"]
 		if !exists || entry.canonical == nil {
 			t.Fatal("canonical value not retained")
 		}
@@ -106,17 +106,17 @@ func TestStorageRepresentationIntegerContinuity(t *testing.T) {
 			t.Fatal("textual realization mismatch")
 		}
 
-		if sigils["X"] != entry {
+		if fixtureBacking(sigils)["X"] != entry {
 			t.Fatal("textual read mutated representation")
 		}
 
 		writeSigilEntry(sigils, "X", "00042")
 
-		if sigils["X"].canonical != nil {
+		if fixtureBacking(sigils)["X"].canonical != nil {
 			t.Fatal("obsolete canonical value survived replacement")
 		}
 
-		if sigils["X"].raw != "00042" {
+		if fixtureBacking(sigils)["X"].raw != "00042" {
 			t.Fatal("replacement spelling changed")
 		}
 	}
@@ -130,7 +130,7 @@ func TestStorageRepresentationRepeatedArithmetic(t *testing.T) {
 
 	setSigilInt(sigils, "X", value)
 
-	original := sigils["X"].canonical
+	original := fixtureBacking(sigils)["X"].canonical
 
 	for i := 0; i < 16; i++ {
 		current, err := getSigilInt(sigils, "X")
@@ -145,8 +145,8 @@ func TestStorageRepresentationRepeatedArithmetic(t *testing.T) {
 
 		setSigilInt(sigils, "X", next)
 
-		if sigils["X"].canonical == nil ||
-			sigils["X"].raw != "" {
+		if fixtureBacking(sigils)["X"].canonical == nil ||
+			fixtureBacking(sigils)["X"].raw != "" {
 			t.Fatal("arithmetic lost canonical representation")
 		}
 	}
@@ -174,7 +174,7 @@ func TestStorageRepresentationSnapshot(t *testing.T) {
 	marker := sicInvisibleMetaPrefix + "X"
 	fixtureWriteSigilEntry(parent, marker, "")
 
-	original := parent["X"]
+	original := fixtureBacking(parent)["X"]
 
 	child := snapshotSigilEntries(parent)
 	merged := fixtureNewSigilTable()
@@ -182,7 +182,7 @@ func TestStorageRepresentationSnapshot(t *testing.T) {
 	copySigilEntries(merged, parent)
 
 	for _, env := range []sigilTable{child, merged} {
-		if env["X"] != original {
+		if fixtureBacking(env)["X"] != original {
 			t.Fatal("copy lost retained identity")
 		}
 
@@ -197,11 +197,11 @@ func TestStorageRepresentationSnapshot(t *testing.T) {
 		deleteSigilEntry(env, marker)
 	}
 
-	if parent["X"] != original {
+	if fixtureBacking(parent)["X"] != original {
 		t.Fatal("child replacement affected parent")
 	}
 
-	if _, exists := parent[marker]; !exists {
+	if _, exists := fixtureBacking(parent)[marker]; !exists {
 		t.Fatal("child deletion affected parent marker")
 	}
 }
@@ -218,7 +218,7 @@ func TestStorageRepresentationRestoration(t *testing.T) {
 	marker := sicInvisibleMetaPrefix + "X"
 	fixtureWriteSigilEntry(sigils, marker, "")
 
-	original := sigils["X"]
+	original := fixtureBacking(sigils)["X"]
 
 	saved := captureSigilBinding(sigils, "X")
 
@@ -227,7 +227,7 @@ func TestStorageRepresentationRestoration(t *testing.T) {
 
 	restoreSigilBinding(sigils, "X", saved)
 
-	if sigils["X"] != original {
+	if fixtureBacking(sigils)["X"] != original {
 		t.Fatal("restoration lost canonical identity")
 	}
 
@@ -238,7 +238,7 @@ func TestStorageRepresentationRestoration(t *testing.T) {
 
 	deleteSigilEntry(sigils, "X")
 
-	if _, exists := sigils["X"]; exists {
+	if _, exists := fixtureBacking(sigils)["X"]; exists {
 		t.Fatal("deleted binding survived")
 	}
 
@@ -272,7 +272,7 @@ func TestStorageRepresentationPresence(t *testing.T) {
 		t.Fatal("canonical zero lost identity")
 	}
 
-	if sigils["X"].canonical == nil {
+	if fixtureBacking(sigils)["X"].canonical == nil {
 		t.Fatal("canonical zero not retained")
 	}
 }

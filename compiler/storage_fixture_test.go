@@ -4,15 +4,15 @@ package compiler
 // primitives so behavioral assertions can observe actual backing state.
 
 func fixtureNewSigilTable() sigilTable {
-	return make(sigilTable)
+	return &sigilEnvironment{entries: make(map[string]sigilEntry)}
 }
 
 func fixtureWriteSigilEntry(sigils sigilTable, name, value string) {
-	sigils[name] = sigilEntry{raw: value}
+	fixtureBacking(sigils)[name] = sigilEntry{raw: value}
 }
 
 func fixtureLookupSigilEntry(sigils sigilTable, name string) (string, bool) {
-	value, exists := sigils[name]
+	value, exists := fixtureBacking(sigils)[name]
 	return fixtureEntryText(value), exists
 }
 
@@ -20,9 +20,9 @@ func fixtureSigilTableFromEntries(entries map[string]string) sigilTable {
 	if entries == nil {
 		return nil
 	}
-	sigils := make(sigilTable, len(entries))
+	sigils := &sigilEnvironment{entries: make(map[string]sigilEntry, len(entries))}
 	for name, value := range entries {
-		sigils[name] = sigilEntry{raw: value}
+		fixtureBacking(sigils)[name] = sigilEntry{raw: value}
 	}
 	return sigils
 }
@@ -34,8 +34,8 @@ func fixtureSnapshotSigilEntries(sigils sigilTable) map[string]string {
 		return nil
 	}
 
-	snapshot := make(map[string]string, len(sigils))
-	for name, value := range sigils {
+	snapshot := make(map[string]string, len(fixtureBacking(sigils)))
+	for name, value := range fixtureBacking(sigils) {
 		snapshot[name] = fixtureEntryText(value)
 	}
 	return snapshot
@@ -43,12 +43,12 @@ func fixtureSnapshotSigilEntries(sigils sigilTable) map[string]string {
 
 // fixtureDeleteSigilEntry removes one raw backing entry.
 func fixtureDeleteSigilEntry(sigils sigilTable, name string) {
-	delete(sigils, name)
+	delete(fixtureBacking(sigils), name)
 }
 
 // fixtureCountSigilEntries counts all raw backing entries.
 func fixtureCountSigilEntries(sigils sigilTable) int {
-	return len(sigils)
+	return len(fixtureBacking(sigils))
 }
 
 // Observe backing state without invoking production
@@ -63,4 +63,13 @@ func fixtureEntryText(entry sigilEntry) string {
 	}
 
 	return entry.canonical.i.String()
+}
+
+// Independent access to actual backing state.
+// Only use with stable, exclusively controlled fixtures.
+func fixtureBacking(sigils sigilTable) map[string]sigilEntry {
+	if sigils == nil {
+		return nil
+	}
+	return sigils.entries
 }

@@ -72,7 +72,7 @@ func TestR4VisibleSnapshot(t *testing.T) {
 	// Independent eligibility reference.
 	legacy := newSigilTable()
 
-	for name, entry := range src {
+	for name, entry := range fixtureBacking(src) {
 		if strings.HasPrefix(name, sicInvisibleMetaPrefix) {
 			continue
 		}
@@ -81,16 +81,16 @@ func TestR4VisibleSnapshot(t *testing.T) {
 			continue
 		}
 
-		legacy[name] = entry
+		fixtureBacking(legacy)[name] = entry
 	}
 
 	dst := newVisibleSigilSnapshot(src)
 
-	if len(dst) != len(legacy) || len(dst) != 4 {
-		t.Fatalf("unexpected visible count: %d", len(dst))
+	if len(fixtureBacking(dst)) != len(fixtureBacking(legacy)) || len(fixtureBacking(dst)) != 4 {
+		t.Fatalf("unexpected visible count: %d", len(fixtureBacking(dst)))
 	}
 
-	for name, expected := range legacy {
+	for name, expected := range fixtureBacking(legacy) {
 		actual, ok := captureSigilEntry(dst, name)
 
 		if !ok || actual != expected {
@@ -122,7 +122,7 @@ func TestR4VisibleSnapshot(t *testing.T) {
 
 	empty := newVisibleSigilSnapshot(nil)
 
-	if empty == nil || len(empty) != 0 {
+	if empty == nil || len(fixtureBacking(empty)) != 0 {
 		t.Fatal("nil snapshot is not initialized and empty")
 	}
 }

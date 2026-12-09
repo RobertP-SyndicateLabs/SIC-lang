@@ -16,7 +16,7 @@ func TestFixtureSnapshotSigilEntries(t *testing.T) {
 	})
 
 	t.Run("EmptyEnvironment", func(t *testing.T) {
-		sigils := make(sigilTable)
+		sigils := &sigilEnvironment{entries: make(map[string]sigilEntry)}
 
 		got := fixtureSnapshotSigilEntries(sigils)
 		if got == nil {
@@ -66,7 +66,7 @@ func TestFixtureSnapshotSigilEntries(t *testing.T) {
 		got := fixtureSnapshotSigilEntries(sigils)
 
 		fixtureWriteSigilEntry(sigils, "VALUE", "changed")
-		delete(sigils, "REMOVE")
+		delete(fixtureBacking(sigils), "REMOVE")
 		fixtureWriteSigilEntry(sigils, "NEW", "added")
 		fixtureWriteSigilEntry(sigils, sicInvisibleMetaPrefix+"VALUE", "changed-marker")
 
@@ -101,7 +101,7 @@ func TestFixtureSnapshotSigilEntries(t *testing.T) {
 			sicInvisibleMetaPrefix + "VALUE": "original-marker",
 		})
 
-		if !reflect.DeepEqual(sigils, want) {
+		if !reflect.DeepEqual(fixtureBacking(sigils), fixtureBacking(want)) {
 			t.Fatal("snapshot mutation changed source environment")
 		}
 	})

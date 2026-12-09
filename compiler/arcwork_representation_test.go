@@ -37,7 +37,7 @@ func arcRepresentationRequire(
 	t.Helper()
 
 	// Inspect actual backing state independently.
-	entry, exists := env["value"]
+	entry, exists := fixtureBacking(env)["value"]
 	if !exists || entry.canonical == nil {
 		t.Fatal("canonical destination not retained")
 	}
@@ -64,7 +64,7 @@ func TestArcworkRepresentationAlternating(t *testing.T) {
 	arcRepresentationStep(t, env, "RAISE", "1")
 	arcRepresentationRequire(t, env, "9223372036854775808")
 
-	predecessor := env["value"].canonical
+	predecessor := fixtureBacking(env)["value"].canonical
 
 	arcRepresentationStep(t, env, "LOWER", "2")
 	arcRepresentationRequire(t, env, "9223372036854775806")
@@ -110,7 +110,7 @@ func TestArcworkRepresentationMixedCompatibility(t *testing.T) {
 
 	arcRepresentationStep(t, env, "RAISE", "0.5")
 
-	entry := env["value"]
+	entry := fixtureBacking(env)["value"]
 	if entry.canonical != nil || entry.raw != "11.5" {
 		t.Fatal("mixed arithmetic compatibility changed")
 	}
@@ -124,7 +124,7 @@ func TestArcworkRepresentationRawReplacement(t *testing.T) {
 
 	setSigil(env, "value", "  00042  ")
 
-	entry := env["value"]
+	entry := fixtureBacking(env)["value"]
 	if entry.canonical != nil || entry.raw != "  00042  " {
 		t.Fatal("raw replacement did not invalidate identity")
 	}
@@ -139,8 +139,8 @@ func TestArcworkRepresentationRejectedMutation(t *testing.T) {
 	arcRepresentationStep(t, env, "RAISE", "9007199254740993")
 	markInvisibleSigil(env, "value")
 
-	previous := env["value"]
-	marker := env[sicInvisibleMetaPrefix+"value"]
+	previous := fixtureBacking(env)["value"]
+	marker := fixtureBacking(env)[sicInvisibleMetaPrefix+"value"]
 
 	tokens := arcworkNumericalTokens("RAISE", "0.5")
 	_, err := execArcRaise(&Program{}, tokens, 0, env)
@@ -148,10 +148,10 @@ func TestArcworkRepresentationRejectedMutation(t *testing.T) {
 	if err == nil {
 		t.Fatal("inexact conversion was accepted")
 	}
-	if env["value"] != previous {
+	if fixtureBacking(env)["value"] != previous {
 		t.Fatal("rejected computation replaced representation")
 	}
-	if env[sicInvisibleMetaPrefix+"value"] != marker {
+	if fixtureBacking(env)[sicInvisibleMetaPrefix+"value"] != marker {
 		t.Fatal("rejected computation changed metadata")
 	}
 	if strings.Contains(err.Error(), "9007199254740993") {
@@ -195,7 +195,7 @@ func TestArcworkRepresentationResourceRejection(t *testing.T) {
 	env := newSigilTable()
 
 	arcRepresentationStep(t, env, "RAISE", "17")
-	previous := env["value"]
+	previous := fixtureBacking(env)["value"]
 
 	tokens := arcworkNumericalTokens(
 		"RAISE", strings.Repeat("9", 20000),
@@ -206,7 +206,7 @@ func TestArcworkRepresentationResourceRejection(t *testing.T) {
 	if err == nil {
 		t.Fatal("resource ceiling violation accepted")
 	}
-	if env["value"] != previous {
+	if fixtureBacking(env)["value"] != previous {
 		t.Fatal("resource rejection replaced retained value")
 	}
 }

@@ -27,7 +27,7 @@ func TestInvocationRepresentationVisibleInheritance(t *testing.T) {
 	fixtureWriteSigilEntry(parent, "RAW", "00042")
 	fixtureWriteSigilEntry(parent, "EMPTY", "")
 
-	original := parent["PUBLIC"]
+	original := fixtureBacking(parent)["PUBLIC"]
 	if original.canonical == nil {
 		t.Fatal("fixture lacks canonical representation")
 	}
@@ -35,7 +35,7 @@ func TestInvocationRepresentationVisibleInheritance(t *testing.T) {
 	child := fixtureNewSigilTable()
 	cloneVisibleSigils(child, parent)
 
-	inherited, exists := child["PUBLIC"]
+	inherited, exists := fixtureBacking(child)["PUBLIC"]
 	if !exists || inherited != original {
 		t.Fatal("visible inheritance lost retained identity")
 	}
@@ -67,7 +67,7 @@ func TestInvocationRepresentationVisibleInheritance(t *testing.T) {
 		sicInvisibleMetaPrefix + "PRIVATE",
 		sicInvisibleMetaPrefix + "ORPHAN",
 	} {
-		if _, exists := child[name]; exists {
+		if _, exists := fixtureBacking(child)[name]; exists {
 			t.Fatal("ineligible entry inherited:", name)
 		}
 	}
@@ -75,7 +75,7 @@ func TestInvocationRepresentationVisibleInheritance(t *testing.T) {
 	setSigilInt(child, "PUBLIC", integerFromInt64(7))
 	fixtureDeleteSigilEntry(child, "RAW")
 
-	if parent["PUBLIC"] != original {
+	if fixtureBacking(parent)["PUBLIC"] != original {
 		t.Fatal("child replacement changed parent")
 	}
 
@@ -95,7 +95,7 @@ func TestInvocationRepresentationDirectTransfer(t *testing.T) {
 		representationInteger(t, "9007199254740993"),
 	)
 
-	original := parent["VALUE"]
+	original := fixtureBacking(parent)["VALUE"]
 	entry, exists := captureSigilEntry(parent, "VALUE")
 
 	if !exists || entry != original ||
@@ -105,11 +105,11 @@ func TestInvocationRepresentationDirectTransfer(t *testing.T) {
 
 	transferSigilEntry(child, "ARG", entry)
 
-	if child["ARG"] != original {
+	if fixtureBacking(child)["ARG"] != original {
 		t.Fatal("argument transfer lost representation")
 	}
 
-	if child["ARG"].raw != "" {
+	if fixtureBacking(child)["ARG"].raw != "" {
 		t.Fatal("argument was eagerly rendered")
 	}
 
@@ -120,11 +120,11 @@ func TestInvocationRepresentationDirectTransfer(t *testing.T) {
 
 	writeSigilEntry(child, "ARG", "00042")
 
-	if child["ARG"].canonical != nil {
+	if fixtureBacking(child)["ARG"].canonical != nil {
 		t.Fatal("replacement retained obsolete identity")
 	}
 
-	if parent["VALUE"] != original {
+	if fixtureBacking(parent)["VALUE"] != original {
 		t.Fatal("parameter replacement affected caller")
 	}
 
@@ -136,8 +136,8 @@ func TestInvocationRepresentationDirectTransfer(t *testing.T) {
 
 	transferSigilEntry(child, "ARG", raw)
 
-	if child["ARG"].canonical != nil ||
-		child["ARG"].raw != "+00042" {
+	if fixtureBacking(child)["ARG"].canonical != nil ||
+		fixtureBacking(child)["ARG"].raw != "+00042" {
 		t.Fatal("raw argument changed representation")
 	}
 
@@ -157,7 +157,7 @@ func TestInvocationRepresentationExactArgument(t *testing.T) {
 		representationInteger(t, raw),
 	)
 
-	original := sigils["VALUE"]
+	original := fixtureBacking(sigils)["VALUE"]
 
 	got, err := runReturnInvocationSource(
 		t,
@@ -183,11 +183,11 @@ ENDWORK.
 		t.Fatal("incorrect exact argument result:", got)
 	}
 
-	if sigils["VALUE"] != original {
+	if fixtureBacking(sigils)["VALUE"] != original {
 		t.Fatal("callee changed caller representation")
 	}
 
-	if _, exists := sigils["ARG"]; exists {
+	if _, exists := fixtureBacking(sigils)["ARG"]; exists {
 		t.Fatal("child parameter escaped invocation")
 	}
 }
@@ -200,7 +200,7 @@ func TestInvocationRepresentationInheritedArithmetic(t *testing.T) {
 		representationInteger(t, "9007199254740993"),
 	)
 
-	original := sigils["SHARED"]
+	original := fixtureBacking(sigils)["SHARED"]
 
 	got, err := runReturnInvocationSource(
 		t,
@@ -226,7 +226,7 @@ ENDWORK.
 		t.Fatal("inherited arithmetic lost exactness:", got)
 	}
 
-	if sigils["SHARED"] != original {
+	if fixtureBacking(sigils)["SHARED"] != original {
 		t.Fatal("inherited mutation escaped invocation")
 	}
 }
@@ -242,7 +242,7 @@ func TestInvocationRepresentationProtectedArgument(t *testing.T) {
 		sigils, sicInvisibleMetaPrefix+"SECRET", "",
 	)
 
-	original := sigils["SECRET"]
+	original := fixtureBacking(sigils)["SECRET"]
 
 	got, err := runReturnInvocationSource(
 		t,
@@ -268,7 +268,7 @@ ENDWORK.
 		t.Fatal("protected return was not redacted")
 	}
 
-	if sigils["SECRET"] != original {
+	if fixtureBacking(sigils)["SECRET"] != original {
 		t.Fatal("protected caller representation changed")
 	}
 
@@ -288,7 +288,7 @@ func TestInvocationRepresentationProtectedExclusion(t *testing.T) {
 	)
 	markInvisibleSigil(sigils, "SECRET")
 
-	original := sigils["SECRET"]
+	original := fixtureBacking(sigils)["SECRET"]
 
 	got, err := runReturnInvocationSource(
 		t,
@@ -307,7 +307,7 @@ ENDWORK.
 		t.Fatal("protected default inheritance succeeded")
 	}
 
-	if sigils["SECRET"] != original {
+	if fixtureBacking(sigils)["SECRET"] != original {
 		t.Fatal("failed invocation changed caller identity")
 	}
 }
@@ -351,8 +351,8 @@ ENDWORK.
 				t.Fatalf("got %q, want %q", got, tc.want)
 			}
 
-			if sigils["VALUE"].canonical != nil ||
-				sigils["VALUE"].raw != "00042" {
+			if fixtureBacking(sigils)["VALUE"].canonical != nil ||
+				fixtureBacking(sigils)["VALUE"].raw != "00042" {
 				t.Fatal("caller raw representation changed")
 			}
 		})
@@ -367,7 +367,7 @@ func TestInvocationRepresentationFailureIsolation(t *testing.T) {
 		representationInteger(t, "9007199254740993"),
 	)
 
-	original := sigils["VALUE"]
+	original := fixtureBacking(sigils)["VALUE"]
 
 	got, err := runReturnInvocationSource(
 		t,
@@ -390,11 +390,11 @@ ENDWORK.
 		t.Fatal("failed invocation produced a result")
 	}
 
-	if sigils["VALUE"] != original {
+	if fixtureBacking(sigils)["VALUE"] != original {
 		t.Fatal("failed invocation changed caller identity")
 	}
 
-	if _, exists := sigils["RESULT"]; exists {
+	if _, exists := fixtureBacking(sigils)["RESULT"]; exists {
 		t.Fatal("failed initializer committed")
 	}
 }

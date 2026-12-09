@@ -30,7 +30,7 @@ func TestExpressionRepresentationExactIdentity(t *testing.T) {
 	}
 
 	writeSigilInteger(env, "value", n)
-	original := env["value"]
+	original := fixtureBacking(env)["value"]
 
 	for _, tokens := range expressionRepresentationForms("value") {
 		i := 0
@@ -55,7 +55,7 @@ func TestExpressionRepresentationExactIdentity(t *testing.T) {
 		if got.tainted {
 			t.Fatal("public value unexpectedly classified")
 		}
-		if env["value"] != original {
+		if fixtureBacking(env)["value"] != original {
 			t.Fatal("expression access changed stored representation")
 		}
 	}
@@ -72,8 +72,8 @@ func TestExpressionRepresentationProtectedIdentity(t *testing.T) {
 	writeSigilInteger(env, "secret", n)
 	markInvisibleSigil(env, "secret")
 
-	original := env["secret"]
-	marker := env[sicInvisibleMetaPrefix+"secret"]
+	original := fixtureBacking(env)["secret"]
+	marker := fixtureBacking(env)[sicInvisibleMetaPrefix+"secret"]
 
 	for _, tokens := range expressionRepresentationForms("secret") {
 		i := 0
@@ -92,8 +92,8 @@ func TestExpressionRepresentationProtectedIdentity(t *testing.T) {
 		if !got.tainted {
 			t.Fatal("protected classification lost")
 		}
-		if env["secret"] != original ||
-			env[sicInvisibleMetaPrefix+"secret"] != marker {
+		if fixtureBacking(env)["secret"] != original ||
+			fixtureBacking(env)[sicInvisibleMetaPrefix+"secret"] != marker {
 			t.Fatal("protected binding changed during access")
 		}
 	}
@@ -140,7 +140,7 @@ func TestExpressionRepresentationRawContinuity(t *testing.T) {
 	env := newSigilTable()
 	writeSigilEntry(env, "value", "  00042  ")
 
-	original := env["value"]
+	original := fixtureBacking(env)["value"]
 
 	for _, tokens := range expressionRepresentationForms("value") {
 		i := 0
@@ -156,7 +156,7 @@ func TestExpressionRepresentationRawContinuity(t *testing.T) {
 		if got.kind != exprInt || got.i.String() != "42" {
 			t.Fatal("raw numerical coercion changed")
 		}
-		if env["value"] != original {
+		if fixtureBacking(env)["value"] != original {
 			t.Fatal("raw expression access mutated storage")
 		}
 	}
@@ -205,7 +205,7 @@ func TestExpressionRepresentationArcworkIntegration(t *testing.T) {
 	writeSigilInteger(env, "operand", n)
 	markInvisibleSigil(env, "operand")
 
-	original := env["operand"]
+	original := fixtureBacking(env)["operand"]
 
 	for _, form := range expressionRepresentationForms("operand") {
 		writeSigilEntry(env, "value", "1")
@@ -238,7 +238,7 @@ func TestExpressionRepresentationArcworkIntegration(t *testing.T) {
 		if !isInvisibleSigil(env, "value") {
 			t.Fatal("expression confidentiality lost")
 		}
-		if env["operand"] != original {
+		if fixtureBacking(env)["operand"] != original {
 			t.Fatal("operand representation mutated")
 		}
 	}

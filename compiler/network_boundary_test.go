@@ -364,7 +364,7 @@ func TestNetworkBoundaryConcurrentIsolation(
 		t.Fatal("request mutated parent")
 	}
 
-	if len(parent) != 1 {
+	if len(fixtureBacking(parent)) != 1 {
 		t.Fatal("request-local state escaped")
 	}
 

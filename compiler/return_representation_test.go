@@ -25,7 +25,7 @@ func TestReturnRepresentationCanonical(t *testing.T) {
 	} {
 		env := fixtureNewSigilTable()
 		setSigilInt(env, "X", representationInteger(t, raw))
-		original := env["X"]
+		original := fixtureBacking(env)["X"]
 		tokens := returnRepresentationTokens("X")
 
 		out, next, err := execSendBackOutcome(
@@ -43,7 +43,7 @@ func TestReturnRepresentationCanonical(t *testing.T) {
 		if out.value != "" || out.text() != raw {
 			t.Fatal("return realization mismatch")
 		}
-		if env["X"] != original {
+		if fixtureBacking(env)["X"] != original {
 			t.Fatal("return mutated source binding")
 		}
 	}
@@ -55,7 +55,7 @@ func TestReturnRepresentationProtected(t *testing.T) {
 		t, strings.Repeat("9", 2048),
 	))
 	markInvisibleSigil(env, "X")
-	original := env["X"]
+	original := fixtureBacking(env)["X"]
 
 	out, _, err := execSendBackOutcome(
 		&Program{}, returnRepresentationTokens("X"), 0, env,
@@ -66,7 +66,7 @@ func TestReturnRepresentationProtected(t *testing.T) {
 	if out.canonical != nil || out.value != sicRedacted {
 		t.Fatal("protected representation escaped")
 	}
-	if env["X"] != original || !isInvisibleSigil(env, "X") {
+	if fixtureBacking(env)["X"] != original || !isInvisibleSigil(env, "X") {
 		t.Fatal("protected source binding changed")
 	}
 }
@@ -104,7 +104,7 @@ func TestReturnRepresentationWorkBoundary(t *testing.T) {
 	if err != nil || !out.returned {
 		t.Fatalf("WORK return failed: %v", err)
 	}
-	if out.canonical != env["X"].canonical {
+	if out.canonical != fixtureBacking(env)["X"].canonical {
 		t.Fatal("WORK boundary lost canonical identity")
 	}
 
@@ -117,14 +117,14 @@ func TestReturnRepresentationWorkBoundary(t *testing.T) {
 func TestReturnRepresentationLifetime(t *testing.T) {
 	env := fixtureNewSigilTable()
 	setSigilInt(env, "X", integerFromInt64(7))
-	original := env["X"]
+	original := fixtureBacking(env)["X"]
 
 	scope := make(ephemeralScope)
 	scope.capture(env, "X")
 
 	raw := strings.Repeat("9", 256)
 	setSigilInt(env, "X", representationInteger(t, raw))
-	temporary := env["X"].canonical
+	temporary := fixtureBacking(env)["X"].canonical
 
 	out, _, err := execSendBackOutcome(
 		&Program{}, returnRepresentationTokens("X"), 0, env,
@@ -135,7 +135,7 @@ func TestReturnRepresentationLifetime(t *testing.T) {
 
 	scope.restore(env)
 
-	if env["X"] != original {
+	if fixtureBacking(env)["X"] != original {
 		t.Fatal("predecessor restoration failed")
 	}
 	if out.canonical != temporary || out.text() != raw {

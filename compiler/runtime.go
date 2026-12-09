@@ -89,7 +89,8 @@ func setRequestSigil(sigils sigilTable, name, value string) {
 
 // ---- SIGIL ENVIRONMENT ----
 
-type sigilTable map[string]sigilEntry
+// sigilTable identifies an independent storage environment.
+type sigilTable = *sigilEnvironment
 
 func getSigil(sigils sigilTable, name string) (string, bool) {
 	return lookupSigilEntry(sigils, name)
@@ -145,7 +146,7 @@ func isInvisibleSigil(sigils sigilTable, name string) bool {
 	key = append(key, sicInvisibleMetaPrefix...)
 	key = append(key, name...)
 
-	_, ok := sigils[string(key)]
+	_, ok := captureSigilEntry(sigils, string(key))
 	return ok
 }
 

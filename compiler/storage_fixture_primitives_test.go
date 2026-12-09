@@ -74,7 +74,7 @@ func TestFixtureDeleteSigilEntry(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			fixtureDeleteSigilEntry(tc.initial, tc.key)
 
-			if !reflect.DeepEqual(tc.initial, tc.want) {
+			if !reflect.DeepEqual(fixtureBacking(tc.initial), fixtureBacking(tc.want)) {
 				t.Fatalf(
 					"raw state = %#v; want %#v",
 					tc.initial, tc.want,
@@ -144,14 +144,14 @@ func TestFixtureCountSigilEntries(t *testing.T) {
 			var before sigilTable
 
 			if tc.entries != nil {
-				before = make(sigilTable)
+				before = &sigilEnvironment{entries: make(map[string]sigilEntry)}
 
-				for key, value := range tc.entries {
-					before[key] = value
+				for key, value := range fixtureBacking(tc.entries) {
+					fixtureBacking(before)[key] = value
 				}
 			}
 
-			if len(tc.entries) != tc.want {
+			if len(fixtureBacking(tc.entries)) != tc.want {
 				t.Fatal("invalid independent count fixture")
 			}
 
@@ -161,7 +161,7 @@ func TestFixtureCountSigilEntries(t *testing.T) {
 				t.Fatalf("count = %d; want %d", got, tc.want)
 			}
 
-			if !reflect.DeepEqual(tc.entries, before) {
+			if !reflect.DeepEqual(fixtureBacking(tc.entries), fixtureBacking(before)) {
 				t.Fatal("count modified raw environment")
 			}
 		})
