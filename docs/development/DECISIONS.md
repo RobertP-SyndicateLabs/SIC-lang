@@ -394,6 +394,53 @@ unimplemented coordination contract.
 No second computational evaluator was introduced.
 Complete runtime consolidation remains outstanding.
 
+## Harmony — experimental concurrent coordination decision
+
+Status: Functionally qualified; final language adoption pending.
+
+Implementation:
+88c827fb8c9e64b6c3b913d59bbbe04600dc0b73.
+
+Canonical CHOIR uses the existing SIC invocation contract
+and shared R4 indexed worker scheduling.
+
+Independent inputs are resolved against the initial lexical
+snapshot. Sibling results are unavailable during execution.
+
+Successful collective publication establishes all requested
+result bindings only after group completion and validation.
+A failed group publishes none of its requested captures.
+
+Ordinary external effects are not transactionally rolled back.
+Inter-undertaking output order is unspecified.
+
+Failure selection uses the following provisional precedence:
+
+1. Unexpected implementation panics.
+2. Computational resource-limit failures.
+3. Other language failures.
+
+Within each category, source order governs selection.
+
+Resource accounting is deterministic and aggregate-bounded.
+Unused task allowance remains available to the parent.
+Nested coordination is serial under the current policy.
+
+Four workers and 256 direct undertakings are provisional
+experimental limits, not permanent language requirements.
+
+R4 BIND_CHANT and legacy coordination modifiers remain
+supported by the compatibility path. Their eventual
+reconciliation requires separate qualification.
+
+Compatible-host race qualification remains open.
+
+Canonical network integration is the next responsibility.
+Core Observatory is the intended integrated service specimen.
+
+No formal grammar adoption or broad release is authorized
+by this milestone.
+
 ## Open decisions
 
 - Complete canonical grammar and contextual keywords.

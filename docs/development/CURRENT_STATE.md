@@ -1,16 +1,103 @@
 # SIC — Current Development State
 
+## Latest authoritative qualification — Harmony
+
+
+The canonical CHOIR implementation and Harmony specimen
+have passed primary and supplemental functional qualification.
+
+Implementation commit:
+88c827fb8c9e64b6c3b913d59bbbe04600dc0b73.
+
+Repository implementation inventory: 186 tracked files.
+
+SIC R4 remains the computational and architectural foundation.
+The canonical integration extends the existing language.
+R4 and canonical CHOIR now share indexed worker orchestration.
+
+Qualified responsibilities:
+
+- Independent initial retained-value snapshots.
+- Exact retained numerical representation.
+- Explicit invocation authority and confidentiality.
+- Collective typed-result publication.
+- No partial publication on undertaking failure.
+- Source-ordered selection within failure categories.
+- Resource-limit precedence over recoverable consequences.
+- Aggregate and nested resource accounting.
+- Independent ownership and lifetime contexts.
+- Synchronized writer calls within coordinated execution.
+- Unexpected implementation panic propagation.
+- Historical R4 behavior and canonical WEAVE preservation.
+
+FirstLight, Convergence and Harmony execute successfully.
+
+The supplemental nested resource sweep exercised 257
+allowance configurations: 216 successful executions and
+41 correctly rejected executions. All assertions passed.
+
+Independent manuscript isolation exercised 256 executions
+per campaign, including mixed success and failure outcomes.
+The ten-run repetition exercised 2560 independent executions.
+
+Compatible-host race qualification remains outstanding.
+Android/ARM64 does not support the available Go race detector.
+
+The provisional policies are four outermost-group workers,
+256 direct undertakings, serial nested coordination, and
+deterministic division of remaining execution allowance.
+
+A task may exhaust its assigned allowance despite unused
+allowance in another task. This is not an adopted final
+language-wide scheduling policy.
+
+Canonical CLI execution remains disabled.
+Complete runtime consolidation, grammar adoption and broad
+release authorization remain outstanding.
+
+Thirty evidence reports are preserved outside the repository.
+Both unsuccessful CHOIR construction reports remain intact.
+
+
+Immediate next architectural responsibility:
+
+Canonical network and service integration.
+
+Begin with authenticated reconciliation of the historical
+network design and existing R4 ALTAR implementation.
+
+Investigate:
+
+- ALTAR declaration and service lifecycle.
+- ROUTE registration and deterministic dispatch.
+- ANSWER as an external response boundary distinct from BESTOW.
+- Request-local execution and retained input representations.
+- Explicit authority and visibility preservation.
+- HTTP response validation and failure classification.
+- Bounded request computation and service concurrency.
+- Listener lifecycle and deterministic shutdown.
+- Core Observatory integrated conformance specimen.
+
+Reuse and consolidate existing R4 network machinery.
+Do not establish a competing canonical network runtime.
+
+Network syntax and service policies remain experimental
+until qualified and formally adopted.
+
+Earlier qualification records below remain historical. This section governs the current development handoff.
+
+
 Status: Living implementation record.
 
 ## Qualified implementation authority
 
 Implementation commit:
-7a8add05467a5978a99ebcacb6ffd4af18c2b3f5.
+88c827fb8c9e64b6c3b913d59bbbe04600dc0b73.
 
 Branch:
 monday/phase-7d-expression-integrity.
 
-Implementation baseline inventory: 181 tracked files.
+Implementation baseline inventory: 186 tracked files.
 
 The implementation revision predates the continuity
 documentation commit.
