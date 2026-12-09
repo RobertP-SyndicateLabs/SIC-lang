@@ -441,6 +441,51 @@ Core Observatory is the intended integrated service specimen.
 No formal grammar adoption or broad release is authorized
 by this milestone.
 
+## Shared network foundation - N1.1 and N1.2
+
+Status: Functionally qualified experimental infrastructure.
+
+Implementation:
+db2603e2b92e7a4213a6b7dd60f46f2119fcc18f.
+
+Existing ALTAR request injection, retained-value transfer,
+response selection and response delivery are shared
+computational infrastructure.
+
+Both legacy mapped WORK and inline response handlers
+use these boundaries.
+
+The existing request-time snapshot behavior is preserved.
+Its safety requires a stable parent environment during
+copying. No concurrent-parent mutation guarantee is made.
+
+The existing response-control behavior is preserved.
+Explicit response provenance requires separate reconciliation.
+
+ALTAR activation binds synchronously before reporting
+successful activation.
+
+Listener and HTTP server ownership are retained by the
+service instance. Shutdown is an explicit host operation.
+
+Graceful shutdown deadlines are propagated, and handles
+remain available for cleanup retry following an unsuccessful
+shutdown.
+
+The legacy singleton adapter remains for compatibility.
+Its eventual reconciliation is a separate responsibility.
+
+Service activation does not establish indefinite process
+lifetime. SUSTAIN ALTAR remains deferred.
+
+The next responsibility is N1.3 registration and isolation.
+
+Complete concurrent lifecycle safety and compatible-host
+race qualification are not established.
+
+Canonical network execution and formal language adoption
+remain outstanding.
+
 ## Open decisions
 
 - Complete canonical grammar and contextual keywords.

@@ -1,5 +1,112 @@
 # SIC — Current Development State
 
+## Latest authoritative qualification - Network foundation
+
+
+The shared network foundation has passed N1.1 and N1.2
+primary and supplemental functional qualification.
+
+Implementation commit:
+db2603e2b92e7a4213a6b7dd60f46f2119fcc18f.
+
+Repository implementation inventory: 191 tracked files.
+
+Harmony remains the qualified canonical computational
+coordination milestone:
+
+88c827fb8c9e64b6c3b913d59bbbe04600dc0b73.
+
+SIC R4 remains the architectural and computational
+foundation. The network integration consolidates existing
+R4 functionality rather than introducing a competing
+network runtime.
+
+N1.1 shared request and response responsibilities:
+
+- Existing request metadata and visibility rules.
+- Visible parent snapshots with retained representations.
+- Independent request-local environments.
+- Existing response override and selection precedence.
+- Explicit empty and nonempty response delivery.
+- Existing status, content-type and header controls.
+- Shared mapped WORK and inline response boundaries.
+
+N1.2 shared lifecycle responsibilities:
+
+- Instance-owned listener and HTTP server handles.
+- Synchronous binding and bind-error propagation.
+- Independent service handles.
+- Idempotent activation under tested conditions.
+- Actual loopback HTTP execution.
+- Context-bounded graceful shutdown.
+- Immediate shutdown and service restart.
+- Preservation of active responses during shutdown.
+- Deadline propagation and retained cleanup ownership.
+- Successful shutdown retry.
+- Concurrent activation qualification.
+- Existing registration-only fixture compatibility.
+
+Repeated qualification campaigns included:
+
+- 2560 independent request environments.
+- 640 immediate shutdown campaigns.
+- 640 concurrent activation attempts.
+
+All targeted functional tests, historical R4 regressions,
+integrated Go tests and static Go analysis passed.
+
+Thirty-four evidence reports are preserved externally.
+The original executable and historical checkpoints remain
+unchanged.
+
+Outstanding limitations:
+
+- The legacy ALTAR singleton adapter remains.
+- Complete atomic route registration is not qualified.
+- Method/path dispatch reconciliation remains outstanding.
+- Concurrent mutation of a request parent is not qualified.
+- Activation/shutdown interleavings remain incompletely tested.
+- Service-wide admission limits remain outstanding.
+- Response provenance reconciliation remains outstanding.
+- Compatible-host race qualification remains outstanding.
+
+Canonical ALTAR, ROUTE and ANSWER execution has not yet
+been integrated. Core Observatory remains a planned
+integrated conformance specimen.
+
+No complete runtime consolidation, canonical CLI admission,
+formal grammar adoption or broad release is authorized.
+
+
+Immediate next architectural responsibility:
+
+N1.3 - Shared route registration and request isolation.
+
+Reconcile the actual ALTAR registration implementation
+against the authenticated network design and the qualified
+shared service foundation.
+
+Establish a bounded incremental implementation for:
+
+- Method-and-path route identity.
+- Duplicate and conflicting registration validation.
+- Complete registration before initial activation.
+- Compatibility of subsequent legacy route registration.
+- Stable request environments without live parent mutation.
+- Explicit response provenance and confidentiality.
+- Bounded service-wide request admission.
+
+Preserve existing R4 behavior unless a specific refinement
+is documented and qualified.
+
+Only after this foundation is established should the
+canonical network grammar and Core Observatory execution
+be integrated.
+
+Earlier next-action descriptions remain historical where
+superseded by this authoritative handoff.
+
+
 ## Latest authoritative qualification — Harmony
 
 
