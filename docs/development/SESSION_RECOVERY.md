@@ -1,5 +1,61 @@
 # SIC — Development Session Recovery
 
+## Latest continuation checkpoint - CLI1
+
+Qualified implementation:
+fd13e1be02149b7dfca30dc1f25acc7a6593748d.
+
+CLI1 enables experimental canonical execution through
+the existing sic run command.
+
+The original historical executable is preserved and
+does not contain the newly implemented CLI1 admission.
+
+Build a current-source executable explicitly when
+qualifying canonical manuscripts.
+
+Canonical conformance manuscripts:
+
+    conformance/canonical/valid/FirstLight.sic
+    conformance/canonical/valid/Convergence.sic
+    conformance/canonical/valid/Harmony.sic
+
+Final qualification: 105 of 105 executable executions.
+
+Evidence inventory: 41 authenticated reports.
+
+Latest qualification report:
+
+    ~/sic-workspace/SIC-evidence/reports/SIC-CLI-ADMISSION-QUALIFICATION.txt
+
+Initial unsuccessful observation:
+
+    ~/sic-workspace/SIC-evidence/reports/SIC-CLI-ADMISSION-INITIAL-OBSERVATION.txt
+
+Preserved contribution archive:
+
+    ~/sic-workspace/SIC-evidence/contributions/A1-Claude
+
+Preserved reference material:
+
+    ~/sic-workspace/SIC-evidence/reference
+
+Verify actual local and remote revisions before assuming
+CLI1 synchronization has completed.
+
+After synchronization, resume N1.3b request isolation
+and bounded service admission.
+
+Inspect storage access, metadata access, retained value
+representation and temporary restoration before proposing
+a synchronization mechanism.
+
+Do not introduce a separate canonical network engine.
+Build upon the qualified shared R4 network foundation.
+
+Formal grammar adoption and public release remain pending.
+
+
 ## Latest continuation checkpoint - A1.6
 
 Qualified implementation:

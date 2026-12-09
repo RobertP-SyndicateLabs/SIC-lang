@@ -1,5 +1,135 @@
 # Sacred Index Code — Development Roadmap
 
+## Current authoritative milestone - CLI1 experimental manuscript admission
+
+CLI1.1 through CLI1.3c completed source investigation,
+manuscript admission implementation, structural refinement
+and integrated executable qualification.
+
+Qualified implementation:
+fd13e1be02149b7dfca30dc1f25acc7a6593748d.
+
+Preceding synchronized foundation:
+d5819874e7ea018c0afdce0ea1c8ad7a383ba1c8.
+
+SIC R4 remains the accumulated architectural foundation.
+
+Experimental canonical manuscripts can execute through
+the existing SIC command-line interface:
+
+    sic run manuscript.sic
+
+RunFile reads the manuscript once.
+Grammar admission and execution operate on the same source.
+
+GRAMMAR CANONICAL selects experimental C1 execution.
+Selection is performed before execution.
+Canonical failure does not trigger legacy fallback.
+
+Historical manuscripts without the explicit discriminator
+retain the existing legacy execution path.
+
+The existing legacy lexer is reused for bounded preamble
+recognition. Selection ends at the first WORK token.
+
+The existing legacy top-level parser rejects unconsumed
+GRAMMAR identifiers in manuscript-level declaration context.
+
+Neither GRAMMAR nor CANONICAL has been globally reserved
+in the historical lexical vocabulary.
+
+Qualified historical identifier contexts include SCROLL,
+WORK names, parameters and computational bindings.
+
+The legacy and canonical output conventions remain distinct.
+Output unification is not introduced by this increment.
+
+FirstLight, Convergence and Harmony executed successfully
+through an actual current-source SIC executable.
+
+Qualification progression:
+
+- Initial executable observation: 22 of 24 cases passed.
+- Structural refinement: 35 of 35 cases passed.
+- Final executable qualification: 105 of 105 executions
+  across three complete 35-case campaigns.
+- Seven targeted top-level regression test functions.
+- Ten repeated targeted qualification runs passed.
+- Full integrated regression passed.
+- Static Go analysis passed.
+- Both historical checkpoint manifests verified.
+
+Qualification host: Go 1.26.4, Android ARM64, CGO disabled.
+
+Implementation inventory:
+
+- Four changed implementation and regression files.
+- 467 additional lines.
+- 98 additional production lines.
+- 369 additional regression test lines.
+- 197 tracked repository files.
+
+The original CLI source, canonical parser, canonical lexer,
+canonical execution bridge and legacy lexer remain unchanged.
+
+The original historical executable remains preserved.
+A newly built executable is required to exercise CLI1.
+
+Forty-one evidence reports are authenticated externally.
+
+Initial observation:
+SIC-CLI-ADMISSION-INITIAL-OBSERVATION.txt.
+
+SHA256:
+3e1499fea2cae1b5ef8a136e9e33de233558f09b2f1d515419c3818651911fb0.
+
+Final qualification:
+SIC-CLI-ADMISSION-QUALIFICATION.txt.
+
+SHA256:
+b1b2c2307fea2afcb6d67bf7274c35ee7f7a54fe319a4e5bf03fe9cc9fcfb1b7.
+
+The initial observation is a retrospective reconstruction,
+not an original captured execution transcript.
+
+The final report contains newly executed qualification
+results and the exact candidate source changes.
+
+A1 contribution archival and controlled maintenance
+completed before CLI1 development. The contribution
+archive and documentation reference remain authenticated.
+
+Remaining limitations:
+
+- Formal canonical grammar adoption is not established.
+- Complete malformed legacy source validation is not established.
+- Universal historical manuscript compatibility is not established.
+- Admission behavior outside tested preamble and structural
+  contexts remains subject to further qualification.
+- Complete runtime consolidation remains outstanding.
+- Comprehensive race freedom remains unqualified.
+- Canonical support for other CLI commands remains outstanding.
+- Evidence preservation remains on-device.
+
+Immediate development sequence:
+
+1. Complete CLI1 continuity and remote synchronization.
+2. Resume N1.3b request isolation and bounded admission.
+3. Continue N1.3c response provenance.
+4. Advance N2 canonical network integration.
+5. Advance N3 Core Observatory.
+
+Inspect all storage access paths before modifying shared
+request environments. Preserve qualified request-time
+snapshot semantics and retained value representation.
+
+All preceding milestone sections remain historical records.
+This section supersedes their immediate-next-step statements
+where development has subsequently progressed.
+
+No public release is authorized by this qualification.
+
+
 ## Current authoritative milestone - A1 runtime authority separation
 
 A1.1 through A1.5 completed independent review,

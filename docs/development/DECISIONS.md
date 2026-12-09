@@ -600,6 +600,59 @@ design documents remain unchanged.
 Compatible-host race qualification remains limited.
 Formal canonical adoption and public release remain pending.
 
+## CLI1 - Experimental canonical manuscript admission
+
+Status: functionally qualified bounded experiment.
+
+Implementation:
+fd13e1be02149b7dfca30dc1f25acc7a6593748d.
+
+Extend the existing RunFile execution boundary rather
+than introducing an independent canonical CLI.
+
+Read manuscript content once and select its grammar
+before execution.
+
+An admitted canonical manuscript uses ExecuteCanonical.
+Canonical lexical, structural, semantic and runtime
+failures do not select historical execution.
+
+The discriminator is contextual. Do not globally
+reserve GRAMMAR or CANONICAL in historical R4.
+
+The existing legacy top-level parser rejects unconsumed
+GRAMMAR identifiers. Existing valid identifier contexts
+remain available.
+
+This is not a comprehensive legacy parser hardening
+increment. Malformed legacy source and untested admission
+contexts require separate qualification.
+
+Retain existing output conventions. Do not silently
+unify legacy SAY presentation with canonical SAY output.
+
+CLI1 qualification concerns sic run. Other command
+interfaces remain outside the adopted experimental scope.
+
+Executable qualification progressed from 22 of 24 cases
+to 35 of 35 cases, followed by 105 successful process
+executions across three complete campaigns.
+
+Preserve both the unsuccessful initial observation
+and the successful final qualification.
+
+Retain the original executable. Build new development
+executables explicitly from the desired source revision.
+
+M1 and M2 established authenticated contribution archival
+and controlled deletion of verified redundant transfers.
+
+Contribution manifests and reference checksums remain
+separate from the qualification report inventory.
+
+SIC continues as one evolving language built upon R4.
+Formal canonical adoption and public release remain open.
+
 ## Open decisions
 
 - Complete canonical grammar and contextual keywords.
