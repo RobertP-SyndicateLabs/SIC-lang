@@ -307,6 +307,50 @@ Recovery does not reset execution budgets.
 This contract does not adopt the complete grammar
 or reconcile persistent legacy OMEN metadata.
 
+## D024 — Execution-local ownership orchestration
+
+Status: qualified bounded implementation.
+
+Implementation:
+a096015d20cae8d3d46361b99b3997337af2da29
+
+The legacy runtime no longer maintains a package-level
+current ownership map.
+
+Execution-local Program views carry independent
+ownership state while sharing manuscript definitions.
+
+Ordinary legacy WORK and WEAVE execution preserve
+the active ownership context.
+
+Independent execution, CHAMBER, CHOIR undertakings
+and ALTAR requests establish independent contexts.
+
+Both ALTAR invocation forms receive request-local
+ownership state.
+
+The existing shared ownership primitives remain
+unchanged.
+
+No global manuscript-execution lock was introduced.
+
+This change deliberately eliminates historical
+cross-execution ownership persistence.
+
+Legacy root-level ENTANGLE remains supported.
+Canonical CLAIM remains subject to its existing
+CHAMBER placement restriction.
+
+The shallow Program view is a bounded implementation
+choice, not a final commitment to the location of
+all future execution-context responsibilities.
+
+Race-detector qualification remains pending because
+the current Android/ARM64 platform is unsupported.
+
+ALTAR service state and other shared runtime
+responsibilities remain subject to investigation.
+
 ## Open decisions
 
 - Complete canonical grammar and contextual keywords.

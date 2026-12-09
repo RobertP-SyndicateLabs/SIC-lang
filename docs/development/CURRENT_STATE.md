@@ -5,12 +5,12 @@ Status: Living implementation record.
 ## Qualified implementation authority
 
 Implementation commit:
-18b7e92ed35cb41f10619f9f1c9e691ea939d7cd.
+a096015d20cae8d3d46361b99b3997337af2da29.
 
 Branch:
 monday/phase-7d-expression-integrity.
 
-Implementation baseline inventory: 176 tracked files.
+Implementation baseline inventory: 178 tracked files.
 
 The implementation revision predates the continuity
 documentation commit.
@@ -33,7 +33,8 @@ the permanent repository HEAD.
 | Visibility and lifetime | 6794d6221de4f61c2ecfcc1badab10d81a399d4b | Qualified |
 | Authority and containment | ab8b67a5a3673d4523e84c10729a45af9cdaaa7f | Qualified |
 | Ownership | 779354ccd0dba316dba430c58ea759db958e9b4c | Qualified and synchronized |
-| Consequence integration | 18b7e92ed35cb41f10619f9f1c9e691ea939d7cd | Qualified and committed |
+| Consequence integration | 18b7e92ed35cb41f10619f9f1c9e691ea939d7cd | Qualified and synchronized |
+| Execution-local ownership | a096015d20cae8d3d46361b99b3997337af2da29 | Qualified and committed |
 
 ## Implemented canonical capabilities
 
@@ -112,7 +113,7 @@ Original executable SHA256:
 
     6ef986075b7a48c116ec9141a3784f0741c78305098cd84c5fb90f0858d20e27
 
-## Latest consequence qualification
+## Historical consequence qualification
 
 Gate I-G.3.4 passed.
 
@@ -145,6 +146,56 @@ FirstLight measurements:
 
 These are internal reference measurements, not
 controlled comparative performance conclusions.
+
+## Latest ownership consolidation qualification
+
+The legacy global current ownership frame has been
+removed from the production runtime.
+
+The parsed Program remains free of active ownership
+state. Execution-local shallow views carry independent
+ownership maps without deep copying WORK declarations.
+
+Ordinary legacy invocation and WEAVE preserve the
+active execution ownership context.
+
+CHAMBER, independent executions, CHOIR undertakings
+and ALTAR requests receive independent ownership
+contexts.
+
+Both ALTAR WORK and inline invocation paths have
+passed concurrent ownership qualification.
+
+Dedicated repeated campaigns completed:
+
+- 20,480 independent legacy executions, including
+  10,240 mixed successful and failing executions.
+- 5,120 in-process HTTP handler requests.
+- 2,560 legacy CHOIR undertakings.
+- 640 legacy WEAVE campaigns.
+
+Historical return, confidentiality, containment,
+invocation and canonical governance regressions passed.
+
+Complete integrated regression and static analysis passed.
+
+Ownership context microbenchmark:
+
+    31.45, 30.89, 32.07 ns/op
+    Mean: approximately 31.47 ns/op
+    0 B/op
+    0 heap allocations/op
+
+These results apply to the isolated context-construction
+and ownership-operation workload, not complete execution.
+
+Race detector: NOT_QUALIFIED.
+
+Observed toolchain response:
+
+    -race is not supported on android/arm64
+
+Compatible-host race qualification remains required.
 
 ## Outstanding limitations
 
@@ -188,31 +239,35 @@ SIC is one unified evolving language built upon R4.
 
 ## Immediate next responsibility
 
-Legacy ownership-state consolidation.
+Canonical WEAVE sequential coordination.
 
-Before canonical CHOIR integration:
+Preserve the existing canonical SUMMON WORK contract.
 
-1. Inventory every entangledCores reference.
-2. Trace all ownership-sensitive execution boundaries.
-3. Inspect WORK, CHAMBER, WEAVE, CHOIR and ALTAR
-   invocation and execution-context propagation.
-4. Reconcile existing tests that directly modify
-   package-level ownership state.
-5. Replace global current-frame orchestration with
-   explicitly owned execution-local context.
-6. Preserve established nested CHAMBER semantics.
-7. Qualify legacy and canonical ownership behavior.
-8. Qualify concurrent execution isolation.
-9. Obtain race-detector qualification on a
-   compatible environment before claiming race freedom.
+Establish:
 
-Do not introduce serialization of all independent
-execution merely to conceal shared-state defects.
+1. Ordered execution of coordinated undertakings.
+2. Typed capture visibility for later undertakings.
+3. Preservation of existing authority, confidentiality,
+   lifetime, containment and consequence semantics.
+4. Immediate cessation after a failed undertaking.
+5. No publication of a failed undertaking's result.
+6. Preservation of previously completed ordinary effects.
+7. Defined lexical accessibility of result captures.
+8. No unnecessary duplication of invocation machinery.
 
-Preserve the existing ownership primitives.
+Canonical CHOIR follows WEAVE qualification.
 
-After ownership-state consolidation, proceed toward
-WEAVE and CHOIR integration.
+Before CHOIR qualification, establish explicit task
+resource budgets, independent execution state,
+deterministic failure selection and result publication
+semantics.
+
+Ownership isolation is qualified within the recorded
+test scope, but complete runtime concurrency safety
+is not established.
+
+ALTAR service-state reconciliation and compatible-host
+race testing remain outstanding.
 
 ## Evidence storage
 
@@ -229,7 +284,7 @@ Manifest:
     ~/sic-workspace/SIC-evidence/SHA256SUMS
 
 Twenty historical reports were archived initially.
-Twenty-two evidence reports are now preserved.
+Twenty-four evidence reports are now preserved.
 
 Historical archive:
 
@@ -267,6 +322,20 @@ SIC-GATE-I-G3-CONSEQUENCE-INTEGRATION.txt
 
 SHA256:
 00e7a17164f547c172784b3ac613f157347d57366a5d356eb4a592af074f2733
+
+## Ownership consolidation evidence
+
+Consolidation report:
+SIC-RUNTIME-OWNERSHIP-CONSOLIDATION.txt
+
+SHA256:
+1a0fe09339e577c44ef667d62a5c925b17dfb0ab56e69f3996a340defa37fd1c
+
+Supplemental qualification:
+SIC-RUNTIME-OWNERSHIP-SUPPLEMENT.txt
+
+SHA256:
+379b92baa7f89724957b51631ba634a8a1c5d1c27453546fdd06fd1c033a9ccb
 
 ## Adoption and release state
 

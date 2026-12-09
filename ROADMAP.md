@@ -2,7 +2,7 @@
 
 Status: Living development record.
 Qualified implementation baseline:
-18b7e92ed35cb41f10619f9f1c9e691ea939d7cd.
+a096015d20cae8d3d46361b99b3997337af2da29.
 
 Canonical grammar adoption: Pending.
 Broad release authorization: Pending.
@@ -136,7 +136,7 @@ Status: CURRENT.
 - [ ] Complete consequence and cleanup reconciliation.
 - [ ] Protected typed return policy determination.
 - [ ] Capability authorization and protected transfer.
-- [ ] Legacy global ownership state elimination.
+- [x] Legacy global ownership state elimination.
 - [ ] Runtime metadata provenance.
 - [ ] Diagnostic confidentiality reconciliation.
 - [ ] Race-detector qualification.
@@ -146,9 +146,20 @@ Current gate: I-G.3.
 Latest qualified increment:
 I-G.3.4 — OMEN consequence integration.
 
+Latest qualified architectural increment:
+Execution-local ownership consolidation.
+
+The legacy package-level current ownership frame
+has been removed from the runtime.
+
 Immediate next responsibility:
-Remove legacy global ownership-frame orchestration
-before canonical concurrent coordination.
+Canonical WEAVE sequential coordination.
+
+Canonical CHOIR follows WEAVE.
+
+Race-detector qualification remains outstanding
+because Android/ARM64 does not support Go's race
+detector in the current environment.
 
 All six initial orthogonal governance dimensions
 have bounded qualified canonical implementations.
