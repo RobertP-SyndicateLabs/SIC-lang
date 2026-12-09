@@ -543,6 +543,63 @@ and service-wide admission.
 Canonical ALTAR, ROUTE and ANSWER remain unimplemented.
 Formal grammar adoption remains outstanding.
 
+## A1 - Runtime authority separation and collaborative review
+
+Status: architecturally accepted and functionally qualified.
+
+Computational storage and invocation authority are
+independent responsibilities.
+
+The shared authority predicate is sealAuthorizes.
+Explicit invocation credentials are not persisted as
+ordinary SIGIL state.
+
+Legacy CHOIR delegation is restricted to its direct
+undertakings. Canonical CHOIR retains its existing
+explicit invocation semantics.
+
+Credential comparison is exact and case-sensitive.
+Malformed declarations and absent or empty credentials
+do not establish authority.
+
+Legacy mapped ALTAR invocation without explicit
+credential presentation cannot enter a SEALED WORK.
+Future route-level delegation remains a separate design
+responsibility and is not introduced by A1.
+
+The earlier SUMMON check preserves token-consumption
+behavior. The authorized execution boundary independently
+validates the presented credential.
+
+SEALED establishes invocation permission, not credential
+confidentiality or cryptographic authentication.
+
+Legacy internal-looking SIGIL names remain ordinary data
+for compatibility. The canonical reserved identifier
+namespace remains enforced.
+
+Collaboration responsibilities:
+
+- Creator: language direction and integration authorization.
+- Monday: architectural review and qualification design.
+- Claude: independent review and candidate implementation.
+- Local execution environment: reproducible qualification.
+- Git history: durable attribution and implementation lineage.
+
+Independent contributions use isolated candidate branches.
+Preserve original commits and record follow-up review changes.
+Do not substitute assistant agreement for executable evidence.
+
+A1.3 and A1.4 retain their original contribution identities.
+A1.5 qualification evidence is preserved externally.
+
+The living canonical semantic contract supersedes its
+previous authority-helper references. Historical checksummed
+design documents remain unchanged.
+
+Compatible-host race qualification remains limited.
+Formal canonical adoption and public release remain pending.
+
 ## Open decisions
 
 - Complete canonical grammar and contextual keywords.

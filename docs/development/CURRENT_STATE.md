@@ -1,5 +1,97 @@
 # SIC — Current Development State
 
+## Latest authoritative qualification - A1 runtime authority separation
+
+A1.1 through A1.5 completed independent review,
+source investigation, collaborative implementation,
+architectural review and integrated qualification.
+
+Qualified implementation:
+4628d3417de2876798ca332d3b2c874794e808c3.
+
+Original contribution:
+68340998a601bb4b8d87de9fab6167d69e9f4266.
+
+Preceding synchronized foundation:
+8e630ee75ea0c6644f17407e6454e261a8bc3f1a.
+
+SIC R4 remains the accumulated architectural foundation.
+
+Invocation authority is independent of ordinary
+computational storage. Legacy and canonical execution
+share the credential comparison rule.
+
+Explicit credentials govern individual invocations.
+Legacy CHOIR delegation applies to its direct SUMMON
+statements and does not implicitly propagate to nested
+invocations. Explicit SUMMON credentials take precedence.
+
+Credential comparison is exact and case-sensitive.
+Empty credentials and malformed declarations are rejected.
+Interior whitespace remains meaningful.
+
+Legacy ALTAR routes mapped to SEALED WORKs without an
+explicit credential presentation fail closed.
+The qualified R4 handler failure response is retained.
+
+The existing network registration, lifecycle, retained
+representation, ownership and coordination foundations
+remain in place.
+
+Qualified implementation inventory:
+
+- 195 tracked files.
+- Six changed files relative to the preceding baseline.
+- 746 insertions and 53 deletions.
+- Twenty-seven new top-level regression test functions.
+- Thirty-six targeted top-level tests passed.
+- Ten repeated targeted qualification runs passed.
+- Three repeated network regression runs passed.
+- Full integrated regression passed.
+- Static Go analysis passed.
+- Current-source executable build passed.
+
+Qualification host: Go 1.26.4, Android ARM64, CGO disabled.
+
+Independent compatible-host race testing was reported
+by the contributing implementer. Comprehensive race
+freedom remains unqualified.
+
+Thirty-nine evidence reports are authenticated.
+Both historical design checkpoints remain unchanged.
+
+Qualification report:
+SIC-A1.5-INTEGRATED-QUALIFICATION.txt.
+
+SHA256:
+583e19309cf079b8fdd8adfad6f760355c3480a0be13fbd644d5b64f7f3f490b.
+
+A1.6 establishes continuity documentation and
+Creator-authorized synchronization.
+
+Remaining immediate responsibilities:
+
+1. Complete synchronization and preserve contribution history.
+2. Archive contributions and verify redundant transfer files.
+3. Evaluate experimental canonical CLI admission.
+4. Resume N1.3b request isolation and bounded admission.
+5. Continue N1.3c response provenance.
+6. Advance N2 canonical network integration.
+7. Advance N3 Core Observatory.
+
+Experimental CLI admission is not formal grammar adoption.
+The canonical discriminator must remain explicit, with
+no silent fallback to legacy execution.
+
+All preceding milestone sections are historical records.
+This section supersedes their immediate-next-step statements
+where development has subsequently progressed.
+
+No public release, complete runtime consolidation,
+comprehensive security guarantee or comparative performance
+qualification is established by this increment.
+
+
 ## Latest authoritative qualification - N1.3a registration
 
 
