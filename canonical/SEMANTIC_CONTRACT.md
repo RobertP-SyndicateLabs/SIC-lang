@@ -243,8 +243,14 @@ is rejected statically with C1-S014.
 A missing or incorrect seal produces sealed_work
 through C1-R013 before the protected body executes.
 
-Existing R4 hasValidSeal and sealSigilName mechanisms
-provide the authority check.
+The authority check is the shared R4 sealAuthorizes rule
+(A1.3). The supplied seal is held as runtime-owned
+invocation authority, never as SIGIL state, so no binding
+can fabricate it. Comparison is exact: case-sensitive and
+without trimming. Empty credentials never authorize.
+
+Identifiers in the reserved internal namespace are
+rejected statically (C1-P001).
 
 Seal credentials are not inherited by nested calls.
 No credential value is included in authority diagnostics.

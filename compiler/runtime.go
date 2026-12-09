@@ -232,13 +232,25 @@ func presentedSeal(seal string) invocationAuthority {
 
 // sealAuthorizes reports whether the presented authority permits
 // invoking w. Unsealed WORKs require no authority.
+//
+// Credential comparison semantics (shared by legacy and canonical):
+//
+//   - Comparison is exact: case-sensitive, no trimming or other
+//     normalization of the presented credential.
+//   - An absent or empty presented credential never authorizes.
+//   - A declared seal must be well formed: non-empty and free of
+//     leading or trailing whitespace. A malformed declaration fails
+//     closed. (The canonical parser rejects such declarations; under
+//     the previous legacy runtime they were already unreachable,
+//     because its two checks disagreed on trimming.)
+//   - Interior whitespace is ordinary credential content.
 func sealAuthorizes(w *WorkDecl, authority invocationAuthority) bool {
 	if w == nil || !w.Sealed {
 		return true
 	}
 
 	want := w.SealToken
-	if strings.TrimSpace(want) == "" {
+	if want == "" || strings.TrimSpace(want) != want {
 		return false
 	}
 
@@ -1590,6 +1602,14 @@ func execOwnedWork(prog *Program, w *WorkDecl, sigils sigilTable) (executionOutc
 
 // execAuthorizedWork verifies explicitly presented authority
 // before any effect of the target can occur, then executes it.
+//
+// Execution-boundary invariant: this is the only function that
+// enters a WORK body with authorized=true. Every other entry
+// (execOwnedWork, execWorkInScope, MAIN, ALTAR routes, blocks)
+// presents no authority, so a SEALED WORK reached that way fails
+// closed with sealed_work. Callers may pre-check with
+// sealAuthorizes (SUMMON does, to report token consumption), but
+// this function re-verifies and never trusts a caller's check.
 func execAuthorizedWork(prog *Program, w *WorkDecl, sigils sigilTable, authority invocationAuthority) (executionOutcome, error) {
 	if !sealAuthorizes(w, authority) {
 		return executionOutcome{}, &omenError{name: sicOmenSealedWork}
@@ -4891,6 +4911,10 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 
 	// ✅ ENFORCE SEALED WORKS BEFORE RUNNING THEM
 	// Missing or wrong seal => raise OMEN and do not execute target.
+	//
+	// This pre-check exists so a rejected SUMMON reports how many
+	// tokens it consumed, as before. It is not the authority
+	// boundary: execAuthorizedWork re-verifies independently.
 	if !sealAuthorizes(target, authority) {
 		consumed := i - start
 		return executionOutcome{}, consumed, &omenError{name: sicOmenSealedWork}

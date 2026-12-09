@@ -393,7 +393,10 @@ func (e *canonicalExecutor) invoke(
 	// Authority is checked before the target's body
 	// or parameter bindings can produce effects.
 	//
-	// The seal environment is separate and temporary.
+	// Authority is the explicitly supplied seal only, held
+	// as a runtime-owned invocationAuthority value and never
+	// placed in SIGIL storage. It is checked by the shared
+	// sealAuthorizes rule used by the legacy runtime.
 	// No implicit authority is inherited by later calls.
 	if work.Sealed {
 		authority := noInvocationAuthority

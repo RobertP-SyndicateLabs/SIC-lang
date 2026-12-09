@@ -1,6 +1,7 @@
 package compiler
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -73,10 +74,16 @@ func authorityCount(out, marker string) int {
 	return count
 }
 
+// requireSealedWorkOmen asserts exact consequence identity: the
+// error must be the typed sealed_work OMEN, not merely mention it.
 func requireSealedWorkOmen(t *testing.T, err error) {
 	t.Helper()
-	if err == nil || !strings.Contains(err.Error(), "sealed_work") {
-		t.Fatalf("expected sealed_work OMEN, got %v", err)
+	var omen *omenError
+	if !errors.As(err, &omen) || omen.name != sicOmenSealedWork {
+		t.Fatalf("expected typed sealed_work OMEN, got %T %v", err, err)
+	}
+	if err.Error() != "OMEN raised: sealed_work" {
+		t.Fatalf("unexpected consequence text %q", err.Error())
 	}
 }
 
@@ -304,10 +311,12 @@ ENDWORK.
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, target, nil))
 
-		if rec.Code == http.StatusOK ||
-			strings.Contains(rec.Body.String(), "TREASURE") {
-			t.Fatalf("%s: sealed WORK executed (status %d, body %q)",
-				target, rec.Code, rec.Body.String())
+		// Established R4 handler failure response: the sealed_work
+		// OMEN surfaces as an opaque 500 with no handler output.
+		if rec.Code != http.StatusInternalServerError ||
+			rec.Body.String() != "internal error\n" {
+			t.Fatalf("%s: status %d body %q, want 500 %q",
+				target, rec.Code, rec.Body.String(), "internal error\n")
 		}
 	}
 }
