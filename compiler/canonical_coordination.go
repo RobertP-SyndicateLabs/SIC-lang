@@ -122,6 +122,7 @@ func (e *canonicalExecutor) choir(
 		}
 
 		child := &canonicalExecutor{
+			lifetime:      e.lifetime,
 			name:          e.name,
 			output:        output,
 			works:         e.works,
@@ -199,6 +200,19 @@ func (e *canonicalExecutor) choir(
 		}
 	}
 
+	// Host cancellation takes precedence over ordinary
+	// computational failures after collective completion.
+	// Unexpected implementation defects were handled above.
+	e.checkLifetime(instruction.Span)
+
+	for _, outcome := range outcomes {
+		if aborted, ok := outcome.aborted.(canonicalAbort); ok {
+			if aborted.err.Code == "C1-R018" {
+				panic(aborted)
+			}
+		}
+	}
+
 	// Resource exhaustion must not be concealed by
 	// a source-earlier recoverable named consequence.
 	for _, outcome := range outcomes {
@@ -248,6 +262,10 @@ func (e *canonicalExecutor) choir(
 			)
 		}
 	}
+
+	// Observe cancellation before beginning collective
+	// publication, not between individual captures.
+	e.checkLifetime(instruction.Span)
 
 	// All workers and their lifetime cleanup have
 	// completed. Publish collectively in source order.

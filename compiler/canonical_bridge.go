@@ -1,6 +1,7 @@
 package compiler
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"math"
@@ -193,6 +194,7 @@ type canonicalResult struct {
 }
 
 type canonicalExecutor struct {
+	lifetime      executionLifetime
 	boundedSteps  bool
 	stepAllowance int
 	choirDepth    int
@@ -215,7 +217,25 @@ type canonicalExecutor struct {
 func ExecuteCanonical(
 	source, name string,
 	output io.Writer,
+) error {
+	return ExecuteCanonicalContext(
+		context.Background(), source, name, output,
+	)
+}
+
+// ExecuteCanonicalContext supplies host-owned cancellation
+// without changing manuscript grammar or invocation authority.
+func ExecuteCanonicalContext(
+	ctx context.Context,
+	source, name string,
+	output io.Writer,
 ) (err error) {
+	lifetime := newExecutionLifetime(ctx)
+
+	if err := lifetime.err(); err != nil {
+		return err
+	}
+
 	manuscript, err := canonical.Check(source, name)
 
 	if err != nil {
@@ -227,9 +247,10 @@ func ExecuteCanonical(
 	}
 
 	executor := &canonicalExecutor{
-		name:   name,
-		output: output,
-		works:  make(map[string]*canonical.Undertaking),
+		lifetime: lifetime,
+		name:     name,
+		output:   output,
+		works:    make(map[string]*canonical.Undertaking),
 	}
 
 	for i := range manuscript.Works {
@@ -258,7 +279,7 @@ func ExecuteCanonical(
 		main.Span,
 	)
 
-	return nil
+	return lifetime.err()
 }
 
 func (e *canonicalExecutor) fail(
@@ -276,9 +297,21 @@ func (e *canonicalExecutor) fail(
 	})
 }
 
+// checkLifetime observes host termination without
+// changing computational step accounting.
+func (e *canonicalExecutor) checkLifetime(
+	span canonical.Span,
+) {
+	if err := e.lifetime.err(); err != nil {
+		e.fail("C1-R018", span, err)
+	}
+}
+
 func (e *canonicalExecutor) tick(
 	span canonical.Span,
 ) {
+	e.checkLifetime(span)
+
 	if e.steps >= e.executionStepLimit() {
 		e.fail(
 			"C1-R001",
@@ -756,6 +789,8 @@ func (e *canonicalExecutor) instruction(
 			suppliedSeal...,
 		)
 
+		e.checkLifetime(instruction.Span)
+
 		// A failed invocation cannot reach publication.
 		if instruction.Capture != "" {
 			if !result.present {
@@ -815,6 +850,8 @@ func (e *canonicalExecutor) instruction(
 
 			text = rendered
 		}
+
+		e.checkLifetime(instruction.Span)
 
 		if _, err := fmt.Fprintln(
 			e.output, text,

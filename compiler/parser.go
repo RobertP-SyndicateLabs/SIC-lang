@@ -8,6 +8,9 @@ import (
 // ===== AST TYPES =====
 
 type Program struct {
+	// Host-owned execution metadata, never a SIGIL.
+	lifetime executionLifetime
+
 	// Runtime-only ownership context. Parsed manuscript
 	// definitions do not own mutable execution state.
 	ownership map[string]bool

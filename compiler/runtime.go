@@ -1621,11 +1621,19 @@ func execWorkBody(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephem
 		return executionOutcome{}, &omenError{name: sicOmenSealedWork}
 	}
 
+	if err := prog.lifetime.err(); err != nil {
+		return executionOutcome{}, err
+	}
+
 	if w.Ephemeral {
 		fmt.Printf("[SIC] Entering EPHEMERAL WORK %s.\n", w.Name)
 	}
 
 	for i < len(tokens) {
+		if err := prog.lifetime.err(); err != nil {
+			return executionOutcome{}, err
+		}
+
 		tok := tokens[i]
 
 		// Skip NEWLINEs
@@ -2102,8 +2110,7 @@ func execSleep(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 		i++
 	}
 
-	time.Sleep(time.Duration(secs * float64(time.Second)))
-	return i, nil
+	return i, prog.lifetime.wait(time.Duration(secs * float64(time.Second)))
 }
 
 // ---------------- SAY ----------------
@@ -3090,6 +3097,10 @@ func execWhile(prog *Program, tokens []Token, i int, sigils sigilTable, ephemera
 	iterations := 0
 
 	for {
+		if err := prog.lifetime.err(); err != nil {
+			return endPos + 1, executionOutcome{}, err
+		}
+
 		if iterations >= maxWhileIterations {
 			return endPos + 1, executionOutcome{}, fmt.Errorf("WHILE: exceeded %d iterations", maxWhileIterations)
 		}
@@ -3901,6 +3912,10 @@ func execWeaveBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 	i++ // after COLON
 
 	for i < len(tokens) {
+		if err := prog.lifetime.err(); err != nil {
+			return i, err
+		}
+
 		tok := tokens[i]
 
 		if tok.Type == TOK_NEWLINE {
@@ -4086,6 +4101,10 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 		}
 	}
 
+	if err := prog.lifetime.err(); err != nil {
+		return endPos + 1, executionOutcome{}, err
+	}
+
 	// ---- SNAPSHOT ONCE (determinism) ----
 	// baseSnapshot is what every task sees (then each gets its own copy).
 	baseSnapshot := newSigilTable()
@@ -4115,6 +4134,11 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 			len(starts),
 			choirWorkerCount(sigils),
 			func(index int) {
+				if err := prog.lifetime.err(); err != nil {
+					results[index] = err
+					return
+				}
+
 				taskSigils := newSigilTableWithCapacity(
 					countSigilEntries(baseSnapshot) + 8,
 				)
@@ -4135,6 +4159,12 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 			},
 		)
 
+		// All workers have completed before cancellation
+		// or an ordinary failure is propagated.
+		if err := prog.lifetime.err(); err != nil {
+			return endPos + 1, executionOutcome{}, err
+		}
+
 		// Deterministic error: first failing SUMMON in source order.
 		for _, err := range results {
 			if err != nil {
@@ -4145,6 +4175,10 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 				return k, executionOutcome{}, err
 			}
 		}
+	}
+
+	if err := prog.lifetime.err(); err != nil {
+		return endPos + 1, executionOutcome{}, err
 	}
 
 	// If there's a BIND_CHANT block, run it now (in parent sigil env)
@@ -4598,13 +4632,35 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 						return
 					}
 
+					requestProgram, cancel :=
+						newAltarExecutionProgram(prog, r)
+					defer cancel()
+
+					if altarLifetimeTerminated(
+						w, r, requestProgram.lifetime, nil,
+					) {
+						return
+					}
+
 					child := newAltarRequestEnvironment(parent, r)
 
+					if altarLifetimeTerminated(
+						w, r, requestProgram.lifetime, nil,
+					) {
+						return
+					}
+
 					outcome, err := execOwnedWork(
-						freshOwnershipProgram(prog),
+						requestProgram,
 						work,
 						child,
 					)
+					if altarLifetimeTerminated(
+						w, r, requestProgram.lifetime, err,
+					) {
+						return
+					}
+
 					if err != nil {
 						http.Error(w, "internal error", http.StatusInternalServerError)
 						return
@@ -4615,6 +4671,12 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 						}
 						return outcome.text()
 					}, child)
+					if altarLifetimeTerminated(
+						w, r, requestProgram.lifetime, nil,
+					) {
+						return
+					}
+
 					writeAltarResponse(w, body, child)
 				},
 			})
@@ -4666,18 +4728,46 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 					r *http.Request,
 				) {
 
+					requestProgram, cancel :=
+						newAltarExecutionProgram(prog, r)
+					defer cancel()
+
+					if altarLifetimeTerminated(
+						w, r, requestProgram.lifetime, nil,
+					) {
+						return
+					}
+
 					child := newAltarRequestEnvironment(parent, r)
 
+					if altarLifetimeTerminated(
+						w, r, requestProgram.lifetime, nil,
+					) {
+						return
+					}
+
 					val, tainted, err := evalStringExprTainted(
-						freshOwnershipProgram(prog),
+						requestProgram,
 						exprCopy,
 						child,
 					)
+					if altarLifetimeTerminated(
+						w, r, requestProgram.lifetime, err,
+					) {
+						return
+					}
+
 					if err != nil {
 						http.Error(w, "internal error", http.StatusInternalServerError)
 						return
 					}
 					val = pickResponseBody(redactIfTainted(val, tainted), child)
+					if altarLifetimeTerminated(
+						w, r, requestProgram.lifetime, nil,
+					) {
+						return
+					}
+
 					writeAltarResponse(w, val, child)
 				},
 			})
@@ -4748,6 +4838,10 @@ func evalSummonOutcome(prog *Program, tokens []Token, start int, sigils sigilTab
 }
 
 func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigilTable, delegated invocationAuthority) (executionOutcome, int, error) {
+	if err := prog.lifetime.err(); err != nil {
+		return executionOutcome{}, 0, err
+	}
+
 	i := start // tokens[i] is TOK_SUMMON
 
 	i++
@@ -4892,6 +4986,10 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 	if err != nil {
 		return executionOutcome{}, 0, err
 	}
+	if err := prog.lifetime.err(); err != nil {
+		return executionOutcome{}, 0, err
+	}
+
 	consumed := i - start
 	return outcome, consumed, nil
 }
