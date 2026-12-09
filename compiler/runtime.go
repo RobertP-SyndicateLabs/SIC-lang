@@ -208,25 +208,45 @@ func newVisibleSigilSnapshot(src sigilTable) sigilTable {
 
 const sicOmenSealedWork = "sealed_work"
 
-const sicChoirDefaultSealKey = "__SIC_CHOIR_DEFAULT_SEAL"
-
-const sicSealPrefix = "__SIC_SEAL__"
-
-func sealSigilName(workName string) string {
-	// Work name is already case-stable in your parser; keep it exact.
-	return sicSealPrefix + workName
+// invocationAuthority is the credential explicitly presented at a
+// single WORK invocation boundary.
+//
+// Authority is runtime-owned. It is never written to, read from or
+// inherited through SIGIL storage, so no binding, snapshot, request
+// environment or EPHEMERAL restoration can fabricate it.
+//
+// A SIGIL may hold a credential value, but that value confers
+// authority only when an invocation explicitly presents it
+// (SUMMON ... SEAL <sigil>).
+type invocationAuthority struct {
+	seal    string
+	present bool
 }
 
-func hasValidSeal(sigils sigilTable, w *WorkDecl) bool {
-	if sigils == nil || w == nil || !w.Sealed {
-		return true // not sealed => always allowed
+// noInvocationAuthority presents no credential.
+var noInvocationAuthority = invocationAuthority{}
+
+func presentedSeal(seal string) invocationAuthority {
+	return invocationAuthority{seal: seal, present: true}
+}
+
+// sealAuthorizes reports whether the presented authority permits
+// invoking w. Unsealed WORKs require no authority.
+func sealAuthorizes(w *WorkDecl, authority invocationAuthority) bool {
+	if w == nil || !w.Sealed {
+		return true
 	}
-	want := strings.TrimSpace(w.SealToken)
-	if want == "" {
+
+	want := w.SealToken
+	if strings.TrimSpace(want) == "" {
 		return false
 	}
-	got, _ := getSigil(sigils, sealSigilName(w.Name))
-	return got == want
+
+	if !authority.present || authority.seal == "" {
+		return false
+	}
+
+	return authority.seal == want
 }
 
 const sicRedacted = "[REDACTED]"
@@ -1560,22 +1580,46 @@ func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool)
 }
 
 // execOwnedWork owns lifetime cleanup without consuming returns.
+//
+// It presents no invocation authority: a SEALED WORK entered
+// through this path is always rejected. Sealed WORKs are entered
+// only through execAuthorizedWork.
 func execOwnedWork(prog *Program, w *WorkDecl, sigils sigilTable) (executionOutcome, error) {
+	return execOwnedWorkAs(prog, w, sigils, false)
+}
+
+// execAuthorizedWork verifies explicitly presented authority
+// before any effect of the target can occur, then executes it.
+func execAuthorizedWork(prog *Program, w *WorkDecl, sigils sigilTable, authority invocationAuthority) (executionOutcome, error) {
+	if !sealAuthorizes(w, authority) {
+		return executionOutcome{}, &omenError{name: sicOmenSealedWork}
+	}
+
+	return execOwnedWorkAs(prog, w, sigils, true)
+}
+
+func execOwnedWorkAs(prog *Program, w *WorkDecl, sigils sigilTable, authorized bool) (executionOutcome, error) {
 	ephemeral := make(ephemeralScope)
 	defer ephemeral.restore(sigils)
 
-	return execWorkInScope(prog, w, sigils, ephemeral)
+	return execWorkBody(prog, w, sigils, ephemeral, authorized)
 }
 
 // execWorkInScope executes statements without owning lifetime cleanup.
+// It presents no invocation authority.
 func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope) (executionOutcome, error) {
+	return execWorkBody(prog, w, sigils, ephemeral, false)
+}
+
+func execWorkBody(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope, authorized bool) (executionOutcome, error) {
 	prog = ensureOwnershipProgram(prog)
 	tokens := cleanWorkBody(w.Body)
 	i := 0
 
-	// Enforce SEALED WORK capability
-	if w.Sealed && !hasValidSeal(sigils, w) {
-		return executionOutcome{}, &omenError{name: "sealed_work"}
+	// Enforce SEALED WORK capability. Authority is established only
+	// by the invocation boundary, never by SIGIL storage.
+	if w.Sealed && !authorized {
+		return executionOutcome{}, &omenError{name: sicOmenSealedWork}
 	}
 
 	if w.Ephemeral {
@@ -4063,10 +4107,13 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 		cloneVisibleSigils(baseSnapshot, sigils)
 	}
 
-	// Apply CHOIR default SEAL into the snapshot so each task can inherit it.
+	// CHOIR default SEAL is explicitly delegated authority. It is
+	// presented directly to each top-level CHOIR SUMMON and is never
+	// placed in SIGIL storage, so it cannot be fabricated by a
+	// binding nor inherited by nested invocations.
+	choirAuthority := noInvocationAuthority
 	if choirHasSeal {
-		// store as invisible so it never prints/leaks accidentally
-		setSigilInvisible(baseSnapshot, sicChoirDefaultSealKey, choirSealVal)
+		choirAuthority = presentedSeal(choirSealVal)
 	}
 
 	// If no SUMMONs, we still might have a BIND_CHANT to run.
@@ -4086,11 +4133,12 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 					taskSigils, baseSnapshot,
 				)
 
-				_, err := execSummonStmt(
+				_, err := execSummonStmtWith(
 					freshOwnershipProgram(prog),
 					tokens,
 					starts[index],
 					taskSigils,
+					choirAuthority,
 				)
 
 				results[index] = err
@@ -4657,7 +4705,14 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 // SUMMON as a statement: ignore the returned value, keep side-effects.
 // Also consume trailing '.' or newline so WEAVE doesn't see stray tokens.
 func execSummonStmt(prog *Program, tokens []Token, i int, sigils sigilTable) (int, error) {
-	_, consumed, err := evalSummonOutcome(prog, tokens, i, sigils)
+	return execSummonStmtWith(prog, tokens, i, sigils, noInvocationAuthority)
+}
+
+// execSummonStmtWith executes a SUMMON statement with optional
+// delegated authority (the CHOIR default SEAL). An explicit SEAL
+// clause on the SUMMON takes precedence over delegation.
+func execSummonStmtWith(prog *Program, tokens []Token, i int, sigils sigilTable, delegated invocationAuthority) (int, error) {
+	_, consumed, err := evalSummonOutcomeWith(prog, tokens, i, sigils, delegated)
 	if err != nil {
 		return i + consumed, err
 	}
@@ -4699,6 +4754,10 @@ func evalSummonExpr(prog *Program, tokens []Token, start int, sigils sigilTable)
 // evalSummonOutcome executes an isolated invocation and preserves
 // its validated return representation after lifetime cleanup.
 func evalSummonOutcome(prog *Program, tokens []Token, start int, sigils sigilTable) (executionOutcome, int, error) {
+	return evalSummonOutcomeWith(prog, tokens, start, sigils, noInvocationAuthority)
+}
+
+func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigilTable, delegated invocationAuthority) (executionOutcome, int, error) {
 	i := start // tokens[i] is TOK_SUMMON
 
 	i++
@@ -4766,12 +4825,11 @@ func evalSummonOutcome(prog *Program, tokens []Token, start int, sigils sigilTab
 		return executionOutcome{}, 0, fmt.Errorf("SUMMON: WORK %s not found", targetName)
 	}
 
-	// If SUMMON didn't specify SEAL explicitly, allow CHOIR default seal.
-	if !hasSeal {
-		if def, ok := getSigil(sigils, sicChoirDefaultSealKey); ok && strings.TrimSpace(def) != "" {
-			sealVal = def
-			hasSeal = true
-		}
+	// If SUMMON didn't specify SEAL explicitly, allow the CHOIR
+	// default seal, which arrives only as delegated authority.
+	if !hasSeal && delegated.present && strings.TrimSpace(delegated.seal) != "" {
+		sealVal = delegated.seal
+		hasSeal = true
 	}
 
 	// Optional: SEAL <value>
@@ -4824,24 +4882,21 @@ func evalSummonOutcome(prog *Program, tokens []Token, start int, sigils sigilTab
 		}
 	}
 
-	// If a seal was provided, store it in the child env (invisible).
+	// Authority is the explicitly presented seal only. It is not
+	// stored in the child environment.
+	authority := noInvocationAuthority
 	if hasSeal {
-		setSigilInvisible(childSigils, sealSigilName(target.Name), sealVal)
+		authority = presentedSeal(sealVal)
 	}
 
 	// ✅ ENFORCE SEALED WORKS BEFORE RUNNING THEM
-	if target.Sealed {
-		want := target.SealToken
-		got, _ := getSigil(childSigils, sealSigilName(target.Name))
-
-		// Missing or wrong seal => raise OMEN and do not execute target.
-		if got == "" || got != want {
-			consumed := i - start
-			return executionOutcome{}, consumed, &omenError{name: "sealed_work"}
-		}
+	// Missing or wrong seal => raise OMEN and do not execute target.
+	if !sealAuthorizes(target, authority) {
+		consumed := i - start
+		return executionOutcome{}, consumed, &omenError{name: sicOmenSealedWork}
 	}
 
-	outcome, err := execOwnedWork(prog, target, childSigils)
+	outcome, err := execAuthorizedWork(prog, target, childSigils, authority)
 	if err != nil {
 		return executionOutcome{}, 0, err
 	}

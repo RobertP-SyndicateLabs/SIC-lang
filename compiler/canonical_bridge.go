@@ -396,18 +396,10 @@ func (e *canonicalExecutor) invoke(
 	// The seal environment is separate and temporary.
 	// No implicit authority is inherited by later calls.
 	if work.Sealed {
-		authority := newSigilTable()
+		authority := noInvocationAuthority
 
 		if len(suppliedSeal) == 1 {
-			sealName := sealSigilName(work.Name)
-
-			writeSigilEntry(
-				authority,
-				sealName,
-				suppliedSeal[0],
-			)
-
-			markInvisibleSigil(authority, sealName)
+			authority = presentedSeal(suppliedSeal[0])
 		}
 
 		declaration := &WorkDecl{
@@ -416,7 +408,7 @@ func (e *canonicalExecutor) invoke(
 			SealToken: work.SealToken,
 		}
 
-		if !hasValidSeal(authority, declaration) {
+		if !sealAuthorizes(declaration, authority) {
 			e.fail(
 				"C1-R013",
 				span,

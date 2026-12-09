@@ -147,6 +147,42 @@ Concurrent runtime internals and ownership isolation
 remain subject to race-freedom verification.
 
 
+### SEALED WORK invocation authority (A1.3)
+
+Computational data must not independently confer
+invocation authority.
+
+- Seal authority is runtime-owned. It is presented at a
+  single invocation boundary and is never stored in,
+  read from, or inherited through SIGIL storage.
+- A SIGIL may hold a credential value. It confers authority
+  only when a SUMMON explicitly presents it
+  (`SUMMON WORK X SEAL key.`).
+- Bindings named like former internal entries
+  (`__SIC_SEAL__<WORK>`, `__SIC_CHOIR_DEFAULT_SEAL`) are
+  ordinary data and confer nothing.
+- A CHOIR default SEAL is explicitly delegated to that
+  CHOIR's own SUMMON statements only. An explicit SEAL on a
+  SUMMON takes precedence. Delegation does not reach nested
+  invocations.
+- Authority does not persist after an invocation and is not
+  inherited by WORKs the authorized WORK summons.
+- Invocation paths that present no credential, including
+  ALTAR routes mapped to a SEALED WORK, are always rejected
+  with the `sealed_work` OMEN.
+
+Scope: SEALED establishes explicit invocation authority and
+authority integrity. It does not establish credential
+confidentiality: a seal written as a literal in readable
+source is known to anyone who can read that source. It is
+not cryptographic authentication.
+
+Intentional semantic change: previously, a SEALED WORK
+mapped to an ALTAR route could execute if the parent
+environment contained a matching internal seal binding.
+Such routes now always fail closed.
+
+
 ### WEAVE
 WEAVE is sequential orchestration; it still uses SUMMON semantics per summon statement.
 
