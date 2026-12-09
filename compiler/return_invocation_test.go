@@ -10,6 +10,7 @@ func runReturnInvocationSource(
 	mainBody string,
 	works string,
 	sigils sigilTable,
+	frames ...map[string]bool,
 ) (string, error) {
 	t.Helper()
 
@@ -26,6 +27,9 @@ ENDWORK.
 	lx := NewLexer(src, "return_invocation_test.sic")
 	p := NewParser(lx)
 	prog := p.ParseProgram()
+	if len(frames) > 0 {
+		prog = ownershipProgramView(prog, frames[0])
+	}
 
 	if errs := p.Errors(); len(errs) != 0 {
 		t.Fatalf("parse errors: %v", errs)
@@ -372,12 +376,7 @@ ENDWORK.
 			})
 
 			t.Run("ChamberViolation", func(t *testing.T) {
-				previous := entangledCores
-				entangledCores = map[string]bool{}
-
-				defer func() {
-					entangledCores = previous
-				}()
+				frame := map[string]bool{}
 
 				sigils := fixtureNewSigilTable()
 
@@ -402,7 +401,7 @@ ENDWORK.
     LET SIGIL UNREACHABLE BE "unexpected".
 `,
 					works,
-					sigils,
+					sigils, frame,
 				)
 
 				if err == nil {
@@ -428,7 +427,7 @@ ENDWORK.
 					t.Error("caller continued after failure")
 				}
 
-				if len(entangledCores) != 0 {
+				if len(frame) != 0 {
 					t.Error("ownership frame was not restored")
 				}
 			})

@@ -13,6 +13,7 @@ func registerReturnAltar(
 	routes string,
 	works string,
 	parent sigilTable,
+	frames ...map[string]bool,
 ) *http.ServeMux {
 	t.Helper()
 
@@ -52,6 +53,9 @@ ENDWORK.
 	lx := NewLexer(src, "return_altar_test.sic")
 	p := NewParser(lx)
 	prog := p.ParseProgram()
+	if len(frames) > 0 {
+		prog = ownershipProgramView(prog, frames[0])
+	}
 
 	if errs := p.Errors(); len(errs) != 0 {
 		t.Fatalf("parse errors: %v", errs)
@@ -260,12 +264,7 @@ func TestReturnAltar(t *testing.T) {
 		t.Run(form.name, func(t *testing.T) {
 			for _, tc := range cases {
 				t.Run(tc.name, func(t *testing.T) {
-					previous := entangledCores
-					entangledCores = map[string]bool{}
-
-					t.Cleanup(func() {
-						entangledCores = previous
-					})
+					frame := map[string]bool{"parent_core": true}
 
 					body := strings.ReplaceAll(
 						tc.body,
@@ -284,6 +283,7 @@ ENDWORK.
 						`ROUTE GET "/probe" TO WORK ALTAR_RETURN_PROBE.`,
 						works,
 						fixtureNewSigilTable(),
+						frame,
 					)
 
 					req := httptest.NewRequest(
@@ -328,7 +328,7 @@ ENDWORK.
 						)
 					}
 
-					if len(entangledCores) != 0 {
+					if len(frame) != 1 || !frame["parent_core"] {
 						t.Error("ownership frame leaked")
 					}
 				})

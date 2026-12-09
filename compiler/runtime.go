@@ -97,7 +97,6 @@ func setRequestSigil(sigils sigilTable, name, value string) {
 //
 // For v0 we model this as a single map that CHAMBER saves/restores,
 // so nested CHAMBER blocks each see their own entanglement frame.
-var entangledCores = map[string]bool{}
 
 // ---- SIGIL ENVIRONMENT ----
 
@@ -393,6 +392,37 @@ func RunFile(path string) error {
 	return interpretProgram(prog)
 }
 
+// ownershipProgramView shares manuscript definitions
+// while supplying an explicitly owned execution frame.
+//
+// It must not mutate the original parsed Program.
+func ownershipProgramView(
+	prog *Program,
+	ownership map[string]bool,
+) *Program {
+	view := *prog
+	view.ownership = ownership
+	return &view
+}
+
+// freshOwnershipProgram creates an independent
+// ownership boundary without reparsing the manuscript.
+func freshOwnershipProgram(prog *Program) *Program {
+	return ownershipProgramView(
+		prog, make(map[string]bool),
+	)
+}
+
+// ensureOwnershipProgram establishes a root only
+// when the caller has not supplied an active context.
+func ensureOwnershipProgram(prog *Program) *Program {
+	if prog.ownership != nil {
+		return prog
+	}
+
+	return freshOwnershipProgram(prog)
+}
+
 func interpretProgram(prog *Program) error {
 	if prog == nil {
 		return fmt.Errorf("no program")
@@ -410,7 +440,12 @@ func interpretProgram(prog *Program) error {
 	}
 
 	sigils := newSigilTable()
-	_, err := execWork(prog, mainWork, sigils, false)
+	_, err := execWork(
+		freshOwnershipProgram(prog),
+		mainWork,
+		sigils,
+		false,
+	)
 	return err
 }
 
@@ -1545,6 +1580,7 @@ func execOwnedWork(prog *Program, w *WorkDecl, sigils sigilTable) (executionOutc
 
 // execWorkInScope executes statements without owning lifetime cleanup.
 func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope) (executionOutcome, error) {
+	prog = ensureOwnershipProgram(prog)
 	tokens := cleanWorkBody(w.Body)
 	i := 0
 
@@ -1800,7 +1836,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ep
 			continue
 
 		case TOK_ENTANGLE:
-			next, err := execEntangle(tokens, i)
+			next, err := execEntangle(tokens, i, prog.ownership)
 			if err != nil {
 				return executionOutcome{}, err
 			}
@@ -1808,7 +1844,7 @@ func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ep
 			continue
 
 		case TOK_RELEASE:
-			next, err := execRelease(tokens, i)
+			next, err := execRelease(tokens, i, prog.ownership)
 			if err != nil {
 				return executionOutcome{}, err
 			}
@@ -2461,7 +2497,11 @@ func execEphemeralSigil(prog *Program, tokens []Token, i int, sigils sigilTable,
 // ENTANGLE calc_space.
 // For now, ENTANGLE is bookkeeping only: we track which core names
 // are "entangled" inside the current CHAMBER.
-func execEntangle(tokens []Token, i int) (int, error) {
+func execEntangle(
+	tokens []Token,
+	i int,
+	ownership map[string]bool,
+) (int, error) {
 	startTok := tokens[i] // TOK_ENTANGLE
 	i++
 
@@ -2491,7 +2531,7 @@ func execEntangle(tokens []Token, i int) (int, error) {
 	}
 
 	// Bookkeeping.
-	if !claimCoreOwnership(entangledCores, name) {
+	if !claimCoreOwnership(ownership, name) {
 		return i, fmt.Errorf("ENTANGLE: core %s entangled twice in same CHAMBER at %s:%d:%d",
 			name, startTok.File, startTok.Line, startTok.Column)
 	}
@@ -2499,7 +2539,11 @@ func execEntangle(tokens []Token, i int) (int, error) {
 }
 
 // RELEASE calc_space.
-func execRelease(tokens []Token, i int) (int, error) {
+func execRelease(
+	tokens []Token,
+	i int,
+	ownership map[string]bool,
+) (int, error) {
 	startTok := tokens[i] // TOK_RELEASE
 	i++
 
@@ -2515,7 +2559,7 @@ func execRelease(tokens []Token, i int) (int, error) {
 		i++
 	}
 
-	if !releaseCoreOwnership(entangledCores, name) {
+	if !releaseCoreOwnership(ownership, name) {
 		return i, fmt.Errorf("RELEASE: core %s not entangled in this CHAMBER at %s:%d:%d",
 			name, startTok.File, startTok.Line, startTok.Column)
 	}
@@ -3114,28 +3158,23 @@ foundEnd:
 	// New sigil scope (does not leak back out of the chamber).
 	childSigils := cloneSigils(sigils)
 
-	// Save/restore entanglement frame for this CHAMBER.
-	oldEntangled := entangledCores
-	entangledCores = map[string]bool{}
+	// CHAMBER owns an independent execution view.
+	// The enclosing context is never replaced or mutated.
+	chamberProgram := freshOwnershipProgram(prog)
 
 	// Execute the chamber body.
-	outcome, err := execBlock(prog, tokens[bodyStart:endPos], childSigils)
+	outcome, err := execBlock(chamberProgram, tokens[bodyStart:endPos], childSigils)
 	if err != nil {
-		entangledCores = oldEntangled
 		return endPos + 1, executionOutcome{}, err
 	}
 
 	// Check for entangle leaks.
-	if !coreOwnershipComplete(entangledCores) {
-		entangledCores = oldEntangled
+	if !coreOwnershipComplete(chamberProgram.ownership) {
 		return endPos + 1, executionOutcome{}, fmt.Errorf(
 			"EPHEMERAL: entangle leak in CHAMBER at %s:%d:%d",
 			startTok.File, startTok.Line, startTok.Column,
 		)
 	}
-
-	// Restore outer entanglement frame.
-	entangledCores = oldEntangled
 
 	// Move index to just after ENDCHAMBER (and optional trailing DOT).
 	i = endPos + 1
@@ -4073,7 +4112,12 @@ func execChoirBlock(prog *Program, tokens []Token, i int, sigils sigilTable, eph
 					copySigilEntries(taskSigils, baseSnapshot)
 
 					// Execute the SUMMON statement using the per-task environment
-					_, err := execSummonStmt(prog, tokens, jb.startIdx, taskSigils)
+					_, err := execSummonStmt(
+						freshOwnershipProgram(prog),
+						tokens,
+						jb.startIdx,
+						taskSigils,
+					)
 					results[jb.order] = err
 				}
 			}()
@@ -4776,7 +4820,11 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 				child := newVisibleSigilSnapshot(parent)
 				injectRequestSigils(child, r)
 
-				outcome, err := execOwnedWork(prog, work, child)
+				outcome, err := execOwnedWork(
+					freshOwnershipProgram(prog),
+					work,
+					child,
+				)
 				if err != nil {
 					http.Error(w, "internal error", http.StatusInternalServerError)
 					return
@@ -4859,7 +4907,11 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 				child := newVisibleSigilSnapshot(parent)
 				injectRequestSigils(child, r)
 
-				val, tainted, err := evalStringExprTainted(prog, exprCopy, child)
+				val, tainted, err := evalStringExprTainted(
+					freshOwnershipProgram(prog),
+					exprCopy,
+					child,
+				)
 				if err != nil {
 					http.Error(w, "internal error", http.StatusInternalServerError)
 					return

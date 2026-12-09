@@ -8,6 +8,10 @@ import (
 // ===== AST TYPES =====
 
 type Program struct {
+	// Runtime-only ownership context. Parsed manuscript
+	// definitions do not own mutable execution state.
+	ownership map[string]bool
+
 	Language string
 	Scroll   string
 	Mode     string

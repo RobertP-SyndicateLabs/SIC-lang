@@ -118,14 +118,9 @@ func TestReturnChamber(t *testing.T) {
 	for _, form := range forms {
 		for _, context := range contexts {
 			t.Run(form.name+"/"+context.name, func(t *testing.T) {
-				previous := entangledCores
-				entangledCores = map[string]bool{
+				frame := map[string]bool{
 					"parent_core": true,
 				}
-
-				defer func() {
-					entangledCores = previous
-				}()
 
 				sigils := fixtureNewSigilTable()
 				fixtureWriteSigilEntry(sigils, "SHARED", "parent")
@@ -142,7 +137,7 @@ func TestReturnChamber(t *testing.T) {
 `
 
 				answer, err := runEphemeralLifetimeSource(
-					t, body, sigils,
+					t, body, sigils, frame,
 				)
 
 				if context.wantError {
@@ -203,11 +198,11 @@ func TestReturnChamber(t *testing.T) {
 				}
 
 				if !reflect.DeepEqual(
-					entangledCores, expectedFrame,
+					frame, expectedFrame,
 				) {
 					t.Errorf(
 						"parent ownership frame corrupted: %v",
-						entangledCores,
+						frame,
 					)
 				}
 			})
@@ -282,12 +277,7 @@ func TestReturnChamberOutputBoundary(t *testing.T) {
 
 	for _, form := range forms {
 		t.Run(form.name, func(t *testing.T) {
-			previous := entangledCores
-			entangledCores = map[string]bool{}
-
-			defer func() {
-				entangledCores = previous
-			}()
+			frame := map[string]bool{}
 
 			path := writeTempScroll(t, `
   SAY: "before_probe".
@@ -322,10 +312,36 @@ func TestReturnChamberOutputBoundary(t *testing.T) {
 				)
 			}
 
-			if len(entangledCores) != 0 {
+			// Public output behavior was checked above.
+			// Independently inspect the actual root frame.
+			_, frameErr := runEphemeralLifetimeSource(
+				t,
+				`
+CHAMBER RETURN_SCOPE:
+    ENTANGLE CORE local_core WITH "STACK".
+    `+form.stmt+`
+    RELEASE local_core.
+ENDCHAMBER.
+`,
+				fixtureNewSigilTable(),
+				frame,
+			)
+
+			if frameErr == nil ||
+				!strings.Contains(
+					frameErr.Error(),
+					"entangle leak in CHAMBER",
+				) {
+				t.Errorf(
+					"explicit ownership probe: %v",
+					frameErr,
+				)
+			}
+
+			if len(frame) != 0 {
 				t.Errorf(
 					"ownership frame was not restored: %v",
-					entangledCores,
+					frame,
 				)
 			}
 		})

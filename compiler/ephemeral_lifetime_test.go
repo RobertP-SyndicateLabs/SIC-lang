@@ -6,6 +6,7 @@ func runEphemeralLifetimeSource(
 	t *testing.T,
 	body string,
 	sigils sigilTable,
+	frames ...map[string]bool,
 ) (string, error) {
 	t.Helper()
 
@@ -21,6 +22,9 @@ ENDWORK.
 	lx := NewLexer(src, "ephemeral_lifetime_test.sic")
 	p := NewParser(lx)
 	prog := p.ParseProgram()
+	if len(frames) > 0 {
+		prog = ownershipProgramView(prog, frames[0])
+	}
 
 	if errs := p.Errors(); len(errs) != 0 {
 		t.Fatalf("parse errors: %v", errs)
