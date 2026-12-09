@@ -13,6 +13,8 @@ type Manuscript struct {
 }
 
 type Undertaking struct {
+	Sealed     bool
+	SealToken  string
 	Name       string
 	Parameters []Parameter
 	ReturnType string
@@ -41,7 +43,10 @@ const (
 
 const LifetimeBlock InstructionKind = "EPHEMERAL_BLOCK"
 
+const ChamberBlock InstructionKind = "CHAMBER_BLOCK"
+
 type Instruction struct {
+	Seal       *Expression
 	Invisible  bool
 	Ephemeral  bool
 	Kind       InstructionKind

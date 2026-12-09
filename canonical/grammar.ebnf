@@ -27,6 +27,7 @@ header =
 work_definition =
     "WORK", identifier,
     [ soft_lines, parameter_clause ],
+    [ soft_lines, authority_clause ],
     [ soft_lines, return_contract ],
     ":", line_end,
     passage,
@@ -60,6 +61,7 @@ instruction =
         | conditional
         | iteration
         | lifetime_block
+        | chamber_block
     ),
     line_end ;
 
@@ -76,6 +78,7 @@ mutation =
 invocation =
     "SUMMON", "WORK", identifier,
     [ soft_lines, argument_clause ],
+    [ soft_lines, seal_clause ],
     [ soft_lines, result_clause ] ;
 
 argument_clause =
@@ -202,3 +205,27 @@ lifetime_block =
 
 (* Internal __SIC_ identifiers are reserved,
    including case-insensitive variants. *)
+
+
+(* C1-G2 experimental authority and containment. *)
+
+authority_clause =
+    "SEALED", "BY", string_literal ;
+
+seal_clause =
+    "WITH", "SEAL", soft_lines,
+    ( string_literal | "SIGIL", identifier ) ;
+
+chamber_block =
+    "CHAMBER", identifier, ":", line_end,
+    passage,
+    "CEASE", "CHAMBER" ;
+
+(* A seal declaration cannot be blank or contain
+   surrounding whitespace.
+
+   A supplied seal follows any ordinary argument
+   clause and precedes any result capture.
+
+   A seal is valid only for its explicit target WORK.
+*)

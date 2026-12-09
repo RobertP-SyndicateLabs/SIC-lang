@@ -73,6 +73,25 @@ func newCanonicalFrame(
 	}
 }
 
+// canonicalChamberSnapshot materializes the accessible
+// lexical environment into independent R4 storage.
+//
+// Existing retained values are immutable. Copying their
+// entries does not require rendering or reparsing them.
+func canonicalChamberSnapshot(
+	frame *canonicalFrame,
+) sigilTable {
+	if frame.parent == nil {
+		return cloneSigils(frame.sigils)
+	}
+
+	snapshot := canonicalChamberSnapshot(frame.parent)
+
+	copySigilEntries(snapshot, frame.sigils)
+
+	return snapshot
+}
+
 func (f *canonicalFrame) beginLifetime() {
 	f.temporary = make(
 		map[*canonicalFrame]ephemeralScope,
@@ -326,6 +345,7 @@ func (e *canonicalExecutor) invoke(
 	work *canonical.Undertaking,
 	arguments []canonicalArgument,
 	span canonical.Span,
+	suppliedSeal ...string,
 ) canonicalResult {
 	e.tick(span)
 
@@ -351,6 +371,41 @@ func (e *canonicalExecutor) invoke(
 			span,
 			fmt.Errorf("invalid invocation"),
 		)
+	}
+
+	// Authority is checked before the target's body
+	// or parameter bindings can produce effects.
+	//
+	// The seal environment is separate and temporary.
+	// No implicit authority is inherited by later calls.
+	if work.Sealed {
+		authority := newSigilTable()
+
+		if len(suppliedSeal) == 1 {
+			sealName := sealSigilName(work.Name)
+
+			writeSigilEntry(
+				authority,
+				sealName,
+				suppliedSeal[0],
+			)
+
+			markInvisibleSigil(authority, sealName)
+		}
+
+		declaration := &WorkDecl{
+			Name:      work.Name,
+			Sealed:    true,
+			SealToken: work.SealToken,
+		}
+
+		if !hasValidSeal(authority, declaration) {
+			e.fail(
+				"C1-R013",
+				span,
+				&CanonicalOmen{Name: sicOmenSealedWork},
+			)
+		}
 	}
 
 	frame := newCanonicalFrame(nil)
@@ -536,6 +591,19 @@ func (e *canonicalExecutor) instruction(
 			tainted,
 		)
 
+	case canonical.ChamberBlock:
+		// No parent pointer: all contained mutation
+		// resolves into the independent snapshot.
+		child := newCanonicalFrame(nil)
+		child.sigils = canonicalChamberSnapshot(frame)
+
+		child.beginLifetime()
+		defer child.restoreLifetime()
+
+		// Ownership obligations are integrated in the
+		// subsequent CLAIM / RELEASE increment.
+		return e.passage(instruction.Body, child)
+
 	case canonical.LifetimeBlock:
 		child := newCanonicalFrame(frame)
 		child.beginLifetime()
@@ -569,10 +637,34 @@ func (e *canonicalExecutor) instruction(
 
 		target := e.works[instruction.Name]
 
+		var suppliedSeal []string
+
+		if instruction.Seal != nil {
+			value, _ := e.evaluate(
+				instruction.Seal, frame,
+			)
+
+			credential, ok := value.asText()
+
+			if !ok {
+				e.fail(
+					"C1-R003",
+					instruction.Seal.Span,
+					fmt.Errorf("seal requires TEXT"),
+				)
+			}
+
+			suppliedSeal = append(
+				suppliedSeal,
+				credential,
+			)
+		}
+
 		result := e.invoke(
 			target,
 			arguments,
 			instruction.Span,
+			suppliedSeal...,
 		)
 
 		// A failed invocation cannot reach publication.

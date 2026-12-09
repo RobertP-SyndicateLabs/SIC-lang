@@ -226,3 +226,61 @@ timing and other implicit channels remain outside its
 guarantees.
 
 No secure memory erasure or encryption is claimed.
+
+
+## C1-G2 authority and containment extension
+
+SEALED BY establishes a WORK authority requirement.
+
+WITH SEAL supplies an explicit TEXT credential,
+either a literal or a SIGIL reference.
+
+MAIN cannot require a seal.
+
+An unnecessary seal supplied to an unsealed WORK
+is rejected statically with C1-S014.
+
+A missing or incorrect seal produces sealed_work
+through C1-R013 before the protected body executes.
+
+Existing R4 hasValidSeal and sealSigilName mechanisms
+provide the authority check.
+
+Seal credentials are not inherited by nested calls.
+No credential value is included in authority diagnostics.
+
+Literal seals are experimental manuscript capabilities,
+not a cryptographic authentication or secret-management
+system. They are visible to readers of the source.
+
+Invocation authority does not remove INVISIBLE
+classification or permit protected BESTOW delivery.
+
+CHAMBER creates an independent snapshot of all
+accessible SIGIL state, including visibility markers.
+
+Existing R4 cloneSigils and copySigilEntries preserve
+retained representations without textual realization.
+
+Contained SIGIL changes are discarded at exit.
+External effects already performed remain observable.
+
+Nested chambers establish independent snapshots.
+Explicit EPHEMERAL declarations may use CHAMBER
+as their direct lifetime owner.
+
+A successful BESTOW propagates through a CHAMBER
+subject to the existing typed-return and confidentiality
+obligations.
+
+CLAIM and RELEASE ownership obligations are not yet
+integrated. Complete CHAMBER qualification requires
+that subsequent integration.
+
+CHAMBER is not a process sandbox, transactional
+rollback system or cryptographic isolation boundary.
+
+The current ordinary WORK invocation retains its
+explicit-parameter C1 scope model. Full reconciliation
+with legacy visible-only implicit inheritance remains
+an integration responsibility.

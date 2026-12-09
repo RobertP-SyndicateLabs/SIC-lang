@@ -316,6 +316,20 @@ func (p *structuralParser) undertaking() Undertaking {
 		}
 	}
 
+	if p.optionalWord("SEALED") {
+		result.Sealed = true
+		p.expectWord("BY")
+		result.SealToken = p.expect(Text).Value
+
+		if strings.TrimSpace(result.SealToken) == "" ||
+			strings.TrimSpace(result.SealToken) != result.SealToken {
+			p.fail(
+				UnexpectedToken,
+				"seal declaration requires nonblank TEXT without surrounding whitespace",
+			)
+		}
+	}
+
 	if p.optionalWord("MUST") {
 		p.expectWord("YIELD")
 		result.ReturnType = p.valueType()
@@ -467,6 +481,18 @@ func (p *structuralParser) instruction() Instruction {
 			Span:  literal.Span,
 		}
 
+	case p.word("CHAMBER"):
+		p.take()
+
+		result.Kind = ChamberBlock
+		result.Name = p.expect(Identifier).Value
+
+		p.expect(Colon)
+		p.lineEnd(false)
+
+		result.Body = p.passage()
+		p.closePassage("CHAMBER")
+
 	case p.word("DISCERN"):
 		result = p.conditional()
 
@@ -498,18 +524,30 @@ func (p *structuralParser) invocation() Instruction {
 	if p.optionalWord("WITH") {
 		p.skipLines()
 
-		for {
-			result.Arguments = append(
-				result.Arguments,
-				p.argument(),
-			)
-
-			if !p.at(Comma) {
-				break
-			}
-
+		if p.word("SEAL") {
 			p.take()
 			p.skipLines()
+			result.Seal = p.sealArgument()
+		} else {
+			for {
+				result.Arguments = append(
+					result.Arguments,
+					p.argument(),
+				)
+
+				if !p.at(Comma) {
+					break
+				}
+
+				p.take()
+				p.skipLines()
+			}
+
+			if p.optionalWord("WITH") {
+				p.expectWord("SEAL")
+				p.skipLines()
+				result.Seal = p.sealArgument()
+			}
 		}
 	}
 
@@ -520,6 +558,23 @@ func (p *structuralParser) invocation() Instruction {
 	}
 
 	return result
+}
+
+func (p *structuralParser) sealArgument() *Expression {
+	if p.word("SIGIL") {
+		return p.argument()
+	}
+
+	if p.at(Text) {
+		return p.primary()
+	}
+
+	p.fail(
+		ExpectedToken,
+		"expected TEXT literal or explicit SIGIL seal",
+	)
+
+	return nil
 }
 
 func (p *structuralParser) argument() *Expression {

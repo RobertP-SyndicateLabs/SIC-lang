@@ -29,6 +29,7 @@ type semanticAbort struct {
 }
 
 const InvalidLifetime DiagnosticCode = "C1-S013"
+const InvalidSeal DiagnosticCode = "C1-S014"
 
 type bindingScope struct {
 	ownsLifetime bool
@@ -185,12 +186,12 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 	}
 
 	if len(main.Parameters) != 0 ||
-		main.ReturnType != "" {
+		main.ReturnType != "" || main.Sealed {
 
 		v.fail(
 			InvalidEntryPoint,
 			main.Span,
-			"MAIN cannot declare parameters or a return obligation",
+			"MAIN cannot declare parameters, a return obligation or a seal",
 		)
 	}
 
@@ -321,7 +322,7 @@ func (v *semanticValidator) instruction(
 			instruction.Span,
 		)
 
-	case LifetimeBlock:
+	case LifetimeBlock, ChamberBlock:
 		child := newBindingScope(scope)
 		child.ownsLifetime = true
 
@@ -482,6 +483,24 @@ func (v *semanticValidator) invocation(
 			InvalidEntryPoint,
 			instruction.Span,
 			"MAIN is not an invocation target",
+		)
+	}
+
+	if instruction.Seal != nil {
+		if !target.Sealed {
+			v.fail(
+				InvalidSeal,
+				instruction.Span,
+				"seal supplied to unsealed WORK",
+			)
+		}
+
+		actual := v.expression(
+			instruction.Seal, scope, 0,
+		)
+
+		v.requireType(
+			actual, "TEXT", instruction.Seal.Span,
 		)
 	}
 
