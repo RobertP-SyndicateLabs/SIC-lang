@@ -1,3 +1,373 @@
+# Sacred Index Code — Development Roadmap
+
+Status: Living development record.
+Qualified implementation baseline:
+779354ccd0dba316dba430c58ea759db958e9b4c.
+
+Canonical grammar adoption: Pending.
+Broad release authorization: Pending.
+
+## Mission
+
+Develop SIC as one unified computational architecture
+with literary grammatical expression, precise semantics,
+orthogonal governance, Runic representation and
+faithful computational Distillation.
+
+SIC R4 is the accumulated implementation foundation.
+It is not a competing language or replacement target.
+
+Preserve qualified capabilities, refine their expression
+and improve their underlying architectural integration.
+
+No external superiority claim is established without
+equivalent workloads and reproducible evidence.
+
+## Development continuity
+
+Read:
+
+1. [Current implementation state](docs/development/CURRENT_STATE.md)
+2. [Development decisions](docs/development/DECISIONS.md)
+3. [Session recovery](docs/development/SESSION_RECOVERY.md)
+4. [Historical design authority](docs/language-design/README.md)
+5. [Checkpoint II implementation plan](docs/language-design/checkpoint-II/IMPLEMENTATION_PLAN.md)
+6. [Canonical semantic contract](canonical/SEMANTIC_CONTRACT.md)
+7. [Experimental grammar](canonical/grammar.ebnf)
+
+Historical checkpoints remain preserved authorities.
+This roadmap does not supersede Creator-controlled
+language adoption or release determination.
+
+## Status vocabulary
+
+- QUALIFIED: specified bounded experiment passed.
+- COMMITTED: qualified changes exist in Git.
+- SYNCHRONIZED: designated remote references verified.
+- CURRENT: immediate development responsibility.
+- PLANNED: intended but not yet qualified.
+- DEFERRED: requires further design reconciliation.
+- ADOPTED: explicitly approved language standard.
+- RELEASED: explicitly authorized distribution.
+
+Qualification is not automatically adoption.
+
+## A. Historical R4 foundation
+
+Status: QUALIFIED historical implementation.
+
+- [x] Lexer, parser and executable Go runtime.
+- [x] Core WORK and SIGIL execution.
+- [x] Existing orchestration and service constructs.
+- [x] Phase 7A bounded runtime repair.
+- [x] Phase 7B lifetime and failure integrity.
+- [x] Phase 7C invocation and return integrity.
+- [x] Phase 7D expression and numerical integrity.
+- [x] Canonical representation and storage research.
+- [x] R4 production architecture adoption.
+- [x] Contextual runtime acceptance.
+- [x] Developer preview construction and installation.
+
+Historical baseline:
+a005d4e27199593325205d82720658390aa268cf.
+
+R4 architecture adoption is distinct from adoption
+of the experimental canonical grammar.
+
+## B. Linguistic and architectural design
+
+Status: historical checkpoints PRESERVED.
+
+- Five Precepts.
+- Grammatical Intent.
+- Orthogonal Governance.
+- Contextual Consistency.
+- Computational Convergence.
+- Distillation Fidelity.
+- Literary and Runic identity.
+
+Checkpoint I:
+d074c145a53cb9dba38b0a5977e871c7a2f25aaf.
+
+Checkpoint II:
+eda5321ea9455174494bc1219a7f7d3014d589d0.
+
+Complete formal canonical grammar adoption remains open.
+
+## C. Canonical foundation
+
+Status: bounded implementation QUALIFIED.
+
+- [x] Lexical recognition.
+- [x] Structural recognition.
+- [x] Static semantic validation.
+- [x] SIGIL establishment without LET.
+- [x] SET mutation.
+- [x] Initial INTEGER, TEXT and BOOLEAN domains.
+- [x] Exact integer arithmetic.
+- [x] DISCERN and REPEAT WHILE.
+- [x] Explicit typed WORK invocation.
+- [x] MUST YIELD, BESTOW and TO YIELD SIGIL.
+- [x] CEASE structural delimiters.
+- [x] FirstLight execution.
+- [ ] Remaining numerical and expression facilities.
+- [ ] Full R4 semantic reconciliation.
+
+DISCERN, BESTOW and CEASE are no longer merely
+unimplemented proposals: their bounded canonical
+implementations have been qualified.
+
+They have not yet been adopted as production grammar.
+
+## D. Orthogonal governance
+
+Status: CURRENT.
+
+- [x] INVISIBLE explicit-flow confidentiality.
+- [x] EPHEMERAL lifetime and restoration.
+- [x] SEALED invocation authority.
+- [x] CHAMBER independent state containment.
+- [x] CLAIM CORE and RELEASE CORE.
+- [x] Shared ownership primitives.
+- [x] Ownership validation before return publication.
+- [x] Concurrent canonical isolation stress testing.
+- [x] Basic RAISE OMEN.
+- [ ] Named OMEN recovery.
+- [ ] Complete consequence and cleanup reconciliation.
+- [ ] Protected typed return policy determination.
+- [ ] Capability authorization and protected transfer.
+- [ ] Legacy global ownership state elimination.
+- [ ] Runtime metadata provenance.
+- [ ] Diagnostic confidentiality reconciliation.
+- [ ] Race-detector qualification.
+
+Current gate: I-G.3.
+
+Next proposed increment:
+I-G.3.4 — OMEN consequence integration.
+
+## E. Coordination
+
+Status: PLANNED.
+
+Dependencies include consequence integration and
+ownership isolation suitable for concurrency.
+
+- [ ] WEAVE sequential coordination.
+- [ ] CHOIR independent concurrent undertakings.
+- [ ] Contextually consistent SUMMON syntax.
+- [ ] Capture visibility and dependency validation.
+- [ ] All-or-none coordinated result publication.
+- [ ] Deterministic failure selection.
+- [ ] Execution-budget accounting.
+- [ ] Concurrent ownership and lifetime integrity.
+- [ ] Supported-platform race qualification.
+
+Concurrency does not imply rollback of external effects.
+
+## F. Network and temporal integration
+
+Status: PLANNED.
+
+- [ ] ALTAR declarations and service management.
+- [ ] ROUTE and request dispatch.
+- [ ] Inline and TO WORK routing.
+- [ ] ANSWER versus BESTOW.
+- [ ] Request environment governance.
+- [ ] Response-control provenance.
+- [ ] Confidentiality and authority enforcement.
+- [ ] Temporal semantics and TIME reconciliation.
+- [ ] Service lifetime and cancellation.
+- [ ] HTTP integrity and resource limits.
+- [ ] Existing R4 network regression preservation.
+
+## G. Core Observatory
+
+Status: PLANNED integrated execution target.
+
+- [ ] Health endpoint.
+- [ ] Integrity endpoint.
+- [ ] Reserve and thermal computations.
+- [ ] Coordinated result capture.
+- [ ] Governed integrity determination.
+- [ ] CHAMBER ownership validation.
+- [ ] External response integrity.
+- [ ] Failure and confidentiality qualification.
+
+FirstLight establishes foundational computation.
+
+Core Observatory will demonstrate integrated
+governance, coordination and networking.
+
+## H. Unified runtime and remaining capabilities
+
+Status: PLANNED.
+
+- [ ] Reconcile ordinary WORK inheritance.
+- [ ] Consolidate execution orchestration.
+- [ ] Complete RAISE/LOWER relative mutation.
+- [ ] Reconcile ARCWORK, HANDS, TIME and MIRRORS.
+- [ ] Reconcile remaining R4 vocabulary and features.
+- [ ] Resolve internal metadata and diagnostic policy.
+- [ ] Explicit grammar selection.
+- [ ] Canonical CLI execution.
+- [ ] CLI formatting and analysis.
+- [ ] CLI compilation functionality.
+- [ ] Broader contextual and platform qualification.
+- [ ] Preserve compatibility without silent fallback.
+
+Do not grow an independent replacement SIC runtime.
+
+## I. Runic architecture and Distillation
+
+Status: PLANNED architectural research.
+
+- [ ] Bounded typed semantic representation.
+- [ ] Normalization and source correspondence.
+- [ ] Semantic lowering and fidelity.
+- [ ] Visual Runic notation.
+- [ ] ASCII accessibility.
+- [ ] SIC_D representation reconciliation.
+- [ ] RuneCode execution research.
+- [ ] SIC_VM bytecode architecture reconciliation.
+- [ ] Stack/register representation research.
+- [ ] Precision, portability and versioning.
+- [ ] Native compilation research.
+- [ ] Transpilation and target Distillation.
+- [ ] Independent fidelity oracles.
+
+Historical SIC_D and SIC_VM objectives are retained.
+
+Their exact relationship to Runic semantic
+representations and RuneCode remains unresolved.
+
+Do not silently treat their names as interchangeable.
+
+Visual glyph identity must not dictate binary encoding.
+
+Distillation need not depend on an unqualified
+RuneCode implementation.
+
+## J. Complete language qualification
+
+Status: PLANNED.
+
+- [ ] Differential and negative conformance.
+- [ ] Governed effect and resource integrity.
+- [ ] Sustained fuzz testing.
+- [ ] Supported-platform race testing.
+- [ ] Controlled paired performance research.
+- [ ] Implementation optimization.
+- [ ] Compatibility qualification.
+- [ ] Grammar and documentation reconciliation.
+- [ ] Creator-controlled canonical adoption.
+
+Historical Gate I-H concerns differential qualification.
+Historical Gate I-I concerns canonical adoption.
+
+## K. Human and practical qualification
+
+Status: PLANNED.
+
+Gate II: independent human usability qualification.
+
+Gate III: independently designed practical systems,
+including the Operations Control Center research
+against equivalent Python and Go implementations.
+
+Evaluate comprehension, precision, correctness,
+maintainability and implementation effort.
+
+## L. External comparative research
+
+Status: PLANNED.
+
+Candidate languages include Python, Go, Rust,
+C, JavaScript and Lua.
+
+Use equivalent workloads, numerical domains and
+observable obligations.
+
+Separate parsing, startup, sustained computation,
+memory, service latency, throughput and development
+effort where meaningful.
+
+SIC historical revisions are internal regression
+baselines, not external competing languages.
+
+No predetermined superiority conclusion.
+
+## M. Distributed and persistent architecture
+
+Status: historical research objectives retained.
+
+- [ ] Remote SUMMON.
+- [ ] Distributed computational workflows.
+- [ ] Persistent CHAMBERs.
+- [ ] Scheduler primitives.
+- [ ] Cluster orchestration.
+
+These require additional ownership, failure,
+authority, transport and persistence design.
+
+Do not treat them as implemented features or
+automatic prerequisites for the developer release.
+
+Their release scope requires Creator determination.
+
+## N. Creator release determination
+
+Status: PLANNED.
+
+Gate IV remains the Creator's broad-release determination.
+
+Repository synchronization, developer preview readiness
+and experimental qualification are not broad release.
+
+Requirements must be established and reviewed explicitly.
+
+## Roadmap maintenance
+
+Update CURRENT_STATE.md after every qualified milestone.
+
+Update this roadmap when status or dependencies change.
+
+Record material architectural decisions in DECISIONS.md.
+
+Preserve detailed qualification reports outside
+the implementation repository.
+
+Retain historical design checkpoints.
+
+Do not mark proposed scripts or specimens complete
+until qualification evidence supports that status.
+
+## Research discipline
+
+Performance, security and architectural claims remain
+bounded by their supporting evidence.
+
+Experimental alternatives must not be presented as
+adopted production features.
+
+See [Research and Validation](docs/RESEARCH_VALIDATION.md).
+
+---
+
+## Historical roadmap preservation
+
+The following original roadmap is retained verbatim
+as historical evidence of the R4 development campaign.
+
+Its status statements reflect the original revision,
+not necessarily the current implementation state.
+
+Original source revision:
+a005d4e27199593325205d82720658390aa268cf.
+
+Original roadmap SHA256:
+cfda2084def80425e5f49f8183f4bea167a8fdeb8e09d7177cd210146a5138ff.
+
 # SIC-Lang Development Roadmap
 
 ## Completed milestones

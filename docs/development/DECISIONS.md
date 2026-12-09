@@ -1,0 +1,271 @@
+# SIC — Living Development Decision Register
+
+Distinguish established Creator direction,
+historical design authority and provisional experiments.
+
+This document supplements rather than replaces
+the historical decision register.
+
+## D001 — One evolving SIC
+
+Status: established project direction.
+
+Build upon SIC R4.
+
+Preserve accumulated capabilities while improving
+their integration and underlying architecture.
+
+R4 is not an external competitor.
+
+## D002 — Literary precision
+
+Status: historical design direction.
+
+Preserve the Five Precepts, Grammatical Intent,
+Orthogonal Governance, Contextual Consistency,
+Computational Convergence and Distillation Fidelity.
+
+Meaningful expression takes precedence over
+ornamental terminology.
+
+## D003 — Eliminate LET
+
+Status: Creator-confirmed direction.
+
+Canonical establishment uses SIGIL name BE expression.
+
+Do not restore LET as canonical syntax.
+
+## D004 — CLAIM terminology
+
+Status: historical Creator-approved direction.
+
+CLAIM replaces canonical ENTANGLE terminology.
+
+Legacy compatibility remains a separate obligation.
+
+## D005 — Orthogonal governance
+
+Status: historical design authority.
+
+INVISIBLE governs visibility.
+EPHEMERAL governs lifetime.
+SEALED governs authority.
+CHAMBER governs containment.
+CLAIM governs ownership.
+OMEN governs consequence.
+
+One governing property does not automatically grant
+another governing permission.
+
+## D006 — Canonical discriminator
+
+Status: provisional qualified experiment.
+
+GRAMMAR CANONICAL selects the experimental syntax.
+
+No silent fallback to the legacy parser.
+
+Complete grammar adoption and CLI dispatch remain open.
+
+## D007 — Typed computation
+
+Status: qualified bounded experiment.
+
+INTEGER, TEXT and BOOLEAN retain independent domains.
+
+Implicit mixed-domain coercion is prohibited.
+
+Integer quotient truncates toward zero.
+Remainder follows the dividend-sign convention.
+
+Complete numerical-domain design remains open.
+
+## D008 — Scope and invocation
+
+Status: provisional qualified experiment.
+
+Ordinary accessible-name shadowing is rejected.
+
+WORK uses explicit parameter bindings.
+
+Lexical child passages may mutate accessible outer
+bindings; new declarations remain local.
+
+Legacy R4 inheritance requires reconciliation.
+
+## D009 — Protected return delivery
+
+Status: provisional qualified experiment.
+
+Protected typed BESTOW results fail closed.
+
+Historical textual redaction and typed result
+contracts require further reconciliation.
+
+## D010 — Temporary lifetime
+
+Status: provisional qualified experiment.
+
+Explicit EPHEMERAL replacement preserves type.
+
+Restore predecessor representation and visibility.
+
+Do not roll back unrelated ordinary effects.
+
+Placement restrictions are not final language law.
+
+## D011 — Seal authority
+
+Status: provisional qualified experiment.
+
+WITH SEAL authorizes its explicit target invocation.
+
+No implicit authority inheritance across calls.
+
+Authority does not remove INVISIBLE classification.
+
+Literal seals are not cryptographic secrets.
+
+## D012 — Containment
+
+Status: qualified bounded experiment.
+
+CHAMBER snapshots accessible state independently,
+including visibility metadata.
+
+Contained mutations are discarded upon exit.
+Completed external effects remain observable.
+
+## D013 — Ownership
+
+Status: qualified bounded experiment.
+
+CORE names occupy chamber-local logical ownership
+namespaces.
+
+Duplicate claims and unauthorized releases fail.
+
+Outstanding ownership prevents successful chamber
+completion and result publication.
+
+Independent chambers have independent frames.
+
+Global exclusive resource ownership is not established.
+
+## D014 — Runtime consolidation
+
+Status: qualified implementation decision.
+
+Extract existing R4 rules into shared primitives.
+
+Controlled modifications to original production
+sources are appropriate when justified and qualified.
+
+Do not permanently freeze the evolving implementation.
+
+Legacy global ownership orchestration remains pending.
+
+## D015 — Concurrency evidence
+
+Status: established qualification discipline.
+
+Stress testing is not proof of race freedom.
+
+Termux race-detector availability was not established.
+
+Require compatible-platform race qualification before
+complete concurrent execution guarantees.
+
+## D016 — Evidence management
+
+Status: Creator-requested operational direction.
+
+Store reports in SIC-evidence outside the repository.
+
+Preserve SHA256 manifests and compressed archives.
+
+Downloads serves only as temporary transfer storage.
+
+Do not remove the only verified evidence copy.
+
+## D017 — Durable continuity
+
+Status: Creator-requested project direction.
+
+Maintain a living roadmap, current-state record,
+decision register and session recovery guide.
+
+Do not depend exclusively on previous conversations.
+
+Update documentation after qualified milestones.
+
+## D018 — Comparative research
+
+Status: established project direction.
+
+Compare explicitly equivalent workloads.
+
+SIC revisions are internal engineering baselines.
+
+Distinguish precision, startup, computation, memory,
+governance and development effort.
+
+Do not assume superiority before obtaining evidence.
+
+## D019 — Historical roadmap reconciliation
+
+Status: documentation preservation decision.
+
+Preserve the complete original R4 roadmap.
+
+Current canonical implementation status supersedes
+its old status descriptions only where supported
+by qualification evidence.
+
+Retain future architectural objectives.
+
+R4 architecture adoption does not imply adoption
+of the experimental canonical grammar.
+
+## D020 — Runic architectural terminology
+
+Status: unresolved research relationship.
+
+Historical SIC_D and SIC_VM objectives are retained
+alongside Runic representation and RuneCode research.
+
+Their exact relationship must be established before
+architectural consolidation or terminology replacement.
+
+Do not silently rename or equate these concepts.
+
+## D021 — Distributed and persistent architecture
+
+Status: historical research objectives retained.
+
+Remote SUMMON, persistent CHAMBERs, distributed
+workflows, scheduling and cluster orchestration
+remain planned research.
+
+Release scope and prerequisites remain undecided.
+
+## Open decisions
+
+- Complete canonical grammar and contextual keywords.
+- Protected typed computational transfer.
+- Ordinary WORK inheritance.
+- Lifetime placement and cleanup boundaries.
+- OMEN and FALLS TO RUIN grammar.
+- Concurrent ownership semantics.
+- Temporal and service lifetime policy.
+- Runtime metadata and response-control provenance.
+- Remaining numerical domains and conversions.
+- Runic IR, SIC_D, RuneCode and SIC_VM relationships.
+- Distillation targets and fidelity obligations.
+- Distributed and persistent execution architecture.
+- Canonical adoption and compatibility.
+- Broad release scope.
+
+Record future decisions with rationale, implementation
+revision, evidence and approval status.
