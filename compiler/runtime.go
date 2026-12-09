@@ -399,6 +399,15 @@ func RunFile(path string) error {
 	}
 
 	src := string(data)
+	grammar, err := selectManuscriptGrammar(src, path)
+	if err != nil {
+		return err
+	}
+
+	if grammar == grammarCanonical {
+		return ExecuteCanonical(src, path, os.Stdout)
+	}
+
 	lx := NewLexer(src, path)
 	p := NewParser(lx)
 

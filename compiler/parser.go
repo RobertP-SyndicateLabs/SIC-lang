@@ -104,6 +104,18 @@ func (p *Parser) ParseProgram() *Program {
 				prog.Works = append(prog.Works, w)
 			}
 
+		case TOK_IDENT:
+			// GRAMMAR is contextual at manuscript level.
+			// Preserve its historical identity elsewhere.
+			if toUpperASCII(p.curToken.Lexeme) == "GRAMMAR" {
+				p.addError(
+					"%s:%d:%d: grammar declaration is not permitted in legacy execution",
+					p.curToken.File,
+					p.curToken.Line,
+					p.curToken.Column,
+				)
+			}
+
 		default:
 			// Unknown / not-yet-handled token at top level:
 			// just advance to avoid infinite loop.
