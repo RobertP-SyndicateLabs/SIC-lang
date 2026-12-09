@@ -887,3 +887,99 @@ The external evidence archive is not automatically backed up
 by publishing the source repository.
 
 Original design checkpoints and executable remain preserved.
+
+
+## N1.3b.3c — Essential CEA completion
+
+### Implementation authority
+
+- Implementation revision: `47aaf8198cd98e76f8094679ffced720b0caa1ca`.
+- Previous synchronized foundation: `80599f0c4387a3627a5e63adc86aa477cf5f83cd`.
+- Immutable visible generation publication integrated.
+- Conservative generation invalidation integrated.
+- Native cloning of immutable visible generations integrated.
+- Complete snapshot implementation remains unchanged.
+- Native complete-snapshot cloning remains archived and unadopted.
+- All four identified mutation boundaries invalidate publication.
+- Existing R4 computation and governing semantics remain authoritative.
+- Tracked repository inventory: 204 files.
+- Permanent external evidence inventory: 60 reports.
+- Essential CEA implementation is complete for current development.
+- Compatible-host race qualification remains outstanding.
+- Public release is not authorized.
+
+### Essential CEA governing decisions
+
+Immutable visible generations are constructed under exclusive
+environment protection and published atomically.
+
+Published generation maps must never be mutated.
+
+Observers obtain independent mutable map clones.
+
+All retained computational representations continue to
+follow the existing immutability convention.
+
+Mutation invalidation occurs under exclusive protection
+before changing observable parent state.
+
+Observers that acquired an older immutable generation may
+finish that earlier coherent observation.
+
+The single computational mutation-owner contract remains
+authoritative for owner-local live traversal.
+
+The complete-snapshot optimization remains independently
+archived and is not silently included in this increment.
+
+Selective invalidation, adaptive thresholds, specialized
+persistent structures and ownership-aware fast paths are
+deferred to demonstrated application need or the eventual
+pre-release optimization gate.
+
+No further speculative CEA optimization is a prerequisite
+for proceeding to essential networking.
+
+## Optimization and Comparative Excellence Gate
+
+The Creator has established the objective of demonstrable
+SIC superiority wherever technically achievable, including
+advantages substantial enough to be difficult to reproduce
+without significant engineering effort.
+
+A dedicated optimization and comparative qualification gate
+shall precede any authorized public release.
+
+The gate shall evaluate the unified SIC architecture rather
+than extrapolate from isolated favorable microbenchmarks.
+
+Qualification dimensions include:
+
+- Computational execution time, throughput and latency.
+- Memory consumption, allocation economy and energy.
+- Concurrent execution, contention and scaling.
+- Numerical precision and representation fidelity.
+- Governing authority, visibility, lifetime and ownership.
+- Architectural coherence and elimination of redundancy.
+- Runic architecture and faithful Distillation.
+- Human comprehension and maintainability.
+- Equivalent external comparative workloads.
+- Independent reproducibility across devices and platforms.
+
+External comparisons must use equivalent computational
+obligations and transparent implementation conditions.
+
+SIC R4 remains the accumulated internal foundation and
+regression reference, not an external competing language.
+
+No correctness, precision, governing integrity or semantic
+fidelity requirement may be weakened merely to improve
+a comparative performance result.
+
+The research must preserve unfavorable findings and avoid
+predetermined conclusions of superiority.
+
+Substantial, complementary and difficult-to-match advantages
+are an engineering objective, not an established claim.
+
+The Creator retains final release authority.

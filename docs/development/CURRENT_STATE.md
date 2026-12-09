@@ -1261,3 +1261,100 @@ equivalent computational obligations and reproducible evidence.
 
 SIC R4 remains the accumulated foundation, not an external
 language comparison target.
+
+
+## N1.3b.3c — Essential CEA completion
+
+### Implementation authority
+
+- Implementation revision: `47aaf8198cd98e76f8094679ffced720b0caa1ca`.
+- Previous synchronized foundation: `80599f0c4387a3627a5e63adc86aa477cf5f83cd`.
+- Immutable visible generation publication integrated.
+- Conservative generation invalidation integrated.
+- Native cloning of immutable visible generations integrated.
+- Complete snapshot implementation remains unchanged.
+- Native complete-snapshot cloning remains archived and unadopted.
+- All four identified mutation boundaries invalidate publication.
+- Existing R4 computation and governing semantics remain authoritative.
+- Tracked repository inventory: 204 files.
+- Permanent external evidence inventory: 60 reports.
+- Essential CEA implementation is complete for current development.
+- Compatible-host race qualification remains outstanding.
+- Public release is not authorized.
+
+### Qualification and performance authority
+
+The native complete-snapshot cloning investigation included
+144 initial and 120 focused benchmark measurements.
+
+The focused campaign reproduced improvements of approximately
+2.44x, 7.58x and 6.17x for N16, N256 and N1024 complete
+snapshots respectively.
+
+Control-workload timing concerns remain documented.
+The exact candidate is archived for future optimization.
+
+Essential immutable generation publication passed four
+deterministic tests across 100 repetitions, historical
+visibility allocation qualification, concurrent storage
+qualification and complete integrated regression.
+
+The publication campaign included 20,830 targeted live
+HTTP observations and 58,380 targeted production ALTAR
+requests, including scheduler capacities 1, 2, 4 and 8.
+
+The comparative campaign produced 192 measurements across
+24 workloads.
+
+Publication-specific median timing ratios:
+
+Environment | Read 100% | Read 90% | Read 50%
+N16         | 5.16x     | 4.94x    | 4.36x
+N256        | 13.02x    | 8.73x    | 5.93x
+N1024       | 16.86x    | 11.24x   | 8.04x
+
+All 36 matched comparisons involving observation within
+these nine publication-specific workloads favored the
+publication candidate.
+
+The workload uses clustered reads and repeated writes.
+It does not establish equivalent improvement for every
+possible mutation schedule or complete HTTP throughput.
+
+Measured escaping-environment allocation volume increases
+by 16 bytes. Cache-miss generation reconstruction adds
+additional allocation costs.
+
+Complete-snapshot timing concerns and environment
+construction overhead remain documented.
+
+Canonical workload allocation counts remain unchanged.
+
+Statistical significance, universal race freedom and
+external language superiority have not been established.
+
+### Active development sequence
+
+1. N1.3b.4: Essential bounded service admission.
+2. N1.3b.5: Request lifetime and cancellation.
+3. N1.3b.6: Integrated concurrent service qualification.
+4. N1.3b.7: Networking continuity and synchronization.
+5. N1.3c: Governed response provenance and delivery.
+6. N2: Canonical networking using shared R4 infrastructure.
+7. N3: CORE OBSERVATORY integrated application.
+8. H: Complete SIC architectural unification.
+9. I: Runic architecture and faithful Distillation.
+10. Pre-release Optimization and Comparative Excellence Gate.
+
+Consolidate related qualification responsibilities whenever
+practical.
+
+Do not expand optional optimization research into blocking
+prerequisites without a demonstrated correctness issue or
+material application requirement.
+
+Existing human, practical, distributed and release
+qualification obligations remain in force.
+
+This continuation sequence supplements rather than deletes
+the historical development roadmap.

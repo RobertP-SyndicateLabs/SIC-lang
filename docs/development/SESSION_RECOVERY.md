@@ -675,3 +675,206 @@ Do not weaken the historical visibility allocation guarantee.
 Do not establish a separate canonical storage engine.
 
 The Creator retains architecture and release authority.
+
+
+## N1.3b.3c — Essential CEA completion
+
+### Implementation authority
+
+- Implementation revision: `47aaf8198cd98e76f8094679ffced720b0caa1ca`.
+- Previous synchronized foundation: `80599f0c4387a3627a5e63adc86aa477cf5f83cd`.
+- Immutable visible generation publication integrated.
+- Conservative generation invalidation integrated.
+- Native cloning of immutable visible generations integrated.
+- Complete snapshot implementation remains unchanged.
+- Native complete-snapshot cloning remains archived and unadopted.
+- All four identified mutation boundaries invalidate publication.
+- Existing R4 computation and governing semantics remain authoritative.
+- Tracked repository inventory: 204 files.
+- Permanent external evidence inventory: 60 reports.
+- Essential CEA implementation is complete for current development.
+- Compatible-host race qualification remains outstanding.
+- Public release is not authorized.
+
+### Qualification and performance authority
+
+The native complete-snapshot cloning investigation included
+144 initial and 120 focused benchmark measurements.
+
+The focused campaign reproduced improvements of approximately
+2.44x, 7.58x and 6.17x for N16, N256 and N1024 complete
+snapshots respectively.
+
+Control-workload timing concerns remain documented.
+The exact candidate is archived for future optimization.
+
+Essential immutable generation publication passed four
+deterministic tests across 100 repetitions, historical
+visibility allocation qualification, concurrent storage
+qualification and complete integrated regression.
+
+The publication campaign included 20,830 targeted live
+HTTP observations and 58,380 targeted production ALTAR
+requests, including scheduler capacities 1, 2, 4 and 8.
+
+The comparative campaign produced 192 measurements across
+24 workloads.
+
+Publication-specific median timing ratios:
+
+Environment | Read 100% | Read 90% | Read 50%
+N16         | 5.16x     | 4.94x    | 4.36x
+N256        | 13.02x    | 8.73x    | 5.93x
+N1024       | 16.86x    | 11.24x   | 8.04x
+
+All 36 matched comparisons involving observation within
+these nine publication-specific workloads favored the
+publication candidate.
+
+The workload uses clustered reads and repeated writes.
+It does not establish equivalent improvement for every
+possible mutation schedule or complete HTTP throughput.
+
+Measured escaping-environment allocation volume increases
+by 16 bytes. Cache-miss generation reconstruction adds
+additional allocation costs.
+
+Complete-snapshot timing concerns and environment
+construction overhead remain documented.
+
+Canonical workload allocation counts remain unchanged.
+
+Statistical significance, universal race freedom and
+external language superiority have not been established.
+
+### Essential CEA governing decisions
+
+Immutable visible generations are constructed under exclusive
+environment protection and published atomically.
+
+Published generation maps must never be mutated.
+
+Observers obtain independent mutable map clones.
+
+All retained computational representations continue to
+follow the existing immutability convention.
+
+Mutation invalidation occurs under exclusive protection
+before changing observable parent state.
+
+Observers that acquired an older immutable generation may
+finish that earlier coherent observation.
+
+The single computational mutation-owner contract remains
+authoritative for owner-local live traversal.
+
+The complete-snapshot optimization remains independently
+archived and is not silently included in this increment.
+
+Selective invalidation, adaptive thresholds, specialized
+persistent structures and ownership-aware fast paths are
+deferred to demonstrated application need or the eventual
+pre-release optimization gate.
+
+No further speculative CEA optimization is a prerequisite
+for proceeding to essential networking.
+
+## Optimization and Comparative Excellence Gate
+
+The Creator has established the objective of demonstrable
+SIC superiority wherever technically achievable, including
+advantages substantial enough to be difficult to reproduce
+without significant engineering effort.
+
+A dedicated optimization and comparative qualification gate
+shall precede any authorized public release.
+
+The gate shall evaluate the unified SIC architecture rather
+than extrapolate from isolated favorable microbenchmarks.
+
+Qualification dimensions include:
+
+- Computational execution time, throughput and latency.
+- Memory consumption, allocation economy and energy.
+- Concurrent execution, contention and scaling.
+- Numerical precision and representation fidelity.
+- Governing authority, visibility, lifetime and ownership.
+- Architectural coherence and elimination of redundancy.
+- Runic architecture and faithful Distillation.
+- Human comprehension and maintainability.
+- Equivalent external comparative workloads.
+- Independent reproducibility across devices and platforms.
+
+External comparisons must use equivalent computational
+obligations and transparent implementation conditions.
+
+SIC R4 remains the accumulated internal foundation and
+regression reference, not an external competing language.
+
+No correctness, precision, governing integrity or semantic
+fidelity requirement may be weakened merely to improve
+a comparative performance result.
+
+The research must preserve unfavorable findings and avoid
+predetermined conclusions of superiority.
+
+Substantial, complementary and difficult-to-match advantages
+are an engineering objective, not an established claim.
+
+The Creator retains final release authority.
+
+### Active development sequence
+
+1. N1.3b.4: Essential bounded service admission.
+2. N1.3b.5: Request lifetime and cancellation.
+3. N1.3b.6: Integrated concurrent service qualification.
+4. N1.3b.7: Networking continuity and synchronization.
+5. N1.3c: Governed response provenance and delivery.
+6. N2: Canonical networking using shared R4 infrastructure.
+7. N3: CORE OBSERVATORY integrated application.
+8. H: Complete SIC architectural unification.
+9. I: Runic architecture and faithful Distillation.
+10. Pre-release Optimization and Comparative Excellence Gate.
+
+Consolidate related qualification responsibilities whenever
+practical.
+
+Do not expand optional optimization research into blocking
+prerequisites without a demonstrated correctness issue or
+material application requirement.
+
+Existing human, practical, distributed and release
+qualification obligations remain in force.
+
+This continuation sequence supplements rather than deletes
+the historical development roadmap.
+
+### Continuation authority
+
+Begin from the actual synchronized repository revision.
+
+Authenticate source identities and the permanent evidence
+manifest.
+
+Read the CEA Publication reference manifest and five
+archived research reports.
+
+Essential CEA implementation is complete.
+
+Continue with bounded ALTAR admission, request lifetime
+and cancellation through the existing production service.
+
+Inspect exact network_service.go, network_routes.go,
+network_boundary.go and their existing qualification before
+changing service behavior.
+
+Do not repeat completed CEA research without an identified
+reason.
+
+Do not establish a separate canonical network engine.
+
+CORE OBSERVATORY remains the next major integrated
+application objective.
+
+Public release requires applicable qualification and
+explicit Creator authorization.

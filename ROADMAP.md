@@ -1278,3 +1278,93 @@ equivalent computational obligations and reproducible evidence.
 
 SIC R4 remains the accumulated foundation, not an external
 language comparison target.
+
+
+## N1.3b.3c — Essential CEA completion
+
+### Implementation authority
+
+- Implementation revision: `47aaf8198cd98e76f8094679ffced720b0caa1ca`.
+- Previous synchronized foundation: `80599f0c4387a3627a5e63adc86aa477cf5f83cd`.
+- Immutable visible generation publication integrated.
+- Conservative generation invalidation integrated.
+- Native cloning of immutable visible generations integrated.
+- Complete snapshot implementation remains unchanged.
+- Native complete-snapshot cloning remains archived and unadopted.
+- All four identified mutation boundaries invalidate publication.
+- Existing R4 computation and governing semantics remain authoritative.
+- Tracked repository inventory: 204 files.
+- Permanent external evidence inventory: 60 reports.
+- Essential CEA implementation is complete for current development.
+- Compatible-host race qualification remains outstanding.
+- Public release is not authorized.
+
+### Active development sequence
+
+1. N1.3b.4: Essential bounded service admission.
+2. N1.3b.5: Request lifetime and cancellation.
+3. N1.3b.6: Integrated concurrent service qualification.
+4. N1.3b.7: Networking continuity and synchronization.
+5. N1.3c: Governed response provenance and delivery.
+6. N2: Canonical networking using shared R4 infrastructure.
+7. N3: CORE OBSERVATORY integrated application.
+8. H: Complete SIC architectural unification.
+9. I: Runic architecture and faithful Distillation.
+10. Pre-release Optimization and Comparative Excellence Gate.
+
+Consolidate related qualification responsibilities whenever
+practical.
+
+Do not expand optional optimization research into blocking
+prerequisites without a demonstrated correctness issue or
+material application requirement.
+
+Existing human, practical, distributed and release
+qualification obligations remain in force.
+
+This continuation sequence supplements rather than deletes
+the historical development roadmap.
+
+## Optimization and Comparative Excellence Gate
+
+The Creator has established the objective of demonstrable
+SIC superiority wherever technically achievable, including
+advantages substantial enough to be difficult to reproduce
+without significant engineering effort.
+
+A dedicated optimization and comparative qualification gate
+shall precede any authorized public release.
+
+The gate shall evaluate the unified SIC architecture rather
+than extrapolate from isolated favorable microbenchmarks.
+
+Qualification dimensions include:
+
+- Computational execution time, throughput and latency.
+- Memory consumption, allocation economy and energy.
+- Concurrent execution, contention and scaling.
+- Numerical precision and representation fidelity.
+- Governing authority, visibility, lifetime and ownership.
+- Architectural coherence and elimination of redundancy.
+- Runic architecture and faithful Distillation.
+- Human comprehension and maintainability.
+- Equivalent external comparative workloads.
+- Independent reproducibility across devices and platforms.
+
+External comparisons must use equivalent computational
+obligations and transparent implementation conditions.
+
+SIC R4 remains the accumulated internal foundation and
+regression reference, not an external competing language.
+
+No correctness, precision, governing integrity or semantic
+fidelity requirement may be weakened merely to improve
+a comparative performance result.
+
+The research must preserve unfavorable findings and avoid
+predetermined conclusions of superiority.
+
+Substantial, complementary and difficult-to-match advantages
+are an engineering objective, not an established claim.
+
+The Creator retains final release authority.
