@@ -10,10 +10,13 @@ import (
 )
 
 type altarServer struct {
-	addr       string
-	mux        *http.ServeMux
-	registered map[string]bool
-	started    bool
+	registrationMu sync.Mutex
+	routeRegistry  *altarRouteRegistry
+	stopping       bool
+	addr           string
+	mux            *http.ServeMux
+	registered     map[string]bool
+	started        bool
 
 	seal string // if non-empty, ALTAR is sealed and requires matching SEAL to modify
 
@@ -30,10 +33,30 @@ type altarServer struct {
 // The configured address is preserved separately
 // from the actual bound address.
 func (s *altarServer) activate() error {
+	return s.activateWithPublication(nil)
+}
+
+// Publication runs under the lifecycle lock.
+// It must not call lifecycle methods recursively.
+//
+// A fresh bind is established before publication,
+// but Serve is not launched until publication completes.
+func (s *altarServer) activateWithPublication(
+	publish func(),
+) error {
 	s.lifecycleMu.Lock()
 	defer s.lifecycleMu.Unlock()
 
+	if s.stopping {
+		return fmt.Errorf(
+			"ALTAR: service shutdown in progress",
+		)
+	}
+
 	if s.started {
+		if publish != nil {
+			publish()
+		}
 		return nil
 	}
 
@@ -64,6 +87,10 @@ func (s *altarServer) activate() error {
 	s.terminated = done
 	s.serveErr = nil
 	s.started = true
+
+	if publish != nil {
+		publish()
+	}
 
 	go func() {
 		err := server.Serve(listener)
@@ -109,6 +136,10 @@ func (s *altarServer) shutdown(
 	listener := s.listener
 	done := s.terminated
 
+	if server != nil {
+		s.stopping = true
+	}
+
 	s.lifecycleMu.Unlock()
 
 	if server == nil {
@@ -144,6 +175,7 @@ func (s *altarServer) shutdown(
 		s.listener = nil
 		s.terminated = nil
 		s.started = false
+		s.stopping = false
 	}
 
 	return err

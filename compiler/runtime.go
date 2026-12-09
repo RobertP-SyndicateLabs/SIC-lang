@@ -4370,48 +4370,40 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
-	fmt.Printf("[SIC ALTAR] ALTAR awakening at %s.\n", addr)
+	// Activation is reported after successful publication.
 
-	// ---------- init / start server (singleton) ----------
+	// Preserve legacy singleton ownership while
+	// keeping a fresh service private until success.
 	altarMu.Lock()
+	defer altarMu.Unlock()
 
-	if globalAltar == nil {
-		globalAltar = &altarServer{
+	srv := globalAltar
+	fresh := srv == nil
+
+	if fresh {
+		srv = &altarServer{
 			addr:       addr,
 			mux:        http.NewServeMux(),
 			registered: make(map[string]bool),
-			seal:       "",
 		}
-		// First bind can seal the altar if a seal is provided
+
 		if hasSeal && strings.TrimSpace(sealVal) != "" {
-			globalAltar.seal = sealVal
+			srv.seal = sealVal
 		}
-	} else if globalAltar.addr != addr {
-		prev := globalAltar.addr
-		altarMu.Unlock()
-		return i, fmt.Errorf("ALTAR: server already bound to %s, cannot rebind to %s", prev, addr)
+	} else if srv.addr != addr {
+		return i, fmt.Errorf(
+			"ALTAR: server already bound to %s, cannot rebind to %s",
+			srv.addr, addr,
+		)
 	}
 
-	srv := globalAltar
-
-	// Enforce sealed altar: once sealed, any modification requires matching SEAL
 	if srv.seal != "" {
 		if !hasSeal || sealVal != srv.seal {
-			altarMu.Unlock()
 			return i, &omenError{name: "sealed_altar"}
 		}
 	}
 
-	// Bind before reporting successful activation.
-	if err := srv.activate(); err != nil {
-		altarMu.Unlock()
-
-		return i, fmt.Errorf(
-			"ALTAR: service activation failed: %w", err,
-		)
-	}
-
-	altarMu.Unlock()
+	var pending []altarRoute
 
 	// ---------- parse ROUTE statements ----------
 	for i < len(tokens) {
@@ -4429,9 +4421,27 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 
 		if tok.Type == TOK_ENDALTAR {
 			i++
-			if i < len(tokens) && tokens[i].Type == TOK_DOT {
+
+			if i < len(tokens) &&
+				tokens[i].Type == TOK_DOT {
 				i++
 			}
+
+			if err := srv.publishAltarRoutes(
+				pending,
+			); err != nil {
+				return i, err
+			}
+
+			if fresh {
+				globalAltar = srv
+			}
+
+			fmt.Printf(
+				"[SIC ALTAR] ALTAR active at %s.\n",
+				addr,
+			)
+
 			return i, nil
 		}
 
@@ -4450,7 +4460,7 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 			return i, fmt.Errorf("ALTAR: expected HTTP method after ROUTE at %s:%d:%d",
 				tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 		}
-		method := tokens[i].Lexeme
+		method := strings.ToUpper(tokens[i].Lexeme)
 		i++
 
 		// Path
@@ -4499,7 +4509,14 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 		}
 
 		// Expect IDENT "TO"
-		if i >= len(tokens) || !(tokens[i].Type == TOK_IDENT && strings.EqualFold(tokens[i].Lexeme, "TO")) {
+		if i >= len(tokens) {
+			return i, fmt.Errorf(
+				"ALTAR: missing TO after ROUTE %s %s",
+				method, path,
+			)
+		}
+		if !(tokens[i].Type == TOK_IDENT &&
+			strings.EqualFold(tokens[i].Lexeme, "TO")) {
 			return i, fmt.Errorf("ALTAR: expected TO after ROUTE %s %s at %s:%d:%d",
 				method, path, tokens[i].File, tokens[i].Line, tokens[i].Column)
 		}
@@ -4524,54 +4541,45 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 				i++
 			}
 
-			fmt.Printf("[SIC ALTAR ROUTE] Route %s %s -> WORK %s\n", method, path, handlerName)
+			// Stage mapped WORK invocation.
 
-			altarMu.Lock()
-			routeKey := method + " " + path
-			if srv.registered[routeKey] {
-				altarMu.Unlock()
-				return i, fmt.Errorf("ALTAR: duplicate route %s", routeKey)
-			}
-			srv.registered[routeKey] = true
-
-			m := method
 			pth := path
 			h := handlerName
 			parent := sigils
-			mux := srv.mux
 
-			mux.HandleFunc(pth, func(w http.ResponseWriter, r *http.Request) {
-				if r.Method != m {
-					http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-					return
-				}
-				work := findWork(prog, h)
-				if work == nil {
-					http.Error(w, "handler not found", http.StatusNotFound)
-					return
-				}
-
-				child := newAltarRequestEnvironment(parent, r)
-
-				outcome, err := execOwnedWork(
-					freshOwnershipProgram(prog),
-					work,
-					child,
-				)
-				if err != nil {
-					http.Error(w, "internal error", http.StatusInternalServerError)
-					return
-				}
-				body := pickResponseBodyDeferred(func() string {
-					if !outcome.returned {
-						return "OK"
+			pending = append(pending, altarRoute{
+				method: method,
+				path:   pth,
+				handler: func(
+					w http.ResponseWriter,
+					r *http.Request,
+				) {
+					work := findWork(prog, h)
+					if work == nil {
+						http.Error(w, "handler not found", http.StatusNotFound)
+						return
 					}
-					return outcome.text()
-				}, child)
-				writeAltarResponse(w, body, child)
-			})
 
-			altarMu.Unlock()
+					child := newAltarRequestEnvironment(parent, r)
+
+					outcome, err := execOwnedWork(
+						freshOwnershipProgram(prog),
+						work,
+						child,
+					)
+					if err != nil {
+						http.Error(w, "internal error", http.StatusInternalServerError)
+						return
+					}
+					body := pickResponseBodyDeferred(func() string {
+						if !outcome.returned {
+							return "OK"
+						}
+						return outcome.text()
+					}, child)
+					writeAltarResponse(w, body, child)
+				},
+			})
 			continue
 		}
 
@@ -4606,44 +4614,35 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 				i++
 			}
 
-			fmt.Printf("[SIC ALTAR ROUTE] Route %s %s -> inline SEND BACK\n", method, path)
+			// Stage inline response invocation.
 
-			altarMu.Lock()
-			routeKey := method + " " + path
-			if srv.registered[routeKey] {
-				altarMu.Unlock()
-				return i, fmt.Errorf("ALTAR: duplicate route %s", routeKey)
-			}
-			srv.registered[routeKey] = true
-
-			m := method
 			pth := path
 			exprCopy := exprTokens
 			parent := sigils
-			mux := srv.mux
 
-			mux.HandleFunc(pth, func(w http.ResponseWriter, r *http.Request) {
-				if r.Method != m {
-					http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-					return
-				}
+			pending = append(pending, altarRoute{
+				method: method,
+				path:   pth,
+				handler: func(
+					w http.ResponseWriter,
+					r *http.Request,
+				) {
 
-				child := newAltarRequestEnvironment(parent, r)
+					child := newAltarRequestEnvironment(parent, r)
 
-				val, tainted, err := evalStringExprTainted(
-					freshOwnershipProgram(prog),
-					exprCopy,
-					child,
-				)
-				if err != nil {
-					http.Error(w, "internal error", http.StatusInternalServerError)
-					return
-				}
-				val = pickResponseBody(redactIfTainted(val, tainted), child)
-				writeAltarResponse(w, val, child)
+					val, tainted, err := evalStringExprTainted(
+						freshOwnershipProgram(prog),
+						exprCopy,
+						child,
+					)
+					if err != nil {
+						http.Error(w, "internal error", http.StatusInternalServerError)
+						return
+					}
+					val = pickResponseBody(redactIfTainted(val, tainted), child)
+					writeAltarResponse(w, val, child)
+				},
 			})
-
-			altarMu.Unlock()
 			continue
 		}
 
