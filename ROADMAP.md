@@ -1,5 +1,142 @@
 # Sacred Index Code — Development Roadmap
 
+## Current authoritative milestone - N1.3a registration
+
+
+N1.3a shared route registration and dispatch has passed
+complete functional qualification.
+
+Implementation commit:
+132de9b6f289c9d48ac73730487b9b904d3d2ed1.
+
+Repository implementation inventory: 193 tracked files.
+
+SIC R4 remains the architectural foundation.
+Canonical network execution will reuse the qualified
+shared request, response, registration and lifecycle
+infrastructure.
+
+Qualified registration responsibilities:
+
+- Method-and-path route identity.
+- GET, POST, PUT and DELETE declaration methods.
+- Multiple methods at an identical path.
+- Deterministic Allow headers for unsupported methods.
+- No implicit HEAD invocation of GET handlers.
+- Complete candidate route collection validation.
+- Duplicate and conflicting pattern rejection.
+- Failed initial declaration nonpublication.
+- Failed extension nonpublication.
+- Failed initial bind nonpublication.
+- Preservation of existing sealed service authority.
+- Subsequent authorized route extensions.
+- Immutable published dispatch generations.
+- Service-local registration serialization.
+- Existing listener identity preservation during extension.
+- Publication after successful initial listener binding.
+- Publication rejection during incomplete shutdown.
+- Publication following qualified service restart.
+- Actual loopback HTTP dispatch.
+
+Path selection retains native Go ServeMux behavior.
+Method selection occurs within the selected path pattern.
+Host-qualified route patterns are not admitted by this
+experimental registry.
+
+Legacy mapped WORK and inline SEND BACK handlers retain
+their existing computational behavior.
+
+Unknown mapped WORK targets retain request-time HTTP 404.
+
+Legacy request-time parent snapshot semantics remain
+unchanged, including visibility of sequential parent
+updates between requests.
+
+Complete concurrent-parent safety is not established.
+
+Transport qualification was reconciled with Go 1.26.4
+on Android ARM64. The native and SIC subtree redirect
+responses both returned HTTP 307 with Location /tree/.
+
+Redirect status is treated as host transport behavior
+rather than a fixed canonical language guarantee.
+
+The corrected qualification compares status, redirect
+destination, body, Allow and Content-Type through both
+the internal dispatch generation and the service entry.
+
+Observed repeated qualification:
+
+- Sixteen targeted route tests.
+- Twenty thousand four hundred eighty concurrent
+  request checks across the ten-run campaign.
+- Three hundred twenty concurrent route extensions.
+- Two hundred eighty native transport parity checks.
+
+The full integrated regression, historical ALTAR
+regression, computational governance regression,
+network foundation regression and static Go analysis
+all passed.
+
+FirstLight, Convergence and Harmony remain qualified.
+
+Thirty-seven evidence reports are preserved externally.
+Both unsuccessful route construction and recovery
+reports remain preserved.
+
+The three experimental production sources were unchanged
+throughout the final transport qualification recovery.
+
+Remaining limitations:
+
+- The legacy singleton adapter remains.
+- Complete route-pattern compatibility is not established.
+- Concurrent parent mutation remains unqualified.
+- Service-wide admission bounds remain unqualified.
+- Response provenance remains unresolved.
+- Comprehensive lifecycle interleavings remain unqualified.
+- Compatible-host race qualification remains outstanding.
+
+Canonical network execution, complete runtime consolidation,
+canonical CLI admission, formal grammar adoption and broad
+release remain outstanding.
+
+
+Immediate next architectural responsibility:
+
+N1.3b - Request isolation and service admission.
+
+The legacy request-time snapshot contract has been
+explicitly qualified for sequential parent updates.
+
+Do not silently replace that contract with a frozen
+registration-time snapshot.
+
+Reconcile synchronized access to the mutable parent,
+independent retained request environments, visibility
+metadata and lifetime restoration.
+
+Determine the complete storage access boundary before
+changing the representation or synchronization model.
+
+Evaluate a stable canonical request-input snapshot as
+an explicit provisional design policy, distinct from
+historical compatibility requirements.
+
+Establish service-wide request admission, overload
+classification, request-resource bounds and cancellation
+behavior independently of per-execution CHOIR limits.
+
+N1.3c response provenance and confidentiality follows
+request isolation and admission.
+
+N2 canonical network grammar and N3 Core Observatory
+remain planned integration milestones.
+
+Earlier next-action descriptions are historical where
+superseded by this authoritative handoff.
+
+
 ## Current authoritative milestone - Network foundation
 
 

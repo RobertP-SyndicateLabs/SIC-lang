@@ -486,6 +486,63 @@ race qualification are not established.
 Canonical network execution and formal language adoption
 remain outstanding.
 
+## Shared route registration - N1.3a
+
+Status: Functionally qualified experimental infrastructure.
+
+Implementation:
+132de9b6f289c9d48ac73730487b9b904d3d2ed1.
+
+Route declarations are collected and validated before
+candidate dispatch publication.
+
+Route identity combines HTTP method and path pattern.
+Native ServeMux path selection is retained. Explicit
+method selection follows path selection.
+
+Published dispatch tables remain immutable.
+Service-local registration synchronization serializes
+extensions without serializing ordinary request execution.
+
+Initial service binding succeeds before candidate route
+publication. Serving starts after successful publication.
+
+The existing listener is retained during qualified
+extensions to an active service.
+
+The legacy adapter retains sealed modification authority
+and subsequent authorized route registration.
+
+Invalid route declarations preserve preceding published
+dispatch generations.
+
+An internal empty registry wrapper may remain following
+a failed bind. Failed candidate routes are not published.
+
+Shutdown in progress rejects further route publication
+until successful cleanup permits restart.
+
+The existing request-time parent snapshot contract remains
+in force. Sequential parent updates between requests
+remain observable. Concurrent parent mutation has not
+been qualified.
+
+Native Go redirect status is not independently fixed by
+the SIC grammar. Go 1.26.4 produced HTTP 307 in both
+native and SIC dispatch qualification.
+
+No complete routing portability or race-freedom claim
+is made.
+
+Both unsuccessful route qualification reports and the
+successful qualification report remain preserved.
+
+The next responsibility is N1.3b request isolation
+and service-wide admission.
+
+Canonical ALTAR, ROUTE and ANSWER remain unimplemented.
+Formal grammar adoption remains outstanding.
+
 ## Open decisions
 
 - Complete canonical grammar and contextual keywords.
