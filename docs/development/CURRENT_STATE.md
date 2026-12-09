@@ -1128,3 +1128,136 @@ I — Runic architecture and Distillation.
 Subsequent qualification includes semantic differential testing,
 independent human evaluation, practical application evaluation,
 equivalent external-language comparison and Creator release gates.
+
+
+## N1.3b.3b — CEA correctness-reference checkpoint
+
+### Implementation authority
+
+- Implementation revision: `2f04aed4804dbb0316950d544100fdb534cc9efb`.
+- Previous synchronized foundation: `2526b4e61b9b640b189ccc3c3637fb70028a4146`.
+- Stable environment identity extends the R4 representation.
+- Compound binding replacement converges through storeSigilBinding.
+- Environment-local RWMutex protects coherent storage operations.
+- Complete and visible snapshots acquire consistent source state.
+- Independent request environments preserve local mutation isolation.
+- Immutable retained computational representations remain shared.
+- Production inline and mapped WORK dispatch are qualified.
+- Historical visibility-allocation guarantees are preserved.
+- Five supplemental qualification files are integrated.
+- Tracked source inventory: 203 files.
+- Permanent external evidence inventory: 55 reports.
+- Six cumulative candidate patches are preserved separately.
+- Public release is not authorized.
+
+### Qualification evidence
+
+The initial synchronization candidate introduced an allocation
+regression at the visibility lookup boundary.
+
+Compiler diagnostics established loss of inlining in the
+synchronized lookup path. The corrected design performs
+presence-only native map lookup using the local key buffer.
+
+The historical zero-allocation test remains unchanged.
+
+Supplemental qualification extends visibility tests to the
+256-byte key-buffer boundary and validates extended names.
+
+Repeated targeted storage qualification exercised 580,000
+capture, snapshot and request-environment observations,
+plus 20,000 cross-environment merges.
+
+Live HTTP request-environment qualification exercised
+20,830 requests across ten explicit repetitions.
+
+Actual production ALTAR qualification exercised 95,910
+HTTP requests across 23 explicitly targeted repetitions.
+
+The production campaign counted 68,438,715 parent mutation
+operations and 46,785 overlapping HTTP request intervals
+out of 47,104 concurrent-phase requests.
+
+Scheduler capacities of 1, 2, 4 and 8 were qualified.
+
+Public and completed parent states remained observable.
+Invisible parent bindings behaved equivalently to absent
+inherited bindings in the two qualified production routes.
+
+Request-local mutation did not modify the parent environment.
+
+No consistency violations were reported in these campaigns.
+
+These are bounded empirical results, not a universal proof
+of concurrency correctness or information confidentiality.
+
+Compatible-host race-detector qualification remains pending.
+
+### Outstanding qualification and limitations
+
+The production HTTP fixture observes mutation-counter progress
+over HTTP round-trip intervals, not exact snapshot instants.
+
+The continuously active writer produces different numbers of
+mutations under different scheduler capacities.
+
+Qualification duration is therefore not an equivalent-workload
+performance comparison.
+
+Separate preliminary benchmark campaigns do not establish
+statistically significant speedups or regressions.
+
+The absent-binding HTTP 500 behavior is historical behavior,
+not the final response-provenance design.
+
+The external evidence archive is not automatically backed up
+by publishing the source repository.
+
+Original design checkpoints and executable remain preserved.
+
+### Next development responsibilities
+
+N1.3b.3c — Optimized generation publication
+
+1. Establish controlled paired performance measurements
+   against the qualified synchronized correctness reference.
+
+2. Investigate native cloning without generation publication.
+
+3. Introduce immutable visible generations and qualify
+   publication, invalidation and independent cloning.
+
+4. Evaluate selective invalidation independently.
+
+5. Evaluate demand-adaptive publication independently.
+
+6. Investigate ownership-aware private environment economy.
+
+7. Qualify actual ALTAR workloads and retain all previously
+   established storage, computation and governance tests.
+
+8. Obtain compatible-host race-detector qualification.
+
+N1.3b.4 — Bounded service admission.
+
+N1.3b.5 — Request lifetime and cancellation.
+
+N1.3b.6 — Integrated concurrent service qualification.
+
+N1.3b.7 — Evidence continuity and synchronization.
+
+N1.3c — Response provenance and governed delivery.
+
+N2 — Canonical networking through the shared R4 foundation.
+
+N3 — CORE OBSERVATORY integrated canonical application.
+
+H — Complete SIC architectural unification.
+
+I — Runic architecture and faithful Distillation.
+
+Subsequent external comparative qualification must establish
+equivalent computational obligations and reproducible evidence.
+
+SIC R4 remains the accumulated foundation, not an external
+language comparison target.

@@ -812,3 +812,78 @@ the earlier substantial FirstLight timing regression.
 
 These results are internal architectural evidence, not claims
 of universal race freedom or external language superiority.
+
+
+## N1.3b.3b — CEA correctness-reference checkpoint
+
+### Implementation authority
+
+- Implementation revision: `2f04aed4804dbb0316950d544100fdb534cc9efb`.
+- Previous synchronized foundation: `2526b4e61b9b640b189ccc3c3637fb70028a4146`.
+- Stable environment identity extends the R4 representation.
+- Compound binding replacement converges through storeSigilBinding.
+- Environment-local RWMutex protects coherent storage operations.
+- Complete and visible snapshots acquire consistent source state.
+- Independent request environments preserve local mutation isolation.
+- Immutable retained computational representations remain shared.
+- Production inline and mapped WORK dispatch are qualified.
+- Historical visibility-allocation guarantees are preserved.
+- Five supplemental qualification files are integrated.
+- Tracked source inventory: 203 files.
+- Permanent external evidence inventory: 55 reports.
+- Six cumulative candidate patches are preserved separately.
+- Public release is not authorized.
+
+### Governing implementation decisions
+
+The current correctness reference deliberately uses one
+environment-local RWMutex, not a global storage lock.
+
+The contract permits a single computational mutation owner
+and concurrent coherent read-only observers.
+
+Owner-local live traversal retains historical map semantics.
+No lock is held across arbitrary traversal callbacks.
+
+No storage lock may span arbitrary WORK execution, network
+I/O, sleeping or unrelated computational operations.
+
+Compound binding protection and predecessor restoration
+must be coherent at the observation boundary.
+
+A false protection request preserves existing visibility.
+It does not imply declassification.
+
+Cross-environment merges capture an independent source
+snapshot before destination commitment.
+
+These operations do not establish whole-expression
+transactions or unrestricted concurrent writer semantics.
+
+The current reference does not implement immutable generation
+publication, selective invalidation or ownership-aware fast paths.
+
+The current reference is an accumulated improvement to R4,
+not a separate computational engine.
+
+### Outstanding qualification and limitations
+
+The production HTTP fixture observes mutation-counter progress
+over HTTP round-trip intervals, not exact snapshot instants.
+
+The continuously active writer produces different numbers of
+mutations under different scheduler capacities.
+
+Qualification duration is therefore not an equivalent-workload
+performance comparison.
+
+Separate preliminary benchmark campaigns do not establish
+statistically significant speedups or regressions.
+
+The absent-binding HTTP 500 behavior is historical behavior,
+not the final response-provenance design.
+
+The external evidence archive is not automatically backed up
+by publishing the source repository.
+
+Original design checkpoints and executable remain preserved.

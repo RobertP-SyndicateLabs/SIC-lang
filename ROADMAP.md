@@ -1210,3 +1210,71 @@ I — Runic architecture and Distillation.
 Subsequent qualification includes semantic differential testing,
 independent human evaluation, practical application evaluation,
 equivalent external-language comparison and Creator release gates.
+
+
+## N1.3b.3b — CEA correctness-reference checkpoint
+
+### Implementation authority
+
+- Implementation revision: `2f04aed4804dbb0316950d544100fdb534cc9efb`.
+- Previous synchronized foundation: `2526b4e61b9b640b189ccc3c3637fb70028a4146`.
+- Stable environment identity extends the R4 representation.
+- Compound binding replacement converges through storeSigilBinding.
+- Environment-local RWMutex protects coherent storage operations.
+- Complete and visible snapshots acquire consistent source state.
+- Independent request environments preserve local mutation isolation.
+- Immutable retained computational representations remain shared.
+- Production inline and mapped WORK dispatch are qualified.
+- Historical visibility-allocation guarantees are preserved.
+- Five supplemental qualification files are integrated.
+- Tracked source inventory: 203 files.
+- Permanent external evidence inventory: 55 reports.
+- Six cumulative candidate patches are preserved separately.
+- Public release is not authorized.
+
+### Next development responsibilities
+
+N1.3b.3c — Optimized generation publication
+
+1. Establish controlled paired performance measurements
+   against the qualified synchronized correctness reference.
+
+2. Investigate native cloning without generation publication.
+
+3. Introduce immutable visible generations and qualify
+   publication, invalidation and independent cloning.
+
+4. Evaluate selective invalidation independently.
+
+5. Evaluate demand-adaptive publication independently.
+
+6. Investigate ownership-aware private environment economy.
+
+7. Qualify actual ALTAR workloads and retain all previously
+   established storage, computation and governance tests.
+
+8. Obtain compatible-host race-detector qualification.
+
+N1.3b.4 — Bounded service admission.
+
+N1.3b.5 — Request lifetime and cancellation.
+
+N1.3b.6 — Integrated concurrent service qualification.
+
+N1.3b.7 — Evidence continuity and synchronization.
+
+N1.3c — Response provenance and governed delivery.
+
+N2 — Canonical networking through the shared R4 foundation.
+
+N3 — CORE OBSERVATORY integrated canonical application.
+
+H — Complete SIC architectural unification.
+
+I — Runic architecture and faithful Distillation.
+
+Subsequent external comparative qualification must establish
+equivalent computational obligations and reproducible evidence.
+
+SIC R4 remains the accumulated foundation, not an external
+language comparison target.
