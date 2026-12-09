@@ -344,6 +344,33 @@ func (v *semanticValidator) instruction(
 			)
 		}
 
+	case OmenBlock:
+		// The protected passage owns a temporary lifetime.
+		protected := newBindingScope(scope)
+		protected.ownsLifetime = true
+
+		normalTerminates := v.passage(
+			instruction.Body,
+			protected,
+			returnType,
+			depth+1,
+		)
+
+		// Recovery cannot depend on declarations that
+		// belonged exclusively to the protected passage.
+		recovery := newBindingScope(scope)
+
+		recoveryTerminates := v.passage(
+			instruction.Recovery,
+			recovery,
+			returnType,
+			depth+1,
+		)
+
+		// Conservative mandatory-return analysis.
+		// A matching OMEN may enter the recovery path.
+		return normalTerminates && recoveryTerminates
+
 	case LifetimeBlock, ChamberBlock:
 		child := newBindingScope(scope)
 		child.ownsLifetime = true

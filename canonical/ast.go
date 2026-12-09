@@ -48,7 +48,10 @@ const ChamberBlock InstructionKind = "CHAMBER_BLOCK"
 const ClaimCore InstructionKind = "CLAIM_CORE"
 const ReleaseCore InstructionKind = "RELEASE_CORE"
 
+const OmenBlock InstructionKind = "OMEN_BLOCK"
+
 type Instruction struct {
+	Recovery   []Instruction
 	Seal       *Expression
 	Invisible  bool
 	Ephemeral  bool

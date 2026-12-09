@@ -64,6 +64,7 @@ instruction =
         | chamber_block
         | claim_instruction
         | release_instruction
+        | omen_block
     ),
     line_end ;
 
@@ -240,3 +241,13 @@ claim_instruction =
 
 release_instruction =
     "RELEASE", "CORE", identifier ;
+
+
+(* C1-G4 experimental consequence extension. *)
+
+omen_block =
+    "OMEN", string_literal, ":", line_end,
+    passage,
+    "FALLS", "TO", "RUIN", ":", line_end,
+    passage,
+    "CEASE", "OMEN" ;

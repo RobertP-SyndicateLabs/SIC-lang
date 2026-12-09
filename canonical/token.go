@@ -75,7 +75,7 @@ var keywords = func() map[string]struct{} {
 
         INTEGER TEXT BOOLEAN TRUE FALSE
 
-        SAY RAISE OMEN
+        SAY RAISE OMEN FALLS RUIN
     `
 
 	result := make(map[string]struct{})

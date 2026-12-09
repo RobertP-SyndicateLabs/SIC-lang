@@ -334,3 +334,64 @@ C1-R017: outstanding ownership at CHAMBER completion.
 Legacy diagnostic wording is preserved.
 
 Race-detector qualification remains outstanding.
+
+
+## C1-G4 consequence extension
+
+OMEN introduces a protected passage and a named
+consequence identity.
+
+FALLS TO RUIN introduces its recovery passage.
+CEASE OMEN explicitly concludes the construction.
+
+Both passages are structurally required in C1-G4.
+
+Normal protected completion skips recovery.
+
+A matching explicitly raised OMEN, or matching
+sealed_work invocation denial, enters recovery.
+
+Named matching uses the shared R4 identity predicate.
+
+Nonmatching failures retain original diagnostic
+identity and source coordinates.
+
+Recovery executes outside the protected catch
+boundary. A newly raised consequence may propagate
+to an applicable enclosing OMEN.
+
+The protected passage owns a temporary lifetime.
+Temporary predecessors and visibility metadata are
+restored before recovery begins.
+
+Both passages have independent lexical declaration
+scopes. Ordinary mutation of accessible outer
+bindings remains observable.
+
+Recovery is not transactional rollback.
+
+Previously exited CHAMBER state and ownership
+frames remain discarded. Ownership held by a still
+active enclosing CHAMBER remains its responsibility.
+
+Valid BESTOW outcomes propagate normally.
+Failed invocations publish no captured result.
+
+Mandatory-return analysis conservatively requires
+both passages to terminate before an OMEN block
+itself establishes guaranteed termination.
+
+Arithmetic failures, resource failures, ownership
+violations, protected return denial, writer errors
+and unexpected implementation panics are not
+ordinary recoverable named OMENs in this increment.
+
+No persistent legacy OMEN metadata is introduced
+into canonical storage.
+
+Legacy IF OMEN IS PRESENT behavior and standalone
+FALLS_TO_RUIN remain separate reconciliation duties.
+
+Recovery does not reset execution resource budgets.
+
+This remains a bounded experimental contract.

@@ -357,7 +357,9 @@ func (p *structuralParser) passage() []Instruction {
 	for {
 		p.skipLines()
 
-		if p.word("CEASE") || p.word("OTHERWISE") {
+		if p.word("CEASE") ||
+			p.word("OTHERWISE") ||
+			p.word("FALLS") {
 			return body
 		}
 
@@ -468,6 +470,27 @@ func (p *structuralParser) instruction() Instruction {
 		p.skipLines()
 		result.Kind = Communication
 		result.Expression = p.expression(1)
+
+	case p.word("OMEN"):
+		p.take()
+		result.Kind = OmenBlock
+		result.Name = p.expect(Text).Value
+
+		p.expect(Colon)
+		p.lineEnd(false)
+
+		result.Body = p.passage()
+
+		p.expectWord("FALLS")
+		p.expectWord("TO")
+		p.expectWord("RUIN")
+
+		p.expect(Colon)
+		p.lineEnd(false)
+
+		result.Recovery = p.passage()
+
+		p.closePassage("OMEN")
 
 	case p.word("RAISE"):
 		p.take()

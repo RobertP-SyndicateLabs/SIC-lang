@@ -3379,7 +3379,7 @@ func execOmenBlock(prog *Program, tokens []Token, i int, sigils sigilTable, ephe
 	}
 
 	// If a different OMEN was raised, bubble it up.
-	if raised.name != omenName {
+	if !omenIdentityMatches(raised.name, omenName) {
 		return endPos + 1, executionOutcome{}, raised
 	}
 

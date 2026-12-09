@@ -796,6 +796,41 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
+	case canonical.OmenBlock:
+		result, failure := e.protectedPassage(
+			instruction.Body,
+			frame,
+		)
+
+		if failure == nil {
+			return result
+		}
+
+		// Accept only known manuscript consequence
+		// codes, not arbitrary wrapped Go errors.
+		switch failure.Code {
+		case "C1-R008", "C1-R013":
+		default:
+			panic(canonicalAbort{err: failure})
+		}
+
+		omen, ok := failure.Cause.(*CanonicalOmen)
+
+		if !ok ||
+			!omenIdentityMatches(
+				omen.Name,
+				instruction.Name,
+			) {
+			panic(canonicalAbort{err: failure})
+		}
+
+		// The protected lifetime has already unwound.
+		// Recovery executes outside its catch boundary.
+		return e.passage(
+			instruction.Recovery,
+			newCanonicalFrame(frame),
+		)
+
 	case canonical.Failure:
 		value := e.expression(
 			instruction.Expression,
@@ -1149,4 +1184,38 @@ func (e *canonicalExecutor) binary(
 		err,
 		expression.Span,
 	)
+}
+
+// protectedPassage separates manuscript execution
+// failures from unexpected implementation panics.
+//
+// The independently owned temporary lifetime is
+// restored before the enclosing OMEN handles a failure.
+func (e *canonicalExecutor) protectedPassage(
+	instructions []canonical.Instruction,
+	parent *canonicalFrame,
+) (
+	result canonicalResult,
+	failure *CanonicalRuntimeError,
+) {
+	child := newCanonicalFrame(parent)
+	child.beginLifetime()
+
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			aborted, ok := recovered.(canonicalAbort)
+
+			if !ok {
+				panic(recovered)
+			}
+
+			result = canonicalResult{}
+			failure = aborted.err
+		}
+	}()
+
+	defer child.restoreLifetime()
+
+	result = e.passage(instructions, child)
+	return
 }
