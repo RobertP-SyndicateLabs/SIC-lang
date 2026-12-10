@@ -27,7 +27,7 @@ func TestStorageBindingCapture(t *testing.T) {
 			"ExactText",
 			fixtureSigilTableFromEntries(map[string]string{"target": "00123"}),
 			bindingSnapshot{
-				value:   "00123",
+				entry:   sigilEntry{raw: "00123"},
 				existed: true,
 			},
 		},
@@ -35,7 +35,7 @@ func TestStorageBindingCapture(t *testing.T) {
 			"ArbitraryBytes",
 			fixtureSigilTableFromEntries(map[string]string{"target": " \x00\xffΩ\n "}),
 			bindingSnapshot{
-				value:   " \x00\xffΩ\n ",
+				entry:   sigilEntry{raw: " \x00\xffΩ\n "},
 				existed: true,
 			},
 		},
@@ -46,10 +46,10 @@ func TestStorageBindingCapture(t *testing.T) {
 				"__SIC_META_INVISIBLE__target": "1",
 			}),
 			bindingSnapshot{
-				value:          "secret",
-				existed:        true,
-				invisibleValue: "1",
-				hadInvisible:   true,
+				entry:        sigilEntry{raw: "secret"},
+				marker:       sigilEntry{raw: "1"},
+				existed:      true,
+				hadInvisible: true,
 			},
 		},
 		{
@@ -70,10 +70,10 @@ func TestStorageBindingCapture(t *testing.T) {
 				"__SIC_META_INVISIBLE__target": "custom",
 			}),
 			bindingSnapshot{
-				value:          "secret",
-				existed:        true,
-				invisibleValue: "custom",
-				hadInvisible:   true,
+				entry:        sigilEntry{raw: "secret"},
+				marker:       sigilEntry{raw: "custom"},
+				existed:      true,
+				hadInvisible: true,
 			},
 		},
 		{
@@ -82,8 +82,8 @@ func TestStorageBindingCapture(t *testing.T) {
 				"__SIC_META_INVISIBLE__target": "custom",
 			}),
 			bindingSnapshot{
-				invisibleValue: "custom",
-				hadInvisible:   true,
+				marker:       sigilEntry{raw: "custom"},
+				hadInvisible: true,
 			},
 		},
 		{
@@ -136,7 +136,7 @@ func TestStorageBindingRestore(t *testing.T) {
 		{
 			"Visible",
 			bindingSnapshot{
-				value:   "original",
+				entry:   sigilEntry{raw: "original"},
 				existed: true,
 			},
 			map[string]string{
@@ -147,10 +147,10 @@ func TestStorageBindingRestore(t *testing.T) {
 		{
 			"Invisible",
 			bindingSnapshot{
-				value:          "secret",
-				existed:        true,
-				invisibleValue: "1",
-				hadInvisible:   true,
+				entry:        sigilEntry{raw: "secret"},
+				marker:       sigilEntry{raw: "1"},
+				existed:      true,
+				hadInvisible: true,
 			},
 			map[string]string{
 				"target":                       "secret",
@@ -161,7 +161,7 @@ func TestStorageBindingRestore(t *testing.T) {
 		{
 			"EmptyVisibilityMarker",
 			bindingSnapshot{
-				value:        "original",
+				entry:        sigilEntry{raw: "original"},
 				existed:      true,
 				hadInvisible: true,
 			},
@@ -174,10 +174,10 @@ func TestStorageBindingRestore(t *testing.T) {
 		{
 			"CustomVisibilityMarker",
 			bindingSnapshot{
-				value:          "original",
-				existed:        true,
-				invisibleValue: "custom",
-				hadInvisible:   true,
+				entry:        sigilEntry{raw: "original"},
+				marker:       sigilEntry{raw: "custom"},
+				existed:      true,
+				hadInvisible: true,
 			},
 			map[string]string{
 				"target":                       "original",
@@ -188,8 +188,8 @@ func TestStorageBindingRestore(t *testing.T) {
 		{
 			"OrphanVisibilityMarker",
 			bindingSnapshot{
-				invisibleValue: "custom",
-				hadInvisible:   true,
+				marker:       sigilEntry{raw: "custom"},
+				hadInvisible: true,
 			},
 			map[string]string{
 				"__SIC_META_INVISIBLE__target": "custom",
@@ -199,7 +199,7 @@ func TestStorageBindingRestore(t *testing.T) {
 		{
 			"ExactBytes",
 			bindingSnapshot{
-				value:   " \x00\xffΩ\n ",
+				entry:   sigilEntry{raw: " \x00\xffΩ\n "},
 				existed: true,
 			},
 			map[string]string{

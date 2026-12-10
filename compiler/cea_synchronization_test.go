@@ -68,13 +68,13 @@ func TestCEASynchronizationBinding(t *testing.T) {
 				}
 
 				if binding.hadInvisible {
-					if binding.retainedValue != protected.canonical ||
-						binding.invisibleValue != "1" {
+					if binding.entry.canonical != protected.canonical ||
+						binding.marker.raw != "1" {
 						failures <- fmt.Errorf("incoherent protected capture")
 						return
 					}
-				} else if binding.value != "PUBLIC" ||
-					binding.retainedValue != nil {
+				} else if binding.entry.raw != "PUBLIC" ||
+					binding.entry.canonical != nil {
 					failures <- fmt.Errorf("incoherent public capture")
 					return
 				}

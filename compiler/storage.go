@@ -39,6 +39,13 @@ func storageBacking(sigils sigilTable) map[string]sigilEntry {
 type sigilEntry struct {
 	raw       string
 	canonical *sicValue
+
+	// Explicit qualification for the historical ALTAR
+	// response boundary. Zero is not qualified.
+	//
+	// This does not alter computational identity,
+	// ordinary visibility, or invocation authority.
+	responseEligible bool
 }
 
 func (entry sigilEntry) text() string {
@@ -203,12 +210,10 @@ func captureSigilBinding(sigils sigilTable, name string) bindingSnapshot {
 	marker, hadInvisible := storageBacking(sigils)[sicInvisibleMetaPrefix+name]
 
 	return bindingSnapshot{
-		value:               entry.raw,
-		retainedValue:       entry.canonical,
-		existed:             existed,
-		invisibleValue:      marker.raw,
-		retainedMarkerValue: marker.canonical,
-		hadInvisible:        hadInvisible,
+		entry:        entry,
+		marker:       marker,
+		existed:      existed,
+		hadInvisible: hadInvisible,
 	}
 }
 
@@ -232,10 +237,7 @@ func restoreSigilBinding(
 	defer sigils.mu.Unlock()
 
 	if snapshot.existed {
-		sigils.entries[name] = sigilEntry{
-			raw:       snapshot.value,
-			canonical: snapshot.retainedValue,
-		}
+		sigils.entries[name] = snapshot.entry
 	} else {
 		delete(sigils.entries, name)
 	}
@@ -243,10 +245,7 @@ func restoreSigilBinding(
 	metaKey := sicInvisibleMetaPrefix + name
 
 	if snapshot.hadInvisible {
-		sigils.entries[metaKey] = sigilEntry{
-			raw:       snapshot.invisibleValue,
-			canonical: snapshot.retainedMarkerValue,
-		}
+		sigils.entries[metaKey] = snapshot.marker
 	} else {
 		delete(sigils.entries, metaKey)
 	}

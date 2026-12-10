@@ -41,8 +41,8 @@ func TestStorageCompatibilityHardening(t *testing.T) {
 			restoreSigilBinding(
 				nil, "target",
 				bindingSnapshot{
+					entry:   sigilEntry{raw: ""},
 					existed: true,
-					value:   "",
 				},
 			)
 		})
@@ -53,8 +53,8 @@ func TestStorageCompatibilityHardening(t *testing.T) {
 			restoreSigilBinding(
 				nil, "target",
 				bindingSnapshot{
-					hadInvisible:   true,
-					invisibleValue: "",
+					marker:       sigilEntry{raw: ""},
+					hadInvisible: true,
 				},
 			)
 		})
@@ -68,10 +68,10 @@ func TestStorageCompatibilityHardening(t *testing.T) {
 		})
 
 		expected := bindingSnapshot{
-			value:          "00123",
-			existed:        true,
-			invisibleValue: "",
-			hadInvisible:   true,
+			entry:        sigilEntry{raw: "00123"},
+			marker:       sigilEntry{raw: ""},
+			existed:      true,
+			hadInvisible: true,
 		}
 
 		got := captureSigilBinding(env, "")
@@ -99,10 +99,10 @@ func TestStorageCompatibilityHardening(t *testing.T) {
 		restoreSigilBinding(
 			env, "",
 			bindingSnapshot{
-				value:          "",
-				existed:        true,
-				invisibleValue: "custom",
-				hadInvisible:   true,
+				entry:        sigilEntry{raw: ""},
+				marker:       sigilEntry{raw: "custom"},
+				existed:      true,
+				hadInvisible: true,
 			},
 		)
 

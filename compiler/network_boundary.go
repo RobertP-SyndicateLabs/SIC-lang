@@ -109,6 +109,41 @@ const (
 	sicResponseHeaderPrefix     = "RESPONSE_HEADER_"
 )
 
+// isAltarResponseControl identifies the historical
+// response-control namespace at an ALTAR boundary.
+//
+// Ordinary similarly named SIGILs are not controls.
+func isAltarResponseControl(name string) bool {
+	switch name {
+	case sicResponseStatusSigil,
+		sicResponseContentTypeSigil,
+		sicResponseBodySigil:
+		return true
+	}
+
+	return strings.HasPrefix(
+		name, sicResponseHeaderPrefix,
+	)
+}
+
+// excludeInheritedResponseControls operates only on
+// the independently owned request snapshot.
+//
+// It does not alter the parent, retained representations,
+// ordinary visibility, or the shared CEA generation.
+func excludeInheritedResponseControls(
+	child sigilTable,
+) {
+	rangeSigilRepresentations(
+		child,
+		func(name string, _ sigilEntry) {
+			if isAltarResponseControl(name) {
+				deleteSigilEntry(child, name)
+			}
+		},
+	)
+}
+
 // getInternalSigil fetches a sigil value even if it is invisible.
 // (Invisibility is a user-level semantic, not a runtime internal read barrier.)
 func getInternalSigil(sigils sigilTable, name string) (string, bool) {
@@ -239,17 +274,20 @@ func applyResponseHeaders(w http.ResponseWriter, sigils sigilTable) {
 	})
 }
 
-// newAltarRequestEnvironment preserves the existing
-// R4 visible snapshot and request-injection contract.
+// newAltarRequestEnvironment acquires a coherent R4
+// visible snapshot through the existing CEA mechanism.
 //
-// The parent must remain stable while it is copied.
-// This helper does not synchronize concurrent writes
-// to the parent or redefine snapshot timing.
+// Inherited response controls do not establish response
+// authority for a new request. Exclude them from the
+// independently owned snapshot before request injection.
+//
+// Ordinary inherited computation remains unchanged.
 func newAltarRequestEnvironment(
 	parent sigilTable,
 	request *http.Request,
 ) sigilTable {
 	child := newVisibleSigilSnapshot(parent)
+	excludeInheritedResponseControls(child)
 	injectRequestSigils(child, request)
 	return child
 }

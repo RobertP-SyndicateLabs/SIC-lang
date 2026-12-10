@@ -1506,12 +1506,11 @@ func classifySigilValue(val string) exprValue {
 
 // bindingSnapshot preserves a predecessor binding and its metadata.
 type bindingSnapshot struct {
-	retainedValue       *sicValue
-	retainedMarkerValue *sicValue
-	value               string
-	existed             bool
-	invisibleValue      string
-	hadInvisible        bool
+	// Retain complete predecessor representations.
+	entry        sigilEntry
+	marker       sigilEntry
+	existed      bool
+	hadInvisible bool
 }
 
 type ephemeralScope map[string]bindingSnapshot
@@ -2043,7 +2042,14 @@ func execWriteJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		return next, err
 	}
 	i = next
-	if tainted {
+	if isAltarResponseControl(name) {
+		entry := qualifyResponseAssignment(
+			name, sigilEntry{raw: compact}, tainted,
+		)
+		assignSigilRepresentation(
+			sigils, name, entry, tainted,
+		)
+	} else if tainted {
 		setSigilInvisible(sigils, name, compact)
 	} else {
 		setSigil(sigils, name, compact)
@@ -2273,12 +2279,17 @@ func execInvisibleSigil(prog *Program, tokens []Token, i int, sigils sigilTable)
 		i++
 	}
 
-	entry, _, err := evalAssignmentInitializer(prog, tokens[exprStart:i], sigils)
+	entry, tainted, err := evalAssignmentInitializer(prog, tokens[exprStart:i], sigils)
 	if err != nil {
 		return i, "", err
 	}
 
-	assignSigilRepresentation(sigils, name, entry, true)
+	entry = qualifyResponseAssignment(
+		name, entry, tainted,
+	)
+	assignSigilRepresentation(
+		sigils, name, entry, true,
+	)
 
 	// Optional DOT
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
@@ -2460,6 +2471,9 @@ func execLet(prog *Program, tokens []Token, i int, sigils sigilTable, ephemeral 
 
 	// Preserve existing visibility semantics while
 	// transferring the initializer representation.
+	entry = qualifyResponseAssignment(
+		name, entry, tainted,
+	)
 	assignSigilRepresentation(
 		sigils, name, entry, isInvisible || tainted,
 	)
@@ -2517,6 +2531,9 @@ func execEphemeralSigil(prog *Program, tokens []Token, i int, sigils sigilTable,
 		return i, "", err
 	}
 	ephemeral.capture(sigils, name)
+	entry = qualifyResponseAssignment(
+		name, entry, tainted,
+	)
 	assignSigilRepresentation(
 		sigils, name, entry, tainted,
 	)
@@ -4665,6 +4682,12 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 						http.Error(w, "internal error", http.StatusInternalServerError)
 						return
 					}
+					if rejectUnqualifiedAltarResponse(
+						w, child,
+					) {
+						return
+					}
+
 					body := pickResponseBodyDeferred(func() string {
 						if !outcome.returned {
 							return "OK"
@@ -4677,7 +4700,10 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 						return
 					}
 
-					writeAltarResponse(w, body, child)
+					deliverGovernedAltarResponse(
+						w, r, requestProgram.lifetime,
+						body, child,
+					)
 				},
 			})
 			continue
@@ -4761,6 +4787,12 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 						http.Error(w, "internal error", http.StatusInternalServerError)
 						return
 					}
+					if rejectUnqualifiedAltarResponse(
+						w, child,
+					) {
+						return
+					}
+
 					val = pickResponseBody(redactIfTainted(val, tainted), child)
 					if altarLifetimeTerminated(
 						w, r, requestProgram.lifetime, nil,
@@ -4768,7 +4800,10 @@ func execAltarBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (in
 						return
 					}
 
-					writeAltarResponse(w, val, child)
+					deliverGovernedAltarResponse(
+						w, r, requestProgram.lifetime,
+						val, child,
+					)
 				},
 			})
 			continue
@@ -4958,6 +4993,9 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 	if len(target.SigilParams) > 0 {
 		param := target.SigilParams[0]
 		// Preserve protection on explicitly transferred invisible arguments.
+		// Parameter binding transfers representation,
+		// not external response authority.
+		argEntry.responseEligible = false
 		storeSigilBinding(
 			childSigils, param, argEntry,
 			argFromSigil != "" && argWasInvisible,
