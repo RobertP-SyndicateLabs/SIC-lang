@@ -1062,3 +1062,10 @@ Observation archive: reference/Observation-Acquisition.
 
 Recover governing responsibilities from DECISIONS.md.
 Next: application refinement and architectural unification.
+
+
+## N3.3a recovery checkpoint
+
+Implementation: f41d3a2b83f4caa8ce8431da9834bfc3e136be07.
+Evidence: 100 reports, 11 manifests.
+Next: observation availability and governance closure.

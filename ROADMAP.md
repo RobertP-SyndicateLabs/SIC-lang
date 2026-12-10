@@ -1542,3 +1542,10 @@ independent ALTAR acquisition are established.
 
 Next: application refinement and architectural unification.
 See docs/development/DECISIONS.md for outstanding obligations.
+
+
+## N3.3a reporting checkpoint
+
+Qualified and integrated at implementation f41d3a2b83f4caa8ce8431da9834bfc3e136be07.
+Next: observation availability and governance closure,
+followed by architectural unification.

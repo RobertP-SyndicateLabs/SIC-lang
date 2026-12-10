@@ -1497,3 +1497,37 @@ Next: live Observatory refinement and complete
 architectural unification.
 
 Public release remains unauthorized.
+
+
+## N3.3a - Exact realization and coherent reporting
+
+Implementation: f41d3a2b83f4caa8ce8431da9834bfc3e136be07.
+
+TEXT(INTEGER) explicitly realizes the existing exact
+numerical representation. Implicit conversion remains
+prohibited. Existing confidentiality accumulation,
+expression depth and lifetime checks are preserved.
+
+CORE OBSERVATORY LIVE now exposes a coherent 14-field
+/report response. All numerical arithmetic and assessment
+remain canonical SIC computations. Policy declarations
+are centralized in the manuscript.
+
+Qualification: 38,528 targeted synthetic reports,
+301 integrity parity probes, 258 measured reports,
+complete regression and vet. Adoption adds another
+258 measured reports and 8,960 synthetic reports.
+
+Permanent qualification:
+compiler/observatory_reporting_test.go
+tools/qualify_observatory_live.py
+
+Evidence: reference/Observatory-Reporting.
+
+Next: explicit observation availability and freshness
+closure, architecture unification and documentation
+consolidation. Missing required measurements must never
+be fabricated or interpreted as successful assessments.
+
+Independent review and human learnability qualification
+remain necessary. Public release remains unauthorized.
