@@ -15,7 +15,7 @@ func ObservationMetricType(
 		"cpu.sensor.count":
 		return "INTEGER", true
 
-	case "source", "provenance":
+	case "source", "provenance", "memory.availability", "cpu.availability":
 		return "TEXT", true
 	}
 

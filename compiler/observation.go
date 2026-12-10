@@ -279,12 +279,33 @@ func (p observationProvider) acquire(
 		started: time.Now(),
 	}
 
+	if err := p.acquireMemory(ctx, &candidate); err != nil {
+		return observationSnapshot{}, err
+	}
+
+	if err := p.acquireThermal(ctx, &candidate); err != nil {
+		return observationSnapshot{}, err
+	}
+
+	if err := ctx.Err(); err != nil {
+		return observationSnapshot{}, err
+	}
+
+	candidate.completed = time.Now()
+
+	return candidate, nil
+}
+
+func (p observationProvider) acquireMemory(
+	ctx context.Context,
+	candidate *observationSnapshot,
+) error {
 	rawMemory, err := observationRead(
 		ctx, p.filesystem, "proc/meminfo",
 	)
 
 	if err != nil {
-		return observationSnapshot{}, err
+		return err
 	}
 
 	candidate.memoryTotal,
@@ -292,17 +313,23 @@ func (p observationProvider) acquire(
 		err = observationMemory(rawMemory)
 
 	if err != nil {
-		return observationSnapshot{}, err
+		return err
 	}
 
+	return nil
+}
+
+func (p observationProvider) acquireThermal(
+	ctx context.Context,
+	candidate *observationSnapshot,
+) error {
 	directory := "sys/class/thermal"
 
 	thermalDirectory, err :=
 		p.filesystem.Open(directory)
 
 	if err != nil {
-		return observationSnapshot{},
-			errObservationUnavailable
+		return errObservationUnavailable
 	}
 
 	reader, ok :=
@@ -311,8 +338,7 @@ func (p observationProvider) acquire(
 	if !ok {
 		thermalDirectory.Close()
 
-		return observationSnapshot{},
-			errObservationUnavailable
+		return errObservationUnavailable
 	}
 
 	// Bound directory enumeration rather than
@@ -324,13 +350,11 @@ func (p observationProvider) acquire(
 	thermalDirectory.Close()
 
 	if err != nil && err != io.EOF {
-		return observationSnapshot{},
-			errObservationUnavailable
+		return errObservationUnavailable
 	}
 
 	if len(zones) > observationZoneLimit {
-		return observationSnapshot{},
-			errObservationInvalid
+		return errObservationInvalid
 	}
 
 	// Directory order must not determine
@@ -353,7 +377,7 @@ func (p observationProvider) acquire(
 
 	for _, name := range names {
 		if err := ctx.Err(); err != nil {
-			return observationSnapshot{}, err
+			return err
 		}
 
 		base := directory + "/" + name
@@ -363,7 +387,7 @@ func (p observationProvider) acquire(
 		)
 
 		if err != nil {
-			return observationSnapshot{}, err
+			return err
 		}
 
 		identity := strings.TrimSpace(rawType)
@@ -375,8 +399,7 @@ func (p observationProvider) acquire(
 		}
 
 		if seen[identity] {
-			return observationSnapshot{},
-				errObservationInvalid
+			return errObservationInvalid
 		}
 
 		rawTemperature, err := observationRead(
@@ -384,7 +407,7 @@ func (p observationProvider) acquire(
 		)
 
 		if err != nil {
-			return observationSnapshot{}, err
+			return err
 		}
 
 		temperature, err :=
@@ -393,7 +416,7 @@ func (p observationProvider) acquire(
 			)
 
 		if err != nil {
-			return observationSnapshot{}, err
+			return err
 		}
 
 		seen[identity] = true
@@ -409,15 +432,12 @@ func (p observationProvider) acquire(
 	}
 
 	if len(candidate.cpuTemperatures) == 0 {
-		return observationSnapshot{},
-			errObservationUnavailable
+		return errObservationUnavailable
 	}
 
 	if err := ctx.Err(); err != nil {
-		return observationSnapshot{}, err
+		return err
 	}
 
-	candidate.completed = time.Now()
-
-	return candidate, nil
+	return nil
 }

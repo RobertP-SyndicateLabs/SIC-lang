@@ -131,14 +131,16 @@ func (s *observationScope) obtain(
 			s.failure = errObservationInvalid
 		} else {
 			snapshot, err :=
-				authorization.provider.acquire(ctx)
+				authorization.provider.acquirePartial(ctx)
 
 			if err != nil {
 				s.failure = err
 			} else {
 				s.observation = &canonicalObservation{
-					snapshot:   snapshot,
-					provenance: authorization.provenance,
+					snapshot:       snapshot.snapshot,
+					memoryFailure:  snapshot.memory.failure,
+					thermalFailure: snapshot.thermal.failure,
+					provenance:     authorization.provenance,
 				}
 			}
 		}

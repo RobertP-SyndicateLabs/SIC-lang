@@ -23,6 +23,12 @@ WORK ThermalMinimum MUST YIELD INTEGER:
 CEASE WORK.
 
 WORK MemoryAssessment MUST YIELD TEXT:
+
+    SIGIL availability BE OBSERVE "memory.availability"
+    DISCERN availability != "AVAILABLE":
+        BESTOW availability
+    CEASE DISCERN
+
     SUMMON WORK MemoryAvailable TO YIELD SIGIL available
 
     SUMMON WORK MemoryReserve TO YIELD SIGIL reserve
@@ -34,6 +40,12 @@ WORK MemoryAssessment MUST YIELD TEXT:
 CEASE WORK.
 
 WORK ThermalAssessment MUST YIELD TEXT:
+
+    SIGIL availability BE OBSERVE "cpu.availability"
+    DISCERN availability != "AVAILABLE":
+        BESTOW availability
+    CEASE DISCERN
+
     SUMMON WORK ThermalMaximum TO YIELD SIGIL maximum
 
     SUMMON WORK ThermalThreshold TO YIELD SIGIL threshold
@@ -45,6 +57,14 @@ WORK ThermalAssessment MUST YIELD TEXT:
 CEASE WORK.
 
 WORK IntegrityAssessment MUST YIELD TEXT:
+
+    SIGIL memory_state BE OBSERVE "memory.availability"
+    SIGIL thermal_state BE OBSERVE "cpu.availability"
+
+    DISCERN memory_state != "AVAILABLE" OR thermal_state != "AVAILABLE":
+        BESTOW "INDETERMINATE"
+    CEASE DISCERN
+
     CHOIR:
         SUMMON WORK MemoryAvailable TO YIELD SIGIL available
         SUMMON WORK ThermalMaximum TO YIELD SIGIL maximum
@@ -67,7 +87,7 @@ WORK ThermalThreshold MUST YIELD INTEGER:
     BESTOW 80000
 CEASE WORK.
 
-WORK NumericalReport MUST YIELD TEXT:
+WORK CompleteNumericalReport MUST YIELD TEXT:
     SIGIL provider BE OBSERVE "source"
     SIGIL provenance BE OBSERVE "provenance"
     SIGIL total BE OBSERVE "memory.total"
@@ -103,6 +123,69 @@ WORK NumericalReport MUST YIELD TEXT:
     BESTOW field0 + field1 + field2 + field3 + field4 + field5 + field6 + field7 + field8 + field9 + field10 + field11 + field12 + field13
 CEASE WORK.
 
+WORK PartialMemoryReport MUST YIELD TEXT:
+    SIGIL state BE OBSERVE "memory.availability"
+    DISCERN state != "AVAILABLE":
+        BESTOW ";memory_state=" + state
+    CEASE DISCERN
+
+    SIGIL total BE OBSERVE "memory.total"
+    SIGIL available BE OBSERVE "memory.available"
+    SUMMON WORK MemoryReserve TO YIELD SIGIL reserve
+    SIGIL occupied BE total - available
+    SIGIL margin BE available - reserve
+
+    SIGIL a BE ";memory_state=AVAILABLE;memory_total_KiB=" + TEXT(total)
+    SIGIL b BE ";memory_available_KiB=" + TEXT(available)
+    SIGIL c BE ";memory_not_available_KiB=" + TEXT(occupied)
+    SIGIL d BE ";memory_reserve_KiB=" + TEXT(reserve)
+    SIGIL e BE ";memory_margin_KiB=" + TEXT(margin)
+    BESTOW a + b + c + d + e
+CEASE WORK.
+
+WORK PartialThermalReport MUST YIELD TEXT:
+    SIGIL state BE OBSERVE "cpu.availability"
+    DISCERN state != "AVAILABLE":
+        BESTOW ";cpu_state=" + state
+    CEASE DISCERN
+
+    SIGIL maximum BE OBSERVE "cpu.temperature.maximum"
+    SIGIL minimum BE OBSERVE "cpu.temperature.minimum"
+    SIGIL sensors BE OBSERVE "cpu.sensor.count"
+    SUMMON WORK ThermalThreshold TO YIELD SIGIL threshold
+    SIGIL spread BE maximum - minimum
+    SIGIL margin BE threshold - maximum
+
+    SIGIL a BE ";cpu_state=AVAILABLE;cpu_maximum_mdegC=" + TEXT(maximum)
+    SIGIL b BE ";cpu_minimum_mdegC=" + TEXT(minimum)
+    SIGIL c BE ";cpu_spread_mdegC=" + TEXT(spread)
+    SIGIL d BE ";cpu_threshold_mdegC=" + TEXT(threshold)
+    SIGIL e BE ";cpu_margin_mdegC=" + TEXT(margin)
+    SIGIL f BE ";cpu_sensor_count=" + TEXT(sensors)
+    BESTOW a + b + c + d + e + f
+CEASE WORK.
+
+WORK NumericalReport MUST YIELD TEXT:
+    SIGIL memory_state BE OBSERVE "memory.availability"
+    SIGIL thermal_state BE OBSERVE "cpu.availability"
+
+    DISCERN memory_state == "AVAILABLE" AND thermal_state == "AVAILABLE":
+        SUMMON WORK CompleteNumericalReport TO YIELD SIGIL complete
+        BESTOW complete
+    CEASE DISCERN
+
+    SIGIL provider BE OBSERVE "source"
+    SIGIL provenance BE OBSERVE "provenance"
+
+    CHOIR:
+        SUMMON WORK PartialMemoryReport TO YIELD SIGIL memory_report
+        SUMMON WORK PartialThermalReport TO YIELD SIGIL thermal_report
+    CEASE CHOIR
+
+    SIGIL header BE "provider=" + provider + ";provenance=" + provenance
+    BESTOW header + ";completeness=PARTIAL" + memory_report + thermal_report + ";assessment=INDETERMINATE"
+CEASE WORK.
+
 WORK MAIN:
     ALTAR AT "127.0.0.1:15081":
         ROUTE GET "/health" TO ANSWER "ALIVE"
@@ -112,6 +195,8 @@ WORK MAIN:
         ROUTE GET "/thermal" TO WORK ThermalAssessment
         ROUTE GET "/integrity" TO WORK IntegrityAssessment
         ROUTE GET "/report" TO WORK NumericalReport
+        ROUTE GET "/memory/state" TO ANSWER OBSERVE "memory.availability"
+        ROUTE GET "/thermal/state" TO ANSWER OBSERVE "cpu.availability"
     CEASE ALTAR
 
     SAY: "CORE OBSERVATORY LIVE"

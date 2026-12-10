@@ -11,8 +11,10 @@ import (
 type canonicalObservationKey struct{}
 
 type canonicalObservation struct {
-	snapshot   observationSnapshot
-	provenance string
+	memoryFailure  error
+	thermalFailure error
+	snapshot       observationSnapshot
+	provenance     string
 }
 
 // executeCanonicalObserved establishes a finite
@@ -116,6 +118,26 @@ func (o *canonicalObservation) value(
 	identity string,
 ) (sicValue, error) {
 	snapshot := &o.snapshot
+
+	switch identity {
+	case "memory.availability":
+		return valueFromText(
+			(observationGroupOutcome{failure: o.memoryFailure}).state(),
+		), nil
+	case "cpu.availability":
+		return valueFromText(
+			(observationGroupOutcome{failure: o.thermalFailure}).state(),
+		), nil
+	case "memory.total", "memory.available":
+		if o.memoryFailure != nil {
+			return sicValue{}, o.memoryFailure
+		}
+	case "cpu.temperature.maximum",
+		"cpu.temperature.minimum", "cpu.sensor.count":
+		if o.thermalFailure != nil {
+			return sicValue{}, o.thermalFailure
+		}
+	}
 
 	switch identity {
 	case "source":

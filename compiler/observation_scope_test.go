@@ -108,25 +108,46 @@ func TestObservationScopeFailureRetention(t *testing.T) {
 	delete(fixture, "proc/meminfo")
 
 	filesystem := &observationCountingFS{FS: fixture}
-
 	ctx := withObservationScope(
 		context.Background(),
 		testObservationAuthorization(filesystem),
 	)
-
 	scope := activeObservationScope(ctx)
+
+	var accepted *canonicalObservation
 
 	for i := 0; i < 16; i++ {
 		result, err := scope.obtain(ctx)
+		if err != nil || result == nil {
+			t.Fatal("partial observation rejected", err)
+		}
+		if accepted == nil {
+			accepted = result
+		}
+		if accepted != result {
+			t.Fatal("snapshot identity changed")
+		}
 
-		if result != nil ||
-			!errors.Is(err, errObservationUnavailable) {
-			t.Fatal("failed observation replaced")
+		_, err = result.value("memory.available")
+		if !errors.Is(err, errObservationUnavailable) {
+			t.Fatal("missing memory accepted")
+		}
+
+		value, err := result.value("cpu.temperature.maximum")
+		if err != nil {
+			t.Fatal(err)
+		}
+		integer, ok := value.asInteger()
+		if !ok || integer.String() != "48200" {
+			t.Fatal("valid thermal value lost")
 		}
 	}
 
 	if filesystem.memoryReads.Load() != 1 {
-		t.Fatal("failed acquisition repeated")
+		t.Fatal("acquisition repeated")
+	}
+	if err := observationPublicationError(ctx); err != nil {
+		t.Fatal(err)
 	}
 }
 
