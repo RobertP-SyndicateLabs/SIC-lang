@@ -111,6 +111,7 @@ func (e *canonicalExecutor) activateCanonicalAltar(
 				path:   route.Path,
 				handler: newCanonicalRouteHandler(
 					e.name, e.works, route, parent,
+					observationAuthority(e.lifetime.ctx),
 				),
 			},
 		)

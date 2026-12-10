@@ -102,6 +102,8 @@ type Branch struct {
 
 type ExpressionKind string
 
+const ObservationExpression ExpressionKind = "OBSERVATION"
+
 const (
 	IntegerExpression   ExpressionKind = "INTEGER"
 	TextExpression      ExpressionKind = "TEXT"

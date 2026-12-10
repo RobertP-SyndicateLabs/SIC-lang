@@ -18,6 +18,7 @@ import (
 func runCanonicalCLI(
 	source, name string,
 	output io.Writer,
+	observe ...bool,
 ) (err error) {
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -26,6 +27,19 @@ func runCanonicalCLI(
 	)
 
 	defer stop()
+
+	if len(observe) == 1 && observe[0] {
+		ctx = withObservationScope(
+			ctx,
+			&observationAuthorization{
+				provider: observationProvider{
+					filesystem: os.DirFS("/"),
+				},
+				provenance: "MEASURED",
+				maximumAge: observationMaximumAge,
+			},
+		)
+	}
 
 	service, err := ExecuteCanonicalWithAltar(
 		ctx, source, name, output,

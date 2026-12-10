@@ -65,8 +65,20 @@ func doRun(args []string) {
     }
 
     filename := args[0]
+    run := compiler.RunFile
 
-    if err := compiler.RunFile(filename); err != nil {
+    if filename == "--observe" {
+        if len(args) != 2 {
+            fmt.Fprintln(os.Stderr,
+                "usage: sic run --observe <file.sic>")
+            os.Exit(1)
+        }
+
+        filename = args[1]
+        run = compiler.RunObservedFile
+    }
+
+    if err := run(filename); err != nil {
         fmt.Fprintln(os.Stderr, "[SIC] runtime error:", err)
         os.Exit(1)
     }

@@ -753,6 +753,19 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case ObservationExpression:
+		kind, valid := ObservationMetricType(e.Value)
+
+		if !valid {
+			v.fail(
+				InvalidObservation,
+				e.Span,
+				"unknown observation identity",
+			)
+		}
+
+		return kind
+
 	case IntegerExpression:
 		v.integerLiteral(e)
 		return "INTEGER"

@@ -363,6 +363,16 @@ func clearAllOmens(sigils sigilTable) {
 
 // RunFile: high-level entry to run a SIC Scroll.
 func RunFile(path string) error {
+	return runFileWithObservation(path, false)
+}
+
+// RunObservedFile explicitly authorizes the bounded
+// platform observation provider for canonical execution.
+func RunObservedFile(path string) error {
+	return runFileWithObservation(path, true)
+}
+
+func runFileWithObservation(path string, observe bool) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return fmt.Errorf("read error: %w", err)
@@ -375,7 +385,11 @@ func RunFile(path string) error {
 	}
 
 	if grammar == grammarCanonical {
-		return runCanonicalCLI(src, path, os.Stdout)
+		return runCanonicalCLI(src, path, os.Stdout, observe)
+	}
+
+	if observe {
+		return fmt.Errorf("observation requires canonical grammar")
 	}
 
 	lx := NewLexer(src, path)

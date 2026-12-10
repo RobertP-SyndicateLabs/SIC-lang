@@ -1,0 +1,73 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL CoreObservatoryLive.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK MemoryAvailable MUST YIELD INTEGER:
+    BESTOW OBSERVE "memory.available"
+CEASE WORK.
+
+WORK MemoryOccupied MUST YIELD INTEGER:
+    SIGIL total BE OBSERVE "memory.total"
+    SIGIL available BE OBSERVE "memory.available"
+    BESTOW total - available
+CEASE WORK.
+
+WORK ThermalMaximum MUST YIELD INTEGER:
+    BESTOW OBSERVE "cpu.temperature.maximum"
+CEASE WORK.
+
+WORK ThermalMinimum MUST YIELD INTEGER:
+    BESTOW OBSERVE "cpu.temperature.minimum"
+CEASE WORK.
+
+WORK MemoryAssessment MUST YIELD TEXT:
+    SUMMON WORK MemoryAvailable TO YIELD SIGIL available
+
+    DISCERN available > 524288:
+        BESTOW "ABOVE CONFIGURED RESERVE"
+    OTHERWISE:
+        BESTOW "AT OR BELOW CONFIGURED RESERVE"
+    CEASE DISCERN
+CEASE WORK.
+
+WORK ThermalAssessment MUST YIELD TEXT:
+    SUMMON WORK ThermalMaximum TO YIELD SIGIL maximum
+
+    DISCERN maximum < 80000:
+        BESTOW "BELOW CONFIGURED THRESHOLD"
+    OTHERWISE:
+        BESTOW "AT OR ABOVE CONFIGURED THRESHOLD"
+    CEASE DISCERN
+CEASE WORK.
+
+WORK IntegrityAssessment MUST YIELD TEXT:
+    CHOIR:
+        SUMMON WORK MemoryAvailable TO YIELD SIGIL available
+        SUMMON WORK ThermalMaximum TO YIELD SIGIL maximum
+    CEASE CHOIR
+
+    DISCERN available > 524288 AND maximum < 80000:
+        BESTOW "WITHIN CONFIGURED POLICY"
+    OTHERWISE:
+        BESTOW "OUTSIDE CONFIGURED POLICY"
+    CEASE DISCERN
+CEASE WORK.
+
+WORK MAIN:
+    ALTAR AT "127.0.0.1:15081":
+        ROUTE GET "/health" TO ANSWER "ALIVE"
+        ROUTE GET "/source" TO ANSWER OBSERVE "provenance"
+        ROUTE GET "/provider" TO ANSWER OBSERVE "source"
+        ROUTE GET "/memory" TO WORK MemoryAssessment
+        ROUTE GET "/thermal" TO WORK ThermalAssessment
+        ROUTE GET "/integrity" TO WORK IntegrityAssessment
+    CEASE ALTAR
+
+    SAY: "CORE OBSERVATORY LIVE"
+    SAY: "CONFIGURED POLICY - NOT A SAFETY CERTIFICATION"
+    SAY: "ALTAR ACTIVE"
+
+    SUSTAIN ALTAR
+CEASE WORK.

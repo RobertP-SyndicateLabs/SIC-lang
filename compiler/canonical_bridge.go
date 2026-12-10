@@ -848,6 +848,7 @@ func (e *canonicalExecutor) instruction(
 		}
 
 	case canonical.Return:
+		e.checkObservationPublication(instruction.Span)
 		value, tainted := e.evaluate(
 			instruction.Expression, frame,
 		)
@@ -859,6 +860,8 @@ func (e *canonicalExecutor) instruction(
 				fmt.Errorf("protected result delivery denied"),
 			)
 		}
+
+		e.checkObservationPublication(instruction.Span)
 
 		return canonicalResult{
 			present: true,
@@ -889,6 +892,8 @@ func (e *canonicalExecutor) instruction(
 		}
 
 		e.checkLifetime(instruction.Span)
+
+		e.checkObservationPublication(instruction.Span)
 
 		if _, err := fmt.Fprintln(
 			e.output, text,
@@ -1086,6 +1091,9 @@ func (e *canonicalExecutor) expressionValue(
 	e.tick(expression.Span)
 
 	switch expression.Kind {
+
+	case canonical.ObservationExpression:
+		return e.observationValue(expression)
 
 	case canonical.IntegerExpression:
 		value, err := parseInteger(expression.Value)

@@ -115,6 +115,7 @@ func newCanonicalRouteHandler(
 	works map[string]*canonical.Undertaking,
 	route canonical.AltarRoute,
 	parent sigilTable,
+	authorizations ...*observationAuthorization,
 ) http.HandlerFunc {
 	return func(
 		w http.ResponseWriter,
@@ -129,6 +130,12 @@ func newCanonicalRouteHandler(
 		defer cancel()
 
 		lifetime := requestProgram.lifetime
+
+		if len(authorizations) == 1 {
+			lifetime = requestObservationLifetime(
+				lifetime, authorizations[0],
+			)
+		}
 
 		if altarLifetimeTerminated(
 			w, request, lifetime, nil,
@@ -169,6 +176,20 @@ func newCanonicalRouteHandler(
 				http.StatusInternalServerError,
 			)
 
+			return
+		}
+
+		if err := observationPublicationError(
+			lifetime.ctx,
+		); err != nil {
+			if !altarLifetimeTerminated(
+				w, request, lifetime, err,
+			) {
+				http.Error(
+					w, "internal error",
+					http.StatusInternalServerError,
+				)
+			}
 			return
 		}
 

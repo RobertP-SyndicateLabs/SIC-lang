@@ -1,5 +1,7 @@
 package canonical
 
+import "strings"
+
 type expressionOperator struct {
 	name       string
 	precedence int
@@ -193,6 +195,21 @@ func (p *structuralParser) prefix(
 }
 
 func (p *structuralParser) primary() *Expression {
+	if p.at(Identifier) &&
+		strings.EqualFold(p.current().Value, "OBSERVE") &&
+		p.index+1 < len(p.tokens) &&
+		p.tokens[p.index+1].Kind == Text {
+
+		start := p.take().Span.Start
+		metric := p.expect(Text)
+
+		return &Expression{
+			Kind:  ObservationExpression,
+			Value: metric.Value,
+			Span:  p.span(start),
+		}
+	}
+
 	token := p.current()
 
 	switch token.Kind {

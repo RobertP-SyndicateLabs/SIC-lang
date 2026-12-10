@@ -1,0 +1,182 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+type canonicalObservationKey struct{}
+
+type canonicalObservation struct {
+	snapshot   observationSnapshot
+	provenance string
+}
+
+// executeCanonicalObserved establishes a finite
+// host-authorized observation computation.
+//
+// Provider provenance is asserted by the trusted host.
+// It is not inferred from the filesystem contents.
+func executeCanonicalObserved(
+	ctx context.Context,
+	source, name string,
+	output io.Writer,
+	provider observationProvider,
+	provenance string,
+) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	if provenance != "MEASURED" &&
+		provenance != "SIMULATED" {
+		return fmt.Errorf(
+			"%w: unsupported provenance",
+			errObservationInvalid,
+		)
+	}
+
+	// Invalid manuscripts cannot initiate acquisition.
+	if _, err := canonical.Check(
+		source, name,
+	); err != nil {
+		return err
+	}
+
+	ctx = withObservationScope(
+		ctx,
+		&observationAuthorization{
+			provider:   provider,
+			provenance: provenance,
+			maximumAge: observationMaximumAge,
+		},
+	)
+
+	return ExecuteCanonicalContext(
+		ctx, source, name, output,
+	)
+}
+
+func (e *canonicalExecutor) observationValue(
+	expression *canonical.Expression,
+) sicValue {
+	e.checkLifetime(expression.Span)
+
+	var authorized *canonicalObservation
+
+	if e.lifetime.ctx != nil {
+		authorized, _ = e.lifetime.ctx.Value(
+			canonicalObservationKey{},
+		).(*canonicalObservation)
+	}
+
+	if scope := activeObservationScope(e.lifetime.ctx); scope != nil {
+		var err error
+		authorized, err = scope.obtain(e.lifetime.ctx)
+
+		if err != nil {
+			e.checkLifetime(expression.Span)
+			e.fail("C1-R020", expression.Span, err)
+		}
+	}
+
+	if authorized == nil {
+		e.fail(
+			"C1-R020",
+			expression.Span,
+			fmt.Errorf("observation not authorized"),
+		)
+	}
+
+	value, err := authorized.value(
+		expression.Value,
+	)
+
+	if err != nil {
+		e.fail(
+			"C1-R020",
+			expression.Span,
+			err,
+		)
+	}
+
+	e.checkLifetime(expression.Span)
+
+	return value
+}
+
+func (o *canonicalObservation) value(
+	identity string,
+) (sicValue, error) {
+	snapshot := &o.snapshot
+
+	switch identity {
+	case "source":
+		return valueFromText(
+			snapshot.source,
+		), nil
+
+	case "provenance":
+		return valueFromText(
+			o.provenance,
+		), nil
+
+	case "memory.total":
+		return valueFromInteger(
+			snapshot.memoryTotal.value,
+		), nil
+
+	case "memory.available":
+		return valueFromInteger(
+			snapshot.memoryAvailable.value,
+		), nil
+
+	case "cpu.sensor.count":
+		return valueFromInteger(
+			integerFromInt64(
+				int64(len(snapshot.cpuTemperatures)),
+			),
+		), nil
+
+	case "cpu.temperature.maximum",
+		"cpu.temperature.minimum":
+
+		if len(snapshot.cpuTemperatures) == 0 {
+			return sicValue{},
+				errObservationUnavailable
+		}
+
+		selected :=
+			snapshot.cpuTemperatures[0].value
+
+		for _, measurement := range snapshot.cpuTemperatures[1:] {
+
+			comparison :=
+				measurement.value.cmp(selected)
+
+			if identity ==
+				"cpu.temperature.maximum" &&
+				comparison > 0 {
+
+				selected = measurement.value
+
+			} else if identity ==
+				"cpu.temperature.minimum" &&
+				comparison < 0 {
+
+				selected = measurement.value
+			}
+		}
+
+		return valueFromInteger(selected), nil
+	}
+
+	return sicValue{}, errObservationInvalid
+}

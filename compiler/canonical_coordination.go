@@ -267,6 +267,8 @@ func (e *canonicalExecutor) choir(
 	// publication, not between individual captures.
 	e.checkLifetime(instruction.Span)
 
+	e.checkObservationPublication(instruction.Span)
+
 	// All workers and their lifetime cleanup have
 	// completed. Publish collectively in source order.
 	for index, undertaking := range instruction.Body {
