@@ -505,6 +505,15 @@ func (p *structuralParser) instruction() Instruction {
 
 		p.closePassage("WEAVE")
 
+	case p.word("SUSTAIN"):
+		p.take()
+		p.expectWord("ALTAR")
+		result.Kind = SustainAltar
+
+	case p.word("ALTAR"):
+		result.Kind = AltarBlock
+		result.Altar = p.altarDeclaration()
+
 	case p.word("SUMMON"):
 		result = p.invocation()
 

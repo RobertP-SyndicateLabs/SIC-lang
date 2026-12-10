@@ -58,7 +58,26 @@ const ChoirBlock InstructionKind = "CHOIR_BLOCK"
 // coordination group.
 const MaxChoirUndertakings = 256
 
+const AltarBlock InstructionKind = "ALTAR_BLOCK"
+
+const SustainAltar InstructionKind = "SUSTAIN_ALTAR"
+
+type AltarDeclaration struct {
+	Address string
+	Routes  []AltarRoute
+	Span    Span
+}
+
+type AltarRoute struct {
+	Method string
+	Path   string
+	Answer *Expression
+	Work   string
+	Span   Span
+}
+
 type Instruction struct {
+	Altar      *AltarDeclaration
 	Recovery   []Instruction
 	Seal       *Expression
 	Invisible  bool

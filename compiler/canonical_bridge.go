@@ -194,6 +194,7 @@ type canonicalResult struct {
 }
 
 type canonicalExecutor struct {
+	altarOwner    *CanonicalAltarService
 	lifetime      executionLifetime
 	boundedSteps  bool
 	stepAllowance int
@@ -229,6 +230,17 @@ func ExecuteCanonicalContext(
 	ctx context.Context,
 	source, name string,
 	output io.Writer,
+) error {
+	return executeCanonicalWithOwner(
+		ctx, source, name, output, nil,
+	)
+}
+
+func executeCanonicalWithOwner(
+	ctx context.Context,
+	source, name string,
+	output io.Writer,
+	owner *CanonicalAltarService,
 ) (err error) {
 	lifetime := newExecutionLifetime(ctx)
 
@@ -247,10 +259,11 @@ func ExecuteCanonicalContext(
 	}
 
 	executor := &canonicalExecutor{
-		lifetime: lifetime,
-		name:     name,
-		output:   output,
-		works:    make(map[string]*canonical.Undertaking),
+		altarOwner: owner,
+		lifetime:   lifetime,
+		name:       name,
+		output:     output,
+		works:      make(map[string]*canonical.Undertaking),
 	}
 
 	for i := range manuscript.Works {
@@ -272,6 +285,20 @@ func ExecuteCanonicalContext(
 	}()
 
 	main := executor.works["MAIN"]
+
+	// Reject unsupported host ownership before
+	// executing any manuscript instruction.
+	if owner == nil {
+		for _, instruction := range main.Body {
+			if instruction.Kind == canonical.AltarBlock {
+				executor.fail(
+					"C1-R019",
+					instruction.Span,
+					fmt.Errorf("ALTAR requires explicit host ownership"),
+				)
+			}
+		}
+	}
 
 	executor.invoke(
 		main,
@@ -534,6 +561,16 @@ func (e *canonicalExecutor) instruction(
 	e.tick(instruction.Span)
 
 	switch instruction.Kind {
+
+	case canonical.SustainAltar:
+		e.sustainCanonicalAltar(instruction)
+		return canonicalResult{}
+
+	case canonical.AltarBlock:
+		e.activateCanonicalAltar(
+			instruction, frame,
+		)
+		return canonicalResult{}
 
 	case canonical.Establishment:
 		value, tainted := e.evaluate(

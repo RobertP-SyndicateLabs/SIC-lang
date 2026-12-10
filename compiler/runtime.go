@@ -375,7 +375,7 @@ func RunFile(path string) error {
 	}
 
 	if grammar == grammarCanonical {
-		return ExecuteCanonical(src, path, os.Stdout)
+		return runCanonicalCLI(src, path, os.Stdout)
 	}
 
 	lx := NewLexer(src, path)

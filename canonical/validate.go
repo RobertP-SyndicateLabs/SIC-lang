@@ -214,6 +214,9 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 }
 
 func (v *semanticValidator) undertaking(work *Undertaking) {
+	v.validateAltarPlacement(
+		work.Body, work.Name == "MAIN",
+	)
 	scope := newBindingScope(nil)
 	scope.ownsLifetime = true
 
@@ -291,6 +294,15 @@ func (v *semanticValidator) instruction(
 	depth int,
 ) bool {
 	switch instruction.Kind {
+
+	case SustainAltar:
+		// Placement and predecessor validation
+		// are handled by validateAltarPlacement.
+		return false
+
+	case AltarBlock:
+		v.validateAltar(instruction, scope)
+		return false
 
 	case Establishment:
 		actual := v.expression(
