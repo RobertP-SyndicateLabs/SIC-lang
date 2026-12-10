@@ -1,0 +1,159 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL CoreObservatory.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Capacity MUST YIELD INTEGER:
+
+    BESTOW 120
+
+CEASE WORK.
+
+WORK Demand MUST YIELD INTEGER:
+
+    BESTOW 85
+
+CEASE WORK.
+
+WORK Temperature MUST YIELD INTEGER:
+
+    BESTOW 42
+
+CEASE WORK.
+
+WORK ThermalLimit MUST YIELD INTEGER:
+
+    BESTOW 80
+
+CEASE WORK.
+
+WORK CapacityReserve MUST YIELD INTEGER:
+
+    CHOIR:
+        SUMMON WORK Capacity TO YIELD SIGIL capacity
+        SUMMON WORK Demand TO YIELD SIGIL demand
+    CEASE CHOIR
+
+    BESTOW capacity - demand
+
+CEASE WORK.
+
+WORK ThermalMargin MUST YIELD INTEGER:
+
+    CHOIR:
+        SUMMON WORK Temperature TO YIELD SIGIL temperature
+        SUMMON WORK ThermalLimit TO YIELD SIGIL thermal_limit
+    CEASE CHOIR
+
+    BESTOW thermal_limit - temperature
+
+CEASE WORK.
+
+WORK AssessCapacity WITH SIGIL reserve AS INTEGER MUST YIELD TEXT:
+
+    DISCERN reserve IS GREATER THAN 0:
+        BESTOW "AVAILABLE"
+    OTHERWISE:
+        BESTOW "EXHAUSTED"
+    CEASE DISCERN
+
+CEASE WORK.
+
+WORK AssessThermal WITH SIGIL margin AS INTEGER MUST YIELD TEXT:
+
+    DISCERN margin IS GREATER THAN 0:
+        BESTOW "NOMINAL"
+    OTHERWISE:
+        BESTOW "CRITICAL"
+    CEASE DISCERN
+
+CEASE WORK.
+
+WORK ObserveCapacity MUST YIELD TEXT:
+
+    WEAVE:
+        SUMMON WORK CapacityReserve TO YIELD SIGIL reserve
+        SUMMON WORK AssessCapacity WITH SIGIL reserve TO YIELD SIGIL assessment
+    CEASE WEAVE
+
+    BESTOW assessment
+
+CEASE WORK.
+
+WORK ObserveThermal MUST YIELD TEXT:
+
+    WEAVE:
+        SUMMON WORK ThermalMargin TO YIELD SIGIL margin
+        SUMMON WORK AssessThermal WITH SIGIL margin TO YIELD SIGIL assessment
+    CEASE WEAVE
+
+    BESTOW assessment
+
+CEASE WORK.
+
+WORK ObserveIntegrity MUST YIELD TEXT:
+
+    CHOIR:
+        SUMMON WORK CapacityReserve TO YIELD SIGIL reserve
+        SUMMON WORK ThermalMargin TO YIELD SIGIL margin
+    CEASE CHOIR
+
+    DISCERN reserve IS GREATER THAN 0 AND margin IS GREATER THAN 0:
+        BESTOW "STABLE"
+    OTHERWISE:
+        BESTOW "CRITICAL"
+    CEASE DISCERN
+
+CEASE WORK.
+
+WORK MAIN:
+
+    CHOIR:
+        SUMMON WORK Capacity TO YIELD SIGIL capacity
+        SUMMON WORK Demand TO YIELD SIGIL demand
+        SUMMON WORK Temperature TO YIELD SIGIL temperature
+        SUMMON WORK ThermalLimit TO YIELD SIGIL thermal_limit
+        SUMMON WORK CapacityReserve TO YIELD SIGIL reserve
+        SUMMON WORK ThermalMargin TO YIELD SIGIL margin
+        SUMMON WORK ObserveIntegrity TO YIELD SIGIL integrity
+    CEASE CHOIR
+
+    ALTAR AT "127.0.0.1:15080":
+
+        ROUTE GET "/health" TO ANSWER "ALIVE"
+        ROUTE GET "/source" TO ANSWER "SIMULATED"
+        ROUTE GET "/capacity" TO WORK ObserveCapacity
+        ROUTE GET "/thermal" TO WORK ObserveThermal
+        ROUTE GET "/integrity" TO WORK ObserveIntegrity
+
+    CEASE ALTAR
+
+    SAY: "CORE OBSERVATORY"
+    SAY: "SOURCE: SIMULATED"
+
+    SAY: "CAPACITY"
+    SAY: capacity
+
+    SAY: "DEMAND"
+    SAY: demand
+
+    SAY: "AVAILABLE RESERVE"
+    SAY: reserve
+
+    SAY: "TEMPERATURE"
+    SAY: temperature
+
+    SAY: "THERMAL LIMIT"
+    SAY: thermal_limit
+
+    SAY: "THERMAL MARGIN"
+    SAY: margin
+
+    SAY: integrity
+
+    SAY: "ALTAR ACTIVE"
+
+    SUSTAIN ALTAR
+
+CEASE WORK.
