@@ -1051,3 +1051,14 @@ reference/Core-Observatory/SHA256SUMS.
 
 Recover governing decisions from DECISIONS.md.
 Next: observation acquisition and refinement.
+
+
+## Live CORE OBSERVATORY recovery checkpoint
+
+Implementation: 7344fd0ab06e57de93544d19f7b23dee9438b4b5.
+Application: examples/CoreObservatoryLive.sic.
+Evidence: 96 permanent reports, 10 manifests.
+Observation archive: reference/Observation-Acquisition.
+
+Recover governing responsibilities from DECISIONS.md.
+Next: application refinement and architectural unification.

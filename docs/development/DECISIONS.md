@@ -1420,3 +1420,80 @@ of the Unified Computational Mastery Objective.
 
 Comparative excellence remains an engineering objective.
 Public release remains unauthorized.
+
+
+## N3.2 - Computational observation and live CORE OBSERVATORY
+
+Implementation revision: 7344fd0ab06e57de93544d19f7b23dee9438b4b5.
+
+Canonical OBSERVE is contextual before a TEXT operand.
+Existing Observe identifiers and the global keyword
+inventory remain preserved.
+
+The initial observation provider uses bounded read-only
+Linux proc/sysfs acquisition with explicit metric identity,
+units, exact INTEGER representation, provenance and
+acquisition intervals.
+
+Production CLI observation requires explicit authorization:
+
+    sic run --observe examples/CoreObservatoryLive.sic
+
+Ordinary execution receives no implicit acquisition
+authorization. Authorized execution acquires lazily.
+
+A computational observation scope accepts at most one
+snapshot. CHOIR consumers share that scope. Independent
+ALTAR requests receive separate scopes and inherit the
+acquisition authorization rather than MAIN's snapshot.
+
+Expired and failed acquisitions are not automatically
+replaced within a scope. The initial maximum acquisition
+age is five seconds from acquisition start.
+
+Qualification:
+- 16,640 synthetic observed HTTP requests.
+- 65 repeated observed service lifecycles.
+- 384 concurrent live application HTTP probes.
+- 16 actual measured CLI computations.
+- 16 additional exact live canonical computations.
+- SIGINT and SIGTERM graceful termination.
+- Two actual application listener releases.
+- Four GOMAXPROCS configurations.
+- Complete regression and vet passed.
+
+The interrupted shutdown campaign remains archived.
+Explicit qualification-client transport ownership
+resolved the observed test failures without extending
+the shutdown deadline or changing production code.
+General persistent-connection lifecycle qualification
+remains an obligation.
+
+The original simulated Observatory remains unchanged.
+The live Observatory uses measured memory availability
+and selected CPU thermal readings.
+
+Its configured reserve of 524288 KiB and thermal
+threshold of 80000 mdegC are experimental application
+policies, not manufacturer-certified safety limits.
+
+Remaining obligations include:
+- Observation-derived value provenance and freshness
+  across frozen registration environments.
+- Freshness enforcement at final transport publication.
+- Fine-grained acquisition authorization.
+- Cancellation around potentially blocking host reads.
+- Persistent executable-level regression harnesses.
+- Portable provider profiles and independent race testing.
+- Complete grammar and semantic documentation alignment.
+- Computational economy and comparative qualification.
+
+The present qualification does not establish general
+hardware attestation, simultaneous physical sampling,
+universal observation freshness, safety certification,
+or comparative language superiority.
+
+Next: live Observatory refinement and complete
+architectural unification.
+
+Public release remains unauthorized.

@@ -1530,3 +1530,15 @@ Next: observation acquisition and application
 refinement, followed by architectural unification.
 
 See docs/development/DECISIONS.md.
+
+
+## Live CORE OBSERVATORY milestone
+
+N3.2 observation architecture qualified and integrated.
+Implementation: 7344fd0ab06e57de93544d19f7b23dee9438b4b5.
+
+Canonical OBSERVE, explicit CLI authorization and
+independent ALTAR acquisition are established.
+
+Next: application refinement and architectural unification.
+See docs/development/DECISIONS.md for outstanding obligations.

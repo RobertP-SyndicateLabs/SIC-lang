@@ -1538,3 +1538,14 @@ Compiler modifications: zero.
 
 Next: observation acquisition and refinement.
 Public release unauthorized.
+
+
+## Live CORE OBSERVATORY checkpoint
+
+Implementation: 7344fd0ab06e57de93544d19f7b23dee9438b4b5.
+Tracked repository files: 244.
+Permanent evidence reports: 96.
+
+Both simulated and live applications are preserved.
+Live execution requires explicit observation authorization.
+Public release remains unauthorized.
