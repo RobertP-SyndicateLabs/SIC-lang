@@ -1508,3 +1508,19 @@ Next: canonical ALTAR networking.
 Independent race qualification remains pending.
 
 Authoritative contract: DECISIONS.md.
+
+
+## Current canonical networking checkpoint
+
+Implementation: c7c29d8e65663740061c7e37802a5f42b1f02fcf.
+Tracked files: 233.
+Permanent evidence reports: 86.
+
+Essential canonical networking integrated within
+qualified scope.
+
+Next: N3 CORE OBSERVATORY.
+Independent race qualification remains pending.
+Historical local executable remains unchanged.
+
+Authoritative contract: DECISIONS.md.

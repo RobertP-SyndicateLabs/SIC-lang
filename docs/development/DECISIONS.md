@@ -1262,3 +1262,113 @@ application objective, not a restriction on SIC's
 Unified Computational Mastery Objective.
 
 Public release remains unauthorized.
+
+
+## N2 - Essential canonical ALTAR networking
+
+Implementation revision: c7c29d8e65663740061c7e37802a5f42b1f02fcf.
+
+Canonical ALTAR and ROUTE declarations extend the
+existing canonical parser, AST and semantic validator.
+
+Canonical networking uses the existing R4 service,
+atomic route registry, bounded admission, transport
+policy, computational lifetime, retained storage and
+governed response delivery mechanisms.
+
+No independent canonical networking engine exists.
+
+Initial bounded contract:
+
+ALTAR AT TEXT:
+    ROUTE METHOD TEXT TO ANSWER expression
+    ROUTE METHOD TEXT TO WORK undertaking
+CEASE ALTAR
+
+GET, POST, PUT and DELETE are supported.
+Inline ANSWER expressions require TEXT.
+Mapped WORK requires an unsealed parameterless
+undertaking yielding TEXT.
+
+One ALTAR declaration is permitted in direct MAIN.
+The service address uses a numeric IP or localhost
+with an explicit numeric port.
+
+Registration captures an independent visible snapshot.
+Inherited response controls are excluded.
+Historical raw request bindings are not injected
+into the canonical typed namespace.
+
+Every request receives independent computational
+execution accounting and lifetime.
+Mapped WORK retains its isolated lexical root.
+Routed SAY output is presently discarded.
+Protected explicit result delivery is rejected.
+Ordinary route failures produce opaque HTTP errors.
+
+ALTAR activation returns computational control.
+SUSTAIN ALTAR is an optional explicit lifetime operation,
+permitted once, after ALTAR, as the final direct MAIN
+instruction.
+
+The host owns the service through an explicit handle.
+MAIN completion does not implicitly destroy a service
+returned through the host API.
+
+The ordinary canonical CLI owns service cleanup.
+SIGINT and SIGTERM are observed through host cancellation.
+The CLI uses an independent 15-second graceful shutdown
+deadline and returns success for orderly cancellation
+when cleanup succeeds.
+
+Canonical grammar selection remains authoritative.
+The historical execution branch is preserved.
+
+Qualification of the final cumulative candidate:
+
+1,089 grammar and semantic specimen executions;
+9,075 targeted networking HTTP regression probes;
+34 actual CLI processes;
+400 additional CLI HTTP probes;
+16 graceful signal terminations;
+32 CLI listener release checks.
+
+Complete regression and vet passed.
+Twelve shared infrastructure files remained identical
+to the synchronized baseline.
+
+Essential canonical networking is complete within
+the qualified scope.
+
+Outstanding responsibilities include:
+
+- Unexpected listener failure propagation qualification.
+- Canonical admission saturation and active cancellation.
+- Shutdown with prolonged active requests.
+- Explicit canonical request-data declarations.
+- Canonical response metadata expression.
+- Route pattern and namespace compatibility refinement.
+- Exceptional host cleanup behavior.
+- Comprehensive information-flow qualification.
+- Independent compatible-host race qualification.
+- Comparative performance, memory and energy qualification.
+- Consolidated canonical grammar reference maintenance.
+- Permanent executable subprocess test harness preservation.
+
+The current policies are bounded implementation
+decisions, not final universal language limitations.
+
+Next: N3 - CORE OBSERVATORY.
+
+CORE OBSERVATORY shall become a standalone canonical
+application demonstrating the cooperation of SIC-Lang
+computational and governing mechanisms.
+
+Fixed computational specimens must not be represented
+as actual hardware measurements.
+
+The Unified Computational Mastery Objective and
+mandatory Optimization and Comparative Excellence Gate
+remain authoritative.
+
+Public release remains unauthorized.

@@ -1510,3 +1510,13 @@ See docs/development/DECISIONS.md.
 
 Next: N2 canonical ALTAR networking, followed by
 CORE OBSERVATORY.
+
+
+## Canonical networking milestone
+
+N2 qualified and integrated: c7c29d8e65663740061c7e37802a5f42b1f02fcf.
+
+Authoritative contract: docs/development/DECISIONS.md.
+
+Next: N3 CORE OBSERVATORY, followed by continued
+architectural unification.

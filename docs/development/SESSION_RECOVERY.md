@@ -1026,3 +1026,16 @@ Recover governing decisions from DECISIONS.md.
 
 Next: canonical ALTAR networking.
 Public release unauthorized.
+
+
+## Canonical networking recovery checkpoint
+
+Implementation: c7c29d8e65663740061c7e37802a5f42b1f02fcf.
+
+External evidence: 86 reports and the
+reference/Canonical-Networking manifest.
+
+Recover governing decisions from DECISIONS.md.
+
+Next: N3 CORE OBSERVATORY.
+Public release unauthorized.
