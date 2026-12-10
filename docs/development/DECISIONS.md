@@ -1531,3 +1531,32 @@ be fabricated or interpreted as successful assessments.
 
 Independent review and human learnability qualification
 remain necessary. Public release remains unauthorized.
+
+
+## N3.3b - Observation availability
+
+Implementation: 747389a6d27c9d3693880f13d0867bd4f7f1a25e.
+
+Memory and thermal acquisition outcomes are retained
+independently within one observation interval.
+
+Canonical availability observations return AVAILABLE,
+UNAVAILABLE or INVALID. Failed numerical consumption
+remains prohibited. Authorization and scope freshness
+remain mandatory.
+
+Complete Observatory reports retain their 14-field format.
+Partial reports omit failed numerical groups and return
+INDETERMINATE as their combined assessment.
+
+Qualification includes 44,032 partial reports,
+64,800 canonical availability HTTP probes,
+37,632 complete reporting probes and 258 live reports.
+Complete regression and vet passed.
+
+Evidence: reference/Observation-Availability.
+
+Remaining: dependency-specific acquisition, provenance
+and freshness closure, architectural unification,
+documentation consolidation and comparative qualification.
+Public release remains unauthorized.

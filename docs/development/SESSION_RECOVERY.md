@@ -1069,3 +1069,10 @@ Next: application refinement and architectural unification.
 Implementation: f41d3a2b83f4caa8ce8431da9834bfc3e136be07.
 Evidence: 100 reports, 11 manifests.
 Next: observation availability and governance closure.
+
+
+## N3.3b recovery checkpoint
+
+Implementation: 747389a6d27c9d3693880f13d0867bd4f7f1a25e.
+104 permanent reports, 12 evidence manifests.
+Next: dependency-specific acquisition and freshness closure.

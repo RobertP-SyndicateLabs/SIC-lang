@@ -1549,3 +1549,10 @@ See docs/development/DECISIONS.md for outstanding obligations.
 Qualified and integrated at implementation f41d3a2b83f4caa8ce8431da9834bfc3e136be07.
 Next: observation availability and governance closure,
 followed by architectural unification.
+
+
+## N3.3b availability checkpoint
+
+Implementation: 747389a6d27c9d3693880f13d0867bd4f7f1a25e.
+Independent observation outcomes established.
+Next: acquisition economy and governance closure.
