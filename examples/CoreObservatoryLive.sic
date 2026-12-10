@@ -25,7 +25,8 @@ CEASE WORK.
 WORK MemoryAssessment MUST YIELD TEXT:
     SUMMON WORK MemoryAvailable TO YIELD SIGIL available
 
-    DISCERN available > 524288:
+    SUMMON WORK MemoryReserve TO YIELD SIGIL reserve
+    DISCERN available > reserve:
         BESTOW "ABOVE CONFIGURED RESERVE"
     OTHERWISE:
         BESTOW "AT OR BELOW CONFIGURED RESERVE"
@@ -35,7 +36,8 @@ CEASE WORK.
 WORK ThermalAssessment MUST YIELD TEXT:
     SUMMON WORK ThermalMaximum TO YIELD SIGIL maximum
 
-    DISCERN maximum < 80000:
+    SUMMON WORK ThermalThreshold TO YIELD SIGIL threshold
+    DISCERN maximum < threshold:
         BESTOW "BELOW CONFIGURED THRESHOLD"
     OTHERWISE:
         BESTOW "AT OR ABOVE CONFIGURED THRESHOLD"
@@ -48,11 +50,57 @@ WORK IntegrityAssessment MUST YIELD TEXT:
         SUMMON WORK ThermalMaximum TO YIELD SIGIL maximum
     CEASE CHOIR
 
-    DISCERN available > 524288 AND maximum < 80000:
+    SUMMON WORK MemoryReserve TO YIELD SIGIL reserve
+    SUMMON WORK ThermalThreshold TO YIELD SIGIL threshold
+    DISCERN available > reserve AND maximum < threshold:
         BESTOW "WITHIN CONFIGURED POLICY"
     OTHERWISE:
         BESTOW "OUTSIDE CONFIGURED POLICY"
     CEASE DISCERN
+CEASE WORK.
+
+WORK MemoryReserve MUST YIELD INTEGER:
+    BESTOW 524288
+CEASE WORK.
+
+WORK ThermalThreshold MUST YIELD INTEGER:
+    BESTOW 80000
+CEASE WORK.
+
+WORK NumericalReport MUST YIELD TEXT:
+    SIGIL provider BE OBSERVE "source"
+    SIGIL provenance BE OBSERVE "provenance"
+    SIGIL total BE OBSERVE "memory.total"
+    SIGIL available BE OBSERVE "memory.available"
+    SIGIL maximum BE OBSERVE "cpu.temperature.maximum"
+    SIGIL minimum BE OBSERVE "cpu.temperature.minimum"
+    SIGIL sensors BE OBSERVE "cpu.sensor.count"
+
+    CHOIR:
+        SUMMON WORK MemoryReserve TO YIELD SIGIL reserve
+        SUMMON WORK ThermalThreshold TO YIELD SIGIL threshold
+        SUMMON WORK IntegrityAssessment TO YIELD SIGIL assessment
+    CEASE CHOIR
+
+    SIGIL occupied BE total - available
+    SIGIL memory_margin BE available - reserve
+    SIGIL thermal_margin BE threshold - maximum
+    SIGIL spread BE maximum - minimum
+    SIGIL field0 BE "provider=" + provider
+    SIGIL field1 BE ";provenance=" + provenance
+    SIGIL field2 BE ";memory_total_KiB=" + TEXT(total)
+    SIGIL field3 BE ";memory_available_KiB=" + TEXT(available)
+    SIGIL field4 BE ";memory_not_available_KiB=" + TEXT(occupied)
+    SIGIL field5 BE ";memory_reserve_KiB=" + TEXT(reserve)
+    SIGIL field6 BE ";memory_margin_KiB=" + TEXT(memory_margin)
+    SIGIL field7 BE ";cpu_maximum_mdegC=" + TEXT(maximum)
+    SIGIL field8 BE ";cpu_minimum_mdegC=" + TEXT(minimum)
+    SIGIL field9 BE ";cpu_spread_mdegC=" + TEXT(spread)
+    SIGIL field10 BE ";cpu_threshold_mdegC=" + TEXT(threshold)
+    SIGIL field11 BE ";cpu_margin_mdegC=" + TEXT(thermal_margin)
+    SIGIL field12 BE ";cpu_sensor_count=" + TEXT(sensors)
+    SIGIL field13 BE ";assessment=" + assessment
+    BESTOW field0 + field1 + field2 + field3 + field4 + field5 + field6 + field7 + field8 + field9 + field10 + field11 + field12 + field13
 CEASE WORK.
 
 WORK MAIN:
@@ -63,6 +111,7 @@ WORK MAIN:
         ROUTE GET "/memory" TO WORK MemoryAssessment
         ROUTE GET "/thermal" TO WORK ThermalAssessment
         ROUTE GET "/integrity" TO WORK IntegrityAssessment
+        ROUTE GET "/report" TO WORK NumericalReport
     CEASE ALTAR
 
     SAY: "CORE OBSERVATORY LIVE"

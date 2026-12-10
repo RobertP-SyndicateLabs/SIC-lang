@@ -753,6 +753,21 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case TextRealizationExpression:
+		actual := v.expression(
+			e.Right,
+			scope,
+			depth+1,
+		)
+
+		v.requireType(
+			actual,
+			"INTEGER",
+			e.Span,
+		)
+
+		return "TEXT"
+
 	case ObservationExpression:
 		kind, valid := ObservationMetricType(e.Value)
 

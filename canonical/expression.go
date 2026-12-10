@@ -195,6 +195,29 @@ func (p *structuralParser) prefix(
 }
 
 func (p *structuralParser) primary() *Expression {
+	if p.word("TEXT") {
+		start := p.take().Span.Start
+
+		p.expect(LParen)
+		p.groups++
+
+		operand := p.expression(1)
+
+		p.skipLines()
+		end := p.expect(RParen).Span.End
+
+		p.groups--
+
+		return &Expression{
+			Kind:  TextRealizationExpression,
+			Right: operand,
+			Span: Span{
+				Start: start,
+				End:   end,
+			},
+		}
+	}
+
 	if p.at(Identifier) &&
 		strings.EqualFold(p.current().Value, "OBSERVE") &&
 		p.index+1 < len(p.tokens) &&
