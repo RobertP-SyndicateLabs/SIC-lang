@@ -1500,3 +1500,13 @@ lifetime contract and Unified Computational Mastery Objective.
 
 Next: N1.3c response provenance, canonical ALTAR,
 then CORE OBSERVATORY.
+
+
+## Response governance milestone
+
+N1.3c qualified and integrated: a74a06532095215d53fe72e000cfe044e2da0899.
+
+See docs/development/DECISIONS.md.
+
+Next: N2 canonical ALTAR networking, followed by
+CORE OBSERVATORY.

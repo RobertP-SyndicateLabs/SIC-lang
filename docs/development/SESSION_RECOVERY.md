@@ -1013,3 +1013,16 @@ reference/Computational-Lifetime manifest.
 
 Next implementation: N1.3c response provenance.
 Public release unauthorized.
+
+
+## Response governance recovery checkpoint
+
+Implementation: a74a06532095215d53fe72e000cfe044e2da0899.
+
+External evidence: 79 reports and the
+reference/Response-Governance manifest.
+
+Recover governing decisions from DECISIONS.md.
+
+Next: canonical ALTAR networking.
+Public release unauthorized.

@@ -1192,3 +1192,73 @@ result does not qualify this newer implementation.
 Next: N1.3c - Governed response provenance and delivery.
 
 Public release remains unauthorized.
+
+
+## N1.3c - Essential governed response delivery
+
+Implementation revision: a74a06532095215d53fe72e000cfe044e2da0899.
+
+Historical ALTAR request environments exclude inherited
+response-control bindings while preserving ordinary
+visible inheritance through CEA.
+
+Explicit response establishment distinguishes initializer
+taint from destination invisibility.
+
+Response eligibility is retained with sigilEntry.
+Unqualified raw, numerical and arithmetic replacements
+do not inherit previous response eligibility.
+
+Invocation argument transfer resets response eligibility.
+Dedicated invocation-specific behavioral qualification
+remains outstanding.
+
+Binding snapshots retain complete payload and marker
+representations with independent existence flags.
+Exact restoration preserves predecessor representation,
+including retained numerical values and eligibility.
+
+Both historical ALTAR route forms use shared prepared
+response delivery. Validation precedes commitment.
+Ambiguous normalized header identities are rejected.
+Host-managed transport framing remains host-owned.
+
+Informational statuses are not final response commitments.
+Bodies are suppressed for statuses 204, 205 and 304.
+Existing empty override and content-type policies remain.
+
+Computational lifetime is checked before successful
+response commitment. Transport failure after commitment
+does not initiate a second response.
+
+Qualification:
+500 targeted top-level test executions;
+5,052 actual HTTP probes;
+4,752 complete representation trials;
+9,504 restoration operations.
+
+Complete regression, vet and integrated requalification
+passed. Five shared infrastructure files were preserved.
+
+Essential historical response governance is complete
+within the qualified scope.
+
+This is not a comprehensive information-flow security
+model. Implicit flows, additional invocation boundaries,
+transport expiry, independent race qualification and
+representation memory costs remain outstanding.
+
+Next: N2 - Canonical ALTAR networking.
+
+Canonical networking must build upon the existing
+R4 service lifecycle, route registry, admission,
+computational lifetime, storage and governed response
+delivery architecture.
+
+No independent canonical networking engine is authorized.
+
+CORE OBSERVATORY remains the principal integrated
+application objective, not a restriction on SIC's
+Unified Computational Mastery Objective.
+
+Public release remains unauthorized.
