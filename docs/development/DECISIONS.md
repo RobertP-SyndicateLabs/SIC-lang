@@ -1372,3 +1372,51 @@ mandatory Optimization and Comparative Excellence Gate
 remain authoritative.
 
 Public release remains unauthorized.
+
+
+## N3.1 - CORE OBSERVATORY standalone application
+
+Application revision: 3e961a2bc493d46c43e86b7740467a75c4154fff.
+
+CORE OBSERVATORY is implemented in
+examples/CoreObservatory.sic using canonical SIC-Lang.
+
+The application combines typed WORK invocation,
+retained exact INTEGER arithmetic, CHOIR coordination,
+WEAVE sequencing, conditional assessment, ALTAR
+external reporting and explicit SUSTAIN lifetime.
+
+No compiler or runtime modifications were required.
+
+Qualification:
+- Nine operational scenarios.
+- 5,787 actual HTTP probes.
+- Eight concurrent clients per scenario.
+- Nine graceful terminations and listener releases.
+- Exact expanded-integer reserve and deficit.
+- Complete existing regression and vet passed.
+
+The initial application uses fixed simulated inputs.
+Its classification is STABLE only when both capacity
+reserve and thermal margin are strictly positive.
+
+The service is bound to loopback by default.
+The application does not acquire hardware telemetry,
+accept dynamic measurement updates, or establish a
+general operational safety model.
+
+Independent endpoint assessments currently recompute
+their results. Computational economy and coherent
+measurement acquisition remain refinement obligations.
+
+N3.1 establishes a standalone integrated application
+within the qualified scope.
+
+Next: observation acquisition, coherent input handling,
+application refinement and architectural unification.
+
+CORE OBSERVATORY is a proving ground, not the ceiling
+of the Unified Computational Mastery Objective.
+
+Comparative excellence remains an engineering objective.
+Public release remains unauthorized.

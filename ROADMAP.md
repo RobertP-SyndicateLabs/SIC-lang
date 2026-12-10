@@ -1520,3 +1520,13 @@ Authoritative contract: docs/development/DECISIONS.md.
 
 Next: N3 CORE OBSERVATORY, followed by continued
 architectural unification.
+
+
+## CORE OBSERVATORY application milestone
+
+N3.1 qualified and integrated: 3e961a2bc493d46c43e86b7740467a75c4154fff.
+
+Next: observation acquisition and application
+refinement, followed by architectural unification.
+
+See docs/development/DECISIONS.md.

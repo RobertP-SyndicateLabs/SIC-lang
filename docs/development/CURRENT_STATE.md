@@ -1524,3 +1524,17 @@ Independent race qualification remains pending.
 Historical local executable remains unchanged.
 
 Authoritative contract: DECISIONS.md.
+
+
+## Current CORE OBSERVATORY checkpoint
+
+Application revision: 3e961a2bc493d46c43e86b7740467a75c4154fff.
+Tracked files: 234.
+Permanent evidence reports: 87.
+
+Standalone canonical application qualified.
+Measurement source: simulated.
+Compiler modifications: zero.
+
+Next: observation acquisition and refinement.
+Public release unauthorized.

@@ -1039,3 +1039,15 @@ Recover governing decisions from DECISIONS.md.
 
 Next: N3 CORE OBSERVATORY.
 Public release unauthorized.
+
+
+## CORE OBSERVATORY recovery checkpoint
+
+Application revision: 3e961a2bc493d46c43e86b7740467a75c4154fff.
+
+Application: examples/CoreObservatory.sic.
+External evidence: 87 permanent reports and
+reference/Core-Observatory/SHA256SUMS.
+
+Recover governing decisions from DECISIONS.md.
+Next: observation acquisition and refinement.
