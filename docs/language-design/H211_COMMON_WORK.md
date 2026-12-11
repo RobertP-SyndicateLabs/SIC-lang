@@ -49,3 +49,19 @@ BE establishes, BECOMES would mutate. Preserve human usability trials.
 Final combined independent review, INVISIBLE confidentiality contract,
 observation freshness defect and explicit ownership delegation decision
 remain open. No new optimization campaign.
+
+## Native qualification checkpoints
+
+H.2.11a: 482c10a5b87a61601ccece232580c6f9d76ee32d
+Evidence: SIC-H211-OUTCOME.U2GLx0.txt
+SHA256: 96e050d8fe34086e9853922eb10d602b12ef3e8c0fcd8d83e94e05c2d4823e87
+Native exit 0: coherent return capture, exact representation, protection,
+return and integrated regressions, complete regression, vet and preservation.
+
+H.2.11b: ddcc6a3430b580a1c20f0e9e86318d13bf252987
+Evidence: SIC-H211-AUTHORITY.fZANjd.txt
+SHA256: d0e104a5e88aac5fe16cd4fda033b1837471dd47e44ac41bd02ded8899cb17ac
+Native exit 0: explicit authority at historical body boundary, direct and
+borrowed admission, absent/wrong credential rejection, correct admission,
+storage isolation, complete regression, vet and preservation.
+Neither candidate adopted. No authoritative branch modified.
