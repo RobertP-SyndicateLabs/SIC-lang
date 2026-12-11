@@ -491,11 +491,20 @@ func (e *canonicalExecutor) invoke(
 			)
 		}
 
-		e.establish(
-			frame,
+		if _, _, exists := frame.resolve(parameter.Name); exists {
+			e.fail(
+				"C1-R002", parameter.Span,
+				fmt.Errorf("duplicate runtime binding"),
+			)
+		}
+
+		// Type matching above excludes invalid values. Preserve the
+		// lexical duplicate check and transfer protection without
+		// conferring external response-publication eligibility.
+		bindInvocationParameter(
+			frame.sigils,
 			parameter.Name,
-			arguments[i].value,
-			parameter.Span,
+			canonicalEntry(arguments[i].value),
 			arguments[i].tainted,
 		)
 	}
