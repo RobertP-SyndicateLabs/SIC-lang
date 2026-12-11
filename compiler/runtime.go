@@ -215,11 +215,25 @@ func presentedSeal(seal string) invocationAuthority {
 //     because its two checks disagreed on trimming.)
 //   - Interior whitespace is ordinary credential content.
 func sealAuthorizes(w *WorkDecl, authority invocationAuthority) bool {
-	if w == nil || !w.Sealed {
+	if w == nil {
 		return true
 	}
 
-	want := w.SealToken
+	return invocationSealAuthorizes(
+		w.Sealed, w.SealToken, authority,
+	)
+}
+
+// invocationSealAuthorizes governs invocation independently
+// of manuscript grammar and declaration representation.
+func invocationSealAuthorizes(
+	sealed bool,
+	want string,
+	authority invocationAuthority,
+) bool {
+	if !sealed {
+		return true
+	}
 	if want == "" || strings.TrimSpace(want) != want {
 		return false
 	}

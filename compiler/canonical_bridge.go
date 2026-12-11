@@ -456,7 +456,7 @@ func (e *canonicalExecutor) invoke(
 	// Authority is the explicitly supplied seal only, held
 	// as a runtime-owned invocationAuthority value and never
 	// placed in SIGIL storage. It is checked by the shared
-	// sealAuthorizes rule used by the legacy runtime.
+	// invocationSealAuthorizes rule used by both grammars.
 	// No implicit authority is inherited by later calls.
 	if work.Sealed {
 		authority := noInvocationAuthority
@@ -465,13 +465,9 @@ func (e *canonicalExecutor) invoke(
 			authority = presentedSeal(suppliedSeal[0])
 		}
 
-		declaration := &WorkDecl{
-			Name:      work.Name,
-			Sealed:    true,
-			SealToken: work.SealToken,
-		}
-
-		if !sealAuthorizes(declaration, authority) {
+		if !invocationSealAuthorizes(
+			work.Sealed, work.SealToken, authority,
+		) {
 			e.fail(
 				"C1-R013",
 				span,
