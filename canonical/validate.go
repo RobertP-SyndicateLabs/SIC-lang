@@ -210,6 +210,7 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 	}
 
 	if len(main.Parameters) != 0 || len(main.Context) != 0 ||
+		main.BroadContext || len(main.RequiredContext) != 0 ||
 		main.ReturnType != "" || main.Sealed {
 
 		v.fail(
@@ -238,6 +239,17 @@ func (v *semanticValidator) undertaking(work *Undertaking) {
 			parameter.Type,
 			parameter.Span,
 		)
+	}
+
+	if work.BroadContext {
+		if len(work.Context) != 0 || len(work.RequiredContext) == 0 {
+			v.fail(InvalidSemanticNode, work.Span, "invalid broad contextual contract")
+		}
+		for _, dependency := range work.RequiredContext {
+			v.establish(scope, dependency.Name, dependency.Type, dependency.Span)
+		}
+	} else if len(work.RequiredContext) != 0 {
+		v.fail(InvalidSemanticNode, work.Span, "MUST KNOW requires broad context")
 	}
 
 	if len(work.Context) != 0 {
@@ -694,6 +706,17 @@ func (v *semanticValidator) invocation(
 			target.Parameters[i].Type,
 			argument.Span,
 		)
+	}
+
+	if instruction.BroadContext != target.BroadContext ||
+		(instruction.BroadContext && len(instruction.Context) != 0) {
+		v.fail(InvalidArity, instruction.Span, "context acquisition does not match WORK")
+	}
+	if instruction.BroadContext {
+		for _, dependency := range target.RequiredContext {
+			actual := v.binding(scope, dependency.Name, instruction.Span)
+			v.requireType(actual, dependency.Type, instruction.Span)
+		}
 	}
 
 	if len(instruction.Context) != len(target.Context) {
