@@ -38,6 +38,7 @@ type bindingScope struct {
 	ownsLifetime  bool
 	parent        *bindingScope
 	values        map[string]string
+	context       map[string]bool
 }
 
 func newBindingScope(parent *bindingScope) *bindingScope {
@@ -57,6 +58,16 @@ func (s *bindingScope) hasCoreFrame() bool {
 	return false
 }
 
+// isContext resolves read-only context through nested lexical scopes.
+func (s *bindingScope) isContext(name string) bool {
+	for current := s; current != nil; current = current.parent {
+		if _, exists := current.values[name]; exists {
+			return current.context[name]
+		}
+	}
+	return false
+}
+
 func (s *bindingScope) lookup(name string) (string, bool) {
 	for current := s; current != nil; current = current.parent {
 		if value, ok := current.values[name]; ok {
@@ -68,8 +79,9 @@ func (s *bindingScope) lookup(name string) (string, bool) {
 }
 
 type semanticValidator struct {
-	source string
-	works  map[string]*Undertaking
+	source         string
+	works          map[string]*Undertaking
+	pendingContext *Span
 }
 
 // Check recognizes and statically validates a manuscript.
@@ -106,6 +118,9 @@ func Check(source, name string) (
 	}()
 
 	validator.manuscript(manuscript)
+	if validator.pendingContext != nil {
+		validator.fail(InvalidSemanticNode, *validator.pendingContext, "contextual dependencies are not yet executable")
+	}
 
 	return manuscript, nil
 }
@@ -198,13 +213,13 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 		)
 	}
 
-	if len(main.Parameters) != 0 ||
+	if len(main.Parameters) != 0 || len(main.Context) != 0 ||
 		main.ReturnType != "" || main.Sealed {
 
 		v.fail(
 			InvalidEntryPoint,
 			main.Span,
-			"MAIN cannot declare parameters, a return obligation or a seal",
+			"MAIN cannot declare parameters, context, a return obligation or a seal",
 		)
 	}
 
@@ -214,8 +229,9 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 }
 
 func (v *semanticValidator) undertaking(work *Undertaking) {
-	if len(work.Context) != 0 {
-		v.fail(InvalidSemanticNode, work.Span, "contextual dependencies are not yet executable")
+	if len(work.Context) != 0 && v.pendingContext == nil {
+		span := work.Span
+		v.pendingContext = &span
 	}
 	v.validateAltarPlacement(
 		work.Body, work.Name == "MAIN",
@@ -230,6 +246,14 @@ func (v *semanticValidator) undertaking(work *Undertaking) {
 			parameter.Type,
 			parameter.Span,
 		)
+	}
+
+	if len(work.Context) != 0 {
+		scope.context = make(map[string]bool, len(work.Context))
+		for _, dependency := range work.Context {
+			v.establish(scope, dependency.Name, dependency.Type, dependency.Span)
+			scope.context[dependency.Name] = true
+		}
 	}
 
 	terminates := v.passage(
@@ -308,6 +332,9 @@ func (v *semanticValidator) instruction(
 		return false
 
 	case Establishment:
+		if scope.isContext(instruction.Name) {
+			v.fail(DuplicateBinding, instruction.Span, "contextual binding cannot be replaced")
+		}
 		actual := v.expression(
 			instruction.Expression, scope, 0,
 		)
@@ -399,6 +426,9 @@ func (v *semanticValidator) instruction(
 		)
 
 	case Mutation:
+		if scope.isContext(instruction.Name) {
+			v.fail(InvalidSemanticNode, instruction.Span, "contextual binding is read-only")
+		}
 		expected := v.binding(
 			scope,
 			instruction.Name,
@@ -620,8 +650,9 @@ func (v *semanticValidator) invocation(
 	instruction Instruction,
 	scope *bindingScope,
 ) {
-	if len(instruction.Context) != 0 {
-		v.fail(InvalidSemanticNode, instruction.Span, "contextual invocation is not yet executable")
+	if len(instruction.Context) != 0 && v.pendingContext == nil {
+		span := instruction.Span
+		v.pendingContext = &span
 	}
 
 	target, exists := v.works[instruction.Name]
@@ -676,6 +707,25 @@ func (v *semanticValidator) invocation(
 			target.Parameters[i].Type,
 			argument.Span,
 		)
+	}
+
+	if len(instruction.Context) != len(target.Context) {
+		v.fail(InvalidArity, instruction.Span, "context selection count does not match WORK")
+	}
+	if len(target.Context) != 0 {
+		required := make(map[string]string, len(target.Context))
+		for _, dependency := range target.Context {
+			required[dependency.Name] = dependency.Type
+		}
+		for _, selection := range instruction.Context {
+			kind, exists := required[selection.Name]
+			if !exists {
+				v.fail(InvalidSemanticNode, selection.Span, "undeclared or duplicate contextual selection")
+			}
+			actual := v.binding(scope, selection.Name, selection.Span)
+			v.requireType(actual, kind, selection.Span)
+			delete(required, selection.Name)
+		}
 	}
 
 	if instruction.Capture == "" {
