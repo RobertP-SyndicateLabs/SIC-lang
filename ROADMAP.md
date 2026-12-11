@@ -1563,3 +1563,28 @@ Next: acquisition economy and governance closure.
 Implementation: e5611b029d99ec6d4769aab6242d8ef59b9e2a71.
 Dependency-specific observation acquisition established.
 Next: observation provenance and freshness closure.
+
+
+## Gate H - Language-first architectural convergence
+
+N3.3c synchronized foundation:
+4aa58db11bdd9e7bf59fa70f692fecfb510d8819.
+
+Advance essential SIC-Lang architecture.
+
+Working sequence:
+
+- H.1: Architectural convergence inventory.
+- H.2: WORK invocation and inheritance reconciliation.
+- H.3: Relative mutation and expression facilities.
+- H.4: Remaining historical capability reconciliation.
+- H.5: Governing and metadata integrity.
+- H.6: CLI and semantic contract convergence.
+- H.7: Integrated architectural qualification.
+- I: Runic architecture and faithful Distillation.
+
+Consolidate related increments where appropriate.
+Application-specific optimization is nonblocking.
+
+All mandatory pre-release qualification obligations
+remain in force.

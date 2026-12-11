@@ -1587,3 +1587,38 @@ Excellence Gate. No energy or external superiority claim.
 
 Next: observation provenance and freshness closure.
 Public release remains unauthorized.
+
+
+## Principle of Language Primacy
+
+Status: Creator-directed development prioritization.
+
+SIC-Lang is one unified general-purpose computational
+language built upon its accumulated R4 foundation.
+
+Applications demonstrate and qualify the language.
+No individual application shall dictate its architecture.
+
+Prioritize semantic correctness, governing integrity,
+architectural convergence and essential capabilities.
+
+Optimization, strengthening and enhancement shall
+proceed incrementally throughout development.
+
+Speculative optimization shall not unnecessarily
+delay essential architectural progression.
+
+The mandatory Optimization and Comparative Excellence
+Gate remains in force before authorized public release.
+
+CORE OBSERVATORY remains a representative application.
+
+The demonstrated observation freshness limitation
+remains an outstanding semantic obligation.
+Resolve it through general computational architecture.
+
+Preserve existing qualification evidence and rejected
+experimental alternatives.
+
+Continue toward architectural unification, Runic
+representation and faithful Distillation.
