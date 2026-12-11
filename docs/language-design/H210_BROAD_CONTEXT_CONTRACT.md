@@ -24,7 +24,7 @@ Candidate notation for Creator consideration:
 
     WORK Assess
         DRAWING UPON VISIBLE SIGILS
-        REQUIRING SIGIL capacity AS INTEGER
+        MUST KNOW SIGIL capacity AS INTEGER
         MUST YIELD INTEGER:
         SET capacity TO capacity - 20
         BESTOW capacity
@@ -34,8 +34,8 @@ Candidate notation for Creator consideration:
         DRAWING UPON VISIBLE SIGILS
         TO YIELD SIGIL reserve
 
-REQUIRING is a proposed contextual interface phrase, not adopted
-vocabulary. Local mutation affects only the independent invocation
+MUST KNOW is the Creator-approved contextual dependency vocabulary.
+Grammar implementation and semantic qualification remain pending. Local mutation affects only the independent invocation
 environment. An inherited selective read-only binding remains read-only;
 broad selection cannot be used to erase its classification. Ordinary
 explicit parameter transfer remains separately governed. No implicit
@@ -76,17 +76,20 @@ confidentiality. Observation freshness remains open. Neither broad
 selection nor typed dependencies may be treated as a declassification
 or validity renewal mechanism. Resolve under H.3/H.5 and adoption gates.
 
-## Vocabulary refinement (pending Creator ratification)
+## Vocabulary decision (Creator approved)
 
 The Creator requested more esoteric, arcane or sacred vocabulary for
-REQUIRING. Preferred candidate: MUST KNOW SIGIL capacity AS INTEGER.
+REQUIRING. Approved expression: MUST KNOW SIGIL capacity AS INTEGER.
 This expresses a mandatory typed dependency, not acquisition, ownership,
 mutation permission, authority or disclosure permission. MUST KNOW and
 MUST YIELD express input and result obligations respectively.
 Alternatives considered: BEHOLDEN TO (ambiguous obligation), BOUND TO
 (alias/ownership ambiguity), BY NECESSITY OF (verbose), REQUIRING
 (precise but conventional). No lexical reservation or parser change
-until the vocabulary is explicitly settled.
+until the grammar and semantic contract are implemented and qualified.
 
 The grammar-independent realization experiment may proceed without
 choosing the final wording. It must remain inactive in invocation.
+
+Creator approved MUST KNOW on 2026-12-11. BEHOLD and BEHOLDEN remain
+potential vocabulary for other responsibilities; neither is reserved.
