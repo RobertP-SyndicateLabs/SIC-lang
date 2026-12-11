@@ -21,7 +21,8 @@ func TestInvocationOutcomeConvergence(t *testing.T) {
 			var result canonicalResult = typedExecutionReturn(tc.value)
 			var historical executionOutcome = result
 
-			if !historical.returned || historical.canonical == nil {
+			if !historical.returned || historical.canonical != nil ||
+				historical.inline.kind == valueInvalid {
 				t.Fatal("explicit typed return was lost")
 			}
 			if !historical.typedValue().identical(tc.value) {
@@ -30,6 +31,10 @@ func TestInvocationOutcomeConvergence(t *testing.T) {
 			expected, err := tc.value.render()
 			if err != nil {
 				t.Fatal(err)
+			}
+			entry := historical.retainedEntry()
+			if entry.canonical == nil || !entry.canonical.identical(tc.value) {
+				t.Fatal("storage realization changed typed identity")
 			}
 			if historical.text() != expected {
 				t.Fatal("textual delivery changed")
@@ -49,6 +54,7 @@ func TestInvocationOutcomeConvergenceNoImplicitCoercion(t *testing.T) {
 		{"RawNumericReturn", executionOutcome{returned: true, value: "42"}},
 		{"RawBooleanReturn", executionOutcome{returned: true, value: "false"}},
 		{"NonReturnPayload", executionOutcome{canonical: &value}},
+		{"NonReturnInlinePayload", executionOutcome{inline: value}},
 		{"InvalidTypedReturn", typedExecutionReturn(sicValue{})},
 	}
 
@@ -78,4 +84,15 @@ func BenchmarkInvocationOutcomeConvergence(b *testing.B) {
 			}
 		}
 	})
+}
+
+func TestInvocationOutcomeConvergenceRetainedReference(t *testing.T) {
+	value := valueFromInt64(42)
+	outcome := executionOutcome{returned: true, canonical: &value}
+	if outcome.retainedEntry().canonical != &value {
+		t.Fatal("retained identity was reconstructed")
+	}
+	if !outcome.typedValue().identical(value) {
+		t.Fatal("retained typed identity changed")
+	}
 }
