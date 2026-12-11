@@ -13,14 +13,16 @@ type Manuscript struct {
 }
 
 type Undertaking struct {
-	Sealed     bool
-	SealToken  string
-	Name       string
-	Parameters []Parameter
-	Context    []Parameter
-	ReturnType string
-	Body       []Instruction
-	Span       Span
+	BroadContext    bool
+	RequiredContext []Parameter
+	Sealed          bool
+	SealToken       string
+	Name            string
+	Parameters      []Parameter
+	Context         []Parameter
+	ReturnType      string
+	Body            []Instruction
+	Span            Span
 }
 
 type Parameter struct {
@@ -85,21 +87,22 @@ type AltarRoute struct {
 }
 
 type Instruction struct {
-	Altar      *AltarDeclaration
-	Recovery   []Instruction
-	Seal       *Expression
-	Invisible  bool
-	Ephemeral  bool
-	Kind       InstructionKind
-	Name       string
-	Type       string
-	Expression *Expression
-	Arguments  []*Expression
-	Context    []ContextReference
-	Capture    string
-	Branches   []Branch
-	Body       []Instruction
-	Span       Span
+	BroadContext bool
+	Altar        *AltarDeclaration
+	Recovery     []Instruction
+	Seal         *Expression
+	Invisible    bool
+	Ephemeral    bool
+	Kind         InstructionKind
+	Name         string
+	Type         string
+	Expression   *Expression
+	Arguments    []*Expression
+	Context      []ContextReference
+	Capture      string
+	Branches     []Branch
+	Body         []Instruction
+	Span         Span
 }
 
 // A nil Condition identifies a final OTHERWISE branch.
