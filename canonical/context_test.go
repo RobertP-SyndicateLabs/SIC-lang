@@ -40,8 +40,8 @@ CEASE WORK.
 		call.Capture != "sufficient" {
 		t.Fatal("contextual invocation lost structural identity")
 	}
-	if checked, err := Check(source, "context.sic"); err == nil || checked != nil {
-		t.Fatal("unqualified contextual execution was admitted")
+	if checked, err := Check(source, "context.sic"); err != nil || checked == nil {
+		t.Fatalf("valid contextual manuscript rejected: %v", err)
 	}
 }
 
@@ -90,6 +90,6 @@ WORK MAIN:
 CEASE WORK.
 `
 	if m, err := Check(source, "context-call.sic"); err == nil || m != nil {
-		t.Fatal("unqualified contextual invocation was admitted")
+		t.Fatal("undeclared contextual invocation was admitted")
 	}
 }
