@@ -136,6 +136,7 @@ func (v *semanticValidator) validateAltar(
 		if route.Work == "MAIN" ||
 			target.Sealed ||
 			len(target.Parameters) != 0 ||
+			len(target.Context) != 0 ||
 			target.ReturnType != "TEXT" {
 			v.fail(
 				InvalidAltar,
