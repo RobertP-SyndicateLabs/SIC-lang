@@ -4980,8 +4980,9 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 		case TOK_IDENT:
 			// Treat as sigil name (explicit reference = intentional)
 			argFromSigil = tokens[i].Lexeme
-			argEntry, _ = captureSigilEntry(sigils, argFromSigil)
-			argWasInvisible = isInvisibleSigil(sigils, argFromSigil)
+			binding := captureSigilBinding(sigils, argFromSigil)
+			argEntry = binding.entry
+			argWasInvisible = binding.hadInvisible
 			i++
 
 		case TOK_UNUSED:
@@ -5070,8 +5071,7 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 		// Preserve protection on explicitly transferred invisible arguments.
 		// Parameter binding transfers representation,
 		// not external response authority.
-		argEntry.responseEligible = false
-		storeSigilBinding(
+		bindInvocationParameter(
 			childSigils, param, argEntry,
 			argFromSigil != "" && argWasInvisible,
 		)
