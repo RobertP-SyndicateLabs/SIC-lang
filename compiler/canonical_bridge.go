@@ -193,17 +193,6 @@ func canonicalIntegerQuotient(
 // raw text is never implicitly parsed into a canonical value.
 type canonicalResult = executionOutcome
 
-func typedExecutionReturn(value sicValue) executionOutcome {
-	return executionOutcome{returned: true, canonical: &value}
-}
-
-func (outcome executionOutcome) typedValue() sicValue {
-	if !outcome.returned || outcome.canonical == nil {
-		return sicValue{}
-	}
-	return *outcome.canonical
-}
-
 type canonicalExecutor struct {
 	altarOwner    *CanonicalAltarService
 	lifetime      executionLifetime
