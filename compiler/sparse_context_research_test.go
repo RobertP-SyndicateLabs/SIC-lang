@@ -1,7 +1,9 @@
 package compiler
 
 import (
+	"fmt"
 	"maps"
+	"testing"
 )
 
 // Experimental storage-level prototype only. It is not an executor
@@ -68,4 +70,94 @@ func (s *sparseContext) materialize() sigilTable {
 		}
 	}
 	return &sigilEnvironment{entries: entries}
+}
+
+func TestSparseContextDifferential(t *testing.T) {
+	parent := deferredContextFixture(t, 256)
+	eager := visibleSnapshot(parent)
+	sparse := newSparseContext(parent)
+	frozen := maps.Clone(sparse.base.entries)
+	check := func(stage string) {
+		t.Helper()
+		if !maps.Equal(eager.entries, sparse.materialize().entries) {
+			t.Fatalf("%s: materialized representation differs", stage)
+		}
+		if !maps.Equal(frozen, sparse.base.entries) {
+			t.Fatal("immutable generation changed")
+		}
+	}
+	check("initial")
+	before := sparse.capture("value0")
+	writeSigilEntry(parent, "value0", "parent changed")
+	check("parent mutation")
+	storeSigilBinding(eager, "value0", sigilEntry{raw: "local"}, true)
+	sparse.store("value0", sigilEntry{raw: "local"}, true)
+	check("protected mutation")
+	if captureSigilBinding(eager, "value0") != sparse.capture("value0") {
+		t.Fatal("protected capture differs")
+	}
+	deleteSigilEntry(eager, "EMPTY")
+	sparse.change("EMPTY", sigilEntry{}, false)
+	check("deletion")
+	restoreSigilBinding(eager, "value0", before)
+	sparse.restore("value0", before)
+	check("restoration")
+	bindInvocationParameter(eager, sicResponseBodySigil, sigilEntry{raw: "new"}, false)
+	sparse.store(sicResponseBodySigil, sigilEntry{raw: "new"}, false)
+	check("parameter")
+	if !maps.Equal(visibleSnapshot(eager).entries, newSparseContext(sparse.materialize()).base.entries) {
+		t.Fatal("nested visible generation differs")
+	}
+}
+
+var sparseContextSink *sparseContext
+
+func BenchmarkSparseContextResearch(b *testing.B) {
+	for _, n := range []int{16, 256, 4096} {
+		b.Run(fmt.Sprintf("Bindings%d", n), func(b *testing.B) {
+			parent := deferredContextFixture(b, n)
+			_ = acquireVisibleGeneration(parent)
+			for _, workload := range []string{"Write", "Restore", "WriteMaterialize"} {
+				for _, policy := range []string{"Eager", "Deferred", "Sparse"} {
+					b.Run(workload+"/"+policy, func(b *testing.B) {
+						b.ReportAllocs()
+						for i := 0; i < b.N; i++ {
+							if policy == "Sparse" {
+								child := newSparseContext(parent)
+								if workload == "Restore" {
+									saved := child.capture("value0")
+									child.store("value0", sigilEntry{raw: "temporary"}, true)
+									child.restore("value0", saved)
+								} else {
+									child.store("ARG", sigilEntry{raw: "42"}, false)
+								}
+								if workload == "WriteMaterialize" {
+									deferredContextBenchmarkSink = child.materialize()
+								}
+								sparseContextSink = child
+							} else {
+								var child sigilTable
+								if policy == "Eager" {
+									child = visibleSnapshot(parent)
+								} else {
+									child = deferredVisibleSnapshot(parent)
+								}
+								if workload == "Restore" {
+									saved := captureSigilBinding(child, "value0")
+									storeSigilBinding(child, "value0", sigilEntry{raw: "temporary"}, true)
+									restoreSigilBinding(child, "value0", saved)
+								} else {
+									bindInvocationParameter(child, "ARG", sigilEntry{raw: "42"}, false)
+								}
+								if workload == "WriteMaterialize" {
+									child = snapshotSigilEntries(child)
+								}
+								deferredContextBenchmarkSink = child
+							}
+						}
+					})
+				}
+			}
+		})
+	}
 }
