@@ -412,7 +412,7 @@ func (e *canonicalExecutor) invoke(
 	span canonical.Span,
 	suppliedSeal ...string,
 ) canonicalResult {
-	return e.invokeWithContext(work, arguments, span, nil, nil, suppliedSeal...)
+	return e.invokeWithContext(work, arguments, span, nil, nil, false, suppliedSeal...)
 }
 
 func (e *canonicalExecutor) invokeWithContext(
@@ -421,6 +421,7 @@ func (e *canonicalExecutor) invokeWithContext(
 	span canonical.Span,
 	caller *canonicalFrame,
 	selections []canonical.ContextReference,
+	broad bool,
 	suppliedSeal ...string,
 ) canonicalResult {
 	e.tick(span)
@@ -475,7 +476,35 @@ func (e *canonicalExecutor) invokeWithContext(
 		}
 	}
 
+	if broad != work.BroadContext ||
+		(broad && (caller == nil || len(selections) != 0 || len(work.Context) != 0 || len(work.RequiredContext) == 0)) ||
+		(!broad && len(work.RequiredContext) != 0) {
+		e.fail("C1-R005", span, fmt.Errorf("invalid contextual acquisition"))
+	}
+
 	frame := newCanonicalFrame(nil)
+	if broad {
+		frame = broadInvocationContext(caller)
+		e.checkLifetime(span)
+		if err := validateBroadDependencies(frame, work.RequiredContext); err != nil {
+			e.fail("C1-R005", span, err)
+		}
+		// Keep undeclared acquired bindings outside the ordinary lexical
+		// namespace. This increment exposes only the typed interface.
+		// Dynamic access to the broader environment is not yet admitted.
+		admitted := newCanonicalFrame(nil)
+		for _, dependency := range work.RequiredContext {
+			binding := captureSigilBinding(frame.sigils, dependency.Name)
+			bindInvocationParameter(admitted.sigils, dependency.Name, binding.entry, false)
+			if frame.context[dependency.Name] {
+				if admitted.context == nil {
+					admitted.context = make(map[string]bool)
+				}
+				admitted.context[dependency.Name] = true
+			}
+		}
+		frame = admitted
+	}
 	frame.beginLifetime()
 	defer frame.restoreLifetime()
 
@@ -508,7 +537,9 @@ func (e *canonicalExecutor) invokeWithContext(
 		)
 	}
 
-	e.realizeInvocationContext(frame, caller, work, selections, span)
+	if !broad {
+		e.realizeInvocationContext(frame, caller, work, selections, span)
+	}
 
 	result := e.passage(work.Body, frame)
 
@@ -613,6 +644,9 @@ func (e *canonicalExecutor) instruction(
 				instruction.Name,
 			)
 
+			if exists && owner.context[instruction.Name] {
+				e.fail("C1-R003", instruction.Span, fmt.Errorf("contextual binding is read-only"))
+			}
 			if !exists {
 				owner = frame
 			} else if previous.canonical == nil ||
@@ -839,6 +873,7 @@ func (e *canonicalExecutor) instruction(
 			instruction.Span,
 			frame,
 			instruction.Context,
+			instruction.BroadContext,
 			suppliedSeal...,
 		)
 
