@@ -207,6 +207,31 @@ func (p *structuralParser) optionalWord(word string) bool {
 	return false
 }
 
+// optionalDrawingUpon recognizes a contextual phrase only at a clause
+// boundary. Neither component becomes a globally reserved keyword.
+func (p *structuralParser) optionalDrawingUpon() bool {
+	saved := p.index
+	p.skipLines()
+
+	if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "DRAWING") {
+		p.index = saved
+		return false
+	}
+
+	p.take()
+	if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "UPON") {
+		p.fail(ExpectedToken, "expected UPON after DRAWING")
+	}
+	p.take()
+	return true
+}
+
+func (p *structuralParser) contextReference() ContextReference {
+	start := p.expectWord("SIGIL").Span.Start
+	name := p.expect(Identifier).Value
+	return ContextReference{Name: name, Span: p.span(start)}
+}
+
 func (p *structuralParser) manuscript() *Manuscript {
 	p.skipLines()
 	start := p.current().Span.Start
@@ -311,6 +336,18 @@ func (p *structuralParser) undertaking() Undertaking {
 				break
 			}
 
+			p.take()
+			p.skipLines()
+		}
+	}
+
+	if p.optionalDrawingUpon() {
+		p.skipLines()
+		for {
+			result.Context = append(result.Context, p.parameter())
+			if !p.at(Comma) {
+				break
+			}
 			p.take()
 			p.skipLines()
 		}
@@ -642,6 +679,18 @@ func (p *structuralParser) invocation() Instruction {
 				p.skipLines()
 				result.Seal = p.sealArgument()
 			}
+		}
+	}
+
+	if p.optionalDrawingUpon() {
+		p.skipLines()
+		for {
+			result.Context = append(result.Context, p.contextReference())
+			if !p.at(Comma) {
+				break
+			}
+			p.take()
+			p.skipLines()
 		}
 	}
 
