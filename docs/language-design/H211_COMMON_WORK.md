@@ -114,3 +114,13 @@ retain initial syntax failures for B07/B11 and corrected rerun results.
 INVISIBLE contract: decide before H.3 design freezes, not after expression
 and mutation semantics are converged. Observation freshness and explicit
 CORE delegation remain separate obligations. No adoption authorized.
+
+## Creator decision on F1
+
+Creator approved Option B: MUST KNOW defaults to read-only; an explicit
+modifier requires locally mutable detached acquisition. Never upgrade a
+read-only source; statically reject incompatible calls where determinable,
+and enforce the obligation at runtime before target body effects.
+The semantic decision is ratified. Final modifier vocabulary remains
+under Creator consideration (MUTABLE or an alternative). No grammar
+implementation or adoption is authorized by this vocabulary checkpoint.
