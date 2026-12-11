@@ -65,3 +65,15 @@ Native exit 0: explicit authority at historical body boundary, direct and
 borrowed admission, absent/wrong credential rejection, correct admission,
 storage isolation, complete regression, vet and preservation.
 Neither candidate adopted. No authoritative branch modified.
+
+H.2.11c: 5be630ef1fdcc8892589bd2b9cc10ace222cb2e1
+Evidence: SIC-H211-LIFECYCLE.3vchwp.txt
+SHA256: 5f8e91da66e0198804e8867feffd42cd99a0cef54b2f16eeddee8367e0c07037
+Native exit 0: formatting, compilation, owned lifetime success/error/panic,
+nested restoration, exact predecessors, lifetime and invocation regression,
+complete regression, vet and authoritative repository preservation.
+The shared executeOwnedWork boundary is used by both invocation adapters.
+It owns binding lifetime only; separate instruction evaluators and existing
+admission, cancellation, publication and ownership policies remain.
+H.2.11 implementation campaign qualified; H.2.12 independent review pending.
+No adoption authorized.
