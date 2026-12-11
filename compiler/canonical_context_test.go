@@ -1,6 +1,8 @@
 package compiler
 
 import (
+	"bytes"
+	"errors"
 	"testing"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
@@ -82,5 +84,136 @@ func TestCanonicalContextRealizationRejectsInvalidSelection(t *testing.T) {
 			executor.realizeInvocationContext(newCanonicalFrame(nil), caller,
 				&canonical.Undertaking{Context: tc.context}, tc.selections, canonical.Span{})
 		})
+	}
+}
+
+func TestCanonicalDrawingUponExecution(t *testing.T) {
+	cases := []struct {
+		name     string
+		works    string
+		body     string
+		expected string
+	}{
+		{
+			"Selective",
+			`WORK Assess WITH SIGIL demand AS INTEGER
+    DRAWING UPON SIGIL capacity AS INTEGER
+    MUST YIELD INTEGER:
+    BESTOW capacity - demand
+CEASE WORK.
+`,
+			`SIGIL capacity BE 120
+SIGIL demand BE 85
+SUMMON WORK Assess WITH SIGIL demand
+    DRAWING UPON SIGIL capacity TO YIELD SIGIL reserve
+SAY: reserve
+SAY: capacity`,
+			"35\n120\n",
+		},
+		{
+			"MultipleExact",
+			`WORK Assess DRAWING UPON SIGIL capacity AS INTEGER, SIGIL demand AS INTEGER
+    MUST YIELD INTEGER:
+    BESTOW capacity - demand
+CEASE WORK.
+`,
+			`SIGIL capacity BE 18446744073709551616
+SIGIL demand BE 1
+SUMMON WORK Assess DRAWING UPON SIGIL demand, SIGIL capacity TO YIELD SIGIL reserve
+SAY: reserve`,
+			"18446744073709551615\n",
+		},
+		{
+			"Protected",
+			`WORK Assess DRAWING UPON SIGIL capacity AS INTEGER:
+    SAY: capacity
+    SAY: capacity + 1
+CEASE WORK.
+`,
+			`INVISIBLE SIGIL capacity BE 120
+SUMMON WORK Assess DRAWING UPON SIGIL capacity`,
+			"[REDACTED]\n[REDACTED]\n",
+		},
+		{
+			"Nested",
+			`WORK Inner DRAWING UPON SIGIL capacity AS INTEGER MUST YIELD INTEGER:
+    BESTOW capacity + 1
+CEASE WORK.
+WORK Outer DRAWING UPON SIGIL capacity AS INTEGER MUST YIELD INTEGER:
+    SUMMON WORK Inner DRAWING UPON SIGIL capacity TO YIELD SIGIL result
+    BESTOW result
+CEASE WORK.
+`,
+			`SIGIL capacity BE 120
+SUMMON WORK Outer DRAWING UPON SIGIL capacity TO YIELD SIGIL result
+SAY: result`,
+			"121\n",
+		},
+		{
+			"Chamber",
+			`WORK Assess DRAWING UPON SIGIL capacity AS INTEGER:
+    CHAMBER:
+        SAY: capacity
+    CEASE CHAMBER
+CEASE WORK.
+`,
+			`SIGIL capacity BE 120
+SUMMON WORK Assess DRAWING UPON SIGIL capacity
+SAY: capacity`,
+			"120\n120\n",
+		},
+		{
+			"Weave",
+			`WORK Assess DRAWING UPON SIGIL capacity AS INTEGER MUST YIELD INTEGER:
+    BESTOW capacity + 1
+CEASE WORK.
+`,
+			`SIGIL capacity BE 120
+WEAVE:
+    SUMMON WORK Assess DRAWING UPON SIGIL capacity TO YIELD SIGIL result
+CEASE WEAVE
+SAY: result`,
+			"121\n",
+		},
+		{
+			"Choir",
+			`WORK Assess DRAWING UPON SIGIL capacity AS INTEGER MUST YIELD INTEGER:
+    BESTOW capacity + 1
+CEASE WORK.
+`,
+			`SIGIL capacity BE 120
+CHOIR:
+    SUMMON WORK Assess DRAWING UPON SIGIL capacity TO YIELD SIGIL result
+    SUMMON WORK Assess DRAWING UPON SIGIL capacity TO YIELD SIGIL other
+CEASE CHOIR
+SAY: result
+SAY: other`,
+			"121\n121\n",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := canonicalTestHeader + tc.works + "WORK MAIN:\n" + tc.body + "\nCEASE WORK.\n"
+			canonicalExecuteFixture(t, source, tc.expected)
+		})
+	}
+}
+
+func TestCanonicalDrawingUponProtectedReturn(t *testing.T) {
+	source := canonicalTestHeader + `
+WORK Assess DRAWING UPON SIGIL capacity AS INTEGER MUST YIELD INTEGER:
+    BESTOW capacity
+CEASE WORK.
+WORK MAIN:
+    INVISIBLE SIGIL capacity BE 120
+    SUMMON WORK Assess DRAWING UPON SIGIL capacity TO YIELD SIGIL result
+    SAY: result
+CEASE WORK.
+`
+	var output bytes.Buffer
+	err := ExecuteCanonical(source, "context-protected.sic", &output)
+	var failure *CanonicalRuntimeError
+	if !errors.As(err, &failure) || failure.Code != "C1-R012" || output.Len() != 0 {
+		t.Fatalf("protected context escaped: %v %q", err, output.String())
 	}
 }
