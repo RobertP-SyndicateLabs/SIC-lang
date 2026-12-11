@@ -1573,6 +1573,22 @@ type executionOutcome struct {
 
 // typedExecutionReturn carries a newly computed value without allocating
 // a separate retained object solely for return propagation.
+// retainedExecutionReturn preserves exact historical representation and
+// applies protection from the same coherent binding observation.
+func retainedExecutionReturn(binding bindingSnapshot) executionOutcome {
+	if !binding.existed {
+		return executionOutcome{}
+	}
+	if binding.hadInvisible {
+		return executionOutcome{returned: true, value: sicRedacted}
+	}
+	return executionOutcome{
+		returned:  true,
+		value:     binding.entry.raw,
+		canonical: binding.entry.canonical,
+	}
+}
+
 func typedExecutionReturn(value sicValue) executionOutcome {
 	return executionOutcome{returned: true, inline: value}
 }
@@ -2791,8 +2807,8 @@ func execSendBackOutcome(prog *Program, tokens []Token, i int, sigils sigilTable
 			)
 		}
 		name := tokens[i].Lexeme
-		entry, ok := captureSigilEntry(sigils, name)
-		if !ok {
+		binding := captureSigilBinding(sigils, name)
+		if !binding.existed {
 			if inOmenTry(sigils) {
 				return executionOutcome{}, i, &omenError{name: "missing"}
 			}
@@ -2808,18 +2824,7 @@ func execSendBackOutcome(prog *Program, tokens []Token, i int, sigils sigilTable
 			i++
 		}
 
-		// Redact if invisible
-		if isInvisibleSigil(sigils, name) {
-			return executionOutcome{
-				returned: true,
-				value:    sicRedacted,
-			}, i, nil
-		}
-		return executionOutcome{
-			returned:  true,
-			value:     entry.raw,
-			canonical: entry.canonical,
-		}, i, nil
+		return retainedExecutionReturn(binding), i, nil
 	}
 
 	// General: SEND BACK <expr>.
