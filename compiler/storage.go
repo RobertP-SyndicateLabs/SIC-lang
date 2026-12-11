@@ -107,6 +107,16 @@ func transferSigilEntry(
 	storeSigilBinding(dst, name, entry, false)
 }
 
+// bindInvocationParameter transfers computational representation and
+// protection, never response-publication eligibility. The invocation
+// caller remains responsible for admission and parameter validation.
+func bindInvocationParameter(
+	dst sigilTable, name string, entry sigilEntry, protect bool,
+) {
+	entry.responseEligible = false
+	storeSigilBinding(dst, name, entry, protect)
+}
+
 // storeSigilBinding replaces the exact payload representation.
 // A false protection request preserves existing metadata.
 // A true protection request establishes the historical marker.
