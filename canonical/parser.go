@@ -226,6 +226,19 @@ func (p *structuralParser) optionalDrawingUpon() bool {
 	return true
 }
 
+// VISIBLE SIGILS is contextual vocabulary, not globally reserved.
+func (p *structuralParser) optionalVisibleSigils() bool {
+	if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "VISIBLE") {
+		return false
+	}
+	p.take()
+	if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "SIGILS") {
+		p.fail(ExpectedToken, "expected SIGILS after VISIBLE")
+	}
+	p.take()
+	return true
+}
+
 func (p *structuralParser) contextReference() ContextReference {
 	start := p.expectWord("SIGIL").Span.Start
 	name := p.expect(Identifier).Value
@@ -343,13 +356,33 @@ func (p *structuralParser) undertaking() Undertaking {
 
 	if p.optionalDrawingUpon() {
 		p.skipLines()
-		for {
-			result.Context = append(result.Context, p.parameter())
-			if !p.at(Comma) {
-				break
+		if p.optionalVisibleSigils() {
+			result.BroadContext = true
+			if !p.optionalWord("MUST") {
+				p.fail(ExpectedToken, "expected MUST KNOW after broad context")
+			}
+			if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "KNOW") {
+				p.fail(ExpectedToken, "expected KNOW after MUST")
 			}
 			p.take()
 			p.skipLines()
+			for {
+				result.RequiredContext = append(result.RequiredContext, p.parameter())
+				if !p.at(Comma) {
+					break
+				}
+				p.take()
+				p.skipLines()
+			}
+		} else {
+			for {
+				result.Context = append(result.Context, p.parameter())
+				if !p.at(Comma) {
+					break
+				}
+				p.take()
+				p.skipLines()
+			}
 		}
 	}
 
@@ -684,13 +717,17 @@ func (p *structuralParser) invocation() Instruction {
 
 	if p.optionalDrawingUpon() {
 		p.skipLines()
-		for {
-			result.Context = append(result.Context, p.contextReference())
-			if !p.at(Comma) {
-				break
+		if p.optionalVisibleSigils() {
+			result.BroadContext = true
+		} else {
+			for {
+				result.Context = append(result.Context, p.contextReference())
+				if !p.at(Comma) {
+					break
+				}
+				p.take()
+				p.skipLines()
 			}
-			p.take()
-			p.skipLines()
 		}
 	}
 
