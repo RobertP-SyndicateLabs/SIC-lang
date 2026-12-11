@@ -61,6 +61,7 @@ func (e *CanonicalOmen) Error() string {
 // is introduced.
 type canonicalFrame struct {
 	ownedCores map[string]bool
+	context    map[string]bool
 	temporary  map[*canonicalFrame]ephemeralScope
 	parent     *canonicalFrame
 	sigils     sigilTable
@@ -424,6 +425,17 @@ func (e *canonicalExecutor) invoke(
 	span canonical.Span,
 	suppliedSeal ...string,
 ) canonicalResult {
+	return e.invokeWithContext(work, arguments, span, nil, nil, suppliedSeal...)
+}
+
+func (e *canonicalExecutor) invokeWithContext(
+	work *canonical.Undertaking,
+	arguments []canonicalArgument,
+	span canonical.Span,
+	caller *canonicalFrame,
+	selections []canonical.ContextReference,
+	suppliedSeal ...string,
+) canonicalResult {
 	e.tick(span)
 
 	if e.calls >= canonicalMaxCalls {
@@ -509,6 +521,8 @@ func (e *canonicalExecutor) invoke(
 		)
 	}
 
+	e.realizeInvocationContext(frame, caller, work, selections, span)
+
 	result := e.passage(work.Body, frame)
 
 	if work.ReturnType != "" {
@@ -578,6 +592,9 @@ func (e *canonicalExecutor) instruction(
 		return canonicalResult{}
 
 	case canonical.Establishment:
+		if owner, _, exists := frame.resolve(instruction.Name); exists && owner.context[instruction.Name] {
+			e.fail("C1-R002", instruction.Span, fmt.Errorf("contextual binding cannot be replaced"))
+		}
 		value, tainted := e.evaluate(
 			instruction.Expression,
 			frame,
@@ -668,6 +685,10 @@ func (e *canonicalExecutor) instruction(
 				instruction.Span,
 				fmt.Errorf("mutation changes binding type"),
 			)
+		}
+
+		if owner.context[instruction.Name] {
+			e.fail("C1-R003", instruction.Span, fmt.Errorf("contextual binding is read-only"))
 		}
 
 		// R4 assignment preserves preexisting invisibility.
@@ -824,10 +845,12 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		result := e.invoke(
+		result := e.invokeWithContext(
 			target,
 			arguments,
 			instruction.Span,
+			frame,
+			instruction.Context,
 			suppliedSeal...,
 		)
 
