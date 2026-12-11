@@ -739,6 +739,7 @@ func (e *canonicalExecutor) instruction(
 		// resolves into the independent snapshot.
 		child := newCanonicalFrame(nil)
 		child.sigils = canonicalChamberSnapshot(frame)
+		child.context = canonicalContextSnapshot(frame)
 		child.ownedCores = make(map[string]bool)
 
 		child.beginLifetime()
