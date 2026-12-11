@@ -142,7 +142,7 @@ func TestObservatoryPartialReporting(t *testing.T) {
 				observationHTTP(t, address,
 					"/thermal/state", 200, thermal+"\n")
 
-				if filesystem.memoryReads.Load() != 133 {
+				if filesystem.memoryReads.Load() != 131 {
 					t.Fatal("endpoint acquisition mismatch")
 				}
 

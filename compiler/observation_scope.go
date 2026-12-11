@@ -32,6 +32,7 @@ type observationScope struct {
 
 	mu          sync.Mutex
 	attempted   bool
+	acquired    observationDependencies
 	observation *canonicalObservation
 	failure     error
 }
@@ -84,7 +85,7 @@ func (s *observationScope) freshnessLocked() error {
 		return s.failure
 	}
 
-	if s.observation == nil {
+	if s.observation == nil || !s.attempted {
 		return nil
 	}
 
@@ -116,49 +117,10 @@ func (s *observationScope) obtain(
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-
-	if !s.attempted {
-		s.attempted = true
-
-		authorization := s.authorization
-
-		if authorization.provenance != "MEASURED" &&
-			authorization.provenance != "SIMULATED" {
-
-			s.failure = errObservationInvalid
-		} else {
-			snapshot, err :=
-				authorization.provider.acquirePartial(ctx)
-
-			if err != nil {
-				s.failure = err
-			} else {
-				s.observation = &canonicalObservation{
-					snapshot:       snapshot.snapshot,
-					memoryFailure:  snapshot.memory.failure,
-					thermalFailure: snapshot.thermal.failure,
-					provenance:     authorization.provenance,
-				}
-			}
-		}
-	}
-
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-
-	if err := s.freshnessLocked(); err != nil {
-		return nil, err
-	}
-
-	if s.observation == nil {
-		return nil, errObservationUnavailable
-	}
-
-	return s.observation, nil
+	return s.obtainDependenciesLocked(
+		ctx, observationMemoryDependency|
+			observationThermalDependency,
+	)
 }
 
 func observationPublicationError(

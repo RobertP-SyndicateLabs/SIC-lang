@@ -324,7 +324,7 @@ func TestObservationScopeActualHTTP(t *testing.T) {
 	}
 
 	if output.String() != "SIMULATED\n" ||
-		filesystem.memoryReads.Load() != 1 {
+		filesystem.memoryReads.Load() != 0 || filesystem.opens.Load() != 0 {
 		t.Fatal("incorrect startup acquisition")
 	}
 
@@ -337,11 +337,11 @@ func TestObservationScopeActualHTTP(t *testing.T) {
 		)
 	}
 
-	if filesystem.memoryReads.Load() != 1 {
+	if filesystem.memoryReads.Load() != 0 || filesystem.opens.Load() != 0 {
 		t.Fatal("health route acquired observations")
 	}
 
-	// MAIN has already acquired its snapshot.
+	// MAIN has consumed metadata without acquiring hardware.
 	// Change the fixture before issuing observed requests.
 	fixture["sys/class/thermal/thermal_zone1/temp"].Data =
 		[]byte("51000\n")
@@ -373,7 +373,7 @@ func TestObservationScopeActualHTTP(t *testing.T) {
 
 	group.Wait()
 
-	expected := int64(1 + workers*rounds*2)
+	expected := int64(workers * rounds)
 
 	if filesystem.memoryReads.Load() != expected {
 		t.Fatalf(

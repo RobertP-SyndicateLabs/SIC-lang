@@ -143,7 +143,7 @@ CEASE WORK.
 
 	if output.String() != "occupied=1\n" ||
 		filesystem.memoryReads.Load() != 1 ||
-		filesystem.opens.Load() != 9 {
+		filesystem.opens.Load() != 1 {
 		t.Fatal(
 			"observed realization mismatch",
 			output.String(),

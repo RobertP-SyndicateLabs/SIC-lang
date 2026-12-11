@@ -109,7 +109,7 @@ CEASE WORK.
 					}
 				}
 
-				if filesystem.memoryReads.Load() != 96 {
+				if filesystem.memoryReads.Load() != 32 {
 					t.Fatal("unexpected acquisition count")
 				}
 			})

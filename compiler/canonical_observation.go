@@ -80,13 +80,17 @@ func (e *canonicalExecutor) observationValue(
 	}
 
 	if scope := activeObservationScope(e.lifetime.ctx); scope != nil {
-		var err error
-		authorized, err = scope.obtain(e.lifetime.ctx)
+		value, err := scope.valueFor(
+			e.lifetime.ctx, expression.Value,
+		)
 
 		if err != nil {
 			e.checkLifetime(expression.Span)
 			e.fail("C1-R020", expression.Span, err)
 		}
+
+		e.checkLifetime(expression.Span)
+		return value
 	}
 
 	if authorized == nil {
