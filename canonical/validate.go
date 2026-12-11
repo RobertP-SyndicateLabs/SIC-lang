@@ -79,9 +79,8 @@ func (s *bindingScope) lookup(name string) (string, bool) {
 }
 
 type semanticValidator struct {
-	source         string
-	works          map[string]*Undertaking
-	pendingContext *Span
+	source string
+	works  map[string]*Undertaking
 }
 
 // Check recognizes and statically validates a manuscript.
@@ -118,9 +117,6 @@ func Check(source, name string) (
 	}()
 
 	validator.manuscript(manuscript)
-	if validator.pendingContext != nil {
-		validator.fail(InvalidSemanticNode, *validator.pendingContext, "contextual dependencies are not yet executable")
-	}
 
 	return manuscript, nil
 }
@@ -229,10 +225,6 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 }
 
 func (v *semanticValidator) undertaking(work *Undertaking) {
-	if len(work.Context) != 0 && v.pendingContext == nil {
-		span := work.Span
-		v.pendingContext = &span
-	}
 	v.validateAltarPlacement(
 		work.Body, work.Name == "MAIN",
 	)
@@ -650,11 +642,6 @@ func (v *semanticValidator) invocation(
 	instruction Instruction,
 	scope *bindingScope,
 ) {
-	if len(instruction.Context) != 0 && v.pendingContext == nil {
-		span := instruction.Span
-		v.pendingContext = &span
-	}
-
 	target, exists := v.works[instruction.Name]
 
 	if !exists {
