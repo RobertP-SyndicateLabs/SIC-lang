@@ -80,7 +80,7 @@ func canonicalRouteComputation(
 		work, nil, route.Span,
 	)
 
-	if !result.present {
+	if !result.returned {
 		executor.fail(
 			"C1-R006",
 			route.Span,
@@ -88,7 +88,7 @@ func canonicalRouteComputation(
 		)
 	}
 
-	text, ok := result.value.asText()
+	text, ok := result.typedValue().asText()
 
 	if !ok {
 		executor.fail(
