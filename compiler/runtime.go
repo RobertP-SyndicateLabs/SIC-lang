@@ -5012,24 +5012,6 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 		}
 	}
 
-	// Build child environment:
-	// - inherit only VISIBLE sigils by default
-	// - transfer the argument representation to the first param
-	childSigils := newVisibleSigilSnapshot(sigils)
-
-	// If the callee expects a first parameter, bind it.
-	if len(target.SigilParams) > 0 {
-		param := target.SigilParams[0]
-		// Preserve protection on explicitly transferred invisible arguments.
-		// Parameter binding transfers representation,
-		// not external response authority.
-		argEntry.responseEligible = false
-		storeSigilBinding(
-			childSigils, param, argEntry,
-			argFromSigil != "" && argWasInvisible,
-		)
-	}
-
 	// Authority is the explicitly presented seal only. It is not
 	// stored in the child environment.
 	authority := noInvocationAuthority
@@ -5046,6 +5028,24 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 	if !sealAuthorizes(target, authority) {
 		consumed := i - start
 		return executionOutcome{}, consumed, &omenError{name: sicOmenSealedWork}
+	}
+
+	// Build child environment:
+	// - inherit only VISIBLE sigils by default
+	// - transfer the argument representation to the first param
+	childSigils := newVisibleSigilSnapshot(sigils)
+
+	// If the callee expects a first parameter, bind it.
+	if len(target.SigilParams) > 0 {
+		param := target.SigilParams[0]
+		// Preserve protection on explicitly transferred invisible arguments.
+		// Parameter binding transfers representation,
+		// not external response authority.
+		argEntry.responseEligible = false
+		storeSigilBinding(
+			childSigils, param, argEntry,
+			argFromSigil != "" && argWasInvisible,
+		)
 	}
 
 	outcome, err := execAuthorizedWork(prog, target, childSigils, authority)
