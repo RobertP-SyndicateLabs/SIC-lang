@@ -94,7 +94,8 @@ func (e *canonicalExecutor) choir(
 	// No caller ownership or lifetime ledger is
 	// inherited by a task.
 	snapshot := &canonicalFrame{
-		sigils: canonicalChamberSnapshot(frame),
+		sigils:  canonicalChamberSnapshot(frame),
+		context: canonicalContextSnapshot(frame),
 	}
 
 	remaining := e.executionStepLimit() - e.steps
