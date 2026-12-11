@@ -505,71 +505,76 @@ func (e *canonicalExecutor) invokeWithContext(
 		}
 		frame = admitted
 	}
-	frame.beginLifetime()
-	defer frame.restoreLifetime()
+	result, err := executeOwnedWork(func(lifetime bindingLifetime) (executionOutcome, error) {
+		frame.temporary = lifetime
 
-	for i, parameter := range work.Parameters {
-		if !canonicalValueMatches(
-			arguments[i].value, parameter.Type,
-		) {
-			e.fail(
-				"C1-R003",
-				span,
-				fmt.Errorf("argument type mismatch"),
+		for i, parameter := range work.Parameters {
+			if !canonicalValueMatches(
+				arguments[i].value, parameter.Type,
+			) {
+				e.fail(
+					"C1-R003",
+					span,
+					fmt.Errorf("argument type mismatch"),
+				)
+			}
+
+			if _, _, exists := frame.resolve(parameter.Name); exists {
+				e.fail(
+					"C1-R002", parameter.Span,
+					fmt.Errorf("duplicate runtime binding"),
+				)
+			}
+
+			// Type matching above excludes invalid values. Preserve the
+			// lexical duplicate check and transfer protection without
+			// conferring external response-publication eligibility.
+			bindInvocationParameter(
+				frame.sigils,
+				parameter.Name,
+				canonicalEntry(arguments[i].value),
+				arguments[i].tainted,
 			)
 		}
 
-		if _, _, exists := frame.resolve(parameter.Name); exists {
-			e.fail(
-				"C1-R002", parameter.Span,
-				fmt.Errorf("duplicate runtime binding"),
-			)
+		if !broad {
+			e.realizeInvocationContext(frame, caller, work, selections, span)
 		}
 
-		// Type matching above excludes invalid values. Preserve the
-		// lexical duplicate check and transfer protection without
-		// conferring external response-publication eligibility.
-		bindInvocationParameter(
-			frame.sigils,
-			parameter.Name,
-			canonicalEntry(arguments[i].value),
-			arguments[i].tainted,
-		)
-	}
+		result := e.passage(work.Body, frame)
 
-	if !broad {
-		e.realizeInvocationContext(frame, caller, work, selections, span)
-	}
+		if work.ReturnType != "" {
+			if !result.returned {
+				e.fail(
+					"C1-R006",
+					work.Span,
+					fmt.Errorf("mandatory result missing"),
+				)
+			}
 
-	result := e.passage(work.Body, frame)
-
-	if work.ReturnType != "" {
-		if !result.returned {
+			if !canonicalValueMatches(
+				result.typedValue(),
+				work.ReturnType,
+			) {
+				e.fail(
+					"C1-R003",
+					work.Span,
+					fmt.Errorf("returned value type mismatch"),
+				)
+			}
+		} else if result.returned {
 			e.fail(
 				"C1-R006",
 				work.Span,
-				fmt.Errorf("mandatory result missing"),
+				fmt.Errorf("unexpected returned value"),
 			)
 		}
 
-		if !canonicalValueMatches(
-			result.typedValue(),
-			work.ReturnType,
-		) {
-			e.fail(
-				"C1-R003",
-				work.Span,
-				fmt.Errorf("returned value type mismatch"),
-			)
-		}
-	} else if result.returned {
-		e.fail(
-			"C1-R006",
-			work.Span,
-			fmt.Errorf("unexpected returned value"),
-		)
+		return result, nil
+	})
+	if err != nil {
+		e.fail("C1-R005", span, err)
 	}
-
 	return result
 }
 
