@@ -1076,3 +1076,10 @@ Next: observation availability and governance closure.
 Implementation: 747389a6d27c9d3693880f13d0867bd4f7f1a25e.
 104 permanent reports, 12 evidence manifests.
 Next: dependency-specific acquisition and freshness closure.
+
+
+## N3.3c recovery checkpoint
+
+Implementation: e5611b029d99ec6d4769aab6242d8ef59b9e2a71.
+Evidence: reference/Observation-Economy.
+Next: observation provenance and freshness closure.

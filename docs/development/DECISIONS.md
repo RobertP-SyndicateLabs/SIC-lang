@@ -1560,3 +1560,30 @@ Remaining: dependency-specific acquisition, provenance
 and freshness closure, architectural unification,
 documentation consolidation and comparative qualification.
 Public release remains unauthorized.
+
+
+## N3.3c - Computational observation economy
+
+Implementation: e5611b029d99ec6d4769aab6242d8ef59b9e2a71.
+
+Architecture B adopted: synchronized demand-driven
+measurement-group acquisition within the existing scope.
+Metadata consumption requires no hardware acquisition.
+The first hardware acquisition establishes freshness.
+Acquired group outcomes are retained without reacquisition.
+
+Qualification: 514 benchmark measurements, 49,536 targeted
+endpoint economy probes and 258 live coherent reports.
+Synthetic equal-endpoint filesystem opens reduced by 50%.
+Allocation reductions confirmed. Latency evidence mixed.
+
+Experimental Architecture C rejected: shorter locking with
+shallow retained-state copying did not justify adoption.
+
+Evidence: reference/Observation-Economy.
+Remaining latency investigation and independent race testing
+are mandatory under the Optimization and Comparative
+Excellence Gate. No energy or external superiority claim.
+
+Next: observation provenance and freshness closure.
+Public release remains unauthorized.
