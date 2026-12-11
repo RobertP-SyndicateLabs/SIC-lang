@@ -1663,11 +1663,9 @@ func execAuthorizedWork(prog *Program, w *WorkDecl, sigils sigilTable, authority
 }
 
 func execOwnedWorkAs(prog *Program, w *WorkDecl, sigils sigilTable, authority invocationAuthority) (executionOutcome, error) {
-	lifetime := make(bindingLifetime)
-	ephemeral := lifetime.scope(sigils)
-	defer lifetime.restore()
-
-	return execWorkBody(prog, w, sigils, ephemeral, authority)
+	return executeOwnedWork(func(lifetime bindingLifetime) (executionOutcome, error) {
+		return execWorkBody(prog, w, sigils, lifetime.scope(sigils), authority)
+	})
 }
 
 // execWorkInScope executes statements without owning lifetime cleanup.
