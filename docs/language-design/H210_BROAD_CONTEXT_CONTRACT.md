@@ -93,3 +93,29 @@ choosing the final wording. It must remain inactive in invocation.
 
 Creator approved MUST KNOW on 2026-12-11. BEHOLD and BEHOLDEN remain
 potential vocabulary for other responsibilities; neither is reserved.
+
+## Native realization qualification
+
+Candidate f5f8fb0811f903c4a70cc4cd546ea892fed13743 passed native
+formatting, compilation, targeted acquisition/dependency tests, complete
+regression and vet. Manuscript activation remained disabled.
+Evidence: SIC-H210-REALIZATION.GL41ug.txt
+SHA256: 32592aad79428c742decf1fdd10f5658b47820af8b6bbf44c46d87473ad90e86
+
+## H.3 and H.6 linguistic refinement obligations
+
+Creator requested consideration of BECOMES instead of SET ... TO, after
+Claude reported instinctively using BECOMES while writing manuscripts.
+Preferred candidate: capacity BECOMES capacity - 20.
+BE establishes a binding; BECOMES would mutate an existing binding.
+Preserve existing type, protection, contextual read-only, lifetime and
+relative mutation obligations. Do not infer adoption or retire accepted
+SET ... TO manuscripts without an explicit compatibility decision.
+Evaluate during H.3 rather than interrupting H.2 convergence.
+
+Claude reports approximately 40 independently authored SIC manuscripts.
+This is preliminary AI authoring evidence, not human usability proof.
+Record contextual diagnostic suggestions, global keyword reservation
+review, concise canonical reference and independent human authoring
+trials for linguistic refinement/H.6. Preserve canonical exact grammar;
+do not add arbitrary synonym acceptance solely to address guessing.
