@@ -152,7 +152,7 @@ SAY: result`,
 		{
 			"Chamber",
 			`WORK Assess DRAWING UPON SIGIL capacity AS INTEGER:
-    CHAMBER:
+    CHAMBER ContextRoom:
         SAY: capacity
     CEASE CHAMBER
 CEASE WORK.
