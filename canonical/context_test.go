@@ -68,7 +68,8 @@ func TestCanonicalDrawingUponStructuralRejections(t *testing.T) {
 		"SUMMON WORK Assess DRAWING UPON capacity",
 		"SUMMON WORK Assess DRAWING UPON SIGIL capacity,",
 		"SUMMON WORK Assess DRAWING UPON SIGIL capacity DRAWING UPON SIGIL threshold",
-		"SUMMON WORK Assess DRAWING UPON VISIBLE SIGILS",
+		"SUMMON WORK Assess DRAWING UPON VISIBLE",
+		"SUMMON WORK Assess DRAWING UPON VISIBLE SIGILS, SIGIL capacity",
 		"SUMMON WORK Assess DRAWING UPON SIGIL capacity AS INTEGER",
 	} {
 		t.Run(body, func(t *testing.T) {
