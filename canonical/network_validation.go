@@ -137,6 +137,7 @@ func (v *semanticValidator) validateAltar(
 			target.Sealed ||
 			len(target.Parameters) != 0 ||
 			len(target.Context) != 0 ||
+			target.BroadContext || len(target.RequiredContext) != 0 ||
 			target.ReturnType != "TEXT" {
 			v.fail(
 				InvalidAltar,
