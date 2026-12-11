@@ -77,3 +77,40 @@ It owns binding lifetime only; separate instruction evaluators and existing
 admission, cancellation, publication and ownership policies remain.
 H.2.11 implementation campaign qualified; H.2.12 independent review pending.
 No adoption authorized.
+
+## H.2.12 independent combined review
+
+Reviewed production candidate: 5be630ef1fdcc8892589bd2b9cc10ace222cb2e1
+Documentation checkpoint: 2d03d4482e47ae020fe37e2c9cf7f625bf4fd129
+Review archive supplied by Creator: SIC-H212-review.zip
+Archive SHA256: 34d0d4a3cb122b294cd9af3d323abf3aaf2631423631d77ca40caa1d5f8067b3
+GPT inspected archive report, probe results and performance summary.
+Claude reports Linux x86_64 Go 1.24.7 with uncommitted go.mod adjustment,
+build, vet, full suite and race suite passing; deterministic and sorted
+CHOIR historical example outputs unchanged relative to main. All 14 prior
+INVISIBLE probes unchanged relative to 458a957; this is preservation, not
+confidentiality qualification. No new regression found in established
+behavior. Native qualification remains separate evidence.
+
+F1 (medium, new): broad dependency mutability depends on caller path;
+B14 emits output before runtime read-only rejection. Options: all read-only,
+explicit mutability, or documented runtime-only rejection. GPT recommends
+explicit mutability with read-only default, proposed contextual MUTABLE in
+MUST KNOW MUTABLE SIGIL, static admission where determinable and runtime
+pre-body admission otherwise. Preserve detached local mutation and never
+upgrade inherited read-only capability. Creator decision pending; not ratified.
+F2 (medium, new): unnecessary entire-environment acquisition for typed-only
+interface. Claude reports 2000 calls at 5000 bindings: broad 3.49s versus
+selective 0.03s. Recommend directly resolving required names, preserving
+nearest lexical binding before visibility filtering, exact representation,
+protection and mutability; charge resource work and observe cancellation.
+No new optimization research campaign. Dynamic accessibility remains open.
+F3/F4: stale broad helper comment and misattached return documentation.
+Resolve together with bounded H.2.12 corrections before adoption consideration.
+Report's 13/14 summary is not a precise count of independent passing probes;
+B03/B04/B05/B14 characterize the same F1 contract issue. Raw results also
+retain initial syntax failures for B07/B11 and corrected rerun results.
+
+INVISIBLE contract: decide before H.3 design freezes, not after expression
+and mutation semantics are converged. Observation freshness and explicit
+CORE delegation remain separate obligations. No adoption authorized.
