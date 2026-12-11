@@ -67,3 +67,20 @@ func (e *canonicalExecutor) realizeInvocationContext(
 		delete(required, selection.Name)
 	}
 }
+
+// canonicalContextSnapshot preserves contextual read-only classification
+// when CHAMBER or CHOIR materializes a detached lexical environment.
+func canonicalContextSnapshot(frame *canonicalFrame) map[string]bool {
+	var result map[string]bool
+	for current := frame; current != nil; current = current.parent {
+		for name := range current.context {
+			if owner, _, exists := frame.resolve(name); exists && owner == current {
+				if result == nil {
+					result = make(map[string]bool)
+				}
+				result[name] = true
+			}
+		}
+	}
+	return result
+}
