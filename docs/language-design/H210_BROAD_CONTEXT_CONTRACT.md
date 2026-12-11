@@ -75,3 +75,18 @@ Protection contract remains pending: current INVISIBLE is not full
 confidentiality. Observation freshness remains open. Neither broad
 selection nor typed dependencies may be treated as a declassification
 or validity renewal mechanism. Resolve under H.3/H.5 and adoption gates.
+
+## Vocabulary refinement (pending Creator ratification)
+
+The Creator requested more esoteric, arcane or sacred vocabulary for
+REQUIRING. Preferred candidate: MUST KNOW SIGIL capacity AS INTEGER.
+This expresses a mandatory typed dependency, not acquisition, ownership,
+mutation permission, authority or disclosure permission. MUST KNOW and
+MUST YIELD express input and result obligations respectively.
+Alternatives considered: BEHOLDEN TO (ambiguous obligation), BOUND TO
+(alias/ownership ambiguity), BY NECESSITY OF (verbose), REQUIRING
+(precise but conventional). No lexical reservation or parser change
+until the vocabulary is explicitly settled.
+
+The grammar-independent realization experiment may proceed without
+choosing the final wording. It must remain inactive in invocation.
