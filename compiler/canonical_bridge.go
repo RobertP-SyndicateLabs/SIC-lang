@@ -188,9 +188,20 @@ func canonicalIntegerQuotient(
 	return integerFromBig(quotient)
 }
 
-type canonicalResult struct {
-	present bool
-	value   sicValue
+// Both grammatical pathways use the same computational outcome.
+// Canonical execution accepts only retained typed returns; historical
+// raw text is never implicitly parsed into a canonical value.
+type canonicalResult = executionOutcome
+
+func typedExecutionReturn(value sicValue) executionOutcome {
+	return executionOutcome{returned: true, canonical: &value}
+}
+
+func (outcome executionOutcome) typedValue() sicValue {
+	if !outcome.returned || outcome.canonical == nil {
+		return sicValue{}
+	}
+	return *outcome.canonical
 }
 
 type canonicalExecutor struct {
@@ -503,7 +514,7 @@ func (e *canonicalExecutor) invoke(
 	result := e.passage(work.Body, frame)
 
 	if work.ReturnType != "" {
-		if !result.present {
+		if !result.returned {
 			e.fail(
 				"C1-R006",
 				work.Span,
@@ -512,7 +523,7 @@ func (e *canonicalExecutor) invoke(
 		}
 
 		if !canonicalValueMatches(
-			result.value,
+			result.typedValue(),
 			work.ReturnType,
 		) {
 			e.fail(
@@ -521,7 +532,7 @@ func (e *canonicalExecutor) invoke(
 				fmt.Errorf("returned value type mismatch"),
 			)
 		}
-	} else if result.present {
+	} else if result.returned {
 		e.fail(
 			"C1-R006",
 			work.Span,
@@ -542,7 +553,7 @@ func (e *canonicalExecutor) passage(
 			frame,
 		)
 
-		if result.present {
+		if result.returned {
 			return result
 		}
 	}
@@ -826,7 +837,7 @@ func (e *canonicalExecutor) instruction(
 
 		// A failed invocation cannot reach publication.
 		if instruction.Capture != "" {
-			if !result.present {
+			if !result.returned {
 				e.fail(
 					"C1-R006",
 					instruction.Span,
@@ -837,7 +848,7 @@ func (e *canonicalExecutor) instruction(
 			e.establish(
 				frame,
 				instruction.Capture,
-				result.value,
+				result.typedValue(),
 				instruction.Span,
 				false,
 			)
@@ -859,10 +870,7 @@ func (e *canonicalExecutor) instruction(
 
 		e.checkObservationPublication(instruction.Span)
 
-		return canonicalResult{
-			present: true,
-			value:   value,
-		}
+		return typedExecutionReturn(value)
 
 	case canonical.Communication:
 		value, tainted := e.evaluate(
@@ -992,7 +1000,7 @@ func (e *canonicalExecutor) instruction(
 				newCanonicalFrame(frame),
 			)
 
-			if result.present {
+			if result.returned {
 				return result
 			}
 		}
