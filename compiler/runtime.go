@@ -1568,15 +1568,47 @@ type executionOutcome struct {
 	returned  bool
 	value     string
 	canonical *sicValue
+	inline    sicValue
+}
+
+// typedExecutionReturn carries a newly computed value without allocating
+// a separate retained object solely for return propagation.
+func typedExecutionReturn(value sicValue) executionOutcome {
+	return executionOutcome{returned: true, inline: value}
+}
+
+func (outcome executionOutcome) typedValue() sicValue {
+	if !outcome.returned {
+		return sicValue{}
+	}
+	if outcome.canonical != nil {
+		return *outcome.canonical
+	}
+	return outcome.inline
+}
+
+// retainedEntry realizes storage only when a historical consumer needs it.
+// Existing retained references remain identical; inline values require
+// materialization only at this storage boundary.
+func (outcome executionOutcome) retainedEntry() sigilEntry {
+	entry := sigilEntry{raw: outcome.value, canonical: outcome.canonical}
+	if entry.canonical == nil && outcome.inline.kind != valueInvalid {
+		value := outcome.inline
+		entry.canonical = &value
+	}
+	return entry
 }
 
 // text realizes an eligible returned value only when a
 // textual consumer requires it.
 func (outcome executionOutcome) text() string {
-	if outcome.canonical == nil {
-		return outcome.value
+	if outcome.canonical != nil {
+		return (sigilEntry{canonical: outcome.canonical}).text()
 	}
-	return (sigilEntry{canonical: outcome.canonical}).text()
+	if outcome.inline.kind != valueInvalid {
+		return (sigilEntry{canonical: &outcome.inline}).text()
+	}
+	return outcome.value
 }
 
 // execWork consumes an explicit return at the WORK invocation boundary.
@@ -2406,10 +2438,7 @@ func evalAssignmentInitializer(prog *Program, tokens []Token, sigils sigilTable)
 		// SUMMON outcomes have already crossed the WORK
 		// confidentiality boundary. Preserve that established
 		// behavior rather than introducing new taint semantics.
-		return sigilEntry{
-			raw:       outcome.value,
-			canonical: outcome.canonical,
-		}, false, nil
+		return outcome.retainedEntry(), false, nil
 	}
 
 	raw, tainted, err := evalPreparedStringExprTainted(
