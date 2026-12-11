@@ -68,6 +68,7 @@ func canonicalRouteComputation(
 		route.Work == "MAIN" ||
 		work.Sealed ||
 		len(work.Parameters) != 0 ||
+		len(work.Context) != 0 ||
 		work.ReturnType != "TEXT" {
 		executor.fail(
 			"C1-R005",
