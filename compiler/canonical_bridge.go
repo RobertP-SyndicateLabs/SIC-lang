@@ -62,7 +62,7 @@ func (e *CanonicalOmen) Error() string {
 type canonicalFrame struct {
 	ownedCores map[string]bool
 	context    map[string]bool
-	temporary  map[*canonicalFrame]ephemeralScope
+	temporary  bindingLifetime
 	parent     *canonicalFrame
 	sigils     sigilTable
 }
@@ -96,31 +96,18 @@ func canonicalChamberSnapshot(
 }
 
 func (f *canonicalFrame) beginLifetime() {
-	f.temporary = make(
-		map[*canonicalFrame]ephemeralScope,
-	)
+	f.temporary = make(bindingLifetime)
 }
 
 func (f *canonicalFrame) captureTemporary(
 	owner *canonicalFrame,
 	name string,
 ) {
-	ledger := f.temporary[owner]
-
-	if ledger == nil {
-		ledger = make(ephemeralScope)
-		f.temporary[owner] = ledger
-	}
-
-	// Reuse R4's exact predecessor snapshot.
-	ledger.capture(owner.sigils, name)
+	f.temporary.scope(owner.sigils).capture(owner.sigils, name)
 }
 
 func (f *canonicalFrame) restoreLifetime() {
-	for owner, ledger := range f.temporary {
-		// Reuse R4's representation and marker restoration.
-		ledger.restore(owner.sigils)
-	}
+	f.temporary.restore()
 }
 
 type canonicalArgument struct {
