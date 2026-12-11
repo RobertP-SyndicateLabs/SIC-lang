@@ -19,6 +19,32 @@ type sigilEnvironment struct {
 	generation atomic.Pointer[visibleGeneration]
 	mu         sync.RWMutex
 	entries    map[string]sigilEntry
+	shared     bool // entries belongs to an immutable visible generation
+}
+
+// detachSigilStorage requires the exclusive environment lock, or
+// exclusive computational ownership before a live traversal begins.
+// Published generations are never modified.
+func detachSigilStorage(sigils sigilTable) {
+	if sigils.shared {
+		sigils.entries = maps.Clone(sigils.entries)
+		sigils.shared = false
+	}
+}
+
+// deferredVisibleSnapshot shares immutable storage until local mutation.
+// It is experimental and does not replace the existing eager policy.
+func deferredVisibleSnapshot(src sigilTable) sigilTable {
+	if src == nil {
+		return newSigilTable()
+	}
+	generation := acquireVisibleGeneration(src)
+	child := &sigilEnvironment{
+		entries: generation.entries,
+		shared:  true,
+	}
+	child.generation.Store(generation)
+	return child
 }
 
 // storageBacking preserves historical nil-map behavior.
@@ -134,6 +160,7 @@ func storeSigilBinding(
 	}
 
 	sigils.mu.Lock()
+	detachSigilStorage(sigils)
 	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
 
@@ -145,6 +172,19 @@ func storeSigilBinding(
 	}
 }
 
+// traversalBacking preserves live-map iteration behavior when a callback
+// mutates the environment. Only the computational owner may traverse.
+func traversalBacking(sigils sigilTable) map[string]sigilEntry {
+	if sigils == nil {
+		return nil
+	}
+	sigils.mu.Lock()
+	detachSigilStorage(sigils)
+	entries := sigils.entries
+	sigils.mu.Unlock()
+	return entries
+}
+
 // rangeSigilRepresentations visits entries without rendering.
 // The caller determines eligibility before transferring them.
 // The caller must own mutation or observe an immutable environment.
@@ -153,7 +193,7 @@ func rangeSigilRepresentations(
 	sigils sigilTable,
 	visit func(name string, entry sigilEntry),
 ) {
-	for name, entry := range storageBacking(sigils) {
+	for name, entry := range traversalBacking(sigils) {
 		visit(name, entry)
 	}
 }
@@ -182,6 +222,7 @@ func deleteSigilEntry(sigils sigilTable, name string) {
 	}
 
 	sigils.mu.Lock()
+	detachSigilStorage(sigils)
 	sigils.generation.Store(nil)
 	delete(sigils.entries, name)
 	sigils.mu.Unlock()
@@ -243,6 +284,7 @@ func restoreSigilBinding(
 	}
 
 	sigils.mu.Lock()
+	detachSigilStorage(sigils)
 	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
 
@@ -267,7 +309,7 @@ func restoreSigilBinding(
 // Concurrent read-only snapshot observers are permitted.
 // No lock is held across the callback.
 func rangeSigilEntries(sigils sigilTable, visit func(name, value string)) {
-	for name, value := range storageBacking(sigils) {
+	for name, value := range traversalBacking(sigils) {
 		visit(name, value.text())
 	}
 }
@@ -413,6 +455,7 @@ func mergeSigilSnapshot(dst, snapshot sigilTable) {
 	}
 
 	dst.mu.Lock()
+	detachSigilStorage(dst)
 	dst.generation.Store(nil)
 	defer dst.mu.Unlock()
 
