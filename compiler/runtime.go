@@ -1646,54 +1646,44 @@ func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool)
 }
 
 // execOwnedWork owns lifetime cleanup without consuming returns.
-//
-// It presents no invocation authority: a SEALED WORK entered
-// through this path is always rejected. Sealed WORKs are entered
-// only through execAuthorizedWork.
+// This entry presents no invocation authority.
 func execOwnedWork(prog *Program, w *WorkDecl, sigils sigilTable) (executionOutcome, error) {
-	return execOwnedWorkAs(prog, w, sigils, false)
+	return execOwnedWorkAs(prog, w, sigils, noInvocationAuthority)
 }
 
-// execAuthorizedWork verifies explicitly presented authority
-// before any effect of the target can occur, then executes it.
-//
-// Execution-boundary invariant: this is the only function that
-// enters a WORK body with authorized=true. Every other entry
-// (execOwnedWork, execWorkInScope, MAIN, ALTAR routes, blocks)
-// presents no authority, so a SEALED WORK reached that way fails
-// closed with sealed_work. Callers may pre-check with
-// sealAuthorizes (SUMMON does, to report token consumption), but
-// this function re-verifies and never trusts a caller's check.
+// execAuthorizedWork verifies explicitly presented authority before any
+// effect of the target can occur. The body rechecks the same credential;
+// no Boolean permission is sufficient to enter a sealed WORK.
 func execAuthorizedWork(prog *Program, w *WorkDecl, sigils sigilTable, authority invocationAuthority) (executionOutcome, error) {
 	if !sealAuthorizes(w, authority) {
 		return executionOutcome{}, &omenError{name: sicOmenSealedWork}
 	}
 
-	return execOwnedWorkAs(prog, w, sigils, true)
+	return execOwnedWorkAs(prog, w, sigils, authority)
 }
 
-func execOwnedWorkAs(prog *Program, w *WorkDecl, sigils sigilTable, authorized bool) (executionOutcome, error) {
+func execOwnedWorkAs(prog *Program, w *WorkDecl, sigils sigilTable, authority invocationAuthority) (executionOutcome, error) {
 	lifetime := make(bindingLifetime)
 	ephemeral := lifetime.scope(sigils)
 	defer lifetime.restore()
 
-	return execWorkBody(prog, w, sigils, ephemeral, authorized)
+	return execWorkBody(prog, w, sigils, ephemeral, authority)
 }
 
 // execWorkInScope executes statements without owning lifetime cleanup.
 // It presents no invocation authority.
 func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope) (executionOutcome, error) {
-	return execWorkBody(prog, w, sigils, ephemeral, false)
+	return execWorkBody(prog, w, sigils, ephemeral, noInvocationAuthority)
 }
 
-func execWorkBody(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope, authorized bool) (executionOutcome, error) {
+func execWorkBody(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope, authority invocationAuthority) (executionOutcome, error) {
 	prog = ensureOwnershipProgram(prog)
 	tokens := cleanWorkBody(w.Body)
 	i := 0
 
-	// Enforce SEALED WORK capability. Authority is established only
-	// by the invocation boundary, never by SIGIL storage.
-	if w.Sealed && !authorized {
+	// Recheck actual invocation authority at the execution boundary.
+	// Authority is never derived from SIGIL storage or inherited by a block.
+	if !sealAuthorizes(w, authority) {
 		return executionOutcome{}, &omenError{name: sicOmenSealedWork}
 	}
 
