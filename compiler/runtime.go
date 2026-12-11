@@ -1657,8 +1657,9 @@ func execAuthorizedWork(prog *Program, w *WorkDecl, sigils sigilTable, authority
 }
 
 func execOwnedWorkAs(prog *Program, w *WorkDecl, sigils sigilTable, authorized bool) (executionOutcome, error) {
-	ephemeral := make(ephemeralScope)
-	defer ephemeral.restore(sigils)
+	lifetime := make(bindingLifetime)
+	ephemeral := lifetime.scope(sigils)
+	defer lifetime.restore()
 
 	return execWorkBody(prog, w, sigils, ephemeral, authorized)
 }
