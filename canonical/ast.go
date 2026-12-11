@@ -17,6 +17,7 @@ type Undertaking struct {
 	SealToken  string
 	Name       string
 	Parameters []Parameter
+	Context    []Parameter
 	ReturnType string
 	Body       []Instruction
 	Span       Span
@@ -25,6 +26,13 @@ type Undertaking struct {
 type Parameter struct {
 	Name string
 	Type string
+	Span Span
+}
+
+// ContextReference selects a named caller binding without
+// evaluating or coercing its representation.
+type ContextReference struct {
+	Name string
 	Span Span
 }
 
@@ -87,6 +95,7 @@ type Instruction struct {
 	Type       string
 	Expression *Expression
 	Arguments  []*Expression
+	Context    []ContextReference
 	Capture    string
 	Branches   []Branch
 	Body       []Instruction
