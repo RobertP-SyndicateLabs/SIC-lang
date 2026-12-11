@@ -214,6 +214,9 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 }
 
 func (v *semanticValidator) undertaking(work *Undertaking) {
+	if len(work.Context) != 0 {
+		v.fail(InvalidSemanticNode, work.Span, "contextual dependencies are not yet executable")
+	}
 	v.validateAltarPlacement(
 		work.Body, work.Name == "MAIN",
 	)
@@ -617,6 +620,10 @@ func (v *semanticValidator) invocation(
 	instruction Instruction,
 	scope *bindingScope,
 ) {
+	if len(instruction.Context) != 0 {
+		v.fail(InvalidSemanticNode, instruction.Span, "contextual invocation is not yet executable")
+	}
+
 	target, exists := v.works[instruction.Name]
 
 	if !exists {
