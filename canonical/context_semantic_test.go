@@ -24,13 +24,13 @@ func TestCanonicalDrawingUponSemanticContracts(t *testing.T) {
 		{"Unbound", declaration + "SAY: capacity", call, UnboundSigil, "established SIGIL"},
 		{"WrongType", declaration + "SAY: capacity", "SIGIL capacity BE \"120\"\n" + call, TypeMismatch, "expected INTEGER"},
 		{"Mutation", declaration + "capacity BECOMES 1", caller + call, InvalidSemanticNode, "read-only"},
-		{"NestedMutation", declaration + "DISCERN TRUE:\nSET capacity TO 1\nCEASE DISCERN", caller + call, InvalidSemanticNode, "read-only"},
+		{"NestedMutation", declaration + "DISCERN TRUE:\ncapacity BECOMES 1\nCEASE DISCERN", caller + call, InvalidSemanticNode, "read-only"},
 		{"TemporaryReplacement", declaration + "EPHEMERAL SIGIL capacity BE 1", caller + call, DuplicateBinding, "cannot be replaced"},
 		{"ParameterCollision", "WORK Assess WITH SIGIL capacity AS INTEGER DRAWING UPON SIGIL capacity AS INTEGER:\nSAY: capacity", caller + call, DuplicateBinding, "binding already exists"},
 		{"DuplicateDeclaration", "WORK Assess DRAWING UPON SIGIL capacity AS INTEGER, SIGIL capacity AS INTEGER:\nSAY: capacity", caller + call, DuplicateBinding, "binding already exists"},
 		{"DuplicateSelection", "WORK Assess DRAWING UPON SIGIL capacity AS INTEGER, SIGIL other AS INTEGER:\nSAY: capacity", caller + call + ", SIGIL capacity", InvalidSemanticNode, "undeclared or duplicate"},
 		{"UnrelatedContext", declaration + "SAY: other", caller + "SIGIL other BE 1\n" + call, UnboundSigil, "established SIGIL"},
-		{"DerivedLocal", declaration + "SIGIL local BE capacity\nSET local TO local + 1\nSAY: local", caller + call, "", ""},
+		{"DerivedLocal", declaration + "SIGIL local BE capacity\nlocal BECOMES local + 1\nSAY: local", caller + call, "", ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

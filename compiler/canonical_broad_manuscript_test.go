@@ -95,7 +95,7 @@ func TestBroadAlterationContract(t *testing.T) {
 	canonicalExecuteFixture(t, canonicalTestHeader+reader+main, "120\n120\n")
 
 	for _, body := range []string{
-		"SAY: \"before\"\nSET capacity TO capacity - 1\nBESTOW capacity",
+		"SAY: \"before\"\ncapacity BECOMES capacity - 1\nBESTOW capacity",
 	} {
 		source := canonicalTestHeader + "WORK Inspect DRAWING UPON VISIBLE SIGILS MUST KNOW SIGIL capacity AS INTEGER MUST YIELD INTEGER:\n" + body + "\nCEASE WORK.\n" + main
 		var output bytes.Buffer

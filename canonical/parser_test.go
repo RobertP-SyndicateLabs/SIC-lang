@@ -270,7 +270,7 @@ func TestCanonicalParserLineEndingEquivalence(t *testing.T) {
 func TestCanonicalCaseHandling(t *testing.T) {
 	source := manuscriptWith(
 		"sigil Power be 100\n" +
-			"set Power to 150\n" +
+			"Power becomes 150\n" +
 			"say: Power",
 	)
 

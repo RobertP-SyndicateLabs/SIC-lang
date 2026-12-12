@@ -65,7 +65,7 @@ func TestCanonicalValidSemantics(t *testing.T) {
 	}{
 		{
 			"inferred integer",
-			"SIGIL x BE 100\nSET x TO 150\nSAY: x",
+			"SIGIL x BE 100\nx BECOMES 150\nSAY: x",
 		},
 		{
 			"explicit integer",
@@ -73,11 +73,11 @@ func TestCanonicalValidSemantics(t *testing.T) {
 		},
 		{
 			"text",
-			"SIGIL x BE \"SIC\"\nSET x TO \"FirstLight\"",
+			"SIGIL x BE \"SIC\"\nx BECOMES \"FirstLight\"",
 		},
 		{
 			"boolean",
-			"SIGIL x AS BOOLEAN BE TRUE\nSET x TO FALSE",
+			"SIGIL x AS BOOLEAN BE TRUE\nx BECOMES FALSE",
 		},
 		{
 			"integer reasoning",
@@ -85,7 +85,7 @@ func TestCanonicalValidSemantics(t *testing.T) {
 		},
 		{
 			"outer mutation",
-			"SIGIL x BE 10\nDISCERN TRUE:\nSET x TO 20\nCEASE DISCERN\nSAY: x",
+			"SIGIL x BE 10\nDISCERN TRUE:\nx BECOMES 20\nCEASE DISCERN\nSAY: x",
 		},
 		{
 			"local branch binding",
@@ -97,7 +97,7 @@ func TestCanonicalValidSemantics(t *testing.T) {
 		},
 		{
 			"loop scope",
-			"SIGIL x BE 3\nREPEAT WHILE x > 0:\nSET x TO x - 1\nCEASE REPEAT",
+			"SIGIL x BE 3\nREPEAT WHILE x > 0:\nx BECOMES x - 1\nCEASE REPEAT",
 		},
 		{
 			"logical expression",
@@ -160,7 +160,7 @@ func TestCanonicalSemanticRejections(t *testing.T) {
 		},
 		{
 			"type-changing mutation",
-			"SIGIL x BE 1\nSET x TO \"text\"",
+			"SIGIL x BE 1\nx BECOMES \"text\"",
 			TypeMismatch,
 		},
 		{
@@ -346,7 +346,7 @@ CEASE WORK.
 		},
 		{
 			"capture type preservation",
-			"SUMMON WORK Compute WITH 21 TO YIELD SIGIL x\nSET x TO TRUE",
+			"SUMMON WORK Compute WITH 21 TO YIELD SIGIL x\nx BECOMES TRUE",
 			TypeMismatch,
 		},
 	}
