@@ -110,10 +110,14 @@ func (f *canonicalFrame) restoreLifetime() {
 	f.temporary.restore()
 }
 
-type canonicalArgument struct {
+// expressionOutcome keeps the evaluated representation associated with
+// its explicit-flow protection. Arguments transfer this same outcome.
+type expressionOutcome struct {
 	value   sicValue
 	tainted bool
 }
+
+type canonicalArgument = expressionOutcome
 
 // coreFrame locates the nearest enclosing CHAMBER.
 // Ordinary WORK invocation starts a new lexical root.
@@ -820,12 +824,7 @@ func (e *canonicalExecutor) instruction(
 		var arguments []canonicalArgument
 
 		for _, argument := range instruction.Arguments {
-			value, tainted := e.evaluate(argument, frame)
-
-			arguments = append(arguments, canonicalArgument{
-				value:   value,
-				tainted: tainted,
-			})
+			arguments = append(arguments, e.evaluateOutcome(argument, frame))
 		}
 
 		target := e.works[instruction.Name]
@@ -833,11 +832,10 @@ func (e *canonicalExecutor) instruction(
 		var suppliedSeal []string
 
 		if instruction.Seal != nil {
-			value, _ := e.evaluate(
-				instruction.Seal, frame,
-			)
-
-			credential, ok := value.asText()
+			// Credential consumption is an existing explicit authority operation.
+			// It does not authorize publication or general declassification.
+			outcome := e.evaluateOutcome(instruction.Seal, frame)
+			credential, ok := outcome.value.asText()
 
 			if !ok {
 				e.fail(
@@ -975,12 +973,11 @@ func (e *canonicalExecutor) instruction(
 		)
 
 	case canonical.Failure:
-		value := e.expression(
-			instruction.Expression,
-			frame,
-		)
+		outcome := e.evaluateOutcome(instruction.Expression, frame)
 
-		name, ok := value.asText()
+		// Existing consequence behavior is preserved pending the
+		// protected-control and consequence policy.
+		name, ok := outcome.value.asText()
 
 		if !ok {
 			e.fail(
@@ -1000,7 +997,7 @@ func (e *canonicalExecutor) instruction(
 		for _, branch := range instruction.Branches {
 			if branch.Condition == nil ||
 				e.boolean(
-					e.expression(branch.Condition, frame),
+					e.evaluateOutcome(branch.Condition, frame).value,
 					branch.Span,
 				) {
 
@@ -1016,12 +1013,9 @@ func (e *canonicalExecutor) instruction(
 			// Empty bodies cannot bypass the step guard.
 			e.tick(instruction.Span)
 
-			condition := e.expression(
-				instruction.Expression,
-				frame,
-			)
+			condition := e.evaluateOutcome(instruction.Expression, frame)
 
-			if !e.boolean(condition, instruction.Span) {
+			if !e.boolean(condition.value, instruction.Span) {
 				break
 			}
 
@@ -1098,23 +1092,21 @@ func (e *canonicalExecutor) evaluate(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
 ) (sicValue, bool) {
-	tainted := false
-
-	value := e.expressionValue(
-		expression, frame, &tainted,
-	)
-
-	return value, tainted
+	outcome := e.evaluateOutcome(expression, frame)
+	return outcome.value, outcome.tainted
 }
 
-// expression is used by non-output control-flow consumers.
-// This explicit-flow model is not an implicit-flow sandbox.
-func (e *canonicalExecutor) expression(
+// evaluateOutcome is the associated expression and argument contract.
+// The pair-returning adapter preserves existing internal callers during
+// convergence. Control-flow consumers must explicitly select the value
+// until the protected-control policy is implemented.
+func (e *canonicalExecutor) evaluateOutcome(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
-) sicValue {
-	value, _ := e.evaluate(expression, frame)
-	return value
+) expressionOutcome {
+	var outcome expressionOutcome
+	outcome.value = e.expressionValue(expression, frame, &outcome.tainted)
+	return outcome
 }
 
 func (e *canonicalExecutor) expressionValue(
