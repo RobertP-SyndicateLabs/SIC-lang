@@ -113,3 +113,23 @@ protected consequence handling and authorized disclosure remain open.
 Next: H.3.2 establishment and mutation reconciliation, including proposed
 BECOMES vocabulary and compatibility decision. Do not freeze expression
 semantics before confidentiality obligations are settled.
+
+## H.3.2a native qualification
+
+Candidate: 924e72b78aeeedccd4b3136ac6b7ff0cd9fae78e
+Evidence: SIC-H32-RECOGNITION.TYViEP.txt
+SHA256: 7aa53d1f1f3390d7857247f8f14ccf800f3a4b6ef53e73fd9690a13f171940d2
+Creator reported exit 0 on Go 1.26.4 android/arm64; remote candidate
+independently confirmed. Contextual BECOMES recognizes identifier plus
+case-insensitive contextual second token before consuming either.
+Existing Mutation AST and runtime retained. SET TO remains transitional
+canonical preview compatibility, not a second execution mechanism.
+Original diagnostic tests unchanged. Complete grammar, execution,
+expression outcomes, integrated governance, full regression, vet passed.
+Prior evidence authenticated: reserved TEXT test identifier corrected;
+over-broad identifier dispatch narrowed; failed exact-text patch replaced
+by bounded source recognition. No authoritative or historical source
+modified. Candidate not adopted. Next: migrate canonical specimens and
+active grammar documentation, preserve historical documents and historical
+execution, then decide final canonical SET migration diagnostic policy.
+Implicit information flow and authorized disclosure remain unresolved.
