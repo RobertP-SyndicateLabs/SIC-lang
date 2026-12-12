@@ -1571,8 +1571,6 @@ type executionOutcome struct {
 	inline    sicValue
 }
 
-// typedExecutionReturn carries a newly computed value without allocating
-// a separate retained object solely for return propagation.
 // retainedExecutionReturn preserves exact historical representation and
 // applies protection from the same coherent binding observation.
 func retainedExecutionReturn(binding bindingSnapshot) executionOutcome {
@@ -1589,6 +1587,8 @@ func retainedExecutionReturn(binding bindingSnapshot) executionOutcome {
 	}
 }
 
+// typedExecutionReturn carries a newly computed value without allocating
+// a separate retained object solely for return propagation.
 func typedExecutionReturn(value sicValue) executionOutcome {
 	return executionOutcome{returned: true, inline: value}
 }
