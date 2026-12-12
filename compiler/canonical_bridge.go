@@ -484,26 +484,7 @@ func (e *canonicalExecutor) invokeWithContext(
 
 	frame := newCanonicalFrame(nil)
 	if broad {
-		frame = broadInvocationContext(caller)
-		e.checkLifetime(span)
-		if err := validateBroadDependencies(frame, work.RequiredContext); err != nil {
-			e.fail("C1-R005", span, err)
-		}
-		// Keep undeclared acquired bindings outside the ordinary lexical
-		// namespace. This increment exposes only the typed interface.
-		// Dynamic access to the broader environment is not yet admitted.
-		admitted := newCanonicalFrame(nil)
-		for _, dependency := range work.RequiredContext {
-			binding := captureSigilBinding(frame.sigils, dependency.Name)
-			bindInvocationParameter(admitted.sigils, dependency.Name, binding.entry, false)
-			if !dependency.ToAlter {
-				if admitted.context == nil {
-					admitted.context = make(map[string]bool)
-				}
-				admitted.context[dependency.Name] = true
-			}
-		}
-		frame = admitted
+		e.realizeBroadDependencies(frame, caller, work.RequiredContext, span)
 	}
 	result, err := executeOwnedWork(func(lifetime bindingLifetime) (executionOutcome, error) {
 		frame.temporary = lifetime
