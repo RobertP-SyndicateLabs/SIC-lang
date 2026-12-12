@@ -64,3 +64,50 @@ func validateBroadDependencies(
 	}
 	return nil
 }
+
+// realizeBroadDependencies acquires only the declared typed interface.
+// A nearer protected binding blocks acquisition rather than exposing a
+// farther binding. Charge each lexical lookup before touching storage.
+func (e *canonicalExecutor) realizeBroadDependencies(
+	dst, caller *canonicalFrame,
+	required []canonical.Parameter,
+	span canonical.Span,
+) {
+	for _, dependency := range required {
+		name := dependency.Name
+		if strings.HasPrefix(strings.ToUpper(name), "__SIC_") ||
+			strings.HasPrefix(name, sicInvisibleMetaPrefix) {
+			e.fail("C1-R005", span, fmt.Errorf("invalid contextual dependency"))
+		}
+		if captureSigilBinding(dst.sigils, name).existed {
+			e.fail("C1-R005", span, fmt.Errorf("duplicate contextual dependency"))
+		}
+		var binding bindingSnapshot
+		var owner *canonicalFrame
+		for current := caller; current != nil; current = current.parent {
+			e.tick(span)
+			binding = captureSigilBinding(current.sigils, name)
+			if binding.existed {
+				owner = current
+				break
+			}
+		}
+		if owner == nil || binding.hadInvisible || binding.entry.canonical == nil {
+			e.fail("C1-R005", span, fmt.Errorf("missing visible typed contextual dependency"))
+		}
+		if !canonicalValueMatches(*binding.entry.canonical, dependency.Type) {
+			e.fail("C1-R005", span, fmt.Errorf("contextual dependency type mismatch"))
+		}
+		if dependency.ToAlter && owner.context[name] {
+			e.fail("C1-R005", span, fmt.Errorf("TO ALTER requires a writable contextual source"))
+		}
+		bindInvocationParameter(dst.sigils, name, binding.entry, false)
+		if !dependency.ToAlter {
+			if dst.context == nil {
+				dst.context = make(map[string]bool)
+			}
+			dst.context[name] = true
+		}
+	}
+	e.checkLifetime(span)
+}
