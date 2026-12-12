@@ -26,9 +26,10 @@ type Undertaking struct {
 }
 
 type Parameter struct {
-	Name string
-	Type string
-	Span Span
+	Name    string
+	Type    string
+	Span    Span
+	ToAlter bool
 }
 
 // ContextReference selects a named caller binding without
