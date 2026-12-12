@@ -10,7 +10,7 @@ import (
 
 const broadWorkFixture = `
 WORK Assess DRAWING UPON VISIBLE SIGILS
-    MUST KNOW SIGIL capacity AS INTEGER
+    MUST KNOW SIGIL capacity AS INTEGER TO ALTER
     MUST YIELD INTEGER:
     SET capacity TO capacity - 20
     BESTOW capacity
@@ -83,8 +83,8 @@ CEASE WORK.
 `
 	var output bytes.Buffer
 	err := ExecuteCanonical(source, "broad-readonly.sic", &output)
-	var failure *CanonicalRuntimeError
-	if !errors.As(err, &failure) || failure.Code != "C1-R003" || output.Len() != 0 {
+	var diagnostic *canonical.Diagnostic
+	if !errors.As(err, &diagnostic) || diagnostic.Code != canonical.InvalidSemanticNode || output.Len() != 0 {
 		t.Fatalf("read-only context weakened: %v %q", err, output.String())
 	}
 }
