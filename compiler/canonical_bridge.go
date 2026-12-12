@@ -1177,20 +1177,19 @@ func (e *canonicalExecutor) expressionValue(
 		)
 
 	case canonical.ReferenceExpression:
-		owner, _, exists := frame.resolve(
-			expression.Value,
-		)
-
-		if exists &&
-			isInvisibleSigil(owner.sigils, expression.Value) {
-			*tainted = true
+		for current := frame; current != nil; current = current.parent {
+			binding := captureSigilBinding(current.sigils, expression.Value)
+			if !binding.existed {
+				continue
+			}
+			if binding.entry.canonical == nil {
+				break
+			}
+			*tainted = *tainted || binding.hadInvisible
+			return *binding.entry.canonical
 		}
 
-		return e.reference(
-			frame,
-			expression.Value,
-			expression.Span,
-		)
+		e.fail("C1-R004", expression.Span, fmt.Errorf("unbound or invalid typed SIGIL"))
 
 	case canonical.UnaryExpression:
 		right := e.expressionValue(expression.Right, frame, tainted)
