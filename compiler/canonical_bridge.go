@@ -496,7 +496,7 @@ func (e *canonicalExecutor) invokeWithContext(
 		for _, dependency := range work.RequiredContext {
 			binding := captureSigilBinding(frame.sigils, dependency.Name)
 			bindInvocationParameter(admitted.sigils, dependency.Name, binding.entry, false)
-			if frame.context[dependency.Name] {
+			if !dependency.ToAlter {
 				if admitted.context == nil {
 					admitted.context = make(map[string]bool)
 				}
