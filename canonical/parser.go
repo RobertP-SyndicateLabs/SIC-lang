@@ -367,7 +367,15 @@ func (p *structuralParser) undertaking() Undertaking {
 			p.take()
 			p.skipLines()
 			for {
-				result.RequiredContext = append(result.RequiredContext, p.parameter())
+				dependency := p.parameter()
+				if p.optionalWord("TO") {
+					if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "ALTER") {
+						p.fail(ExpectedToken, "expected ALTER after TO")
+					}
+					p.take()
+					dependency.ToAlter = true
+				}
+				result.RequiredContext = append(result.RequiredContext, dependency)
 				if !p.at(Comma) {
 					break
 				}
