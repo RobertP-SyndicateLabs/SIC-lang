@@ -88,3 +88,21 @@ CEASE WORK.
 		t.Fatalf("read-only context weakened: %v %q", err, output.String())
 	}
 }
+
+func TestBroadAlterationContract(t *testing.T) {
+	const reader = "WORK Inspect DRAWING UPON VISIBLE SIGILS MUST KNOW SIGIL capacity AS INTEGER MUST YIELD INTEGER:\nBESTOW capacity\nCEASE WORK.\n"
+	const main = "WORK MAIN:\nSIGIL capacity BE 120\nSUMMON WORK Inspect DRAWING UPON VISIBLE SIGILS TO YIELD SIGIL result\nSAY: result\nSAY: capacity\nCEASE WORK.\n"
+	canonicalExecuteFixture(t, canonicalTestHeader+reader+main, "120\n120\n")
+
+	for _, body := range []string{
+		"SAY: \"before\"\nSET capacity TO capacity - 1\nBESTOW capacity",
+	} {
+		source := canonicalTestHeader + "WORK Inspect DRAWING UPON VISIBLE SIGILS MUST KNOW SIGIL capacity AS INTEGER MUST YIELD INTEGER:\n" + body + "\nCEASE WORK.\n" + main
+		var output bytes.Buffer
+		err := ExecuteCanonical(source, "broad-alteration.sic", &output)
+		var diagnostic *canonical.Diagnostic
+		if !errors.As(err, &diagnostic) || diagnostic.Code != canonical.InvalidSemanticNode || output.Len() != 0 {
+			t.Fatalf("undeclared alteration admitted: %v %q", err, output.String())
+		}
+	}
+}
