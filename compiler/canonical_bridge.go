@@ -603,14 +603,14 @@ func (e *canonicalExecutor) instruction(
 		if owner, _, exists := frame.resolve(instruction.Name); exists && owner.context[instruction.Name] {
 			e.fail("C1-R002", instruction.Span, fmt.Errorf("contextual binding cannot be replaced"))
 		}
-		value, tainted := e.evaluate(
+		outcome := e.evaluateOutcome(
 			instruction.Expression,
 			frame,
 		)
 
 		if instruction.Type != "" &&
 			!canonicalValueMatches(
-				value, instruction.Type,
+				outcome.value, instruction.Type,
 			) {
 			e.fail(
 				"C1-R003",
@@ -619,7 +619,7 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		invisible := instruction.Invisible || tainted
+		invisible := instruction.Invisible || outcome.tainted
 
 		if instruction.Ephemeral {
 			if frame.temporary == nil {
@@ -640,7 +640,7 @@ func (e *canonicalExecutor) instruction(
 			if !exists {
 				owner = frame
 			} else if previous.canonical == nil ||
-				previous.canonical.kind != value.kind {
+				previous.canonical.kind != outcome.value.kind {
 				e.fail(
 					"C1-R003",
 					instruction.Span,
@@ -657,7 +657,7 @@ func (e *canonicalExecutor) instruction(
 			assignSigilRepresentation(
 				owner.sigils,
 				instruction.Name,
-				canonicalEntry(value),
+				canonicalEntry(outcome.value),
 				invisible,
 			)
 
@@ -667,7 +667,7 @@ func (e *canonicalExecutor) instruction(
 		e.establish(
 			frame,
 			instruction.Name,
-			value,
+			outcome.value,
 			instruction.Span,
 			invisible,
 		)
@@ -685,12 +685,12 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		value, tainted := e.evaluate(
+		outcome := e.evaluateOutcome(
 			instruction.Expression,
 			frame,
 		)
 
-		if value.kind != previous.canonical.kind {
+		if outcome.value.kind != previous.canonical.kind {
 			e.fail(
 				"C1-R003",
 				instruction.Span,
@@ -706,8 +706,8 @@ func (e *canonicalExecutor) instruction(
 		assignSigilRepresentation(
 			owner.sigils,
 			instruction.Name,
-			canonicalEntry(value),
-			tainted,
+			canonicalEntry(outcome.value),
+			outcome.tainted,
 		)
 
 	case canonical.ClaimCore, canonical.ReleaseCore:
