@@ -91,3 +91,25 @@ termination/error policy, historical compatibility. H.2 residuals:
 selective lookup accounting, characterization helper relocation, dynamic
 contextual access, observation freshness, explicit CORE delegation.
 Do not silently retire historical capability.
+
+## H.3.1 native qualification
+
+Qualified production candidate: a1f2c93b74dba305f647bc4ee41aa1a3350efe77
+Evidence: SIC-H31-EXPRESSION.DWBbm4.txt
+SHA256: 21905ff5ccaf3d9f3585a81c1a2367c2f08b135cd08d651c10c0e229d37ad0d1
+Creator reported native exit 0. Coherent reference capture, retained
+expanded integer identity, empty TEXT, false BOOLEAN, protection
+association, unary/binary/text propagation, short circuit, exact steps,
+invalid shadow and missing rejection, budget exhaustion, cancellation,
+argument transfer and explicit publication qualification passed.
+Historical expression, canonical computation, H.2 invocation foundation,
+integrated governance, grammar, full regression, vet and repository
+preservation passed. Targeted expression suite 0.015s; historical 0.142s;
+canonical computation 0.122s; invocation foundation 0.084s; integrated
+compiler governance 32.893s; grammar 0.378s; full compiler 11.979s.
+No new value representation or evaluator. No grammar change. No adoption.
+This qualifies explicit-flow preservation only. Implicit control influence,
+protected consequence handling and authorized disclosure remain open.
+Next: H.3.2 establishment and mutation reconciliation, including proposed
+BECOMES vocabulary and compatibility decision. Do not freeze expression
+semantics before confidentiality obligations are settled.
