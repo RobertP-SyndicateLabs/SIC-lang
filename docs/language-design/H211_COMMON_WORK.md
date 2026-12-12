@@ -156,3 +156,40 @@ not a wall-clock performance qualification.
 Independent corrective confirmation pending. No adoption authorized.
 Confidentiality contract, observation freshness, dynamic context and
 explicit CORE delegation obligations remain open.
+
+## H.2.12 independent corrective confirmation
+
+Reviewed production: aac195503f2cd265bac47fefe0e781da97f861fb
+Documentation checkpoint: 1d9ed9b37fd4701f765c4414aa9310535a7a00aa
+Archive: SIC-H212-corrective-confirmation.zip
+SHA256: 9e307503f2fc7b383e6f20b9264565d2d863b17ed61914b807a252f8677dd97c
+Archive report and results inspected by GPT. Claude reports Linux x86_64,
+Go 1.24.7, local uncommitted go.mod 1.25.3 to 1.24 adjustment reverted.
+Build, vet, full suite, race suite pass; deterministic legacy examples
+unchanged vs main 4aa58db; 14 prior INVISIBLE probes unchanged (not proof
+of confidentiality). F1-F4 resolved; no new material defect found.
+19 corrective probe outcomes recorded. Static incompatible alteration
+and forwarding rejected before effects; protected dependencies rejected
+at runtime admission. Detached nested alteration yields 0/50/120.
+TO ALTER governs binding replacement, NOT value confidentiality. Copying
+an acquired read-only value into an independent writable binding is legal.
+
+2000 calls, best of three, same fixture methodology:
+N=10: broad before 0.020s, after 0.009s, selective after 0.009s.
+N=1000: before 0.700s, after 0.012s, selective 0.012s.
+N=5000: before 3.490s, after 0.029s, selective 0.025s.
+Instrumented scratch execution: 4000 additional broad lookup steps over
+2000 calls at each size, exactly two per call. No instrumented changes
+committed. Budget exhaustion not independently exercised via CLI; native
+TestBroadAdmissionRejection/budget passed, separate from bounded lookup test.
+
+Residual R1 (low, pre-existing): selective lexical lookups uncharged;
+reconcile accounting in subsequent governance/resource accounting work.
+Residual R2 (low): full-environment characterization helpers remain in
+production file without production callers; move to test-only file in a
+subsequent bounded cleanup. Both non-blocking per independent reviewer.
+These are recommended deferrals, not completed fixes.
+H.2 ready for adoption consideration; no adoption authorized or executed.
+INVISIBLE information-flow design must precede freezing H.3 semantics.
+Observation freshness, dynamic contextual accessibility and explicit
+CORE delegation remain open. Preserve all historical capabilities.
