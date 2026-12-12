@@ -10,7 +10,7 @@ import (
 // broadInvocationContext constructs a detached candidate environment.
 // The caller's lexical chain must be exclusively computationally owned.
 // Each storage snapshot captures payloads and markers coherently.
-// This helper is not yet connected to manuscript execution.
+// This helper characterizes full lexical acquisition before typed admission.
 func broadInvocationContext(caller *canonicalFrame) *canonicalFrame {
 	dst := newCanonicalFrame(nil)
 	seen := make(map[string]bool)
@@ -57,6 +57,9 @@ func validateBroadDependencies(
 		}
 		if !canonicalValueMatches(*binding.entry.canonical, dependency.Type) {
 			return fmt.Errorf("contextual dependency type mismatch")
+		}
+		if dependency.ToAlter && frame.context[dependency.Name] {
+			return fmt.Errorf("TO ALTER requires a writable contextual source")
 		}
 	}
 	return nil
