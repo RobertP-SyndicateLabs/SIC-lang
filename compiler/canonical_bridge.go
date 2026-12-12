@@ -363,6 +363,33 @@ func canonicalValueMatches(
 	return false
 }
 
+// canonicalReplacementMatches preserves the
+// representation domain of an existing typed binding.
+// Admission remains instruction-specific.
+func canonicalReplacementMatches(
+	previous sigilEntry,
+	outcome expressionOutcome,
+) bool {
+	return previous.canonical != nil &&
+		previous.canonical.kind == outcome.value.kind
+}
+
+// publishCanonicalBinding publishes an admitted
+// computational outcome through existing common storage.
+func publishCanonicalBinding(
+	owner *canonicalFrame,
+	name string,
+	outcome expressionOutcome,
+	invisible bool,
+) {
+	assignSigilRepresentation(
+		owner.sigils,
+		name,
+		canonicalEntry(outcome.value),
+		invisible || outcome.tainted,
+	)
+}
+
 func (e *canonicalExecutor) establish(
 	frame *canonicalFrame,
 	name string,
@@ -384,10 +411,10 @@ func (e *canonicalExecutor) establish(
 		)
 	}
 
-	assignSigilRepresentation(
-		frame.sigils,
+	publishCanonicalBinding(
+		frame,
 		name,
-		canonicalEntry(value),
+		expressionOutcome{value: value},
 		invisible,
 	)
 }
@@ -639,8 +666,7 @@ func (e *canonicalExecutor) instruction(
 			}
 			if !exists {
 				owner = frame
-			} else if previous.canonical == nil ||
-				previous.canonical.kind != outcome.value.kind {
+			} else if !canonicalReplacementMatches(previous, outcome) {
 				e.fail(
 					"C1-R003",
 					instruction.Span,
@@ -654,11 +680,11 @@ func (e *canonicalExecutor) instruction(
 				owner, instruction.Name,
 			)
 
-			assignSigilRepresentation(
-				owner.sigils,
+			publishCanonicalBinding(
+				owner,
 				instruction.Name,
-				canonicalEntry(outcome.value),
-				invisible,
+				outcome,
+				instruction.Invisible,
 			)
 
 			return canonicalResult{}
@@ -690,7 +716,7 @@ func (e *canonicalExecutor) instruction(
 			frame,
 		)
 
-		if outcome.value.kind != previous.canonical.kind {
+		if !canonicalReplacementMatches(previous, outcome) {
 			e.fail(
 				"C1-R003",
 				instruction.Span,
@@ -703,11 +729,11 @@ func (e *canonicalExecutor) instruction(
 		}
 
 		// R4 assignment preserves preexisting invisibility.
-		assignSigilRepresentation(
-			owner.sigils,
+		publishCanonicalBinding(
+			owner,
 			instruction.Name,
-			canonicalEntry(outcome.value),
-			outcome.tainted,
+			outcome,
+			false,
 		)
 
 	case canonical.ClaimCore, canonical.ReleaseCore:

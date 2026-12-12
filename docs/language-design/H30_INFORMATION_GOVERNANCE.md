@@ -145,3 +145,73 @@ H.3.2c removes the temporary canonical SET alternative, retaining lexical
 recognition for a migration diagnostic at the original token. Historical
 frontend and mutation execution unchanged. Creator approved continuation
 of the proposed retirement. Candidate qualification pending; no adoption.
+
+## H.3.2c and H.3.2d.1 native qualification
+
+Canonical finalization:
+ea671c489bdcd4601a4d0d76cd09fdbfeedd96e6
+
+Evidence:
+SIC-H32-FINAL-RECONCILIATION.iwbonp.txt
+
+SHA256:
+9d4e7506d346484b6f9dfd4e989bdd1537acbb24ae73b6c2e73ce96301545208
+
+Associated binding outcomes:
+7d446d21683c2c5561f54b22ca86d28fa3b596a9
+
+Evidence:
+SIC-H32-ASSOCIATED.RedGKo.txt
+
+SHA256:
+292fc88de2f63112dfdb8adfeab42c4c57f88643877c304449ff1a7e867aac05
+
+Both campaigns completed native qualification,
+complete repository regression and static analysis.
+
+## H.3.2d.2-3 predecessor characterization
+
+The existing computational implementation was
+characterized before convergence.
+
+Twelve direct runtime rejection scenarios and
+one successful exact-restoration scenario passed.
+
+Evidence:
+SIC-H32-BASELINE-RECOVERY.6F6rhB.txt
+
+SHA256:
+d736d5b4611c1b2773407102f7891a061eee64a912bd620fe404077e1563d8fa
+
+Qualification fixture SHA256:
+3e4c5a0e7c17f3b406393a53ef2b5bbd9debda8f7422e61e6c540d084e1f8080
+
+Initial qualification failures were attributable
+to test-context initialization and corrective
+script source recognition, not production changes.
+
+## H.3.2d.2-3 computational convergence
+
+Temporary replacement and ordinary mutation share
+typed representation compatibility.
+
+Ordinary establishment, temporary establishment
+and mutation converge through a common canonical
+publication boundary over existing SIGIL storage.
+
+Instruction-specific admission ordering remains
+unchanged. No new storage or mutation engine exists.
+
+The identical characterized qualification fixture
+must pass against the converged implementation.
+
+Qualification compares exact observed binding
+snapshots, protection markers, execution accounting,
+lifetime ledger cardinality and predecessor
+restoration.
+
+This is not an exhaustive lifetime-ledger-content
+comparison or arbitrary transactional rollback.
+
+Implicit information flow and authorized disclosure
+remain outstanding governing responsibilities.
