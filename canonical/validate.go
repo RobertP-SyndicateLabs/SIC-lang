@@ -245,8 +245,12 @@ func (v *semanticValidator) undertaking(work *Undertaking) {
 		if len(work.Context) != 0 || len(work.RequiredContext) == 0 {
 			v.fail(InvalidSemanticNode, work.Span, "invalid broad contextual contract")
 		}
+		scope.context = make(map[string]bool, len(work.RequiredContext))
 		for _, dependency := range work.RequiredContext {
 			v.establish(scope, dependency.Name, dependency.Type, dependency.Span)
+			if !dependency.ToAlter {
+				scope.context[dependency.Name] = true
+			}
 		}
 	} else if len(work.RequiredContext) != 0 {
 		v.fail(InvalidSemanticNode, work.Span, "MUST KNOW requires broad context")
@@ -716,6 +720,9 @@ func (v *semanticValidator) invocation(
 		for _, dependency := range target.RequiredContext {
 			actual := v.binding(scope, dependency.Name, instruction.Span)
 			v.requireType(actual, dependency.Type, instruction.Span)
+			if dependency.ToAlter && scope.isContext(dependency.Name) {
+				v.fail(InvalidSemanticNode, instruction.Span, "TO ALTER requires a writable contextual source")
+			}
 		}
 	}
 
