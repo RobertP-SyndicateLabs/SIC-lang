@@ -3885,7 +3885,7 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 			)
 		}
 		retained := valueFromInteger(result)
-		storeSigilBinding(sigils, name, sigilEntry{canonical: &retained}, amtVal.tainted)
+		assignSigilRepresentation(sigils, name, sigilEntry{canonical: &retained}, amtVal.tainted)
 	} else {
 		result, err := addArcRaiseValues(curVal, amtVal)
 		if err != nil {
@@ -3893,7 +3893,7 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 				"RAISE: SIGIL %s: %w", name, err,
 			)
 		}
-		storeSigilBinding(sigils, name, sigilEntry{raw: result}, amtVal.tainted)
+		assignSigilRepresentation(sigils, name, sigilEntry{raw: result}, amtVal.tainted)
 	}
 
 	// Optional DOT
@@ -3945,7 +3945,7 @@ func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
 		return i, err
 	}
 	retained := valueFromInteger(result)
-	storeSigilBinding(sigils, name, sigilEntry{canonical: &retained}, tainted)
+	assignSigilRepresentation(sigils, name, sigilEntry{canonical: &retained}, tainted)
 
 	// consume until DOT / NEWLINE / ENDWORK
 	for i < len(tokens) &&

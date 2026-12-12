@@ -215,3 +215,53 @@ comparison or arbitrary transactional rollback.
 
 Implicit information flow and authorized disclosure
 remain outstanding governing responsibilities.
+
+## H.3.2d.2-3 native qualification
+
+Candidate:
+f4b8fe898bda748b846d9f1f4dd7548b4b0d46b9
+
+Evidence:
+SIC-H32-CONVERGENCE.eV6aQ8.txt
+
+SHA256:
+0a04fa2c3adeed0498484c62f8b180c494dca63fa3fb62b1705ac1871e028fd0
+
+Native qualification completed with exit zero.
+
+Twelve runtime rejection scenarios and exact
+predecessor restoration passed against both
+computational implementations using the same
+byte-identical qualification fixture.
+
+Typed compatibility and canonical binding
+publication are shared computational responsibilities.
+
+## H.3.2d.4 historical reconciliation
+
+Historical RAISE exact-integer publication,
+RAISE legacy numeric publication, and LOWER
+exact-integer publication use the existing
+assignSigilRepresentation boundary.
+
+This is a publication reconciliation, not a
+change to historical arithmetic interpretation.
+
+Historical and canonical computational publication
+converge through storeSigilBinding, preserving
+retained representation and protection metadata.
+
+Existing historical response eligibility,
+textual realization, lifetime restoration,
+and instruction-specific admission remain intact.
+
+No additional mutation or storage engine is introduced.
+
+Predecessor and candidate qualification coverage
+and test outcomes are compared directly.
+
+This does not establish comprehensive historical
+and canonical semantic equivalence.
+
+H.3.3 protected control flow and observable effects
+remain the next information-governance responsibility.
