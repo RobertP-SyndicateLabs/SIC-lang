@@ -124,3 +124,35 @@ and enforce the obligation at runtime before target body effects.
 The semantic decision is ratified. Final modifier vocabulary remains
 under Creator consideration (MUTABLE or an alternative). No grammar
 implementation or adoption is authorized by this vocabulary checkpoint.
+
+## H.2.12 corrective implementation and native qualification
+
+Creator approved TO ALTER as contextual vocabulary implementing Option B.
+MUST KNOW defaults to read-only; TO ALTER requires writable source and
+permits detached local mutation only. Static validation rejects incompatible
+capabilities; runtime acquisition independently verifies before target body.
+Canonical production acquisition resolves declared dependencies directly,
+charges each lexical lookup, observes cancellation, preserves nearest
+binding precedence and exact representation, excludes protected values,
+and does not transfer response eligibility, ownership or lifetime.
+F3/F4 documentation corrected. Historical full environment helper remains
+for characterization; dynamic contextual accessibility remains open.
+
+Native-qualified production candidate:
+aac195503f2cd265bac47fefe0e781da97f861fb
+Evidence: SIC-H212-CORRECTIVE.b3Sgxg.txt
+SHA256: 580bbeb37a47014b4f9d1a74139423ca8c88607b330b3b51a6a8c9c77ca7552f
+Native exit 0. Formatting, compilation, grammar, F1 read-only/default and
+explicit alteration, static/runtime admission, detached mutation, F2
+bounded lookup, lexical precedence, protected shadow rejection, budget,
+cancellation, metadata isolation, historical characterization, common
+WORK foundation, integrated governance, full regression, vet and
+repository preservation passed. Direct acquisition qualification 0.044s;
+historical characterization 0.016s; common WORK foundation 0.019s;
+integrated compiler governance 31.773s; full compiler regression 11.594s.
+Zero and 5000 unrelated bindings consume the same two charged lexical
+lookups at fixed dependency and depth. This is deterministic accounting,
+not a wall-clock performance qualification.
+Independent corrective confirmation pending. No adoption authorized.
+Confidentiality contract, observation freshness, dynamic context and
+explicit CORE delegation obligations remain open.
