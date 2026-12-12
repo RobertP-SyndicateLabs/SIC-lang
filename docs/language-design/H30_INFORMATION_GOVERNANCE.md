@@ -1,0 +1,93 @@
+# H.3.0 - Governed Information Flow
+
+Status: proposed design, not implemented or ratified in full.
+
+## Foundation
+
+Authoritative H.2: fad6ef687c8e025ac5bfaaf451a6ac5daf31bdd0
+Tree: 4c10ec63242c1771cd4723f4ddeeb5e8394c400e
+Native adoption report: SIC-H2-ADOPTION.rXLnNP.txt
+SHA256: b7be8c40d6442b2e2904d6ee9b5961d2b442b115f32819aa9728e51228336cc8
+Creator reported exit 0, local and remote fast-forward, clean tree,
+81 commits, 33 files, complete regression and vet. Main unchanged.
+Pre-adoption bundle: SIC-H2-PREADOPTION-cb0e5f2fa38b.bundle
+SHA256: 6336378be84b6262660f079b89a9bc59c7b8af9340958cb1e1d9caffad864759
+Bundle and native evidence remain device-local; remote revision checked.
+
+## Contract proposal
+
+Type, binding alteration, confidentiality, invocation authority and lifetime
+are distinct. TO ALTER governs detached binding mutation, not disclosure.
+INVISIBLE governs information, including derived and control influence.
+Existing direct redaction is not proof of confidentiality.
+
+Use conservative static effect analysis and runtime protection enforcement.
+A protected condition must not produce distinguishable public effects solely
+through its choice of path. In particular, protecting a destination only
+when the protected branch writes it is insufficient: whether a redaction
+appears can itself disclose the condition. Analyze potential effects across
+all alternatives, including no-op paths, before evaluating the condition.
+Do not execute untaken branches. Where effects cannot be bounded or
+classified safely, reject the construct before protected-dependent effects.
+
+## Initial semantic obligations
+
+- Direct copies and derived arithmetic, text, comparison and logical results
+  retain protection, including short-circuit decisions.
+- Mutation cannot implicitly remove existing protection.
+- Protected control influences nested passages and invoked WORKs; lexical
+  entry or temporary lifetime boundaries cannot reset it.
+- For a protected conditional, conservatively classify the union of
+  potentially changed accessible destinations before branch selection, or
+  reject if the resulting classifications cannot be enforced safely.
+- Public output, response publication, persistent writes, network actions,
+  externally visible ownership and coordination effects must not differ
+  based on protected control without an explicit approved release policy.
+- Protected-dependent errors, returns, early exit, loop exhaustion and
+  handler selection are observable channels; do not claim them secured
+  merely by propagating value labels. Reject unsupported protected control
+  constructs or establish a sound effect contract before admitting them.
+- EPHEMERAL restoration must not erase persistent protection obligations
+  arising from surviving effects. Exact restoration remains required for
+  temporary representations; interaction with protection must be specified.
+- Invocation authority is not disclosure authority. A seal, TO ALTER, or
+  DRAWING UPON cannot declassify information.
+- Explicit authorized disclosure requires separate Creator design and
+  review. UNVEIL is a vocabulary candidate only; no syntax authorized.
+
+## Threat model and qualification
+
+Initial target: confidentiality of protected inputs against an observer of
+ordinary public manuscript effects, including output content and presence,
+public final state, externally published results, and visible consequence
+identity. Compare executions with equal public inputs and different
+protected inputs. Explicitly authorized release is a separate exception.
+Timing, physical side channels, host inspection, memory forensics and
+resource usage are not guaranteed by this initial contract. Termination,
+cancellation and budget exhaustion require explicit treatment; no blanket
+noninterference claim until their observable consequences are specified.
+No claim of cryptographic protection or hostile host isolation.
+
+Qualification must include opposite branch outcomes, missing ELSE, nested
+conditions, loops, calls, CHOIR/WEAVE, temporary restoration, short circuit,
+errors and recovery, return/publication, and rejection before effects.
+Preserve public-only behavior and exact computational representations.
+Use paired executions and compare entire public effect traces, not just
+payload redaction. Reproduce the 14 existing INVISIBLE leak probes.
+Historical semantics must be characterized and compatibility decisions
+recorded before changes to maintained behavior.
+
+## Implementation sequencing
+
+H.3.0 inventory current expression, effect and protection boundaries.
+H.3.1 propose common protected expression outcome and propagation.
+H.3.2 reconcile establishment and mutation, including proposed BECOMES.
+H.3.3 integrate protected control and effect contracts.
+H.3.4 differential and adversarial qualification.
+Subdivisions are provisional. No production code modified by this record.
+
+Open decisions: release authority, protected control restrictions,
+termination/error policy, historical compatibility. H.2 residuals:
+selective lookup accounting, characterization helper relocation, dynamic
+contextual access, observation freshness, explicit CORE delegation.
+Do not silently retire historical capability.
