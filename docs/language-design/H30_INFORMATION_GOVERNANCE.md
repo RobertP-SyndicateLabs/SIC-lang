@@ -133,3 +133,15 @@ modified. Candidate not adopted. Next: migrate canonical specimens and
 active grammar documentation, preserve historical documents and historical
 execution, then decide final canonical SET migration diagnostic policy.
 Implicit information flow and authorized disclosure remain unresolved.
+
+## H.3.2b migration evidence and H.3.2c candidate
+
+Native migration: 1a76d9209b7992b7e6218ef1b3457c04b22642b3
+Report: SIC-H32-MIGRATION.26Z8OR.txt
+SHA256: 8038ef9e87983370159673e46e2410b32b647a32a7fc1133280f3a9ef9441ada
+Creator reported exit 0, 16 files, full canonical and repository tests,
+vet, synchronized isolated branch. Transformation conformance passed.
+H.3.2c removes the temporary canonical SET alternative, retaining lexical
+recognition for a migration diagnostic at the original token. Historical
+frontend and mutation execution unchanged. Creator approved continuation
+of the proposed retirement. Candidate qualification pending; no adoption.

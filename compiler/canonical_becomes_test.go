@@ -2,7 +2,11 @@ package compiler
 
 import (
 	"bytes"
+	"errors"
+	"strings"
 	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
 )
 
 func TestCanonicalBecomesExecution(t *testing.T) {
@@ -29,20 +33,27 @@ SAY: becomes`),
 	)
 }
 
-func TestCanonicalBecomesMutationEquivalence(t *testing.T) {
+func TestCanonicalBecomesRetiredSpelling(t *testing.T) {
 	for _, spelling := range []string{
 		"SET value TO value + 1",
-		"value BECOMES value + 1",
+		"set value to value + 1",
 	} {
 		t.Run(spelling, func(t *testing.T) {
-			canonicalExecuteFixture(
-				t,
-				canonicalFixture(
-					"SIGIL value BE 41\n"+
-						spelling+"\nSAY: value",
-				),
-				"42\n",
+			var output bytes.Buffer
+			err := ExecuteCanonical(
+				canonicalFixture("SIGIL value BE 41\nSAY: value\n"+spelling),
+				"retired-mutation.sic",
+				&output,
 			)
+			var d *canonical.Diagnostic
+			if !errors.As(err, &d) ||
+				d.Code != canonical.UnexpectedToken ||
+				d.Span.Start.Line != 9 ||
+				d.Span.Start.Column != 1 ||
+				!strings.Contains(d.Message, "BECOMES") ||
+				output.Len() != 0 {
+				t.Fatalf("expected migration diagnostic before effects: %v, %q", err, output.String())
+			}
 		})
 	}
 }

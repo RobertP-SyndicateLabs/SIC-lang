@@ -555,13 +555,10 @@ func (p *structuralParser) instruction() Instruction {
 		result.Expression = p.expression(1)
 
 	case p.word("SET"):
-		// Transitional canonical preview compatibility.
-		p.take()
-		result.Kind = Mutation
-		result.Name = p.expect(Identifier).Value
-		p.expectWord("TO")
-		p.skipLines()
-		result.Expression = p.expression(1)
+		p.fail(
+			UnexpectedToken,
+			"canonical mutation uses destination BECOMES expression instead of SET destination TO expression",
+		)
 
 	case p.word("CHOIR"):
 		p.take()

@@ -1,4 +1,4 @@
-# Canonical mutation - H.3.2 preview
+# Canonical mutation - H.3.2
 
 ## Establishment
 
@@ -15,7 +15,7 @@ It is a contextual word, recognized after an instruction
 destination identifier. It is not globally reserved.
 
 The existing Mutation AST, semantic validation and runtime
-implementation govern both admitted mutation spellings.
+implementation govern canonical mutation.
 
 Existing obligations remain applicable:
 
@@ -25,15 +25,12 @@ Existing obligations remain applicable:
 - Explicit information protection must survive mutation.
 - Existing lifetime and resource obligations remain applicable.
 
-## Transitional compatibility
+## Canonical migration
 
-The former canonical SET destination TO expression spelling
-remains accepted during the H.3.2 preview migration.
-
-New canonical specimens use BECOMES.
-
-Retirement of the former spelling requires a separate
-qualification checkpoint and actionable migration diagnostic.
+BECOMES is the sole canonical mutation spelling.
+SET remains recognized lexically for a migration diagnostic.
+The parser rejects SET destination TO expression before execution;
+replace it with destination BECOMES expression.
 
 Historical manuscript grammar and computational behavior
 remain unaffected.
