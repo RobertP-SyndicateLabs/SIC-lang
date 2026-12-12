@@ -140,7 +140,7 @@ CEASE WEAVE`,
 			`WEAVE:
     SUMMON WORK Number TO YIELD SIGIL reserve
 CEASE WEAVE
-SET reserve TO reserve + 5
+reserve BECOMES reserve + 5
 SAY: reserve`,
 			"40\n",
 		},
@@ -275,7 +275,7 @@ REPEAT WHILE counter IS LESS THAN 3:
             TO YIELD SIGIL result
     CEASE WEAVE
     SAY: result
-    SET counter TO counter + 1
+    counter BECOMES counter + 1
 CEASE REPEAT`,
 			"0\n2\n4\n",
 		},
@@ -380,7 +380,7 @@ OMEN "calibration_failed":
         SUMMON WORK Notice
     CEASE WEAVE
 FALLS TO RUIN:
-    SET recoveryCount TO recoveryCount + 1
+    recoveryCount BECOMES recoveryCount + 1
     SIGIL result BE 120
     SAY: result
 CEASE OMEN

@@ -23,7 +23,7 @@ func TestCanonicalDrawingUponSemanticContracts(t *testing.T) {
 		{"WrongName", declaration + "SAY: capacity", "SIGIL other BE 1\nSUMMON WORK Assess DRAWING UPON SIGIL other", InvalidSemanticNode, "undeclared or duplicate"},
 		{"Unbound", declaration + "SAY: capacity", call, UnboundSigil, "established SIGIL"},
 		{"WrongType", declaration + "SAY: capacity", "SIGIL capacity BE \"120\"\n" + call, TypeMismatch, "expected INTEGER"},
-		{"Mutation", declaration + "SET capacity TO 1", caller + call, InvalidSemanticNode, "read-only"},
+		{"Mutation", declaration + "capacity BECOMES 1", caller + call, InvalidSemanticNode, "read-only"},
 		{"NestedMutation", declaration + "DISCERN TRUE:\nSET capacity TO 1\nCEASE DISCERN", caller + call, InvalidSemanticNode, "read-only"},
 		{"TemporaryReplacement", declaration + "EPHEMERAL SIGIL capacity BE 1", caller + call, DuplicateBinding, "cannot be replaced"},
 		{"ParameterCollision", "WORK Assess WITH SIGIL capacity AS INTEGER DRAWING UPON SIGIL capacity AS INTEGER:\nSAY: capacity", caller + call, DuplicateBinding, "binding already exists"},

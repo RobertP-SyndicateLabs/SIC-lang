@@ -12,7 +12,7 @@ const broadWorkFixture = `
 WORK Assess DRAWING UPON VISIBLE SIGILS
     MUST KNOW SIGIL capacity AS INTEGER TO ALTER
     MUST YIELD INTEGER:
-    SET capacity TO capacity - 20
+    capacity BECOMES capacity - 20
     BESTOW capacity
 CEASE WORK.
 `

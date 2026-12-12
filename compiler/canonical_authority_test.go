@@ -280,7 +280,7 @@ func TestCanonicalChamberContainment(t *testing.T) {
 			"ordinary mutation isolation",
 			`SIGIL power BE 100
 CHAMBER Calibration:
-    SET power TO 250
+    power BECOMES 250
     SAY: power
 CEASE CHAMBER
 SAY: power`,
@@ -290,9 +290,9 @@ SAY: power`,
 			"nested containment",
 			`SIGIL power BE 100
 CHAMBER Outer:
-    SET power TO 200
+    power BECOMES 200
     CHAMBER Inner:
-        SET power TO 300
+        power BECOMES 300
         SAY: power
     CEASE CHAMBER
     SAY: power
@@ -315,7 +315,7 @@ SAY: secret`,
 			`SIGIL power BE 100
 CHAMBER Calibration:
     INVISIBLE SIGIL secret BE 250
-    SET power TO secret
+    power BECOMES secret
     SAY: power
 CEASE CHAMBER
 SAY: power`,
@@ -335,7 +335,7 @@ SAY: power`,
 			"expanded identity",
 			`SIGIL power BE 9223372036854775808
 CHAMBER Calibration:
-    SET power TO power + 1
+    power BECOMES power + 1
     SAY: power
 CEASE CHAMBER
 SAY: power`,
@@ -349,8 +349,8 @@ DISCERN TRUE:
     CHAMBER Calibration:
         SAY: outer
         SAY: local
-        SET local TO 300
-        SET outer TO 400
+        local BECOMES 300
+        outer BECOMES 400
     CEASE CHAMBER
     SAY: local
 CEASE DISCERN
@@ -386,7 +386,7 @@ WORK Compute MUST YIELD INTEGER:
     SIGIL reserve BE 35
 
     CHAMBER Calibration:
-        SET reserve TO reserve * 2
+        reserve BECOMES reserve * 2
         BESTOW reserve
     CEASE CHAMBER
 
@@ -445,7 +445,7 @@ func TestCanonicalChamberFailureIsolation(t *testing.T) {
 	for _, body := range cases {
 		source := canonicalFixture(`
 CHAMBER Calibration:
-    SET power TO 250
+    power BECOMES 250
     INVISIBLE SIGIL local BE 35
     SAY: "contained effect"
     ` + body + `
@@ -528,7 +528,7 @@ SAY: local`,
 
 		`SIGIL power BE 100
 CHAMBER Calibration:
-SET power TO "wrong"
+power BECOMES "wrong"
 CEASE CHAMBER`,
 
 		`SIGIL power BE 100

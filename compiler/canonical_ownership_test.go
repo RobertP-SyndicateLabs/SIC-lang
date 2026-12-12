@@ -124,7 +124,7 @@ CEASE CHAMBER`,
     REPEAT WHILE count > 0:
         CLAIM CORE calibration
         RELEASE CORE calibration
-        SET count TO count - 1
+        count BECOMES count - 1
     CEASE REPEAT
     SAY: count
 CEASE CHAMBER`,

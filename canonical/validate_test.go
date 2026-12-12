@@ -145,7 +145,7 @@ func TestCanonicalSemanticRejections(t *testing.T) {
 		},
 		{
 			"unbound mutation",
-			"SET x TO 10",
+			"x BECOMES 10",
 			UnboundSigil,
 		},
 		{

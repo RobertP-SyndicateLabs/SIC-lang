@@ -77,8 +77,8 @@ establishment =
     "BE", soft_lines, expression ;
 
 mutation =
-    "SET", identifier,
-    "TO", soft_lines, expression ;
+    ( identifier, "BECOMES"
+    | "SET", identifier, "TO" ), soft_lines, expression ;
 
 invocation =
     "SUMMON", "WORK", identifier,

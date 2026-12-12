@@ -340,7 +340,7 @@ SAY: value`,
     SUMMON WORK Number TO YIELD SIGIL result
     SUMMON WORK Number
 CEASE CHOIR
-SET result TO result + 5
+result BECOMES result + 5
 SAY: result`,
 			"40\n",
 		},

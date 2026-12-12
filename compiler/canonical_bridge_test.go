@@ -210,9 +210,9 @@ func TestCanonicalTypedStorageExecution(t *testing.T) {
 SIGIL digits AS TEXT BE "00123"
 SIGIL number AS INTEGER BE 00123
 SIGIL state AS BOOLEAN BE TRUE
-SET digits TO digits + "4"
-SET number TO number + 1
-SET state TO NOT state
+digits BECOMES digits + "4"
+number BECOMES number + 1
+state BECOMES NOT state
 SAY: digits
 SAY: number
 SAY: state`),
@@ -287,12 +287,12 @@ SIGIL outer BE 3
 REPEAT WHILE outer > 0:
     SIGIL local BE outer * 2
     SAY: local
-    SET outer TO outer - 1
+    outer BECOMES outer - 1
 CEASE REPEAT
 DISCERN outer EQUALS 0:
-    SET outer TO 10
+    outer BECOMES 10
 OTHERWISE:
-    SET outer TO 20
+    outer BECOMES 20
 CEASE DISCERN
 SIGIL local BE 99
 SAY: outer
