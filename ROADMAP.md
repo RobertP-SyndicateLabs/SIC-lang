@@ -1577,6 +1577,12 @@ Working sequence:
 - H.1: Architectural convergence inventory.
 - H.2: WORK invocation and inheritance reconciliation.
 - H.3: Relative mutation and expression facilities.
+  - H.3.0: Governed information-flow contract.
+  - H.3.1: Associated expression outcomes and propagation.
+  - H.3.2: Establishment and mutation reconciliation.
+  - H.3.3: Protected control and effect contracts.
+  - H.3.4: Differential and adversarial qualification.
+  - Detailed authority: docs/language-design/H30_INFORMATION_GOVERNANCE.md.
 - H.4: Remaining historical capability reconciliation.
 - H.5: Governing and metadata integrity.
 - H.6: CLI and semantic contract convergence.

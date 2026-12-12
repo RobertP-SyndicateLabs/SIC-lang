@@ -999,10 +999,11 @@ func (e *canonicalExecutor) instruction(
 		)
 
 	case canonical.Failure:
-		outcome := e.evaluateOutcome(instruction.Expression, frame)
-
-		// Existing consequence behavior is preserved pending the
-		// protected-control and consequence policy.
+		outcome := e.evaluateCanonicalControl(
+			instruction.Expression,
+			frame,
+			instruction.Span,
+		)
 		name, ok := outcome.value.asText()
 
 		if !ok {
@@ -1021,9 +1022,23 @@ func (e *canonicalExecutor) instruction(
 
 	case canonical.Conditional:
 		for _, branch := range instruction.Branches {
+			if branch.Condition != nil {
+				e.admitCanonicalControl(
+					branch.Condition,
+					frame,
+					branch.Span,
+				)
+			}
+		}
+
+		for _, branch := range instruction.Branches {
 			if branch.Condition == nil ||
 				e.boolean(
-					e.evaluateOutcome(branch.Condition, frame).value,
+					e.evaluateCanonicalControl(
+						branch.Condition,
+						frame,
+						branch.Span,
+					).value,
 					branch.Span,
 				) {
 
@@ -1039,7 +1054,11 @@ func (e *canonicalExecutor) instruction(
 			// Empty bodies cannot bypass the step guard.
 			e.tick(instruction.Span)
 
-			condition := e.evaluateOutcome(instruction.Expression, frame)
+			condition := e.evaluateCanonicalControl(
+				instruction.Expression,
+				frame,
+				instruction.Span,
+			)
 
 			if !e.boolean(condition.value, instruction.Span) {
 				break

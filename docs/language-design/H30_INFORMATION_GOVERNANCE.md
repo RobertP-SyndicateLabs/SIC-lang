@@ -265,3 +265,129 @@ and canonical semantic equivalence.
 
 H.3.3 protected control flow and observable effects
 remain the next information-governance responsibility.
+
+## H.3.2 final native qualification
+
+Candidate:
+326f5ff8bd627df2abd0d5b997a46437abccd9f3
+
+Evidence:
+SIC-H32-HISTORICAL.WlmtGC.txt
+
+SHA256:
+65c190f738b5d6f0bfab39007aa6d764692792cc1494e39074264b6745096ac5
+
+Historical reconciliation produced 642 matching
+qualification test events, zero skipped events,
+complete regression and successful static analysis.
+
+H.3.2 is complete on the isolated candidate.
+Authoritative adoption remains separate.
+
+## Independent review of H.3.2
+
+Creator supplied Claude's independent review of
+candidate 326f5ff.
+
+Reported findings:
+
+- H.2 authoritative adoption verified.
+- H.3 build and static analysis passed.
+- Complete regression with race detection passed.
+- Thirteen additional BECOMES edge cases passed.
+- Contextual keyword identity preserved.
+- Protected mutation persistence preserved.
+- H.3.0 information-governance proposal reviewed.
+- Existing implicit information-flow probes remained
+  reproducible after canonical spelling migration.
+
+The reviewed revision predates H.3.3 enforcement.
+
+Independent review also proposed more specific
+migration diagnostics for SET and incorrectly ordered
+BECOMES constructions. These remain deferred.
+
+This record preserves Creator-supplied review findings,
+not independently authenticated review artifacts.
+
+## H.3.3a native qualification
+
+Predecessor:
+326f5ff8bd627df2abd0d5b997a46437abccd9f3
+
+Initial integration exposed an occupied runtime
+diagnostic identifier before bridge modification.
+
+Failure evidence:
+SIC-H33-CONTROL.F1sDbw.txt
+
+SHA256:
+c4a428e3420d2de32a2fc1a8660b167c942c87f2a7b83229a1b24221906c04f9
+
+Repository-wide diagnostic inspection identified
+existing identifiers through C1-R020.
+
+C1-R021 was allocated to unsupported protected
+control admission.
+
+Corrective qualification:
+SIC-H33-CORRECTIVE.y6b6EK.txt
+
+SHA256:
+d20794bd49a4c12137e3aaa53a2b7d63f2ea51934c7ed5067751d7790fbbbd30
+
+Native qualification completed with exit zero.
+
+The implementation inspects potential protected
+dependencies before evaluating DISCERN conditions,
+REPEAT conditions and explicit OMEN expressions.
+
+All DISCERN alternative conditions are inspected
+before initial branch selection.
+
+Binary dependency inspection is conservative with
+respect to runtime short-circuit evaluation.
+
+Qualification covered six differential scenarios
+using four protected integer values and four
+protected OMEN identities.
+
+Twenty repeated campaigns completed successfully.
+
+Observed binding preservation, lexical identity,
+uniform rejection and public computational step
+accounting passed the supplied qualification.
+
+Complete repository regression and static analysis
+passed. Historical runtime, grammar and underlying
+storage implementation remained unchanged.
+
+## H.3.3a limitations and subsequent obligations
+
+The initial policy conservatively rejects protected
+control rather than admitting protected effects.
+
+It may reject safe computations and unreachable
+protected alternative conditions.
+
+Dependency inspection is not separately charged
+to the existing computational execution budget.
+
+General protected expression error disclosure,
+transitive invocation effects, observation interaction,
+lifetime interaction and historical control behavior
+remain outstanding.
+
+No comprehensive noninterference, cryptographic
+protection or arbitrary transactional rollback claim
+is established.
+
+C1-R021 is an enforcement consequence, not an
+authorized information-release mechanism.
+
+The next responsibility is safe protected-effect
+admission, including totality and observable
+consequence constraints before relaxing rejection.
+
+Independent differential probes must be rerun
+against H.3.3 enforcement before closure.
