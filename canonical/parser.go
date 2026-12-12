@@ -463,6 +463,19 @@ func (p *structuralParser) closePassage(owner string) {
 	p.take()
 }
 
+// becomesMutation recognizes the contextual mutation
+// introduction without consuming either token.
+func (p *structuralParser) becomesMutation() bool {
+	if !p.at(Identifier) || p.index+1 >= len(p.tokens) {
+		return false
+	}
+
+	next := p.tokens[p.index+1]
+
+	return next.Kind == Identifier &&
+		strings.EqualFold(next.Value, "BECOMES")
+}
+
 func (p *structuralParser) instruction() Instruction {
 	start := p.current().Span.Start
 	var result Instruction
@@ -525,7 +538,24 @@ func (p *structuralParser) instruction() Instruction {
 			result.Expression = p.expression(1)
 		}
 
+	case p.becomesMutation():
+		result.Kind = Mutation
+		result.Name = p.expect(Identifier).Value
+
+		if !p.at(Identifier) ||
+			!strings.EqualFold(p.current().Value, "BECOMES") {
+			p.fail(
+				ExpectedToken,
+				"expected BECOMES after mutation destination",
+			)
+		}
+
+		p.take()
+		p.skipLines()
+		result.Expression = p.expression(1)
+
 	case p.word("SET"):
+		// Transitional canonical preview compatibility.
 		p.take()
 		result.Kind = Mutation
 		result.Name = p.expect(Identifier).Value
