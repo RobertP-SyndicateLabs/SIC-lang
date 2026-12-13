@@ -5,8 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math"
-	"math/big"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
 )
@@ -156,29 +154,9 @@ func canonicalEntry(value sicValue) sigilEntry {
 	}
 }
 
-// canonicalIntegerQuotient extends existing sicInteger
-// operations with truncated INTEGER division.
-//
-// Legacy floating-point division is not modified.
-func canonicalIntegerQuotient(
-	a, b sicInteger,
-) (sicInteger, error) {
-	if b.sign() == 0 {
-		return sicInteger{}, errIntegerZeroDivisor
-	}
-
-	if a.large == nil && b.large == nil {
-		if !(a.small == math.MinInt64 && b.small == -1) {
-			return integerFromInt64(a.small / b.small), nil
-		}
-	}
-
-	quotient := new(big.Int).Quo(
-		a.bigCopy(),
-		b.bigCopy(),
-	)
-
-	return integerFromBig(quotient)
+// canonicalIntegerQuotient retains the canonical adapter's existing contract.
+func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
+	return a.quo(b)
 }
 
 // Both grammatical pathways use the same computational outcome.

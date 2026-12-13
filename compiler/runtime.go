@@ -573,23 +573,7 @@ func combineTaint(out, a, b exprValue) exprValue {
 func (v exprValue) asFloat() (float64, bool) {
 	switch v.kind {
 	case exprInt:
-		// Legacy conversion is permitted only when exact.
-		// Mixed-domain promotion is handled separately.
-		if v.i.large == nil {
-			f := float64(v.i.small)
-			if f >= 9223372036854775808.0 {
-				return 0, false
-			}
-			if int64(f) != v.i.small {
-				return 0, false
-			}
-			return f, true
-		}
-		f, accuracy := v.i.bigCopy().Float64()
-		if accuracy != 0 {
-			return 0, false
-		}
-		return f, true
+		return v.i.exactFloat64()
 	case exprFloat:
 		return v.f, true
 	case exprText:
@@ -1121,7 +1105,11 @@ func parseFactor(prog *Program, tokens []Token, i *int, sigils sigilTable, polic
 			if ri == 0 {
 				return exprValue{}, fmt.Errorf("modulo by zero")
 			}
-			out = makeInt(li % ri)
+			result, err := integerFromInt64(li).rem(integerFromInt64(ri))
+			if err != nil {
+				return exprValue{}, err
+			}
+			out = makeInteger(result)
 		}
 
 		left = combineTaint(out, left, right)
