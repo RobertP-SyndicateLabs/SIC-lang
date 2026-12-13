@@ -923,6 +923,17 @@ func (e *canonicalExecutor) instruction(
 
 		return typedExecutionReturn(value)
 
+	case canonical.Suspension:
+		outcome := e.evaluateCanonicalControl(instruction.Expression, frame, instruction.Span)
+		duration, err := exactTemporalDuration(e.integer(outcome.value, instruction.Span), instruction.Type)
+		if err != nil {
+			e.fail("C1-R003", instruction.Span, err)
+		}
+		if err := e.lifetime.wait(duration); err != nil {
+			e.fail("C1-R018", instruction.Span, err)
+		}
+		e.checkLifetime(instruction.Span)
+
 	case canonical.Communication:
 		value, tainted := e.evaluate(
 			instruction.Expression, frame,

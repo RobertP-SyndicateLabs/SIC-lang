@@ -2177,6 +2177,10 @@ func execSleep(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
+	// Admit observable duration before evaluating its payload.
+	if historicalProtectedControlDependency(tokens[exprStart:i], sigils) {
+		return i, errProtectedHistoricalControl
+	}
 	// Evaluate duration expression
 	exprTokens := normalizeExprTokens(tokens[exprStart:i])
 	idx := 0
@@ -2185,14 +2189,15 @@ func execSleep(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 		return i, err
 	}
 
-	secs, ok := v.asFloat()
-	if !ok {
-		return i, fmt.Errorf("SLEEP: duration must be numeric at %s:%d:%d",
-			startTok.File, startTok.Line, startTok.Column)
+	if v.tainted {
+		return i, errProtectedHistoricalControl
 	}
-	if secs < 0 {
-		return i, fmt.Errorf("SLEEP: duration must be >= 0 at %s:%d:%d",
-			startTok.File, startTok.Line, startTok.Column)
+	if idx != len(exprTokens) {
+		return i, fmt.Errorf("SLEEP: incomplete duration expression")
+	}
+	duration, err := historicalTemporalDuration(v)
+	if err != nil {
+		return i, err
 	}
 
 	// Optional SECONDS token or IDENT("SECONDS")
@@ -2206,7 +2211,7 @@ func execSleep(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 		i++
 	}
 
-	return i, prog.lifetime.wait(time.Duration(secs * float64(time.Second)))
+	return i, prog.lifetime.wait(duration)
 }
 
 // ---------------- SAY ----------------

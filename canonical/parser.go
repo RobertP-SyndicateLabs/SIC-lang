@@ -640,6 +640,21 @@ func (p *structuralParser) instruction() Instruction {
 		p.skipLines()
 		result.Expression = p.expression(1)
 
+	case p.contextualTextWord(0, "AWAIT"):
+		p.take()
+		result.Kind = Suspension
+		result.Expression = p.expression(1)
+		unit := strings.ToUpper(p.current().Value)
+		switch unit {
+		case "NANOSECOND", "NANOSECONDS", "MICROSECOND", "MICROSECONDS",
+			"MILLISECOND", "MILLISECONDS", "SECOND", "SECONDS",
+			"MINUTE", "MINUTES", "HOUR", "HOURS":
+			result.Type = strings.TrimSuffix(unit, "S")
+			p.take()
+		default:
+			p.fail(ExpectedToken, "expected explicit temporal unit")
+		}
+
 	case p.word("SAY"):
 		p.take()
 		p.expect(Colon)

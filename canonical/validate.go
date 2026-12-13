@@ -623,6 +623,10 @@ func (v *semanticValidator) instruction(
 
 		return hasOtherwise && allTerminate
 
+	case Suspension:
+		v.requireType(v.expression(instruction.Expression, scope, 0), "INTEGER", instruction.Span)
+		return false
+
 	case Iteration:
 		actual := v.expression(
 			instruction.Expression,

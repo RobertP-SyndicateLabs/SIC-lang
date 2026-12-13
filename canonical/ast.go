@@ -52,6 +52,8 @@ const (
 	Failure       InstructionKind = "RAISE_OMEN"
 )
 
+const Suspension InstructionKind = "AWAIT"
+
 const LifetimeBlock InstructionKind = "EPHEMERAL_BLOCK"
 
 const ChamberBlock InstructionKind = "CHAMBER_BLOCK"
