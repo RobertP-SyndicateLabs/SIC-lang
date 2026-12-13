@@ -22,3 +22,17 @@ func applyTextOperation(name, value string) (sicValue, bool) {
 		return sicValue{}, false
 	}
 }
+
+// applyTextPredicate shares exact, case-sensitive substring semantics.
+func applyTextPredicate(name, left, right string) (bool, bool) {
+	switch name {
+	case "CONTAINS":
+		return strings.Contains(left, right), true
+	case "STARTS_WITH":
+		return strings.HasPrefix(left, right), true
+	case "ENDS_WITH":
+		return strings.HasSuffix(left, right), true
+	default:
+		return false, false
+	}
+}

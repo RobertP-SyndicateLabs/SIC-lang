@@ -1238,19 +1238,22 @@ func evalHandsFunction(name string, args []exprValue) (exprValue, error) {
 		if err := arity(2); err != nil {
 			return exprValue{}, err
 		}
-		out := makeBool(strings.Contains(args[0].String(), args[1].String()))
+		result, _ := applyTextPredicate("CONTAINS", args[0].String(), args[1].String())
+		out := makeBool(result)
 		return combineTaint(out, args[0], args[1]), nil
 	case "STARTS_WITH":
 		if err := arity(2); err != nil {
 			return exprValue{}, err
 		}
-		out := makeBool(strings.HasPrefix(args[0].String(), args[1].String()))
+		result, _ := applyTextPredicate("STARTS_WITH", args[0].String(), args[1].String())
+		out := makeBool(result)
 		return combineTaint(out, args[0], args[1]), nil
 	case "ENDS_WITH":
 		if err := arity(2); err != nil {
 			return exprValue{}, err
 		}
-		out := makeBool(strings.HasSuffix(args[0].String(), args[1].String()))
+		result, _ := applyTextPredicate("ENDS_WITH", args[0].String(), args[1].String())
+		out := makeBool(result)
 		return combineTaint(out, args[0], args[1]), nil
 	default:
 		return exprValue{}, fmt.Errorf("unknown HANDS function %s", name)

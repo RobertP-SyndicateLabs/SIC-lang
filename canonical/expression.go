@@ -28,6 +28,15 @@ func (p *structuralParser) phrase(words ...string) bool {
 	return true
 }
 
+func (p *structuralParser) contextualTextWord(offset int, word string) bool {
+	index := p.index + offset
+	if index >= len(p.tokens) {
+		return false
+	}
+	token := p.tokens[index]
+	return (token.Kind == Identifier || token.Kind == Keyword) && strings.EqualFold(token.Value, word)
+}
+
 func (p *structuralParser) binaryOperator() expressionOperator {
 	switch p.current().Kind {
 	case Plus:
@@ -52,6 +61,18 @@ func (p *structuralParser) binaryOperator() expressionOperator {
 		return expressionOperator{OpGreaterEqual, 4, 1, true}
 	case LessEq:
 		return expressionOperator{OpLessEqual, 4, 1, true}
+	}
+
+	// Contextual literary predicates preserve identifier spellings
+	// outside the binary operator position.
+	if p.contextualTextWord(0, "CONTAINS") {
+		return expressionOperator{OpContains, 4, 1, true}
+	}
+	if p.contextualTextWord(0, "STARTS") && p.contextualTextWord(1, "WITH") {
+		return expressionOperator{OpStartsWith, 4, 2, true}
+	}
+	if p.contextualTextWord(0, "ENDS") && p.contextualTextWord(1, "WITH") {
+		return expressionOperator{OpEndsWith, 4, 2, true}
 	}
 
 	switch {

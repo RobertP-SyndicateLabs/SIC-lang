@@ -1327,6 +1327,18 @@ func (e *canonicalExecutor) binary(
 
 	right := e.expressionValue(expression.Right, frame, tainted)
 
+	switch op {
+	case canonical.OpContains, canonical.OpStartsWith, canonical.OpEndsWith:
+		a, aText := left.asText()
+		b, bText := right.asText()
+		if !aText || !bText {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("TEXT operands required"))
+		}
+		result, _ := applyTextPredicate(op, a, b)
+		e.checkLifetime(expression.Span)
+		return valueFromBoolean(result)
+	}
+
 	if op == canonical.OpEqual ||
 		op == canonical.OpNotEqual {
 

@@ -155,6 +155,10 @@ const (
 	OpGreaterEqual = "GREATER_OR_EQUAL"
 	OpLessEqual    = "LESS_OR_EQUAL"
 
+	OpContains   = "CONTAINS"
+	OpStartsWith = "STARTS_WITH"
+	OpEndsWith   = "ENDS_WITH"
+
 	OpNot = "NOT"
 	OpAnd = "AND"
 	OpOr  = "OR"

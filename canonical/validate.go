@@ -925,6 +925,11 @@ func (v *semanticValidator) expression(
 			v.requireType(right, "INTEGER", e.Right.Span)
 			return "INTEGER"
 
+		case OpContains, OpStartsWith, OpEndsWith:
+			v.requireType(left, "TEXT", e.Left.Span)
+			v.requireType(right, "TEXT", e.Right.Span)
+			return "BOOLEAN"
+
 		case OpEqual, OpNotEqual:
 			v.requireType(right, left, e.Right.Span)
 			return "BOOLEAN"

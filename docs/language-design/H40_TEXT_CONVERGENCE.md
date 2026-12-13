@@ -18,3 +18,21 @@ No claim of timing or resource noninterference is made.
 
 Predicates, literary syntax, JSON, temporal operations and remaining
 historical capability migration follow. Native qualification pending.
+
+## H.4b.2 literary predicates
+
+CONTAINS, STARTS WITH and ENDS WITH normalize to binary expression
+operations at comparison precedence. Both operands must be TEXT.
+Historical functional spellings retain their compatibility behavior
+and share the exact case-sensitive predicates. Canonical predicate
+words are contextual, not globally reserved. Protected operands
+participate in existing binary dependency inspection; the new
+predicates are not yet admitted to the protected fixed-cost subset.
+
+Literary refinement direction: distinctive sacred or arcane vocabulary
+is appropriate when it identifies a precise computational concept.
+Familiar technical terms and natural connectors remain appropriate
+when they are clearer. The unary function spellings in H.4b.1 are
+provisional pending vocabulary refinement; no additional aliases or
+renames are ratified here. HANDS remains a historical internal family
+name, not a required canonical manuscript construct.
