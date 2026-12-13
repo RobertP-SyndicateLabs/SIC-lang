@@ -39,9 +39,16 @@ func TestHistoricalProtectedArithmeticManuscript(t *testing.T) {
 			storeSigilBinding(env, "secret", sigilEntry{raw: secret}, true)
 			storeSigilBinding(env, "result", sigilEntry{raw: "previous"}, false)
 			before := captureSigilBinding(env, "result")
-			_, err := runReturnInvocationSource(t,
-				"LET SIGIL result BE 100 " + operator + " (secret - 120).\nSEND BACK result.",
-				"", env)
+			source := "LANGUAGE \"SIC 1.0\".\nSCROLL arithmetic_admission\nMODE CHANT.\n" +
+				"WORK MAIN WITH SIGIL UNUSED AS TEXT:\n" +
+				"LET SIGIL result BE 100 " + operator + " (secret - 120).\n" +
+				"SEND BACK result.\nENDWORK.\n"
+			parser := NewParser(NewLexer(source, "arithmetic.sic"))
+			prog := parser.ParseProgram()
+			if len(parser.Errors()) != 0 || len(prog.Works) != 1 || prog.Works[0].Name != "MAIN" {
+				t.Fatalf("invalid single-WORK fixture: %v", parser.Errors())
+			}
+			_, err := execWork(prog, prog.Works[0], env, true)
 			if !errors.Is(err, errProtectedHistoricalArithmetic) ||
 				captureSigilBinding(env, "result") != before {
 				t.Fatalf("arithmetic initializer changed predecessor: %v", err)
