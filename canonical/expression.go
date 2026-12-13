@@ -195,6 +195,19 @@ func (p *structuralParser) prefix(
 }
 
 func (p *structuralParser) primary() *Expression {
+	if p.at(Identifier) && p.index+1 < len(p.tokens) && p.tokens[p.index+1].Kind == LParen {
+		name := strings.ToUpper(p.current().Value)
+		if TextOperationArity(name) == 1 {
+			start := p.take().Span.Start
+			p.expect(LParen)
+			p.groups++
+			operand := p.expression(1)
+			p.skipLines()
+			end := p.expect(RParen).Span.End
+			p.groups--
+			return &Expression{Kind: TextOperationExpression, Operator: name, Right: operand, Span: Span{Start: start, End: end}}
+		}
+	}
 	if p.word("TEXT") {
 		start := p.take().Span.Start
 

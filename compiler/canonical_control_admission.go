@@ -38,7 +38,8 @@ func canonicalProtectedDependency(
 		}
 
 	case canonical.UnaryExpression,
-		canonical.TextRealizationExpression:
+		canonical.TextRealizationExpression,
+		canonical.TextOperationExpression:
 
 		return canonicalProtectedDependency(
 			expression.Right,

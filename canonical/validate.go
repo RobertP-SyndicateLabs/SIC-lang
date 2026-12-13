@@ -827,6 +827,17 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case TextOperationExpression:
+		if TextOperationArity(e.Operator) != 1 {
+			v.fail(InvalidSemanticNode, e.Span, "unsupported TEXT operation")
+		}
+		actual := v.expression(e.Right, scope, depth+1)
+		v.requireType(actual, "TEXT", e.Span)
+		if e.Operator == "LENGTH" {
+			return "INTEGER"
+		}
+		return "TEXT"
+
 	case TextRealizationExpression:
 		actual := v.expression(
 			e.Right,

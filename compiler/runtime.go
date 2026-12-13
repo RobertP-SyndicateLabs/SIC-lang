@@ -1214,22 +1214,26 @@ func evalHandsFunction(name string, args []exprValue) (exprValue, error) {
 		if err := arity(1); err != nil {
 			return exprValue{}, err
 		}
-		return withTaint(makeText(strings.ToLower(args[0].String())), args[0].tainted), nil
+		result, _ := applyTextOperation("LOWER", args[0].String())
+		return withTaint(makeText(result.s), args[0].tainted), nil
 	case "UPPER":
 		if err := arity(1); err != nil {
 			return exprValue{}, err
 		}
-		return withTaint(makeText(strings.ToUpper(args[0].String())), args[0].tainted), nil
+		result, _ := applyTextOperation("UPPER", args[0].String())
+		return withTaint(makeText(result.s), args[0].tainted), nil
 	case "TRIM":
 		if err := arity(1); err != nil {
 			return exprValue{}, err
 		}
-		return withTaint(makeText(strings.TrimSpace(args[0].String())), args[0].tainted), nil
+		result, _ := applyTextOperation("TRIM", args[0].String())
+		return withTaint(makeText(result.s), args[0].tainted), nil
 	case "LENGTH":
 		if err := arity(1); err != nil {
 			return exprValue{}, err
 		}
-		return withTaint(makeInt(int64(len([]rune(args[0].String())))), args[0].tainted), nil
+		result, _ := applyTextOperation("LENGTH", args[0].String())
+		return withTaint(makeInteger(result.i), args[0].tainted), nil
 	case "CONTAINS":
 		if err := arity(2); err != nil {
 			return exprValue{}, err

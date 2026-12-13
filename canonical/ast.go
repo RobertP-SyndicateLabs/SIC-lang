@@ -118,6 +118,7 @@ type ExpressionKind string
 const ObservationExpression ExpressionKind = "OBSERVATION"
 
 const TextRealizationExpression ExpressionKind = "TEXT_REALIZATION"
+const TextOperationExpression ExpressionKind = "TEXT_OPERATION"
 
 const (
 	IntegerExpression   ExpressionKind = "INTEGER"

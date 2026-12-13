@@ -1164,6 +1164,21 @@ func (e *canonicalExecutor) expressionValue(
 
 	switch expression.Kind {
 
+	case canonical.TextOperationExpression:
+		operand := e.expressionValue(expression.Right, frame, tainted)
+		if operand.kind != valueText {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("TEXT operand required"))
+		}
+		result, ok := applyTextOperation(expression.Operator, operand.s)
+		if !ok {
+			e.fail("C1-R009", expression.Span, fmt.Errorf("unsupported TEXT operation"))
+		}
+		if result.kind == valueText && len(result.s) > canonicalMaxTextBytes {
+			e.fail("C1-R001", expression.Span, fmt.Errorf("TEXT resource limit exceeded"))
+		}
+		e.checkLifetime(expression.Span)
+		return result
+
 	case canonical.TextRealizationExpression:
 		operand := e.expressionValue(
 			expression.Right, frame, tainted,
