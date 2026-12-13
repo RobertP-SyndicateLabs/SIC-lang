@@ -57,7 +57,7 @@ func TestCanonicalEffectSetPromotion(t *testing.T) {
 }
 
 func TestCanonicalEffectSetRejectedWithoutPromotion(t *testing.T) {
-	for _, scenario := range []string{"budget", "invalid alternative", "temporary", "stale plan"} {
+	for _, scenario := range []string{"budget", "invalid alternative", "temporary creation", "stale plan"} {
 		for _, flag := range []bool{false, true} {
 			t.Run(scenario, func(t *testing.T) {
 				outer := newCanonicalFrame(nil)
@@ -78,9 +78,11 @@ func TestCanonicalEffectSetRejectedWithoutPromotion(t *testing.T) {
 					code = "C1-R001"
 				case "invalid alternative":
 					instruction.Branches[1].Body[0].Name = "missing"
-				case "temporary":
-					frame.beginLifetime()
-					frame.captureTemporary(outer, "b")
+				case "temporary creation":
+					instruction.Branches[1].Body[0] = canonical.Instruction{
+						Kind: canonical.Establishment, Name: "b", Ephemeral: true,
+						Expression: protectedProofAtom(canonical.IntegerExpression, "40"),
+					}
 				case "stale plan":
 					plan, ok := canonicalPlanProtectedConditional(instruction, frame)
 					if !ok {

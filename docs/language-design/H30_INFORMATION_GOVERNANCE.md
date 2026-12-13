@@ -782,3 +782,25 @@ observation, cancellation atomicity, restoration and external
 effects require further governance. No comprehensive
 noninterference or ordinary expression resource closure is claimed.
 Native qualification of this candidate is pending.
+
+## H.3.3d.2 lifetime-aware effect promotion candidate
+
+Existing public temporary destinations may participate in admitted
+protected mutation passages. Promotion does not alter the predecessor
+ledger. Restoration reinstates the exact earlier payload and metadata;
+surviving derived values retain ordinary explicit-flow protection.
+
+Nested scopes restore their independent predecessors. Existing
+protected predecessors remain protected. Temporary creation inside
+protected alternatives remains unsupported, as do lifetime entry/exit,
+recovery, invocation and external effects. Public response-eligible
+destinations remain excluded.
+
+The contract assumes correctly classified predecessors, stable lexical
+ownership, and lifetime boundaries independent of protected data.
+This is not general declassification, rollback or a concurrent
+observation transaction. Native qualification remains pending.
+
+Repository continuity: preserve Monday's branch and contributions.
+A contributor-neutral authoritative development branch is proposed
+for explicit adoption, not created or authorized by this increment.

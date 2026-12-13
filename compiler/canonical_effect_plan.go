@@ -15,18 +15,6 @@ type canonicalProtectedEffectPlan struct {
 	predecessors map[canonicalEffectDestination]bindingSnapshot
 }
 
-// canonicalPendingRestoration inspects active lexical lifetime ledgers.
-// Promotion of an existing public temporary binding requires a separate
-// restoration contract and is deliberately not admitted here.
-func canonicalPendingRestoration(frame *canonicalFrame, destination canonicalEffectDestination) bool {
-	for current := frame; current != nil; current = current.parent {
-		if _, exists := current.temporary[destination.owner][destination.name]; exists {
-			return true
-		}
-	}
-	return false
-}
-
 func canonicalPlanProtectedMutation(instruction canonical.Instruction, frame *canonicalFrame) (canonicalEffectDestination, bindingSnapshot, int, bool) {
 	invalid := canonicalEffectDestination{}
 	empty := bindingSnapshot{}
@@ -42,9 +30,10 @@ func canonicalPlanProtectedMutation(instruction canonical.Instruction, frame *ca
 	if !binding.existed || binding.entry != previous {
 		return invalid, empty, 0, false
 	}
-	// Do not change the protection contract of response-eligible bindings
-	// or bindings whose public predecessors may be restored.
-	if !binding.hadInvisible && (binding.entry.responseEligible || canonicalPendingRestoration(frame, destination)) {
+	// Existing temporary ledgers restore the earlier payload and
+	// metadata, not the promoted temporary value. Response authority
+	// remains a separate obligation.
+	if !binding.hadInvisible && binding.entry.responseEligible {
 		return invalid, empty, 0, false
 	}
 	bound, ok := canonicalBoundedExpression(instruction.Expression, frame)
