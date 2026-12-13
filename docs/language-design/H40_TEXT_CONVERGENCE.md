@@ -54,3 +54,24 @@ until operand boundaries and precedence are explicitly designed.
 
 Native qualification pending. No source-wide migration or final
 compatibility retirement is claimed.
+
+## H.4b.4 literary prefix grammar
+
+EXALT, HUMBLE, TRIM and LENGTH accept a same-line unambiguous
+operand without function-call parentheses. Prefix binding power is
+7, equal to unary arithmetic negation and tighter than multiplication,
+addition, comparisons and logical operators. Nested prefixes bind
+right to left. Parentheses explicitly extend the operand domain.
+
+EXALT message + suffix transforms message before concatenation.
+EXALT (message + suffix) transforms the concatenated TEXT.
+LENGTH message + 1 adds to the measured INTEGER.
+Existing parenthesized forms remain accepted.
+
+The preferred names remain contextual. Bare references and references
+followed by an infix predicate or arithmetic operator retain their
+identity. A prefix followed by a physical newline is not inferred
+as a continuation. Ambiguous operand starts require parentheses.
+The normalized AST and execution/protection mechanisms are unchanged.
+
+Native qualification pending.

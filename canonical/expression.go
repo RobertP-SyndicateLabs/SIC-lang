@@ -167,9 +167,62 @@ func (p *structuralParser) expression(
 	return left
 }
 
+// literaryTextPrefix recognizes only unambiguous operand starts.
+// Parenthesized forms remain handled by primary. A contextual
+// infix predicate following a name takes priority over prefix use.
+func (p *structuralParser) literaryTextPrefix() string {
+	if !p.at(Identifier) || p.index+1 >= len(p.tokens) {
+		return ""
+	}
+	name := strings.ToUpper(p.current().Value)
+	switch name {
+	case "EXALT":
+		name = "UPPER"
+	case "HUMBLE":
+		name = "LOWER"
+	case "TRIM", "LENGTH":
+	default:
+		return ""
+	}
+
+	next := p.tokens[p.index+1]
+	switch next.Kind {
+	case Identifier:
+		if p.contextualTextWord(1, "CONTAINS") ||
+			((p.contextualTextWord(1, "BEGINS") ||
+				p.contextualTextWord(1, "STARTS") ||
+				p.contextualTextWord(1, "ENDS")) &&
+				p.contextualTextWord(2, "WITH")) {
+			return ""
+		}
+	case Text, Integer:
+	case Keyword:
+		if next.Value != "TEXT" && next.Value != "TRUE" && next.Value != "FALSE" {
+			return ""
+		}
+	default:
+		return ""
+	}
+	return name
+}
+
 func (p *structuralParser) prefix(
 	minimum int,
 ) *Expression {
+	// Literary prefixes bind as tightly as arithmetic negation.
+	// A following operand on the same line distinguishes the
+	// contextual operator from an ordinary identifier reference.
+	if name := p.literaryTextPrefix(); name != "" {
+		start := p.take().Span.Start
+		right := p.expression(7)
+		return &Expression{
+			Kind:     TextOperationExpression,
+			Operator: name,
+			Right:    right,
+			Span:     Span{Start: start, End: right.Span.End},
+		}
+	}
+
 	switch {
 	case p.word("NOT"):
 		if minimum > 3 {
