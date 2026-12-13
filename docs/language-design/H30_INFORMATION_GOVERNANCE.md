@@ -472,3 +472,49 @@ noninterference or cryptographic protection.
 
 Independent review and original leak-probe
 requalification remain outstanding.
+
+## H.3.3b.1 finalization
+
+Candidate:
+822ed15681a9a989dcd311c4d34b87e30fb81452
+
+Evidence:
+SIC-H33B1-FINALIZATION.UQeLau.txt
+
+SHA256:
+8b109916e13a42335ba6dc8a17b38f3a499ab272578d6a68feac7577e9a5b374
+
+Qualified sources were preserved byte-identically.
+
+The isolated candidate was committed and synchronized.
+Authoritative adoption remains separate.
+
+## H.3.3b.2 protected-effect proof qualification
+
+Qualification extends the existing admission surface
+without modifying production execution.
+
+Native tests exercise BOOLEAN conditions, BOOLEAN
+and TEXT equality and inequality, expanded INTEGER
+comparisons, all six INTEGER comparison operators,
+compatible multi-domain protected mutations,
+distinct alternative destination sets, nearest
+lexical binding identity and untaken alternatives.
+
+The initial 64-instruction-per-alternative admission
+bound is tested alongside over-bound rejection,
+exact execution budgets and insufficient budgets.
+
+Observed protected representations, public redacted
+output, fixed-cost execution and pre-effect
+rejection are qualified in the tested specimens.
+
+These tests do not constitute a formal proof of
+general noninterference.
+
+Admission traversal accounting, cancellation,
+concurrent state assumptions, protected expression
+consequences and transitive effects remain open.
+
+Independent review remains required before
+expanding the admitted protected-effect contract.
