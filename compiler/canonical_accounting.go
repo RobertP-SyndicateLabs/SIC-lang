@@ -52,6 +52,17 @@ func canonicalFixedExpressionCost(
 
 		return canonicalExpressionCharge, true
 
+	case canonical.UnaryExpression, canonical.TextRealizationExpression:
+		if expression.Kind == canonical.UnaryExpression &&
+			expression.Operator != canonical.OpNot && expression.Operator != canonical.OpNegate {
+			return 0, false
+		}
+		right, ok := canonicalFixedExpressionCost(expression.Right)
+		if !ok {
+			return 0, false
+		}
+		return canonicalExpressionCharge + right, true
+
 	case canonical.BinaryExpression:
 		// Short circuit does not have a universally
 		// fixed structural execution cost.
@@ -61,7 +72,9 @@ func canonicalFixedExpressionCost(
 			canonical.OpGreater,
 			canonical.OpGreaterEqual,
 			canonical.OpLess,
-			canonical.OpLessEqual:
+			canonical.OpLessEqual,
+			canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply,
+			canonical.OpDivide, canonical.OpRemainder:
 		default:
 			return 0, false
 		}

@@ -705,3 +705,39 @@ expression totality. Protected arithmetic magnitude and TEXT length
 resource consequences, admission traversal accounting, observation
 and cancellation interactions, and historical grammar remain open.
 No public or protected payload is used to decide the admission policy.
+
+## H.3.3c.4 bounded computational proof candidate
+
+Creator approved retaining AND, OR and NOT. Their existing logical
+meanings remain unchanged. EITHER ... OR (exclusive disjunction)
+and NEITHER ... NOR are candidate linguistic constructions only;
+their grammar, evaluation order, precedence, composition, Runic
+representation and Distillation mappings require separate design
+ratification. No AND/OR synonym is introduced.
+
+The bounded expression proof uses full domain ceilings for every
+reference, never its current payload, magnitude, length, or physical
+representation. Manuscript literals supply narrower public bounds.
+Supported unary and binary operations propagate conservative bounds
+and reject unproven totality, including possibly zero denominators,
+overflowing integer magnitude, and overflowing text length.
+
+Fixed-cost structural accounting is widened separately from proof
+of totality. Protected conditional admission now admits compatible
+computed mutations and BOOLEAN conditions when both totality and
+equal alternative cost are established. The ordinary evaluator
+and existing publication machinery are reused. No unselected
+alternative is executed and no destination promotion is introduced.
+
+Proof nesting is limited to 64 levels. Reference classification
+assumes valid typed immutable representations and stable lexical
+bindings. All references use full-domain bounds even when public,
+so mutations within a passage cannot invalidate a narrower
+payload-derived bound.
+
+This is an additive capability increment, not enforcement of all
+ordinary expression resource consequences. Existing ordinary
+arithmetic is preserved pending a sound range and consequence
+contract; magnitude-dependent ordinary failures remain open.
+Protected logical accounting from the predecessor and this proof
+candidate require consolidated native and independent qualification.

@@ -64,78 +64,18 @@ func canonicalTotalAtom(
 	return sicValue{}, false
 }
 
-// canonicalTotalCondition proves the initial,
-// fixed-cost BOOLEAN condition subset.
-func canonicalTotalCondition(
-	expression *canonical.Expression,
-	frame *canonicalFrame,
-) (int, bool) {
-	if expression == nil {
+// canonicalTotalCondition proves a fixed-cost BOOLEAN condition without
+// executing it or inspecting any reference payload.
+func canonicalTotalCondition(expression *canonical.Expression, frame *canonicalFrame) (int, bool) {
+	bound, ok := canonicalBoundedExpression(expression, frame)
+	if !ok || bound.kind != valueBoolean {
 		return 0, false
 	}
-
-	if expression.Kind != canonical.BinaryExpression {
-		value, ok := canonicalTotalAtom(expression, frame)
-
-		if !ok {
-			return 0, false
-		}
-
-		_, boolean := value.asBoolean()
-
-		if !boolean {
-			return 0, false
-		}
-
-		return canonicalFixedExpressionCost(expression)
-	}
-
-	left, leftOK := canonicalTotalAtom(
-		expression.Left, frame,
-	)
-
-	right, rightOK := canonicalTotalAtom(
-		expression.Right, frame,
-	)
-
-	if !leftOK || !rightOK ||
-		left.kind != right.kind {
-		return 0, false
-	}
-
-	switch expression.Operator {
-	case canonical.OpEqual, canonical.OpNotEqual:
-		if _, ok := left.asInteger(); ok {
-			return canonicalFixedExpressionCost(expression)
-		}
-
-		if _, ok := left.asBoolean(); ok {
-			return canonicalFixedExpressionCost(expression)
-		}
-
-		if _, ok := left.asText(); ok {
-			return canonicalFixedExpressionCost(expression)
-		}
-
-	case canonical.OpGreater,
-		canonical.OpGreaterEqual,
-		canonical.OpLess,
-		canonical.OpLessEqual:
-
-		_, integer := left.asInteger()
-
-		if !integer {
-			return 0, false
-		}
-
-		return canonicalFixedExpressionCost(expression)
-	}
-
-	return 0, false
+	return canonicalFixedExpressionCost(expression)
 }
 
 // canonicalProtectedMutationCost admits only
-// compatible literal mutations of an existing,
+// compatible total expression mutations of an existing,
 // writable and already-protected destination.
 //
 // It performs no mutation.
@@ -145,14 +85,6 @@ func canonicalProtectedMutationCost(
 ) (int, bool) {
 	if instruction.Kind != canonical.Mutation ||
 		instruction.Expression == nil {
-		return 0, false
-	}
-
-	switch instruction.Expression.Kind {
-	case canonical.IntegerExpression,
-		canonical.BooleanExpression,
-		canonical.TextExpression:
-	default:
 		return 0, false
 	}
 
@@ -177,16 +109,8 @@ func canonicalProtectedMutationCost(
 		return 0, false
 	}
 
-	value, ok := canonicalTotalAtom(
-		instruction.Expression,
-		frame,
-	)
-
-	if !ok ||
-		!canonicalReplacementMatches(
-			previous,
-			expressionOutcome{value: value},
-		) {
+	bound, ok := canonicalBoundedExpression(instruction.Expression, frame)
+	if !ok || previous.canonical.kind != bound.kind {
 		return 0, false
 	}
 

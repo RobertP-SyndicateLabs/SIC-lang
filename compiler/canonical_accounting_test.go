@@ -70,8 +70,6 @@ func TestCanonicalAccountingVariableCostRejected(t *testing.T) {
 	for _, operator := range []string{
 		canonical.OpAnd,
 		canonical.OpOr,
-		canonical.OpDivide,
-		canonical.OpAdd,
 	} {
 		expression := protectedProofCompare(
 			operator,
