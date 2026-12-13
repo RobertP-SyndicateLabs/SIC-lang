@@ -89,3 +89,17 @@ Potentially protected selectors or sources are rejected before
 evaluation, with runtime taint verification. No new protected
 fixed-cost effects or implicit serialization are authorized.
 Native qualification pending.
+
+
+## H.4c.5 explicit JSON inscription
+
+INSCRIBE operand AS JSON yields TEXT from the six admitted domains.
+CODEX keys retain sorted order; LITANY retains element order.
+INTEGER is exact decimal; TRUTH and VOID use JSON literals.
+Strings use Go JSON escaping. This is deterministic serialization,
+not a cryptographic canonical JSON standard. Output bytes, depth
+and nodes are bounded. Cancellation is checked per value.
+Protected operands are rejected before evaluation, with a runtime
+taint check. No implicit rendering or disclosure authority is added.
+Temporary host allocations are not a precise memory bound.
+Native qualification pending.

@@ -122,6 +122,7 @@ const TextOperationExpression ExpressionKind = "TEXT_OPERATION"
 const JSONRefinementExpression ExpressionKind = "JSON_REFINEMENT"
 const JSONInterpretationExpression ExpressionKind = "JSON_INTERPRETATION"
 const StructuredExtractionExpression ExpressionKind = "STRUCTURED_EXTRACTION"
+const JSONInscriptionExpression ExpressionKind = "JSON_INSCRIPTION"
 
 const (
 	IntegerExpression   ExpressionKind = "INTEGER"

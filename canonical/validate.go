@@ -827,6 +827,15 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case JSONInscriptionExpression:
+		actual := v.expression(e.Right, scope, depth+1)
+		switch actual {
+		case "CODEX", "LITANY", "VOID", "TEXT", "INTEGER", "BOOLEAN":
+			return "TEXT"
+		default:
+			v.fail(InvalidSemanticNode, e.Span, "unsupported inscription domain")
+		}
+
 	case StructuredExtractionExpression:
 		selector := v.expression(e.Left, scope, depth+1)
 		source := v.expression(e.Right, scope, depth+1)

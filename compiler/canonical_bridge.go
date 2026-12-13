@@ -1,8 +1,8 @@
 package compiler
 
 import (
-	"errors"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -1170,6 +1170,24 @@ func (e *canonicalExecutor) expressionValue(
 	e.charge(canonicalExpressionCharge, expression.Span)
 
 	switch expression.Kind {
+
+	case canonical.JSONInscriptionExpression:
+		var protected bool
+		operand := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))
+		}
+		result, err := inscribeStructuredJSON(operand, func() {
+			e.checkLifetime(expression.Span)
+		})
+		e.checkLifetime(expression.Span)
+		if err != nil {
+			if errors.Is(err, errStructuredLimit) {
+				e.fail("C1-R001", expression.Span, fmt.Errorf("JSON inscription resource limit exceeded"))
+			}
+			e.fail("C1-R003", expression.Span, fmt.Errorf("unsupported inscription value"))
+		}
+		return valueFromText(result)
 
 	case canonical.StructuredExtractionExpression:
 		var protected bool

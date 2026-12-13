@@ -78,7 +78,7 @@ func canonicalProtectedJSON(expression *canonical.Expression, frame *canonicalFr
 	if expression == nil {
 		return false
 	}
-	if (expression.Kind == canonical.JSONRefinementExpression || expression.Kind == canonical.JSONInterpretationExpression) &&
+	if (expression.Kind == canonical.JSONRefinementExpression || expression.Kind == canonical.JSONInterpretationExpression || expression.Kind == canonical.JSONInscriptionExpression) &&
 		canonicalProtectedDependency(expression.Right, frame) {
 		return true
 	}

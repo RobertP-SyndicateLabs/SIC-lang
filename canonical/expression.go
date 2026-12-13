@@ -231,6 +231,24 @@ func (p *structuralParser) structuredPrefixStart(name string, integerSelector bo
 func (p *structuralParser) prefix(
 	minimum int,
 ) *Expression {
+	// INSCRIBE produces an explicit serialized representation.
+	if p.structuredPrefixStart("INSCRIBE", true) ||
+		(p.contextualTextWord(0, "INSCRIBE") &&
+			(p.contextualTextWord(1, "TRUE") || p.contextualTextWord(1, "FALSE") || p.contextualTextWord(1, "TEXT"))) {
+		start := p.take().Span.Start
+		right := p.expression(7)
+		p.expectWord("AS")
+		if !p.contextualTextWord(0, "JSON") {
+			p.fail(ExpectedToken, "expected JSON representation")
+		}
+		p.take()
+		return &Expression{
+			Kind:  JSONInscriptionExpression,
+			Right: right,
+			Span:  p.span(start),
+		}
+	}
+
 	// EXTRACT selects a constituent without modifying its source.
 	if p.structuredPrefixStart("EXTRACT", true) {
 		start := p.take().Span.Start

@@ -41,7 +41,8 @@ func canonicalProtectedDependency(
 		canonical.TextRealizationExpression,
 		canonical.TextOperationExpression,
 		canonical.JSONRefinementExpression,
-		canonical.JSONInterpretationExpression:
+		canonical.JSONInterpretationExpression,
+		canonical.JSONInscriptionExpression:
 
 		return canonicalProtectedDependency(
 			expression.Right,
