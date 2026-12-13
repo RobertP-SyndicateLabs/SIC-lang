@@ -121,6 +121,7 @@ const TextRealizationExpression ExpressionKind = "TEXT_REALIZATION"
 const TextOperationExpression ExpressionKind = "TEXT_OPERATION"
 const JSONRefinementExpression ExpressionKind = "JSON_REFINEMENT"
 const JSONInterpretationExpression ExpressionKind = "JSON_INTERPRETATION"
+const StructuredExtractionExpression ExpressionKind = "STRUCTURED_EXTRACTION"
 
 const (
 	IntegerExpression   ExpressionKind = "INTEGER"

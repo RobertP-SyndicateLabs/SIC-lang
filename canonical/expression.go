@@ -206,16 +206,56 @@ func (p *structuralParser) literaryTextPrefix() string {
 	return name
 }
 
+// structuredPrefixStart preserves ordinary contextual identifiers in
+// reference position, including before literary infix predicates.
+func (p *structuralParser) structuredPrefixStart(name string, integerSelector bool) bool {
+	if !p.contextualTextWord(0, name) || p.index+1 >= len(p.tokens) {
+		return false
+	}
+	next := p.tokens[p.index+1]
+	switch next.Kind {
+	case Identifier:
+		return !p.contextualTextWord(1, "CONTAINS") &&
+			!((p.contextualTextWord(1, "BEGINS") ||
+				p.contextualTextWord(1, "STARTS") ||
+				p.contextualTextWord(1, "ENDS")) &&
+				p.contextualTextWord(2, "WITH"))
+	case Text, LParen:
+		return true
+	case Integer:
+		return integerSelector
+	}
+	return false
+}
+
 func (p *structuralParser) prefix(
 	minimum int,
 ) *Expression {
-	// INTERPRET takes an explicitly delimited source expression and
+	// EXTRACT selects a constituent without modifying its source.
+	if p.structuredPrefixStart("EXTRACT", true) {
+		start := p.take().Span.Start
+		selector := p.expression(7)
+		if !p.contextualTextWord(0, "FROM") {
+			p.fail(ExpectedToken, "expected FROM after selector")
+		}
+		p.take()
+		source := p.expression(7)
+		p.expectWord("TO")
+		p.expectWord("YIELD")
+		kind := p.valueType()
+		return &Expression{
+			Kind:  StructuredExtractionExpression,
+			Value: kind,
+			Left:  selector,
+			Right: source,
+			Span:  p.span(start),
+		}
+	}
+
+	// MANIFEST takes an explicitly delimited source expression and
 	// a declared result domain. Preserve ordinary identifier references.
-	if p.contextualTextWord(0, "INTERPRET") &&
-		p.index+1 < len(p.tokens) &&
-		(p.tokens[p.index+1].Kind == Identifier ||
-			p.tokens[p.index+1].Kind == Text ||
-			p.tokens[p.index+1].Kind == LParen) {
+	if p.structuredPrefixStart("MANIFEST", false) ||
+		p.structuredPrefixStart("INTERPRET", false) {
 		start := p.take().Span.Start
 		right := p.expression(7)
 		p.expectWord("AS")

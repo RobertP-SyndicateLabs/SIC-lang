@@ -67,3 +67,25 @@ decoding. No protected fixed-cost subset expansion is claimed.
 Structured publication and member access remain separate increments.
 Existing render rejects implicit structured serialization. Native
 qualification pending.
+
+## H.4c.4 MANIFEST and EXTRACT
+
+Creator-approved vocabulary balances professional clarity and literary
+identity: REFINE, MANIFEST, EXTRACT, INSCRIBE. MANIFEST is the preferred
+source spelling of INTERPRET, which remains transitional compatibility.
+Both normalize to the existing interpretation AST and execution.
+DRAWING UPON retains contextual accessibility semantics.
+
+EXTRACT selector FROM source TO YIELD domain accepts TEXT selectors
+for CODEX and INTEGER selectors for LITANY. Both operands bind at
+precedence 7; grouping extends their scope. LITANY indexing begins at
+zero. Negative and out-of-range indices are rejected before host
+integer conversion. Missing fields raise missing_member; invalid
+indices raise index_out_of_range; incompatible result domains raise
+member_domain_mismatch. VOID is a valid retained member, not a
+substitute for a missing member. Extraction never mutates its source.
+
+Potentially protected selectors or sources are rejected before
+evaluation, with runtime taint verification. No new protected
+fixed-cost effects or implicit serialization are authorized.
+Native qualification pending.

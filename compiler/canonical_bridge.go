@@ -1171,6 +1171,46 @@ func (e *canonicalExecutor) expressionValue(
 
 	switch expression.Kind {
 
+	case canonical.StructuredExtractionExpression:
+		var protected bool
+		selector := e.expressionValue(expression.Left, frame, &protected)
+		source := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
+		}
+		var result sicValue
+		var found bool
+		switch source.kind {
+		case valueCodex:
+			name, ok := selector.asText()
+			if !ok {
+				e.fail("C1-R003", expression.Span, fmt.Errorf("CODEX selector requires TEXT"))
+			}
+			result, found = source.codexField(name)
+			if !found {
+				e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "missing_member"})
+			}
+		case valueLitany:
+			index, ok := selector.asInteger()
+			if !ok {
+				e.fail("C1-R003", expression.Span, fmt.Errorf("LITANY selector requires INTEGER"))
+			}
+			// Reject negative or expanded indices before host conversion.
+			if index.sign() >= 0 && index.large == nil && index.small < structuredMaxNodes {
+				result, found = source.litanyItem(int(index.small))
+			}
+			if !found {
+				e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "index_out_of_range"})
+			}
+		default:
+			e.fail("C1-R003", expression.Span, fmt.Errorf("EXTRACT requires CODEX or LITANY"))
+		}
+		e.checkLifetime(expression.Span)
+		if !canonicalValueMatches(result, expression.Value) {
+			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "member_domain_mismatch"})
+		}
+		return result
+
 	case canonical.JSONInterpretationExpression:
 		var protected bool
 		operand := e.expressionValue(expression.Right, frame, &protected)

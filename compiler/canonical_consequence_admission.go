@@ -86,6 +86,20 @@ func canonicalProtectedJSON(expression *canonical.Expression, frame *canonicalFr
 		canonicalProtectedJSON(expression.Right, frame)
 }
 
+// canonicalProtectedExtraction excludes value-dependent member existence,
+// indexing and type consequences before either operand is executed.
+func canonicalProtectedExtraction(expression *canonical.Expression, frame *canonicalFrame) bool {
+	if expression == nil {
+		return false
+	}
+	if expression.Kind == canonical.StructuredExtractionExpression &&
+		canonicalProtectedDependency(expression, frame) {
+		return true
+	}
+	return canonicalProtectedExtraction(expression.Left, frame) ||
+		canonicalProtectedExtraction(expression.Right, frame)
+}
+
 // admitCanonicalConsequences establishes the initial
 // expression-level consequence restriction.
 //
@@ -102,6 +116,10 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
 	}
 
 	e.checkLifetime(expression.Span)
+
+	if canonicalProtectedExtraction(expression, frame) {
+		e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
+	}
 
 	if canonicalProtectedJSON(expression, frame) {
 		e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))

@@ -827,6 +827,24 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case StructuredExtractionExpression:
+		selector := v.expression(e.Left, scope, depth+1)
+		source := v.expression(e.Right, scope, depth+1)
+		switch source {
+		case "CODEX":
+			v.requireType(selector, "TEXT", e.Left.Span)
+		case "LITANY":
+			v.requireType(selector, "INTEGER", e.Left.Span)
+		default:
+			v.fail(InvalidSemanticNode, e.Span, "EXTRACT requires CODEX or LITANY")
+		}
+		switch e.Value {
+		case "CODEX", "LITANY", "VOID", "TEXT", "INTEGER", "BOOLEAN":
+			return e.Value
+		default:
+			v.fail(InvalidSemanticNode, e.Span, "unsupported extraction domain")
+		}
+
 	case JSONInterpretationExpression:
 		actual := v.expression(e.Right, scope, depth+1)
 		v.requireType(actual, "TEXT", e.Span)
