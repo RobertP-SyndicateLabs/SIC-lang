@@ -695,10 +695,17 @@ func evalBoolExpr(prog *Program, tokens []Token, sigils sigilTable) (bool, error
 
 	tokens = normalizeExprTokens(tokens)
 
+	if historicalProtectedControlDependency(tokens, sigils) {
+		return false, errProtectedHistoricalControl
+	}
+
 	idx := 0
 	v, err := parseOr(prog, tokens, &idx, sigils)
 	if err != nil {
 		return false, err
+	}
+	if v.tainted {
+		return false, errProtectedHistoricalControl
 	}
 
 	return v.asBool(), nil

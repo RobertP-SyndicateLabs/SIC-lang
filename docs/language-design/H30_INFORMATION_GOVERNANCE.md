@@ -804,3 +804,23 @@ observation transaction. Native qualification remains pending.
 Repository continuity: preserve Monday's branch and contributions.
 A contributor-neutral authoritative development branch is proposed
 for explicit adoption, not created or authorized by this increment.
+
+## H.3.3e.1 historical control admission candidate
+
+Historical IF and WHILE share evalBoolExpr. After existing token
+normalization, potential protected identifier references are rejected
+before evaluation using coherent common binding snapshots. A second
+check rejects a tainted evaluated result. This initial token scan is
+conservative, including identifiers in invocation syntax; string
+literals are not binding references. It does not inspect payloads.
+
+The legacy eager logical evaluation and public coercion rules are
+unchanged. Historical protected control is rejected rather than
+given the canonical effect-plan subset prematurely. Invocation
+effects, transitive dependencies, expression resource failures,
+and other historical publication boundaries remain outstanding.
+
+Candidate tests cover bare, SIGIL and dollar references, arithmetic,
+HANDS, IF, WHILE and public conditions. Native qualification pending.
+Creator directs coherent grammatical and semantic convergence;
+see DECISION_REGISTER.md.
