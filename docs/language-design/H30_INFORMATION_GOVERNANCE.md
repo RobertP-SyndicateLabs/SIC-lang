@@ -391,3 +391,84 @@ consequence constraints before relaxing rejection.
 
 Independent differential probes must be rerun
 against H.3.3 enforcement before closure.
+
+## H.3.3b.1 native qualification
+
+Predecessor:
+94e4e2e8e3d88e60e7f887213bc56dc7db56ed82
+
+Native evidence:
+SIC-H33-PROTECTED-EFFECTS.07kFBC.txt
+
+SHA256:
+4104f7f71465a52f6ec0368218772f0947ae6be28ecddf3f18d972fd617aecc3
+
+Native qualification completed with exit zero.
+
+The initial protected conditional subset admits
+one conditional alternative and one OTHERWISE
+alternative under a conservative effect contract.
+
+Admission inspects both alternatives before
+protected-dependent branch selection.
+
+The initial subset includes supported atomic
+BOOLEAN conditions and primitive comparisons.
+
+Alternative bodies may contain compatible literal
+mutations of existing writable protected bindings.
+
+Both alternatives require equivalent charged
+execution steps and sufficient remaining budget.
+
+Each alternative is bounded to 64 instructions.
+
+Existing computational evaluation, mutation
+admission, publication and storage are reused.
+
+Qualification covered:
+
+- Six differential protected INTEGER inputs.
+- Twelve unsupported effect scenarios.
+- Twenty-four rejection trials per campaign.
+- Protection and observed binding preservation.
+- Equal charged conditional execution requirements.
+- Exact-budget admission.
+- Insufficient-budget rejection before selection.
+- Canonical manuscript execution.
+- Existing conservative control admission.
+- Complete repository regression.
+- Static analysis.
+
+Historical runtime, canonical grammar and
+underlying storage remained unchanged.
+
+## H.3.3b.1 limitations
+
+The initial proof assumes valid immutable typed
+representations and stable binding classification
+throughout admitted execution.
+
+Admission overhead remains outside separately
+charged computational execution accounting.
+
+Host cancellation, concurrent mutation, observation
+interaction and general protected expression errors
+require further explicit treatment.
+
+The qualified successful differential specimens
+exercise INTEGER comparison and mutation.
+Additional BOOLEAN, TEXT, multi-destination and
+multi-instruction qualification remains necessary
+for the implemented admission surface.
+
+Automatic protection promotion, nested protected
+control, transitive invocation, iteration, external
+effects and unsupported lifetime changes remain
+outside the admitted subset.
+
+The implementation does not establish comprehensive
+noninterference or cryptographic protection.
+
+Independent review and original leak-probe
+requalification remain outstanding.

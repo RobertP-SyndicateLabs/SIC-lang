@@ -1022,6 +1022,16 @@ func (e *canonicalExecutor) instruction(
 
 	case canonical.Conditional:
 		for _, branch := range instruction.Branches {
+			if canonicalProtectedDependency(
+				branch.Condition, frame,
+			) {
+				return e.executeProtectedConditional(
+					instruction, frame,
+				)
+			}
+		}
+
+		for _, branch := range instruction.Branches {
 			if branch.Condition != nil {
 				e.admitCanonicalControl(
 					branch.Condition,
