@@ -827,6 +827,9 @@ func parseOr(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValu
 }
 
 func parseOrWithPolicy(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
+	if historicalProtectedArithmeticDependency(tokens[*i:], sigils) {
+		return exprValue{}, errProtectedHistoricalArithmetic
+	}
 	left, err := parseAnd(prog, tokens, i, sigils, policy)
 	if err != nil {
 		return exprValue{}, err

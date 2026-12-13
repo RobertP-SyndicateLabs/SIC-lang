@@ -845,3 +845,30 @@ publication, exercise both return forms and invocation outcomes,
 and preserve historical initializer behavior. Native qualification
 pending. Transitive invocation effects and ordinary resource
 consequences remain separate outstanding obligations.
+
+## H.3.4a/b qualification and N1 corrective candidate
+
+Native H.3.4a: 9dd1d7f6fddd2d9bc99a38370ba385582bd00638,
+tree 3844be599d0796e60d63d9d8dc33707706baa87c.
+SIC-H34A-INTEGRATED.BF6vZm.txt SHA256
+937701f066467bb25c6b58f938e2a28a1aef267529848564aa0ab646b9e7c1a0.
+Creator reports exit zero, full regression and vet passed.
+
+Independent H34 qualification: Claude reports build, vet, full
+regression and race pass on Linux Go 1.24.7 with a reverted local
+go.mod adjustment. Fourteen previous probes remain closed;
+historical control findings closed; budget, promotion and lifetime
+differential probes passed. Host-timed cancellation was reviewed
+by inspection, not independently executed. Adoption recommended
+with N1 correction. N2 magnitude and TEXT ceiling channels reproduced,
+N3 conservative subset and N4 eager/short-circuit divergence remain
+documented development obligations.
+
+N1 corrective candidate applies common historical dependency
+inspection before expression evaluation under both legacy policies.
+It conservatively rejects division/remainder in token ranges that
+contain a protected binding reference, including protected numerators.
+This intentionally does not claim precise divisor analysis, transitive
+invocation analysis, or closure of other resource consequences.
+Public arithmetic and protected addition remain supported.
+Native qualification and adoption pending.
