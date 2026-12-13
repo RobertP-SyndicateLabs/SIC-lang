@@ -43,3 +43,27 @@ fractional domain policy is established. JSON numeric fractions and
 exponents are not silently approximated. No new protected effect
 admission or external publication authority is granted.
 Native qualification pending.
+
+## H.4c.3 typed JSON interpretation
+
+INTERPRET operand AS JSON TO YIELD domain constructs a retained typed
+value. The source operand uses binding power 7; parentheses extend
+its scope. CODEX, LITANY and VOID are recognized contextually as types.
+INTEGER, TEXT and TRUTH results are also supported. No implicit
+coercion between domains is permitted. JSON integer tokens use exact
+bounded INTEGER; fraction and exponent tokens are rejected. Duplicate
+decoded object keys are rejected. JSON string escape decoding follows
+Go encoding/json, including its replacement behavior for unpaired
+surrogate escapes; strict scalar escape validation is deferred.
+
+The decoder admits depth, node count and source bytes before or
+during construction, with lifetime checks per value. Constructors
+retain existing immutable value bounds. Public invalid input raises
+invalid_json; a valid value with a different declared domain raises
+json_domain_mismatch. Resource ceiling errors retain R001. Protected
+interpretation is rejected before evaluation and checked again before
+decoding. No protected fixed-cost subset expansion is claimed.
+
+Structured publication and member access remain separate increments.
+Existing render rejects implicit structured serialization. Native
+qualification pending.

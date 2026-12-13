@@ -306,6 +306,12 @@ func (p *structuralParser) manuscript() *Manuscript {
 }
 
 func (p *structuralParser) valueType() string {
+	if p.at(Identifier) {
+		switch strings.ToUpper(p.current().Value) {
+		case "CODEX", "LITANY", "VOID":
+			return strings.ToUpper(p.take().Value)
+		}
+	}
 	// TRUTH is the preferred source spelling. Preserve the established
 	// normalized logical identity for compatibility and execution.
 	if p.at(Identifier) && strings.EqualFold(p.current().Value, "TRUTH") {

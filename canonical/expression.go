@@ -209,6 +209,31 @@ func (p *structuralParser) literaryTextPrefix() string {
 func (p *structuralParser) prefix(
 	minimum int,
 ) *Expression {
+	// INTERPRET takes an explicitly delimited source expression and
+	// a declared result domain. Preserve ordinary identifier references.
+	if p.contextualTextWord(0, "INTERPRET") &&
+		p.index+1 < len(p.tokens) &&
+		(p.tokens[p.index+1].Kind == Identifier ||
+			p.tokens[p.index+1].Kind == Text ||
+			p.tokens[p.index+1].Kind == LParen) {
+		start := p.take().Span.Start
+		right := p.expression(7)
+		p.expectWord("AS")
+		if !p.contextualTextWord(0, "JSON") {
+			p.fail(ExpectedToken, "expected JSON representation")
+		}
+		p.take()
+		p.expectWord("TO")
+		p.expectWord("YIELD")
+		kind := p.valueType()
+		return &Expression{
+			Kind:  JSONInterpretationExpression,
+			Value: kind,
+			Right: right,
+			Span:  p.span(start),
+		}
+	}
+
 	if p.contextualTextWord(0, "REFINE") &&
 		p.contextualTextWord(1, "JSON") &&
 		p.contextualTextWord(2, "FROM") {

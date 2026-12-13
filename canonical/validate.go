@@ -827,6 +827,16 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case JSONInterpretationExpression:
+		actual := v.expression(e.Right, scope, depth+1)
+		v.requireType(actual, "TEXT", e.Span)
+		switch e.Value {
+		case "CODEX", "LITANY", "VOID", "TEXT", "INTEGER", "BOOLEAN":
+			return e.Value
+		default:
+			v.fail(InvalidSemanticNode, e.Span, "unsupported interpretation domain")
+		}
+
 	case JSONRefinementExpression:
 		actual := v.expression(e.Right, scope, depth+1)
 		v.requireType(actual, "TEXT", e.Span)

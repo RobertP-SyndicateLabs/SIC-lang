@@ -1,6 +1,7 @@
 package compiler
 
 import (
+	"errors"
 	"context"
 	"fmt"
 	"io"
@@ -348,6 +349,12 @@ func canonicalValueMatches(
 	case "BOOLEAN":
 		_, ok := value.asBoolean()
 		return ok
+	case "CODEX":
+		return value.kind == valueCodex && value.structured != nil
+	case "LITANY":
+		return value.kind == valueLitany && value.structured != nil
+	case "VOID":
+		return value.kind == valueVoid
 	}
 
 	return false
@@ -1163,6 +1170,31 @@ func (e *canonicalExecutor) expressionValue(
 	e.charge(canonicalExpressionCharge, expression.Span)
 
 	switch expression.Kind {
+
+	case canonical.JSONInterpretationExpression:
+		var protected bool
+		operand := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))
+		}
+		raw, ok := operand.asText()
+		if !ok {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("JSON interpretation requires TEXT"))
+		}
+		result, err := interpretStructuredJSON(raw, func() {
+			e.checkLifetime(expression.Span)
+		})
+		e.checkLifetime(expression.Span)
+		if err != nil {
+			if errors.Is(err, errStructuredLimit) || errors.Is(err, errIntegerLimit) {
+				e.fail("C1-R001", expression.Span, fmt.Errorf("structured resource limit exceeded"))
+			}
+			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "invalid_json"})
+		}
+		if !canonicalValueMatches(result, expression.Value) {
+			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "json_domain_mismatch"})
+		}
+		return result
 
 	case canonical.JSONRefinementExpression:
 		// Check this operand independently of accumulated sibling taint.
