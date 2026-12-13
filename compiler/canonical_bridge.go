@@ -934,7 +934,10 @@ func (e *canonicalExecutor) instruction(
 		}
 		e.checkLifetime(instruction.Span)
 
-	case canonical.Communication:
+	case canonical.Communication, canonical.DiagnosticObservation:
+		if instruction.Kind == canonical.DiagnosticObservation {
+			e.checkObservationPublication(instruction.Span)
+		}
 		value, tainted := e.evaluate(
 			instruction.Expression, frame,
 		)
@@ -961,13 +964,18 @@ func (e *canonicalExecutor) instruction(
 
 		e.checkObservationPublication(instruction.Span)
 
-		if _, err := fmt.Fprintln(
-			e.output, text,
-		); err != nil {
+		var publicationErr error
+		if instruction.Kind == canonical.DiagnosticObservation {
+			publicationErr = publishScribe(e.lifetime, e.output, text, tainted)
+		} else {
+			_, publicationErr = fmt.Fprintln(e.output, text)
+		}
+		if publicationErr != nil {
+			e.checkLifetime(instruction.Span)
 			e.fail(
 				"C1-R007",
 				instruction.Span,
-				err,
+				publicationErr,
 			)
 		}
 

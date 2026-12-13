@@ -568,7 +568,7 @@ func (v *semanticValidator) instruction(
 
 		return true
 
-	case Communication:
+	case Communication, DiagnosticObservation:
 		v.expression(
 			instruction.Expression,
 			scope,

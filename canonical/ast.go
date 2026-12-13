@@ -53,6 +53,7 @@ const (
 )
 
 const Suspension InstructionKind = "AWAIT"
+const DiagnosticObservation InstructionKind = "SCRIBE"
 
 const LifetimeBlock InstructionKind = "EPHEMERAL_BLOCK"
 

@@ -655,6 +655,13 @@ func (p *structuralParser) instruction() Instruction {
 			p.fail(ExpectedToken, "expected explicit temporal unit")
 		}
 
+	case p.contextualTextWord(0, "SCRIBE"):
+		p.take()
+		p.expect(Colon)
+		p.skipLines()
+		result.Kind = DiagnosticObservation
+		result.Expression = p.expression(1)
+
 	case p.word("SAY"):
 		p.take()
 		p.expect(Colon)

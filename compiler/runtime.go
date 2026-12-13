@@ -2279,8 +2279,9 @@ func execLog(prog *Program, tokens []Token, i int, sigils sigilTable) (int, erro
 		return i, err
 	}
 
-	// Ritual logging prefix; you can change this styling later.
-	fmt.Println("[SIC SCRIBE]", redactIfTainted(msg, tainted))
+	if err := publishScribe(prog.lifetime, os.Stdout, msg, tainted); err != nil {
+		return i, err
+	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
