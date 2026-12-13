@@ -824,3 +824,24 @@ Candidate tests cover bare, SIGIL and dollar references, arithmetic,
 HANDS, IF, WHILE and public conditions. Native qualification pending.
 Creator directs coherent grammatical and semantic convergence;
 see DECISION_REGISTER.md.
+
+## H.3.3e.2 historical return disposition candidate
+
+The common execution outcome now records redacted publication
+provenance independently of its textual representation. Historical
+SEND BACK (retained and general expressions) and THUS WE ANSWER
+construct the same redacted outcome; the latter retains its textual
+adapter. No original protected payload is transferred by these
+outcomes. Typed consumption cannot admit a redacted publication.
+
+Historical direct initializer and expression consumers retain
+their existing public redaction-text compatibility, including
+composition. Provenance is not yet propagated beyond these textual
+or storage adapters. Canonical BESTOW retains its existing protected
+delivery rejection; no new protected-return authority is introduced.
+
+Tests distinguish literal redaction text from actual redacted
+publication, exercise both return forms and invocation outcomes,
+and preserve historical initializer behavior. Native qualification
+pending. Transitive invocation effects and ordinary resource
+consequences remain separate outstanding obligations.

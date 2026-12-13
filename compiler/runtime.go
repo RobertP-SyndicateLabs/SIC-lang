@@ -1576,6 +1576,8 @@ type executionOutcome struct {
 	value     string
 	canonical *sicValue
 	inline    sicValue
+	// redacted records publication provenance, not transferable protected data.
+	redacted bool
 }
 
 // retainedExecutionReturn preserves exact historical representation and
@@ -1585,7 +1587,7 @@ func retainedExecutionReturn(binding bindingSnapshot) executionOutcome {
 		return executionOutcome{}
 	}
 	if binding.hadInvisible {
-		return executionOutcome{returned: true, value: sicRedacted}
+		return historicalTextReturn("", true)
 	}
 	return executionOutcome{
 		returned:  true,
@@ -1601,7 +1603,7 @@ func typedExecutionReturn(value sicValue) executionOutcome {
 }
 
 func (outcome executionOutcome) typedValue() sicValue {
-	if !outcome.returned {
+	if !outcome.returned || outcome.redacted {
 		return sicValue{}
 	}
 	if outcome.canonical != nil {
@@ -1614,6 +1616,9 @@ func (outcome executionOutcome) typedValue() sicValue {
 // Existing retained references remain identical; inline values require
 // materialization only at this storage boundary.
 func (outcome executionOutcome) retainedEntry() sigilEntry {
+	if outcome.redacted {
+		return sigilEntry{raw: sicRedacted}
+	}
 	entry := sigilEntry{raw: outcome.value, canonical: outcome.canonical}
 	if entry.canonical == nil && outcome.inline.kind != valueInvalid {
 		value := outcome.inline
@@ -1625,6 +1630,9 @@ func (outcome executionOutcome) retainedEntry() sigilEntry {
 // text realizes an eligible returned value only when a
 // textual consumer requires it.
 func (outcome executionOutcome) text() string {
+	if outcome.redacted {
+		return sicRedacted
+	}
 	if outcome.canonical != nil {
 		return (sigilEntry{canonical: outcome.canonical}).text()
 	}
@@ -1717,12 +1725,12 @@ func execWorkBody(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephem
 
 		case TOK_THUS:
 			// THUS WE ANSWER WITH <expr>.
-			msg, next, err := execThus(prog, tokens, i, sigils)
+			outcome, next, err := execThusOutcome(prog, tokens, i, sigils)
 			if err != nil {
 				return executionOutcome{}, err
 			}
 			_ = next
-			return executionOutcome{returned: true, value: msg}, nil
+			return outcome, nil
 
 		case TOK_SEND:
 			// SEND BACK ...
@@ -2692,19 +2700,27 @@ func execRelease(
 // THUS WE ANSWER WITH <expr>.
 // THUS WE ANSWER <expr>.   (WITH is optional)
 func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, int, error) {
+	outcome, next, err := execThusOutcome(prog, tokens, i, sigils)
+	if err != nil {
+		return "", next, err
+	}
+	return outcome.text(), next, nil
+}
+
+func execThusOutcome(prog *Program, tokens []Token, i int, sigils sigilTable) (executionOutcome, int, error) {
 	// tokens[i] = TOK_THUS
 	i++
 
 	// Expect WE
 	if i >= len(tokens) || tokens[i].Type != TOK_WE {
-		return "", i, fmt.Errorf("THUS: expected WE after THUS at %s:%d:%d",
+		return executionOutcome{}, i, fmt.Errorf("THUS: expected WE after THUS at %s:%d:%d",
 			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 	}
 	i++
 
 	// Expect ANSWER
 	if i >= len(tokens) || tokens[i].Type != TOK_ANSWER {
-		return "", i, fmt.Errorf("THUS: expected ANSWER after WE at %s:%d:%d",
+		return executionOutcome{}, i, fmt.Errorf("THUS: expected ANSWER after WE at %s:%d:%d",
 			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 	}
 	i++
@@ -2729,7 +2745,7 @@ func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 
 	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
-		return "", i, err
+		return executionOutcome{}, i, err
 	}
 
 	// Optional trailing dot
@@ -2737,7 +2753,7 @@ func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 		i++
 	}
 
-	return redactIfTainted(val, tainted), i, nil
+	return historicalTextReturn(val, tainted), i, nil
 }
 
 // SEND BACK canticle
@@ -2841,10 +2857,7 @@ func execSendBackOutcome(prog *Program, tokens []Token, i int, sigils sigilTable
 		i++
 	}
 
-	return executionOutcome{
-		returned: true,
-		value:    redactIfTainted(val, tainted),
-	}, i, nil
+	return historicalTextReturn(val, tainted), i, nil
 }
 
 // ---------------- IF / ELSE / END ----------------
