@@ -741,3 +741,44 @@ arithmetic is preserved pending a sound range and consequence
 contract; magnitude-dependent ordinary failures remain open.
 Protected logical accounting from the predecessor and this proof
 candidate require consolidated native and independent qualification.
+
+## H.3.3c consolidated native evidence
+
+Candidate: 794ac5f3c01bfa8be68d5b47c0b6c7da06b66c89
+Tree: 7ab63c1216c321dbac9c8b984d77e82f3497b131
+Evidence: SIC-H33C-CONSOLIDATED.MpnQSw.txt
+SHA256: 82332663d7bf290ec9970e17e2d91b8af8ce578f8b9aa2bab0052bad046bfb00
+
+Creator reported exit zero on Go 1.26.4 android/arm64.
+Both new computational campaigns and integrated governance
+passed twenty repetitions. Full regression and vet passed.
+Two test files require formatting normalization before adoption.
+Ordinary protected arithmetic resource failures remain open.
+
+## H.3.3d.1 potential effect-set candidate
+
+Protected conditional admission now constructs a source-ordered
+union of potential mutation destinations keyed by storage identity
+and binding name. All existing type, authority, totality and equal
+cost checks precede publication. The entire union is revalidated
+before protection promotion, and the existing storage primitive
+publishes unchanged retained payloads with protection metadata.
+
+Promotion occurs before condition evaluation and is independent
+of selection. Untaken alternatives are not executed. Public
+response-eligible bindings and public bindings with active
+temporary predecessor ledgers are excluded pending reconciliation.
+Existing protected temporary bindings retain previous behavior.
+
+The prior public-destination rejection fixture is intentionally
+narrowed to response-eligible destinations. New fixtures exercise
+promotion of both alternative destinations, exact untaken payload
+identity, lexical shadowing, deduplication, rejection before
+promotion, stale-plan rejection and canonical source execution.
+
+The plan assumes the existing single computational writer.
+Promotion is not a cross-environment transaction; concurrent
+observation, cancellation atomicity, restoration and external
+effects require further governance. No comprehensive
+noninterference or ordinary expression resource closure is claimed.
+Native qualification of this candidate is pending.

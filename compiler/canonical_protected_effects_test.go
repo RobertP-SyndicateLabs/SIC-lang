@@ -148,7 +148,7 @@ func TestCanonicalProtectedEffectDifferential(t *testing.T) {
 
 func TestCanonicalProtectedEffectRejection(t *testing.T) {
 	for _, scenario := range []string{
-		"public destination",
+		"response eligible destination",
 		"readonly destination",
 		"missing destination",
 		"type mismatch",
@@ -176,16 +176,10 @@ func TestCanonicalProtectedEffectRejection(t *testing.T) {
 					wantCode := "C1-R021"
 
 					switch scenario {
-					case "public destination":
-						storeSigilBinding(
-							frame.sigils, "publicResult",
-							canonicalEntry(
-								valueFromInteger(
-									integerFromInt64(0),
-								),
-							),
-							false,
-						)
+					case "response eligible destination":
+						entry := canonicalEntry(valueFromInt64(0))
+						entry.responseEligible = true
+						storeSigilBinding(frame.sigils, "publicResult", entry, false)
 
 						instruction.Branches[0].
 							Body[0].Name = "publicResult"

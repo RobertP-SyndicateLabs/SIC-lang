@@ -74,109 +74,11 @@ func canonicalTotalCondition(expression *canonical.Expression, frame *canonicalF
 	return canonicalFixedExpressionCost(expression)
 }
 
-// canonicalProtectedMutationCost admits only
-// compatible total expression mutations of an existing,
-// writable and already-protected destination.
-//
-// It performs no mutation.
-func canonicalProtectedMutationCost(
-	instruction canonical.Instruction,
-	frame *canonicalFrame,
-) (int, bool) {
-	if instruction.Kind != canonical.Mutation ||
-		instruction.Expression == nil {
-		return 0, false
-	}
-
-	owner, previous, exists := frame.resolve(
-		instruction.Name,
-	)
-
-	if !exists ||
-		previous.canonical == nil ||
-		owner.context[instruction.Name] {
-		return 0, false
-	}
-
-	binding := captureSigilBinding(
-		owner.sigils,
-		instruction.Name,
-	)
-
-	if !binding.existed ||
-		!binding.hadInvisible ||
-		binding.entry != previous {
-		return 0, false
-	}
-
-	bound, ok := canonicalBoundedExpression(instruction.Expression, frame)
-	if !ok || previous.canonical.kind != bound.kind {
-		return 0, false
-	}
-
-	cost, ok := canonicalFixedExpressionCost(
-		instruction.Expression,
-	)
-
-	if !ok {
-		return 0, false
-	}
-
-	return canonicalInstructionCharge + cost, true
-}
-
-// canonicalProtectedConditionalCost inspects both
-// alternatives before branch selection.
-//
-// Only the initial fixed-cost, mutation-only subset
-// is admitted. Untaken alternatives are not executed.
-func canonicalProtectedConditionalCost(
-	instruction canonical.Instruction,
-	frame *canonicalFrame,
-) (int, bool) {
-	if instruction.Kind != canonical.Conditional ||
-		len(instruction.Branches) != 2 ||
-		instruction.Branches[0].Condition == nil ||
-		instruction.Branches[1].Condition != nil {
-		return 0, false
-	}
-
-	conditionCost, ok := canonicalTotalCondition(
-		instruction.Branches[0].Condition,
-		frame,
-	)
-
-	if !ok {
-		return 0, false
-	}
-
-	counts := [2]int{}
-
-	for index, branch := range instruction.Branches {
-		// Bound the initial admission-analysis scope.
-		if len(branch.Body) > 64 {
-			return 0, false
-		}
-
-		for _, operation := range branch.Body {
-			cost, ok := canonicalProtectedMutationCost(
-				operation,
-				frame,
-			)
-
-			if !ok {
-				return 0, false
-			}
-
-			counts[index] += cost
-		}
-	}
-
-	if counts[0] != counts[1] {
-		return 0, false
-	}
-
-	return conditionCost + counts[0], true
+// canonicalProtectedConditionalCost is a read-only view of the same
+// effect plan used for execution.
+func canonicalProtectedConditionalCost(instruction canonical.Instruction, frame *canonicalFrame) (int, bool) {
+	plan, ok := canonicalPlanProtectedConditional(instruction, frame)
+	return plan.cost, ok
 }
 
 // executeProtectedConditional reuses the existing
@@ -191,10 +93,8 @@ func (e *canonicalExecutor) executeProtectedConditional(
 	defer normalizeProtectedCancellation(instruction.Span)
 	e.checkLifetime(instruction.Span)
 
-	cost, ok := canonicalProtectedConditionalCost(
-		instruction,
-		frame,
-	)
+	plan, ok := canonicalPlanProtectedConditional(instruction, frame)
+	cost := plan.cost
 
 	if !ok {
 		e.fail(
@@ -214,6 +114,13 @@ func (e *canonicalExecutor) executeProtectedConditional(
 			instruction.Span,
 			fmt.Errorf("execution step limit exceeded"),
 		)
+	}
+
+	// All admission and budget checks precede promotion. Promotion
+	// is independent of the selected alternative.
+	e.checkLifetime(instruction.Span)
+	if !plan.promote() {
+		e.fail("C1-R021", instruction.Span, fmt.Errorf("protected effect binding changed before admission"))
 	}
 
 	start := e.steps
