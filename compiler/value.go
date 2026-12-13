@@ -16,6 +16,9 @@ const (
 	valueInteger
 	valueFloat
 	valueBoolean
+	valueCodex
+	valueLitany
+	valueVoid
 )
 
 var errInvalidValue = errors.New(
@@ -29,11 +32,12 @@ var errInvalidValue = errors.New(
 // representation. Visibility, binding lifetime and execution
 // authority are separate from this value representation.
 type sicValue struct {
-	kind valueKind
-	s    string
-	i    sicInteger
-	f    float64
-	b    bool
+	kind       valueKind
+	s          string
+	i          sicInteger
+	f          float64
+	b          bool
+	structured *structuredValue
 }
 
 func valueFromText(s string) sicValue {
@@ -140,6 +144,10 @@ func (v sicValue) identical(w sicValue) bool {
 			math.Float64bits(w.f)
 	case valueBoolean:
 		return v.b == w.b
+	case valueCodex, valueLitany:
+		return identicalStructured(v, w)
+	case valueVoid:
+		return true
 	default:
 		return false
 	}
