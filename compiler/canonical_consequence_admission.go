@@ -37,6 +37,41 @@ func canonicalProtectedDivisor(
 	)
 }
 
+// canonicalProtectedLogical identifies a short-circuit decision whose
+// left operand may depend on protected information.
+func canonicalProtectedLogical(expression *canonical.Expression, frame *canonicalFrame) bool {
+	if expression == nil || expression.Kind != canonical.BinaryExpression {
+		return false
+	}
+	return (expression.Operator == canonical.OpAnd || expression.Operator == canonical.OpOr) &&
+		canonicalProtectedDependency(expression.Left, frame)
+}
+
+// canonicalProtectedLogicalSupported proves the initial total, atomic
+// BOOLEAN subset. No protected payload determines admission.
+func canonicalProtectedLogicalSupported(expression *canonical.Expression, frame *canonicalFrame) bool {
+	left, leftOK := canonicalTotalAtom(expression.Left, frame)
+	right, rightOK := canonicalTotalAtom(expression.Right, frame)
+	if !leftOK || !rightOK {
+		return false
+	}
+	_, leftBoolean := left.asBoolean()
+	_, rightBoolean := right.asBoolean()
+	return leftBoolean && rightBoolean
+}
+
+func canonicalUnsupportedProtectedLogical(expression *canonical.Expression, frame *canonicalFrame) bool {
+	if expression == nil {
+		return false
+	}
+	if canonicalProtectedLogical(expression, frame) &&
+		!canonicalProtectedLogicalSupported(expression, frame) {
+		return true
+	}
+	return canonicalUnsupportedProtectedLogical(expression.Left, frame) ||
+		canonicalUnsupportedProtectedLogical(expression.Right, frame)
+}
+
 // admitCanonicalConsequences establishes the initial
 // expression-level consequence restriction.
 //
@@ -61,6 +96,13 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
 			fmt.Errorf(
 				"protected divisor requires governed admission",
 			),
+		)
+	}
+	if canonicalUnsupportedProtectedLogical(expression, frame) {
+		e.fail(
+			"C1-R021",
+			expression.Span,
+			fmt.Errorf("protected short circuit requires governed admission"),
 		)
 	}
 }

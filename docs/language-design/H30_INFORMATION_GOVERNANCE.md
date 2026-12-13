@@ -668,3 +668,40 @@ expressions, cancellation atomicity and transitive
 effect governance remain outstanding.
 
 No comprehensive noninterference claim is made.
+
+## H.3.3c.2 native evidence
+
+Candidate: 9bb82bd986c12bfb8937c2ec76d3855b3f05b50a
+
+Evidence: SIC-H33C2-ACCOUNTING.bWnSXd.txt
+
+SHA256: 14a652bb6b064bd0a337e1b260ca7d1d2ce7db7d183cb93b6d22089ac903f035
+
+Creator reported exit zero, complete regression, static analysis,
+and synchronized isolated candidate.
+
+## H.3.3c.3 protected logical accounting candidate
+
+Ordinary AND and OR expressions with a potentially protected left
+operand require both operands to be total BOOLEAN atoms. Admission
+inspects the entire expression before evaluation. Unsupported shapes
+are rejected with C1-R021 regardless of the protected truth value.
+
+For admitted operations the skipped right operand is charged using
+the existing expression charge and its source span, without executing
+the operand. The selected evaluation remains the existing evaluator.
+Public-left short circuit retains its existing evaluated-node accounting.
+
+The prior direct AST fixture permitting a protected decision to skip
+a missing binding is intentionally replaced with a total BOOLEAN
+operand; paired rejection tests retain the unsafe shape as evidence.
+
+Candidate tests cover both logical operators, both operand values,
+budgets zero through five, subsequent redacted communication, and
+unsupported operands. Native and independent qualification pending.
+
+This is a bounded logical accounting contract, not a proof of general
+expression totality. Protected arithmetic magnitude and TEXT length
+resource consequences, admission traversal accounting, observation
+and cancellation interactions, and historical grammar remain open.
+No public or protected payload is used to decide the admission policy.

@@ -1269,6 +1269,7 @@ func (e *canonicalExecutor) binary(
 	frame *canonicalFrame,
 	tainted *bool,
 ) sicValue {
+	fixedProtectedLogical := canonicalProtectedLogical(expression, frame)
 	left := e.expressionValue(expression.Left, frame, tainted)
 
 	op := expression.Operator
@@ -1277,6 +1278,11 @@ func (e *canonicalExecutor) binary(
 	// Static checking has already inspected both operands.
 	if op == canonical.OpAnd {
 		if !e.boolean(left, expression.Left.Span) {
+			if fixedProtectedLogical {
+				// Admission proved the skipped operand is a total
+				// BOOLEAN atom. Charge it without executing it.
+				e.charge(canonicalExpressionCharge, expression.Right.Span)
+			}
 			return valueFromBoolean(false)
 		}
 
@@ -1290,6 +1296,9 @@ func (e *canonicalExecutor) binary(
 
 	if op == canonical.OpOr {
 		if e.boolean(left, expression.Left.Span) {
+			if fixedProtectedLogical {
+				e.charge(canonicalExpressionCharge, expression.Right.Span)
+			}
 			return valueFromBoolean(true)
 		}
 

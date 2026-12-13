@@ -77,7 +77,7 @@ func TestCanonicalExpressionOutcomePropagation(t *testing.T) {
 		{"negate", &canonical.Expression{Kind: canonical.UnaryExpression, Operator: canonical.OpNegate, Right: ref("n")}, valueFromInteger(integerFromInt64(-7)), true, 2},
 		{"not", &canonical.Expression{Kind: canonical.UnaryExpression, Operator: canonical.OpNot, Right: ref("flag")}, valueFromBoolean(false), true, 2},
 		{"text realization", &canonical.Expression{Kind: canonical.TextRealizationExpression, Right: ref("n")}, valueFromText("7"), true, 2},
-		{"protected short circuit", binary(canonical.OpOr, ref("flag"), ref("missing")), valueFromBoolean(true), true, 2},
+		{"protected short circuit", binary(canonical.OpOr, ref("flag"), lit(canonical.BooleanExpression, "FALSE")), valueFromBoolean(true), true, 3},
 		{"public short circuit", binary(canonical.OpAnd, lit(canonical.BooleanExpression, "FALSE"), ref("flag")), valueFromBoolean(false), false, 2},
 		{"evaluated right", binary(canonical.OpAnd, lit(canonical.BooleanExpression, "TRUE"), ref("flag")), valueFromBoolean(true), true, 3},
 	} {
