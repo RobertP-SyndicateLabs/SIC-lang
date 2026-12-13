@@ -75,3 +75,13 @@ as a continuation. Ambiguous operand starts require parentheses.
 The normalized AST and execution/protection mechanisms are unchanged.
 
 Native qualification pending.
+
+## H.4b.5 native qualification
+
+Candidate a44482432c752500002788d76588b3a3b0bc7d45.
+Exact tree 6dd3d84d2b77c69af57710ae9d705d543d73e9e8.
+Evidence SIC-H4B5-TEXTUAL.LnqrGp.txt, SHA256
+cd1647bec86c15b605d59db6e197cce338c07cf87198415ecd392e1170e51013.
+Creator reports Go 1.26.4 android/arm64 exit zero, all targeted
+and full regression, build and vet passed. No formatting changes.
+Authoritative develop unchanged; candidate remains unadopted.

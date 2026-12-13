@@ -209,6 +209,21 @@ func (p *structuralParser) literaryTextPrefix() string {
 func (p *structuralParser) prefix(
 	minimum int,
 ) *Expression {
+	if p.contextualTextWord(0, "REFINE") &&
+		p.contextualTextWord(1, "JSON") &&
+		p.contextualTextWord(2, "FROM") {
+		start := p.take().Span.Start
+		p.take()
+		p.take()
+		p.skipLines()
+		right := p.expression(7)
+		return &Expression{
+			Kind:  JSONRefinementExpression,
+			Right: right,
+			Span:  Span{Start: start, End: right.Span.End},
+		}
+	}
+
 	// Literary prefixes bind as tightly as arithmetic negation.
 	// A following operand on the same line distinguishes the
 	// contextual operator from an ordinary identifier reference.

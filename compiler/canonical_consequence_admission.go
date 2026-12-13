@@ -72,6 +72,20 @@ func canonicalUnsupportedProtectedLogical(expression *canonical.Expression, fram
 		canonicalUnsupportedProtectedLogical(expression.Right, frame)
 }
 
+// canonicalProtectedJSON identifies potentially protected validation
+// before parsing can reveal whether the protected input is valid.
+func canonicalProtectedJSON(expression *canonical.Expression, frame *canonicalFrame) bool {
+	if expression == nil {
+		return false
+	}
+	if expression.Kind == canonical.JSONRefinementExpression &&
+		canonicalProtectedDependency(expression.Right, frame) {
+		return true
+	}
+	return canonicalProtectedJSON(expression.Left, frame) ||
+		canonicalProtectedJSON(expression.Right, frame)
+}
+
 // admitCanonicalConsequences establishes the initial
 // expression-level consequence restriction.
 //
@@ -88,6 +102,10 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
 	}
 
 	e.checkLifetime(expression.Span)
+
+	if canonicalProtectedJSON(expression, frame) {
+		e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))
+	}
 
 	if canonicalProtectedDivisor(expression, frame) {
 		e.fail(

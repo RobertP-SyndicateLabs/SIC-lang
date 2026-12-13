@@ -827,6 +827,11 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case JSONRefinementExpression:
+		actual := v.expression(e.Right, scope, depth+1)
+		v.requireType(actual, "TEXT", e.Span)
+		return "TEXT"
+
 	case TextOperationExpression:
 		if TextOperationArity(e.Operator) != 1 {
 			v.fail(InvalidSemanticNode, e.Span, "unsupported TEXT operation")

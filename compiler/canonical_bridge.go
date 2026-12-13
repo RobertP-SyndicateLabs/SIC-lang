@@ -1164,6 +1164,26 @@ func (e *canonicalExecutor) expressionValue(
 
 	switch expression.Kind {
 
+	case canonical.JSONRefinementExpression:
+		// Check this operand independently of accumulated sibling taint.
+		var protected bool
+		operand := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))
+		}
+		if operand.kind != valueText {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("JSON refinement requires TEXT"))
+		}
+		result, err := compactJSONText(operand.s)
+		e.checkLifetime(expression.Span)
+		if err != nil {
+			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "invalid_json"})
+		}
+		if len(result) > canonicalMaxTextBytes {
+			e.fail("C1-R001", expression.Span, fmt.Errorf("TEXT resource limit exceeded"))
+		}
+		return valueFromText(result)
+
 	case canonical.TextOperationExpression:
 		operand := e.expressionValue(expression.Right, frame, tainted)
 		if operand.kind != valueText {

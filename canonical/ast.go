@@ -119,6 +119,7 @@ const ObservationExpression ExpressionKind = "OBSERVATION"
 
 const TextRealizationExpression ExpressionKind = "TEXT_REALIZATION"
 const TextOperationExpression ExpressionKind = "TEXT_OPERATION"
+const JSONRefinementExpression ExpressionKind = "JSON_REFINEMENT"
 
 const (
 	IntegerExpression   ExpressionKind = "INTEGER"
