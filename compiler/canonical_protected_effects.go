@@ -83,7 +83,11 @@ func canonicalTotalCondition(
 
 		_, boolean := value.asBoolean()
 
-		return 1, boolean
+		if !boolean {
+			return 0, false
+		}
+
+		return canonicalFixedExpressionCost(expression)
 	}
 
 	left, leftOK := canonicalTotalAtom(
@@ -102,15 +106,15 @@ func canonicalTotalCondition(
 	switch expression.Operator {
 	case canonical.OpEqual, canonical.OpNotEqual:
 		if _, ok := left.asInteger(); ok {
-			return 3, true
+			return canonicalFixedExpressionCost(expression)
 		}
 
 		if _, ok := left.asBoolean(); ok {
-			return 3, true
+			return canonicalFixedExpressionCost(expression)
 		}
 
 		if _, ok := left.asText(); ok {
-			return 3, true
+			return canonicalFixedExpressionCost(expression)
 		}
 
 	case canonical.OpGreater,
@@ -120,7 +124,11 @@ func canonicalTotalCondition(
 
 		_, integer := left.asInteger()
 
-		return 3, integer
+		if !integer {
+			return 0, false
+		}
+
+		return canonicalFixedExpressionCost(expression)
 	}
 
 	return 0, false
@@ -182,7 +190,15 @@ func canonicalProtectedMutationCost(
 		return 0, false
 	}
 
-	return 2, true
+	cost, ok := canonicalFixedExpressionCost(
+		instruction.Expression,
+	)
+
+	if !ok {
+		return 0, false
+	}
+
+	return canonicalInstructionCharge + cost, true
 }
 
 // canonicalProtectedConditionalCost inspects both
@@ -276,6 +292,8 @@ func (e *canonicalExecutor) executeProtectedConditional(
 		)
 	}
 
+	start := e.steps
+
 	outcome := e.evaluateOutcome(
 		instruction.Branches[0].Condition,
 		frame,
@@ -290,8 +308,16 @@ func (e *canonicalExecutor) executeProtectedConditional(
 		selected = 0
 	}
 
-	return e.passage(
+	result := e.passage(
 		instruction.Branches[selected].Body,
 		newCanonicalFrame(frame),
 	)
+
+	e.verifyProtectedAccounting(
+		start,
+		cost,
+		instruction.Span,
+	)
+
+	return result
 }

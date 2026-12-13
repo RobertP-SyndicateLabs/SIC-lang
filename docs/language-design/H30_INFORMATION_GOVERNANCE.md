@@ -605,3 +605,66 @@ protected-dependent expression behavior.
 Runic architecture, Distillation, capability
 development and comparative qualification remain
 separate established development responsibilities.
+
+## H.3.3c.1 native qualification
+
+Candidate:
+efe24838cb3966e6a0c538d07ea40cdaa8b3695a
+
+Evidence:
+SIC-H33C1-CONSEQUENCES.udXqWX.txt
+
+SHA256:
+8785cf4332a47a86054de8b2b2fe36209010743c328cfcbc969979e49cf9015f
+
+Native qualification completed successfully.
+The candidate was committed and synchronized.
+
+Protected denominator admission and cancellation
+normalization unit tests passed alongside complete
+repository regression and static analysis.
+
+## H.3.3c.2 accounting convergence
+
+Canonical instruction and expression entry charges
+are shared between execution and fixed-cost admission.
+
+The existing generic step boundary delegates to
+the common charging primitive.
+
+Protected conditional and mutation cost estimation
+derive supported expression costs structurally.
+
+The existing totality and effect-admission
+responsibilities remain separate from cost estimation.
+
+Admitted protected execution verifies its actual
+completed cost against the admitted cost.
+
+C1-R022 identifies violation of that invariant.
+
+The runtime invariant detects accounting divergence.
+It does not undo already performed effects and is not
+a substitute for sound pre-execution admission.
+
+Short-circuit expressions are not admitted by the
+fixed-cost structural estimator.
+
+Native qualification covers structural cost agreement,
+repeated protected conditionals, exact budgets,
+unsupported expression shapes, and synthetic
+undercharge and overcharge invariant violations.
+
+Existing canonical execution step requirements
+remain unchanged in qualified specimens.
+
+This increment addresses the independent review's
+accounting divergence concern within the current
+admitted protected subset.
+
+Admission traversal resource accounting, arbitrary
+protected arithmetic consequences, variable-cost
+expressions, cancellation atomicity and transitive
+effect governance remain outstanding.
+
+No comprehensive noninterference claim is made.

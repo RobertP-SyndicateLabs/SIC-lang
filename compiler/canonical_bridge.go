@@ -329,17 +329,7 @@ func (e *canonicalExecutor) checkLifetime(
 func (e *canonicalExecutor) tick(
 	span canonical.Span,
 ) {
-	e.checkLifetime(span)
-
-	if e.steps >= e.executionStepLimit() {
-		e.fail(
-			"C1-R001",
-			span,
-			fmt.Errorf("execution step limit exceeded"),
-		)
-	}
-
-	e.steps++
+	e.charge(1, span)
 }
 
 func canonicalValueMatches(
@@ -612,7 +602,7 @@ func (e *canonicalExecutor) instruction(
 	instruction canonical.Instruction,
 	frame *canonicalFrame,
 ) canonicalResult {
-	e.tick(instruction.Span)
+	e.charge(canonicalInstructionCharge, instruction.Span)
 
 	switch instruction.Kind {
 
@@ -1170,7 +1160,7 @@ func (e *canonicalExecutor) expressionValue(
 	frame *canonicalFrame,
 	tainted *bool,
 ) sicValue {
-	e.tick(expression.Span)
+	e.charge(canonicalExpressionCharge, expression.Span)
 
 	switch expression.Kind {
 
