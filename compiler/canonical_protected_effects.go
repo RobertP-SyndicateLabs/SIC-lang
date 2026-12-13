@@ -248,6 +248,7 @@ func (e *canonicalExecutor) executeProtectedConditional(
 	instruction canonical.Instruction,
 	frame *canonicalFrame,
 ) canonicalResult {
+	defer normalizeProtectedCancellation(instruction.Span)
 	e.checkLifetime(instruction.Span)
 
 	cost, ok := canonicalProtectedConditionalCost(

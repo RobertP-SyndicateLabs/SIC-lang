@@ -1159,6 +1159,7 @@ func (e *canonicalExecutor) evaluateOutcome(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
 ) expressionOutcome {
+	e.admitCanonicalConsequences(expression, frame)
 	var outcome expressionOutcome
 	outcome.value = e.expressionValue(expression, frame, &outcome.tainted)
 	return outcome

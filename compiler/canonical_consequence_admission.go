@@ -1,0 +1,98 @@
+package compiler
+
+import (
+	"fmt"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+// canonicalProtectedDivisor identifies potentially
+// protected division and remainder denominators.
+//
+// Inspection does not execute computational
+// expressions or inspect their protected payloads.
+func canonicalProtectedDivisor(
+	expression *canonical.Expression,
+	frame *canonicalFrame,
+) bool {
+	if expression == nil {
+		return false
+	}
+
+	if expression.Kind == canonical.BinaryExpression {
+		switch expression.Operator {
+		case canonical.OpDivide, canonical.OpRemainder:
+			if canonicalProtectedDependency(
+				expression.Right, frame,
+			) {
+				return true
+			}
+		}
+	}
+
+	return canonicalProtectedDivisor(
+		expression.Left, frame,
+	) || canonicalProtectedDivisor(
+		expression.Right, frame,
+	)
+}
+
+// admitCanonicalConsequences establishes the initial
+// expression-level consequence restriction.
+//
+// Unsupported protected denominators are rejected
+// before evaluation, independently of their values.
+//
+// This is not a complete arithmetic totality proof.
+func (e *canonicalExecutor) admitCanonicalConsequences(
+	expression *canonical.Expression,
+	frame *canonicalFrame,
+) {
+	if expression == nil {
+		return
+	}
+
+	e.checkLifetime(expression.Span)
+
+	if canonicalProtectedDivisor(expression, frame) {
+		e.fail(
+			"C1-R021",
+			expression.Span,
+			fmt.Errorf(
+				"protected divisor requires governed admission",
+			),
+		)
+	}
+}
+
+// normalizeProtectedCancellation preserves cancellation
+// identity while removing a potentially protected
+// branch-specific diagnostic location.
+//
+// Other runtime consequences and implementation panics
+// propagate unchanged. This does not provide rollback.
+func normalizeProtectedCancellation(
+	span canonical.Span,
+) {
+	recovered := recover()
+
+	if recovered == nil {
+		return
+	}
+
+	abort, ok := recovered.(canonicalAbort)
+
+	if ok &&
+		abort.err != nil &&
+		abort.err.Code == "C1-R018" {
+
+		normalized := *abort.err
+		normalized.Span = span
+
+		panic(canonicalAbort{
+			err: &normalized,
+		})
+	}
+
+	panic(recovered)
+}

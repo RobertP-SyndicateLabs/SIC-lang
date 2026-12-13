@@ -518,3 +518,90 @@ consequences and transitive effects remain open.
 
 Independent review remains required before
 expanding the admitted protected-effect contract.
+
+## H.3.3b.2 native qualification evidence
+
+Candidate:
+2c9afa2be7f3e24eddc8ee6414d89853961983bb
+
+Evidence:
+SIC-H33B2-PROOF.OpQWtd.txt
+
+SHA256:
+8f9093d2430bc5a47309a827a0b9c2d94a39d2e44d4a4dc7366c432e329a805e
+
+Native qualification passed 42 scenario executions
+per campaign and twenty repeated campaigns.
+
+Complete regression and static analysis passed.
+
+## H.3.3 independent review
+
+Creator supplied Claude's independent review of
+candidate 2c9afa2 and its associated review archive.
+
+The review reports that all fourteen original
+canonical information-flow specimens now produce
+protected output or enforcement rejection.
+
+Additional paired admission probes, execution-budget
+sweeps, build, static analysis, complete regression
+and race-detector qualification passed as reported.
+
+The independent environment used Go 1.24.7 with a
+temporary uncommitted go.mod adjustment.
+
+Reported findings:
+
+H1: Historical grammar retains implicit information
+channels. Historical INVISIBLE does not currently
+establish canonical control-flow protection.
+
+H2: Host cancellation inside an admitted protected
+branch may expose its selected source location.
+
+H3: Admission costs and evaluator accounting are
+maintained separately and may subsequently diverge.
+
+Historical compatibility remains a convergence
+responsibility, not authorization for wholesale
+retirement of historical grammar.
+
+The review does not establish complete confidentiality
+or formal noninterference.
+
+## H.3.3c.1 consequence admission
+
+The common expression-outcome boundary inspects
+potential protected denominators before division
+or remainder evaluation.
+
+Unsupported protected divisors produce C1-R021
+independently of their computational payloads.
+
+Public arithmetic and qualified protected numerator
+specimens retain existing computational semantics.
+
+Protected cancellation diagnostics are normalized
+to the enclosing admitted conditional location.
+
+Other runtime failures and implementation panics
+propagate unchanged.
+
+This normalization does not establish cancellation
+atomicity, transactional rollback, or complete
+cancellation noninterference.
+
+General arithmetic totality, expanded INTEGER
+resource consequences, TEXT resource consequences,
+protected short-circuit accounting, admission
+traversal accounting and transitive effects remain
+outstanding.
+
+The next increment reconciles consequence admission
+with computational accounting and remaining
+protected-dependent expression behavior.
+
+Runic architecture, Distillation, capability
+development and comparative qualification remain
+separate established development responsibilities.
