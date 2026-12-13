@@ -36,3 +36,21 @@ when they are clearer. The unary function spellings in H.4b.1 are
 provisional pending vocabulary refinement; no additional aliases or
 renames are ratified here. HANDS remains a historical internal family
 name, not a required canonical manuscript construct.
+
+## H.4b.3 preferred literary vocabulary
+
+Creator direction selects TRUTH over VERITY for immediate clarity
+and authority. TRUTH is accepted contextually at type positions
+and normalized to the existing BOOLEAN semantic identity. BOOLEAN
+remains accepted for compatibility during migration. TRUE and FALSE
+remain the two literals; runtime rendering remains unchanged.
+EXALT and HUMBLE are preferred source forms for UPPER and LOWER.
+BEGINS WITH is preferred over STARTS WITH. All three normalize
+to existing operations; existing spellings remain transitional.
+TRIM, LENGTH, CONTAINS and ENDS WITH remain unchanged.
+INSCRIPTION is a conceptual family, not an additional type or
+runtime subsystem. Bare prefix transformations are deferred
+until operand boundaries and precedence are explicitly designed.
+
+Native qualification pending. No source-wide migration or final
+compatibility retirement is claimed.

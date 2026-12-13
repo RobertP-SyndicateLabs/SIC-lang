@@ -17,7 +17,7 @@ SAY: contains
 INVISIBLE SIGIL secret BE "private"
 SAY: secret CONTAINS "private"
 SAY: message ENDS WITH secret
-`), "TRUE\nTRUE\nTRUE\nTRUE\nTRUE\nFALSE\nTRUE\nidentifier\n[REDACTED]\n[REDACTED]\n")
+`), "true\ntrue\ntrue\ntrue\ntrue\nfalse\ntrue\nidentifier\n[REDACTED]\n[REDACTED]\n")
 }
 
 func TestSharedTextPredicateConvergence(t *testing.T) {

@@ -68,7 +68,7 @@ func (p *structuralParser) binaryOperator() expressionOperator {
 	if p.contextualTextWord(0, "CONTAINS") {
 		return expressionOperator{OpContains, 4, 1, true}
 	}
-	if p.contextualTextWord(0, "STARTS") && p.contextualTextWord(1, "WITH") {
+	if (p.contextualTextWord(0, "BEGINS") || p.contextualTextWord(0, "STARTS")) && p.contextualTextWord(1, "WITH") {
 		return expressionOperator{OpStartsWith, 4, 2, true}
 	}
 	if p.contextualTextWord(0, "ENDS") && p.contextualTextWord(1, "WITH") {
@@ -218,6 +218,12 @@ func (p *structuralParser) prefix(
 func (p *structuralParser) primary() *Expression {
 	if p.at(Identifier) && p.index+1 < len(p.tokens) && p.tokens[p.index+1].Kind == LParen {
 		name := strings.ToUpper(p.current().Value)
+		switch name {
+		case "EXALT":
+			name = "UPPER"
+		case "HUMBLE":
+			name = "LOWER"
+		}
 		if TextOperationArity(name) == 1 {
 			start := p.take().Span.Start
 			p.expect(LParen)
