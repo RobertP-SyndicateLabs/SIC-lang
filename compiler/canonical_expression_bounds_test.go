@@ -23,8 +23,8 @@ func TestCanonicalResourceBoundProtectedComputation(t *testing.T) {
 		condition := protectedProofCompare(canonical.OpGreater, remainder(), literal("50"))
 		mutation := func(s string) canonical.Instruction {
 			return canonical.Instruction{
-				Kind: canonical.Mutation,
-				Name: "result",
+				Kind:       canonical.Mutation,
+				Name:       "result",
 				Expression: protectedProofCompare(canonical.OpAdd, remainder(), literal(s)),
 			}
 		}

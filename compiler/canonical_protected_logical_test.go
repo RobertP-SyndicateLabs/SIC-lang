@@ -86,7 +86,7 @@ func TestCanonicalProtectedLogicalPublicPreservation(t *testing.T) {
 	frame := newCanonicalFrame(nil)
 	storeSigilBinding(frame.sigils, "flag", canonicalEntry(valueFromBoolean(false)), true)
 	for _, tc := range []struct {
-		op string
+		op   string
 		left string
 		want bool
 	}{

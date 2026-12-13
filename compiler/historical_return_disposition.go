@@ -7,7 +7,7 @@ package compiler
 func historicalTextReturn(value string, protected bool) executionOutcome {
 	return executionOutcome{
 		returned: true,
-		value: redactIfTainted(value, protected),
+		value:    redactIfTainted(value, protected),
 		redacted: protected,
 	}
 }
