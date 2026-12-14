@@ -968,6 +968,10 @@ func (e *canonicalExecutor) instruction(
 			frame,
 		)
 
+		// Either completion or recovery can determine whether a write occurs.
+		// Until OMEN provenance is explicit, conservatively associate both passages.
+		markObservationDestinations(frame, instruction.Body, e.observation)
+		markObservationDestinations(frame, instruction.Recovery, e.observation)
 		if failure == nil {
 			return result
 		}
@@ -1049,6 +1053,9 @@ func (e *canonicalExecutor) instruction(
 			if !selected {
 				condition := e.evaluateCanonicalControl(branch.Condition, frame, branch.Span)
 				e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
+				for _, alternative := range instruction.Branches {
+					markObservationDestinations(frame, alternative.Body, e.controlObservation)
+				}
 				selected = e.boolean(condition.value, branch.Span)
 			}
 			if selected {
@@ -1068,6 +1075,7 @@ func (e *canonicalExecutor) instruction(
 			)
 
 			e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
+			markObservationDestinations(frame, instruction.Body, e.controlObservation)
 			if !e.boolean(condition.value, instruction.Span) {
 				break
 			}
