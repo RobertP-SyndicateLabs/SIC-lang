@@ -3708,7 +3708,7 @@ func execArcworkBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (
 
 		// LOWER SIGIL ...
 		if tok.Type == TOK_IDENT && tok.Lexeme == "LOWER" {
-			next, err := execArcLower(tokens, i, sigils)
+			next, err := execArcLowerWithLifetime(prog.lifetime, tokens, i, sigils)
 			if err != nil {
 				return next, err
 			}
@@ -3885,6 +3885,10 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 			name, startTok.File, startTok.Line, startTok.Column)
 	}
 
+	if err := prog.lifetime.err(); err != nil {
+		return i, err
+	}
+
 	// Evaluate amount using existing expression parser (normalized)
 	amtTokens := normalizeExprTokens(tokens[exprStart:i])
 	idx := 0
@@ -3909,7 +3913,9 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 			)
 		}
 		retained := valueFromInteger(result)
-		assignSigilRepresentation(sigils, name, sigilEntry{canonical: &retained}, amtVal.tainted)
+		if err := publishComputedMutation(prog.lifetime, sigils, name, sigilEntry{canonical: &retained}, amtVal.tainted); err != nil {
+			return i, err
+		}
 	} else {
 		result, err := addArcRaiseValues(curVal, amtVal)
 		if err != nil {
@@ -3917,7 +3923,9 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 				"RAISE: SIGIL %s: %w", name, err,
 			)
 		}
-		assignSigilRepresentation(sigils, name, sigilEntry{raw: result}, amtVal.tainted)
+		if err := publishComputedMutation(prog.lifetime, sigils, name, sigilEntry{raw: result}, amtVal.tainted); err != nil {
+			return i, err
+		}
 	}
 
 	// Optional DOT
@@ -3929,6 +3937,13 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 }
 
 func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
+	return execArcLowerWithLifetime(executionLifetime{}, tokens, i, sigils)
+}
+
+func execArcLowerWithLifetime(lifetime executionLifetime, tokens []Token, i int, sigils sigilTable) (int, error) {
+	if err := lifetime.err(); err != nil {
+		return i, err
+	}
 	startTok := tokens[i]
 	i++ // after LOWER
 
@@ -3969,7 +3984,9 @@ func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
 		return i, err
 	}
 	retained := valueFromInteger(result)
-	assignSigilRepresentation(sigils, name, sigilEntry{canonical: &retained}, tainted)
+	if err := publishComputedMutation(lifetime, sigils, name, sigilEntry{canonical: &retained}, tainted); err != nil {
+		return i, err
+	}
 
 	// consume until DOT / NEWLINE / ENDWORK
 	for i < len(tokens) &&

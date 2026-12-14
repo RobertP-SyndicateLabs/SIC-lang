@@ -708,12 +708,9 @@ func (e *canonicalExecutor) instruction(
 		}
 
 		// R4 assignment preserves preexisting invisibility.
-		publishCanonicalBinding(
-			owner,
-			instruction.Name,
-			outcome,
-			false,
-		)
+		if err := publishComputedMutation(e.lifetime, owner.sigils, instruction.Name, canonicalEntry(outcome.value), outcome.tainted); err != nil {
+			e.fail("C1-R018", instruction.Span, err)
+		}
 
 	case canonical.ClaimCore, canonical.ReleaseCore:
 		ownership := frame.coreFrame()
