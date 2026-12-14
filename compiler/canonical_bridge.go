@@ -171,6 +171,7 @@ type canonicalExecutor struct {
 	boundedSteps  bool
 	stepAllowance int
 	choirDepth    int
+	observation   *observationMetadata
 
 	name   string
 	output io.Writer
@@ -1165,7 +1166,21 @@ func (e *canonicalExecutor) evaluateOutcome(
 	return outcome
 }
 
+// expressionValue retains dependencies across recursive computation.
+// The executor summary conservatively includes prior evaluated expressions,
+// including public control decisions. It is never shared mutably by workers.
 func (e *canonicalExecutor) expressionValue(
+	expression *canonical.Expression,
+	frame *canonicalFrame,
+	tainted *bool,
+) sicValue {
+	value := e.expressionValueCore(expression, frame, tainted)
+	e.observation = combineObservationMetadata(e.observation, value.observation)
+	value.observation = e.observation
+	return value
+}
+
+func (e *canonicalExecutor) expressionValueCore(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
 	tainted *bool,

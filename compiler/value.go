@@ -40,6 +40,9 @@ type sicValue struct {
 	b          bool
 	structured *structuredValue
 	fraction   *sicFraction
+
+	// Associated immutable observation facts are excluded from domain identity.
+	observation *observationMetadata
 }
 
 func valueFromText(s string) sicValue {
