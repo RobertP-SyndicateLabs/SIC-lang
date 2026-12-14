@@ -2185,7 +2185,7 @@ func execSleep(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 	}
 	duration, err := historicalTemporalDuration(v)
 	if err != nil {
-		return i, err
+		return i, fmt.Errorf("SLEEP: %w at %s:%d:%d", err, startTok.File, startTok.Line, startTok.Column)
 	}
 
 	// Optional SECONDS token or IDENT("SECONDS")

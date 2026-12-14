@@ -1131,7 +1131,11 @@ func (e *canonicalExecutor) integerResult(
 	span canonical.Span,
 ) sicValue {
 	if err != nil {
-		e.fail("C1-R010", span, err)
+		code := "C1-R010"
+		if errors.Is(err, errIntegerLimit) {
+			code = "C1-R001"
+		}
+		e.fail(code, span, err)
 	}
 
 	return valueFromInteger(value)
