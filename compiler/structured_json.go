@@ -16,6 +16,9 @@ func interpretStructuredJSON(raw string, check func()) (sicValue, error) {
 	if !utf8.ValidString(raw) {
 		return sicValue{}, errStructuredDomain
 	}
+	if err := validateJSONScalarEscapes(raw, check); err != nil {
+		return sicValue{}, err
+	}
 	decoder := json.NewDecoder(strings.NewReader(raw))
 	decoder.UseNumber()
 	budget := structuredMaxNodes
