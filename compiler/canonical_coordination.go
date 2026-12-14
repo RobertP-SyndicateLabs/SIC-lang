@@ -40,7 +40,7 @@ type canonicalChoirOutcome struct {
 	present     bool
 	aborted     any
 	observation *observationMetadata
-	control *observationMetadata
+	control     *observationMetadata
 }
 
 func (e *canonicalExecutor) choir(
@@ -125,15 +125,15 @@ func (e *canonicalExecutor) choir(
 		}
 
 		child := &canonicalExecutor{
-			lifetime:      e.lifetime,
-			name:          e.name,
-			output:        output,
-			works:         e.works,
-			calls:         e.calls,
-			boundedSteps:  true,
-			stepAllowance: allowance,
-			choirDepth:    e.choirDepth + 1,
-			observation:   e.observation,
+			lifetime:           e.lifetime,
+			name:               e.name,
+			output:             output,
+			works:              e.works,
+			calls:              e.calls,
+			boundedSteps:       true,
+			stepAllowance:      allowance,
+			choirDepth:         e.choirDepth + 1,
+			observation:        e.observation,
 			controlObservation: e.controlObservation,
 		}
 
