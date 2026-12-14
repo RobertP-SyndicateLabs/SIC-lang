@@ -155,6 +155,11 @@ func TestCanonicalProtectedEffectRejection(t *testing.T) {
 		"unequal effects",
 		"missing alternative",
 		"public output",
+		"diagnostic output",
+		"suspension",
+		"fraction construction",
+		"exact conversion",
+		"omen presence",
 		"division condition",
 		"division assignment",
 		"invocation",
@@ -212,6 +217,43 @@ func TestCanonicalProtectedEffectRejection(t *testing.T) {
 						instruction.Branches[0].
 							Body[0].Kind =
 							canonical.Communication
+
+					case "diagnostic output":
+						instruction.Branches[0].Body[0].Kind = canonical.DiagnosticObservation
+
+					case "suspension":
+						instruction.Branches[0].Body[0].Kind = canonical.Suspension
+
+					case "fraction construction":
+						instruction.Branches[0].Body[0].Expression = &canonical.Expression{
+							Kind: canonical.FractionExpression,
+							Left: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "1"},
+							Right: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "2"},
+						}
+
+					case "exact conversion":
+						instruction.Branches[0].Body[0].Expression = &canonical.Expression{
+							Kind: canonical.ExactIntegerExpression,
+							Right: &canonical.Expression{
+								Kind: canonical.FractionExpression,
+								Left: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "2"},
+								Right: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "2"},
+							},
+						}
+
+					case "omen presence":
+						instruction.Branches[0].Condition = &canonical.Expression{
+							Kind: canonical.BinaryExpression,
+							Operator: canonical.OpEqual,
+							Left: &canonical.Expression{Kind: canonical.OmenPresenceExpression, Value: "probe"},
+							Right: &canonical.Expression{Kind: canonical.BooleanExpression, Value: "TRUE"},
+						}
+						// Exercise the planner directly: this public condition
+						// is not itself a protected control dependency.
+						if _, ok := canonicalPlanProtectedConditional(instruction, frame); ok {
+							t.Fatal("OMEN presence admitted to fixed-cost subset")
+						}
+						return
 
 					case "division condition":
 						instruction.Branches[0].

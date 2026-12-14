@@ -1,8 +1,8 @@
 package compiler
 
 import (
-	"fmt"
 	"errors"
+	"fmt"
 	"math"
 	"time"
 )
