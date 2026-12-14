@@ -1168,6 +1168,16 @@ func (e *canonicalExecutor) expressionValue(
 
 	switch expression.Kind {
 
+	case canonical.FractionExpression:
+		var protected bool
+		left := e.expressionValue(expression.Left, frame, &protected)
+		right := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+		}
+		f, err := fractionFromIntegers(e.integer(left, expression.Left.Span), e.integer(right, expression.Right.Span))
+		return e.fractionResult(f, err, expression.Span)
+
 	case canonical.JSONInscriptionExpression:
 		var protected bool
 		operand := e.expressionValue(expression.Right, frame, &protected)
@@ -1433,6 +1443,13 @@ func (e *canonicalExecutor) binary(
 	}
 
 	right := e.expressionValue(expression.Right, frame, tainted)
+
+	if left.kind == valueFraction || right.kind == valueFraction {
+		if *tainted {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+		}
+		return e.fractionBinary(left, right, expression)
+	}
 
 	switch op {
 	case canonical.OpContains, canonical.OpStartsWith, canonical.OpEndsWith:

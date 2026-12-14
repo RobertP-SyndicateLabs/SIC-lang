@@ -831,6 +831,11 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case FractionExpression:
+		v.requireType(v.expression(e.Left, scope, depth+1), "INTEGER", e.Left.Span)
+		v.requireType(v.expression(e.Right, scope, depth+1), "INTEGER", e.Right.Span)
+		return "FRACTION"
+
 	case JSONInscriptionExpression:
 		actual := v.expression(e.Right, scope, depth+1)
 		switch actual {
@@ -958,6 +963,9 @@ func (v *semanticValidator) expression(
 		switch e.Operator {
 
 		case OpAdd:
+			if left == "FRACTION" && right == "FRACTION" {
+				return "FRACTION"
+			}
 			if left == "TEXT" && right == "TEXT" {
 				return "TEXT"
 			}
@@ -966,7 +974,12 @@ func (v *semanticValidator) expression(
 			v.requireType(right, "INTEGER", e.Right.Span)
 			return "INTEGER"
 
-		case OpSubtract, OpMultiply, OpDivide, OpRemainder:
+		case OpSubtract, OpMultiply, OpDivide:
+			if left == "FRACTION" && right == "FRACTION" {
+				return "FRACTION"
+			}
+			fallthrough
+		case OpRemainder:
 			v.requireType(left, "INTEGER", e.Left.Span)
 			v.requireType(right, "INTEGER", e.Right.Span)
 			return "INTEGER"
@@ -983,6 +996,9 @@ func (v *semanticValidator) expression(
 		case OpGreater, OpLess,
 			OpGreaterEqual, OpLessEqual:
 
+			if left == "FRACTION" && right == "FRACTION" {
+				return "BOOLEAN"
+			}
 			v.requireType(left, "INTEGER", e.Left.Span)
 			v.requireType(right, "INTEGER", e.Right.Span)
 			return "BOOLEAN"

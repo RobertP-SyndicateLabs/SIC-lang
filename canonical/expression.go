@@ -231,6 +231,24 @@ func (p *structuralParser) structuredPrefixStart(name string, integerSelector bo
 func (p *structuralParser) prefix(
 	minimum int,
 ) *Expression {
+	// FRACTION construction is contextual; bare FRACTION remains a reference.
+	// Parentheses delimit compound numerator or denominator expressions.
+	if p.structuredPrefixStart("FRACTION", true) {
+		start := p.take().Span.Start
+		left := p.expression(7)
+		if !p.contextualTextWord(0, "OVER") {
+			p.fail(ExpectedToken, "expected OVER in fractional construction")
+		}
+		p.take()
+		right := p.expression(7)
+		return &Expression{
+			Kind: FractionExpression,
+			Left: left,
+			Right: right,
+			Span: p.span(start),
+		}
+	}
+
 	// INSCRIBE produces an explicit serialized representation.
 	if p.structuredPrefixStart("INSCRIBE", true) ||
 		(p.contextualTextWord(0, "INSCRIBE") &&

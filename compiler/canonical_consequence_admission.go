@@ -117,6 +117,9 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
 
 	e.checkLifetime(expression.Span)
 
+	if canonicalFractionDependency(expression, frame) && canonicalProtectedDependency(expression, frame) {
+		e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+	}
 	if canonicalProtectedExtraction(expression, frame) {
 		e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
 	}

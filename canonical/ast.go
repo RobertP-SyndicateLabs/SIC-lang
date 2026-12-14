@@ -119,6 +119,7 @@ type Branch struct {
 type ExpressionKind string
 
 const ObservationExpression ExpressionKind = "OBSERVATION"
+const FractionExpression ExpressionKind = "FRACTION_CONSTRUCTION"
 
 const TextRealizationExpression ExpressionKind = "TEXT_REALIZATION"
 const TextOperationExpression ExpressionKind = "TEXT_OPERATION"

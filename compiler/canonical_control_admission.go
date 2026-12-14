@@ -49,7 +49,7 @@ func canonicalProtectedDependency(
 			frame,
 		)
 
-	case canonical.BinaryExpression, canonical.StructuredExtractionExpression:
+	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression:
 		return canonicalProtectedDependency(
 			expression.Left,
 			frame,
