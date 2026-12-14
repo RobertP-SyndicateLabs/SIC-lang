@@ -23,7 +23,7 @@ func canonicalTotalAtom(
 	case canonical.ReferenceExpression:
 		_, entry, exists := frame.resolve(expression.Value)
 
-		if !exists || entry.canonical == nil {
+		if !exists || entry.canonical == nil || entry.canonical.observation != nil {
 			return sicValue{}, false
 		}
 
