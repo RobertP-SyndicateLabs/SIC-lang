@@ -97,18 +97,8 @@ func (e *canonicalExecutor) activateCanonicalAltar(
 
 	excludeInheritedResponseControls(parent)
 
-	// Preserve registration-time dependencies even for values selected
-	// through an earlier public control decision. No acquisition scope
-	// or provider authority is retained with the value.
-	rangeSigilRepresentations(parent, func(name string, entry sigilEntry) {
-		if entry.canonical == nil || e.observation == nil {
-			return
-		}
-		value := *entry.canonical
-		value.observation = combineObservationMetadata(value.observation, e.observation)
-		entry.canonical = &value
-		storeSigilBinding(parent, name, entry, false)
-	})
+	// Retained bindings carry their individual data and control obligations.
+	// Do not stamp independent configuration with acquisition history.
 
 	routes := make(
 		[]altarRoute,
