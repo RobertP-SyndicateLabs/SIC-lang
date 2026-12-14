@@ -14,7 +14,7 @@ import (
 //
 // It introduces no independent networking engine.
 type CanonicalAltarService struct {
-	service *altarServer
+	service            *altarServer
 	sustainInterrupted bool
 }
 

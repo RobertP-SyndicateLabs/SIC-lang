@@ -240,9 +240,9 @@ func (p *structuralParser) prefix(
 		}
 		p.take()
 		return &Expression{
-			Kind: OmenPresenceExpression,
+			Kind:  OmenPresenceExpression,
 			Value: name,
-			Span: p.span(start),
+			Span:  p.span(start),
 		}
 	}
 
@@ -261,10 +261,10 @@ func (p *structuralParser) prefix(
 		p.take()
 		right := p.expression(7)
 		return &Expression{
-			Kind: FractionExpression,
-			Left: left,
+			Kind:  FractionExpression,
+			Left:  left,
 			Right: right,
-			Span: p.span(start),
+			Span:  p.span(start),
 		}
 	}
 
@@ -432,9 +432,9 @@ func (p *structuralParser) primary() *Expression {
 		end := p.expect(RParen).Span.End
 		p.groups--
 		return &Expression{
-			Kind: ExactIntegerExpression,
+			Kind:  ExactIntegerExpression,
 			Right: operand,
-			Span: Span{Start: start, End: end},
+			Span:  Span{Start: start, End: end},
 		}
 	}
 	if p.word("TEXT") {

@@ -35,7 +35,7 @@ func TestCanonicalExtractionConsequences(t *testing.T) {
 		var output bytes.Buffer
 		source := canonicalFixture(`SIGIL covenant BE MANIFEST "{\"n\":1}" AS JSON TO YIELD CODEX
 SIGIL items BE MANIFEST "[1]" AS JSON TO YIELD LITANY
-SIGIL result BE `+tc.expression)
+SIGIL result BE ` + tc.expression)
 		err := ExecuteCanonical(source, "extract.sic", &output)
 		var omen *CanonicalOmen
 		if !errors.As(err, &omen) || omen.Name != tc.omen || output.Len() != 0 {
@@ -72,7 +72,7 @@ SAY: EXTRACT selector FROM source TO YIELD INTEGER`,
 		var output bytes.Buffer
 		source := canonicalFixture(`SIGIL covenant BE MANIFEST "{}" AS JSON TO YIELD CODEX
 SIGIL items BE MANIFEST "[]" AS JSON TO YIELD LITANY
-SAY: `+expression)
+SAY: ` + expression)
 		if err := ExecuteCanonical(source, "extract.sic", &output); err == nil || output.Len() != 0 {
 			t.Fatalf("invalid extraction admitted: %v", err)
 		}

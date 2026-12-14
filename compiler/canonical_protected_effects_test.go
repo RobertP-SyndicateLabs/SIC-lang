@@ -226,8 +226,8 @@ func TestCanonicalProtectedEffectRejection(t *testing.T) {
 
 					case "fraction construction":
 						instruction.Branches[0].Body[0].Expression = &canonical.Expression{
-							Kind: canonical.FractionExpression,
-							Left: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "1"},
+							Kind:  canonical.FractionExpression,
+							Left:  &canonical.Expression{Kind: canonical.IntegerExpression, Value: "1"},
 							Right: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "2"},
 						}
 
@@ -235,18 +235,18 @@ func TestCanonicalProtectedEffectRejection(t *testing.T) {
 						instruction.Branches[0].Body[0].Expression = &canonical.Expression{
 							Kind: canonical.ExactIntegerExpression,
 							Right: &canonical.Expression{
-								Kind: canonical.FractionExpression,
-								Left: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "2"},
+								Kind:  canonical.FractionExpression,
+								Left:  &canonical.Expression{Kind: canonical.IntegerExpression, Value: "2"},
 								Right: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "2"},
 							},
 						}
 
 					case "omen presence":
 						instruction.Branches[0].Condition = &canonical.Expression{
-							Kind: canonical.BinaryExpression,
+							Kind:     canonical.BinaryExpression,
 							Operator: canonical.OpEqual,
-							Left: &canonical.Expression{Kind: canonical.OmenPresenceExpression, Value: "probe"},
-							Right: &canonical.Expression{Kind: canonical.BooleanExpression, Value: "TRUE"},
+							Left:     &canonical.Expression{Kind: canonical.OmenPresenceExpression, Value: "probe"},
+							Right:    &canonical.Expression{Kind: canonical.BooleanExpression, Value: "TRUE"},
 						}
 						// Exercise the planner directly: this public condition
 						// is not itself a protected control dependency.

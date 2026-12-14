@@ -9,7 +9,7 @@ import (
 
 func TestRunExitStatus(t *testing.T) {
 	for _, tc := range []struct {
-		err error
+		err  error
 		want int
 	}{
 		{nil, 0},

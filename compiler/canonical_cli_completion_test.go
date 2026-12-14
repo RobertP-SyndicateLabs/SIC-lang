@@ -8,11 +8,11 @@ import (
 
 func TestCanonicalCLICompletion(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name    string
 		service *CanonicalAltarService
-		host error
-		result error
-		want error
+		host    error
+		result  error
+		want    error
 	}{
 		{"batch", nil, context.Canceled, context.Canceled, context.Canceled},
 		{"activated", &CanonicalAltarService{}, context.Canceled, context.Canceled, context.Canceled},

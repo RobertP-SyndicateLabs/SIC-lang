@@ -11,12 +11,12 @@ import (
 
 func TestTemporalDurationAdmission(t *testing.T) {
 	for unit, expected := range map[string]time.Duration{
-		"NANOSECOND": time.Nanosecond,
+		"NANOSECOND":  time.Nanosecond,
 		"MICROSECOND": time.Microsecond,
 		"MILLISECOND": time.Millisecond,
-		"SECOND": time.Second,
-		"MINUTE": time.Minute,
-		"HOUR": time.Hour,
+		"SECOND":      time.Second,
+		"MINUTE":      time.Minute,
+		"HOUR":        time.Hour,
 	} {
 		got, err := exactTemporalDuration(integerFromInt64(1), unit)
 		if err != nil || got != expected {
