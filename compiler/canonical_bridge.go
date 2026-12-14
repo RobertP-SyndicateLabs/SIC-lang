@@ -855,6 +855,8 @@ func (e *canonicalExecutor) instruction(
 				suppliedSeal,
 				credential,
 			)
+			// Admission success may depend on the presented credential.
+			e.controlObservation = combineObservationMetadata(e.controlObservation, outcome.value.observation)
 		}
 
 		result := e.invokeWithContext(
