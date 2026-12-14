@@ -159,5 +159,10 @@ func (s *observationScope) valueFor(
 		return sicValue{}, err
 	}
 
-	return observed.value(identity)
+	value, err := observed.value(identity)
+	if err != nil {
+		return sicValue{}, err
+	}
+	value.observation = newObservationMetadata(observed.provenance, observed.snapshot.started, s.authorization.maximumAge, required != 0)
+	return value, nil
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
 )
@@ -181,9 +182,11 @@ func newCanonicalRouteHandler(
 			return
 		}
 
-		if err := observationPublicationError(
-			lifetime.ctx,
-		); err != nil {
+		publicationErr := executor.observation.freshnessAt(time.Now())
+		if publicationErr == nil {
+			publicationErr = observationPublicationError(lifetime.ctx)
+		}
+		if err := publicationErr; err != nil {
 			if !altarLifetimeTerminated(
 				w, request, lifetime, err,
 			) {
@@ -197,7 +200,7 @@ func newCanonicalRouteHandler(
 
 		deliverGovernedAltarResponse(
 			w, request, lifetime,
-			body, environment,
+			body, environment, executor.observation,
 		)
 	}
 }

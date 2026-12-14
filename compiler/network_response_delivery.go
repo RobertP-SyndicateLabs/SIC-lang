@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // altarPreparedResponse contains the complete selected
@@ -206,6 +207,7 @@ func deliverGovernedAltarResponse(
 	lifetime executionLifetime,
 	body string,
 	sigils sigilTable,
+	observations ...*observationMetadata,
 ) {
 	if altarLifetimeTerminated(
 		w, request, lifetime, nil,
@@ -230,6 +232,13 @@ func deliverGovernedAltarResponse(
 			http.StatusInternalServerError,
 		)
 		return
+	}
+
+	for _, metadata := range observations {
+		if metadata.freshnessAt(time.Now()) != nil {
+			http.Error(w, "internal error", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	// Once committed, a transport error must not

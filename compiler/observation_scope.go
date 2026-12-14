@@ -137,6 +137,9 @@ func (e *canonicalExecutor) checkObservationPublication(
 	span canonical.Span,
 ) {
 	e.checkLifetime(span)
+	if err := e.observation.freshnessAt(time.Now()); err != nil {
+		e.fail("C1-R020", span, err)
+	}
 
 	if err := observationPublicationError(
 		e.lifetime.ctx,
