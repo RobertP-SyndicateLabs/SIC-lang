@@ -2055,8 +2055,11 @@ func execBindJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 		}
 		return i, fmt.Errorf("BIND JSON: expression error: %v", err)
 	}
-	compact, err := compactJSONText(val)
+	compact, err := refineJSONWithLifetime(prog.lifetime, val)
 	if err != nil {
+		if lifetimeErr := prog.lifetime.err(); lifetimeErr != nil {
+			return i, lifetimeErr
+		}
 		return i, &omenError{name: "invalid_json"}
 	}
 
@@ -2066,10 +2069,8 @@ func execBindJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 		return next, err
 	}
 	i = next
-	if tainted {
-		setSigilInvisible(sigils, name, compact)
-	} else {
-		setSigil(sigils, name, compact)
+	if err := publishComputedMutation(prog.lifetime, sigils, name, sigilEntry{raw: compact}, tainted); err != nil {
+		return i, err
 	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
@@ -2103,8 +2104,11 @@ func execWriteJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		}
 		return i, fmt.Errorf("WRITE JSON: expression error: %v", err)
 	}
-	compact, err := compactJSONText(val)
+	compact, err := refineJSONWithLifetime(prog.lifetime, val)
 	if err != nil {
+		if lifetimeErr := prog.lifetime.err(); lifetimeErr != nil {
+			return i, lifetimeErr
+		}
 		return i, &omenError{name: "invalid_json"}
 	}
 
@@ -2120,17 +2124,13 @@ func execWriteJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		return next, err
 	}
 	i = next
+	entry := sigilEntry{raw: compact}
 	if isAltarResponseControl(name) {
-		entry := qualifyResponseAssignment(
-			name, sigilEntry{raw: compact}, tainted,
-		)
-		assignSigilRepresentation(
-			sigils, name, entry, tainted,
-		)
-	} else if tainted {
-		setSigilInvisible(sigils, name, compact)
-	} else {
-		setSigil(sigils, name, compact)
+		// Existing destination protection also disqualifies publication.
+		entry = qualifyResponseAssignment(name, entry, tainted || isInvisibleSigil(sigils, name))
+	}
+	if err := publishComputedMutation(prog.lifetime, sigils, name, entry, tainted); err != nil {
+		return i, err
 	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {

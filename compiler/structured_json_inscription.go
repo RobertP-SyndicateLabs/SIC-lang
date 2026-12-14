@@ -54,6 +54,9 @@ func appendStructuredJSON(out *strings.Builder, value sicValue, depth int, budge
 			return appendJSONText(out, "true")
 		}
 		return appendJSONText(out, "false")
+	case valueFraction:
+		// JSON has no general exact rational scalar or domain tag.
+		return errStructuredDomain
 	case valueInteger:
 		return appendJSONText(out, value.i.String())
 	case valueText:

@@ -1290,7 +1290,7 @@ func (e *canonicalExecutor) expressionValue(
 		if operand.kind != valueText {
 			e.fail("C1-R003", expression.Span, fmt.Errorf("JSON refinement requires TEXT"))
 		}
-		result, err := compactJSONText(operand.s)
+		result, err := refineJSONWithLifetime(e.lifetime, operand.s)
 		e.checkLifetime(expression.Span)
 		if err != nil {
 			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "invalid_json"})
