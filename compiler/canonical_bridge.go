@@ -166,12 +166,13 @@ func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
 type canonicalResult = executionOutcome
 
 type canonicalExecutor struct {
-	altarOwner    *CanonicalAltarService
-	lifetime      executionLifetime
-	boundedSteps  bool
-	stepAllowance int
-	choirDepth    int
-	observation   *observationMetadata
+	altarOwner            *CanonicalAltarService
+	lifetime              executionLifetime
+	boundedSteps          bool
+	stepAllowance         int
+	choirDepth            int
+	observation           *observationMetadata
+	expressionObservation *observationMetadata
 
 	name   string
 	output io.Writer
@@ -1161,22 +1162,32 @@ func (e *canonicalExecutor) evaluateOutcome(
 	frame *canonicalFrame,
 ) expressionOutcome {
 	e.admitCanonicalConsequences(expression, frame)
+	previous := e.expressionObservation
+	e.expressionObservation = nil
+	defer func() { e.expressionObservation = previous }()
 	var outcome expressionOutcome
 	outcome.value = e.expressionValue(expression, frame, &outcome.tainted)
 	return outcome
 }
 
-// expressionValue retains dependencies across recursive computation.
-// The executor summary conservatively includes prior evaluated expressions,
-// including public control decisions. It is never shared mutably by workers.
+// expressionValue combines only dependencies of evaluated subexpressions.
+// The independent execution summary remains a publication safeguard.
+// Restore the enclosing accumulator on failure as well as success.
 func (e *canonicalExecutor) expressionValue(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
 	tainted *bool,
 ) sicValue {
+	parent := e.expressionObservation
+	e.expressionObservation = nil
+	defer func() {
+		e.expressionObservation = combineObservationMetadata(parent, e.expressionObservation)
+	}()
+
 	value := e.expressionValueCore(expression, frame, tainted)
+	value.observation = combineObservationMetadata(e.expressionObservation, value.observation)
+	e.expressionObservation = value.observation
 	e.observation = combineObservationMetadata(e.observation, value.observation)
-	value.observation = e.observation
 	return value
 }
 
