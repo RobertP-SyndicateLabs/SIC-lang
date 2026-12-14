@@ -233,7 +233,11 @@ func (p *structuralParser) prefix(
 ) *Expression {
 	// FRACTION construction is contextual; bare FRACTION remains a reference.
 	// Parentheses delimit compound numerator or denominator expressions.
-	if p.structuredPrefixStart("FRACTION", true) {
+	if p.structuredPrefixStart("FRACTION", true) ||
+		(p.contextualTextWord(0, "FRACTION") && p.index+3 < len(p.tokens) &&
+			p.tokens[p.index+1].Kind == Minus &&
+			(p.tokens[p.index+2].Kind == Integer || p.tokens[p.index+2].Kind == Identifier) &&
+			p.contextualTextWord(3, "OVER")) {
 		start := p.take().Span.Start
 		left := p.expression(7)
 		if !p.contextualTextWord(0, "OVER") {
@@ -402,6 +406,20 @@ func (p *structuralParser) primary() *Expression {
 			end := p.expect(RParen).Span.End
 			p.groups--
 			return &Expression{Kind: TextOperationExpression, Operator: name, Right: operand, Span: Span{Start: start, End: end}}
+		}
+	}
+	if p.word("INTEGER") {
+		start := p.take().Span.Start
+		p.expect(LParen)
+		p.groups++
+		operand := p.expression(1)
+		p.skipLines()
+		end := p.expect(RParen).Span.End
+		p.groups--
+		return &Expression{
+			Kind: ExactIntegerExpression,
+			Right: operand,
+			Span: Span{Start: start, End: end},
 		}
 	}
 	if p.word("TEXT") {

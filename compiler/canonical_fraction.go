@@ -15,7 +15,7 @@ func canonicalFractionDependency(expression *canonical.Expression, frame *canoni
 		return false
 	}
 	switch expression.Kind {
-	case canonical.FractionExpression:
+	case canonical.FractionExpression, canonical.ExactIntegerExpression:
 		return true
 	case canonical.ReferenceExpression:
 		_, entry, ok := frame.resolve(expression.Value)

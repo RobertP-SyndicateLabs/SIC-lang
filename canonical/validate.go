@@ -831,6 +831,10 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case ExactIntegerExpression:
+		v.requireType(v.expression(e.Right, scope, depth+1), "FRACTION", e.Span)
+		return "INTEGER"
+
 	case FractionExpression:
 		v.requireType(v.expression(e.Left, scope, depth+1), "INTEGER", e.Left.Span)
 		v.requireType(v.expression(e.Right, scope, depth+1), "INTEGER", e.Right.Span)
@@ -939,6 +943,9 @@ func (v *semanticValidator) expression(
 
 		switch e.Operator {
 		case OpNegate:
+			if actual == "FRACTION" {
+				return "FRACTION"
+			}
 			v.requireType(actual, "INTEGER", e.Span)
 			return "INTEGER"
 

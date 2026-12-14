@@ -316,6 +316,10 @@ func canonicalValueMatches(
 	kind string,
 ) bool {
 	switch kind {
+	case "FRACTION":
+		_, ok := value.asFraction()
+		return ok
+
 	case "INTEGER":
 		_, ok := value.asInteger()
 		return ok
@@ -1168,6 +1172,23 @@ func (e *canonicalExecutor) expressionValue(
 
 	switch expression.Kind {
 
+	case canonical.ExactIntegerExpression:
+		var protected bool
+		value := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional conversion requires governed admission"))
+		}
+		fraction, ok := value.asFraction()
+		if !ok {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("INTEGER conversion requires FRACTION"))
+		}
+		integer, exact := fraction.exactInteger()
+		e.checkLifetime(expression.Span)
+		if !exact {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("fraction is not an exact INTEGER"))
+		}
+		return valueFromInteger(integer)
+
 	case canonical.FractionExpression:
 		var protected bool
 		left := e.expressionValue(expression.Left, frame, &protected)
@@ -1371,6 +1392,21 @@ func (e *canonicalExecutor) expressionValue(
 			)
 
 		case canonical.OpNegate:
+			if right.kind == valueFraction {
+				if *tainted {
+					e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+				}
+				f, ok := right.asFraction()
+				if !ok {
+					e.fail("C1-R003", expression.Span, errFractionInvalid)
+				}
+				n, err := f.numerator.neg()
+				if err != nil {
+					return e.fractionResult(sicFraction{}, err, expression.Span)
+				}
+				result, err := fractionFromIntegers(n, f.denominator)
+				return e.fractionResult(result, err, expression.Span)
+			}
 			value, err := e.integer(
 				right,
 				expression.Span,

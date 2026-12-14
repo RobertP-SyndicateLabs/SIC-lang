@@ -38,6 +38,7 @@ func canonicalProtectedDependency(
 		}
 
 	case canonical.UnaryExpression,
+		canonical.ExactIntegerExpression,
 		canonical.TextRealizationExpression,
 		canonical.TextOperationExpression,
 		canonical.JSONRefinementExpression,
