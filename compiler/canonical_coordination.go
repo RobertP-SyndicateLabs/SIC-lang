@@ -39,6 +39,7 @@ type canonicalChoirOutcome struct {
 	result  sigilEntry
 	present bool
 	aborted any
+	observation *observationMetadata
 }
 
 func (e *canonicalExecutor) choir(
@@ -131,12 +132,14 @@ func (e *canonicalExecutor) choir(
 			boundedSteps:  true,
 			stepAllowance: allowance,
 			choirDepth:    e.choirDepth + 1,
+			observation: e.observation,
 		}
 
 		private := newCanonicalFrame(snapshot)
 
 		defer func() {
 			outcomes[index].steps = child.steps
+			outcomes[index].observation = child.observation
 
 			// Preserve worker failures and panics for
 			// propagation after collective completion.
@@ -186,6 +189,7 @@ func (e *canonicalExecutor) choir(
 	// Charge actual consumption even on failed groups.
 	for _, outcome := range outcomes {
 		e.steps += outcome.steps
+		e.observation = combineObservationMetadata(e.observation, outcome.observation)
 	}
 
 	if e.steps > e.executionStepLimit() {
