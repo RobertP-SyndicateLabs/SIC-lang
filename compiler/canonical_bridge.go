@@ -173,6 +173,7 @@ type canonicalExecutor struct {
 	choirDepth            int
 	observation           *observationMetadata
 	expressionObservation *observationMetadata
+	controlObservation    *observationMetadata
 
 	name   string
 	output io.Writer
@@ -989,6 +990,10 @@ func (e *canonicalExecutor) instruction(
 			panic(canonicalAbort{err: failure})
 		}
 
+		// Recovery selection may depend on the failed computation.
+		// Retain a conservative dependency until consequence provenance is explicit.
+		e.controlObservation = combineObservationMetadata(e.controlObservation, e.observation)
+
 		// The protected lifetime has already unwound.
 		// Recovery executes outside its catch boundary. The matching
 		// consequence is visible only through this lexical recovery frame.
@@ -1040,20 +1045,14 @@ func (e *canonicalExecutor) instruction(
 		}
 
 		for _, branch := range instruction.Branches {
-			if branch.Condition == nil ||
-				e.boolean(
-					e.evaluateCanonicalControl(
-						branch.Condition,
-						frame,
-						branch.Span,
-					).value,
-					branch.Span,
-				) {
-
-				return e.passage(
-					branch.Body,
-					newCanonicalFrame(frame),
-				)
+			selected := branch.Condition == nil
+			if !selected {
+				condition := e.evaluateCanonicalControl(branch.Condition, frame, branch.Span)
+				e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
+				selected = e.boolean(condition.value, branch.Span)
+			}
+			if selected {
+				return e.passage(branch.Body, newCanonicalFrame(frame))
 			}
 		}
 
@@ -1068,6 +1067,7 @@ func (e *canonicalExecutor) instruction(
 				instruction.Span,
 			)
 
+			e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
 			if !e.boolean(condition.value, instruction.Span) {
 				break
 			}
@@ -1167,6 +1167,7 @@ func (e *canonicalExecutor) evaluateOutcome(
 	defer func() { e.expressionObservation = previous }()
 	var outcome expressionOutcome
 	outcome.value = e.expressionValue(expression, frame, &outcome.tainted)
+	outcome.value.observation = combineObservationMetadata(outcome.value.observation, e.controlObservation)
 	return outcome
 }
 
