@@ -15,6 +15,7 @@ import (
 // It introduces no independent networking engine.
 type CanonicalAltarService struct {
 	service *altarServer
+	sustainInterrupted bool
 }
 
 // ExecuteCanonicalWithAltar validates and executes MAIN,
@@ -181,11 +182,15 @@ func (e *canonicalExecutor) sustainCanonicalAltar(
 
 	select {
 	case <-cancellation:
+		e.altarOwner.sustainInterrupted = true
 		// Preserve the established cancellation
 		// diagnostic and exact underlying cause.
 		e.checkLifetime(instruction.Span)
 
 	case <-done:
+		if e.lifetime.err() != nil {
+			e.altarOwner.sustainInterrupted = true
+		}
 		// Prefer observed host cancellation over
 		// simultaneous ordinary service termination.
 		e.checkLifetime(instruction.Span)

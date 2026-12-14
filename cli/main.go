@@ -1,6 +1,8 @@
 package main
 
 import (
+    "context"
+    "errors"
     "fmt"
     "io/ioutil"
     "os"
@@ -80,8 +82,23 @@ func doRun(args []string) {
 
     if err := run(filename); err != nil {
         fmt.Fprintln(os.Stderr, "[SIC] runtime error:", err)
-        os.Exit(1)
+        os.Exit(runExitStatus(err))
     }
+}
+
+// Cleanup failures remain failures even if cancellation was also observed.
+func runExitStatus(err error) int {
+    if err == nil {
+        return 0
+    }
+    var combined interface { Unwrap() []error }
+    if errors.As(err, &combined) {
+        return 1
+    }
+    if errors.Is(err, context.Canceled) {
+        return 130
+    }
+    return 1
 }
 
 func doFmt(args []string) {
