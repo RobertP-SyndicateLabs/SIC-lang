@@ -19,6 +19,7 @@ const (
 	valueCodex
 	valueLitany
 	valueVoid
+	valueFraction
 )
 
 var errInvalidValue = errors.New(
@@ -38,6 +39,7 @@ type sicValue struct {
 	f          float64
 	b          bool
 	structured *structuredValue
+	fraction   *sicFraction
 }
 
 func valueFromText(s string) sicValue {
@@ -56,6 +58,21 @@ func valueFromInteger(i sicInteger) sicValue {
 
 func valueFromInt64(i int64) sicValue {
 	return valueFromInteger(integerFromInt64(i))
+}
+
+// valueFromFraction retains a normalized fraction without implicit promotion.
+func valueFromFraction(f sicFraction) (sicValue, error) {
+	if !f.valid() {
+		return sicValue{}, errFractionInvalid
+	}
+	return sicValue{kind: valueFraction, fraction: &f}, nil
+}
+
+func (v sicValue) asFraction() (sicFraction, bool) {
+	if v.kind != valueFraction || v.fraction == nil || !v.fraction.valid() {
+		return sicFraction{}, false
+	}
+	return *v.fraction, true
 }
 
 func valueFromFloat(f float64) sicValue {
@@ -115,6 +132,12 @@ func (v sicValue) render() (string, error) {
 		return v.s, nil
 	case valueInteger:
 		return v.i.String(), nil
+	case valueFraction:
+		f, ok := v.asFraction()
+		if !ok {
+			return "", errInvalidValue
+		}
+		return f.renderExact()
 	case valueFloat:
 		return strconv.FormatFloat(v.f, 'g', -1, 64), nil
 	case valueBoolean:
@@ -139,6 +162,12 @@ func (v sicValue) identical(w sicValue) bool {
 		return v.s == w.s
 	case valueInteger:
 		return v.i.cmp(w.i) == 0
+	case valueFraction:
+		a, aOK := v.asFraction()
+		b, bOK := w.asFraction()
+		return aOK && bOK &&
+			a.numerator.cmp(b.numerator) == 0 &&
+			a.denominator.cmp(b.denominator) == 0
 	case valueFloat:
 		return math.Float64bits(v.f) ==
 			math.Float64bits(w.f)
