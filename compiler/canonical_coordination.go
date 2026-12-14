@@ -35,10 +35,10 @@ func (e *canonicalExecutor) executionStepLimit() int {
 }
 
 type canonicalChoirOutcome struct {
-	steps   int
-	result  sigilEntry
-	present bool
-	aborted any
+	steps       int
+	result      sigilEntry
+	present     bool
+	aborted     any
 	observation *observationMetadata
 }
 
@@ -132,7 +132,7 @@ func (e *canonicalExecutor) choir(
 			boundedSteps:  true,
 			stepAllowance: allowance,
 			choirDepth:    e.choirDepth + 1,
-			observation: e.observation,
+			observation:   e.observation,
 		}
 
 		private := newCanonicalFrame(snapshot)
