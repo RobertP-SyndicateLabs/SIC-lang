@@ -908,6 +908,9 @@ func (v *semanticValidator) expression(
 
 		return "TEXT"
 
+	case OmenPresenceExpression:
+		return "BOOLEAN"
+
 	case ObservationExpression:
 		kind, valid := ObservationMetricType(e.Value)
 

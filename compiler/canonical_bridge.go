@@ -59,6 +59,7 @@ func (e *CanonicalOmen) Error() string {
 // No independent numerical or value representation
 // is introduced.
 type canonicalFrame struct {
+	activeOmen *CanonicalOmen
 	ownedCores map[string]bool
 	context    map[string]bool
 	temporary  bindingLifetime
@@ -987,11 +988,11 @@ func (e *canonicalExecutor) instruction(
 		}
 
 		// The protected lifetime has already unwound.
-		// Recovery executes outside its catch boundary.
-		return e.passage(
-			instruction.Recovery,
-			newCanonicalFrame(frame),
-		)
+		// Recovery executes outside its catch boundary. The matching
+		// consequence is visible only through this lexical recovery frame.
+		recovery := newCanonicalFrame(frame)
+		recovery.activeOmen = omen
+		return e.passage(instruction.Recovery, recovery)
 
 	case canonical.Failure:
 		outcome := e.evaluateCanonicalControl(
@@ -1336,6 +1337,15 @@ func (e *canonicalExecutor) expressionValue(
 		e.checkLifetime(expression.Span)
 
 		return valueFromText(rendered)
+
+	case canonical.OmenPresenceExpression:
+		for current := frame; current != nil; current = current.parent {
+			if current.activeOmen != nil &&
+				omenIdentityMatches(current.activeOmen.Name, expression.Value) {
+				return valueFromBoolean(true)
+			}
+		}
+		return valueFromBoolean(false)
 
 	case canonical.ObservationExpression:
 		return e.observationValue(expression)

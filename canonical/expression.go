@@ -231,6 +231,21 @@ func (p *structuralParser) structuredPrefixStart(name string, integerSelector bo
 func (p *structuralParser) prefix(
 	minimum int,
 ) *Expression {
+	if p.word("OMEN") {
+		start := p.take().Span.Start
+		name := p.expect(Text).Value
+		p.expectWord("IS")
+		if !p.contextualTextWord(0, "PRESENT") {
+			p.fail(ExpectedToken, "expected PRESENT after OMEN identity")
+		}
+		p.take()
+		return &Expression{
+			Kind: OmenPresenceExpression,
+			Value: name,
+			Span: p.span(start),
+		}
+	}
+
 	// FRACTION construction is contextual; bare FRACTION remains a reference.
 	// Parentheses delimit compound numerator or denominator expressions.
 	if p.structuredPrefixStart("FRACTION", true) ||
