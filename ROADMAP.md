@@ -1585,8 +1585,35 @@ Working sequence:
   - Detailed authority: docs/language-design/H30_INFORMATION_GOVERNANCE.md.
 - H.4: Remaining historical capability reconciliation.
 - H.5: Governing and metadata integrity.
+  - H.5a: Inventory metadata and authority boundaries.
+  - H.5b: Associated computational value metadata.
+  - H.5c: Binding governance and authority representation.
+  - H.5d: Copy, return, capture and restoration propagation.
+  - H.5e: Observation provenance and freshness closure.
+  - H.5f: Resource consequence channels.
+  - H.5g: Differential metadata qualification.
 - H.6: CLI and semantic contract convergence.
+  - H.6a: Normative diagnostic registry.
+  - H.6b: Domain and numerical contracts.
+  - H.6c: Abstract resource and cost semantics.
+  - H.6d: Historical/canonical reconciliation.
+  - H.6e: Observable effects and coordination contracts.
+  - H.6f: CLI and development tooling.
+  - H.6g: Legacy transition and retirement criteria.
+  - H.6h: Semantic contract qualification.
 - H.7: Integrated architectural qualification.
+  - H.7a: Permanent unfiltered native and compatible-host gates.
+  - H.7b: Versioned differential and adversarial corpus.
+  - H.7c: Integrated semantic and governance qualification.
+  - H.7d: Independent qualification and Gate I readiness.
+
+Detailed scope and exit obligations:
+docs/language-design/H55_GOVERNING_METADATA_ROADMAP.md.
+
+H.4d.7 qualified for adoption at
+8fa07283014a1e5558ce8ffa52c5955f66a2b7d1.
+Adoption is distinct from candidate-branch advancement.
+Evidence: docs/language-design/H56_H4_QUALIFICATION.md.
 - I: Runic architecture and faithful Distillation.
 
 Consolidate related increments where appropriate.

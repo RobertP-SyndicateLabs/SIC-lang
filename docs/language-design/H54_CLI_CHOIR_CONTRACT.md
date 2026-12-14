@@ -18,4 +18,5 @@ A sibling failure does not independently cancel the shared lifetime.
 An alternative coordination policy requires explicit semantic design.
 No new grammar is introduced.
 
-Native qualification and full formatting verification remain pending.
+Native qualification and formatting verification passed at 8fa0728.
+See H56_H4_QUALIFICATION.md for toolchains, evidence and limitations.
