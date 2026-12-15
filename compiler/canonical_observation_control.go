@@ -36,3 +36,34 @@ func markObservationDestinations(frame *canonicalFrame, body []canonical.Instruc
 		}
 	}
 }
+
+// observationPassageConverges recognizes a deliberately narrow structured
+// subset without non-local return or named consequence effects. Ordinary
+// runtime aborts are not normal convergence. Unknown instruction kinds,
+// invocation, coordination, recovery and isolated passages retain control.
+func observationPassageConverges(body []canonical.Instruction) bool {
+	for _, instruction := range body {
+		switch instruction.Kind {
+		case canonical.Establishment, canonical.Mutation:
+			if instruction.Ephemeral {
+				return false
+			}
+		case canonical.Conditional:
+			if !observationBranchesConverge(instruction.Branches) {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func observationBranchesConverge(branches []canonical.Branch) bool {
+	for _, branch := range branches {
+		if !observationPassageConverges(branch.Body) {
+			return false
+		}
+	}
+	return true
+}

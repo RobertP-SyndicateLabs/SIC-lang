@@ -1050,6 +1050,8 @@ func (e *canonicalExecutor) instruction(
 			}
 		}
 
+		incoming := e.controlObservation
+		converges := observationBranchesConverge(instruction.Branches)
 		for _, branch := range instruction.Branches {
 			selected := branch.Condition == nil
 			if !selected {
@@ -1061,11 +1063,20 @@ func (e *canonicalExecutor) instruction(
 				selected = e.boolean(condition.value, branch.Span)
 			}
 			if selected {
-				return e.passage(branch.Body, newCanonicalFrame(frame))
+				result := e.passage(branch.Body, newCanonicalFrame(frame))
+				if converges && !result.returned {
+					e.controlObservation = incoming
+				}
+				return result
 			}
+		}
+		if converges {
+			e.controlObservation = incoming
 		}
 
 	case canonical.Iteration:
+		incoming := e.controlObservation
+		converges := observationPassageConverges(instruction.Body)
 		for {
 			// Empty bodies cannot bypass the step guard.
 			e.tick(instruction.Span)
@@ -1079,6 +1090,9 @@ func (e *canonicalExecutor) instruction(
 			e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
 			markObservationDestinations(frame, instruction.Body, e.controlObservation)
 			if !e.boolean(condition.value, instruction.Span) {
+				if converges {
+					e.controlObservation = incoming
+				}
 				break
 			}
 
