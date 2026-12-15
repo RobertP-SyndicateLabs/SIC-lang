@@ -42,15 +42,27 @@ func markObservationDestinations(frame *canonicalFrame, body []canonical.Instruc
 // runtime aborts are not normal convergence. Unknown instruction kinds,
 // invocation, coordination, recovery and isolated passages retain control.
 func observationPassageConverges(body []canonical.Instruction) bool {
+	return observationLocalPassage(body, false)
+}
+
+// A WORK return is local to its invocation boundary, but a return inside
+// an ordinary DISCERN or REPEAT remains a non-local continuation effect.
+func observationLocalPassage(body []canonical.Instruction, allowReturn bool) bool {
 	for _, instruction := range body {
 		switch instruction.Kind {
 		case canonical.Establishment, canonical.Mutation:
 			if instruction.Ephemeral {
 				return false
 			}
-		case canonical.Conditional:
-			if !observationBranchesConverge(instruction.Branches) {
+		case canonical.Return:
+			if !allowReturn {
 				return false
+			}
+		case canonical.Conditional:
+			for _, branch := range instruction.Branches {
+				if !observationLocalPassage(branch.Body, allowReturn) {
+					return false
+				}
 			}
 		default:
 			return false
@@ -66,4 +78,13 @@ func observationBranchesConverge(branches []canonical.Branch) bool {
 		}
 	}
 	return true
+}
+
+// observationWorkConverges admits only isolated, unsealed undertakings with
+// no contextual acquisition and no structurally possible escaping named
+// consequence. Unknown or effectful operations remain conservative.
+func observationWorkConverges(work *canonical.Undertaking) bool {
+	return work != nil && !work.Sealed && !work.BroadContext &&
+		len(work.Context) == 0 && len(work.RequiredContext) == 0 &&
+		observationLocalPassage(work.Body, true)
 }

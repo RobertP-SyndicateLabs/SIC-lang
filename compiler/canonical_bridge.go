@@ -496,6 +496,8 @@ func (e *canonicalExecutor) invokeWithContext(
 		e.fail("C1-R005", span, fmt.Errorf("invalid contextual acquisition"))
 	}
 
+	incomingControl := e.controlObservation
+	localConvergence := observationWorkConverges(work)
 	frame := newCanonicalFrame(nil)
 	if broad {
 		e.realizeBroadDependencies(frame, caller, work.RequiredContext, span)
@@ -569,6 +571,11 @@ func (e *canonicalExecutor) invokeWithContext(
 	})
 	if err != nil {
 		e.fail("C1-R005", span, err)
+	}
+	// A qualified local return has already retained its dependencies.
+	// Release only after successful owned-WORK completion and restoration.
+	if localConvergence {
+		e.controlObservation = incomingControl
 	}
 	return result
 }
