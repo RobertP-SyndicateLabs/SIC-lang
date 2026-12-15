@@ -15,9 +15,9 @@ func TestMetadataOmenPresenceProvenance(t *testing.T) {
 	inner := newCanonicalFrame(outer)
 	inner.activeOmen = &CanonicalOmen{Name: "INNER", observation: second}
 	for _, specimen := range []struct {
-		name string
-		frame *canonicalFrame
-		present bool
+		name       string
+		frame      *canonicalFrame
+		present    bool
 		dependency *observationMetadata
 	}{
 		{"INNER", inner, true, second},
@@ -53,11 +53,11 @@ func TestMetadataOmenNestedRecovery(t *testing.T) {
 		Body: []canonical.Instruction{{
 			Kind: canonical.OmenBlock, Name: "INNER",
 			Body: []canonical.Instruction{{
-				Kind: canonical.Failure,
+				Kind:       canonical.Failure,
 				Expression: &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "cause"},
 			}},
 			Recovery: []canonical.Instruction{{
-				Kind: canonical.Failure,
+				Kind:       canonical.Failure,
 				Expression: &canonical.Expression{Kind: canonical.TextExpression, Value: "OUTER"},
 			}},
 		}},

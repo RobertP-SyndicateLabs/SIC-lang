@@ -18,10 +18,11 @@ const canonicalMaxTextBytes = 4 * 1024 * 1024
 // CanonicalRuntimeError retains original source coordinates.
 // Cause preserves the underlying computational failure.
 type CanonicalRuntimeError struct {
-	Source string
-	Code   string
-	Span   canonical.Span
-	Cause  error
+	Source      string
+	Code        string
+	Span        canonical.Span
+	Cause       error
+	observation *observationMetadata
 }
 
 func (e *CanonicalRuntimeError) Error() string {
@@ -167,14 +168,14 @@ func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
 type canonicalResult = executionOutcome
 
 type canonicalExecutor struct {
-	altarOwner            *CanonicalAltarService
-	lifetime              executionLifetime
-	boundedSteps          bool
-	stepAllowance         int
-	choirDepth            int
-	observation           *observationMetadata
-	expressionObservation *observationMetadata
-	controlObservation    *observationMetadata
+	altarOwner              *CanonicalAltarService
+	lifetime                executionLifetime
+	boundedSteps            bool
+	stepAllowance           int
+	choirDepth              int
+	observation             *observationMetadata
+	expressionObservation   *observationMetadata
+	controlObservation      *observationMetadata
 	reachabilityObservation *observationMetadata
 
 	name   string
@@ -291,12 +292,17 @@ func (e *canonicalExecutor) fail(
 	span canonical.Span,
 	cause error,
 ) {
+	dependency := e.consequenceObservation()
+	if omen, ok := cause.(*CanonicalOmen); ok {
+		dependency = combineObservationMetadata(dependency, omen.observation)
+	}
 	panic(canonicalAbort{
 		err: &CanonicalRuntimeError{
-			Source: e.name,
-			Code:   code,
-			Span:   span,
-			Cause:  cause,
+			Source:      e.name,
+			Code:        code,
+			Span:        span,
+			Cause:       cause,
+			observation: dependency,
 		},
 	})
 }

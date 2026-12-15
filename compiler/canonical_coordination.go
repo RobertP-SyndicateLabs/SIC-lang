@@ -35,12 +35,12 @@ func (e *canonicalExecutor) executionStepLimit() int {
 }
 
 type canonicalChoirOutcome struct {
-	steps       int
-	result      sigilEntry
-	present     bool
-	aborted     any
-	observation *observationMetadata
-	control     *observationMetadata
+	steps        int
+	result       sigilEntry
+	present      bool
+	aborted      any
+	observation  *observationMetadata
+	control      *observationMetadata
 	reachability *observationMetadata
 }
 
@@ -126,16 +126,16 @@ func (e *canonicalExecutor) choir(
 		}
 
 		child := &canonicalExecutor{
-			lifetime:           e.lifetime,
-			name:               e.name,
-			output:             output,
-			works:              e.works,
-			calls:              e.calls,
-			boundedSteps:       true,
-			stepAllowance:      allowance,
-			choirDepth:         e.choirDepth + 1,
-			observation:        e.observation,
-			controlObservation: e.controlObservation,
+			lifetime:                e.lifetime,
+			name:                    e.name,
+			output:                  output,
+			works:                   e.works,
+			calls:                   e.calls,
+			boundedSteps:            true,
+			stepAllowance:           allowance,
+			choirDepth:              e.choirDepth + 1,
+			observation:             e.observation,
+			controlObservation:      e.controlObservation,
 			reachabilityObservation: e.reachabilityObservation,
 		}
 
@@ -221,7 +221,7 @@ func (e *canonicalExecutor) choir(
 	for _, outcome := range outcomes {
 		if aborted, ok := outcome.aborted.(canonicalAbort); ok {
 			if aborted.err.Code == "C1-R018" {
-				panic(aborted)
+				panic(e.associateCollectiveFailure(aborted))
 			}
 		}
 	}
@@ -231,15 +231,15 @@ func (e *canonicalExecutor) choir(
 	for _, outcome := range outcomes {
 		if aborted, ok := outcome.aborted.(canonicalAbort); ok {
 			if aborted.err.Code == "C1-R001" {
-				panic(aborted)
+				panic(e.associateCollectiveFailure(aborted))
 			}
 		}
 	}
 
 	// Other language failures retain source order.
 	for _, outcome := range outcomes {
-		if outcome.aborted != nil {
-			panic(outcome.aborted)
+		if aborted, ok := outcome.aborted.(canonicalAbort); ok {
+			panic(e.associateCollectiveFailure(aborted))
 		}
 	}
 
