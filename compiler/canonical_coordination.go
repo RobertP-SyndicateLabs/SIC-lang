@@ -41,6 +41,7 @@ type canonicalChoirOutcome struct {
 	aborted     any
 	observation *observationMetadata
 	control     *observationMetadata
+	reachability *observationMetadata
 }
 
 func (e *canonicalExecutor) choir(
@@ -135,6 +136,7 @@ func (e *canonicalExecutor) choir(
 			choirDepth:         e.choirDepth + 1,
 			observation:        e.observation,
 			controlObservation: e.controlObservation,
+			reachabilityObservation: e.reachabilityObservation,
 		}
 
 		private := newCanonicalFrame(snapshot)
@@ -143,6 +145,7 @@ func (e *canonicalExecutor) choir(
 			outcomes[index].steps = child.steps
 			outcomes[index].observation = child.observation
 			outcomes[index].control = child.controlObservation
+			outcomes[index].reachability = child.reachabilityObservation
 
 			// Preserve worker failures and panics for
 			// propagation after collective completion.
@@ -194,6 +197,7 @@ func (e *canonicalExecutor) choir(
 		e.steps += outcome.steps
 		e.observation = combineObservationMetadata(e.observation, outcome.observation)
 		e.controlObservation = combineObservationMetadata(e.controlObservation, outcome.control)
+		e.retainObservationReachability(outcome.reachability)
 	}
 
 	if e.steps > e.executionStepLimit() {

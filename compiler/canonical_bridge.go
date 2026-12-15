@@ -175,6 +175,7 @@ type canonicalExecutor struct {
 	observation           *observationMetadata
 	expressionObservation *observationMetadata
 	controlObservation    *observationMetadata
+	reachabilityObservation *observationMetadata
 
 	name   string
 	output io.Writer
@@ -865,6 +866,7 @@ func (e *canonicalExecutor) instruction(
 			)
 			// Admission success may depend on the presented credential.
 			e.controlObservation = combineObservationMetadata(e.controlObservation, outcome.value.observation)
+			e.retainObservationReachability(outcome.value.observation)
 		}
 
 		result := e.invokeWithContext(
@@ -918,6 +920,7 @@ func (e *canonicalExecutor) instruction(
 
 	case canonical.Suspension:
 		outcome := e.evaluateCanonicalControl(instruction.Expression, frame, instruction.Span)
+		e.retainObservationReachability(outcome.value.observation)
 		duration, err := exactTemporalDuration(e.integer(outcome.value, instruction.Span), instruction.Type)
 		if err != nil {
 			e.fail("C1-R003", instruction.Span, err)
@@ -1013,6 +1016,7 @@ func (e *canonicalExecutor) instruction(
 		// Retain explicit consequence provenance. Complex passages still
 		// require the historical fallback until reachability is qualified.
 		e.controlObservation = combineObservationMetadata(e.controlObservation, dependency)
+		e.retainObservationReachability(dependency)
 
 		// The protected lifetime has already unwound.
 		// Recovery executes outside its catch boundary. The matching
@@ -1075,6 +1079,7 @@ func (e *canonicalExecutor) instruction(
 			if !selected {
 				condition := e.evaluateCanonicalControl(branch.Condition, frame, branch.Span)
 				e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
+				e.retainObservationReachability(condition.value.observation)
 				for _, alternative := range instruction.Branches {
 					markObservationDestinations(frame, alternative.Body, e.controlObservation)
 				}
@@ -1106,6 +1111,7 @@ func (e *canonicalExecutor) instruction(
 			)
 
 			e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
+			e.retainObservationReachability(condition.value.observation)
 			markObservationDestinations(frame, instruction.Body, e.controlObservation)
 			if !e.boolean(condition.value, instruction.Span) {
 				if converges {
