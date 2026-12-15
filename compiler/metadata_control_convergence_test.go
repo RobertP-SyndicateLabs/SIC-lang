@@ -61,7 +61,7 @@ func TestMetadataControlConvergenceZeroIteration(t *testing.T) {
 	storeSigilBinding(frame.sigils, "verdict", canonicalEntry(valueFromText("WITHIN POLICY")), false)
 	e := &canonicalExecutor{}
 	e.instruction(canonical.Instruction{
-		Kind: canonical.Iteration,
+		Kind:       canonical.Iteration,
 		Expression: &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "decision"},
 		Body: []canonical.Instruction{{
 			Kind: canonical.Mutation, Name: "verdict",

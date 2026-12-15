@@ -19,13 +19,13 @@ func metadataLocalReturnWork() *canonical.Undertaking {
 				Branches: []canonical.Branch{{
 					Condition: &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "decision"},
 					Body: []canonical.Instruction{{
-						Kind: canonical.Return,
+						Kind:       canonical.Return,
 						Expression: &canonical.Expression{Kind: canonical.TextExpression, Value: "BEYOND POLICY"},
 					}},
 				}},
 			},
 			{
-				Kind: canonical.Return,
+				Kind:       canonical.Return,
 				Expression: &canonical.Expression{Kind: canonical.TextExpression, Value: "WITHIN POLICY"},
 			},
 		},
@@ -41,7 +41,7 @@ func TestMetadataControlWorkBoundary(t *testing.T) {
 			condition.observation = newObservationMetadata("SIMULATED", time.Now(), time.Hour, true)
 			e := &canonicalExecutor{
 				lifetime: newExecutionLifetime(context.Background()),
-				output: io.Discard, controlObservation: enclosing, observation: enclosing,
+				output:   io.Discard, controlObservation: enclosing, observation: enclosing,
 			}
 			result := e.invoke(metadataLocalReturnWork(), []canonicalArgument{{value: condition}}, canonical.Span{})
 			want := combineObservationMetadata(enclosing, condition.observation)
@@ -114,7 +114,7 @@ func TestMetadataControlIndependentChoir(t *testing.T) {
 	independent := &canonical.Undertaking{
 		Name: "Status", ReturnType: "TEXT",
 		Body: []canonical.Instruction{{
-			Kind: canonical.Return,
+			Kind:       canonical.Return,
 			Expression: &canonical.Expression{Kind: canonical.TextExpression, Value: "SERVICE READY"},
 		}},
 	}
