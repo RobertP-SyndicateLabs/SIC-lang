@@ -920,7 +920,7 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		e.checkObservationPublication(instruction.Span)
+		e.checkValueObservationPublication(instruction.Span, value)
 
 		return typedExecutionReturn(value)
 
@@ -964,7 +964,7 @@ func (e *canonicalExecutor) instruction(
 
 		e.checkLifetime(instruction.Span)
 
-		e.checkObservationPublication(instruction.Span)
+		e.checkValueObservationPublication(instruction.Span, value)
 
 		var publicationErr error
 		if instruction.Kind == canonical.DiagnosticObservation {

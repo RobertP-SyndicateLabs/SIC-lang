@@ -1,0 +1,51 @@
+package compiler
+
+import (
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+// valueObservationPublicationError evaluates the obligations
+// associated with a value and its current delivery boundary.
+//
+// Historical observation metadata is deliberately excluded
+// from this candidate calculation. It remains independently
+// enforced by the historical publication safeguard.
+//
+// Reachability remains conservative until a qualified
+// discharge rule is available.
+func (e *canonicalExecutor) valueObservationPublicationError(
+	value sicValue,
+	now time.Time,
+) error {
+	dependency := combineObservationMetadata(
+		value.observation,
+		e.controlObservation,
+	)
+
+	dependency = combineObservationMetadata(
+		dependency,
+		e.reachabilityObservation,
+	)
+
+	return dependency.freshnessAt(now)
+}
+
+// checkValueObservationPublication retains the historical
+// safeguard throughout the staged publication migration.
+//
+// Neither a successful candidate check nor a fresh value
+// can bypass the existing execution-wide validation.
+func (e *canonicalExecutor) checkValueObservationPublication(
+	span canonical.Span,
+	value sicValue,
+) {
+	e.checkObservationPublication(span)
+
+	if err := e.valueObservationPublicationError(
+		value, time.Now(),
+	); err != nil {
+		e.fail("C1-R020", span, err)
+	}
+}
