@@ -979,7 +979,7 @@ func (e *canonicalExecutor) instruction(
 		)
 
 		// Either completion or recovery can determine whether a write occurs.
-		// Until OMEN provenance is explicit, conservatively associate both passages.
+		// Complex passages retain historical coverage until reachability is qualified.
 		dependency := e.observation
 		if failure != nil && len(instruction.Body) == 1 && instruction.Body[0].Kind == canonical.Failure {
 			if omen, ok := failure.Cause.(*CanonicalOmen); ok && failure.Code == "C1-R008" {
@@ -1018,7 +1018,11 @@ func (e *canonicalExecutor) instruction(
 		// Recovery executes outside its catch boundary. The matching
 		// consequence is visible only through this lexical recovery frame.
 		recovery := newCanonicalFrame(frame)
-		recovery.activeOmen = omen
+		// The lexical consequence also carries recovery-selection provenance.
+		// Copy rather than mutate a possibly shared error object.
+		active := *omen
+		active.observation = combineObservationMetadata(omen.observation, e.controlObservation)
+		recovery.activeOmen = &active
 		return e.passage(instruction.Recovery, recovery)
 
 	case canonical.Failure:
@@ -1408,13 +1412,24 @@ func (e *canonicalExecutor) expressionValueCore(
 		return valueFromText(rendered)
 
 	case canonical.OmenPresenceExpression:
+		// Both matching and nonmatching identities convey information.
+		// Preserve the provenance of every consequence examined, without
+		// changing the lexical search or its short-circuit behavior.
+		var dependency *observationMetadata
 		for current := frame; current != nil; current = current.parent {
-			if current.activeOmen != nil &&
-				omenIdentityMatches(current.activeOmen.Name, expression.Value) {
-				return valueFromBoolean(true)
+			if current.activeOmen == nil {
+				continue
+			}
+			dependency = combineObservationMetadata(dependency, current.activeOmen.observation)
+			if omenIdentityMatches(current.activeOmen.Name, expression.Value) {
+				value := valueFromBoolean(true)
+				value.observation = dependency
+				return value
 			}
 		}
-		return valueFromBoolean(false)
+		value := valueFromBoolean(false)
+		value.observation = dependency
+		return value
 
 	case canonical.ObservationExpression:
 		return e.observationValue(expression)
