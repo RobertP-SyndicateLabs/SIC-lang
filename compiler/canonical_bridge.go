@@ -45,7 +45,8 @@ type canonicalAbort struct {
 
 // CanonicalOmen represents an explicitly raised OMEN.
 type CanonicalOmen struct {
-	Name string
+	Name        string
+	observation *observationMetadata
 }
 
 func (e *CanonicalOmen) Error() string {
@@ -485,7 +486,7 @@ func (e *canonicalExecutor) invokeWithContext(
 			e.fail(
 				"C1-R013",
 				span,
-				&CanonicalOmen{Name: sicOmenSealedWork},
+				&CanonicalOmen{Name: sicOmenSealedWork, observation: e.controlObservation},
 			)
 		}
 	}
@@ -979,8 +980,14 @@ func (e *canonicalExecutor) instruction(
 
 		// Either completion or recovery can determine whether a write occurs.
 		// Until OMEN provenance is explicit, conservatively associate both passages.
-		markObservationDestinations(frame, instruction.Body, e.observation)
-		markObservationDestinations(frame, instruction.Recovery, e.observation)
+		dependency := e.observation
+		if failure != nil && len(instruction.Body) == 1 && instruction.Body[0].Kind == canonical.Failure {
+			if omen, ok := failure.Cause.(*CanonicalOmen); ok && failure.Code == "C1-R008" {
+				dependency = omen.observation
+			}
+		}
+		markObservationDestinations(frame, instruction.Body, dependency)
+		markObservationDestinations(frame, instruction.Recovery, dependency)
 		if failure == nil {
 			return result
 		}
@@ -1003,9 +1010,9 @@ func (e *canonicalExecutor) instruction(
 			panic(canonicalAbort{err: failure})
 		}
 
-		// Recovery selection may depend on the failed computation.
-		// Retain a conservative dependency until consequence provenance is explicit.
-		e.controlObservation = combineObservationMetadata(e.controlObservation, e.observation)
+		// Retain explicit consequence provenance. Complex passages still
+		// require the historical fallback until reachability is qualified.
+		e.controlObservation = combineObservationMetadata(e.controlObservation, dependency)
 
 		// The protected lifetime has already unwound.
 		// Recovery executes outside its catch boundary. The matching
@@ -1033,7 +1040,7 @@ func (e *canonicalExecutor) instruction(
 		e.fail(
 			"C1-R008",
 			instruction.Span,
-			&CanonicalOmen{Name: name},
+			&CanonicalOmen{Name: name, observation: outcome.value.observation},
 		)
 
 	case canonical.Conditional:
