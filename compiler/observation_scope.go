@@ -31,6 +31,7 @@ type observationScope struct {
 	authorization *observationAuthorization
 
 	mu          sync.Mutex
+	generation  uint64
 	attempted   bool
 	acquired    observationDependencies
 	observation *canonicalObservation
