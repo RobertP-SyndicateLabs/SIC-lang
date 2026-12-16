@@ -151,6 +151,14 @@ func (s *observationScope) valueFor(
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	return s.valueForDependencyLocked(ctx, identity, required)
+}
+
+func (s *observationScope) valueForDependencyLocked(
+	ctx context.Context,
+	identity string,
+	required observationDependencies,
+) (sicValue, error) {
 	observed, err := s.obtainDependenciesLocked(
 		ctx, required,
 	)
