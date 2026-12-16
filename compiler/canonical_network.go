@@ -16,11 +16,21 @@ func canonicalRouteComputation(
 	executor *canonicalExecutor,
 	route canonical.AltarRoute,
 	environment sigilTable,
-) (body string, err error) {
+) (string, error) {
+	body, _, err := canonicalRouteComputationAssociated(executor, route, environment)
+	return body, err
+}
+
+func canonicalRouteComputationAssociated(
+	executor *canonicalExecutor,
+	route canonical.AltarRoute,
+	environment sigilTable,
+) (body string, dependency *observationMetadata, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			if failure, ok := recovered.(canonicalAbort); ok {
 				body = ""
+				dependency = failure.err.observation
 				err = failure.err
 				return
 			}
@@ -60,7 +70,7 @@ func canonicalRouteComputation(
 
 		executor.checkLifetime(route.Span)
 
-		return text, nil
+		return text, executor.valuePublicationDependency(value), nil
 	}
 
 	work := executor.works[route.Work]
@@ -103,7 +113,7 @@ func canonicalRouteComputation(
 
 	executor.checkLifetime(route.Span)
 
-	return text, nil
+	return text, executor.valuePublicationDependency(result.typedValue()), nil
 }
 
 // newCanonicalRouteHandler captures only immutable
@@ -162,7 +172,7 @@ func newCanonicalRouteHandler(
 			works:    works,
 		}
 
-		body, err := canonicalRouteComputation(
+		body, dependency, err := canonicalRouteComputationAssociated(
 			executor, route, environment,
 		)
 
@@ -182,7 +192,8 @@ func newCanonicalRouteHandler(
 			return
 		}
 
-		publicationErr := executor.observation.freshnessAt(time.Now())
+		publicationDependency := combineObservationMetadata(executor.observation, dependency)
+		publicationErr := publicationDependency.freshnessAt(time.Now())
 		if publicationErr == nil {
 			publicationErr = observationPublicationError(lifetime.ctx)
 		}
@@ -200,7 +211,7 @@ func newCanonicalRouteHandler(
 
 		deliverGovernedAltarResponse(
 			w, request, lifetime,
-			body, environment, executor.observation,
+			body, environment, publicationDependency,
 		)
 	}
 }

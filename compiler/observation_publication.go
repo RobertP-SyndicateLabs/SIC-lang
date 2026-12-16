@@ -15,10 +15,9 @@ import (
 //
 // Reachability remains conservative until a qualified
 // discharge rule is available.
-func (e *canonicalExecutor) valueObservationPublicationError(
+func (e *canonicalExecutor) valuePublicationDependency(
 	value sicValue,
-	now time.Time,
-) error {
+) *observationMetadata {
 	dependency := combineObservationMetadata(
 		value.observation,
 		e.controlObservation,
@@ -29,7 +28,14 @@ func (e *canonicalExecutor) valueObservationPublicationError(
 		e.reachabilityObservation,
 	)
 
-	return dependency.freshnessAt(now)
+	return dependency
+}
+
+func (e *canonicalExecutor) valueObservationPublicationError(
+	value sicValue,
+	now time.Time,
+) error {
+	return e.valuePublicationDependency(value).freshnessAt(now)
 }
 
 // checkValueObservationPublication retains the historical

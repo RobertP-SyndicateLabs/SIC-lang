@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"sync"
+	"time"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
 )
@@ -281,6 +282,7 @@ func (e *canonicalExecutor) choir(
 	e.checkLifetime(instruction.Span)
 
 	e.checkObservationPublication(instruction.Span)
+	e.checkChoirPublication(instruction, outcomes, time.Now())
 
 	// All workers and their lifetime cleanup have
 	// completed. Publish collectively in source order.
