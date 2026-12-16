@@ -49,9 +49,11 @@ func (e *canonicalExecutor) checkValueObservationPublication(
 ) {
 	e.checkObservationPublication(span)
 
-	if err := e.valueObservationPublicationError(
+	comparison := e.compareObservationPublication(
 		value, time.Now(),
-	); err != nil {
+	)
+
+	if err := comparison.enforcedError(); err != nil {
 		e.fail("C1-R020", span, err)
 	}
 }
