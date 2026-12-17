@@ -1240,6 +1240,7 @@ func (e *canonicalExecutor) expressionValue(
 	}()
 
 	value := e.expressionValueCore(expression, frame, tainted)
+	e.retainExpressionConsequence(expression, e.expressionObservation)
 	value.observation = combineObservationMetadata(e.expressionObservation, value.observation)
 	e.expressionObservation = value.observation
 	e.observation = combineObservationMetadata(e.observation, value.observation)
@@ -1548,6 +1549,7 @@ func (e *canonicalExecutor) binary(
 	// Canonical short-circuit evaluation.
 	// Static checking has already inspected both operands.
 	if op == canonical.OpAnd {
+		e.retainObservationReachability(left.observation)
 		if !e.boolean(left, expression.Left.Span) {
 			if fixedProtectedLogical {
 				// Admission proved the skipped operand is a total
@@ -1566,6 +1568,7 @@ func (e *canonicalExecutor) binary(
 	}
 
 	if op == canonical.OpOr {
+		e.retainObservationReachability(left.observation)
 		if e.boolean(left, expression.Left.Span) {
 			if fixedProtectedLogical {
 				e.charge(canonicalExpressionCharge, expression.Right.Span)

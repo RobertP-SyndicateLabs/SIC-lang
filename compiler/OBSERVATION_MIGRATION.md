@@ -52,3 +52,22 @@ remain unchanged.
 No new manuscript grammar is introduced.
 
 Generation accounting is not publication authority.
+
+
+## Q3.6-7 resource consequence accounting
+
+Successful admitted fallible expressions retain evaluated operand
+dependencies as continuation obligations. This includes INTEGER
+arithmetic, FRACTION construction and arithmetic, exact conversion,
+TEXT operations and realization, JSON transformations and extraction.
+Short circuit decisions retain the evaluated left operand.
+
+This syntactic classification is conservative, not a proof of
+totality or physical timing noninterference. Immutable value identity,
+active control, continuation and historical enforcement remain distinct.
+Existing resource ceilings, logical charges, protected admission and
+historical publication enforcement remain unchanged.
+
+Production reachability discharge remains unauthorized. External
+consequence policy and independent race qualification remain explicit
+migration requirements.
