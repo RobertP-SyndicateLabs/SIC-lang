@@ -18,7 +18,8 @@ but fails at runtime with C1-R010.
 Success goes to stdout with exit 0. Explicit canonical inspection sends
 usage, read, diagnostic and detected output failures to stderr with exit 1.
 Frontend diagnostics retain the original path, line, column and code.
-The explicit flag occupies the first position after the command. Prefix a
+The explicit flag must appear once, immediately after the command.
+A misplaced or repeated flag fails before any historical dispatch. Prefix a
 historical filename literally named --canonical with ./ to disambiguate it.
 
 Unflagged lex and parse keep their historical adapters. Unflagged analyze,

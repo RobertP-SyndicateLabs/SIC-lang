@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
 )
@@ -16,10 +17,10 @@ func canonicalInspection(cmd string, args []string, out, diagnostics io.Writer) 
 	default:
 		return false, 0
 	}
-	if len(args) == 0 || args[0] != "--canonical" {
+	if !slices.Contains(args, "--canonical") {
 		return false, 0
 	}
-	if len(args) != 2 || args[1] == "" {
+	if len(args) != 2 || args[0] != "--canonical" || args[1] == "" || args[1] == "--canonical" {
 		fmt.Fprintf(diagnostics, "usage: sic %s --canonical <file.sic>\n", cmd)
 		return true, 1
 	}

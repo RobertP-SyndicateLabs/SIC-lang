@@ -61,12 +61,17 @@ func TestH6CLIInspectionBoundary(t *testing.T) {
 		if err := inspectCanonical(cmd, source, path, h66FailWriter{}); !errors.Is(err, io.ErrClosedPipe) {
 			t.Fatalf("%s lost output error %v", cmd, err)
 		}
-		for _, args := range [][]string{{"--canonical"}, {"--canonical", path, path}, {"--canonical", ""}, {"--canonical", path + ".absent"}} {
+		for _, args := range [][]string{
+			{"--canonical"}, {"--canonical", path, path},
+			{"--canonical", ""}, {"--canonical", path + ".absent"},
+			{path, "--canonical"}, {"--canonical", "--canonical"},
+			{path, "extra", "--canonical"},
+		} {
 			out.Reset()
 			diag.Reset()
 			used, status = canonicalInspection(cmd, args, &out, &diag)
 			if !used || status != 1 || out.Len() != 0 || diag.Len() == 0 {
-				t.Fatalf("invalid request escaped %s", cmd)
+				t.Fatalf("invalid request escaped %s: %q", cmd, args)
 			}
 		}
 		if used, _ := canonicalInspection(cmd, []string{path}, io.Discard, io.Discard); used {

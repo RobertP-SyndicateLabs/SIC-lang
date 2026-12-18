@@ -19,7 +19,7 @@ go version
 go env GOOS GOARCH CGO_ENABLED
 python3 --version
 python3 - <<'PY'
-import json, pathlib
+import hashlib, json, pathlib
 root = pathlib.Path("docs/language-design")
 def read(name):
     return json.loads((root / name).read_text())
@@ -29,16 +29,29 @@ def validate(policy):
     if set(policy["surfaces"]) != {"logic","division","json","time","cli"}:
         raise ValueError("retirement inventory drift")
     requirements = policy["requirements"]
-    if len(set(requirements)) != 6 or not all(isinstance(s,str) and s.strip() for s in [*requirements,*policy["surfaces"].values()]):
+    if not isinstance(requirements, list) or len(requirements) != 6:
+        raise ValueError("retirement requirements drift")
+    if not all(isinstance(s,str) and s.strip() for s in [*requirements,*policy["surfaces"].values()]):
         raise ValueError("missing retirement evidence criteria")
+    if len(set(requirements)) != 6:
+        raise ValueError("duplicate requirement")
+    # Pin the reviewed content while allowing whitespace and object key reordering.
+    if hashlib.sha256(json.dumps(policy, sort_keys=True).encode()).hexdigest() != "c5feee8bed96d9fba31638c7cdcf75b7bc31bf10ccdd618200c530fac7e021cf":
+        raise ValueError("retirement policy needs explicit review")
 policy = read("H67_LEGACY_RETIREMENT.json")
 validate(policy)
-try:
-    validate(dict(policy,decision="remove"))
-except ValueError:
-    print("H67_UNAUTHORIZED_REMOVAL_DETECTED")
-else:
-    raise SystemExit("negative control escaped")
+rules = policy["requirements"]
+for label, change in [
+    ("UNAUTHORIZED_REMOVAL", {"decision":"remove"}),
+    ("DUPLICATE", {"requirements":rules + rules[:1]}),
+    ("REPLACEMENT", {"requirements":rules[:-1] + ["No approval needed."]}),
+]:
+    try:
+        validate(dict(policy, **change))
+    except ValueError:
+        print("H67_" + label + "_DETECTED")
+    else:
+        raise SystemExit("negative control escaped: " + label)
 for name,key,count in [("H62_DOMAIN_CONTRACT","cases",48),("H63_LOGICAL_COST","cases",25),("H64_COMPATIBILITY","logic",8),("H64_COMPATIBILITY","json",8),("H64_COMPATIBILITY","time",6),("H65_EFFECTS","cases",16)]:
     rows=read(name+".json")[key]
     if len(rows)!=count or len({r["id"] for r in rows})!=count:
@@ -50,12 +63,48 @@ go test -count=1 -timeout=15m -json -run '^Test(Diagnostic|H6)' ./... > "$tmp/te
 python3 - "$tmp/tests" <<'PY'
 import json,sys
 records=[json.loads(line) for line in open(sys.argv[1])]
-for prefix,n in [('TestDiagnostic',4),('TestH6Domain',4),('TestH6Cost',3),('TestH6Compatibility',4),('TestH6Effects',4),('TestH6CLI',2)]:
-    group=[r for r in records if r.get('Test','').startswith(prefix)]
-    passed={r['Test'] for r in group if r['Action']=='pass' and '/' not in r['Test']}
-    if len(passed)<n or any(r['Action']=='skip' for r in group):
-        raise SystemExit('incomplete suite: '+prefix)
-    print(prefix,len(passed),'passed')
+inventory = {
+    "cli": [
+        "TestH6CLIStages",
+        "TestH6CLIInspectionBoundary"
+    ],
+    "compiler": [
+        "TestH6DomainManuscriptContract",
+        "TestH6DomainIdentityAndAuthoritySeparation",
+        "TestH6DomainStructuredOwnershipAndRoundTrip",
+        "TestH6DomainProvisionalRepresentationCeilings",
+        "TestH6CostManuscripts",
+        "TestH6CostChargePrecedence",
+        "TestH6CostDepthBoundary",
+        "TestH6CompatibilityEvaluation",
+        "TestH6CompatibilityJSON",
+        "TestH6CompatibilityTime",
+        "TestH6CompatibilityCancellation",
+        "TestH6EffectsManuscripts",
+        "TestH6EffectsHostBoundary",
+        "TestH6EffectsCoordination",
+        "TestH6EffectsAltarOwnership"
+    ],
+    "tools/diagnostic_registry": [
+        "TestDiagnosticSemanticContractCoverage",
+        "TestDiagnosticContractFrontendExecution",
+        "TestDiagnosticContractRuntimeExecution",
+        "TestDiagnosticContractHostBoundary"
+    ]
+}
+required = {("github.com/RobertP-SyndicateLabs/SIC-lang/"+pkg, name)
+            for pkg, names in inventory.items() for name in names}
+def missing(events):
+    return required - {(r["Package"],r["Test"]) for r in events
+                       if r["Action"]=="pass" and r.get("Test")}
+absent = missing(records)
+if absent or any(r["Action"]=="skip" for r in records):
+    raise SystemExit(f"incomplete contract suite: {sorted(absent)} or skipped tests")
+decoys = [dict(r, Test=r.get("Test","")+"Decoy") for r in records]
+if missing(decoys) != required:
+    raise SystemExit("substitute tests escaped")
+print("H68_NAMED_CONTRACTS_PASS",len(required),"DECOYS_REJECTED")
+
 PY
 go test -count=1 -timeout=20m ./...
 go vet ./...
