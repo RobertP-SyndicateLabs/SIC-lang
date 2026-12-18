@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "logic": [
+    {
+      "id": "and-skip",
+      "expression": "(1 > 2) AND (1 / 0 > 0)",
+      "historical": "division by zero",
+      "canonical": "false"
+    },
+    {
+      "id": "or-skip",
+      "expression": "(2 > 1) OR (1 / 0 > 0)",
+      "historical": "division by zero",
+      "canonical": "true"
+    },
+    {
+      "id": "and-required",
+      "expression": "(2 > 1) AND (1 / 0 > 0)",
+      "historical": "division by zero",
+      "canonical": "C1-R010"
+    },
+    {
+      "id": "or-required",
+      "expression": "(1 > 2) OR (1 / 0 > 0)",
+      "historical": "division by zero",
+      "canonical": "C1-R010"
+    },
+    {
+      "id": "and-agree",
+      "expression": "(2 > 1) AND (3 > 2)",
+      "historical": "true",
+      "canonical": "true"
+    },
+    {
+      "id": "or-agree",
+      "expression": "(1 > 2) OR (2 > 3)",
+      "historical": "false",
+      "canonical": "false"
+    },
+    {
+      "id": "division",
+      "expression": "7 / 2",
+      "historical": "3.5",
+      "canonical": "3"
+    },
+    {
+      "id": "division-negative",
+      "expression": "-7 / 2",
+      "historical": "-3.5",
+      "canonical": "-3"
+    }
+  ],
+  "json": [
+    {
+      "id": "ordering",
+      "raw": "{ \"z\": 1, \"a\": true }",
+      "refined": "{\"a\":true,\"z\":1}",
+      "domain": "CODEX",
+      "typed": "{\"a\":true,\"z\":1}"
+    },
+    {
+      "id": "large",
+      "raw": "[9007199254740993]",
+      "refined": "[9007199254740993]",
+      "domain": "LITANY",
+      "typed": "[9007199254740993]"
+    },
+    {
+      "id": "decimal",
+      "raw": "[1.0]",
+      "refined": "[1.0]",
+      "domain": "LITANY",
+      "typed": "invalid_json"
+    },
+    {
+      "id": "exponent",
+      "raw": "[1e3]",
+      "refined": "[1e3]",
+      "domain": "LITANY",
+      "typed": "invalid_json"
+    },
+    {
+      "id": "duplicate",
+      "raw": "{\"a\":1,\"a\":2}",
+      "refined": "{\"a\":2}",
+      "domain": "CODEX",
+      "typed": "invalid_json"
+    },
+    {
+      "id": "negative-zero",
+      "raw": "[-0]",
+      "refined": "[-0]",
+      "domain": "LITANY",
+      "typed": "[0]"
+    },
+    {
+      "id": "trailing",
+      "raw": "[] []",
+      "refined": "invalid_json",
+      "domain": "LITANY",
+      "typed": "invalid_json"
+    },
+    {
+      "id": "malformed",
+      "raw": "[",
+      "refined": "invalid_json",
+      "domain": "LITANY",
+      "typed": "invalid_json"
+    }
+  ],
+  "time": [
+    {
+      "id": "nanosecond",
+      "unit": "NANOSECOND",
+      "seconds": 0.5,
+      "amount": 500000000,
+      "nanos": 500000000
+    },
+    {
+      "id": "microsecond",
+      "unit": "MICROSECOND",
+      "seconds": 0.5,
+      "amount": 500000,
+      "nanos": 500000000
+    },
+    {
+      "id": "millisecond",
+      "unit": "MILLISECOND",
+      "seconds": 0.5,
+      "amount": 500,
+      "nanos": 500000000
+    },
+    {
+      "id": "second",
+      "unit": "SECOND",
+      "seconds": 2,
+      "amount": 2,
+      "nanos": 2000000000
+    },
+    {
+      "id": "minute",
+      "unit": "MINUTE",
+      "seconds": 60,
+      "amount": 1,
+      "nanos": 60000000000
+    },
+    {
+      "id": "hour",
+      "unit": "HOUR",
+      "seconds": 3600,
+      "amount": 1,
+      "nanos": 3600000000000
+    }
+  ]
+}
