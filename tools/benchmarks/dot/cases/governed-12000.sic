@@ -1,0 +1,21 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL Performance.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK MAIN:
+SIGIL i BE 0
+INVISIBLE SIGIL reserve BE 120
+INVISIBLE SIGIL assessment BE 0
+REPEAT WHILE i < 12000:
+    DISCERN reserve > 100:
+        assessment BECOMES 1
+    OTHERWISE:
+        assessment BECOMES 0
+    CEASE DISCERN
+    i BECOMES i + 1
+CEASE REPEAT
+SAY: assessment
+SAY: i
+CEASE WORK.

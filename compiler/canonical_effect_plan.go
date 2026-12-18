@@ -9,10 +9,47 @@ type canonicalEffectDestination struct {
 	name  string
 }
 
+type canonicalEffectPredecessor struct {
+	destination canonicalEffectDestination
+	binding     bindingSnapshot
+}
+
 type canonicalProtectedEffectPlan struct {
-	cost         int
-	destinations []canonicalEffectDestination
-	predecessors map[canonicalEffectDestination]bindingSnapshot
+	cost    int
+	first   canonicalEffectPredecessor
+	rest    []canonicalEffectPredecessor
+	indices map[canonicalEffectDestination]int
+}
+
+func (plan *canonicalProtectedEffectPlan) destinationCount() int {
+	if plan.first.destination.owner == nil {
+		return 0
+	}
+	return 1 + len(plan.rest)
+}
+
+// Keep a single live predecessor inline. Spill only on a second distinct
+// destination; the slice still determines publication order.
+func (plan *canonicalProtectedEffectPlan) remember(
+	destination canonicalEffectDestination,
+	binding bindingSnapshot,
+) bool {
+	if plan.first.destination.owner == nil {
+		plan.first = canonicalEffectPredecessor{destination, binding}
+		return true
+	}
+	if destination == plan.first.destination {
+		return plan.first.binding == binding
+	}
+	if index, exists := plan.indices[destination]; exists {
+		return plan.rest[index].binding == binding
+	}
+	if plan.indices == nil {
+		plan.indices = make(map[canonicalEffectDestination]int)
+	}
+	plan.indices[destination] = len(plan.rest)
+	plan.rest = append(plan.rest, canonicalEffectPredecessor{destination, binding})
+	return true
 }
 
 func canonicalPlanProtectedMutation(instruction canonical.Instruction, frame *canonicalFrame) (canonicalEffectDestination, bindingSnapshot, int, bool) {
@@ -65,7 +102,7 @@ func canonicalPlanProtectedConditional(instruction canonical.Instruction, frame 
 	if !ok {
 		return invalid, false
 	}
-	plan := canonicalProtectedEffectPlan{predecessors: make(map[canonicalEffectDestination]bindingSnapshot)}
+	plan := canonicalProtectedEffectPlan{}
 	counts := [2]int{}
 	for index, branch := range instruction.Branches {
 		if len(branch.Body) > 64 {
@@ -76,13 +113,8 @@ func canonicalPlanProtectedConditional(instruction canonical.Instruction, frame 
 			if !ok {
 				return invalid, false
 			}
-			if previous, exists := plan.predecessors[destination]; exists {
-				if previous != binding {
-					return invalid, false
-				}
-			} else {
-				plan.destinations = append(plan.destinations, destination)
-				plan.predecessors[destination] = binding
+			if !plan.remember(destination, binding) {
+				return invalid, false
 			}
 			counts[index] += cost
 		}
@@ -103,16 +135,33 @@ func canonicalPlanProtectedConditional(instruction canonical.Instruction, frame 
 // This is not a cross-environment atomic transaction for external
 // observers. Cancellation and restoration semantics remain separate.
 func (plan canonicalProtectedEffectPlan) promote() bool {
-	for _, destination := range plan.destinations {
-		if captureSigilBinding(destination.owner, destination.name) != plan.predecessors[destination] {
+	if plan.first.destination.owner == nil {
+		return true
+	}
+	if !plan.first.current() {
+		return false
+	}
+	for _, predecessor := range plan.rest {
+		if !predecessor.current() {
 			return false
 		}
 	}
-	for _, destination := range plan.destinations {
-		previous := plan.predecessors[destination]
-		if !previous.hadInvisible {
-			storeSigilBinding(destination.owner, destination.name, previous.entry, true)
-		}
+
+	plan.first.publish()
+	for _, predecessor := range plan.rest {
+		predecessor.publish()
 	}
 	return true
+}
+
+func (predecessor canonicalEffectPredecessor) current() bool {
+	d := predecessor.destination
+	return captureSigilBinding(d.owner, d.name) == predecessor.binding
+}
+
+func (predecessor canonicalEffectPredecessor) publish() {
+	if !predecessor.binding.hadInvisible {
+		d := predecessor.destination
+		storeSigilBinding(d.owner, d.name, predecessor.binding.entry, true)
+	}
 }

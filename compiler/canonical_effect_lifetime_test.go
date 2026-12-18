@@ -29,7 +29,7 @@ func TestCanonicalEffectLifetimeRestoration(t *testing.T) {
 				[]canonical.Instruction{protectedProofMutation("capacity", canonical.IntegerExpression, "40")},
 			)
 			plan, ok := canonicalPlanProtectedConditional(instruction, frame)
-			if !ok || len(plan.destinations) != 1 || plan.cost != 3 {
+			if !ok || plan.destinationCount() != 1 || plan.cost != 3 {
 				t.Fatal("temporary effect plan rejected")
 			}
 			if captureSigilBinding(outer.sigils, "capacity") != temporary ||
