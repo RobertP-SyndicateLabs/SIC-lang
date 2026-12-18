@@ -71,3 +71,23 @@ historical publication enforcement remain unchanged.
 Production reachability discharge remains unauthorized. External
 consequence policy and independent race qualification remain explicit
 migration requirements.
+
+## Q3.8-A integrated publication and external consequence policy
+
+Canonical ALTAR shares the immutable historical/candidate comparison
+contract with value publication. Its existing combined metadata and
+scope validation remain authoritative; final governed response delivery
+is unchanged. Comparison results are not exported or used as bypasses.
+
+Both computation and publication rejection use the existing host
+termination policy first, then generic HTTP internal error disclosure.
+Diagnostic identity, cause and observation provenance remain available
+internally; they are not emitted by the canonical ALTAR error adapter.
+This policy does not assert timing noninterference or change the CLI/API
+diagnostic contracts.
+
+The integrated fixture composes actual candidate generation replacement,
+retained values, resource continuation and publication comparison.
+Ordinary acquisition and production reachability discharge remain
+unchanged. Independent race qualification and migration authorization
+remain open. This stage is not release or historical-gate retirement.

@@ -176,42 +176,23 @@ func newCanonicalRouteHandler(
 			executor, route, environment,
 		)
 
-		if altarLifetimeTerminated(
-			w, request, lifetime, err,
-		) {
+		if canonicalAltarConsequenceHandled(w, request, lifetime, err) {
 			return
 		}
 
-		if err != nil {
-			http.Error(
-				w,
-				"internal error",
-				http.StatusInternalServerError,
+		publication := assessCanonicalAltarPublication(
+			executor, dependency, time.Now(),
+		)
+		if publication.err != nil {
+			canonicalAltarConsequenceHandled(
+				w, request, lifetime, publication.err,
 			)
-
-			return
-		}
-
-		publicationDependency := combineObservationMetadata(executor.observation, dependency)
-		publicationErr := publicationDependency.freshnessAt(time.Now())
-		if publicationErr == nil {
-			publicationErr = observationPublicationError(lifetime.ctx)
-		}
-		if err := publicationErr; err != nil {
-			if !altarLifetimeTerminated(
-				w, request, lifetime, err,
-			) {
-				http.Error(
-					w, "internal error",
-					http.StatusInternalServerError,
-				)
-			}
 			return
 		}
 
 		deliverGovernedAltarResponse(
 			w, request, lifetime,
-			body, environment, publicationDependency,
+			body, environment, publication.dependency,
 		)
 	}
 }

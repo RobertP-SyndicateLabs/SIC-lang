@@ -55,11 +55,20 @@ func (e *canonicalExecutor) compareObservationPublication(
 	value sicValue,
 	now time.Time,
 ) observationPublicationComparison {
+	return compareObservationDependencies(
+		e.observation, e.valuePublicationDependency(value), now,
+	)
+}
+
+// compareObservationDependencies classifies the two immutable
+// metadata obligations at one supplied instant. It does not
+// confer publication authority.
+func compareObservationDependencies(
+	historical, candidate *observationMetadata,
+	now time.Time,
+) observationPublicationComparison {
 	return observationPublicationComparison{
-		historical: e.observation.freshnessAt(now),
-		candidate: e.valueObservationPublicationError(
-			value,
-			now,
-		),
+		historical: historical.freshnessAt(now),
+		candidate:  candidate.freshnessAt(now),
 	}
 }
