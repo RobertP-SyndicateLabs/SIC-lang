@@ -79,6 +79,9 @@ func (v sicFraction) arithmetic(w sicFraction, op fractionOperation) (sicFractio
 	if op == fractionDivide && w.numerator.sign() == 0 {
 		return sicFraction{}, errFractionZeroDivisor
 	}
+	if result, ok := smallEqualDenominatorFraction(v, w, op); ok {
+		return result, nil
+	}
 	a, b := v.ratCopy(), w.ratCopy()
 	out := new(big.Rat)
 	switch op {
@@ -94,6 +97,47 @@ func (v sicFraction) arithmetic(w sicFraction, op fractionOperation) (sicFractio
 		return sicFraction{}, errFractionInvalid
 	}
 	return fractionFromRat(out)
+}
+
+// smallEqualDenominatorFraction avoids constructing three big.Rat values for
+// the common bounded equal-denominator add/subtract case. Expanded operands
+// or results stay on the general exact path.
+func smallEqualDenominatorFraction(v, w sicFraction, op fractionOperation) (sicFraction, bool) {
+	if (op != fractionAdd && op != fractionSubtract) ||
+		v.denominator.large != nil || w.denominator.large != nil ||
+		v.denominator.small != w.denominator.small ||
+		v.numerator.large != nil || w.numerator.large != nil {
+		return sicFraction{}, false
+	}
+
+	x, y := v.numerator.small, w.numerator.small
+	n := x + y
+	if op == fractionSubtract {
+		n = x - y
+		// Subtraction overflows if operands differ in sign and the
+		// result flips the minuend's sign.
+		if (x^y)&(x^n) < 0 {
+			return sicFraction{}, false
+		}
+	} else if (x^n)&(y^n) < 0 {
+		// Addition overflows if the result flips both operand signs.
+		return sicFraction{}, false
+	}
+
+	d := uint64(v.denominator.small)
+	a := uint64(n)
+	if n < 0 {
+		a = 0 - a // unsigned magnitude also handles MinInt64
+	}
+	b := d
+	for b != 0 {
+		a, b = b, a%b
+	}
+	gcd := int64(a) // a <= the positive int64 denominator
+	return sicFraction{
+		numerator:   integerFromInt64(n / gcd),
+		denominator: integerFromInt64(v.denominator.small / gcd),
+	}, true
 }
 
 func (v sicFraction) compare(w sicFraction) (int, error) {
