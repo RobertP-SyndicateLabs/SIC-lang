@@ -16,7 +16,7 @@
     "canonical/validate.go": "af66dd5f5a6205d3126af1efacad91a4b9af3f218e4df22694820c64268408e5",
     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
-    "compiler/canonical_bridge.go": "127f97e0551652cadc7c6f38bb25ecbae582b2860f8b708dc8950f73bbb434d9",
+    "compiler/canonical_bridge.go": "6a929a6fa5cc1b3f901cf20c65ad4dc4daaf0de22e975f493cdb021551449b66",
     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
     "compiler/canonical_consequence_admission.go": "ac5ae0767416e9e0a4037797ae472989e86de99835fbc79cfbe372725105043a",
     "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",

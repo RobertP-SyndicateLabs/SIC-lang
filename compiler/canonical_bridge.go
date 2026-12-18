@@ -506,7 +506,7 @@ func (e *canonicalExecutor) invokeWithContext(
 
 	incomingControl := e.controlObservation
 	localConvergence := observationWorkConverges(work)
-	frame := newCanonicalFrame(nil)
+	frame := newCanonicalInvocationFrame(work, arguments)
 	if broad {
 		e.realizeBroadDependencies(frame, caller, work.RequiredContext, span)
 	}

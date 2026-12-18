@@ -155,3 +155,39 @@ Two unrelated frame trials were not included: lazy temporary ledgers saved
 about 1 MB of allocations in the call workload but did not reliably save
 CLI time; borrowing instructions instead of copying them slowed the
 checksum by about 5%. The current WORK storage model is unchanged here.
+
+## Compact invocation bindings
+
+Admitted ordinary, unsealed canonical calls with no broad/selected context
+may store at most two R4 keys inline. A protected parameter uses two keys
+(payload and its marker), so the frame selection uses metadata to avoid a
+known spill at parameter binding. Third-key writes and operations needing
+the original backing (including live traversal and visible-generation
+publication) materialize a normal map. The environment pointer remains
+the storage identity. A spill holds the existing write lock and clears
+the temporary slots; immutable snapshots remain independent. This is not
+a change to parameter, lexical, authority, budget, or lifetime policy.
+
+The differential storage tests compare normal map and compact storage for
+exact marker/payload retention, empty entries, full/visible snapshots,
+merge, restore, delete and traversal. A race test checks concurrent visible
+snapshots while the owner mutates an initially inline protected value.
+The compact_boundary.py CLI comparison adds fallback due to a third
+binding, due to a protected argument, and due to CHAMBER snapshotting.
+The expected integer results are specified before timing.
+
+Run the previous/current binaries through both call_bench.py and
+compact_boundary.py, pinned to one CPU with GOMAXPROCS=1. The scripts write
+per-run wall times in the working directory; CPU pinning and native Fold
+checks remain platform-specific.
+
+Against c09fa09 on Linux AMD64 with Go 1.26.4, 25 randomized CLI pairs
+showed 4.75% less time for 10,000 ordinary two-argument calls (21/25 wins;
+middle half 0.66%–9.88% less). The in-process run measured about 3.52 MB
+less allocation traffic and 20,000 fewer allocations for that workload
+(140,123 to 120,123). This is not an RSS or native-device claim.
+The larger decision-loop control was noisy. The third-binding case
+showed a possible 1.75% slowdown (middle half -1.12% to +5.30%).
+The protected-argument and chamber cases were inconclusive on time.
+The first trial's known protected spill had shown a slowdown, so the
+review candidate preserves the normal map for that case.

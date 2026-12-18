@@ -19,6 +19,7 @@ type sigilEnvironment struct {
 	generation atomic.Pointer[visibleGeneration]
 	mu         sync.RWMutex
 	entries    map[string]sigilEntry
+	compact    *[2]compactSigilSlot // set only during compact construction
 }
 
 // storageBacking preserves historical nil-map behavior.
@@ -27,6 +28,12 @@ type sigilEnvironment struct {
 func storageBacking(sigils sigilTable) map[string]sigilEntry {
 	if sigils == nil {
 		return nil
+	}
+	if sigils.compact != nil {
+		// Keep exact live-map traversal behavior for existing callers.
+		sigils.mu.Lock()
+		sigils.materializeLocked()
+		sigils.mu.Unlock()
 	}
 	return sigils.entries
 }
@@ -93,7 +100,7 @@ func captureSigilEntry(
 	}
 
 	sigils.mu.RLock()
-	entry, exists := sigils.entries[name]
+	entry, exists := sigils.lookupLocked(name)
 	sigils.mu.RUnlock()
 
 	return entry, exists
@@ -137,14 +144,19 @@ func storeSigilBinding(
 	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
 
+	if sigils.entries == nil && sigils.compact != nil {
+		sigils.writeLocked(name, entry)
+		if protect && name != "" {
+			sigils.writeLocked(sicInvisibleMetaPrefix+name, sigilEntry{raw: "1"})
+		}
+		return
+	}
 	if sigils.entries == nil {
 		sigils.entries = make(map[string]sigilEntry)
 	}
 	sigils.entries[name] = entry
-
 	if protect && name != "" {
-		sigils.entries[sicInvisibleMetaPrefix+name] =
-			sigilEntry{raw: "1"}
+		sigils.entries[sicInvisibleMetaPrefix+name] = sigilEntry{raw: "1"}
 	}
 }
 
@@ -192,6 +204,9 @@ func deleteSigilEntry(sigils sigilTable, name string) {
 
 	sigils.mu.Lock()
 	sigils.generation.Store(nil)
+	if sigils.compact != nil {
+		sigils.materializeLocked()
+	}
 	delete(sigils.entries, name)
 	sigils.mu.Unlock()
 }
@@ -206,6 +221,15 @@ func snapshotSigilEntries(sigils sigilTable) sigilTable {
 	sigils.mu.RLock()
 	defer sigils.mu.RUnlock()
 
+	if sigils.entries == nil && sigils.compact != nil {
+		snapshot := newSigilTableWithCapacity(len(sigils.compact))
+		for _, slot := range sigils.compact {
+			if slot.used {
+				snapshot.entries[slot.name] = slot.value
+			}
+		}
+		return snapshot
+	}
 	snapshot := newSigilTableWithCapacity(len(sigils.entries))
 
 	for name, value := range sigils.entries {
@@ -225,8 +249,8 @@ func captureSigilBinding(sigils sigilTable, name string) bindingSnapshot {
 	sigils.mu.RLock()
 	defer sigils.mu.RUnlock()
 
-	entry, existed := storageBacking(sigils)[name]
-	marker, hadInvisible := storageBacking(sigils)[sicInvisibleMetaPrefix+name]
+	entry, existed := sigils.lookupLocked(name)
+	marker, hadInvisible := sigils.lookupLocked(sicInvisibleMetaPrefix + name)
 
 	return bindingSnapshot{
 		entry:        entry,
@@ -245,10 +269,10 @@ func readSigilBinding(sigils sigilTable, name string) (sigilEntry, bool, bool) {
 	}
 
 	sigils.mu.RLock()
-	entry, exists := sigils.entries[name]
+	entry, exists := sigils.lookupLocked(name)
 	protected := false
 	if exists {
-		_, protected = sigils.entries[sicInvisibleMetaPrefix+name]
+		_, protected = sigils.lookupLocked(sicInvisibleMetaPrefix + name)
 	}
 	sigils.mu.RUnlock()
 	return entry, exists, protected
@@ -273,8 +297,8 @@ func restoreSigilBinding(
 	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
 
-	if sigils.entries == nil && (snapshot.existed || snapshot.hadInvisible) {
-		sigils.entries = make(map[string]sigilEntry)
+	if sigils.compact != nil || (sigils.entries == nil && (snapshot.existed || snapshot.hadInvisible)) {
+		sigils.materializeLocked()
 	}
 
 	if snapshot.existed {
@@ -328,6 +352,13 @@ func countSigilEntries(sigils sigilTable) int {
 
 	sigils.mu.RLock()
 	count := len(sigils.entries)
+	if sigils.entries == nil && sigils.compact != nil {
+		for _, slot := range sigils.compact {
+			if slot.used {
+				count++
+			}
+		}
+	}
 	sigils.mu.RUnlock()
 
 	return count
@@ -364,6 +395,9 @@ func acquireVisibleGeneration(src sigilTable) *visibleGeneration {
 		return generation
 	}
 
+	if src.compact != nil {
+		src.materializeLocked()
+	}
 	count := 0
 
 	for name := range src.entries {
@@ -425,7 +459,12 @@ func lookupSigilInvisibility(
 	}
 
 	sigils.mu.RLock()
-	invisible := bindingMarkerPresent(sigils.entries, name)
+	var invisible bool
+	if sigils.entries == nil && sigils.compact != nil {
+		_, invisible = sigils.lookupLocked(sicInvisibleMetaPrefix + name)
+	} else {
+		invisible = bindingMarkerPresent(sigils.entries, name)
+	}
 	sigils.mu.RUnlock()
 
 	return invisible
@@ -447,7 +486,9 @@ func mergeSigilSnapshot(dst, snapshot sigilTable) {
 	dst.generation.Store(nil)
 	defer dst.mu.Unlock()
 
-	if dst.entries == nil {
+	if dst.compact != nil {
+		dst.materializeLocked()
+	} else if dst.entries == nil {
 		dst.entries = make(map[string]sigilEntry, len(snapshot.entries))
 	}
 	for name, entry := range snapshot.entries {
