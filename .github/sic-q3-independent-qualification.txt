@@ -1,0 +1,272 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+export GIT_PAGER=cat
+BASE=2508e52f98d65b5e335bb66904fe38c4fefb64a2
+TREE=84789faf8f5fa9e749f1d99caef378d5952ba495
+BRANCH=gpt/h4-language-convergence
+MODE="${1:---run}"
+REPO="${2:-$HOME/sic-workspace/SIC-lang-dev}"
+REPO="$(cd "$REPO" && pwd)"
+SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+
+authenticate_refs() {
+    local refs ref expected actual
+    refs="$(git -C "$REPO" ls-remote --refs origin refs/heads/main refs/heads/develop refs/heads/monday/phase-7d-expression-integrity "refs/heads/$BRANCH")"
+    printf '%s\n' "$refs"
+    while read -r ref expected; do
+        actual="$(printf '%s\n' "$refs" | awk -v ref="$ref" '$2==ref {print $1}')"
+        if [ "$actual" != "$expected" ]; then
+            echo "REFERENCE_MISMATCH: $ref expected=$expected actual=$actual"
+            return 1
+        fi
+        echo "[AUTHENTICATED] $ref"
+    done <<REFS
+refs/heads/main 4aa58db11bdd9e7bf59fa70f692fecfb510d8819
+refs/heads/develop 8cf60ad1f1a9e8164408a01d2dab64e0704d6b37
+refs/heads/monday/phase-7d-expression-integrity fad6ef687c8e025ac5bfaaf451a6ac5daf31bdd0
+refs/heads/$BRANCH $BASE
+REFS
+}
+
+if [ "$MODE" = "--stage-ci" ]; then
+    # Explicit opt-in: create a disposable qualification branch and
+    # trigger a GitHub-hosted Linux job. No authoritative branch writes.
+    ROOT="$HOME/sic-workspace"
+    REPORT="$(mktemp "$ROOT/H5-Q3-INDEPENDENT-LAUNCH.XXXXXXXX.txt")"
+    W="$(mktemp -d)"
+    exec > >(tee "$REPORT") 2>&1
+    trap 'rc=$?; echo "LAUNCH_STOPPED status=$rc"; echo "REPORT: $REPORT"; echo "WORKSPACE: $W"; exit "$rc"' ERR
+    echo "REPORT: $REPORT"
+    echo "WORKSPACE: $W"
+    authenticate_refs
+    git -C "$REPO" fetch --no-tags origin "$BRANCH"
+    test "$(git -C "$REPO" rev-parse FETCH_HEAD)" = "$BASE"
+    test "$(git -C "$REPO" rev-parse "$BASE^{tree}")" = "$TREE"
+    git -C "$REPO" worktree add --detach "$W/source" "$BASE"
+    cd "$W/source"
+    test -z "$(git status --porcelain)"
+    CI_BRANCH="gpt/h5-q3-independent-$(date -u +%Y%m%d%H%M%S)-${W##*.}"
+    git check-ref-format --branch "$CI_BRANCH"
+    test -z "$(git ls-remote --refs origin "refs/heads/$CI_BRANCH")"
+    HARNESS=.github/sic-q3-independent-qualification.txt
+    WORKFLOW=.github/workflows/sic-q3-independent-qualification.yml
+    test ! -e "$HARNESS"
+    test ! -e "$WORKFLOW"
+    mkdir -p .github/workflows
+    cp "$SELF" "$HARNESS"
+    cat > "$WORKFLOW" <<'YAML'
+name: SIC Q3 independent qualification
+on:
+  push:
+    branches:
+      - 'gpt/h5-q3-independent-*'
+permissions:
+  contents: read
+jobs:
+  independent-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.4'
+          cache: false
+      - name: Qualify exact candidate
+        env:
+          CGO_ENABLED: '1'
+          SIC_QUAL_REPORT_DIR: ${{ runner.temp }}/sic-q3-qualification
+        run: bash .github/sic-q3-independent-qualification.txt --run "$GITHUB_WORKSPACE"
+      - name: Preserve qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIC-Q3-independent-evidence
+          path: ${{ runner.temp }}/sic-q3-qualification/
+          if-no-files-found: error
+YAML
+    bash -n "$HARNESS"
+    git add -- "$HARNESS" "$WORKFLOW"
+    EXPECTED="$(printf '%s\n' "$HARNESS" "$WORKFLOW" | LC_ALL=C sort)"
+    test "$(git diff --cached --name-only | LC_ALL=C sort)" = "$EXPECTED"
+    git diff --cached --check
+    git diff --exit-code
+    test -z "$(git ls-files --others --exclude-standard)"
+    authenticate_refs
+    git commit -m "H.5-Q3: Isolated independent qualification harness"
+    LAUNCH="$(git rev-parse HEAD)"
+    test "$(git rev-parse HEAD^)" = "$BASE"
+    test -z "$(git status --porcelain)"
+    authenticate_refs
+    git push origin "HEAD:refs/heads/$CI_BRANCH"
+    test "$(git ls-remote --refs origin "refs/heads/$CI_BRANCH" | awk '{print $1}')" = "$LAUNCH"
+    authenticate_refs
+    echo "H5_Q3_INDEPENDENT_QUALIFICATION_LAUNCHED_NOT_YET_QUALIFIED"
+    echo "QUALIFICATION TARGET: $BASE"
+    echo "QUALIFICATION BRANCH: $CI_BRANCH"
+    echo "LAUNCH COMMIT: $LAUNCH"
+    echo "AUTHORITATIVE BRANCHES: UNCHANGED"
+    echo "WORKFLOW: https://github.com/RobertP-SyndicateLabs/SIC-lang/actions"
+    echo "REPORT: $REPORT"
+    exit 0
+fi
+
+if [ "$MODE" != "--run" ]; then
+    echo "Usage: bash script.txt --run /path/to/repository"
+    echo "       bash script.txt --stage-ci /path/to/Termux/repository"
+    exit 2
+fi
+
+# Independent host mode. Never pushes or commits.
+OUT="${SIC_QUAL_REPORT_DIR:-$(mktemp -d)}"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
+REPORT="$OUT/qualification.txt"
+test ! -e "$REPORT"
+exec > >(tee "$REPORT") 2>&1
+trap 'rc=$?; echo "INDEPENDENT_QUALIFICATION_STOPPED status=$rc line=$LINENO"; echo "REPORT: $REPORT"; exit "$rc"' ERR
+echo "REPORT: $REPORT"
+date -u
+uname -a
+go version
+export CGO_ENABLED=1
+test "$(go env GOOS)" = linux
+case "$(go env GOARCH)" in amd64|arm64) ;; *) echo "Unsupported independent host architecture"; exit 1;; esac
+test "$(go env CGO_ENABLED)" = 1
+command -v cc
+cc --version
+git -C "$REPO" cat-file -e "$BASE^{commit}"
+test "$(git -C "$REPO" rev-parse "$BASE^{tree}")" = "$TREE"
+W="$(mktemp -d)"
+git -C "$REPO" worktree add --detach "$W/source" "$BASE"
+cd "$W/source"
+test "$(git rev-parse HEAD)" = "$BASE"
+test "$(git rev-parse HEAD^{tree})" = "$TREE"
+test -z "$(git status --porcelain)"
+echo "EXACT_QUALIFICATION_TARGET_AUTHENTICATED"
+echo "COMMIT: $BASE"
+echo "TREE: $TREE"
+go env GOOS GOARCH CGO_ENABLED GOVERSION
+go test ./compiler -list 'Test.*Metadata' | grep '^Test' | LC_ALL=C sort -u > "$OUT/metadata-inventory.txt"
+test "$(wc -l < "$OUT/metadata-inventory.txt")" -eq 86
+
+echo "=== COMPLETE INDEPENDENT RACE REGRESSION ==="
+export GORACE="halt_on_error=1 exitcode=66"
+go test -race ./... -count=1 -timeout=15m
+echo "=== REPEATED RACE METADATA QUALIFICATION ==="
+go test -race ./compiler -run 'Test.*Metadata' -count=5 -timeout=10m
+echo "=== RACE SCHEDULING STRESS ==="
+STRESS='^TestMetadata(GenerationAcquisitionConcurrentReplacement|LiveObservationNaturalConcurrentReplacement|LiveObservationCrossGroup|MigrationGroupFailureNaturalConcurrent|ResourceContinuationWorkChoir|MigrationActualExternalFailure|GenerationAcquisitionCancellation)$'
+for processors in 1 2 4 8; do
+    echo "GOMAXPROCS=$processors"
+    GOMAXPROCS="$processors" go test -race ./compiler -run "$STRESS" -count=3 -timeout=5m
+done
+echo "=== VET AND BUILD ==="
+go vet ./...
+go build ./...
+
+echo "=== ADVERSARIAL NEGATIVE CONTROL QUALIFICATION ==="
+cat > "$W/mutations.py" <<'PY'
+from pathlib import Path
+import sys
+
+mutations = {
+    "memory_failure": (
+        "compiler/observation_generation.go",
+        "if s.acquired&observationMemoryDependency != 0 &&",
+        "if false && s.acquired&observationMemoryDependency != 0 &&",
+    ),
+    "thermal_failure": (
+        "compiler/observation_generation.go",
+        "if s.acquired&observationThermalDependency != 0 &&",
+        "if false && s.acquired&observationThermalDependency != 0 &&",
+    ),
+    "historical_precedence": (
+        "compiler/observation_publication_comparison.go",
+        "if c.historical != nil {\n\t\treturn c.historical",
+        "if false && c.historical != nil {\n\t\treturn c.historical",
+    ),
+    "scope_validation": (
+        "compiler/observation_external_publication.go",
+        "if a.err == nil {\n\t\ta.err = observationPublicationError",
+        "if false && a.err == nil {\n\t\ta.err = observationPublicationError",
+    ),
+    "resource_continuation": (
+        "compiler/observation_resource_consequence.go",
+        "if observationExpressionCanAffectContinuation(expression) {",
+        "if false && observationExpressionCanAffectContinuation(expression) {",
+    ),
+}
+name = sys.argv[1]
+filename, old, new = mutations[name]
+path = Path(filename)
+s = path.read_text()
+assert s.count(old) == 1, (name, "source anchor mismatch")
+path.write_text(s.replace(old, new, 1))
+print(filename)
+PY
+python3 -m py_compile "$W/mutations.py"
+
+mutant() {
+    local name="$1" testname="$2" marker="$3" file log rc
+    test -z "$(git status --porcelain)"
+    file="$(python3 "$W/mutations.py" "$name")"
+    test "$(git diff --name-only)" = "$file"
+    git diff --check
+    git diff -- "$file" > "$OUT/$name.patch"
+    log="$OUT/$name.txt"
+    # A compilation error is inconclusive, never a detected mutant.
+    go test ./compiler -run '^$' -count=1 > "$OUT/$name-compile.txt" 2>&1
+    if go test ./compiler -run "^$testname$" -count=1 -v > "$log" 2>&1; then
+        cat "$log"
+        echo "SURVIVED: $name"
+        git restore --worktree -- "$file"
+        return 1
+    else
+        rc=$?
+    fi
+    cat "$log"
+    test "$rc" -eq 1
+    grep -F -- "--- FAIL: $testname " "$log"
+    grep -F -- "$marker" "$log"
+    if grep -E 'panic:|fatal error:|test timed out|WARNING: DATA RACE' "$log"; then
+        echo "INCONCLUSIVE: $name"
+        return 1
+    fi
+    git restore --worktree -- "$file"
+    test -z "$(git status --porcelain)"
+    # Reconfirm the corresponding unmutated control.
+    go test ./compiler -run "^$testname$" -count=1
+    echo "DETECTED_AND_RESTORED: $name"
+}
+
+mutant memory_failure TestMetadataMigrationGroupFailureMatrix 'Q38B_GROUP_FAILURE_REPLACED:'
+mutant thermal_failure TestMetadataMigrationGroupFailureMatrix 'Q38B_GROUP_FAILURE_REPLACED:'
+mutant historical_precedence TestMetadataPublicationComparisonErrorPrecedence 'publication error precedence changed'
+mutant scope_validation TestMetadataMigrationScopeFailurePrecedence 'scope failure bypassed'
+mutant resource_continuation TestMetadataResourceContinuationSuccess 'provenance lost'
+
+echo "=== FINAL SOURCE INTEGRITY ==="
+test "$(git rev-parse HEAD)" = "$BASE"
+test "$(git rev-parse HEAD^{tree})" = "$TREE"
+test -z "$(git status --porcelain)"
+git diff --exit-code "$BASE"
+cd "$REPO"
+git -C "$REPO" worktree remove "$W/source"
+echo "H5_Q3_INDEPENDENT_RACE_AND_NEGATIVE_CONTROL_QUALIFIED"
+echo "COMMIT: $BASE"
+echo "TREE: $TREE"
+echo "FULL RACE REGRESSION: PASS"
+echo "REPEATED RACE METADATA FUNCTIONS: 86"
+echo "REPEATED RACE METADATA EXECUTIONS: 430"
+echo "RACE SCHEDULING STRESS: PASS"
+echo "NEGATIVE CONTROLS DETECTED AND RESTORED: 5"
+echo "AUTHORITATIVE SOURCE MODIFIED: FALSE"
+echo "HISTORICAL PUBLICATION GATE: RETAINED"
+echo "ORDINARY ACQUISITION: UNCHANGED"
+echo "PRODUCTION REACHABILITY DISCHARGE: NOT AUTHORIZED"
+echo "PHYSICAL TIMING EQUIVALENCE: NOT ESTABLISHED"
+echo "REPORT: $REPORT"
