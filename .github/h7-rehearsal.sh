@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 export GOFLAGS='' GOWORK=off
 baseline=4aa58db11bdd9e7bf59fa70f692fecfb510d8819
-target=cbda36165dfccb0128705d37a13bdb8dcab5494a
-tree=738cfba35c74248c28a142a053d1a6794e17e3ea
+target=5c601e524c10dadc1aafc5923538620513ceee75
+tree=650ba5d48eb86e1d8ee86ca8fac9fbdd9213eae3
 test "$(git rev-parse "$target^{tree}")" = "$tree"
 baseline_tree=$(git rev-parse "$baseline^{tree}")
 printf 'BASE %s %s\nTARGET %s %s\n' "$baseline" "$baseline_tree" "$target" "$tree"
@@ -23,7 +23,7 @@ verify_ref main "$baseline"
 verify_ref develop 8cf60ad1f1a9e8164408a01d2dab64e0704d6b37
 verify_ref monday/phase-7d-expression-integrity fad6ef687c8e025ac5bfaaf451a6ac5daf31bdd0
 verify_ref gpt/h4-language-convergence 373aaa2aa547183f261a935f890befb2bfd966ef
-verify_ref gpt/h6-qualification-review-501c8d5 "$target"
+verify_ref gpt/h6-qualification-queued-cbda361 "$target"
 git diff --shortstat "$baseline" "$target"
 tmp=$(mktemp -d)
 git worktree add --detach "$tmp/target" "$target"
