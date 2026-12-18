@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "status": "candidate-canonical-domain-contract",
+  "baseline": "dad23df67142d79add259b6c21f08ff03612bada",
+  "domains": [
+    {
+      "id": "INTEGER",
+      "source_spelling": [
+        "INTEGER"
+      ],
+      "identity": "Mathematical signed integer; independent of host storage width.",
+      "operations": [
+        "addition",
+        "subtraction",
+        "multiplication",
+        "truncated quotient",
+        "dividend-signed remainder",
+        "negation",
+        "equality",
+        "ordering"
+      ],
+      "rendering": "Normalized signed decimal; zero is 0."
+    },
+    {
+      "id": "FRACTION",
+      "source_spelling": [
+        "FRACTION"
+      ],
+      "identity": "Reduced rational with positive denominator; zero is 0/1; distinct from INTEGER.",
+      "operations": [
+        "construction from INTEGER components",
+        "addition",
+        "subtraction",
+        "multiplication",
+        "division",
+        "negation",
+        "equality",
+        "ordering",
+        "explicit exact INTEGER conversion"
+      ],
+      "rendering": "Reduced numerator/denominator, including denominator 1."
+    },
+    {
+      "id": "BOOLEAN",
+      "source_spelling": [
+        "TRUTH",
+        "BOOLEAN"
+      ],
+      "identity": "Two logical values, distinct from numbers and text.",
+      "operations": [
+        "NOT",
+        "AND",
+        "OR",
+        "equality"
+      ],
+      "rendering": "Lowercase true or false."
+    },
+    {
+      "id": "TEXT",
+      "source_spelling": [
+        "TEXT"
+      ],
+      "identity": "Exact string sequence, no implicit Unicode normalization or numeric parsing.",
+      "operations": [
+        "concatenation",
+        "equality",
+        "case transform",
+        "trim",
+        "Unicode scalar count",
+        "case-sensitive substring/prefix/suffix",
+        "explicit INTEGER realization"
+      ],
+      "rendering": "Retained text without implicit quotes."
+    },
+    {
+      "id": "CODEX",
+      "source_spelling": [
+        "CODEX"
+      ],
+      "identity": "Unique decoded TEXT keys and recursively identical values, independent of input key order.",
+      "operations": [
+        "typed JSON construction",
+        "typed key extraction",
+        "recursive equality",
+        "explicit JSON inscription"
+      ],
+      "rendering": "No implicit rendering; explicit JSON inscription sorts keys."
+    },
+    {
+      "id": "LITANY",
+      "source_spelling": [
+        "LITANY"
+      ],
+      "identity": "Ordered recursively identical members.",
+      "operations": [
+        "typed JSON construction",
+        "zero-based INTEGER extraction",
+        "recursive equality",
+        "explicit JSON inscription"
+      ],
+      "rendering": "No implicit rendering; explicit JSON inscription retains order."
+    },
+    {
+      "id": "VOID",
+      "source_spelling": [
+        "VOID"
+      ],
+      "identity": "Single null domain, distinct from INVALID and all other domains.",
+      "operations": [
+        "typed JSON null construction",
+        "typed member extraction",
+        "equality",
+        "explicit JSON inscription"
+      ],
+      "rendering": "No implicit rendering; explicit inscription produces null."
+    }
+  ],
+  "excluded_internal_domains": [
+    "FLOAT (historical compatibility representation; bitwise identity, not canonical domain admission)",
+    "INVALID (no domain identity)"
+  ],
+  "rules": [
+    "No implicit cross-domain promotion or coercion.",
+    "Value identity excludes observation provenance, binding identity, visibility, lifetime and execution authority.",
+    "JSON interpretation accepts exact INTEGER syntax only, with no fractional or exponent forms; FRACTION and FLOAT are excluded from structured payloads.",
+    "CODEX is unordered by source member order; LITANY is ordered; extraction does not modify source.",
+    "Existing ceilings are implementation qualification bounds, not language-wide normative limits.",
+    "Rendering and inscription do not grant publication authority."
+  ],
+  "manuscript_header": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\n",
+  "manuscript_footer": "\nCEASE WORK.\n",
+  "cases": [
+    {
+      "id": "integer-exact-beyond-binary64",
+      "domain": "INTEGER",
+      "body": "SAY: 9007199254740992 + 1",
+      "output": "9007199254740993\n",
+      "stage": "success"
+    },
+    {
+      "id": "integer-promotion",
+      "domain": "INTEGER",
+      "body": "SAY: 9223372036854775807 + 1",
+      "output": "9223372036854775808\n",
+      "stage": "success"
+    },
+    {
+      "id": "integer-demotion",
+      "domain": "INTEGER",
+      "body": "SAY: 9223372036854775808 - 9223372036854775807",
+      "output": "1\n",
+      "stage": "success"
+    },
+    {
+      "id": "integer-minimum-division",
+      "domain": "INTEGER",
+      "body": "SAY: -9223372036854775808 / -1",
+      "output": "9223372036854775808\n",
+      "stage": "success"
+    },
+    {
+      "id": "integer-signed-quotient-remainder",
+      "domain": "INTEGER",
+      "body": "SAY: -7 / 3\nSAY: 7 / -3\nSAY: -7 / -3\nSAY: -7 % 3\nSAY: 7 % -3\nSAY: -7 % -3",
+      "output": "-2\n-2\n2\n-1\n1\n-1\n",
+      "stage": "success"
+    },
+    {
+      "id": "integer-zero-normalization",
+      "domain": "INTEGER",
+      "body": "SAY: -0000",
+      "output": "0\n",
+      "stage": "success"
+    },
+    {
+      "id": "integer-order",
+      "domain": "INTEGER",
+      "body": "SAY: 9007199254740993 > 9007199254740992",
+      "output": "true\n",
+      "stage": "success"
+    },
+    {
+      "id": "integer-zero-divisor",
+      "domain": "INTEGER",
+      "body": "SAY: 1 / 0",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R010"
+    },
+    {
+      "id": "integer-zero-remainder",
+      "domain": "INTEGER",
+      "body": "SAY: 1 % 0",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R010"
+    },
+    {
+      "id": "fraction-normalization",
+      "domain": "FRACTION",
+      "body": "SAY: FRACTION 2 OVER -6\nSAY: FRACTION 0 OVER 9\nSAY: FRACTION -2 OVER -6",
+      "output": "-1/3\n0/1\n1/3\n",
+      "stage": "success"
+    },
+    {
+      "id": "fraction-arithmetic",
+      "domain": "FRACTION",
+      "body": "SIGIL a BE FRACTION 1 OVER 3\nSIGIL b BE FRACTION 2 OVER 3\nSAY: a + b\nSAY: a - b\nSAY: a * b\nSAY: a / b\nSAY: -a",
+      "output": "1/1\n-1/3\n2/9\n1/2\n-1/3\n",
+      "stage": "success"
+    },
+    {
+      "id": "fraction-normalized-equality",
+      "domain": "FRACTION",
+      "body": "SAY: (FRACTION 2 OVER 6) EQUALS (FRACTION 1 OVER 3)",
+      "output": "true\n",
+      "stage": "success"
+    },
+    {
+      "id": "fraction-exact-order",
+      "domain": "FRACTION",
+      "body": "SAY: (FRACTION 9007199254740993 OVER 9007199254740992) > (FRACTION 1 OVER 1)",
+      "output": "true\n",
+      "stage": "success"
+    },
+    {
+      "id": "fraction-explicit-integer",
+      "domain": "FRACTION",
+      "body": "SAY: INTEGER(FRACTION 6 OVER 2)",
+      "output": "3\n",
+      "stage": "success"
+    },
+    {
+      "id": "fraction-inexact-integer",
+      "domain": "FRACTION",
+      "body": "SAY: INTEGER(FRACTION 1 OVER 3)",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R003"
+    },
+    {
+      "id": "fraction-zero-denominator",
+      "domain": "FRACTION",
+      "body": "SAY: FRACTION 1 OVER 0",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R010"
+    },
+    {
+      "id": "fraction-zero-division",
+      "domain": "FRACTION",
+      "body": "SAY: (FRACTION 1 OVER 2) / (FRACTION 0 OVER 1)",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R010"
+    },
+    {
+      "id": "fraction-no-mixed-promotion",
+      "domain": "FRACTION",
+      "body": "SAY: (FRACTION 1 OVER 2) + 1",
+      "output": "",
+      "stage": "semantic",
+      "code": "C1-S005"
+    },
+    {
+      "id": "fraction-no-remainder",
+      "domain": "FRACTION",
+      "body": "SAY: (FRACTION 1 OVER 2) % (FRACTION 1 OVER 3)",
+      "output": "",
+      "stage": "semantic",
+      "code": "C1-S005"
+    },
+    {
+      "id": "fraction-not-json",
+      "domain": "FRACTION",
+      "body": "SAY: INSCRIBE (FRACTION 1 OVER 2) AS JSON",
+      "output": "",
+      "stage": "semantic",
+      "code": "C1-S012"
+    },
+    {
+      "id": "truth-normalized-domain",
+      "domain": "BOOLEAN",
+      "body": "SIGIL a AS TRUTH BE TRUE\nSAY: a\nSAY: NOT a\nSAY: FALSE EQUALS FALSE",
+      "output": "true\nfalse\ntrue\n",
+      "stage": "success"
+    },
+    {
+      "id": "truth-no-numeric-coercion",
+      "domain": "BOOLEAN",
+      "body": "SAY: TRUE + 1",
+      "output": "",
+      "stage": "semantic",
+      "code": "C1-S005"
+    },
+    {
+      "id": "text-explicit-realization",
+      "domain": "TEXT",
+      "body": "SAY: TEXT(9007199254740993)",
+      "output": "9007199254740993\n",
+      "stage": "success"
+    },
+    {
+      "id": "text-concatenation",
+      "domain": "TEXT",
+      "body": "SAY: \"001\" + \"23\"",
+      "output": "00123\n",
+      "stage": "success"
+    },
+    {
+      "id": "text-not-numeric-equality",
+      "domain": "TEXT",
+      "body": "SAY: \"001\" DOES NOT EQUAL \"1\"",
+      "output": "true\n",
+      "stage": "success"
+    },
+    {
+      "id": "text-unicode-scalar-count",
+      "domain": "TEXT",
+      "body": "SAY: LENGTH(\"\u00e9\ud83d\ude00\")",
+      "output": "2\n",
+      "stage": "success"
+    },
+    {
+      "id": "text-no-normalization",
+      "domain": "TEXT",
+      "body": "SAY: \"\u00e9\" EQUALS \"e\u0301\"",
+      "output": "false\n",
+      "stage": "success"
+    },
+    {
+      "id": "text-transformations",
+      "domain": "TEXT",
+      "body": "SAY: UPPER(\"sic\")\nSAY: LOWER(\"SIC\")\nSAY: TRIM(\"  SIC  \")",
+      "output": "SIC\nsic\nSIC\n",
+      "stage": "success"
+    },
+    {
+      "id": "text-case-sensitive-predicate",
+      "domain": "TEXT",
+      "body": "SAY: \"SIC\" CONTAINS \"sic\"",
+      "output": "false\n",
+      "stage": "success"
+    },
+    {
+      "id": "text-no-implicit-coercion",
+      "domain": "TEXT",
+      "body": "SAY: \"1\" + 1",
+      "output": "",
+      "stage": "semantic",
+      "code": "C1-S005"
+    },
+    {
+      "id": "text-no-cross-domain-equality",
+      "domain": "TEXT",
+      "body": "SAY: \"1\" EQUALS 1",
+      "output": "",
+      "stage": "semantic",
+      "code": "C1-S005"
+    },
+    {
+      "id": "text-realization-integer-only",
+      "domain": "TEXT",
+      "body": "SAY: TEXT(TRUE)",
+      "output": "",
+      "stage": "semantic",
+      "code": "C1-S005"
+    },
+    {
+      "id": "codex-sorted-inscription",
+      "domain": "CODEX",
+      "body": "SIGIL a AS CODEX BE MANIFEST \"{\\\"z\\\":9007199254740993,\\\"a\\\":true}\" AS JSON TO YIELD CODEX\nSAY: INSCRIBE a AS JSON",
+      "output": "{\"a\":true,\"z\":9007199254740993}\n",
+      "stage": "success"
+    },
+    {
+      "id": "codex-recursive-identity",
+      "domain": "CODEX",
+      "body": "SIGIL a AS CODEX BE MANIFEST \"{\\\"z\\\":[1,null],\\\"a\\\":true}\" AS JSON TO YIELD CODEX\nSIGIL b AS CODEX BE MANIFEST \"{\\\"a\\\":true,\\\"z\\\":[1,null]}\" AS JSON TO YIELD CODEX\nSAY: a EQUALS b",
+      "output": "true\n",
+      "stage": "success"
+    },
+    {
+      "id": "codex-extract",
+      "domain": "CODEX",
+      "body": "SIGIL a AS CODEX BE MANIFEST \"{\\\"n\\\":9007199254740993}\" AS JSON TO YIELD CODEX\nSAY: EXTRACT \"n\" FROM a TO YIELD INTEGER",
+      "output": "9007199254740993\n",
+      "stage": "success"
+    },
+    {
+      "id": "codex-missing-member",
+      "domain": "CODEX",
+      "body": "SIGIL a AS CODEX BE MANIFEST \"{\\\"n\\\":1}\" AS JSON TO YIELD CODEX\nSAY: EXTRACT \"missing\" FROM a TO YIELD INTEGER",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R008",
+      "omen": "missing_member"
+    },
+    {
+      "id": "codex-member-domain-mismatch",
+      "domain": "CODEX",
+      "body": "SIGIL a AS CODEX BE MANIFEST \"{\\\"n\\\":1}\" AS JSON TO YIELD CODEX\nSAY: EXTRACT \"n\" FROM a TO YIELD BOOLEAN",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R008",
+      "omen": "member_domain_mismatch"
+    },
+    {
+      "id": "codex-duplicate-key",
+      "domain": "CODEX",
+      "body": "SIGIL a AS CODEX BE MANIFEST \"{\\\"n\\\":1,\\\"n\\\":2}\" AS JSON TO YIELD CODEX",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R008",
+      "omen": "invalid_json"
+    },
+    {
+      "id": "codex-no-implicit-rendering",
+      "domain": "CODEX",
+      "body": "SIGIL a AS CODEX BE MANIFEST \"{\\\"n\\\":1}\" AS JSON TO YIELD CODEX\nSAY: a",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R003"
+    },
+    {
+      "id": "litany-ordered-identity",
+      "domain": "LITANY",
+      "body": "SIGIL a AS LITANY BE MANIFEST \"[1,2]\" AS JSON TO YIELD LITANY\nSIGIL b AS LITANY BE MANIFEST \"[2,1]\" AS JSON TO YIELD LITANY\nSAY: a EQUALS b",
+      "output": "false\n",
+      "stage": "success"
+    },
+    {
+      "id": "litany-zero-index",
+      "domain": "LITANY",
+      "body": "SIGIL a AS LITANY BE MANIFEST \"[7,8]\" AS JSON TO YIELD LITANY\nSAY: EXTRACT 0 FROM a TO YIELD INTEGER\nSAY: EXTRACT 1 FROM a TO YIELD INTEGER\nSAY: INSCRIBE a AS JSON",
+      "output": "7\n8\n[7,8]\n",
+      "stage": "success"
+    },
+    {
+      "id": "litany-out-of-range",
+      "domain": "LITANY",
+      "body": "SIGIL a AS LITANY BE MANIFEST \"[7,8]\" AS JSON TO YIELD LITANY\nSAY: EXTRACT 2 FROM a TO YIELD INTEGER",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R008",
+      "omen": "index_out_of_range"
+    },
+    {
+      "id": "litany-expanded-index",
+      "domain": "LITANY",
+      "body": "SIGIL a AS LITANY BE MANIFEST \"[7,8]\" AS JSON TO YIELD LITANY\nSAY: EXTRACT 9223372036854775808 FROM a TO YIELD INTEGER",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R008",
+      "omen": "index_out_of_range"
+    },
+    {
+      "id": "litany-fractional-json",
+      "domain": "LITANY",
+      "body": "SIGIL a AS LITANY BE MANIFEST \"[1.0]\" AS JSON TO YIELD LITANY",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R008",
+      "omen": "invalid_json"
+    },
+    {
+      "id": "litany-exponent-json",
+      "domain": "LITANY",
+      "body": "SIGIL a AS LITANY BE MANIFEST \"[1e3]\" AS JSON TO YIELD LITANY",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R008",
+      "omen": "invalid_json"
+    },
+    {
+      "id": "json-domain-mismatch",
+      "domain": "CODEX",
+      "body": "SIGIL a AS CODEX BE MANIFEST \"[]\" AS JSON TO YIELD CODEX",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R008",
+      "omen": "json_domain_mismatch"
+    },
+    {
+      "id": "void-identity-inscription",
+      "domain": "VOID",
+      "body": "SIGIL a AS VOID BE MANIFEST \"null\" AS JSON TO YIELD VOID\nSIGIL b AS VOID BE MANIFEST \"null\" AS JSON TO YIELD VOID\nSAY: a EQUALS b\nSAY: INSCRIBE a AS JSON",
+      "output": "true\nnull\n",
+      "stage": "success"
+    },
+    {
+      "id": "void-no-implicit-rendering",
+      "domain": "VOID",
+      "body": "SIGIL a AS VOID BE MANIFEST \"null\" AS JSON TO YIELD VOID\nSAY: a",
+      "output": "",
+      "stage": "runtime",
+      "code": "C1-R003"
+    }
+  ]
+}
