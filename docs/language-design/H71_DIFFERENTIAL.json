@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "pairs": [
+    {"id":"redaction","body":"INVISIBLE SIGIL hidden BE \"@\"\nSAY: hidden\nSCRIBE: hidden","variants":["PRIVATE_ALPHA","PRIVATE_BRAVO"],"out":"[REDACTED]\n[SIC SCRIBE] [REDACTED]\n","code":""},
+    {"id":"protected-divisor","body":"INVISIBLE SIGIL secret AS INTEGER BE @\nSAY: 10 / secret","variants":["0","2"],"out":"","code":"C1-R021"},
+    {"id":"exact","body":"SAY: @","variants":["9007199254740992 + 1","9007199254740993"],"out":"9007199254740993\n","code":""},
+    {"id":"fraction","body":"SAY: FRACTION @","variants":["2 OVER -6","-1 OVER 3"],"out":"-1/3\n","code":""},
+    {"id":"skipped-failure","body":"SAY: FALSE AND (1 / @ EQUALS 0)","variants":["0","1"],"out":"false\n","code":""},
+    {"id":"prior-output","body":"SAY: \"retained\"\nSAY: @ / 0","variants":["1","2"],"out":"retained\n","code":"C1-R010"},
+    {"id":"authority","body":"INVISIBLE SIGIL hidden BE \"@\"\nSAY: OBSERVE \"memory.available\"","variants":["PRIVATE_ALPHA","PRIVATE_BRAVO"],"out":"","code":"C1-R020"},
+    {"id":"restoration","body":"SIGIL capacity BE 120\nOMEN \"failure\":\nEPHEMERAL SIGIL capacity BE @\nRAISE OMEN \"failure\"\nFALLS TO RUIN:\nSAY: capacity\nCEASE OMEN\nSAY: capacity","variants":["5","7"],"out":"120\n120\n","code":""}
+  ]
+}

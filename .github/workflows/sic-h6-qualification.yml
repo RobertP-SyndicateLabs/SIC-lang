@@ -1,4 +1,4 @@
-name: SIC H6 candidate qualification
+name: SIC H7 integrated qualification
 on:
   push:
     branches: ['gpt/h6-qualification-*']
@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
@@ -19,4 +20,4 @@ jobs:
       - name: Qualify candidate including race tests
         env:
           SIC_RACE: '1'
-        run: bash tools/qualify-h6.sh
+        run: bash tools/qualify-h7.sh
