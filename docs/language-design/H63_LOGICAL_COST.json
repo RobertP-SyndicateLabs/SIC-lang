@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "unit": "logical-step",
+  "charges": {
+    "instruction": 1,
+    "expression": 1,
+    "invocation": 1,
+    "loop_check": 1,
+    "choir_preparation": 1,
+    "protected_skipped_atom": 1
+  },
+  "max_steps": 1000000,
+  "max_calls": 128,
+  "cases": [
+    {
+      "id": "literal",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 7\nCEASE WORK.\n",
+      "limit": 3,
+      "steps": 3,
+      "output": "7\n",
+      "code": ""
+    },
+    {
+      "id": "zero-budget",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 7\nCEASE WORK.\n",
+      "limit": 0,
+      "steps": 0,
+      "output": "",
+      "code": "C1-R001"
+    },
+    {
+      "id": "one-short",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 7\nCEASE WORK.\n",
+      "limit": 2,
+      "steps": 2,
+      "output": "",
+      "code": "C1-R001"
+    },
+    {
+      "id": "earlier-output",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 7\nSAY: 8\nCEASE WORK.\n",
+      "limit": 4,
+      "steps": 4,
+      "output": "7\n",
+      "code": "C1-R001"
+    },
+    {
+      "id": "binary",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 2 + 3\nCEASE WORK.\n",
+      "limit": 5,
+      "steps": 5,
+      "output": "5\n",
+      "code": ""
+    },
+    {
+      "id": "expanded",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 9223372036854775807 + 1\nCEASE WORK.\n",
+      "limit": 5,
+      "steps": 5,
+      "output": "9223372036854775808\n",
+      "code": ""
+    },
+    {
+      "id": "nested",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 2 + 3 * 4\nCEASE WORK.\n",
+      "limit": 7,
+      "steps": 7,
+      "output": "14\n",
+      "code": ""
+    },
+    {
+      "id": "conversion",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: INTEGER(FRACTION 6 OVER 2)\nCEASE WORK.\n",
+      "limit": 6,
+      "steps": 6,
+      "output": "3\n",
+      "code": ""
+    },
+    {
+      "id": "division-failure",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 1 / 0\nCEASE WORK.\n",
+      "limit": 5,
+      "steps": 5,
+      "output": "",
+      "code": "C1-R010"
+    },
+    {
+      "id": "quota-before-division",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: 1 / 0\nCEASE WORK.\n",
+      "limit": 4,
+      "steps": 4,
+      "output": "",
+      "code": "C1-R001"
+    },
+    {
+      "id": "public-skip",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: FALSE AND (1 / 0 EQUALS 0)\nCEASE WORK.\n",
+      "limit": 4,
+      "steps": 4,
+      "output": "false\n",
+      "code": ""
+    },
+    {
+      "id": "public-evaluate",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: TRUE AND (1 / 1 EQUALS 1)\nCEASE WORK.\n",
+      "limit": 9,
+      "steps": 9,
+      "output": "true\n",
+      "code": ""
+    },
+    {
+      "id": "or-skip",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: TRUE OR FALSE\nCEASE WORK.\n",
+      "limit": 4,
+      "steps": 4,
+      "output": "true\n",
+      "code": ""
+    },
+    {
+      "id": "or-evaluate",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: FALSE OR TRUE\nCEASE WORK.\n",
+      "limit": 5,
+      "steps": 5,
+      "output": "true\n",
+      "code": ""
+    },
+    {
+      "id": "protected-true",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nINVISIBLE SIGIL secret AS BOOLEAN BE TRUE\nSIGIL result BE secret AND TRUE\nCEASE WORK.\n",
+      "limit": 7,
+      "steps": 7,
+      "output": "",
+      "code": ""
+    },
+    {
+      "id": "protected-false",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nINVISIBLE SIGIL secret AS BOOLEAN BE FALSE\nSIGIL result BE secret AND TRUE\nCEASE WORK.\n",
+      "limit": 7,
+      "steps": 7,
+      "output": "",
+      "code": ""
+    },
+    {
+      "id": "protected-divisor",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nINVISIBLE SIGIL secret AS INTEGER BE 2\nSAY: 10 / secret\nCEASE WORK.\n",
+      "limit": 20,
+      "steps": 4,
+      "output": "",
+      "code": "C1-R021"
+    },
+    {
+      "id": "loop-no-entry",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nREPEAT WHILE FALSE:\nSAY: 7\nCEASE REPEAT\nCEASE WORK.\n",
+      "limit": 4,
+      "steps": 4,
+      "output": "",
+      "code": ""
+    },
+    {
+      "id": "loop-one-entry",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSIGIL n BE 1\nREPEAT WHILE n > 0:\nn BECOMES n - 1\nCEASE REPEAT\nCEASE WORK.\n",
+      "limit": 16,
+      "steps": 16,
+      "output": "",
+      "code": ""
+    },
+    {
+      "id": "invoke",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK SmallTask:\nSIGIL x BE 1\nCEASE WORK.\nWORK LargeTask:\nSIGIL x BE 1 + 2\nCEASE WORK.\nWORK MAIN:\nSUMMON WORK SmallTask\nCEASE WORK.\n",
+      "limit": 5,
+      "steps": 5,
+      "output": "",
+      "code": ""
+    },
+    {
+      "id": "weave",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK SmallTask:\nSIGIL x BE 1\nCEASE WORK.\nWORK LargeTask:\nSIGIL x BE 1 + 2\nCEASE WORK.\nWORK MAIN:\nWEAVE:\nSUMMON WORK LargeTask\nSUMMON WORK SmallTask\nCEASE WEAVE\nCEASE WORK.\n",
+      "limit": 12,
+      "steps": 12,
+      "output": "",
+      "code": ""
+    },
+    {
+      "id": "choir-even",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK SmallTask:\nSIGIL x BE 1\nCEASE WORK.\nWORK LargeTask:\nSIGIL x BE 1 + 2\nCEASE WORK.\nWORK MAIN:\nCHOIR:\nSUMMON WORK SmallTask\nSUMMON WORK SmallTask\nCEASE CHOIR\nCEASE WORK.\n",
+      "limit": 12,
+      "steps": 12,
+      "output": "",
+      "code": ""
+    },
+    {
+      "id": "choir-no-borrow",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK SmallTask:\nSIGIL x BE 1\nCEASE WORK.\nWORK LargeTask:\nSIGIL x BE 1 + 2\nCEASE WORK.\nWORK MAIN:\nCHOIR:\nSUMMON WORK LargeTask\nSUMMON WORK SmallTask\nCEASE CHOIR\nCEASE WORK.\n",
+      "limit": 14,
+      "steps": 13,
+      "output": "",
+      "code": "C1-R001"
+    },
+    {
+      "id": "choir-remainder-first",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK SmallTask:\nSIGIL x BE 1\nCEASE WORK.\nWORK LargeTask:\nSIGIL x BE 1 + 2\nCEASE WORK.\nWORK MAIN:\nCHOIR:\nSUMMON WORK LargeTask\nSUMMON WORK SmallTask\nCEASE CHOIR\nCEASE WORK.\n",
+      "limit": 15,
+      "steps": 14,
+      "output": "",
+      "code": ""
+    },
+    {
+      "id": "choir-reversed",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK SmallTask:\nSIGIL x BE 1\nCEASE WORK.\nWORK LargeTask:\nSIGIL x BE 1 + 2\nCEASE WORK.\nWORK MAIN:\nCHOIR:\nSUMMON WORK SmallTask\nSUMMON WORK LargeTask\nCEASE CHOIR\nCEASE WORK.\n",
+      "limit": 15,
+      "steps": 13,
+      "output": "",
+      "code": "C1-R001"
+    }
+  ]
+}

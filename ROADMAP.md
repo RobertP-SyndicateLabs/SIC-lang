@@ -1563,3 +1563,73 @@ Next: acquisition economy and governance closure.
 Implementation: e5611b029d99ec6d4769aab6242d8ef59b9e2a71.
 Dependency-specific observation acquisition established.
 Next: observation provenance and freshness closure.
+
+
+## Gate H - Language-first architectural convergence
+
+N3.3c synchronized foundation:
+4aa58db11bdd9e7bf59fa70f692fecfb510d8819.
+
+Advance essential SIC-Lang architecture.
+
+Working sequence:
+
+- H.1: Architectural convergence inventory.
+- H.2: WORK invocation and inheritance reconciliation.
+- H.3: Relative mutation and expression facilities.
+  - H.3.0: Governed information-flow contract.
+  - H.3.1: Associated expression outcomes and propagation.
+  - H.3.2: Establishment and mutation reconciliation.
+  - H.3.3: Protected control and effect contracts.
+  - H.3.4: Differential and adversarial qualification.
+  - Detailed authority: docs/language-design/H30_INFORMATION_GOVERNANCE.md.
+- H.4: Remaining historical capability reconciliation.
+- H.5: Governing and metadata integrity.
+  - H.5a: Inventory metadata and authority boundaries.
+  - H.5b: Associated computational value metadata.
+  - H.5c: Binding governance and authority representation.
+  - H.5d: Copy, return, capture and restoration propagation.
+  - H.5e: Observation provenance and freshness closure.
+  - H.5f: Resource consequence channels.
+  - H.5g: Differential metadata qualification.
+- H.6: CLI and semantic contract convergence.
+  - H.6a: Normative diagnostic registry.
+  - H.6b: Domain and numerical contracts.
+  - H.6c: Abstract resource and cost semantics.
+  - H.6d: Historical/canonical reconciliation.
+  - H.6e: Observable effects and coordination contracts.
+  - H.6f: CLI and development tooling.
+  - H.6g: Legacy transition and retirement criteria.
+  - H.6h: Semantic contract qualification.
+- H.7: Integrated architectural qualification.
+  - H.7a: Permanent unfiltered native and compatible-host gates.
+  - H.7b: Versioned differential and adversarial corpus.
+  - H.7c: Integrated semantic and governance qualification.
+  - H.7d: Independent qualification and Gate I readiness.
+
+Detailed scope and exit obligations:
+docs/language-design/H55_GOVERNING_METADATA_ROADMAP.md.
+
+H.4d.7 qualified for adoption at
+8fa07283014a1e5558ce8ffa52c5955f66a2b7d1.
+Adoption is distinct from candidate-branch advancement.
+Evidence: docs/language-design/H56_H4_QUALIFICATION.md.
+- I: Runic architecture and faithful Distillation.
+
+Consolidate related increments where appropriate.
+Application-specific optimization is nonblocking.
+
+All mandatory pre-release qualification obligations
+remain in force.
+
+## H.5 Q3 independent evidence and H.6a diagnostic convergence
+
+Q3.8-B exact candidate 2508e52f98d65b5e335bb66904fe38c4fefb64a2
+passed the native and independent Linux race/negative-control campaign.
+Historical publication enforcement and conservative reachability remain
+in force. No public release or production migration is authorized.
+
+H.6a begins with a machine-readable source diagnostic identity
+inventory and drift verification, followed by actual emission,
+cause, precedence and boundary-mapping reconciliation.
+Authority: docs/language-design/H60_DIAGNOSTIC_REGISTRY.md.

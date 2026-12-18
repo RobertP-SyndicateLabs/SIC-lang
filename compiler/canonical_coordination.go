@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"sync"
+	"time"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
 )
@@ -35,10 +36,13 @@ func (e *canonicalExecutor) executionStepLimit() int {
 }
 
 type canonicalChoirOutcome struct {
-	steps   int
-	result  sigilEntry
-	present bool
-	aborted any
+	steps        int
+	result       sigilEntry
+	present      bool
+	aborted      any
+	observation  *observationMetadata
+	control      *observationMetadata
+	reachability *observationMetadata
 }
 
 func (e *canonicalExecutor) choir(
@@ -94,7 +98,8 @@ func (e *canonicalExecutor) choir(
 	// No caller ownership or lifetime ledger is
 	// inherited by a task.
 	snapshot := &canonicalFrame{
-		sigils: canonicalChamberSnapshot(frame),
+		sigils:  canonicalChamberSnapshot(frame),
+		context: canonicalContextSnapshot(frame),
 	}
 
 	remaining := e.executionStepLimit() - e.steps
@@ -122,20 +127,26 @@ func (e *canonicalExecutor) choir(
 		}
 
 		child := &canonicalExecutor{
-			lifetime:      e.lifetime,
-			name:          e.name,
-			output:        output,
-			works:         e.works,
-			calls:         e.calls,
-			boundedSteps:  true,
-			stepAllowance: allowance,
-			choirDepth:    e.choirDepth + 1,
+			lifetime:                e.lifetime,
+			name:                    e.name,
+			output:                  output,
+			works:                   e.works,
+			calls:                   e.calls,
+			boundedSteps:            true,
+			stepAllowance:           allowance,
+			choirDepth:              e.choirDepth + 1,
+			observation:             e.observation,
+			controlObservation:      e.controlObservation,
+			reachabilityObservation: e.reachabilityObservation,
 		}
 
 		private := newCanonicalFrame(snapshot)
 
 		defer func() {
 			outcomes[index].steps = child.steps
+			outcomes[index].observation = child.observation
+			outcomes[index].control = child.controlObservation
+			outcomes[index].reachability = child.reachabilityObservation
 
 			// Preserve worker failures and panics for
 			// propagation after collective completion.
@@ -185,6 +196,9 @@ func (e *canonicalExecutor) choir(
 	// Charge actual consumption even on failed groups.
 	for _, outcome := range outcomes {
 		e.steps += outcome.steps
+		e.observation = combineObservationMetadata(e.observation, outcome.observation)
+		e.controlObservation = combineObservationMetadata(e.controlObservation, outcome.control)
+		e.retainObservationReachability(outcome.reachability)
 	}
 
 	if e.steps > e.executionStepLimit() {
@@ -208,7 +222,7 @@ func (e *canonicalExecutor) choir(
 	for _, outcome := range outcomes {
 		if aborted, ok := outcome.aborted.(canonicalAbort); ok {
 			if aborted.err.Code == "C1-R018" {
-				panic(aborted)
+				panic(e.associateCollectiveFailure(aborted))
 			}
 		}
 	}
@@ -218,15 +232,15 @@ func (e *canonicalExecutor) choir(
 	for _, outcome := range outcomes {
 		if aborted, ok := outcome.aborted.(canonicalAbort); ok {
 			if aborted.err.Code == "C1-R001" {
-				panic(aborted)
+				panic(e.associateCollectiveFailure(aborted))
 			}
 		}
 	}
 
 	// Other language failures retain source order.
 	for _, outcome := range outcomes {
-		if outcome.aborted != nil {
-			panic(outcome.aborted)
+		if aborted, ok := outcome.aborted.(canonicalAbort); ok {
+			panic(e.associateCollectiveFailure(aborted))
 		}
 	}
 
@@ -268,6 +282,7 @@ func (e *canonicalExecutor) choir(
 	e.checkLifetime(instruction.Span)
 
 	e.checkObservationPublication(instruction.Span)
+	e.checkChoirPublication(instruction, outcomes, time.Now())
 
 	// All workers and their lifetime cleanup have
 	// completed. Publish collectively in source order.

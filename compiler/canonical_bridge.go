@@ -2,10 +2,9 @@ package compiler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
-	"math"
-	"math/big"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
 )
@@ -19,10 +18,11 @@ const canonicalMaxTextBytes = 4 * 1024 * 1024
 // CanonicalRuntimeError retains original source coordinates.
 // Cause preserves the underlying computational failure.
 type CanonicalRuntimeError struct {
-	Source string
-	Code   string
-	Span   canonical.Span
-	Cause  error
+	Source      string
+	Code        string
+	Span        canonical.Span
+	Cause       error
+	observation *observationMetadata
 }
 
 func (e *CanonicalRuntimeError) Error() string {
@@ -46,7 +46,8 @@ type canonicalAbort struct {
 
 // CanonicalOmen represents an explicitly raised OMEN.
 type CanonicalOmen struct {
-	Name string
+	Name        string
+	observation *observationMetadata
 }
 
 func (e *CanonicalOmen) Error() string {
@@ -60,8 +61,10 @@ func (e *CanonicalOmen) Error() string {
 // No independent numerical or value representation
 // is introduced.
 type canonicalFrame struct {
+	activeOmen *CanonicalOmen
 	ownedCores map[string]bool
-	temporary  map[*canonicalFrame]ephemeralScope
+	context    map[string]bool
+	temporary  bindingLifetime
 	parent     *canonicalFrame
 	sigils     sigilTable
 }
@@ -95,37 +98,28 @@ func canonicalChamberSnapshot(
 }
 
 func (f *canonicalFrame) beginLifetime() {
-	f.temporary = make(
-		map[*canonicalFrame]ephemeralScope,
-	)
+	f.temporary = make(bindingLifetime)
 }
 
 func (f *canonicalFrame) captureTemporary(
 	owner *canonicalFrame,
 	name string,
 ) {
-	ledger := f.temporary[owner]
-
-	if ledger == nil {
-		ledger = make(ephemeralScope)
-		f.temporary[owner] = ledger
-	}
-
-	// Reuse R4's exact predecessor snapshot.
-	ledger.capture(owner.sigils, name)
+	f.temporary.scope(owner.sigils).capture(owner.sigils, name)
 }
 
 func (f *canonicalFrame) restoreLifetime() {
-	for owner, ledger := range f.temporary {
-		// Reuse R4's representation and marker restoration.
-		ledger.restore(owner.sigils)
-	}
+	f.temporary.restore()
 }
 
-type canonicalArgument struct {
+// expressionOutcome keeps the evaluated representation associated with
+// its explicit-flow protection. Arguments transfer this same outcome.
+type expressionOutcome struct {
 	value   sicValue
 	tainted bool
 }
+
+type canonicalArgument = expressionOutcome
 
 // coreFrame locates the nearest enclosing CHAMBER.
 // Ordinary WORK invocation starts a new lexical root.
@@ -163,42 +157,26 @@ func canonicalEntry(value sicValue) sigilEntry {
 	}
 }
 
-// canonicalIntegerQuotient extends existing sicInteger
-// operations with truncated INTEGER division.
-//
-// Legacy floating-point division is not modified.
-func canonicalIntegerQuotient(
-	a, b sicInteger,
-) (sicInteger, error) {
-	if b.sign() == 0 {
-		return sicInteger{}, errIntegerZeroDivisor
-	}
-
-	if a.large == nil && b.large == nil {
-		if !(a.small == math.MinInt64 && b.small == -1) {
-			return integerFromInt64(a.small / b.small), nil
-		}
-	}
-
-	quotient := new(big.Int).Quo(
-		a.bigCopy(),
-		b.bigCopy(),
-	)
-
-	return integerFromBig(quotient)
+// canonicalIntegerQuotient retains the canonical adapter's existing contract.
+func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
+	return a.quo(b)
 }
 
-type canonicalResult struct {
-	present bool
-	value   sicValue
-}
+// Both grammatical pathways use the same computational outcome.
+// Canonical execution accepts only retained typed returns; historical
+// raw text is never implicitly parsed into a canonical value.
+type canonicalResult = executionOutcome
 
 type canonicalExecutor struct {
-	altarOwner    *CanonicalAltarService
-	lifetime      executionLifetime
-	boundedSteps  bool
-	stepAllowance int
-	choirDepth    int
+	altarOwner              *CanonicalAltarService
+	lifetime                executionLifetime
+	boundedSteps            bool
+	stepAllowance           int
+	choirDepth              int
+	observation             *observationMetadata
+	expressionObservation   *observationMetadata
+	controlObservation      *observationMetadata
+	reachabilityObservation *observationMetadata
 
 	name   string
 	output io.Writer
@@ -314,12 +292,17 @@ func (e *canonicalExecutor) fail(
 	span canonical.Span,
 	cause error,
 ) {
+	dependency := e.consequenceObservation()
+	if omen, ok := cause.(*CanonicalOmen); ok {
+		dependency = combineObservationMetadata(dependency, omen.observation)
+	}
 	panic(canonicalAbort{
 		err: &CanonicalRuntimeError{
-			Source: e.name,
-			Code:   code,
-			Span:   span,
-			Cause:  cause,
+			Source:      e.name,
+			Code:        code,
+			Span:        span,
+			Cause:       cause,
+			observation: dependency,
 		},
 	})
 }
@@ -337,17 +320,7 @@ func (e *canonicalExecutor) checkLifetime(
 func (e *canonicalExecutor) tick(
 	span canonical.Span,
 ) {
-	e.checkLifetime(span)
-
-	if e.steps >= e.executionStepLimit() {
-		e.fail(
-			"C1-R001",
-			span,
-			fmt.Errorf("execution step limit exceeded"),
-		)
-	}
-
-	e.steps++
+	e.charge(1, span)
 }
 
 func canonicalValueMatches(
@@ -355,6 +328,10 @@ func canonicalValueMatches(
 	kind string,
 ) bool {
 	switch kind {
+	case "FRACTION":
+		_, ok := value.asFraction()
+		return ok
+
 	case "INTEGER":
 		_, ok := value.asInteger()
 		return ok
@@ -366,9 +343,42 @@ func canonicalValueMatches(
 	case "BOOLEAN":
 		_, ok := value.asBoolean()
 		return ok
+	case "CODEX":
+		return value.kind == valueCodex && value.structured != nil
+	case "LITANY":
+		return value.kind == valueLitany && value.structured != nil
+	case "VOID":
+		return value.kind == valueVoid
 	}
 
 	return false
+}
+
+// canonicalReplacementMatches preserves the
+// representation domain of an existing typed binding.
+// Admission remains instruction-specific.
+func canonicalReplacementMatches(
+	previous sigilEntry,
+	outcome expressionOutcome,
+) bool {
+	return previous.canonical != nil &&
+		previous.canonical.kind == outcome.value.kind
+}
+
+// publishCanonicalBinding publishes an admitted
+// computational outcome through existing common storage.
+func publishCanonicalBinding(
+	owner *canonicalFrame,
+	name string,
+	outcome expressionOutcome,
+	invisible bool,
+) {
+	assignSigilRepresentation(
+		owner.sigils,
+		name,
+		canonicalEntry(outcome.value),
+		invisible || outcome.tainted,
+	)
 }
 
 func (e *canonicalExecutor) establish(
@@ -392,10 +402,10 @@ func (e *canonicalExecutor) establish(
 		)
 	}
 
-	assignSigilRepresentation(
-		frame.sigils,
+	publishCanonicalBinding(
+		frame,
 		name,
-		canonicalEntry(value),
+		expressionOutcome{value: value},
 		invisible,
 	)
 }
@@ -422,6 +432,18 @@ func (e *canonicalExecutor) invoke(
 	work *canonical.Undertaking,
 	arguments []canonicalArgument,
 	span canonical.Span,
+	suppliedSeal ...string,
+) canonicalResult {
+	return e.invokeWithContext(work, arguments, span, nil, nil, false, suppliedSeal...)
+}
+
+func (e *canonicalExecutor) invokeWithContext(
+	work *canonical.Undertaking,
+	arguments []canonicalArgument,
+	span canonical.Span,
+	caller *canonicalFrame,
+	selections []canonical.ContextReference,
+	broad bool,
 	suppliedSeal ...string,
 ) canonicalResult {
 	e.tick(span)
@@ -456,7 +478,7 @@ func (e *canonicalExecutor) invoke(
 	// Authority is the explicitly supplied seal only, held
 	// as a runtime-owned invocationAuthority value and never
 	// placed in SIGIL storage. It is checked by the shared
-	// sealAuthorizes rule used by the legacy runtime.
+	// invocationSealAuthorizes rule used by both grammars.
 	// No implicit authority is inherited by later calls.
 	if work.Sealed {
 		authority := noInvocationAuthority
@@ -465,74 +487,104 @@ func (e *canonicalExecutor) invoke(
 			authority = presentedSeal(suppliedSeal[0])
 		}
 
-		declaration := &WorkDecl{
-			Name:      work.Name,
-			Sealed:    true,
-			SealToken: work.SealToken,
-		}
-
-		if !sealAuthorizes(declaration, authority) {
+		if !invocationSealAuthorizes(
+			work.Sealed, work.SealToken, authority,
+		) {
 			e.fail(
 				"C1-R013",
 				span,
-				&CanonicalOmen{Name: sicOmenSealedWork},
+				&CanonicalOmen{Name: sicOmenSealedWork, observation: e.controlObservation},
 			)
 		}
 	}
 
+	if broad != work.BroadContext ||
+		(broad && (caller == nil || len(selections) != 0 || len(work.Context) != 0 || len(work.RequiredContext) == 0)) ||
+		(!broad && len(work.RequiredContext) != 0) {
+		e.fail("C1-R005", span, fmt.Errorf("invalid contextual acquisition"))
+	}
+
+	incomingControl := e.controlObservation
+	localConvergence := observationWorkConverges(work)
 	frame := newCanonicalFrame(nil)
-	frame.beginLifetime()
-	defer frame.restoreLifetime()
+	if broad {
+		e.realizeBroadDependencies(frame, caller, work.RequiredContext, span)
+	}
+	result, err := executeOwnedWork(func(lifetime bindingLifetime) (executionOutcome, error) {
+		frame.temporary = lifetime
 
-	for i, parameter := range work.Parameters {
-		if !canonicalValueMatches(
-			arguments[i].value, parameter.Type,
-		) {
-			e.fail(
-				"C1-R003",
-				span,
-				fmt.Errorf("argument type mismatch"),
+		for i, parameter := range work.Parameters {
+			if !canonicalValueMatches(
+				arguments[i].value, parameter.Type,
+			) {
+				e.fail(
+					"C1-R003",
+					span,
+					fmt.Errorf("argument type mismatch"),
+				)
+			}
+
+			if _, _, exists := frame.resolve(parameter.Name); exists {
+				e.fail(
+					"C1-R002", parameter.Span,
+					fmt.Errorf("duplicate runtime binding"),
+				)
+			}
+
+			// Type matching above excludes invalid values. Preserve the
+			// lexical duplicate check and transfer protection without
+			// conferring external response-publication eligibility.
+			bindInvocationParameter(
+				frame.sigils,
+				parameter.Name,
+				canonicalEntry(arguments[i].value),
+				arguments[i].tainted,
 			)
 		}
 
-		e.establish(
-			frame,
-			parameter.Name,
-			arguments[i].value,
-			parameter.Span,
-			arguments[i].tainted,
-		)
-	}
+		if !broad {
+			e.realizeInvocationContext(frame, caller, work, selections, span)
+		}
 
-	result := e.passage(work.Body, frame)
+		result := e.passage(work.Body, frame)
 
-	if work.ReturnType != "" {
-		if !result.present {
+		if work.ReturnType != "" {
+			if !result.returned {
+				e.fail(
+					"C1-R006",
+					work.Span,
+					fmt.Errorf("mandatory result missing"),
+				)
+			}
+
+			if !canonicalValueMatches(
+				result.typedValue(),
+				work.ReturnType,
+			) {
+				e.fail(
+					"C1-R003",
+					work.Span,
+					fmt.Errorf("returned value type mismatch"),
+				)
+			}
+		} else if result.returned {
 			e.fail(
 				"C1-R006",
 				work.Span,
-				fmt.Errorf("mandatory result missing"),
+				fmt.Errorf("unexpected returned value"),
 			)
 		}
 
-		if !canonicalValueMatches(
-			result.value,
-			work.ReturnType,
-		) {
-			e.fail(
-				"C1-R003",
-				work.Span,
-				fmt.Errorf("returned value type mismatch"),
-			)
-		}
-	} else if result.present {
-		e.fail(
-			"C1-R006",
-			work.Span,
-			fmt.Errorf("unexpected returned value"),
-		)
+		return result, nil
+	})
+	if err != nil {
+		e.fail("C1-R005", span, err)
 	}
-
+	// A qualified local return has already retained its dependencies.
+	// Release only after successful owned-WORK completion and restoration.
+	if localConvergence {
+		e.controlObservation = incomingControl
+	}
 	return result
 }
 
@@ -546,7 +598,7 @@ func (e *canonicalExecutor) passage(
 			frame,
 		)
 
-		if result.present {
+		if result.returned {
 			return result
 		}
 	}
@@ -558,7 +610,7 @@ func (e *canonicalExecutor) instruction(
 	instruction canonical.Instruction,
 	frame *canonicalFrame,
 ) canonicalResult {
-	e.tick(instruction.Span)
+	e.charge(canonicalInstructionCharge, instruction.Span)
 
 	switch instruction.Kind {
 
@@ -573,14 +625,17 @@ func (e *canonicalExecutor) instruction(
 		return canonicalResult{}
 
 	case canonical.Establishment:
-		value, tainted := e.evaluate(
+		if owner, _, exists := frame.resolve(instruction.Name); exists && owner.context[instruction.Name] {
+			e.fail("C1-R002", instruction.Span, fmt.Errorf("contextual binding cannot be replaced"))
+		}
+		outcome := e.evaluateOutcome(
 			instruction.Expression,
 			frame,
 		)
 
 		if instruction.Type != "" &&
 			!canonicalValueMatches(
-				value, instruction.Type,
+				outcome.value, instruction.Type,
 			) {
 			e.fail(
 				"C1-R003",
@@ -589,7 +644,7 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		invisible := instruction.Invisible || tainted
+		invisible := instruction.Invisible || outcome.tainted
 
 		if instruction.Ephemeral {
 			if frame.temporary == nil {
@@ -604,10 +659,12 @@ func (e *canonicalExecutor) instruction(
 				instruction.Name,
 			)
 
+			if exists && owner.context[instruction.Name] {
+				e.fail("C1-R003", instruction.Span, fmt.Errorf("contextual binding is read-only"))
+			}
 			if !exists {
 				owner = frame
-			} else if previous.canonical == nil ||
-				previous.canonical.kind != value.kind {
+			} else if !canonicalReplacementMatches(previous, outcome) {
 				e.fail(
 					"C1-R003",
 					instruction.Span,
@@ -621,11 +678,11 @@ func (e *canonicalExecutor) instruction(
 				owner, instruction.Name,
 			)
 
-			assignSigilRepresentation(
-				owner.sigils,
+			publishCanonicalBinding(
+				owner,
 				instruction.Name,
-				canonicalEntry(value),
-				invisible,
+				outcome,
+				instruction.Invisible,
 			)
 
 			return canonicalResult{}
@@ -634,7 +691,7 @@ func (e *canonicalExecutor) instruction(
 		e.establish(
 			frame,
 			instruction.Name,
-			value,
+			outcome.value,
 			instruction.Span,
 			invisible,
 		)
@@ -652,12 +709,12 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		value, tainted := e.evaluate(
+		outcome := e.evaluateOutcome(
 			instruction.Expression,
 			frame,
 		)
 
-		if value.kind != previous.canonical.kind {
+		if !canonicalReplacementMatches(previous, outcome) {
 			e.fail(
 				"C1-R003",
 				instruction.Span,
@@ -665,13 +722,14 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
+		if owner.context[instruction.Name] {
+			e.fail("C1-R003", instruction.Span, fmt.Errorf("contextual binding is read-only"))
+		}
+
 		// R4 assignment preserves preexisting invisibility.
-		assignSigilRepresentation(
-			owner.sigils,
-			instruction.Name,
-			canonicalEntry(value),
-			tainted,
-		)
+		if err := publishComputedMutation(e.lifetime, owner.sigils, instruction.Name, canonicalEntry(outcome.value), outcome.tainted); err != nil {
+			e.fail("C1-R018", instruction.Span, err)
+		}
 
 	case canonical.ClaimCore, canonical.ReleaseCore:
 		ownership := frame.coreFrame()
@@ -713,6 +771,7 @@ func (e *canonicalExecutor) instruction(
 		// resolves into the independent snapshot.
 		child := newCanonicalFrame(nil)
 		child.sigils = canonicalChamberSnapshot(frame)
+		child.context = canonicalContextSnapshot(frame)
 		child.ownedCores = make(map[string]bool)
 
 		child.beginLifetime()
@@ -786,12 +845,7 @@ func (e *canonicalExecutor) instruction(
 		var arguments []canonicalArgument
 
 		for _, argument := range instruction.Arguments {
-			value, tainted := e.evaluate(argument, frame)
-
-			arguments = append(arguments, canonicalArgument{
-				value:   value,
-				tainted: tainted,
-			})
+			arguments = append(arguments, e.evaluateOutcome(argument, frame))
 		}
 
 		target := e.works[instruction.Name]
@@ -799,11 +853,10 @@ func (e *canonicalExecutor) instruction(
 		var suppliedSeal []string
 
 		if instruction.Seal != nil {
-			value, _ := e.evaluate(
-				instruction.Seal, frame,
-			)
-
-			credential, ok := value.asText()
+			// Credential consumption is an existing explicit authority operation.
+			// It does not authorize publication or general declassification.
+			outcome := e.evaluateOutcome(instruction.Seal, frame)
+			credential, ok := outcome.value.asText()
 
 			if !ok {
 				e.fail(
@@ -817,12 +870,18 @@ func (e *canonicalExecutor) instruction(
 				suppliedSeal,
 				credential,
 			)
+			// Admission success may depend on the presented credential.
+			e.controlObservation = combineObservationMetadata(e.controlObservation, outcome.value.observation)
+			e.retainObservationReachability(outcome.value.observation)
 		}
 
-		result := e.invoke(
+		result := e.invokeWithContext(
 			target,
 			arguments,
 			instruction.Span,
+			frame,
+			instruction.Context,
+			instruction.BroadContext,
 			suppliedSeal...,
 		)
 
@@ -830,7 +889,7 @@ func (e *canonicalExecutor) instruction(
 
 		// A failed invocation cannot reach publication.
 		if instruction.Capture != "" {
-			if !result.present {
+			if !result.returned {
 				e.fail(
 					"C1-R006",
 					instruction.Span,
@@ -841,7 +900,7 @@ func (e *canonicalExecutor) instruction(
 			e.establish(
 				frame,
 				instruction.Capture,
-				result.value,
+				result.typedValue(),
 				instruction.Span,
 				false,
 			)
@@ -861,14 +920,26 @@ func (e *canonicalExecutor) instruction(
 			)
 		}
 
-		e.checkObservationPublication(instruction.Span)
+		e.checkValueObservationPublication(instruction.Span, value)
 
-		return canonicalResult{
-			present: true,
-			value:   value,
+		return typedExecutionReturn(value)
+
+	case canonical.Suspension:
+		outcome := e.evaluateCanonicalControl(instruction.Expression, frame, instruction.Span)
+		e.retainObservationReachability(outcome.value.observation)
+		duration, err := exactTemporalDuration(e.integer(outcome.value, instruction.Span), instruction.Type)
+		if err != nil {
+			e.fail("C1-R003", instruction.Span, err)
 		}
+		if err := e.lifetime.wait(duration); err != nil {
+			e.fail("C1-R018", instruction.Span, err)
+		}
+		e.checkLifetime(instruction.Span)
 
-	case canonical.Communication:
+	case canonical.Communication, canonical.DiagnosticObservation:
+		if instruction.Kind == canonical.DiagnosticObservation {
+			e.checkObservationPublication(instruction.Span)
+		}
 		value, tainted := e.evaluate(
 			instruction.Expression, frame,
 		)
@@ -893,15 +964,20 @@ func (e *canonicalExecutor) instruction(
 
 		e.checkLifetime(instruction.Span)
 
-		e.checkObservationPublication(instruction.Span)
-
-		if _, err := fmt.Fprintln(
-			e.output, text,
-		); err != nil {
+		e.checkValueObservationPublication(instruction.Span, value)
+		output := e.publicationWriter(instruction.Span, value)
+		var publicationErr error
+		if instruction.Kind == canonical.DiagnosticObservation {
+			publicationErr = publishScribe(e.lifetime, output, text, tainted)
+		} else {
+			_, publicationErr = fmt.Fprintln(output, text)
+		}
+		if publicationErr != nil {
+			e.checkLifetime(instruction.Span)
 			e.fail(
 				"C1-R007",
 				instruction.Span,
-				err,
+				publicationErr,
 			)
 		}
 
@@ -911,6 +987,16 @@ func (e *canonicalExecutor) instruction(
 			frame,
 		)
 
+		// Either completion or recovery can determine whether a write occurs.
+		// Complex passages retain historical coverage until reachability is qualified.
+		dependency := e.observation
+		if failure != nil && len(instruction.Body) == 1 && instruction.Body[0].Kind == canonical.Failure {
+			if omen, ok := failure.Cause.(*CanonicalOmen); ok && failure.Code == "C1-R008" {
+				dependency = omen.observation
+			}
+		}
+		markObservationDestinations(frame, instruction.Body, dependency)
+		markObservationDestinations(frame, instruction.Recovery, dependency)
 		if failure == nil {
 			return result
 		}
@@ -933,20 +1019,29 @@ func (e *canonicalExecutor) instruction(
 			panic(canonicalAbort{err: failure})
 		}
 
+		// Retain explicit consequence provenance. Complex passages still
+		// require the historical fallback until reachability is qualified.
+		e.controlObservation = combineObservationMetadata(e.controlObservation, dependency)
+		e.retainObservationReachability(dependency)
+
 		// The protected lifetime has already unwound.
-		// Recovery executes outside its catch boundary.
-		return e.passage(
-			instruction.Recovery,
-			newCanonicalFrame(frame),
-		)
+		// Recovery executes outside its catch boundary. The matching
+		// consequence is visible only through this lexical recovery frame.
+		recovery := newCanonicalFrame(frame)
+		// The lexical consequence also carries recovery-selection provenance.
+		// Copy rather than mutate a possibly shared error object.
+		active := *omen
+		active.observation = combineObservationMetadata(omen.observation, e.controlObservation)
+		recovery.activeOmen = &active
+		return e.passage(instruction.Recovery, recovery)
 
 	case canonical.Failure:
-		value := e.expression(
+		outcome := e.evaluateCanonicalControl(
 			instruction.Expression,
 			frame,
+			instruction.Span,
 		)
-
-		name, ok := value.asText()
+		name, ok := outcome.value.asText()
 
 		if !ok {
 			e.fail(
@@ -959,35 +1054,75 @@ func (e *canonicalExecutor) instruction(
 		e.fail(
 			"C1-R008",
 			instruction.Span,
-			&CanonicalOmen{Name: name},
+			&CanonicalOmen{Name: name, observation: outcome.value.observation},
 		)
 
 	case canonical.Conditional:
 		for _, branch := range instruction.Branches {
-			if branch.Condition == nil ||
-				e.boolean(
-					e.expression(branch.Condition, frame),
-					branch.Span,
-				) {
-
-				return e.passage(
-					branch.Body,
-					newCanonicalFrame(frame),
+			if canonicalProtectedDependency(
+				branch.Condition, frame,
+			) {
+				return e.executeProtectedConditional(
+					instruction, frame,
 				)
 			}
 		}
 
+		for _, branch := range instruction.Branches {
+			if branch.Condition != nil {
+				e.admitCanonicalControl(
+					branch.Condition,
+					frame,
+					branch.Span,
+				)
+			}
+		}
+
+		incoming := e.controlObservation
+		converges := observationBranchesConverge(instruction.Branches)
+		for _, branch := range instruction.Branches {
+			selected := branch.Condition == nil
+			if !selected {
+				condition := e.evaluateCanonicalControl(branch.Condition, frame, branch.Span)
+				e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
+				e.retainObservationReachability(condition.value.observation)
+				for _, alternative := range instruction.Branches {
+					markObservationDestinations(frame, alternative.Body, e.controlObservation)
+				}
+				selected = e.boolean(condition.value, branch.Span)
+			}
+			if selected {
+				result := e.passage(branch.Body, newCanonicalFrame(frame))
+				if converges && !result.returned {
+					e.controlObservation = incoming
+				}
+				return result
+			}
+		}
+		if converges {
+			e.controlObservation = incoming
+		}
+
 	case canonical.Iteration:
+		incoming := e.controlObservation
+		converges := observationPassageConverges(instruction.Body)
 		for {
 			// Empty bodies cannot bypass the step guard.
 			e.tick(instruction.Span)
 
-			condition := e.expression(
+			condition := e.evaluateCanonicalControl(
 				instruction.Expression,
 				frame,
+				instruction.Span,
 			)
 
-			if !e.boolean(condition, instruction.Span) {
+			e.controlObservation = combineObservationMetadata(e.controlObservation, condition.value.observation)
+			e.retainObservationReachability(condition.value.observation)
+			markObservationDestinations(frame, instruction.Body, e.controlObservation)
+			if !e.boolean(condition.value, instruction.Span) {
+				if converges {
+					e.controlObservation = incoming
+				}
 				break
 			}
 
@@ -996,7 +1131,7 @@ func (e *canonicalExecutor) instruction(
 				newCanonicalFrame(frame),
 			)
 
-			if result.present {
+			if result.returned {
 				return result
 			}
 		}
@@ -1052,7 +1187,11 @@ func (e *canonicalExecutor) integerResult(
 	span canonical.Span,
 ) sicValue {
 	if err != nil {
-		e.fail("C1-R010", span, err)
+		code := "C1-R010"
+		if errors.Is(err, errIntegerLimit) {
+			code = "C1-R001"
+		}
+		e.fail(code, span, err)
 	}
 
 	return valueFromInteger(value)
@@ -1064,33 +1203,203 @@ func (e *canonicalExecutor) evaluate(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
 ) (sicValue, bool) {
-	tainted := false
-
-	value := e.expressionValue(
-		expression, frame, &tainted,
-	)
-
-	return value, tainted
+	outcome := e.evaluateOutcome(expression, frame)
+	return outcome.value, outcome.tainted
 }
 
-// expression is used by non-output control-flow consumers.
-// This explicit-flow model is not an implicit-flow sandbox.
-func (e *canonicalExecutor) expression(
+// evaluateOutcome is the associated expression and argument contract.
+// The pair-returning adapter preserves existing internal callers during
+// convergence. Control-flow consumers must explicitly select the value
+// until the protected-control policy is implemented.
+func (e *canonicalExecutor) evaluateOutcome(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
-) sicValue {
-	value, _ := e.evaluate(expression, frame)
-	return value
+) expressionOutcome {
+	e.admitCanonicalConsequences(expression, frame)
+	previous := e.expressionObservation
+	e.expressionObservation = nil
+	defer func() { e.expressionObservation = previous }()
+	var outcome expressionOutcome
+	outcome.value = e.expressionValue(expression, frame, &outcome.tainted)
+	outcome.value.observation = combineObservationMetadata(outcome.value.observation, e.controlObservation)
+	return outcome
 }
 
+// expressionValue combines only dependencies of evaluated subexpressions.
+// The independent execution summary remains a publication safeguard.
+// Restore the enclosing accumulator on failure as well as success.
 func (e *canonicalExecutor) expressionValue(
 	expression *canonical.Expression,
 	frame *canonicalFrame,
 	tainted *bool,
 ) sicValue {
-	e.tick(expression.Span)
+	parent := e.expressionObservation
+	e.expressionObservation = nil
+	defer func() {
+		e.expressionObservation = combineObservationMetadata(parent, e.expressionObservation)
+	}()
+
+	value := e.expressionValueCore(expression, frame, tainted)
+	e.retainExpressionConsequence(expression, e.expressionObservation)
+	value.observation = combineObservationMetadata(e.expressionObservation, value.observation)
+	e.expressionObservation = value.observation
+	e.observation = combineObservationMetadata(e.observation, value.observation)
+	return value
+}
+
+func (e *canonicalExecutor) expressionValueCore(
+	expression *canonical.Expression,
+	frame *canonicalFrame,
+	tainted *bool,
+) sicValue {
+	e.charge(canonicalExpressionCharge, expression.Span)
 
 	switch expression.Kind {
+
+	case canonical.ExactIntegerExpression:
+		var protected bool
+		value := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional conversion requires governed admission"))
+		}
+		fraction, ok := value.asFraction()
+		if !ok {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("INTEGER conversion requires FRACTION"))
+		}
+		integer, exact := fraction.exactInteger()
+		e.checkLifetime(expression.Span)
+		if !exact {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("fraction is not an exact INTEGER"))
+		}
+		return valueFromInteger(integer)
+
+	case canonical.FractionExpression:
+		var protected bool
+		left := e.expressionValue(expression.Left, frame, &protected)
+		right := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+		}
+		f, err := fractionFromIntegers(e.integer(left, expression.Left.Span), e.integer(right, expression.Right.Span))
+		return e.fractionResult(f, err, expression.Span)
+
+	case canonical.JSONInscriptionExpression:
+		var protected bool
+		operand := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))
+		}
+		result, err := inscribeStructuredJSON(operand, func() {
+			e.checkLifetime(expression.Span)
+		})
+		e.checkLifetime(expression.Span)
+		if err != nil {
+			if errors.Is(err, errStructuredLimit) {
+				e.fail("C1-R001", expression.Span, fmt.Errorf("JSON inscription resource limit exceeded"))
+			}
+			e.fail("C1-R003", expression.Span, fmt.Errorf("unsupported inscription value"))
+		}
+		return valueFromText(result)
+
+	case canonical.StructuredExtractionExpression:
+		var protected bool
+		selector := e.expressionValue(expression.Left, frame, &protected)
+		source := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
+		}
+		var result sicValue
+		var found bool
+		switch source.kind {
+		case valueCodex:
+			name, ok := selector.asText()
+			if !ok {
+				e.fail("C1-R003", expression.Span, fmt.Errorf("CODEX selector requires TEXT"))
+			}
+			result, found = source.codexField(name)
+			if !found {
+				e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "missing_member"})
+			}
+		case valueLitany:
+			index, ok := selector.asInteger()
+			if !ok {
+				e.fail("C1-R003", expression.Span, fmt.Errorf("LITANY selector requires INTEGER"))
+			}
+			// Reject negative or expanded indices before host conversion.
+			if index.sign() >= 0 && index.large == nil && index.small < structuredMaxNodes {
+				result, found = source.litanyItem(int(index.small))
+			}
+			if !found {
+				e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "index_out_of_range"})
+			}
+		default:
+			e.fail("C1-R003", expression.Span, fmt.Errorf("EXTRACT requires CODEX or LITANY"))
+		}
+		e.checkLifetime(expression.Span)
+		if !canonicalValueMatches(result, expression.Value) {
+			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "member_domain_mismatch"})
+		}
+		return result
+
+	case canonical.JSONInterpretationExpression:
+		var protected bool
+		operand := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))
+		}
+		raw, ok := operand.asText()
+		if !ok {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("JSON interpretation requires TEXT"))
+		}
+		result, err := interpretStructuredJSON(raw, func() {
+			e.checkLifetime(expression.Span)
+		})
+		e.checkLifetime(expression.Span)
+		if err != nil {
+			if errors.Is(err, errStructuredLimit) || errors.Is(err, errIntegerLimit) {
+				e.fail("C1-R001", expression.Span, fmt.Errorf("structured resource limit exceeded"))
+			}
+			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "invalid_json"})
+		}
+		if !canonicalValueMatches(result, expression.Value) {
+			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "json_domain_mismatch"})
+		}
+		return result
+
+	case canonical.JSONRefinementExpression:
+		// Check this operand independently of accumulated sibling taint.
+		var protected bool
+		operand := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))
+		}
+		if operand.kind != valueText {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("JSON refinement requires TEXT"))
+		}
+		result, err := refineJSONWithLifetime(e.lifetime, operand.s)
+		e.checkLifetime(expression.Span)
+		if err != nil {
+			e.fail("C1-R008", expression.Span, &CanonicalOmen{Name: "invalid_json"})
+		}
+		if len(result) > canonicalMaxTextBytes {
+			e.fail("C1-R001", expression.Span, fmt.Errorf("TEXT resource limit exceeded"))
+		}
+		return valueFromText(result)
+
+	case canonical.TextOperationExpression:
+		operand := e.expressionValue(expression.Right, frame, tainted)
+		if operand.kind != valueText {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("TEXT operand required"))
+		}
+		result, ok := applyTextOperation(expression.Operator, operand.s)
+		if !ok {
+			e.fail("C1-R009", expression.Span, fmt.Errorf("unsupported TEXT operation"))
+		}
+		if result.kind == valueText && len(result.s) > canonicalMaxTextBytes {
+			e.fail("C1-R001", expression.Span, fmt.Errorf("TEXT resource limit exceeded"))
+		}
+		e.checkLifetime(expression.Span)
+		return result
 
 	case canonical.TextRealizationExpression:
 		operand := e.expressionValue(
@@ -1114,6 +1423,26 @@ func (e *canonicalExecutor) expressionValue(
 		e.checkLifetime(expression.Span)
 
 		return valueFromText(rendered)
+
+	case canonical.OmenPresenceExpression:
+		// Both matching and nonmatching identities convey information.
+		// Preserve the provenance of every consequence examined, without
+		// changing the lexical search or its short-circuit behavior.
+		var dependency *observationMetadata
+		for current := frame; current != nil; current = current.parent {
+			if current.activeOmen == nil {
+				continue
+			}
+			dependency = combineObservationMetadata(dependency, current.activeOmen.observation)
+			if omenIdentityMatches(current.activeOmen.Name, expression.Value) {
+				value := valueFromBoolean(true)
+				value.observation = dependency
+				return value
+			}
+		}
+		value := valueFromBoolean(false)
+		value.observation = dependency
+		return value
 
 	case canonical.ObservationExpression:
 		return e.observationValue(expression)
@@ -1143,20 +1472,19 @@ func (e *canonicalExecutor) expressionValue(
 		)
 
 	case canonical.ReferenceExpression:
-		owner, _, exists := frame.resolve(
-			expression.Value,
-		)
-
-		if exists &&
-			isInvisibleSigil(owner.sigils, expression.Value) {
-			*tainted = true
+		for current := frame; current != nil; current = current.parent {
+			binding := captureSigilBinding(current.sigils, expression.Value)
+			if !binding.existed {
+				continue
+			}
+			if binding.entry.canonical == nil {
+				break
+			}
+			*tainted = *tainted || binding.hadInvisible
+			return *binding.entry.canonical
 		}
 
-		return e.reference(
-			frame,
-			expression.Value,
-			expression.Span,
-		)
+		e.fail("C1-R004", expression.Span, fmt.Errorf("unbound or invalid typed SIGIL"))
 
 	case canonical.UnaryExpression:
 		right := e.expressionValue(expression.Right, frame, tainted)
@@ -1168,6 +1496,21 @@ func (e *canonicalExecutor) expressionValue(
 			)
 
 		case canonical.OpNegate:
+			if right.kind == valueFraction {
+				if *tainted {
+					e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+				}
+				f, ok := right.asFraction()
+				if !ok {
+					e.fail("C1-R003", expression.Span, errFractionInvalid)
+				}
+				n, err := f.numerator.neg()
+				if err != nil {
+					return e.fractionResult(sicFraction{}, err, expression.Span)
+				}
+				result, err := fractionFromIntegers(n, f.denominator)
+				return e.fractionResult(result, err, expression.Span)
+			}
 			value, err := e.integer(
 				right,
 				expression.Span,
@@ -1198,6 +1541,7 @@ func (e *canonicalExecutor) binary(
 	frame *canonicalFrame,
 	tainted *bool,
 ) sicValue {
+	fixedProtectedLogical := canonicalProtectedLogical(expression, frame)
 	left := e.expressionValue(expression.Left, frame, tainted)
 
 	op := expression.Operator
@@ -1205,7 +1549,13 @@ func (e *canonicalExecutor) binary(
 	// Canonical short-circuit evaluation.
 	// Static checking has already inspected both operands.
 	if op == canonical.OpAnd {
+		e.retainObservationReachability(left.observation)
 		if !e.boolean(left, expression.Left.Span) {
+			if fixedProtectedLogical {
+				// Admission proved the skipped operand is a total
+				// BOOLEAN atom. Charge it without executing it.
+				e.charge(canonicalExpressionCharge, expression.Right.Span)
+			}
 			return valueFromBoolean(false)
 		}
 
@@ -1218,7 +1568,11 @@ func (e *canonicalExecutor) binary(
 	}
 
 	if op == canonical.OpOr {
+		e.retainObservationReachability(left.observation)
 		if e.boolean(left, expression.Left.Span) {
+			if fixedProtectedLogical {
+				e.charge(canonicalExpressionCharge, expression.Right.Span)
+			}
 			return valueFromBoolean(true)
 		}
 
@@ -1231,6 +1585,25 @@ func (e *canonicalExecutor) binary(
 	}
 
 	right := e.expressionValue(expression.Right, frame, tainted)
+
+	if left.kind == valueFraction || right.kind == valueFraction {
+		if *tainted {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+		}
+		return e.fractionBinary(left, right, expression)
+	}
+
+	switch op {
+	case canonical.OpContains, canonical.OpStartsWith, canonical.OpEndsWith:
+		a, aText := left.asText()
+		b, bText := right.asText()
+		if !aText || !bText {
+			e.fail("C1-R003", expression.Span, fmt.Errorf("TEXT operands required"))
+		}
+		result, _ := applyTextPredicate(op, a, b)
+		e.checkLifetime(expression.Span)
+		return valueFromBoolean(result)
+	}
 
 	if op == canonical.OpEqual ||
 		op == canonical.OpNotEqual {

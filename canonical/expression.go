@@ -28,6 +28,15 @@ func (p *structuralParser) phrase(words ...string) bool {
 	return true
 }
 
+func (p *structuralParser) contextualTextWord(offset int, word string) bool {
+	index := p.index + offset
+	if index >= len(p.tokens) {
+		return false
+	}
+	token := p.tokens[index]
+	return (token.Kind == Identifier || token.Kind == Keyword) && strings.EqualFold(token.Value, word)
+}
+
 func (p *structuralParser) binaryOperator() expressionOperator {
 	switch p.current().Kind {
 	case Plus:
@@ -52,6 +61,18 @@ func (p *structuralParser) binaryOperator() expressionOperator {
 		return expressionOperator{OpGreaterEqual, 4, 1, true}
 	case LessEq:
 		return expressionOperator{OpLessEqual, 4, 1, true}
+	}
+
+	// Contextual literary predicates preserve identifier spellings
+	// outside the binary operator position.
+	if p.contextualTextWord(0, "CONTAINS") {
+		return expressionOperator{OpContains, 4, 1, true}
+	}
+	if (p.contextualTextWord(0, "BEGINS") || p.contextualTextWord(0, "STARTS")) && p.contextualTextWord(1, "WITH") {
+		return expressionOperator{OpStartsWith, 4, 2, true}
+	}
+	if p.contextualTextWord(0, "ENDS") && p.contextualTextWord(1, "WITH") {
+		return expressionOperator{OpEndsWith, 4, 2, true}
 	}
 
 	switch {
@@ -146,9 +167,197 @@ func (p *structuralParser) expression(
 	return left
 }
 
+// literaryTextPrefix recognizes only unambiguous operand starts.
+// Parenthesized forms remain handled by primary. A contextual
+// infix predicate following a name takes priority over prefix use.
+func (p *structuralParser) literaryTextPrefix() string {
+	if !p.at(Identifier) || p.index+1 >= len(p.tokens) {
+		return ""
+	}
+	name := strings.ToUpper(p.current().Value)
+	switch name {
+	case "EXALT":
+		name = "UPPER"
+	case "HUMBLE":
+		name = "LOWER"
+	case "TRIM", "LENGTH":
+	default:
+		return ""
+	}
+
+	next := p.tokens[p.index+1]
+	switch next.Kind {
+	case Identifier:
+		if p.contextualTextWord(1, "CONTAINS") ||
+			((p.contextualTextWord(1, "BEGINS") ||
+				p.contextualTextWord(1, "STARTS") ||
+				p.contextualTextWord(1, "ENDS")) &&
+				p.contextualTextWord(2, "WITH")) {
+			return ""
+		}
+	case Text, Integer:
+	case Keyword:
+		if next.Value != "TEXT" && next.Value != "TRUE" && next.Value != "FALSE" {
+			return ""
+		}
+	default:
+		return ""
+	}
+	return name
+}
+
+// structuredPrefixStart preserves ordinary contextual identifiers in
+// reference position, including before literary infix predicates.
+func (p *structuralParser) structuredPrefixStart(name string, integerSelector bool) bool {
+	if !p.contextualTextWord(0, name) || p.index+1 >= len(p.tokens) {
+		return false
+	}
+	next := p.tokens[p.index+1]
+	switch next.Kind {
+	case Identifier:
+		return !p.contextualTextWord(1, "CONTAINS") &&
+			!((p.contextualTextWord(1, "BEGINS") ||
+				p.contextualTextWord(1, "STARTS") ||
+				p.contextualTextWord(1, "ENDS")) &&
+				p.contextualTextWord(2, "WITH"))
+	case Text, LParen:
+		return true
+	case Integer:
+		return integerSelector
+	}
+	return false
+}
+
 func (p *structuralParser) prefix(
 	minimum int,
 ) *Expression {
+	if p.word("OMEN") {
+		start := p.take().Span.Start
+		name := p.expect(Text).Value
+		p.expectWord("IS")
+		if !p.contextualTextWord(0, "PRESENT") {
+			p.fail(ExpectedToken, "expected PRESENT after OMEN identity")
+		}
+		p.take()
+		return &Expression{
+			Kind:  OmenPresenceExpression,
+			Value: name,
+			Span:  p.span(start),
+		}
+	}
+
+	// FRACTION construction is contextual; bare FRACTION remains a reference.
+	// Parentheses delimit compound numerator or denominator expressions.
+	if p.structuredPrefixStart("FRACTION", true) ||
+		(p.contextualTextWord(0, "FRACTION") && p.index+3 < len(p.tokens) &&
+			p.tokens[p.index+1].Kind == Minus &&
+			(p.tokens[p.index+2].Kind == Integer || p.tokens[p.index+2].Kind == Identifier) &&
+			p.contextualTextWord(3, "OVER")) {
+		start := p.take().Span.Start
+		left := p.expression(7)
+		if !p.contextualTextWord(0, "OVER") {
+			p.fail(ExpectedToken, "expected OVER in fractional construction")
+		}
+		p.take()
+		right := p.expression(7)
+		return &Expression{
+			Kind:  FractionExpression,
+			Left:  left,
+			Right: right,
+			Span:  p.span(start),
+		}
+	}
+
+	// INSCRIBE produces an explicit serialized representation.
+	if p.structuredPrefixStart("INSCRIBE", true) ||
+		(p.contextualTextWord(0, "INSCRIBE") &&
+			(p.contextualTextWord(1, "TRUE") || p.contextualTextWord(1, "FALSE") || p.contextualTextWord(1, "TEXT"))) {
+		start := p.take().Span.Start
+		right := p.expression(7)
+		p.expectWord("AS")
+		if !p.contextualTextWord(0, "JSON") {
+			p.fail(ExpectedToken, "expected JSON representation")
+		}
+		p.take()
+		return &Expression{
+			Kind:  JSONInscriptionExpression,
+			Right: right,
+			Span:  p.span(start),
+		}
+	}
+
+	// EXTRACT selects a constituent without modifying its source.
+	if p.structuredPrefixStart("EXTRACT", true) {
+		start := p.take().Span.Start
+		selector := p.expression(7)
+		if !p.contextualTextWord(0, "FROM") {
+			p.fail(ExpectedToken, "expected FROM after selector")
+		}
+		p.take()
+		source := p.expression(7)
+		p.expectWord("TO")
+		p.expectWord("YIELD")
+		kind := p.valueType()
+		return &Expression{
+			Kind:  StructuredExtractionExpression,
+			Value: kind,
+			Left:  selector,
+			Right: source,
+			Span:  p.span(start),
+		}
+	}
+
+	// MANIFEST takes an explicitly delimited source expression and
+	// a declared result domain. Preserve ordinary identifier references.
+	if p.structuredPrefixStart("MANIFEST", false) ||
+		p.structuredPrefixStart("INTERPRET", false) {
+		start := p.take().Span.Start
+		right := p.expression(7)
+		p.expectWord("AS")
+		if !p.contextualTextWord(0, "JSON") {
+			p.fail(ExpectedToken, "expected JSON representation")
+		}
+		p.take()
+		p.expectWord("TO")
+		p.expectWord("YIELD")
+		kind := p.valueType()
+		return &Expression{
+			Kind:  JSONInterpretationExpression,
+			Value: kind,
+			Right: right,
+			Span:  p.span(start),
+		}
+	}
+
+	if p.contextualTextWord(0, "REFINE") &&
+		p.contextualTextWord(1, "JSON") &&
+		p.contextualTextWord(2, "FROM") {
+		start := p.take().Span.Start
+		p.take()
+		p.take()
+		p.skipLines()
+		right := p.expression(7)
+		return &Expression{
+			Kind:  JSONRefinementExpression,
+			Right: right,
+			Span:  Span{Start: start, End: right.Span.End},
+		}
+	}
+
+	// Literary prefixes bind as tightly as arithmetic negation.
+	// A following operand on the same line distinguishes the
+	// contextual operator from an ordinary identifier reference.
+	if name := p.literaryTextPrefix(); name != "" {
+		start := p.take().Span.Start
+		right := p.expression(7)
+		return &Expression{
+			Kind:     TextOperationExpression,
+			Operator: name,
+			Right:    right,
+			Span:     Span{Start: start, End: right.Span.End},
+		}
+	}
+
 	switch {
 	case p.word("NOT"):
 		if minimum > 3 {
@@ -195,6 +404,39 @@ func (p *structuralParser) prefix(
 }
 
 func (p *structuralParser) primary() *Expression {
+	if p.at(Identifier) && p.index+1 < len(p.tokens) && p.tokens[p.index+1].Kind == LParen {
+		name := strings.ToUpper(p.current().Value)
+		switch name {
+		case "EXALT":
+			name = "UPPER"
+		case "HUMBLE":
+			name = "LOWER"
+		}
+		if TextOperationArity(name) == 1 {
+			start := p.take().Span.Start
+			p.expect(LParen)
+			p.groups++
+			operand := p.expression(1)
+			p.skipLines()
+			end := p.expect(RParen).Span.End
+			p.groups--
+			return &Expression{Kind: TextOperationExpression, Operator: name, Right: operand, Span: Span{Start: start, End: end}}
+		}
+	}
+	if p.word("INTEGER") {
+		start := p.take().Span.Start
+		p.expect(LParen)
+		p.groups++
+		operand := p.expression(1)
+		p.skipLines()
+		end := p.expect(RParen).Span.End
+		p.groups--
+		return &Expression{
+			Kind:  ExactIntegerExpression,
+			Right: operand,
+			Span:  Span{Start: start, End: end},
+		}
+	}
 	if p.word("TEXT") {
 		start := p.take().Span.Start
 

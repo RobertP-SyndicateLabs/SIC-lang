@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
 )
@@ -15,11 +16,21 @@ func canonicalRouteComputation(
 	executor *canonicalExecutor,
 	route canonical.AltarRoute,
 	environment sigilTable,
-) (body string, err error) {
+) (string, error) {
+	body, _, err := canonicalRouteComputationAssociated(executor, route, environment)
+	return body, err
+}
+
+func canonicalRouteComputationAssociated(
+	executor *canonicalExecutor,
+	route canonical.AltarRoute,
+	environment sigilTable,
+) (body string, dependency *observationMetadata, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			if failure, ok := recovered.(canonicalAbort); ok {
 				body = ""
+				dependency = failure.err.observation
 				err = failure.err
 				return
 			}
@@ -59,7 +70,7 @@ func canonicalRouteComputation(
 
 		executor.checkLifetime(route.Span)
 
-		return text, nil
+		return text, executor.valuePublicationDependency(value), nil
 	}
 
 	work := executor.works[route.Work]
@@ -68,6 +79,8 @@ func canonicalRouteComputation(
 		route.Work == "MAIN" ||
 		work.Sealed ||
 		len(work.Parameters) != 0 ||
+		len(work.Context) != 0 ||
+		work.BroadContext || len(work.RequiredContext) != 0 ||
 		work.ReturnType != "TEXT" {
 		executor.fail(
 			"C1-R005",
@@ -80,7 +93,7 @@ func canonicalRouteComputation(
 		work, nil, route.Span,
 	)
 
-	if !result.present {
+	if !result.returned {
 		executor.fail(
 			"C1-R006",
 			route.Span,
@@ -88,7 +101,7 @@ func canonicalRouteComputation(
 		)
 	}
 
-	text, ok := result.value.asText()
+	text, ok := result.typedValue().asText()
 
 	if !ok {
 		executor.fail(
@@ -100,7 +113,7 @@ func canonicalRouteComputation(
 
 	executor.checkLifetime(route.Span)
 
-	return text, nil
+	return text, executor.valuePublicationDependency(result.typedValue()), nil
 }
 
 // newCanonicalRouteHandler captures only immutable
@@ -159,43 +172,27 @@ func newCanonicalRouteHandler(
 			works:    works,
 		}
 
-		body, err := canonicalRouteComputation(
+		body, dependency, err := canonicalRouteComputationAssociated(
 			executor, route, environment,
 		)
 
-		if altarLifetimeTerminated(
-			w, request, lifetime, err,
-		) {
+		if canonicalAltarConsequenceHandled(w, request, lifetime, err) {
 			return
 		}
 
-		if err != nil {
-			http.Error(
-				w,
-				"internal error",
-				http.StatusInternalServerError,
+		publication := assessCanonicalAltarPublication(
+			executor, dependency, time.Now(),
+		)
+		if publication.err != nil {
+			canonicalAltarConsequenceHandled(
+				w, request, lifetime, publication.err,
 			)
-
-			return
-		}
-
-		if err := observationPublicationError(
-			lifetime.ctx,
-		); err != nil {
-			if !altarLifetimeTerminated(
-				w, request, lifetime, err,
-			) {
-				http.Error(
-					w, "internal error",
-					http.StatusInternalServerError,
-				)
-			}
 			return
 		}
 
 		deliverGovernedAltarResponse(
 			w, request, lifetime,
-			body, environment,
+			body, environment, publication.dependency,
 		)
 	}
 }

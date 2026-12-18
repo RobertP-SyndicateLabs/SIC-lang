@@ -1,0 +1,16 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL Transformation.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK MAIN:
+
+    SIGIL capacity AS INTEGER BE 120
+    SIGIL demand AS INTEGER BE 85
+
+    capacity BECOMES capacity - demand
+
+    SAY: capacity
+
+CEASE WORK.

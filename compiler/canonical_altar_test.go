@@ -44,7 +44,7 @@ func canonicalAltarSource(
         ROUTE GET "/failure" TO WORK Failure
     CEASE ALTAR
 
-    SET reading TO "UPDATED"
+    reading BECOMES "UPDATED"
     SAY: "MAIN COMPLETE"
 CEASE WORK.
 

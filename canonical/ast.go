@@ -13,18 +13,29 @@ type Manuscript struct {
 }
 
 type Undertaking struct {
-	Sealed     bool
-	SealToken  string
-	Name       string
-	Parameters []Parameter
-	ReturnType string
-	Body       []Instruction
-	Span       Span
+	BroadContext    bool
+	RequiredContext []Parameter
+	Sealed          bool
+	SealToken       string
+	Name            string
+	Parameters      []Parameter
+	Context         []Parameter
+	ReturnType      string
+	Body            []Instruction
+	Span            Span
 }
 
 type Parameter struct {
+	Name    string
+	Type    string
+	Span    Span
+	ToAlter bool
+}
+
+// ContextReference selects a named caller binding without
+// evaluating or coercing its representation.
+type ContextReference struct {
 	Name string
-	Type string
 	Span Span
 }
 
@@ -40,6 +51,9 @@ const (
 	Iteration     InstructionKind = "REPEAT"
 	Failure       InstructionKind = "RAISE_OMEN"
 )
+
+const Suspension InstructionKind = "AWAIT"
+const DiagnosticObservation InstructionKind = "SCRIBE"
 
 const LifetimeBlock InstructionKind = "EPHEMERAL_BLOCK"
 
@@ -77,20 +91,22 @@ type AltarRoute struct {
 }
 
 type Instruction struct {
-	Altar      *AltarDeclaration
-	Recovery   []Instruction
-	Seal       *Expression
-	Invisible  bool
-	Ephemeral  bool
-	Kind       InstructionKind
-	Name       string
-	Type       string
-	Expression *Expression
-	Arguments  []*Expression
-	Capture    string
-	Branches   []Branch
-	Body       []Instruction
-	Span       Span
+	BroadContext bool
+	Altar        *AltarDeclaration
+	Recovery     []Instruction
+	Seal         *Expression
+	Invisible    bool
+	Ephemeral    bool
+	Kind         InstructionKind
+	Name         string
+	Type         string
+	Expression   *Expression
+	Arguments    []*Expression
+	Context      []ContextReference
+	Capture      string
+	Branches     []Branch
+	Body         []Instruction
+	Span         Span
 }
 
 // A nil Condition identifies a final OTHERWISE branch.
@@ -103,8 +119,16 @@ type Branch struct {
 type ExpressionKind string
 
 const ObservationExpression ExpressionKind = "OBSERVATION"
+const OmenPresenceExpression ExpressionKind = "OMEN_PRESENCE"
+const FractionExpression ExpressionKind = "FRACTION_CONSTRUCTION"
+const ExactIntegerExpression ExpressionKind = "EXACT_INTEGER_CONVERSION"
 
 const TextRealizationExpression ExpressionKind = "TEXT_REALIZATION"
+const TextOperationExpression ExpressionKind = "TEXT_OPERATION"
+const JSONRefinementExpression ExpressionKind = "JSON_REFINEMENT"
+const JSONInterpretationExpression ExpressionKind = "JSON_INTERPRETATION"
+const StructuredExtractionExpression ExpressionKind = "STRUCTURED_EXTRACTION"
+const JSONInscriptionExpression ExpressionKind = "JSON_INSCRIPTION"
 
 const (
 	IntegerExpression   ExpressionKind = "INTEGER"
@@ -140,6 +164,10 @@ const (
 	OpLess         = "LESS"
 	OpGreaterEqual = "GREATER_OR_EQUAL"
 	OpLessEqual    = "LESS_OR_EQUAL"
+
+	OpContains   = "CONTAINS"
+	OpStartsWith = "STARTS_WITH"
+	OpEndsWith   = "ENDS_WITH"
 
 	OpNot = "NOT"
 	OpAnd = "AND"

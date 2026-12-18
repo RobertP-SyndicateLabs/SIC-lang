@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "say-before-failure",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: \"retained\"\nSAY: 1 / 0\nSAY: \"later\"\nCEASE WORK.\n",
+      "output": "retained\n",
+      "code": "C1-R010",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "scribe-distinct",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSCRIBE: \"probe\"\nSAY: \"done\"\nCEASE WORK.\n",
+      "output": "[SIC SCRIBE] probe\ndone\n",
+      "code": "",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "protected-output",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nINVISIBLE SIGIL hidden AS TEXT BE \"PRIVATE\"\nSAY: hidden\nSCRIBE: hidden\nCEASE WORK.\n",
+      "output": "[REDACTED]\n[SIC SCRIBE] [REDACTED]\n",
+      "code": "",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "protected-result",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK PrivateValue MUST YIELD TEXT:\nINVISIBLE SIGIL hidden BE \"PRIVATE\"\nBESTOW hidden\nCEASE WORK.\nWORK MAIN:\nSUMMON WORK PrivateValue TO YIELD SIGIL result\nSAY: result\nCEASE WORK.\n",
+      "output": "",
+      "code": "C1-R012",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "public-result",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK PublicValue MUST YIELD INTEGER:\nBESTOW 35\nCEASE WORK.\nWORK MAIN:\nSUMMON WORK PublicValue TO YIELD SIGIL result\nSAY: result\nCEASE WORK.\n",
+      "output": "35\n",
+      "code": "",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "unhandled",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: \"before\"\nRAISE OMEN \"failure\"\nCEASE WORK.\n",
+      "output": "before\n",
+      "code": "C1-R008",
+      "omen": "failure",
+      "order": "exact"
+    },
+    {
+      "id": "restore-normal",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSIGIL capacity BE 120\nOMEN \"failure\":\nEPHEMERAL SIGIL capacity BE 5\nSAY: capacity\nFALLS TO RUIN:\nSAY: capacity\nCEASE OMEN\nSAY: capacity\nCEASE WORK.\n",
+      "output": "5\n120\n",
+      "code": "",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "restore-recover",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSIGIL capacity BE 120\nOMEN \"failure\":\nEPHEMERAL SIGIL capacity BE 5\nRAISE OMEN \"failure\"\nFALLS TO RUIN:\nSAY: capacity\nCEASE OMEN\nSAY: capacity\nCEASE WORK.\n",
+      "output": "120\n120\n",
+      "code": "",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "mismatch",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSIGIL capacity BE 120\nOMEN \"failure\":\nEPHEMERAL SIGIL capacity BE 5\nRAISE OMEN \"other\"\nFALLS TO RUIN:\nSAY: capacity\nCEASE OMEN\nSAY: capacity\nCEASE WORK.\n",
+      "output": "",
+      "code": "C1-R008",
+      "omen": "other",
+      "order": "exact"
+    },
+    {
+      "id": "arithmetic-escapes",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSIGIL capacity BE 120\nOMEN \"failure\":\nEPHEMERAL SIGIL capacity BE 5\nSAY: 1 / 0\nFALLS TO RUIN:\nSAY: capacity\nCEASE OMEN\nSAY: capacity\nCEASE WORK.\n",
+      "output": "",
+      "code": "C1-R010",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "weave-writes",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK FirstTask:\nSAY: \"one\"\nCEASE WORK.\nWORK SecondTask:\nSAY: \"two\"\nCEASE WORK.\nWORK MAIN:\nWEAVE:\nSUMMON WORK SecondTask\nSUMMON WORK FirstTask\nCEASE WEAVE\nCEASE WORK.\n",
+      "output": "two\none\n",
+      "code": "",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "choir-writes",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK FirstTask:\nSAY: \"one\"\nCEASE WORK.\nWORK SecondTask:\nSAY: \"two\"\nCEASE WORK.\nWORK MAIN:\nCHOIR:\nSUMMON WORK SecondTask\nSUMMON WORK FirstTask\nCEASE CHOIR\nCEASE WORK.\n",
+      "output": "one\ntwo\n",
+      "code": "",
+      "omen": "",
+      "order": "unordered-lines"
+    },
+    {
+      "id": "choir-first_failure",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK FirstTask:\nRAISE OMEN \"first_failure\"\nCEASE WORK.\nWORK SecondTask:\nRAISE OMEN \"second_failure\"\nCEASE WORK.\nWORK MAIN:\nCHOIR:\nSUMMON WORK FirstTask\nSUMMON WORK SecondTask\nCEASE CHOIR\nCEASE WORK.\n",
+      "output": "",
+      "code": "C1-R008",
+      "omen": "first_failure",
+      "order": "exact"
+    },
+    {
+      "id": "choir-second_failure",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK FirstTask:\nRAISE OMEN \"first_failure\"\nCEASE WORK.\nWORK SecondTask:\nRAISE OMEN \"second_failure\"\nCEASE WORK.\nWORK MAIN:\nCHOIR:\nSUMMON WORK SecondTask\nSUMMON WORK FirstTask\nCEASE CHOIR\nCEASE WORK.\n",
+      "output": "",
+      "code": "C1-R008",
+      "omen": "second_failure",
+      "order": "exact"
+    },
+    {
+      "id": "altar-owner-preflight",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: \"early\"\nALTAR AT \"127.0.0.1:0\":\nROUTE GET \"/health\" TO ANSWER \"READY\"\nCEASE ALTAR\nCEASE WORK.\n",
+      "output": "",
+      "code": "C1-R019",
+      "omen": "",
+      "order": "exact"
+    },
+    {
+      "id": "observation-denied",
+      "source": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Effects.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSAY: \"before\"\nSAY: OBSERVE \"memory.available\"\nCEASE WORK.\n",
+      "output": "before\n",
+      "code": "C1-R020",
+      "omen": "",
+      "order": "exact"
+    }
+  ]
+}

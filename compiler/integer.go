@@ -255,6 +255,39 @@ func (v sicInteger) neg() (sicInteger, error) {
 	return integerFromBig(n)
 }
 
+// quo computes the exact truncated INTEGER quotient without float promotion.
+func (v sicInteger) quo(w sicInteger) (sicInteger, error) {
+	if w.sign() == 0 {
+		return sicInteger{}, errIntegerZeroDivisor
+	}
+
+	if v.large == nil && w.large == nil {
+		if !(v.small == math.MinInt64 && w.small == -1) {
+			return integerFromInt64(v.small / w.small), nil
+		}
+	}
+
+	return integerFromBig(new(big.Int).Quo(v.bigCopy(), w.bigCopy()))
+}
+
+// exactFloat64 is an explicit compatibility conversion. A rounded or
+// non-finite result is not an exact representation of an INTEGER.
+func (v sicInteger) exactFloat64() (float64, bool) {
+	if v.large == nil {
+		f := float64(v.small)
+		if f >= 9223372036854775808.0 || int64(f) != v.small {
+			return 0, false
+		}
+		return f, true
+	}
+
+	f, accuracy := v.bigCopy().Float64()
+	if accuracy != big.Exact || math.IsInf(f, 0) {
+		return 0, false
+	}
+	return f, true
+}
+
 // rem uses truncated-quotient remainder semantics.
 // A nonzero remainder has the sign of the dividend.
 func (v sicInteger) rem(w sicInteger) (sicInteger, error) {

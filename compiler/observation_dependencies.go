@@ -151,6 +151,14 @@ func (s *observationScope) valueFor(
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	return s.valueForDependencyLocked(ctx, identity, required)
+}
+
+func (s *observationScope) valueForDependencyLocked(
+	ctx context.Context,
+	identity string,
+	required observationDependencies,
+) (sicValue, error) {
 	observed, err := s.obtainDependenciesLocked(
 		ctx, required,
 	)
@@ -159,5 +167,10 @@ func (s *observationScope) valueFor(
 		return sicValue{}, err
 	}
 
-	return observed.value(identity)
+	value, err := observed.value(identity)
+	if err != nil {
+		return sicValue{}, err
+	}
+	value.observation = newObservationMetadata(observed.provenance, observed.snapshot.started, s.authorization.maximumAge, required != 0)
+	return value, nil
 }

@@ -191,8 +191,15 @@ func TestNumericalConversionContainment(t *testing.T) {
 			name:       "Confidentiality/RemainderOverflow",
 			setup:      protected,
 			expression: `(9223372036854775808 * LENGTH(secret)) % "3"`,
-			diagnostic: remainderError,
+			// Protected arithmetic is rejected before magnitude-dependent conversion.
+			diagnostic: errProtectedHistoricalArithmetic.Error(),
 			forbidden:  "138350580552821637120",
+		},
+		{
+			name:       "Confidentiality/RemainderWithinRange",
+			setup:      `LET INVISIBLE SIGIL secret BE "".`,
+			expression: `(9223372036854775808 * LENGTH(secret)) % "3"`,
+			diagnostic: errProtectedHistoricalArithmetic.Error(),
 		},
 		{
 			name:       "Confidentiality/SafeMixedAddition",

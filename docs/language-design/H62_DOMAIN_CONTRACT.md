@@ -1,0 +1,75 @@
+# H.6b - Canonical domain and numerical contract
+
+Candidate convergence contract, not a release or adoption on main/develop.
+The JSON companion is a machine-consumable manuscript corpus: concatenate
+manuscript_header, body, and manuscript_footer; compare exact output bytes,
+admission stage, diagnostic identity, and named consequence where specified.
+The native compiler test consumes the same corpus rather than duplicating
+the expected answers in a second table.
+
+## Domain identity
+
+INTEGER, FRACTION, BOOLEAN (preferred source spelling TRUTH), TEXT,
+CODEX, LITANY and VOID are separately typed. No implicit cross-domain
+numeric promotion, truthiness, parsing, or rendering is admitted.
+FLOAT remains an internal compatibility representation; INVALID is not
+a domain value. A fraction of 1/1 is not an INTEGER of 1. A TEXT of "1"
+is not an INTEGER of 1. Observation metadata is excluded from identity.
+Binding identity, authority, visibility and lifetime are independent
+of the retained domain and its rendering.
+
+## Exact numerical semantics
+
+INTEGER uses signed exact mathematics, not a machine-word wrapping
+arithmetic contract. Division truncates toward zero. For nonzero b,
+a = (a / b) * b + (a % b), and a nonzero remainder has the sign of a.
+Zero divisor and remainder failures use C1-R010.
+FRACTION normalizes to lowest terms with positive denominator and zero
+as 0/1. Same-domain arithmetic and comparison remain exact.
+INTEGER(fraction) is explicit and rejects a non-whole result with
+C1-R003. FRACTION remainder and mixed INTEGER/FRACTION arithmetic
+are not admitted. TEXT(integer) explicitly realizes the decimal form.
+
+## Structured identity and inscription
+
+TEXT equality preserves exact sequences without normalization. LENGTH
+counts Unicode scalar values, not bytes or grapheme clusters. Case
+transformations, trim and case-sensitive predicates retain the existing
+implementation's Unicode semantics; a target-independent Unicode data
+version remains to be pinned before faithful cross-target distillation.
+
+CODEX identity is independent of insertion order and compares decoded
+keys and recursively typed members. Duplicate decoded keys are rejected.
+LITANY identity is order-dependent; its INTEGER selector is zero-based.
+VOID is the single null domain. These three domains do not implicitly
+render through SAY; INSCRIBE ... AS JSON explicitly produces retained
+TEXT. Structured JSON does not approximate decimals or exponent
+numbers to INTEGER, nor serialize arbitrary FRACTION or FLOAT values.
+JSON interpretation and inscription preserve the supported exact
+scalar domains. JSON refinement's historical compatibility is H.6d.
+
+Missing keys, out-of-range indices, extraction domain mismatches,
+invalid JSON, and interpretation domain mismatches retain named
+C1-R008 consequences. Admission and execution diagnostics are separate.
+
+## Boundaries and qualification
+
+Current implementation bounds (not final language-wide limits):
+INTEGER magnitude 65536 bits; normalized FRACTION components use the
+same magnitude bound; structured depth 64, nodes 65536, and byte
+ceiling 4194304; canonical TEXT ceiling 4194304 bytes. H.6c must
+reconcile abstract charges and operation-specific limit precedence.
+This phase does not prescribe host allocation, instruction counts,
+physical timing, transport encoding equivalence, or universal bounds.
+
+The corpus exercises 48 manuscripts across seven domains. Additional
+native checks exercise typed identity, observation separation, ownership,
+round-trip fidelity, rejected internal domains, and selected ceilings.
+These specimens do not exhaust all values, operators, Unicode cases,
+resource limits or protected admission paths. Existing H.5 and H.6a
+tests remain required. Production acquisition, historical publication
+and conservative reachability enforcement remain untouched.
+
+No new source spelling, domain, operator or coercion is authorized.
+The current qualified behavior is the starting point for semantic
+convergence, not a proof of every future distillation target.

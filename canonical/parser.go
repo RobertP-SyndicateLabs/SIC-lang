@@ -207,6 +207,44 @@ func (p *structuralParser) optionalWord(word string) bool {
 	return false
 }
 
+// optionalDrawingUpon recognizes a contextual phrase only at a clause
+// boundary. Neither component becomes a globally reserved keyword.
+func (p *structuralParser) optionalDrawingUpon() bool {
+	saved := p.index
+	p.skipLines()
+
+	if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "DRAWING") {
+		p.index = saved
+		return false
+	}
+
+	p.take()
+	if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "UPON") {
+		p.fail(ExpectedToken, "expected UPON after DRAWING")
+	}
+	p.take()
+	return true
+}
+
+// VISIBLE SIGILS is contextual vocabulary, not globally reserved.
+func (p *structuralParser) optionalVisibleSigils() bool {
+	if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "VISIBLE") {
+		return false
+	}
+	p.take()
+	if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "SIGILS") {
+		p.fail(ExpectedToken, "expected SIGILS after VISIBLE")
+	}
+	p.take()
+	return true
+}
+
+func (p *structuralParser) contextReference() ContextReference {
+	start := p.expectWord("SIGIL").Span.Start
+	name := p.expect(Identifier).Value
+	return ContextReference{Name: name, Span: p.span(start)}
+}
+
 func (p *structuralParser) manuscript() *Manuscript {
 	p.skipLines()
 	start := p.current().Span.Start
@@ -268,6 +306,18 @@ func (p *structuralParser) manuscript() *Manuscript {
 }
 
 func (p *structuralParser) valueType() string {
+	if p.at(Identifier) {
+		switch strings.ToUpper(p.current().Value) {
+		case "CODEX", "LITANY", "VOID", "FRACTION":
+			return strings.ToUpper(p.take().Value)
+		}
+	}
+	// TRUTH is the preferred source spelling. Preserve the established
+	// normalized logical identity for compatibility and execution.
+	if p.at(Identifier) && strings.EqualFold(p.current().Value, "TRUTH") {
+		p.take()
+		return "BOOLEAN"
+	}
 	if p.word("INTEGER") ||
 		p.word("TEXT") ||
 		p.word("BOOLEAN") {
@@ -313,6 +363,46 @@ func (p *structuralParser) undertaking() Undertaking {
 
 			p.take()
 			p.skipLines()
+		}
+	}
+
+	if p.optionalDrawingUpon() {
+		p.skipLines()
+		if p.optionalVisibleSigils() {
+			result.BroadContext = true
+			if !p.optionalWord("MUST") {
+				p.fail(ExpectedToken, "expected MUST KNOW after broad context")
+			}
+			if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "KNOW") {
+				p.fail(ExpectedToken, "expected KNOW after MUST")
+			}
+			p.take()
+			p.skipLines()
+			for {
+				dependency := p.parameter()
+				if p.optionalWord("TO") {
+					if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "ALTER") {
+						p.fail(ExpectedToken, "expected ALTER after TO")
+					}
+					p.take()
+					dependency.ToAlter = true
+				}
+				result.RequiredContext = append(result.RequiredContext, dependency)
+				if !p.at(Comma) {
+					break
+				}
+				p.take()
+				p.skipLines()
+			}
+		} else {
+			for {
+				result.Context = append(result.Context, p.parameter())
+				if !p.at(Comma) {
+					break
+				}
+				p.take()
+				p.skipLines()
+			}
 		}
 	}
 
@@ -385,6 +475,19 @@ func (p *structuralParser) closePassage(owner string) {
 	p.take()
 }
 
+// becomesMutation recognizes the contextual mutation
+// introduction without consuming either token.
+func (p *structuralParser) becomesMutation() bool {
+	if !p.at(Identifier) || p.index+1 >= len(p.tokens) {
+		return false
+	}
+
+	next := p.tokens[p.index+1]
+
+	return next.Kind == Identifier &&
+		strings.EqualFold(next.Value, "BECOMES")
+}
+
 func (p *structuralParser) instruction() Instruction {
 	start := p.current().Span.Start
 	var result Instruction
@@ -447,13 +550,27 @@ func (p *structuralParser) instruction() Instruction {
 			result.Expression = p.expression(1)
 		}
 
-	case p.word("SET"):
-		p.take()
+	case p.becomesMutation():
 		result.Kind = Mutation
 		result.Name = p.expect(Identifier).Value
-		p.expectWord("TO")
+
+		if !p.at(Identifier) ||
+			!strings.EqualFold(p.current().Value, "BECOMES") {
+			p.fail(
+				ExpectedToken,
+				"expected BECOMES after mutation destination",
+			)
+		}
+
+		p.take()
 		p.skipLines()
 		result.Expression = p.expression(1)
+
+	case p.word("SET"):
+		p.fail(
+			UnexpectedToken,
+			"canonical mutation uses destination BECOMES expression instead of SET destination TO expression",
+		)
 
 	case p.word("CHOIR"):
 		p.take()
@@ -521,6 +638,28 @@ func (p *structuralParser) instruction() Instruction {
 		p.take()
 		result.Kind = Return
 		p.skipLines()
+		result.Expression = p.expression(1)
+
+	case p.contextualTextWord(0, "AWAIT"):
+		p.take()
+		result.Kind = Suspension
+		result.Expression = p.expression(1)
+		unit := strings.ToUpper(p.current().Value)
+		switch unit {
+		case "NANOSECOND", "NANOSECONDS", "MICROSECOND", "MICROSECONDS",
+			"MILLISECOND", "MILLISECONDS", "SECOND", "SECONDS",
+			"MINUTE", "MINUTES", "HOUR", "HOURS":
+			result.Type = strings.TrimSuffix(unit, "S")
+			p.take()
+		default:
+			p.fail(ExpectedToken, "expected explicit temporal unit")
+		}
+
+	case p.contextualTextWord(0, "SCRIBE"):
+		p.take()
+		p.expect(Colon)
+		p.skipLines()
+		result.Kind = DiagnosticObservation
 		result.Expression = p.expression(1)
 
 	case p.word("SAY"):
@@ -641,6 +780,22 @@ func (p *structuralParser) invocation() Instruction {
 				p.expectWord("SEAL")
 				p.skipLines()
 				result.Seal = p.sealArgument()
+			}
+		}
+	}
+
+	if p.optionalDrawingUpon() {
+		p.skipLines()
+		if p.optionalVisibleSigils() {
+			result.BroadContext = true
+		} else {
+			for {
+				result.Context = append(result.Context, p.contextReference())
+				if !p.at(Comma) {
+					break
+				}
+				p.take()
+				p.skipLines()
 			}
 		}
 	}

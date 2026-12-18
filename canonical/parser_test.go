@@ -102,7 +102,7 @@ func TestCanonicalTypedEstablishment(t *testing.T) {
 		t,
 		manuscriptWith(
 			"SIGIL power AS INTEGER BE 100\n"+
-				"SET power TO 150",
+				"power BECOMES 150",
 		),
 	)
 
@@ -270,7 +270,7 @@ func TestCanonicalParserLineEndingEquivalence(t *testing.T) {
 func TestCanonicalCaseHandling(t *testing.T) {
 	source := manuscriptWith(
 		"sigil Power be 100\n" +
-			"set Power to 150\n" +
+			"Power becomes 150\n" +
 			"say: Power",
 	)
 
@@ -424,7 +424,7 @@ func TestCanonicalParserSemanticBoundary(t *testing.T) {
 	// Its rejection belongs to semantic validation.
 	result := mustParse(
 		t,
-		manuscriptWith("SET undeclared TO 10"),
+		manuscriptWith("undeclared BECOMES 10"),
 	)
 
 	if result.Works[0].Body[0].Kind != Mutation {

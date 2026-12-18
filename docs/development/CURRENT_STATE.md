@@ -1571,3 +1571,34 @@ Partial Observatory reporting qualified.
 Implementation: e5611b029d99ec6d4769aab6242d8ef59b9e2a71.
 255 tracked files; 112 permanent reports; 13 manifests.
 Architecture B adopted; Architecture C rejected.
+
+
+## Gate H development standing
+
+Architecture baseline:
+4aa58db11bdd9e7bf59fa70f692fecfb510d8819.
+
+255 tracked files, 112 permanent reports, 13 manifests
+at the synchronized N3.3c checkpoint.
+
+Language-first architectural convergence is current.
+
+Observation boundary investigation demonstrated
+132 expired-dependent responses accepted across
+33 trials. General semantic resolution remains open.
+
+Next: WORK invocation and inheritance reconciliation.
+
+## H.5 Q3 independent evidence checkpoint / H.6a-I
+
+Exact Q3.8-B candidate: 2508e52f98d65b5e335bb66904fe38c4fefb64a2.
+Independent GitHub Actions run 50216674202 succeeded on Linux AMD64:
+full race regression, 430 repeated metadata executions, four scheduling
+configurations and five detected/restored negative controls.
+
+Observation governance remains conservative in production. No historical
+gate retirement, production generation activation or discharge is authorized.
+
+Current candidate direction: diagnostic identity registry and H.6 semantic
+contract convergence. Detailed authority and independent artifact identity:
+docs/language-design/H60_DIAGNOSTIC_REGISTRY.md.

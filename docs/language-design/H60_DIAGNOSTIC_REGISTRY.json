@@ -1,0 +1,1230 @@
+{
+  "schema_version": 1,
+  "status": "candidate-source-identity-inventory",
+  "source_roots": [
+    "canonical",
+    "compiler",
+    "cli"
+  ],
+  "identities": [
+    {
+      "code": "C1-L001",
+      "family": "lexical",
+      "source_references": [
+        {
+          "file": "canonical/diagnostic.go",
+          "line": 8,
+          "column": 31,
+          "constant": "InvalidUTF8"
+        }
+      ]
+    },
+    {
+      "code": "C1-L002",
+      "family": "lexical",
+      "source_references": [
+        {
+          "file": "canonical/diagnostic.go",
+          "line": 10,
+          "column": 31,
+          "constant": "EmbeddedNUL"
+        }
+      ]
+    },
+    {
+      "code": "C1-L003",
+      "family": "lexical",
+      "source_references": [
+        {
+          "file": "canonical/diagnostic.go",
+          "line": 12,
+          "column": 36,
+          "constant": "IllegalCharacter"
+        }
+      ]
+    },
+    {
+      "code": "C1-L004",
+      "family": "lexical",
+      "source_references": [
+        {
+          "file": "canonical/diagnostic.go",
+          "line": 14,
+          "column": 36,
+          "constant": "UnterminatedText"
+        }
+      ]
+    },
+    {
+      "code": "C1-L005",
+      "family": "lexical",
+      "source_references": [
+        {
+          "file": "canonical/diagnostic.go",
+          "line": 16,
+          "column": 33,
+          "constant": "InvalidEscape"
+        }
+      ]
+    },
+    {
+      "code": "C1-L006",
+      "family": "lexical",
+      "source_references": [
+        {
+          "file": "canonical/diagnostic.go",
+          "line": 18,
+          "column": 34,
+          "constant": "InvalidNewline"
+        }
+      ]
+    },
+    {
+      "code": "C1-L007",
+      "family": "lexical",
+      "source_references": [
+        {
+          "file": "canonical/diagnostic.go",
+          "line": 20,
+          "column": 34,
+          "constant": "InvalidControl"
+        }
+      ]
+    },
+    {
+      "code": "C1-P001",
+      "family": "structural",
+      "source_references": [
+        {
+          "file": "canonical/parser.go",
+          "line": 6,
+          "column": 37,
+          "constant": "UnexpectedToken"
+        }
+      ]
+    },
+    {
+      "code": "C1-P002",
+      "family": "structural",
+      "source_references": [
+        {
+          "file": "canonical/parser.go",
+          "line": 7,
+          "column": 37,
+          "constant": "ExpectedToken"
+        }
+      ]
+    },
+    {
+      "code": "C1-P003",
+      "family": "structural",
+      "source_references": [
+        {
+          "file": "canonical/parser.go",
+          "line": 8,
+          "column": 37,
+          "constant": "InvalidHeader"
+        }
+      ]
+    },
+    {
+      "code": "C1-P004",
+      "family": "structural",
+      "source_references": [
+        {
+          "file": "canonical/parser.go",
+          "line": 9,
+          "column": 37,
+          "constant": "InvalidClosure"
+        }
+      ]
+    },
+    {
+      "code": "C1-P005",
+      "family": "structural",
+      "source_references": [
+        {
+          "file": "canonical/parser.go",
+          "line": 10,
+          "column": 37,
+          "constant": "InvalidBoundary"
+        }
+      ]
+    },
+    {
+      "code": "C1-P006",
+      "family": "structural",
+      "source_references": [
+        {
+          "file": "canonical/parser.go",
+          "line": 11,
+          "column": 37,
+          "constant": "InvalidExpression"
+        }
+      ]
+    },
+    {
+      "code": "C1-P007",
+      "family": "structural",
+      "source_references": [
+        {
+          "file": "canonical/parser.go",
+          "line": 12,
+          "column": 37,
+          "constant": "ParserLimit"
+        }
+      ]
+    },
+    {
+      "code": "C1-R001",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_accounting.go",
+          "line": 26,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 453,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1192,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1298,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1360,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1385,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1399,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1417,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1461,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1637,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_coordination.go",
+          "line": 234,
+          "column": 27
+        },
+        {
+          "file": "compiler/canonical_fraction.go",
+          "line": 32,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_protected_effects.go",
+          "line": 113,
+          "column": 4
+        }
+      ]
+    },
+    {
+      "code": "C1-R002",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 393,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 529,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 629,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 838,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_context.go",
+          "line": 32,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_context.go",
+          "line": 44,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_coordination.go",
+          "line": 88,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "code": "C1-R003",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 400,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 521,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 565,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 641,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 663,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 669,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 719,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 726,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 863,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 932,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 956,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1048,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1158,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1175,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1267,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1272,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1300,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1317,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1326,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1336,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1352,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1377,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1392,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1505,
+          "column": 13
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1601,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1613,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_context.go",
+          "line": 60,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_coordination.go",
+          "line": 273,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_fraction.go",
+          "line": 38,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_fraction.go",
+          "line": 47,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_fraction.go",
+          "line": 63,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_network.go",
+          "line": 65,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_network.go",
+          "line": 108,
+          "column": 4
+        }
+      ]
+    },
+    {
+      "code": "C1-R004",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 422,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 706,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1487,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_context.go",
+          "line": 57,
+          "column": 11
+        }
+      ]
+    },
+    {
+      "code": "C1-R005",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 469,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 504,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 581,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_broad_context.go",
+          "line": 80,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_broad_context.go",
+          "line": 83,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_broad_context.go",
+          "line": 96,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_broad_context.go",
+          "line": 99,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_broad_context.go",
+          "line": 102,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_context.go",
+          "line": 20,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_context.go",
+          "line": 26,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_context.go",
+          "line": 41,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_network.go",
+          "line": 86,
+          "column": 4
+        }
+      ]
+    },
+    {
+      "code": "C1-R006",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 554,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 572,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 894,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_coordination.go",
+          "line": 171,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_coordination.go",
+          "line": 259,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_network.go",
+          "line": 98,
+          "column": 4
+        },
+        {
+          "file": "compiler/observation_collective_publication.go",
+          "line": 38,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "code": "C1-R007",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 978,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "code": "C1-R008",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 994,
+          "column": 73
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1007,
+          "column": 8
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1055,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1321,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1333,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1340,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1362,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1365,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1382,
+          "column": 11
+        }
+      ]
+    },
+    {
+      "code": "C1-R009",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 811,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 820,
+          "column": 6
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1141,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1396,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1531,
+          "column": 3
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1684,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_coordination.go",
+          "line": 57,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_coordination.go",
+          "line": 72,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_fraction.go",
+          "line": 80,
+          "column": 10
+        },
+        {
+          "file": "compiler/observation_collective_publication.go",
+          "line": 22,
+          "column": 4
+        }
+      ]
+    },
+    {
+      "code": "C1-R010",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1190,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_fraction.go",
+          "line": 34,
+          "column": 10
+        }
+      ]
+    },
+    {
+      "code": "C1-R011",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 652,
+          "column": 6
+        }
+      ]
+    },
+    {
+      "code": "C1-R012",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 917,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_network.go",
+          "line": 55,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "code": "C1-R013",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 494,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1007,
+          "column": 19
+        }
+      ]
+    },
+    {
+      "code": "C1-R014",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 739,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "code": "C1-R015",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 751,
+          "column": 6
+        }
+      ]
+    },
+    {
+      "code": "C1-R016",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 762,
+          "column": 6
+        }
+      ]
+    },
+    {
+      "code": "C1-R017",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 786,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "code": "C1-R018",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 316,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 731,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 935,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_consequence_admission.go",
+          "line": 168,
+          "column": 21
+        },
+        {
+          "file": "compiler/canonical_coordination.go",
+          "line": 224,
+          "column": 27
+        }
+      ]
+    },
+    {
+      "code": "C1-R019",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_altar.go",
+          "line": 86,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_altar.go",
+          "line": 135,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_altar.go",
+          "line": 160,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_altar.go",
+          "line": 174,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_altar.go",
+          "line": 207,
+          "column": 5
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 273,
+          "column": 6
+        }
+      ]
+    },
+    {
+      "code": "C1-R020",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_observation.go",
+          "line": 89,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_observation.go",
+          "line": 98,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_observation.go",
+          "line": 110,
+          "column": 4
+        },
+        {
+          "file": "compiler/observation_collective_publication.go",
+          "line": 48,
+          "column": 11
+        },
+        {
+          "file": "compiler/observation_publication.go",
+          "line": 57,
+          "column": 10
+        },
+        {
+          "file": "compiler/observation_scope.go",
+          "line": 142,
+          "column": 10
+        },
+        {
+          "file": "compiler/observation_scope.go",
+          "line": 148,
+          "column": 10
+        }
+      ]
+    },
+    {
+      "code": "C1-R021",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1263,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1281,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1290,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1309,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1348,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1374,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1501,
+          "column": 13
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1591,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_consequence_admission.go",
+          "line": 121,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_consequence_admission.go",
+          "line": 124,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_consequence_admission.go",
+          "line": 128,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_consequence_admission.go",
+          "line": 133,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_consequence_admission.go",
+          "line": 142,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_control_admission.go",
+          "line": 81,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_control_admission.go",
+          "line": 110,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_protected_effects.go",
+          "line": 101,
+          "column": 4
+        },
+        {
+          "file": "compiler/canonical_protected_effects.go",
+          "line": 123,
+          "column": 10
+        }
+      ]
+    },
+    {
+      "code": "C1-R022",
+      "family": "runtime",
+      "source_references": [
+        {
+          "file": "compiler/canonical_accounting.go",
+          "line": 108,
+          "column": 4
+        }
+      ]
+    },
+    {
+      "code": "C1-S001",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 9,
+          "column": 39,
+          "constant": "InvalidEntryPoint"
+        }
+      ]
+    },
+    {
+      "code": "C1-S002",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 10,
+          "column": 39,
+          "constant": "DuplicateWork"
+        }
+      ]
+    },
+    {
+      "code": "C1-S003",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 11,
+          "column": 39,
+          "constant": "DuplicateBinding"
+        }
+      ]
+    },
+    {
+      "code": "C1-S004",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 12,
+          "column": 39,
+          "constant": "UnboundSigil"
+        }
+      ]
+    },
+    {
+      "code": "C1-S005",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 13,
+          "column": 39,
+          "constant": "TypeMismatch"
+        }
+      ]
+    },
+    {
+      "code": "C1-S006",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 14,
+          "column": 39,
+          "constant": "UnknownWork"
+        }
+      ]
+    },
+    {
+      "code": "C1-S007",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 15,
+          "column": 39,
+          "constant": "InvalidArity"
+        }
+      ]
+    },
+    {
+      "code": "C1-S008",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 16,
+          "column": 39,
+          "constant": "InvalidReturn"
+        }
+      ]
+    },
+    {
+      "code": "C1-S009",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 17,
+          "column": 39,
+          "constant": "MissingReturn"
+        }
+      ]
+    },
+    {
+      "code": "C1-S010",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 18,
+          "column": 39,
+          "constant": "InvalidCapture"
+        }
+      ]
+    },
+    {
+      "code": "C1-S011",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 19,
+          "column": 39,
+          "constant": "SemanticLimit"
+        }
+      ]
+    },
+    {
+      "code": "C1-S012",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 20,
+          "column": 39,
+          "constant": "InvalidSemanticNode"
+        }
+      ]
+    },
+    {
+      "code": "C1-S013",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 31,
+          "column": 40,
+          "constant": "InvalidLifetime"
+        }
+      ]
+    },
+    {
+      "code": "C1-S014",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 32,
+          "column": 36,
+          "constant": "InvalidSeal"
+        }
+      ]
+    },
+    {
+      "code": "C1-S015",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/validate.go",
+          "line": 34,
+          "column": 41,
+          "constant": "InvalidOwnership"
+        }
+      ]
+    },
+    {
+      "code": "C1-S016",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/network_validation.go",
+          "line": 9,
+          "column": 37,
+          "constant": "InvalidAltar"
+        }
+      ]
+    },
+    {
+      "code": "C1-S017",
+      "family": "semantic",
+      "source_references": [
+        {
+          "file": "canonical/observation.go",
+          "line": 3,
+          "column": 43,
+          "constant": "InvalidObservation"
+        }
+      ]
+    }
+  ]
+}

@@ -38,7 +38,7 @@ SAY: result`,
 		{
 			"sticky visibility",
 			`INVISIBLE SIGIL secret BE 100
-SET secret TO 200
+secret BECOMES 200
 SAY: secret`,
 			"[REDACTED]\n",
 		},
@@ -46,7 +46,7 @@ SAY: secret`,
 			"mutation propagation",
 			`INVISIBLE SIGIL secret BE 100
 SIGIL public BE 0
-SET public TO secret + 1
+public BECOMES secret + 1
 SAY: public`,
 			"[REDACTED]\n",
 		},
@@ -199,7 +199,7 @@ SAY: power`,
 SIGIL ordinary BE 10
 EPHEMERAL:
     EPHEMERAL SIGIL power BE 250
-    SET ordinary TO 20
+    ordinary BECOMES 20
 CEASE EPHEMERAL
 SAY: power
 SAY: ordinary`,
@@ -309,7 +309,7 @@ func TestCanonicalGovernanceCleanup(t *testing.T) {
 				"EPHEMERAL:\n" +
 				"EPHEMERAL SIGIL power BE 250\n" +
 				"EPHEMERAL INVISIBLE SIGIL local BE 20\n" +
-				"SET ordinary TO 99\n" +
+				"ordinary BECOMES 99\n" +
 				tc.body +
 				"\nCEASE EPHEMERAL\nCEASE WORK.\n"
 

@@ -38,6 +38,7 @@ type bindingScope struct {
 	ownsLifetime  bool
 	parent        *bindingScope
 	values        map[string]string
+	context       map[string]bool
 }
 
 func newBindingScope(parent *bindingScope) *bindingScope {
@@ -54,6 +55,16 @@ func (s *bindingScope) hasCoreFrame() bool {
 		}
 	}
 
+	return false
+}
+
+// isContext resolves read-only context through nested lexical scopes.
+func (s *bindingScope) isContext(name string) bool {
+	for current := s; current != nil; current = current.parent {
+		if _, exists := current.values[name]; exists {
+			return current.context[name]
+		}
+	}
 	return false
 }
 
@@ -198,13 +209,14 @@ func (v *semanticValidator) manuscript(m *Manuscript) {
 		)
 	}
 
-	if len(main.Parameters) != 0 ||
+	if len(main.Parameters) != 0 || len(main.Context) != 0 ||
+		main.BroadContext || len(main.RequiredContext) != 0 ||
 		main.ReturnType != "" || main.Sealed {
 
 		v.fail(
 			InvalidEntryPoint,
 			main.Span,
-			"MAIN cannot declare parameters, a return obligation or a seal",
+			"MAIN cannot declare parameters, context, a return obligation or a seal",
 		)
 	}
 
@@ -227,6 +239,29 @@ func (v *semanticValidator) undertaking(work *Undertaking) {
 			parameter.Type,
 			parameter.Span,
 		)
+	}
+
+	if work.BroadContext {
+		if len(work.Context) != 0 || len(work.RequiredContext) == 0 {
+			v.fail(InvalidSemanticNode, work.Span, "invalid broad contextual contract")
+		}
+		scope.context = make(map[string]bool, len(work.RequiredContext))
+		for _, dependency := range work.RequiredContext {
+			v.establish(scope, dependency.Name, dependency.Type, dependency.Span)
+			if !dependency.ToAlter {
+				scope.context[dependency.Name] = true
+			}
+		}
+	} else if len(work.RequiredContext) != 0 {
+		v.fail(InvalidSemanticNode, work.Span, "MUST KNOW requires broad context")
+	}
+
+	if len(work.Context) != 0 {
+		scope.context = make(map[string]bool, len(work.Context))
+		for _, dependency := range work.Context {
+			v.establish(scope, dependency.Name, dependency.Type, dependency.Span)
+			scope.context[dependency.Name] = true
+		}
 	}
 
 	terminates := v.passage(
@@ -305,6 +340,9 @@ func (v *semanticValidator) instruction(
 		return false
 
 	case Establishment:
+		if scope.isContext(instruction.Name) {
+			v.fail(DuplicateBinding, instruction.Span, "contextual binding cannot be replaced")
+		}
 		actual := v.expression(
 			instruction.Expression, scope, 0,
 		)
@@ -396,6 +434,9 @@ func (v *semanticValidator) instruction(
 		)
 
 	case Mutation:
+		if scope.isContext(instruction.Name) {
+			v.fail(InvalidSemanticNode, instruction.Span, "contextual binding is read-only")
+		}
 		expected := v.binding(
 			scope,
 			instruction.Name,
@@ -527,7 +568,7 @@ func (v *semanticValidator) instruction(
 
 		return true
 
-	case Communication:
+	case Communication, DiagnosticObservation:
 		v.expression(
 			instruction.Expression,
 			scope,
@@ -581,6 +622,10 @@ func (v *semanticValidator) instruction(
 		}
 
 		return hasOtherwise && allTerminate
+
+	case Suspension:
+		v.requireType(v.expression(instruction.Expression, scope, 0), "INTEGER", instruction.Span)
+		return false
 
 	case Iteration:
 		actual := v.expression(
@@ -671,6 +716,39 @@ func (v *semanticValidator) invocation(
 		)
 	}
 
+	if instruction.BroadContext != target.BroadContext ||
+		(instruction.BroadContext && len(instruction.Context) != 0) {
+		v.fail(InvalidArity, instruction.Span, "context acquisition does not match WORK")
+	}
+	if instruction.BroadContext {
+		for _, dependency := range target.RequiredContext {
+			actual := v.binding(scope, dependency.Name, instruction.Span)
+			v.requireType(actual, dependency.Type, instruction.Span)
+			if dependency.ToAlter && scope.isContext(dependency.Name) {
+				v.fail(InvalidSemanticNode, instruction.Span, "TO ALTER requires a writable contextual source")
+			}
+		}
+	}
+
+	if len(instruction.Context) != len(target.Context) {
+		v.fail(InvalidArity, instruction.Span, "context selection count does not match WORK")
+	}
+	if len(target.Context) != 0 {
+		required := make(map[string]string, len(target.Context))
+		for _, dependency := range target.Context {
+			required[dependency.Name] = dependency.Type
+		}
+		for _, selection := range instruction.Context {
+			kind, exists := required[selection.Name]
+			if !exists {
+				v.fail(InvalidSemanticNode, selection.Span, "undeclared or duplicate contextual selection")
+			}
+			actual := v.binding(scope, selection.Name, selection.Span)
+			v.requireType(actual, kind, selection.Span)
+			delete(required, selection.Name)
+		}
+	}
+
 	if instruction.Capture == "" {
 		return
 	}
@@ -753,6 +831,68 @@ func (v *semanticValidator) expression(
 
 	switch e.Kind {
 
+	case ExactIntegerExpression:
+		v.requireType(v.expression(e.Right, scope, depth+1), "FRACTION", e.Span)
+		return "INTEGER"
+
+	case FractionExpression:
+		v.requireType(v.expression(e.Left, scope, depth+1), "INTEGER", e.Left.Span)
+		v.requireType(v.expression(e.Right, scope, depth+1), "INTEGER", e.Right.Span)
+		return "FRACTION"
+
+	case JSONInscriptionExpression:
+		actual := v.expression(e.Right, scope, depth+1)
+		switch actual {
+		case "CODEX", "LITANY", "VOID", "TEXT", "INTEGER", "BOOLEAN":
+			return "TEXT"
+		default:
+			v.fail(InvalidSemanticNode, e.Span, "unsupported inscription domain")
+		}
+
+	case StructuredExtractionExpression:
+		selector := v.expression(e.Left, scope, depth+1)
+		source := v.expression(e.Right, scope, depth+1)
+		switch source {
+		case "CODEX":
+			v.requireType(selector, "TEXT", e.Left.Span)
+		case "LITANY":
+			v.requireType(selector, "INTEGER", e.Left.Span)
+		default:
+			v.fail(InvalidSemanticNode, e.Span, "EXTRACT requires CODEX or LITANY")
+		}
+		switch e.Value {
+		case "CODEX", "LITANY", "VOID", "TEXT", "INTEGER", "BOOLEAN":
+			return e.Value
+		default:
+			v.fail(InvalidSemanticNode, e.Span, "unsupported extraction domain")
+		}
+
+	case JSONInterpretationExpression:
+		actual := v.expression(e.Right, scope, depth+1)
+		v.requireType(actual, "TEXT", e.Span)
+		switch e.Value {
+		case "CODEX", "LITANY", "VOID", "TEXT", "INTEGER", "BOOLEAN":
+			return e.Value
+		default:
+			v.fail(InvalidSemanticNode, e.Span, "unsupported interpretation domain")
+		}
+
+	case JSONRefinementExpression:
+		actual := v.expression(e.Right, scope, depth+1)
+		v.requireType(actual, "TEXT", e.Span)
+		return "TEXT"
+
+	case TextOperationExpression:
+		if TextOperationArity(e.Operator) != 1 {
+			v.fail(InvalidSemanticNode, e.Span, "unsupported TEXT operation")
+		}
+		actual := v.expression(e.Right, scope, depth+1)
+		v.requireType(actual, "TEXT", e.Span)
+		if e.Operator == "LENGTH" {
+			return "INTEGER"
+		}
+		return "TEXT"
+
 	case TextRealizationExpression:
 		actual := v.expression(
 			e.Right,
@@ -767,6 +907,9 @@ func (v *semanticValidator) expression(
 		)
 
 		return "TEXT"
+
+	case OmenPresenceExpression:
+		return "BOOLEAN"
 
 	case ObservationExpression:
 		kind, valid := ObservationMetricType(e.Value)
@@ -803,6 +946,9 @@ func (v *semanticValidator) expression(
 
 		switch e.Operator {
 		case OpNegate:
+			if actual == "FRACTION" {
+				return "FRACTION"
+			}
 			v.requireType(actual, "INTEGER", e.Span)
 			return "INTEGER"
 
@@ -827,6 +973,9 @@ func (v *semanticValidator) expression(
 		switch e.Operator {
 
 		case OpAdd:
+			if left == "FRACTION" && right == "FRACTION" {
+				return "FRACTION"
+			}
 			if left == "TEXT" && right == "TEXT" {
 				return "TEXT"
 			}
@@ -835,10 +984,20 @@ func (v *semanticValidator) expression(
 			v.requireType(right, "INTEGER", e.Right.Span)
 			return "INTEGER"
 
-		case OpSubtract, OpMultiply, OpDivide, OpRemainder:
+		case OpSubtract, OpMultiply, OpDivide:
+			if left == "FRACTION" && right == "FRACTION" {
+				return "FRACTION"
+			}
+			fallthrough
+		case OpRemainder:
 			v.requireType(left, "INTEGER", e.Left.Span)
 			v.requireType(right, "INTEGER", e.Right.Span)
 			return "INTEGER"
+
+		case OpContains, OpStartsWith, OpEndsWith:
+			v.requireType(left, "TEXT", e.Left.Span)
+			v.requireType(right, "TEXT", e.Right.Span)
+			return "BOOLEAN"
 
 		case OpEqual, OpNotEqual:
 			v.requireType(right, left, e.Right.Span)
@@ -847,6 +1006,9 @@ func (v *semanticValidator) expression(
 		case OpGreater, OpLess,
 			OpGreaterEqual, OpLessEqual:
 
+			if left == "FRACTION" && right == "FRACTION" {
+				return "BOOLEAN"
+			}
 			v.requireType(left, "INTEGER", e.Left.Span)
 			v.requireType(right, "INTEGER", e.Right.Span)
 			return "BOOLEAN"

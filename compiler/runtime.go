@@ -215,11 +215,25 @@ func presentedSeal(seal string) invocationAuthority {
 //     because its two checks disagreed on trimming.)
 //   - Interior whitespace is ordinary credential content.
 func sealAuthorizes(w *WorkDecl, authority invocationAuthority) bool {
-	if w == nil || !w.Sealed {
+	if w == nil {
 		return true
 	}
 
-	want := w.SealToken
+	return invocationSealAuthorizes(
+		w.Sealed, w.SealToken, authority,
+	)
+}
+
+// invocationSealAuthorizes governs invocation independently
+// of manuscript grammar and declaration representation.
+func invocationSealAuthorizes(
+	sealed bool,
+	want string,
+	authority invocationAuthority,
+) bool {
+	if !sealed {
+		return true
+	}
 	if want == "" || strings.TrimSpace(want) != want {
 		return false
 	}
@@ -559,23 +573,7 @@ func combineTaint(out, a, b exprValue) exprValue {
 func (v exprValue) asFloat() (float64, bool) {
 	switch v.kind {
 	case exprInt:
-		// Legacy conversion is permitted only when exact.
-		// Mixed-domain promotion is handled separately.
-		if v.i.large == nil {
-			f := float64(v.i.small)
-			if f >= 9223372036854775808.0 {
-				return 0, false
-			}
-			if int64(f) != v.i.small {
-				return 0, false
-			}
-			return f, true
-		}
-		f, accuracy := v.i.bigCopy().Float64()
-		if accuracy != 0 {
-			return 0, false
-		}
-		return f, true
+		return v.i.exactFloat64()
 	case exprFloat:
 		return v.f, true
 	case exprText:
@@ -681,10 +679,17 @@ func evalBoolExpr(prog *Program, tokens []Token, sigils sigilTable) (bool, error
 
 	tokens = normalizeExprTokens(tokens)
 
+	if historicalProtectedControlDependency(tokens, sigils) {
+		return false, errProtectedHistoricalControl
+	}
+
 	idx := 0
 	v, err := parseOr(prog, tokens, &idx, sigils)
 	if err != nil {
 		return false, err
+	}
+	if v.tainted {
+		return false, errProtectedHistoricalControl
 	}
 
 	return v.asBool(), nil
@@ -806,6 +811,9 @@ func parseOr(prog *Program, tokens []Token, i *int, sigils sigilTable) (exprValu
 }
 
 func parseOrWithPolicy(prog *Program, tokens []Token, i *int, sigils sigilTable, policy exprEvalPolicy) (exprValue, error) {
+	if historicalProtectedArithmeticDependency(tokens[*i:], sigils) {
+		return exprValue{}, errProtectedHistoricalArithmetic
+	}
 	left, err := parseAnd(prog, tokens, i, sigils, policy)
 	if err != nil {
 		return exprValue{}, err
@@ -1097,7 +1105,11 @@ func parseFactor(prog *Program, tokens []Token, i *int, sigils sigilTable, polic
 			if ri == 0 {
 				return exprValue{}, fmt.Errorf("modulo by zero")
 			}
-			out = makeInt(li % ri)
+			result, err := integerFromInt64(li).rem(integerFromInt64(ri))
+			if err != nil {
+				return exprValue{}, err
+			}
+			out = makeInteger(result)
 		}
 
 		left = combineTaint(out, left, right)
@@ -1190,39 +1202,46 @@ func evalHandsFunction(name string, args []exprValue) (exprValue, error) {
 		if err := arity(1); err != nil {
 			return exprValue{}, err
 		}
-		return withTaint(makeText(strings.ToLower(args[0].String())), args[0].tainted), nil
+		result, _ := applyTextOperation("LOWER", args[0].String())
+		return withTaint(makeText(result.s), args[0].tainted), nil
 	case "UPPER":
 		if err := arity(1); err != nil {
 			return exprValue{}, err
 		}
-		return withTaint(makeText(strings.ToUpper(args[0].String())), args[0].tainted), nil
+		result, _ := applyTextOperation("UPPER", args[0].String())
+		return withTaint(makeText(result.s), args[0].tainted), nil
 	case "TRIM":
 		if err := arity(1); err != nil {
 			return exprValue{}, err
 		}
-		return withTaint(makeText(strings.TrimSpace(args[0].String())), args[0].tainted), nil
+		result, _ := applyTextOperation("TRIM", args[0].String())
+		return withTaint(makeText(result.s), args[0].tainted), nil
 	case "LENGTH":
 		if err := arity(1); err != nil {
 			return exprValue{}, err
 		}
-		return withTaint(makeInt(int64(len([]rune(args[0].String())))), args[0].tainted), nil
+		result, _ := applyTextOperation("LENGTH", args[0].String())
+		return withTaint(makeInteger(result.i), args[0].tainted), nil
 	case "CONTAINS":
 		if err := arity(2); err != nil {
 			return exprValue{}, err
 		}
-		out := makeBool(strings.Contains(args[0].String(), args[1].String()))
+		result, _ := applyTextPredicate("CONTAINS", args[0].String(), args[1].String())
+		out := makeBool(result)
 		return combineTaint(out, args[0], args[1]), nil
 	case "STARTS_WITH":
 		if err := arity(2); err != nil {
 			return exprValue{}, err
 		}
-		out := makeBool(strings.HasPrefix(args[0].String(), args[1].String()))
+		result, _ := applyTextPredicate("STARTS_WITH", args[0].String(), args[1].String())
+		out := makeBool(result)
 		return combineTaint(out, args[0], args[1]), nil
 	case "ENDS_WITH":
 		if err := arity(2); err != nil {
 			return exprValue{}, err
 		}
-		out := makeBool(strings.HasSuffix(args[0].String(), args[1].String()))
+		result, _ := applyTextPredicate("ENDS_WITH", args[0].String(), args[1].String())
+		out := makeBool(result)
 		return combineTaint(out, args[0], args[1]), nil
 	default:
 		return exprValue{}, fmt.Errorf("unknown HANDS function %s", name)
@@ -1554,15 +1573,71 @@ type executionOutcome struct {
 	returned  bool
 	value     string
 	canonical *sicValue
+	inline    sicValue
+	// redacted records publication provenance, not transferable protected data.
+	redacted bool
+}
+
+// retainedExecutionReturn preserves exact historical representation and
+// applies protection from the same coherent binding observation.
+func retainedExecutionReturn(binding bindingSnapshot) executionOutcome {
+	if !binding.existed {
+		return executionOutcome{}
+	}
+	if binding.hadInvisible {
+		return historicalTextReturn("", true)
+	}
+	return executionOutcome{
+		returned:  true,
+		value:     binding.entry.raw,
+		canonical: binding.entry.canonical,
+	}
+}
+
+// typedExecutionReturn carries a newly computed value without allocating
+// a separate retained object solely for return propagation.
+func typedExecutionReturn(value sicValue) executionOutcome {
+	return executionOutcome{returned: true, inline: value}
+}
+
+func (outcome executionOutcome) typedValue() sicValue {
+	if !outcome.returned || outcome.redacted {
+		return sicValue{}
+	}
+	if outcome.canonical != nil {
+		return *outcome.canonical
+	}
+	return outcome.inline
+}
+
+// retainedEntry realizes storage only when a historical consumer needs it.
+// Existing retained references remain identical; inline values require
+// materialization only at this storage boundary.
+func (outcome executionOutcome) retainedEntry() sigilEntry {
+	if outcome.redacted {
+		return sigilEntry{raw: sicRedacted}
+	}
+	entry := sigilEntry{raw: outcome.value, canonical: outcome.canonical}
+	if entry.canonical == nil && outcome.inline.kind != valueInvalid {
+		value := outcome.inline
+		entry.canonical = &value
+	}
+	return entry
 }
 
 // text realizes an eligible returned value only when a
 // textual consumer requires it.
 func (outcome executionOutcome) text() string {
-	if outcome.canonical == nil {
-		return outcome.value
+	if outcome.redacted {
+		return sicRedacted
 	}
-	return (sigilEntry{canonical: outcome.canonical}).text()
+	if outcome.canonical != nil {
+		return (sigilEntry{canonical: outcome.canonical}).text()
+	}
+	if outcome.inline.kind != valueInvalid {
+		return (sigilEntry{canonical: &outcome.inline}).text()
+	}
+	return outcome.value
 }
 
 // execWork consumes an explicit return at the WORK invocation boundary.
@@ -1584,53 +1659,42 @@ func execWork(prog *Program, w *WorkDecl, sigils sigilTable, captureAnswer bool)
 }
 
 // execOwnedWork owns lifetime cleanup without consuming returns.
-//
-// It presents no invocation authority: a SEALED WORK entered
-// through this path is always rejected. Sealed WORKs are entered
-// only through execAuthorizedWork.
+// This entry presents no invocation authority.
 func execOwnedWork(prog *Program, w *WorkDecl, sigils sigilTable) (executionOutcome, error) {
-	return execOwnedWorkAs(prog, w, sigils, false)
+	return execOwnedWorkAs(prog, w, sigils, noInvocationAuthority)
 }
 
-// execAuthorizedWork verifies explicitly presented authority
-// before any effect of the target can occur, then executes it.
-//
-// Execution-boundary invariant: this is the only function that
-// enters a WORK body with authorized=true. Every other entry
-// (execOwnedWork, execWorkInScope, MAIN, ALTAR routes, blocks)
-// presents no authority, so a SEALED WORK reached that way fails
-// closed with sealed_work. Callers may pre-check with
-// sealAuthorizes (SUMMON does, to report token consumption), but
-// this function re-verifies and never trusts a caller's check.
+// execAuthorizedWork verifies explicitly presented authority before any
+// effect of the target can occur. The body rechecks the same credential;
+// no Boolean permission is sufficient to enter a sealed WORK.
 func execAuthorizedWork(prog *Program, w *WorkDecl, sigils sigilTable, authority invocationAuthority) (executionOutcome, error) {
 	if !sealAuthorizes(w, authority) {
 		return executionOutcome{}, &omenError{name: sicOmenSealedWork}
 	}
 
-	return execOwnedWorkAs(prog, w, sigils, true)
+	return execOwnedWorkAs(prog, w, sigils, authority)
 }
 
-func execOwnedWorkAs(prog *Program, w *WorkDecl, sigils sigilTable, authorized bool) (executionOutcome, error) {
-	ephemeral := make(ephemeralScope)
-	defer ephemeral.restore(sigils)
-
-	return execWorkBody(prog, w, sigils, ephemeral, authorized)
+func execOwnedWorkAs(prog *Program, w *WorkDecl, sigils sigilTable, authority invocationAuthority) (executionOutcome, error) {
+	return executeOwnedWork(func(lifetime bindingLifetime) (executionOutcome, error) {
+		return execWorkBody(prog, w, sigils, lifetime.scope(sigils), authority)
+	})
 }
 
 // execWorkInScope executes statements without owning lifetime cleanup.
 // It presents no invocation authority.
 func execWorkInScope(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope) (executionOutcome, error) {
-	return execWorkBody(prog, w, sigils, ephemeral, false)
+	return execWorkBody(prog, w, sigils, ephemeral, noInvocationAuthority)
 }
 
-func execWorkBody(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope, authorized bool) (executionOutcome, error) {
+func execWorkBody(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephemeralScope, authority invocationAuthority) (executionOutcome, error) {
 	prog = ensureOwnershipProgram(prog)
 	tokens := cleanWorkBody(w.Body)
 	i := 0
 
-	// Enforce SEALED WORK capability. Authority is established only
-	// by the invocation boundary, never by SIGIL storage.
-	if w.Sealed && !authorized {
+	// Recheck actual invocation authority at the execution boundary.
+	// Authority is never derived from SIGIL storage or inherited by a block.
+	if !sealAuthorizes(w, authority) {
 		return executionOutcome{}, &omenError{name: sicOmenSealedWork}
 	}
 
@@ -1659,12 +1723,12 @@ func execWorkBody(prog *Program, w *WorkDecl, sigils sigilTable, ephemeral ephem
 
 		case TOK_THUS:
 			// THUS WE ANSWER WITH <expr>.
-			msg, next, err := execThus(prog, tokens, i, sigils)
+			outcome, next, err := execThusOutcome(prog, tokens, i, sigils)
 			if err != nil {
 				return executionOutcome{}, err
 			}
 			_ = next
-			return executionOutcome{returned: true, value: msg}, nil
+			return outcome, nil
 
 		case TOK_SEND:
 			// SEND BACK ...
@@ -1991,8 +2055,11 @@ func execBindJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 		}
 		return i, fmt.Errorf("BIND JSON: expression error: %v", err)
 	}
-	compact, err := compactJSONText(val)
+	compact, err := refineJSONWithLifetime(prog.lifetime, val)
 	if err != nil {
+		if lifetimeErr := prog.lifetime.err(); lifetimeErr != nil {
+			return i, lifetimeErr
+		}
 		return i, &omenError{name: "invalid_json"}
 	}
 
@@ -2002,10 +2069,8 @@ func execBindJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 		return next, err
 	}
 	i = next
-	if tainted {
-		setSigilInvisible(sigils, name, compact)
-	} else {
-		setSigil(sigils, name, compact)
+	if err := publishComputedMutation(prog.lifetime, sigils, name, sigilEntry{raw: compact}, tainted); err != nil {
+		return i, err
 	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
@@ -2039,8 +2104,11 @@ func execWriteJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		}
 		return i, fmt.Errorf("WRITE JSON: expression error: %v", err)
 	}
-	compact, err := compactJSONText(val)
+	compact, err := refineJSONWithLifetime(prog.lifetime, val)
 	if err != nil {
+		if lifetimeErr := prog.lifetime.err(); lifetimeErr != nil {
+			return i, lifetimeErr
+		}
 		return i, &omenError{name: "invalid_json"}
 	}
 
@@ -2056,17 +2124,13 @@ func execWriteJSON(prog *Program, tokens []Token, i int, sigils sigilTable) (int
 		return next, err
 	}
 	i = next
+	entry := sigilEntry{raw: compact}
 	if isAltarResponseControl(name) {
-		entry := qualifyResponseAssignment(
-			name, sigilEntry{raw: compact}, tainted,
-		)
-		assignSigilRepresentation(
-			sigils, name, entry, tainted,
-		)
-	} else if tainted {
-		setSigilInvisible(sigils, name, compact)
-	} else {
-		setSigil(sigils, name, compact)
+		// Existing destination protection also disqualifies publication.
+		entry = qualifyResponseAssignment(name, entry, tainted || isInvisibleSigil(sigils, name))
+	}
+	if err := publishComputedMutation(prog.lifetime, sigils, name, entry, tainted); err != nil {
+		return i, err
 	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
@@ -2101,6 +2165,10 @@ func execSleep(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 			startTok.File, startTok.Line, startTok.Column)
 	}
 
+	// Admit observable duration before evaluating its payload.
+	if historicalProtectedControlDependency(tokens[exprStart:i], sigils) {
+		return i, errProtectedHistoricalControl
+	}
 	// Evaluate duration expression
 	exprTokens := normalizeExprTokens(tokens[exprStart:i])
 	idx := 0
@@ -2109,14 +2177,15 @@ func execSleep(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 		return i, err
 	}
 
-	secs, ok := v.asFloat()
-	if !ok {
-		return i, fmt.Errorf("SLEEP: duration must be numeric at %s:%d:%d",
-			startTok.File, startTok.Line, startTok.Column)
+	if v.tainted {
+		return i, errProtectedHistoricalControl
 	}
-	if secs < 0 {
-		return i, fmt.Errorf("SLEEP: duration must be >= 0 at %s:%d:%d",
-			startTok.File, startTok.Line, startTok.Column)
+	if idx != len(exprTokens) {
+		return i, fmt.Errorf("SLEEP: incomplete duration expression")
+	}
+	duration, err := historicalTemporalDuration(v)
+	if err != nil {
+		return i, fmt.Errorf("SLEEP: %w at %s:%d:%d", err, startTok.File, startTok.Line, startTok.Column)
 	}
 
 	// Optional SECONDS token or IDENT("SECONDS")
@@ -2130,7 +2199,7 @@ func execSleep(prog *Program, tokens []Token, i int, sigils sigilTable) (int, er
 		i++
 	}
 
-	return i, prog.lifetime.wait(time.Duration(secs * float64(time.Second)))
+	return i, prog.lifetime.wait(duration)
 }
 
 // ---------------- SAY ----------------
@@ -2198,8 +2267,9 @@ func execLog(prog *Program, tokens []Token, i int, sigils sigilTable) (int, erro
 		return i, err
 	}
 
-	// Ritual logging prefix; you can change this styling later.
-	fmt.Println("[SIC SCRIBE]", redactIfTainted(msg, tainted))
+	if err := publishScribe(prog.lifetime, os.Stdout, msg, tainted); err != nil {
+		return i, err
+	}
 
 	if i < len(tokens) && tokens[i].Type == TOK_DOT {
 		i++
@@ -2392,10 +2462,7 @@ func evalAssignmentInitializer(prog *Program, tokens []Token, sigils sigilTable)
 		// SUMMON outcomes have already crossed the WORK
 		// confidentiality boundary. Preserve that established
 		// behavior rather than introducing new taint semantics.
-		return sigilEntry{
-			raw:       outcome.value,
-			canonical: outcome.canonical,
-		}, false, nil
+		return outcome.retainedEntry(), false, nil
 	}
 
 	raw, tainted, err := evalPreparedStringExprTainted(
@@ -2637,19 +2704,27 @@ func execRelease(
 // THUS WE ANSWER WITH <expr>.
 // THUS WE ANSWER <expr>.   (WITH is optional)
 func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, int, error) {
+	outcome, next, err := execThusOutcome(prog, tokens, i, sigils)
+	if err != nil {
+		return "", next, err
+	}
+	return outcome.text(), next, nil
+}
+
+func execThusOutcome(prog *Program, tokens []Token, i int, sigils sigilTable) (executionOutcome, int, error) {
 	// tokens[i] = TOK_THUS
 	i++
 
 	// Expect WE
 	if i >= len(tokens) || tokens[i].Type != TOK_WE {
-		return "", i, fmt.Errorf("THUS: expected WE after THUS at %s:%d:%d",
+		return executionOutcome{}, i, fmt.Errorf("THUS: expected WE after THUS at %s:%d:%d",
 			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 	}
 	i++
 
 	// Expect ANSWER
 	if i >= len(tokens) || tokens[i].Type != TOK_ANSWER {
-		return "", i, fmt.Errorf("THUS: expected ANSWER after WE at %s:%d:%d",
+		return executionOutcome{}, i, fmt.Errorf("THUS: expected ANSWER after WE at %s:%d:%d",
 			tokens[i-1].File, tokens[i-1].Line, tokens[i-1].Column)
 	}
 	i++
@@ -2674,7 +2749,7 @@ func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 
 	val, tainted, err := evalStringExprTainted(prog, tokens[exprStart:i], sigils)
 	if err != nil {
-		return "", i, err
+		return executionOutcome{}, i, err
 	}
 
 	// Optional trailing dot
@@ -2682,7 +2757,7 @@ func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, 
 		i++
 	}
 
-	return redactIfTainted(val, tainted), i, nil
+	return historicalTextReturn(val, tainted), i, nil
 }
 
 // SEND BACK canticle
@@ -2747,8 +2822,8 @@ func execSendBackOutcome(prog *Program, tokens []Token, i int, sigils sigilTable
 			)
 		}
 		name := tokens[i].Lexeme
-		entry, ok := captureSigilEntry(sigils, name)
-		if !ok {
+		binding := captureSigilBinding(sigils, name)
+		if !binding.existed {
 			if inOmenTry(sigils) {
 				return executionOutcome{}, i, &omenError{name: "missing"}
 			}
@@ -2764,18 +2839,7 @@ func execSendBackOutcome(prog *Program, tokens []Token, i int, sigils sigilTable
 			i++
 		}
 
-		// Redact if invisible
-		if isInvisibleSigil(sigils, name) {
-			return executionOutcome{
-				returned: true,
-				value:    sicRedacted,
-			}, i, nil
-		}
-		return executionOutcome{
-			returned:  true,
-			value:     entry.raw,
-			canonical: entry.canonical,
-		}, i, nil
+		return retainedExecutionReturn(binding), i, nil
 	}
 
 	// General: SEND BACK <expr>.
@@ -2797,10 +2861,7 @@ func execSendBackOutcome(prog *Program, tokens []Token, i int, sigils sigilTable
 		i++
 	}
 
-	return executionOutcome{
-		returned: true,
-		value:    redactIfTainted(val, tainted),
-	}, i, nil
+	return historicalTextReturn(val, tainted), i, nil
 }
 
 // ---------------- IF / ELSE / END ----------------
@@ -3647,7 +3708,7 @@ func execArcworkBlock(prog *Program, tokens []Token, i int, sigils sigilTable) (
 
 		// LOWER SIGIL ...
 		if tok.Type == TOK_IDENT && tok.Lexeme == "LOWER" {
-			next, err := execArcLower(tokens, i, sigils)
+			next, err := execArcLowerWithLifetime(prog.lifetime, tokens, i, sigils)
 			if err != nil {
 				return next, err
 			}
@@ -3824,6 +3885,10 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 			name, startTok.File, startTok.Line, startTok.Column)
 	}
 
+	if err := prog.lifetime.err(); err != nil {
+		return i, err
+	}
+
 	// Evaluate amount using existing expression parser (normalized)
 	amtTokens := normalizeExprTokens(tokens[exprStart:i])
 	idx := 0
@@ -3848,7 +3913,9 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 			)
 		}
 		retained := valueFromInteger(result)
-		storeSigilBinding(sigils, name, sigilEntry{canonical: &retained}, amtVal.tainted)
+		if err := publishComputedMutation(prog.lifetime, sigils, name, sigilEntry{canonical: &retained}, amtVal.tainted); err != nil {
+			return i, err
+		}
 	} else {
 		result, err := addArcRaiseValues(curVal, amtVal)
 		if err != nil {
@@ -3856,7 +3923,9 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 				"RAISE: SIGIL %s: %w", name, err,
 			)
 		}
-		storeSigilBinding(sigils, name, sigilEntry{raw: result}, amtVal.tainted)
+		if err := publishComputedMutation(prog.lifetime, sigils, name, sigilEntry{raw: result}, amtVal.tainted); err != nil {
+			return i, err
+		}
 	}
 
 	// Optional DOT
@@ -3868,6 +3937,13 @@ func execArcRaise(prog *Program, tokens []Token, i int, sigils sigilTable) (int,
 }
 
 func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
+	return execArcLowerWithLifetime(executionLifetime{}, tokens, i, sigils)
+}
+
+func execArcLowerWithLifetime(lifetime executionLifetime, tokens []Token, i int, sigils sigilTable) (int, error) {
+	if err := lifetime.err(); err != nil {
+		return i, err
+	}
 	startTok := tokens[i]
 	i++ // after LOWER
 
@@ -3908,7 +3984,9 @@ func execArcLower(tokens []Token, i int, sigils sigilTable) (int, error) {
 		return i, err
 	}
 	retained := valueFromInteger(result)
-	storeSigilBinding(sigils, name, sigilEntry{canonical: &retained}, tainted)
+	if err := publishComputedMutation(lifetime, sigils, name, sigilEntry{canonical: &retained}, tainted); err != nil {
+		return i, err
+	}
 
 	// consume until DOT / NEWLINE / ENDWORK
 	for i < len(tokens) &&
@@ -4937,8 +5015,9 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 		case TOK_IDENT:
 			// Treat as sigil name (explicit reference = intentional)
 			argFromSigil = tokens[i].Lexeme
-			argEntry, _ = captureSigilEntry(sigils, argFromSigil)
-			argWasInvisible = isInvisibleSigil(sigils, argFromSigil)
+			binding := captureSigilBinding(sigils, argFromSigil)
+			argEntry = binding.entry
+			argWasInvisible = binding.hadInvisible
 			i++
 
 		case TOK_UNUSED:
@@ -4998,24 +5077,6 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 		}
 	}
 
-	// Build child environment:
-	// - inherit only VISIBLE sigils by default
-	// - transfer the argument representation to the first param
-	childSigils := newVisibleSigilSnapshot(sigils)
-
-	// If the callee expects a first parameter, bind it.
-	if len(target.SigilParams) > 0 {
-		param := target.SigilParams[0]
-		// Preserve protection on explicitly transferred invisible arguments.
-		// Parameter binding transfers representation,
-		// not external response authority.
-		argEntry.responseEligible = false
-		storeSigilBinding(
-			childSigils, param, argEntry,
-			argFromSigil != "" && argWasInvisible,
-		)
-	}
-
 	// Authority is the explicitly presented seal only. It is not
 	// stored in the child environment.
 	authority := noInvocationAuthority
@@ -5032,6 +5093,23 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 	if !sealAuthorizes(target, authority) {
 		consumed := i - start
 		return executionOutcome{}, consumed, &omenError{name: sicOmenSealedWork}
+	}
+
+	// Build child environment:
+	// - inherit only VISIBLE sigils by default
+	// - transfer the argument representation to the first param
+	childSigils := newVisibleSigilSnapshot(sigils)
+
+	// If the callee expects a first parameter, bind it.
+	if len(target.SigilParams) > 0 {
+		param := target.SigilParams[0]
+		// Preserve protection on explicitly transferred invisible arguments.
+		// Parameter binding transfers representation,
+		// not external response authority.
+		bindInvocationParameter(
+			childSigils, param, argEntry,
+			argFromSigil != "" && argWasInvisible,
+		)
 	}
 
 	outcome, err := execAuthorizedWork(prog, target, childSigils, authority)

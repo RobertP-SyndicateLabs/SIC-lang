@@ -40,7 +40,7 @@ SAY: "continued"`,
 			"ordinary mutation persists",
 			`SIGIL capacity BE 120
 OMEN "failure":
-    SET capacity TO 35
+    capacity BECOMES 35
     RAISE OMEN "failure"
 FALLS TO RUIN:
     SAY: capacity
@@ -154,7 +154,7 @@ CEASE OMEN`,
 OMEN "failure":
     CHAMBER Calibration:
         CLAIM CORE calibration
-        SET capacity TO 5
+        capacity BECOMES 5
         SAY: capacity
         RAISE OMEN "failure"
     CEASE CHAMBER

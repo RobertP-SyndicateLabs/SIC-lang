@@ -59,3 +59,20 @@ Comprehensive information-flow security.
 Transactional execution.
 
 Deferred does not mean rejected.
+
+## Creator direction: historical and canonical convergence
+
+The Creator directs grammatical as well as semantic convergence.
+Canonical manuscript grammar is the intended coherent language;
+historical functionality is to be reconciled into it, not expanded
+as a permanently competing dialect. Preserve qualified capabilities
+and explicitly identify compatibility differences, migration rules,
+and unresolved semantic distinctions. Do not silently equate
+historical coercion, eager logic, or invocation behavior with
+canonical typed and short-circuit semantics.
+
+New language capabilities should have one intended governing
+semantic contract, with historical compatibility handled deliberately.
+Runic and Distillation must preserve that contract or explicitly
+reject unsupported realizations. Exact migration and retirement
+decisions remain subject to qualification and Creator authority.

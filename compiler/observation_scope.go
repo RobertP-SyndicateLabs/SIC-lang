@@ -31,6 +31,7 @@ type observationScope struct {
 	authorization *observationAuthorization
 
 	mu          sync.Mutex
+	generation  uint64
 	attempted   bool
 	acquired    observationDependencies
 	observation *canonicalObservation
@@ -137,6 +138,9 @@ func (e *canonicalExecutor) checkObservationPublication(
 	span canonical.Span,
 ) {
 	e.checkLifetime(span)
+	if err := e.observation.freshnessAt(time.Now()); err != nil {
+		e.fail("C1-R020", span, err)
+	}
 
 	if err := observationPublicationError(
 		e.lifetime.ctx,

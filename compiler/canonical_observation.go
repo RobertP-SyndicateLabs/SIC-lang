@@ -114,6 +114,8 @@ func (e *canonicalExecutor) observationValue(
 	}
 
 	e.checkLifetime(expression.Span)
+	required, _ := observationDependency(expression.Value)
+	value.observation = newObservationMetadata(authorized.provenance, authorized.snapshot.started, observationMaximumAge, required != 0)
 
 	return value
 }

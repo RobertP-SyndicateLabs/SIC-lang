@@ -65,12 +65,16 @@ func runCanonicalCLI(
 		}
 	}
 
-	// An explicit host interruption is an orderly
-	// CLI termination when service cleanup succeeds.
-	if ctx.Err() != nil &&
-		errors.Is(err, context.Canceled) {
+	return canonicalCLICompletion(ctx.Err(), service, err)
+}
+
+// Only interruption observed inside SUSTAIN is orderly service shutdown.
+// The caller must already have completed service cleanup successfully.
+func canonicalCLICompletion(hostErr error, service *CanonicalAltarService, err error) error {
+	if errors.Is(hostErr, context.Canceled) &&
+		errors.Is(err, context.Canceled) &&
+		service != nil && service.sustainInterrupted {
 		return nil
 	}
-
 	return err
 }
