@@ -63,22 +63,29 @@ adb shell mkdir -p "$d/src" "$d/tmp"
 git archive "$target" | adb shell -T "cd $d/src && tar -xf -"
 adb push "$tmp/sic" "$tmp"/*.test "$d/"
 adb shell "chmod 755 $d/sic $d/*.test"
+count=0
 while read -r pkg; do
     rel=${pkg#github.com/RobertP-SyndicateLabs/SIC-lang/}
     echo "ANDROID_SUITE $rel"
-    adb shell -T "cd $d/src/$rel && TMPDIR=$d/tmp HOME=$d/tmp $d/${pkg##*/}.test -test.timeout=10m -test.count=1"
+    adb shell -n -T "cd $d/src/$rel && TMPDIR=$d/tmp HOME=$d/tmp $d/${pkg##*/}.test -test.timeout=10m -test.count=1" | tee "$tmp/result"
+    grep -Fx PASS "$tmp/result"
+    count=$((count+1))
 done < "$tmp/packages"
+test "$count" -eq 4
+echo ANDROID_PACKAGE_COUNT=$count
 cat > "$tmp/device" <<'PY'
 #!/usr/bin/env python3
 import pathlib, shlex, subprocess, sys
 src = pathlib.Path(sys.argv[-1])
 dest = '/data/local/tmp/sic/' + src.name
 def adb(*args):
-    return subprocess.check_output(['adb', *args])
+    return subprocess.run(['adb', *args], stdin=subprocess.DEVNULL, capture_output=True, check=True).stdout
 adb('push', str(src), dest)
+if adb('shell','-n','-T',shlex.join(['cat',dest])) != src.read_bytes():
+    raise SystemExit('input transfer mismatch')
 cmd = shlex.join(['/data/local/tmp/sic/sic', *sys.argv[1:-1], dest])
 proc = subprocess.run(['adb','shell','-T', cmd], capture_output=True)
-if adb('exec-out', 'cat', shlex.quote(dest)) != src.read_bytes():
+if adb('shell','-n','-T',shlex.join(['cat',dest])) != src.read_bytes():
     raise SystemExit('source changed')
 sys.stdout.buffer.write(proc.stdout)
 sys.stderr.buffer.write(proc.stderr.replace(dest.encode(), bytes(src)))
