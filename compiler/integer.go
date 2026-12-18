@@ -64,6 +64,21 @@ func parseInteger(raw string) (sicInteger, error) {
 		return sicInteger{}, errIntegerSyntax
 	}
 
+	// Unsigned spellings up to 18 digits fit in int64. Validate and
+	// accumulate in one pass rather than scanning and parsing twice.
+	// Signed, larger, and other leading spellings keep the general path.
+	if len(raw) <= 18 && raw[0] >= '0' && raw[0] <= '9' {
+		var n int64
+		for i := 0; i < len(raw); i++ {
+			digit := raw[i] - '0'
+			if digit > 9 {
+				return sicInteger{}, errIntegerSyntax
+			}
+			n = n*10 + int64(digit)
+		}
+		return integerFromInt64(n), nil
+	}
+
 	start := 0
 	negative := false
 

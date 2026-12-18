@@ -122,3 +122,36 @@ Then build the two commits with `-ldflags="-randlayout N"` for the four
 seeds as layout/before-N and layout/after-N in the working directory.
 Run check_layout.py from that directory, pinned to one CPU with
 GOMAXPROCS=1. It writes layout-raw.json.
+
+## Short-decimal checkpoint
+
+Parsing 1–18 digit unsigned ASCII spellings now validates and accumulates
+in one pass. An 18-digit magnitude fits int64; signed or longer spellings
+keep the old arbitrary-precision fallback. Invalid bytes still fail as
+syntax. The oracle covers 4,000 deterministic decimal samples plus signed
+and overflow boundaries, and all single-byte non-digit suffixes. No grammar
+or authority effect or execution accounting moved.
+
+Against 29a2f730, the dedicated 50,000-integer JSON-array workload used
+6.25% less wall time by median paired difference (24/31 wins, middle half
+0.42%–10.30% less); both binaries produced the same exact final integer.
+This is one large integer-heavy fixture, not a general JSON throughput
+claim. Ordinary checksum/call cases were effectively flat. The isolated
+short-decimal parser was faster; signed and arbitrary-precision fallback
+timings were noisy. No peak-memory, native Fold, or release claim.
+
+To reproduce, build the parent and candidate with the same Go toolchain.
+From a disposable directory, use the full path to the script:
+
+```sh
+GOMAXPROCS=1 taskset -c 4 python3 /path/to/json_decimal_trial.py \
+  /path/to/old/sic /path/to/new/sic
+```
+
+The script writes the generated SIC manuscript and paired JSON timings to
+the working directory. Choose a valid CPU for the host.
+
+Two unrelated frame trials were not included: lazy temporary ledgers saved
+about 1 MB of allocations in the call workload but did not reliably save
+CLI time; borrowing instructions instead of copying them slowed the
+checksum by about 5%. The current WORK storage model is unchanged here.
