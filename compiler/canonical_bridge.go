@@ -842,8 +842,8 @@ func (e *canonicalExecutor) instruction(
 			}
 		}
 
-		var arguments []canonicalArgument
-
+		var inlineArguments [4]canonicalArgument
+		arguments := inlineArguments[:0]
 		for _, argument := range instruction.Arguments {
 			arguments = append(arguments, e.evaluateOutcome(argument, frame))
 		}

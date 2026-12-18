@@ -68,3 +68,57 @@ python3 tools/h7_signal.py /tmp/sic-dot-candidate
 
 Choose a valid CPU for the host. The script writes dot-plan-raw.json to
 the working directory. Native Fold checks should precede adoption.
+
+## WORK parameter storage checkpoint
+
+Ordinary calls keep up to four evaluated arguments in a small local buffer;
+append supplies the larger-arity fallback. The callee still takes each
+parameter as its own retained copy, with the same source-order type,
+duplicate and protection handling. No lifetime, accounting, seal, or
+effect-publication policy changed. The diagnostic-source fingerprint was
+updated; the registry and manuscript source locations are unchanged.
+
+At 10,000 calls, allocation counts fell by 10,000/20,000/30,000/30,000
+for the 1/2/4/6-argument cases respectively. The zero-argument case was
+unchanged. These are counts, not peak memory claims. A prototype that
+also grouped retained parameter values into one allocation was not included:
+one long-lived parameter could keep unrelated neighboring values alive.
+The ownership test changes the caller's argument buffer while the callee
+is running and confirms neither retained parameter is changed.
+
+In 25 randomized Linux CLI pairs per case, the six-argument median
+was 3.7% lower (20/25 wins); four arguments had a 10.0% lower median but
+a wide range, and the other call shapes were inconclusive. The zero-argument
+median was 4.4% higher with a wide range crossing zero; rerun this control
+before adoption. Do not infer a general wall-time improvement from these
+measurements. All seven timed manuscripts matched their expected output.
+
+Run `GOMAXPROCS=1 taskset -c 3 python3 tools/benchmarks/dot/call_bench.py
+/path/to/previous-sic /path/to/candidate-sic` from a disposable directory
+(use the script's absolute path if not at repository root). It writes the
+generated call cases and work-call-raw.json in the working directory.
+
+## Follow-up on the isolated checksum concern
+
+Reran the previous effect-plan commit, not the WORK checkpoint, versus
+its parent. Matched toolchains, one pinned CPU, 19 randomized pairs per
+workload and linker layout, plus two discarded warm-up rounds. The default
+layout and four fixed Go linker randomization seeds were separate strata.
+
+| Linker layout | Checksum paired change | Protected branch paired change |
+|---|---:|---:|
+| Default | -0.25% | -13.73% |
+| 17 | -5.93% | -15.74% |
+| 71 | -1.25% | -16.97% |
+| 1049 | +0.89% | -16.85% |
+| 4099 | -2.33% | -13.95% |
+
+The initial 3% checksum slowdown did not reproduce consistently; exact
+cause remains unproven. The protected-branch gain remained across all five
+layouts. This is not a claim that every binary layout or machine is neutral.
+For the same rerun, build the parent of the effect-plan commit and the
+effect-plan commit as before-plan-sic/current-sic with ordinary link flags.
+Then build the two commits with `-ldflags="-randlayout N"` for the four
+seeds as layout/before-N and layout/after-N in the working directory.
+Run check_layout.py from that directory, pinned to one CPU with
+GOMAXPROCS=1. It writes layout-raw.json.
