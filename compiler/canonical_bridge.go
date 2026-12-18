@@ -74,7 +74,7 @@ func newCanonicalFrame(
 ) *canonicalFrame {
 	return &canonicalFrame{
 		parent: parent,
-		sigils: newSigilTable(),
+		sigils: newLazySigilTable(),
 	}
 }
 
@@ -1473,15 +1473,15 @@ func (e *canonicalExecutor) expressionValueCore(
 
 	case canonical.ReferenceExpression:
 		for current := frame; current != nil; current = current.parent {
-			binding := captureSigilBinding(current.sigils, expression.Value)
-			if !binding.existed {
+			entry, exists, protected := readSigilBinding(current.sigils, expression.Value)
+			if !exists {
 				continue
 			}
-			if binding.entry.canonical == nil {
+			if entry.canonical == nil {
 				break
 			}
-			*tainted = *tainted || binding.hadInvisible
-			return *binding.entry.canonical
+			*tainted = *tainted || protected
+			return *entry.canonical
 		}
 
 		e.fail("C1-R004", expression.Span, fmt.Errorf("unbound or invalid typed SIGIL"))

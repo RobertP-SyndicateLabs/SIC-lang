@@ -137,6 +137,9 @@ func storeSigilBinding(
 	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
 
+	if sigils.entries == nil {
+		sigils.entries = make(map[string]sigilEntry)
+	}
 	sigils.entries[name] = entry
 
 	if protect && name != "" {
@@ -156,6 +159,12 @@ func rangeSigilRepresentations(
 	for name, entry := range storageBacking(sigils) {
 		visit(name, entry)
 	}
+}
+
+// newLazySigilTable keeps the lock and snapshot state but defers allocating
+// the backing map. Canonical lexical passages often never bind a local SIGIL.
+func newLazySigilTable() sigilTable {
+	return &sigilEnvironment{}
 }
 
 // newSigilTable constructs an independent initialized environment.
@@ -227,6 +236,24 @@ func captureSigilBinding(sigils sigilTable, name string) bindingSnapshot {
 	}
 }
 
+// readSigilBinding resolves the payload and presence-only visibility under
+// the same lock. Unlike a lifetime/effect snapshot, a lexical read needs no
+// raw marker, and a missing entry has no local visibility to consult.
+func readSigilBinding(sigils sigilTable, name string) (sigilEntry, bool, bool) {
+	if sigils == nil {
+		return sigilEntry{}, false, false
+	}
+
+	sigils.mu.RLock()
+	entry, exists := sigils.entries[name]
+	protected := false
+	if exists {
+		_, protected = sigils.entries[sicInvisibleMetaPrefix+name]
+	}
+	sigils.mu.RUnlock()
+	return entry, exists, protected
+}
+
 // restoreSigilBinding restores the exact predecessor binding.
 // Entry absence and empty payloads remain distinct.
 func restoreSigilBinding(
@@ -245,6 +272,10 @@ func restoreSigilBinding(
 	sigils.mu.Lock()
 	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
+
+	if sigils.entries == nil && (snapshot.existed || snapshot.hadInvisible) {
+		sigils.entries = make(map[string]sigilEntry)
+	}
 
 	if snapshot.existed {
 		sigils.entries[name] = snapshot.entry
@@ -416,6 +447,9 @@ func mergeSigilSnapshot(dst, snapshot sigilTable) {
 	dst.generation.Store(nil)
 	defer dst.mu.Unlock()
 
+	if dst.entries == nil {
+		dst.entries = make(map[string]sigilEntry, len(snapshot.entries))
+	}
 	for name, entry := range snapshot.entries {
 		dst.entries[name] = entry
 	}
