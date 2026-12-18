@@ -1,0 +1,32 @@
+name: H7 queued publication baseline reproduction
+on:
+  push:
+    branches: ['gpt/h7-proof-cbda361']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.4'
+          cache: false
+      - shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add --detach ../probe cbda36165dfccb0128705d37a13bdb8dcab5494a
+          cp .github/fixture.txt ../probe/compiler/queued_publication_test.go
+          cd ../probe
+          gofmt -d compiler/queued_publication_test.go
+          go build -o ../sic ./cli
+          sed '/^    code = pair/a\    if result.stderr: print("ORACLE",pair["id"],repr(result.stderr))' tools/h71_differential.py > ../inspect.py
+          python3 ../inspect.py ../sic
+          if go test ./compiler -run '^TestH7QueuedPublication$' -v -count=1 | tee ../observed; then exit 1; fi
+          test "$(grep -c QUEUED_OUTPUT_MISMATCH ../observed)" = 4
+          test "$(grep -c 'PASS: TestH7QueuedPublication/.*/fresh' ../observed)" = 2
+          echo QUEUED_DEFECT_REPRODUCED
