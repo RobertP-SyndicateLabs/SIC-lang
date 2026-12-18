@@ -28,7 +28,16 @@ file "$tmp/sic-arm64"
 echo H7_ARM64_BUILD_ONLY
 image='system-images;android-35;google_apis;x86_64'
 sdkmanager --install 'emulator' "$image" > "$tmp/sdk.log" || { tail "$tmp/sdk.log"; exit 1; }
-avdmanager create avd -n sic -k "$image" <<< no
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avdmanager create avd -f -n sic -k "$image" -d pixel_2 -p "$ANDROID_AVD_HOME/sic.avd" <<< no
+test -f "$ANDROID_AVD_HOME/sic.avd/config.ini"
+if [[ ! -f "$ANDROID_AVD_HOME/sic.ini" ]]; then
+    printf 'avd.ini.encoding=UTF-8\npath=%s/sic.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/sic.ini"
+fi
+emulator -list-avds | tee "$tmp/avds"
+grep -Fx sic "$tmp/avds"
+adb start-server
 sudo chgrp "$(id -gn)" /dev/kvm
 sudo chmod g+rw /dev/kvm
 emulator -avd sic -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on >"$tmp/boot.log" 2>&1 &
@@ -40,7 +49,8 @@ go list ./... > "$tmp/packages"
 while read -r pkg; do
     go test -c -o "$tmp/${pkg##*/}.test" "$pkg"
 done < "$tmp/packages"
-timeout 90 adb wait-for-device
+kill -0 "$pid"
+timeout 120 adb wait-for-device
 for i in {1..100}; do
     if [[ $(adb shell getprop sys.boot_completed) == 1 ]]; then break; fi
     sleep 2
