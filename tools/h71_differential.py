@@ -1,7 +1,7 @@
 """Compare paired manuscripts through the built executable."""
 import json
 import pathlib
-import re
+import copy
 import subprocess
 import sys
 import tempfile
@@ -20,7 +20,11 @@ def verify(pair, result):
     if result.returncode != int(bool(code)) or result.stdout != pair["out"].encode():
         raise ValueError(pair["id"] + " status/output mismatch")
     if code:
-        if re.findall(rb"C1-[A-Z][0-9]{3}", result.stderr) != [code.encode()]:
+        causes = {"C1-R021": "protected divisor requires governed admission",
+                  "C1-R010": "INTEGER division by zero",
+                  "C1-R020": "observation not authorized"}
+        expected = f"[SIC] runtime error: {path}:8:6: {code}: {causes[code]}\n"
+        if result.stderr != expected.encode():
             raise ValueError(pair["id"] + " diagnostic mismatch")
     elif result.stderr:
         raise ValueError(pair["id"] + " unexpected diagnostic")
@@ -43,6 +47,16 @@ with tempfile.TemporaryDirectory() as root:
             if path.read_bytes() != source:
                 raise SystemExit("source modified")
             verify(pair, result)
+            if pair["code"]:
+                altered = copy.copy(result)
+                altered.stderr += b"unexpected suffix"
+                try:
+                    verify(pair, altered)
+                except ValueError as exc:
+                    if "diagnostic mismatch" not in str(exc):
+                        raise
+                else:
+                    raise SystemExit("diagnostic suffix escaped")
             results.append((result.returncode, result.stdout, result.stderr))
         if results[0] != results[1]:
             raise SystemExit(pair["id"] + " unequal process observations")

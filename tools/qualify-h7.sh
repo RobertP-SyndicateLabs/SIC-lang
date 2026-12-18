@@ -18,9 +18,10 @@ fi
 go test -count=1 -run '^$' ./...
 go build -o "$tmp/sic" ./cli
 python3 tools/h71_differential.py "$tmp/sic"
+python3 tools/h7_signal.py "$tmp/sic"
 python3 - <<'PY'
 import json, subprocess
-names = """TestH6CostManuscripts TestH6DomainManuscriptContract
+names = """TestH7QueuedPublication TestH6CostManuscripts TestH6DomainManuscriptContract
 TestH6CompatibilityCancellation TestH6EffectsHostBoundary TestH6EffectsAltarOwnership
 TestCanonicalAltarActivationProduction TestCanonicalAltarActivationCancellation
 TestCanonicalRouteExecutionCancellation TestMetadataResourceContinuationPublication

@@ -965,12 +965,12 @@ func (e *canonicalExecutor) instruction(
 		e.checkLifetime(instruction.Span)
 
 		e.checkValueObservationPublication(instruction.Span, value)
-
+		output := e.publicationWriter(instruction.Span, value)
 		var publicationErr error
 		if instruction.Kind == canonical.DiagnosticObservation {
-			publicationErr = publishScribe(e.lifetime, e.output, text, tainted)
+			publicationErr = publishScribe(e.lifetime, output, text, tainted)
 		} else {
-			_, publicationErr = fmt.Fprintln(e.output, text)
+			_, publicationErr = fmt.Fprintln(output, text)
 		}
 		if publicationErr != nil {
 			e.checkLifetime(instruction.Span)

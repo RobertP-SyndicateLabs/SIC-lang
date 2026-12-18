@@ -25,8 +25,9 @@ historical filename literally named --canonical with ./ to disambiguate it.
 Unflagged lex and parse keep their historical adapters. Unflagged analyze,
 fmt and build retain placeholder behavior. The existing run command selects
 the manuscript grammar and supports --observe. The new inspection commands
-do not execute a fallback parser after a canonical error. Run retains its
-existing cancellation status and service cleanup handling.
+do not execute a fallback parser after a canonical error. Relative to main at 4aa58db, ordinary host cancellation now
+reports a diagnostic and exits 130. Orderly interruption in SUSTAIN
+after successful shutdown exits 0. Joined cleanup failures exit 1.
 
 ## Checks
 
@@ -36,6 +37,7 @@ existing cancellation status and service cleanup handling.
 
 The process checks compare stdout, stderr, status and input preservation.
 The observation opt-in case uses a constant to avoid host-specific metrics.
-Signal delivery, live service interruption and all historical tooling
-permutations remain outside this corpus. The unflagged analyze check records
+The separate H7 signal probe exercises SIGINT during AWAIT and SUSTAIN
+and checks that the service port can be rebound after process exit.
+The H66 corpus does not cover every historical tooling permutation. The unflagged analyze check records
 current compatibility behavior and should be reviewed when it is replaced.

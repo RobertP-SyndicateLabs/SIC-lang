@@ -5,9 +5,9 @@ package compiler
 // resource allowance. Unlike active control, it is not discharged merely
 // because a structured passage returns normally.
 //
-// This is a shadow accounting channel for Q3.2c. It is not yet a publication
-// gate, and it is not a complete analysis of expression failure, alternative
-// resource consumption, external errors or host termination.
+// This dependency participates in value publication alongside active
+// control and the historical safeguard. Accumulation does not establish
+// physical timing equivalence or permit discharge.
 func (e *canonicalExecutor) retainObservationReachability(dependency *observationMetadata) {
 	e.reachabilityObservation = combineObservationMetadata(e.reachabilityObservation, dependency)
 }
