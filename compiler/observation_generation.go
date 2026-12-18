@@ -111,6 +111,19 @@ func (s *observationScope) prepareNextObservationGenerationLocked(
 		return observationGenerationRetained, err
 	}
 
+	// Provider group failures are retained on the acquisition,
+	// not necessarily on the scope. Expiration alone cannot
+	// authorize retry of a failed group. Keep the generation
+	// intact until an explicit retry policy is qualified.
+	if s.acquired&observationMemoryDependency != 0 &&
+		s.observation.memoryFailure != nil {
+		return observationGenerationRetained, s.observation.memoryFailure
+	}
+	if s.acquired&observationThermalDependency != 0 &&
+		s.observation.thermalFailure != nil {
+		return observationGenerationRetained, s.observation.thermalFailure
+	}
+
 	// Replace the scope's current acquisition reference.
 	// Never modify the retired snapshot itself.
 	s.observation = nil

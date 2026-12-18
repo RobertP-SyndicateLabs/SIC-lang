@@ -91,3 +91,22 @@ retained values, resource continuation and publication comparison.
 Ordinary acquisition and production reachability discharge remain
 unchanged. Independent race qualification and migration authorization
 remain open. This stage is not release or historical-gate retirement.
+
+## Q3.8-B acquired provider failure retention
+
+Candidate replacement must not erase a recorded failed acquired group
+merely because the generation expires. Memory and thermal group errors
+are stored on the acquisition independently of scope-level failure.
+
+Fresh generation group isolation is unchanged. Once an otherwise
+replaceable generation expires, any acquired group failure rejects
+replacement without reacquisition or mutation. Existing authority,
+scope failure, incomplete acquisition, overflow and cancellation
+precedence remains unchanged. If both groups failed, memory precedes
+thermal, matching acquisition order.
+
+This conservative candidate rule includes potentially transient
+provider errors until a separately authorized retry policy exists.
+Ordinary acquisition, value identity, historical publication and
+production reachability remain unchanged. Independent race and
+adversarial qualification remain requirements before migration.
