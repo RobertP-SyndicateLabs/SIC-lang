@@ -1,0 +1,589 @@
+{
+  "schema_version": 1,
+  "status": "reviewed_candidate_existing_semantics",
+  "source_registry_sha256": "58b305eb7403949fb1f591e847147e25c8cfc6381d0d30889ac969294ccde926",
+  "source_sha256": {
+    "canonical/ast.go": "c901687ad4c691411e5a99f17bb0467e138d6cb0ba7f67badf3bf28d9d27c150",
+    "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+    "canonical/expression.go": "54cafc433e885eb752020229a17ebdc36b9bf4a85827092679e6962d35e8dde9",
+    "canonical/lexer.go": "dec0c806545eb66f4c0770ba30eaf0427b6c18001b095436f384ce5276f22ae3",
+    "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+    "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
+    "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+    "canonical/parser.go": "184a0b16230da11ff15b03458c2d970b8f9c5051dd8ba7b27913c64e15a47ac0",
+    "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+    "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+    "canonical/validate.go": "af66dd5f5a6205d3126af1efacad91a4b9af3f218e4df22694820c64268408e5",
+    "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+    "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+    "compiler/canonical_bridge.go": "d1d68b79b00c66ae7bfe9118d94336c411876c556e94ee23c8f4eb6a1209d0f6",
+    "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+    "compiler/canonical_consequence_admission.go": "ac5ae0767416e9e0a4037797ae472989e86de99835fbc79cfbe372725105043a",
+    "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
+    "compiler/canonical_control_admission.go": "c139e5d0b2c1def4c679ba639a485fa286033c0835ddeb5bd92c1820899a0c36",
+    "compiler/canonical_coordination.go": "4fed5156480073111b8c1106107d456119651ebbd7dce0f7b8d5128f17d3a74e",
+    "compiler/canonical_fraction.go": "1c91b59772aba924415f77425200f8f9afbc8830772b10523f255e7f27957f4a",
+    "compiler/canonical_network.go": "525899467854fe70082ea1a0ec249170c0c5010187fa5bbc16ba5ecdc50153dc",
+    "compiler/canonical_observation.go": "75c819d5829fd130cfe79e49143842723f44d3d09102d2636f6f0ce7001268d3",
+    "compiler/canonical_protected_effects.go": "4049778d3d63701f25ca96447a0f68daa6b7e1d4fe6cb04b2a00cb0e79ae65fd",
+    "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+    "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+    "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c"
+  },
+  "identities": [
+    {
+      "code": "C1-L001",
+      "family": "lexical",
+      "meaning": "Invalid UTF-8 source encoding",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidUTF8"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-L002",
+      "family": "lexical",
+      "meaning": "Embedded NUL in source",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "EmbeddedNUL"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-L003",
+      "family": "lexical",
+      "meaning": "Illegal lexical character",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "IllegalCharacter"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-L004",
+      "family": "lexical",
+      "meaning": "Unterminated TEXT literal",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "UnterminatedText"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-L005",
+      "family": "lexical",
+      "meaning": "Invalid TEXT escape",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidEscape"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-L006",
+      "family": "lexical",
+      "meaning": "Invalid source newline representation",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidNewline"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-L007",
+      "family": "lexical",
+      "meaning": "Disallowed source control character",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidControl"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-P001",
+      "family": "structural",
+      "meaning": "Unexpected token in structural context",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "UnexpectedToken"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-P002",
+      "family": "structural",
+      "meaning": "Required token absent or mismatched",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "ExpectedToken"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-P003",
+      "family": "structural",
+      "meaning": "Invalid manuscript header",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidHeader"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-P004",
+      "family": "structural",
+      "meaning": "Invalid passage closure",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidClosure"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-P005",
+      "family": "structural",
+      "meaning": "Invalid structural boundary",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidBoundary"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-P006",
+      "family": "structural",
+      "meaning": "Invalid expression structure",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidExpression"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-P007",
+      "family": "structural",
+      "meaning": "Parser source, token or structural resource limit",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "ParserLimit"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R001",
+      "family": "runtime",
+      "meaning": "Execution quota, invocation depth, integer, fraction, TEXT or structured resource limit",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 13,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R002",
+      "family": "runtime",
+      "meaning": "Duplicate runtime binding, contextual binding conflict or result capture conflict",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 7,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R003",
+      "family": "runtime",
+      "meaning": "Invalid runtime value, domain, type, rendering, conversion or contextual write",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 33,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R004",
+      "family": "runtime",
+      "meaning": "Missing or invalid retained typed SIGIL or contextual binding",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 4,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R005",
+      "family": "runtime",
+      "meaning": "Invalid invocation, contextual acquisition or routed WORK",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 12,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R006",
+      "family": "runtime",
+      "meaning": "Missing or unexpected required runtime result or collective capture",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 7,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R007",
+      "family": "runtime",
+      "meaning": "SAY or SCRIBE output publication failure after lifetime recheck",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R008",
+      "family": "runtime",
+      "meaning": "Named manuscript consequence, including structured or JSON failure",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 9,
+      "omen_recovery": "matched_named_consequence_only"
+    },
+    {
+      "code": "C1-R009",
+      "family": "runtime",
+      "meaning": "Unsupported runtime operation or invalid coordination structure or inventory",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 10,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R010",
+      "family": "runtime",
+      "meaning": "Arithmetic failure not classified as integer or fraction resource exhaustion",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 2,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R011",
+      "family": "runtime",
+      "meaning": "Missing EPHEMERAL lifetime owner",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R012",
+      "family": "runtime",
+      "meaning": "Protected BESTOW or external ANSWER delivery denied",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 2,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R013",
+      "family": "runtime",
+      "meaning": "SEALED WORK invocation denied",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 2,
+      "omen_recovery": "matched_named_consequence_only"
+    },
+    {
+      "code": "C1-R014",
+      "family": "runtime",
+      "meaning": "CORE ownership operation without CHAMBER ownership context",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R015",
+      "family": "runtime",
+      "meaning": "CORE already claimed",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R016",
+      "family": "runtime",
+      "meaning": "CORE not owned by the active CHAMBER",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R017",
+      "family": "runtime",
+      "meaning": "Outstanding CORE ownership at CHAMBER exit",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R018",
+      "family": "runtime",
+      "meaning": "Host lifetime failure at execution or governed effect boundary",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 5,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R019",
+      "family": "runtime",
+      "meaning": "ALTAR ownership, placement, registration, sustain or lifecycle failure",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 6,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R020",
+      "family": "runtime",
+      "meaning": "Observation authority, acquisition, provenance, freshness or publication failure",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 7,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R021",
+      "family": "runtime",
+      "meaning": "Protected computation, control or effect not admitted by governed contract",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 17,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-R022",
+      "family": "runtime",
+      "meaning": "Protected execution accounting invariant violated",
+      "representation": "CanonicalRuntimeError",
+      "declaration_symbols": [],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S001",
+      "family": "semantic",
+      "meaning": "Invalid entry point declaration or invocation",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidEntryPoint"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S002",
+      "family": "semantic",
+      "meaning": "Duplicate WORK declaration",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "DuplicateWork"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S003",
+      "family": "semantic",
+      "meaning": "Duplicate or conflicting binding declaration",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "DuplicateBinding"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S004",
+      "family": "semantic",
+      "meaning": "Unbound or inaccessible SIGIL reference",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "UnboundSigil"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S005",
+      "family": "semantic",
+      "meaning": "Semantic domain or type mismatch",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "TypeMismatch"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S006",
+      "family": "semantic",
+      "meaning": "Unknown WORK",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "UnknownWork"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S007",
+      "family": "semantic",
+      "meaning": "Invalid invocation arity",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidArity"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S008",
+      "family": "semantic",
+      "meaning": "Invalid return declaration or operation",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidReturn"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S009",
+      "family": "semantic",
+      "meaning": "Required return not established",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "MissingReturn"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S010",
+      "family": "semantic",
+      "meaning": "Invalid result capture",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidCapture"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S011",
+      "family": "semantic",
+      "meaning": "Semantic validation resource limit",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "SemanticLimit"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S012",
+      "family": "semantic",
+      "meaning": "Invalid or unsupported semantic node",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidSemanticNode"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S013",
+      "family": "semantic",
+      "meaning": "Invalid lifetime declaration or placement",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidLifetime"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S014",
+      "family": "semantic",
+      "meaning": "Invalid seal declaration or application",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidSeal"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S015",
+      "family": "semantic",
+      "meaning": "Invalid ownership operation or placement",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidOwnership"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S016",
+      "family": "semantic",
+      "meaning": "Invalid ALTAR declaration or operation",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidAltar"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    },
+    {
+      "code": "C1-S017",
+      "family": "semantic",
+      "meaning": "Invalid observation identity or expression",
+      "representation": "canonical.Diagnostic",
+      "declaration_symbols": [
+        "InvalidObservation"
+      ],
+      "source_reference_count": 1,
+      "omen_recovery": "not_eligible"
+    }
+  ],
+  "boundary_rules": {
+    "frontend": "lexical_structural_semantic_rejections_before_manuscript_effects",
+    "runtime": "retain_code_source_span_cause_and_associated_observation",
+    "omen": "R008_or_R013_and_matching_CanonicalOmen_cause_only",
+    "choir_precedence": [
+      "unexpected_panic",
+      "parent_lifetime",
+      "R018_in_source_order",
+      "R001_in_source_order",
+      "other_failures_in_source_order"
+    ],
+    "altar_disclosure": "host_termination_first_then_generic_http_internal_error",
+    "host_errors": "unwrapped_host_errors_may_exist_outside_canonical_execution_boundary",
+    "publication": "historical_and_candidate_enforcement_retained"
+  }
+}
