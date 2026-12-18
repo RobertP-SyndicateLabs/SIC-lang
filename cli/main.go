@@ -37,6 +37,13 @@ func main() {
 	// real arguments start AFTER the command
 	args := os.Args[1+idx+1:]
 
+	if handled, status := canonicalInspection(cmd, args, os.Stdout, os.Stderr); handled {
+		if status != 0 {
+			os.Exit(status)
+		}
+		return
+	}
+
 	switch cmd {
 	case "build":
 		doBuild(args)
