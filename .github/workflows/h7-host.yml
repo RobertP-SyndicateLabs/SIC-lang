@@ -1,0 +1,25 @@
+name: H7 pinned Android execution and review checks
+on:
+  push:
+    branches: ['gpt/h7-host-501c8d5']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [android, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.4'
+          cache: false
+      - name: Verify source and run host checks
+        run: bash .github/h7-host.sh ${{ matrix.host }}
