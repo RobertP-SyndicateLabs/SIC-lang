@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-target=501c8d5161686b386be58c16eacef4fbafc094d9
-tree=7dc2ecf33b319ff64ab9607dd42028555c70e7cb
+target=cbda36165dfccb0128705d37a13bdb8dcab5494a
+tree=738cfba35c74248c28a142a053d1a6794e17e3ea
 root=$PWD
 tmp=$(mktemp -d)
 git worktree add --detach "$tmp/src" "$target"
@@ -11,6 +11,10 @@ git log -1 --format='TARGET %H %T'
 go version
 export GOWORK=off GOFLAGS=''
 if [[ $1 == linux ]]; then
+    git worktree add --detach "$tmp/old" 501c8d5161686b386be58c16eacef4fbafc094d9
+    (cd "$tmp/old" && go build -o "$tmp/old-cli" ./cli)
+    go build -o "$tmp/new-cli" ./cli
+    python3 "$root/.github/h7-review.py" "$tmp"
     SIC_RACE=1 bash tools/qualify-h7.sh
     go test -shuffle=731 -count=2 -timeout=15m ./...
     python3 "$root/.github/h7-mutations.py"
