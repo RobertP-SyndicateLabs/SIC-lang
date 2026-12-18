@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "decision": "retain",
+  "requirements": [
+    "Inventory affected commands, manuscripts, APIs and supported callers.",
+    "Compare outputs, diagnostics, effects, authorization and cleanup on both paths.",
+    "Document every intentional difference with a migration example and regression fixture.",
+    "Provide a tested migration path, compatibility window and rollback procedure.",
+    "Record exact candidate commit, tree, toolchains, native and independent race results.",
+    "Obtain explicit adoption approval for each removal before changing defaults."
+  ],
+  "surfaces": {
+    "logic": "Preserve eager historical evaluation until skipped effects, errors and dependencies are reconciled.",
+    "division": "Preserve floating compatibility division until rounding, formatting and exact-domain migration are specified.",
+    "json": "Preserve refinement separately from typed interpretation, including duplicates and number spelling.",
+    "time": "Preserve SLEEP until fractional conversion, units, cancellation and overflow migration are verified.",
+    "cli": "Preserve historical lex, parse and run entry points until inventory and migration tests cover their callers."
+  }
+}
