@@ -1,0 +1,21 @@
+name: Gate H pinned merge and rollback rehearsal
+on:
+  push:
+    branches: ['gpt/h7-rehearsal-cbda361']
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.4'
+          cache: false
+      - name: Verify pinned source, merge, rollback and restoration
+        run: bash .github/h7-rehearsal.sh
