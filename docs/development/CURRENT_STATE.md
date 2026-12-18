@@ -1588,3 +1588,17 @@ Observation boundary investigation demonstrated
 33 trials. General semantic resolution remains open.
 
 Next: WORK invocation and inheritance reconciliation.
+
+## H.5 Q3 independent evidence checkpoint / H.6a-I
+
+Exact Q3.8-B candidate: 2508e52f98d65b5e335bb66904fe38c4fefb64a2.
+Independent GitHub Actions run 50216674202 succeeded on Linux AMD64:
+full race regression, 430 repeated metadata executions, four scheduling
+configurations and five detected/restored negative controls.
+
+Observation governance remains conservative in production. No historical
+gate retirement, production generation activation or discharge is authorized.
+
+Current candidate direction: diagnostic identity registry and H.6 semantic
+contract convergence. Detailed authority and independent artifact identity:
+docs/language-design/H60_DIAGNOSTIC_REGISTRY.md.

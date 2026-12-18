@@ -1621,3 +1621,15 @@ Application-specific optimization is nonblocking.
 
 All mandatory pre-release qualification obligations
 remain in force.
+
+## H.5 Q3 independent evidence and H.6a diagnostic convergence
+
+Q3.8-B exact candidate 2508e52f98d65b5e335bb66904fe38c4fefb64a2
+passed the native and independent Linux race/negative-control campaign.
+Historical publication enforcement and conservative reachability remain
+in force. No public release or production migration is authorized.
+
+H.6a begins with a machine-readable source diagnostic identity
+inventory and drift verification, followed by actual emission,
+cause, precedence and boundary-mapping reconciliation.
+Authority: docs/language-design/H60_DIAGNOSTIC_REGISTRY.md.
