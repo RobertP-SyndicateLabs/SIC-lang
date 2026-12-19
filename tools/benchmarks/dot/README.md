@@ -197,3 +197,9 @@ review candidate preserves the normal map for that case.
 See [cumulative Linux benchmark and Fold rehearsal](evidence/2026-12-18-cumulative/README.md)
 for exact revisions, raw timings, reproducer, and the native qualification
 helper. New benchmark evidence belongs in this branch.
+
+## Bounded numeric JSON arrays
+
+See the [integer-array evidence and reproducer](evidence/2026-12-18-integer-json/README.md)
+for the narrow standard-validated path, exact decoder agreement, and a
+same-contract end-to-end policy benchmark.

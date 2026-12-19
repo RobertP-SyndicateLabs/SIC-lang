@@ -1,0 +1,5 @@
+checksum-25000: 42.121 -> 42.379 ms, paired -0.38%, 13/25 candidate wins
+decision-25000: 99.427 -> 99.591 ms, paired +1.17%, 10/25 candidate wins
+exact-12000: 20.484 -> 20.127 ms, paired -1.23%, 15/25 candidate wins
+governed-12000: 31.083 -> 30.332 ms, paired -3.24%, 17/25 candidate wins
+json-8000: 62.966 -> 63.113 ms, paired -0.71%, 13/25 candidate wins

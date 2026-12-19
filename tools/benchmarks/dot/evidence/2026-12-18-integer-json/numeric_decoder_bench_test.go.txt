@@ -1,0 +1,34 @@
+package compiler
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func BenchmarkNumericDecoder(b *testing.B) {
+	raw, err := os.ReadFile(filepath.Join(os.Getenv("SIC_JSON_FIXTURES"), "large.json"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	for _, tc := range []struct{ name, payload string }{
+		{"policy512", string(raw)},
+		{"nested1024", "[" + strings.Repeat("[29,-13824,12,6111],", 1023) + "[29,-13824,12,6111]]"},
+		{"smallObject", "{\"reserve\":7,\"flags\":[true,null],\"name\":\"sample\"}"},
+	} {
+		if !json.Valid([]byte(tc.payload)) {
+			b.Fatal(tc.name)
+		}
+		b.Run(tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				v, err := interpretStructuredJSON(tc.payload, nil)
+				if err != nil || v.structured == nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}

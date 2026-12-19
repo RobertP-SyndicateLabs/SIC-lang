@@ -1,0 +1,12 @@
+nested1024
+ ns: 2075507 -> 961488, paired -53.67%, 10/11 wins
+ bytes: 1345584 -> 843498, paired -37.31%, 11/11 wins
+ allocs: 33810 -> 5132, paired -84.82%, 11/11 wins
+policy512
+ ns: 778232 -> 286912, paired -63.13%, 11/11 wins
+ bytes: 612529 -> 425684, paired -30.50%, 11/11 wins
+ allocs: 12185 -> 2059, paired -83.10%, 11/11 wins
+smallObject
+ ns: 4073 -> 3909, paired +0.36%, 5/11 wins
+ bytes: 2952 -> 2952, paired +0.00%, 0/11 wins
+ allocs: 59 -> 59, paired +0.00%, 0/11 wins
