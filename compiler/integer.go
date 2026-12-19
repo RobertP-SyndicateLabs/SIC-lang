@@ -188,7 +188,8 @@ func (v sicInteger) cmp(w sicInteger) int {
 		}
 	}
 
-	return v.bigCopy().Cmp(w.bigCopy())
+	var a, b big.Int
+	return integerArithmeticOperand(v, &a).Cmp(integerArithmeticOperand(w, &b))
 }
 
 func (v sicInteger) add(w sicInteger) (sicInteger, error) {
@@ -204,9 +205,9 @@ func (v sicInteger) add(w sicInteger) (sicInteger, error) {
 		}
 	}
 
-	n := new(big.Int).Add(v.bigCopy(), w.bigCopy())
-
-	return integerFromBig(n)
+	var a, b big.Int
+	n := new(big.Int).Add(integerArithmeticOperand(v, &a), integerArithmeticOperand(w, &b))
+	return retainOwnedIntegerResult(n)
 }
 
 func (v sicInteger) sub(w sicInteger) (sicInteger, error) {
@@ -222,9 +223,9 @@ func (v sicInteger) sub(w sicInteger) (sicInteger, error) {
 		}
 	}
 
-	n := new(big.Int).Sub(v.bigCopy(), w.bigCopy())
-
-	return integerFromBig(n)
+	var a, b big.Int
+	n := new(big.Int).Sub(integerArithmeticOperand(v, &a), integerArithmeticOperand(w, &b))
+	return retainOwnedIntegerResult(n)
 }
 
 func (v sicInteger) mul(w sicInteger) (sicInteger, error) {
