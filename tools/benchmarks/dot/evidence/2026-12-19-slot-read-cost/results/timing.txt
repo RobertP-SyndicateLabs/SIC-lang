@@ -1,0 +1,30 @@
+hit
+  normal-map: 17.88 ns
+  name-scan: 12.69 ns
+  direct-slot: 11.97 ns
+  site-map: 17.06 ns
+  direct-slot vs name-scan: -0.78 ns; paired -6.33% [-10.50%, -2.31%], 15/19 wins
+  site-map vs direct-slot: +4.74 ns; paired +38.73% [+34.50%, +45.98%], 1/19 wins
+  site-map vs name-scan: +3.94 ns; paired +31.05% [+25.26%, +37.72%], 2/19 wins
+  direct-slot vs normal-map: -5.66 ns; paired -32.34% [-35.48%, -28.86%], 17/19 wins
+  site-map vs normal-map: -0.89 ns; paired -5.29% [-6.99%, +1.66%], 12/19 wins
+mixed
+  normal-map: 17.43 ns
+  name-scan: 13.01 ns
+  direct-slot: 13.42 ns
+  site-map: 17.40 ns
+  direct-slot vs name-scan: +0.47 ns; paired +3.81% [-3.19%, +8.76%], 6/19 wins
+  site-map vs direct-slot: +3.93 ns; paired +30.34% [+24.22%, +51.93%], 0/19 wins
+  site-map vs name-scan: +4.43 ns; paired +36.19% [+32.29%, +41.51%], 1/19 wins
+  direct-slot vs normal-map: -4.26 ns; paired -24.94% [-32.40%, -22.00%], 18/19 wins
+  site-map vs normal-map: -0.53 ns; paired -3.10% [-6.15%, -0.11%], 14/19 wins
+spill
+  normal-map: 49.57 ns
+  name-scan: 48.25 ns
+  direct-slot: 50.89 ns
+  site-map: 56.04 ns
+  direct-slot vs name-scan: +2.34 ns; paired +5.08% [+1.17%, +14.05%], 3/19 wins
+  site-map vs direct-slot: +5.46 ns; paired +11.15% [+4.20%, +37.75%], 4/19 wins
+  site-map vs name-scan: +7.47 ns; paired +16.23% [+10.07%, +27.08%], 3/19 wins
+  direct-slot vs normal-map: +2.53 ns; paired +5.40% [-5.89%, +10.53%], 7/19 wins
+  site-map vs normal-map: +6.93 ns; paired +14.80% [+0.48%, +30.14%], 4/19 wins

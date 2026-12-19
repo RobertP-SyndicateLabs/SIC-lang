@@ -1,0 +1,90 @@
+package compiler
+
+import (
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+type dotReadCostFixture struct {
+	base          sigilTable
+	frame         *canonicalFrame
+	exprs         [6]*canonical.Expression
+	values        [6]sigilEntry
+	ordinals      [6]uint8
+	found, hidden [6]bool
+}
+
+func dotReadCostPrepare(which string) dotReadCostFixture {
+	p := &dotRowSlotPlan{names: [6]string{"capacity", "numerator", "denominator", "reserve", "quota", "amount"}, sites: make(map[*canonical.Expression]uint8)}
+	q := dotReadCostFixture{base: newLazySigilTable(), frame: dotIndexedFrame(newCanonicalFrame(nil), p)}
+	for i, name := range p.names {
+		x := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: name}
+		q.exprs[i] = x
+		q.ordinals[i] = uint8(i)
+		p.sites[x] = uint8(i)
+		if which == "mixed" && i == 5 {
+			x.Value = "unknown"
+			delete(p.sites, x)
+			continue
+		}
+		protect := which == "spill" && i == 2
+		q.values[i] = canonicalEntry(valueFromInt64(int64(i*11 + 3)))
+		q.found[i], q.hidden[i] = true, protect
+		storeSigilBinding(q.base, name, q.values[i], protect)
+		storeSigilBinding(q.frame.sigils, name, q.values[i], protect)
+	}
+	return q
+}
+
+func TestDotReadCostParity(t *testing.T) {
+	for _, which := range []string{"hit", "mixed", "spill"} {
+		q := dotReadCostPrepare(which)
+		for i, x := range q.exprs {
+			a, ak, ap := readSigilBinding(q.base, x.Value)
+			b, bk, bp := readSigilBinding(q.frame.sigils, x.Value)
+			c, ck, cp := dotReadPreindexedRef(q.frame, x, q.ordinals[i])
+			d, dk, dp := dotReadIndexedRef(q.frame, x)
+			if a != q.values[i] || ak != q.found[i] || ap != q.hidden[i] || a != b || a != c || a != d || ak != bk || ak != ck || ak != dk || ap != bp || ap != cp || ap != dp {
+				t.Fatal(which, x.Value)
+			}
+		}
+	}
+}
+
+func BenchmarkDotReadCost(b *testing.B) {
+	for _, which := range []string{"hit", "mixed", "spill"} {
+		for _, lane := range []string{"normal-map", "name-scan", "direct-slot", "site-map"} {
+			b.Run(which+"/"+lane, func(b *testing.B) {
+				q := dotReadCostPrepare(which)
+				if (q.frame.sigils.entries != nil) != (which == "spill") {
+					b.Fatal("wrong table representation")
+				}
+				b.ReportAllocs()
+				i := 0
+				for b.Loop() {
+					x := q.exprs[i]
+					var v sigilEntry
+					var k, m bool
+					switch lane {
+					case "normal-map":
+						v, k, m = readSigilBinding(q.base, x.Value)
+					case "name-scan":
+						v, k, m = readSigilBinding(q.frame.sigils, x.Value)
+					case "direct-slot":
+						v, k, m = dotReadPreindexedRef(q.frame, x, q.ordinals[i])
+					case "site-map":
+						v, k, m = dotReadIndexedRef(q.frame, x)
+					}
+					if v != q.values[i] || k != q.found[i] || m != q.hidden[i] {
+						b.Fatal(which, lane, i)
+					}
+					i++
+					if i == len(q.exprs) {
+						i = 0
+					}
+				}
+			})
+		}
+	}
+}

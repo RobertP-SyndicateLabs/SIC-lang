@@ -1,0 +1,5 @@
+=== RUN   TestDotIndexedGuardAndSpill
+--- PASS: TestDotIndexedGuardAndSpill (0.00s)
+=== RUN   TestDotReadCostParity
+--- PASS: TestDotReadCostParity (0.00s)
+PASS
