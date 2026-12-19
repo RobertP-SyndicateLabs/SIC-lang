@@ -22,6 +22,9 @@ func fractionFromIntegers(n, d sicInteger) (sicFraction, error) {
 	if d.sign() == 0 {
 		return sicFraction{}, errFractionZeroDivisor
 	}
+	if compactFractionComponent(n) && compactFractionComponent(d) {
+		return reduceFraction64(n.small, d.small), nil
+	}
 	return fractionFromRat(new(big.Rat).SetFrac(n.bigCopy(), d.bigCopy()))
 }
 
@@ -82,6 +85,9 @@ func (v sicFraction) arithmetic(w sicFraction, op fractionOperation) (sicFractio
 	if result, ok := smallEqualDenominatorFraction(v, w, op); ok {
 		return result, nil
 	}
+	if result, ok := smallCrossProductFraction(v, w, op); ok {
+		return result, nil
+	}
 	a, b := v.ratCopy(), w.ratCopy()
 	out := new(big.Rat)
 	switch op {
@@ -124,7 +130,46 @@ func smallEqualDenominatorFraction(v, w sicFraction, op fractionOperation) (sicF
 		return sicFraction{}, false
 	}
 
-	d := uint64(v.denominator.small)
+	return reduceFraction64(n, v.denominator.small), true
+}
+
+// At this bound, two signed cross-products can be summed or subtracted
+// in int64; even 2*(2^31-1)^2 is below MaxInt64.
+func compactFractionComponent(v sicInteger) bool {
+	const bound = 1<<31 - 1
+	return v.large == nil && v.small >= -bound && v.small <= bound
+}
+
+func smallCrossProductFraction(v, w sicFraction, op fractionOperation) (sicFraction, bool) {
+	if !compactFractionComponent(v.numerator) || !compactFractionComponent(w.numerator) ||
+		!compactFractionComponent(v.denominator) || !compactFractionComponent(w.denominator) {
+		return sicFraction{}, false
+	}
+	a, b := v.numerator.small, v.denominator.small
+	c, d := w.numerator.small, w.denominator.small
+	switch op {
+	case fractionAdd:
+		return reduceFraction64(a*d+c*b, b*d), true
+	case fractionSubtract:
+		return reduceFraction64(a*d-c*b, b*d), true
+	case fractionMultiply:
+		return reduceFraction64(a*c, b*d), true
+	case fractionDivide:
+		// The caller has already rejected a zero divisor.
+		return reduceFraction64(a*d, b*c), true
+	default:
+		return sicFraction{}, false
+	}
+}
+
+// The denominator is nonzero, and negative denominators are only passed
+// by callers with a bounded numerator and denominator (neither MinInt64).
+// With a positive denominator, MinInt64 remains a valid numerator.
+func reduceFraction64(n, denominator int64) sicFraction {
+	if denominator < 0 {
+		n, denominator = -n, -denominator
+	}
+	d := uint64(denominator)
 	a := uint64(n)
 	if n < 0 {
 		a = 0 - a // unsigned magnitude also handles MinInt64
@@ -136,13 +181,26 @@ func smallEqualDenominatorFraction(v, w sicFraction, op fractionOperation) (sicF
 	gcd := int64(a) // a <= the positive int64 denominator
 	return sicFraction{
 		numerator:   integerFromInt64(n / gcd),
-		denominator: integerFromInt64(v.denominator.small / gcd),
-	}, true
+		denominator: integerFromInt64(denominator / gcd),
+	}
 }
 
 func (v sicFraction) compare(w sicFraction) (int, error) {
 	if !v.valid() || !w.valid() {
 		return 0, errFractionInvalid
+	}
+	if compactFractionComponent(v.numerator) && compactFractionComponent(w.numerator) &&
+		compactFractionComponent(v.denominator) && compactFractionComponent(w.denominator) {
+		x := v.numerator.small * w.denominator.small
+		y := w.numerator.small * v.denominator.small
+		switch {
+		case x < y:
+			return -1, nil
+		case x > y:
+			return 1, nil
+		default:
+			return 0, nil
+		}
 	}
 	return v.ratCopy().Cmp(w.ratCopy()), nil
 }
