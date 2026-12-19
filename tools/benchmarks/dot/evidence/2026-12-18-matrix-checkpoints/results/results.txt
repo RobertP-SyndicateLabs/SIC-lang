@@ -1,0 +1,20 @@
+128 1 1 reserved: 0.912 ms; compact: 0.946 ms; prefix: 0.926 ms; go: 0.311 ms; python: 0.637 ms
+  compact vs reserved: +6.88% paired, wins 2/9
+  prefix vs reserved: +3.07% paired, wins 3/9
+  prefix vs python: +49.99% paired, wins 0/9
+  prefix vs go: +185.90% paired, wins 0/9
+128 32 4 reserved: 13.349 ms; compact: 12.134 ms; prefix: 14.066 ms; go: 4.463 ms; python: 10.389 ms
+  compact vs reserved: +5.67% paired, wins 4/9
+  prefix vs reserved: +15.49% paired, wins 2/9
+  prefix vs python: +48.98% paired, wins 1/9
+  prefix vs go: +253.90% paired, wins 0/9
+1024 1 1 reserved: 2.375 ms; compact: 2.508 ms; prefix: 2.412 ms; go: 1.765 ms; python: 8.817 ms
+  compact vs reserved: +3.18% paired, wins 3/9
+  prefix vs reserved: +1.47% paired, wins 3/9
+  prefix vs python: -72.70% paired, wins 9/9
+  prefix vs go: +37.19% paired, wins 0/9
+1024 32 4 reserved: 29.784 ms; compact: 24.797 ms; prefix: 23.162 ms; go: 25.025 ms; python: 80.225 ms
+  compact vs reserved: -5.83% paired, wins 6/9
+  prefix vs reserved: -11.03% paired, wins 7/9
+  prefix vs python: -74.13% paired, wins 9/9
+  prefix vs go: +19.80% paired, wins 2/9

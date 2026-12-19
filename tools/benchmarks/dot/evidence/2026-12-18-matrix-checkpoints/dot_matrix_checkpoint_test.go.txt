@@ -1,0 +1,369 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+// Fixed public fixture only. This is not a shape admission function.
+const matrixRounds = 1024
+
+type matrixOp struct {
+	dst, left, right int
+	op               string
+}
+
+const (
+	maA = iota
+	maB
+	maC
+	maD
+	maE
+	maF
+	maG
+	maH
+	maU
+	maV
+	maR
+	maS
+	maT
+	maW
+	maX
+	maY
+	maI
+	maOne
+)
+
+var matrixNames = [...]string{"aa", "ab", "ac", "ad", "ba", "bb", "bc", "bd", "tmpa", "tmpb", "r", "s", "t", "w", "x", "y", "i", "one"}
+var matrixOutput = [...]int{maR, maS, maT, maW}
+var matrixCells = [...][5]int{
+	{maR, maA, maE, maB, maG},
+	{maS, maA, maF, maB, maH},
+	{maT, maC, maE, maD, maG},
+	{maW, maC, maF, maD, maH},
+}
+
+const maAdd, maMul, maSub = canonical.OpAdd, canonical.OpMultiply, canonical.OpSubtract
+
+var matrixOps = func() []matrixOp {
+	var ops []matrixOp
+	for _, c := range matrixCells {
+		ops = append(ops, matrixOp{maU, c[1], c[2], maMul}, matrixOp{maV, c[3], c[4], maMul},
+			matrixOp{c[0], c[0], maU, maAdd}, matrixOp{c[0], c[0], maV, maAdd})
+	}
+	return append(ops, matrixOp{maA, maA, maOne, maAdd}, matrixOp{maD, maD, maOne, maSub}, matrixOp{maI, maI, maOne, maAdd})
+}()
+
+type matrixInput struct{ id, bits, rounds int }
+
+func (w matrixInput) initial() (state [len(matrixNames)]big.Int) {
+	for k := 0; k < 8; k++ {
+		n := state[k].Lsh(big.NewInt(1), uint(w.bits))
+		n.Sub(n, big.NewInt(int64(1009+w.id*37+k*53)))
+		if (w.id+k)%3 == 1 {
+			n.Neg(n)
+		}
+	}
+	state[maOne].SetInt64(1)
+	return
+}
+func (w matrixInput) source() string {
+	z := w.initial()
+	var s strings.Builder
+	s.WriteString("LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL MatrixBatch.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\n")
+	const prefix = "    "
+	for i, n := range matrixNames {
+		fmt.Fprintf(&s, "%sSIGIL %s BE %s\n", prefix, n, &z[i])
+	}
+	fmt.Fprintf(&s, "%sREPEAT WHILE i < %d:\n", prefix, w.rounds)
+	symbols := map[string]string{maAdd: "+", maSub: "-", maMul: "*"}
+	for _, o := range matrixOps {
+		fmt.Fprintf(&s, "%s%s%s BECOMES %s %s %s\n", prefix, prefix, matrixNames[o.dst], matrixNames[o.left], symbols[o.op], matrixNames[o.right])
+	}
+	fmt.Fprintf(&s, "%sCEASE REPEAT\n", prefix)
+	for _, k := range matrixOutput {
+		fmt.Fprintf(&s, "%sSAY: %s\n", prefix, matrixNames[k])
+	}
+	s.WriteString("CEASE WORK.\n")
+	return s.String()
+}
+func matrixRender(z *[len(matrixNames)]big.Int) string {
+	var s strings.Builder
+	for _, k := range matrixOutput {
+		fmt.Fprintln(&s, &z[k])
+	}
+	return s.String()
+}
+func (w matrixInput) witness() string {
+	// Sum a linear sequence first, then multiply. Independent of
+	// both timed loops' per-round eight products.
+	z := w.initial()
+	m := big.NewInt(int64(w.rounds))
+	triangle := big.NewInt(int64(w.rounds * (w.rounds - 1) / 2))
+	var total [8]big.Int
+	for k := 0; k < 4; k++ {
+		total[k].Mul(&z[k], m)
+	}
+	total[maA].Add(&total[maA], triangle)
+	total[maD].Sub(&total[maD], triangle)
+	for _, c := range matrixCells {
+		z[c[0]].Add(new(big.Int).Mul(&total[c[1]], &z[c[2]]), new(big.Int).Mul(&total[c[3]], &z[c[4]]))
+	}
+	return matrixRender(&z)
+}
+func (w matrixInput) goBare() string {
+	z := w.initial()
+	for n := 0; n < w.rounds; n++ {
+		for _, c := range matrixCells {
+			z[maU].Mul(&z[c[1]], &z[c[2]])
+			z[maV].Mul(&z[c[3]], &z[c[4]])
+			z[c[0]].Add(&z[c[0]], &z[maU])
+			z[c[0]].Add(&z[c[0]], &z[maV])
+		}
+		z[maA].Add(&z[maA], &z[maOne])
+		z[maD].Sub(&z[maD], &z[maOne])
+	}
+	return matrixRender(&z)
+}
+
+type matrixPlan struct {
+	w       matrixInput
+	main    *canonical.Undertaking
+	works   map[string]*canonical.Undertaking
+	loop    dotCompactGroup
+	updates []dotCompactMutation
+	iter    int
+}
+
+func makeMatrixPlan(w matrixInput) (matrixPlan, error) {
+	const initN = len(matrixNames)
+	if (w.bits != 128 && w.bits != 1024) || w.rounds < 0 || w.rounds > matrixRounds || w.id < 0 || w.id >= 32 ||
+		2*w.bits+32 > sicIntegerMaxBits {
+		return matrixPlan{}, fmt.Errorf("outside fixture limits")
+	}
+	m, err := canonical.Check(w.source(), "matrix.sic")
+	if err != nil {
+		return matrixPlan{}, err
+	}
+	if len(m.Works) != 1 || len(m.Works[0].Body) != initN+1+len(matrixOutput) {
+		return matrixPlan{}, fmt.Errorf("fixture body changed")
+	}
+	main := &m.Works[0]
+	p := matrixPlan{w: w, main: main, works: map[string]*canonical.Undertaking{main.Name: main}}
+	loop := &main.Body[initN]
+	if loop.Kind != canonical.Iteration || len(loop.Body) != len(matrixOps) {
+		return matrixPlan{}, fmt.Errorf("fixture loop changed")
+	}
+	p.loop = dotCompactFrom(tandemAppendBinary(tandemTape{{loop.Span, 1}, {loop.Span, 0}}, loop.Expression, canonical.OpLess))
+	p.iter = p.loop.total
+	for i, o := range matrixOps {
+		u := dotCompactMut(tandemMutationTape(&loop.Body[i], matrixNames[o.dst], o.op))
+		p.iter += u.before.total + u.commit.total
+		p.updates = append(p.updates, u)
+	}
+	return p, nil
+}
+
+func (p matrixPlan) run(ctx context.Context, layout int, bound int, testStock bool) (out tandemOutcome) {
+	lifetime := newExecutionLifetime(ctx)
+	if err := lifetime.err(); err != nil {
+		out.err = err.Error()
+		return
+	}
+	var buf bytes.Buffer
+	e := &canonicalExecutor{lifetime: lifetime, name: "matrix.sic", output: &buf, works: p.works, boundedSteps: bound >= 0, stepAllowance: bound}
+	defer func() {
+		if v := recover(); v != nil {
+			a, ok := v.(canonicalAbort)
+			if !ok {
+				panic(v)
+			}
+			out.err = a.err.Error()
+		}
+		out.steps, out.output = e.steps, buf.String()
+	}()
+	if layout == 0 {
+		e.invoke(p.main, nil, p.main.Span)
+	} else {
+		e.tick(p.main.Span)
+		f := newCanonicalFrame(nil)
+		const initN = len(matrixNames)
+		e.passage(p.main.Body[:initN], f)
+		var z [initN]big.Int
+		for i, n := range matrixNames {
+			v, found, protected := readSigilBinding(f.sigils, n)
+			if !found || protected || v.canonical == nil || v.canonical.observation != nil {
+				panic("unexpected non-public fixture")
+			}
+			n, ok := v.canonical.asInteger()
+			if !ok {
+				panic("unexpected non-integer fixture")
+			}
+			z[i].Set(n.bigCopy())
+		}
+		e.tick(p.main.Body[initN].Span)
+		limit := e.executionStepLimit()
+		_, stock := ctx.(*trustedLedgerHost)
+		if !stock && !testStock {
+			layout = 1
+		}
+		for i := 0; ; i++ {
+			reserved := p.iter <= limit-e.steps
+			replay := dotCompactReplay{e: e, reserved: reserved, prefix: layout == 3}
+			run := func(g *dotCompactGroup) {
+				if layout == 1 {
+					if reserved {
+						g.tape.runLiveApproved(e, nil)
+					} else {
+						g.tape.run(e)
+					}
+				} else {
+					replay.run(g)
+				}
+			}
+			run(&p.loop)
+			if i >= p.w.rounds {
+				break
+			}
+			for k, o := range matrixOps {
+				u := &p.updates[k]
+				run(&u.before)
+				switch o.op {
+				case maAdd:
+					z[o.dst].Add(&z[o.left], &z[o.right])
+				case maMul:
+					z[o.dst].Mul(&z[o.left], &z[o.right])
+				case maSub:
+					z[o.dst].Sub(&z[o.left], &z[o.right])
+				default:
+					panic(o.op)
+				}
+				run(&u.commit)
+			}
+		}
+		for _, k := range matrixOutput {
+			n, err := integerFromBig(&z[k])
+			if err != nil {
+				panic(err)
+			}
+			writeSigilInteger(f.sigils, matrixNames[k], n)
+		}
+		e.passage(p.main.Body[initN+1:], f)
+	}
+	if err := lifetime.err(); err != nil {
+		out.err = err.Error()
+	}
+	return
+}
+
+func TestDotMatrixCheckpointParity(t *testing.T) {
+	for _, w := range []matrixInput{{0, 128, 0}, {1, 128, 2}, {2, 1024, 3}, {3, 1024, 5}} {
+		p, err := makeMatrixPlan(w)
+		if err != nil {
+			t.Fatal(err)
+		}
+		host, cancel := newTrustedLedgerHost(context.Background())
+		unlimited := p.run(host, 0, -1, false)
+		if unlimited.err != "" || unlimited.output != w.witness() {
+			t.Fatalf("oracle %+v", unlimited)
+		}
+		for limit := 0; limit <= unlimited.steps+1; limit++ {
+			want := p.run(host, 0, limit, false)
+			for mode := 1; mode <= 3; mode++ {
+				if got := p.run(host, mode, limit, false); got != want {
+					t.Fatalf("w %+v limit %d mode %d: got %+v want %+v", w, limit, mode, got, want)
+				}
+			}
+		}
+		cancel()
+		for mode := 1; mode <= 3; mode++ {
+			if got, want := p.run(host, mode, -1, false), p.run(host, 0, -1, false); got != want || got.err == "" {
+				t.Fatalf("stock pre-cancel got %+v want %+v", got, want)
+			}
+		}
+		c := &tandemCancel{Context: context.Background(), limit: 1000000}
+		p.run(c, 0, -1, false)
+		for i := 1; i <= c.count+1; i++ {
+			for _, budget := range []int{-1, i / 2} {
+				a := &tandemCancel{Context: context.Background(), limit: i}
+				want := p.run(a, 0, budget, false)
+				for _, mode := range []int{1, 2, 3} {
+					for _, injectCompact := range []bool{false, true} {
+						b := &tandemCancel{Context: context.Background(), limit: i}
+						if got := p.run(b, mode, budget, injectCompact); got != want || a.count != b.count {
+							t.Fatalf("w %+v poll %d quota %d mode %d inject %v: got %+v/%d want %+v/%d", w, i, budget, mode, injectCompact, got, b.count, want, a.count)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestDotMatrixTiming(t *testing.T) {
+	mode := os.Getenv("SIC_MATRIX_MODE")
+	if mode == "" {
+		t.Skip("timing only")
+	}
+	envInt := func(k string) int {
+		n, err := strconv.Atoi(os.Getenv(k))
+		if err != nil {
+			t.Fatal(k, err)
+		}
+		return n
+	}
+	bits, n, workers, samples := envInt("SIC_MATRIX_BITS"), envInt("SIC_MATRIX_COUNT"), envInt("SIC_MATRIX_WORKERS"), envInt("SIC_MATRIX_SAMPLES")
+	plans := make([]matrixPlan, n)
+	expected := make([]tandemOutcome, n)
+	host, cancel := newTrustedLedgerHost(context.Background())
+	defer cancel()
+	for id := range plans {
+		w := matrixInput{id, bits, matrixRounds}
+		p, err := makeMatrixPlan(w)
+		if err != nil {
+			t.Fatal(err)
+		}
+		plans[id] = p
+		expected[id] = p.run(host, 0, -1, false)
+		if expected[id].err != "" || expected[id].output != w.witness() || w.goBare() != expected[id].output {
+			t.Fatalf("oracle failure id %d", id)
+		}
+	}
+	eval := func(id int) tandemOutcome {
+		p := plans[id]
+		if mode == "go" {
+			return tandemOutcome{output: p.w.goBare()}
+		}
+		layout, ok := map[string]int{"reserved": 1, "compact": 2, "prefix": 3}[mode]
+		if !ok {
+			panic(mode)
+		}
+		return p.run(host, layout, expected[id].steps+64, false)
+	}
+	times := make([]int64, 0, samples)
+	for i := -1; i < samples; i++ {
+		start := time.Now()
+		got := tandemBatch(n, workers, eval)
+		d := time.Since(start).Nanoseconds()
+		for id, x := range got {
+			if x.err != "" || x.output != expected[id].output || (mode != "go" && x.steps != expected[id].steps) {
+				t.Fatalf("mode %s oracle failure id %d", mode, id)
+			}
+		}
+		if i >= 0 {
+			times = append(times, d)
+		}
+	}
+	b, _ := json.Marshal(times)
+	fmt.Printf("TIMED=%s\n", b)
+}

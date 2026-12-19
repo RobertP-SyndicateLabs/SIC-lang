@@ -1,0 +1,4 @@
+=== RUN   TestDotMatrixCheckpointParity
+--- PASS: TestDotMatrixCheckpointParity (5.90s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	6.916s
