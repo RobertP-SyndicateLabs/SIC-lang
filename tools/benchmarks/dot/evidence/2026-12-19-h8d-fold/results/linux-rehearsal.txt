@@ -1,0 +1,40 @@
+REPORT: <scratch>/qualification.log
+Sat Dec 19 14:28:05 UTC 2026
+go version go1.26.4 linux/amd64
+Host: linux/amd64 Target: linux/amd64 Machine: x86_64 CGO: 1
+Python 3.12.16
+Gate H: 391e294fb69601335d55c3451f3d49e74247a17c 650ba5d48eb86e1d8ee86ca8fac9fbdd9213eae3
+Candidate: 3b9f461fb686b4bba3503cda0613a3c9285e70c9 dd64cc70fc7cc3076283b76d47a51b1db859154c
+LINUX REHEARSAL ONLY
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+launch+print: 3.712 -> 4.665 ms, paired +24.90% (bootstrap 95% +16.21% to +33.60%), 0/2 candidate wins
+checksum25k: 69.128 -> 46.107 ms, paired -32.62% (bootstrap 95% -41.34% to -23.90%), 2/2 candidate wins
+branch+call25k: 160.710 -> 114.202 ms, paired -28.67% (bootstrap 95% -32.31% to -25.03%), 2/2 candidate wins
+exact12k: 45.934 -> 22.029 ms, paired -52.05% (bootstrap 95% -52.35% to -51.75%), 2/2 candidate wins
+governed12k: 65.427 -> 36.295 ms, paired -43.18% (bootstrap 95% -49.28% to -37.07%), 2/2 candidate wins
+governed-spill: 30.905 -> 23.763 ms, paired -23.03% (bootstrap 95% -25.03% to -21.03%), 2/2 candidate wins
+json8k: 79.690 -> 78.395 ms, paired -1.73% (bootstrap 95% -7.05% to +3.59%), 1/2 candidate wins
+wide128: 72.753 -> 33.146 ms, paired -54.47% (bootstrap 95% -55.16% to -53.78%), 2/2 candidate wins
+wide1024: 79.604 -> 36.118 ms, paired -54.60% (bootstrap 95% -55.33% to -53.87%), 2/2 candidate wins
+wide4096: 99.353 -> 47.463 ms, paired -52.21% (bootstrap 95% -52.82% to -51.61%), 2/2 candidate wins
+== Candidate Go test suite and vet ==
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.026s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.004s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	20.010s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.055s
+== Candidate H71 differential and H7 interrupt/shutdown ==
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+H8D_LINUX_REHEARSAL_PASS
+REPORT: <scratch>/qualification.log
+RAW: <scratch>/runtime-raw.csv

@@ -1,0 +1,2 @@
+Native Android ARM64 required, found host=linux/amd64 target=linux/amd64.
+Normal path correctly rejected Linux (exit 2).
