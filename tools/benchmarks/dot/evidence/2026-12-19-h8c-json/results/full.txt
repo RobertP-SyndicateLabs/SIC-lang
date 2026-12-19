@@ -1,0 +1,6 @@
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.017s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.004s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	20.517s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.055s

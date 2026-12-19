@@ -1,0 +1,40 @@
+=== RUN   TestH8cJSONByteBoundary
+=== RUN   TestH8cJSONByteBoundary/65535
+=== RUN   TestH8cJSONByteBoundary/65536
+=== RUN   TestH8cJSONByteBoundary/65537
+--- PASS: TestH8cJSONByteBoundary (0.01s)
+    --- PASS: TestH8cJSONByteBoundary/65535 (0.01s)
+    --- PASS: TestH8cJSONByteBoundary/65536 (0.01s)
+    --- PASS: TestH8cJSONByteBoundary/65537 (0.00s)
+=== RUN   TestH8cJSONResourceBoundary
+=== RUN   TestH8cJSONResourceBoundary/size-65535-arrays-63
+=== RUN   TestH8cJSONResourceBoundary/size-65535-arrays-64
+=== RUN   TestH8cJSONResourceBoundary/size-65536-arrays-63
+=== RUN   TestH8cJSONResourceBoundary/size-65536-arrays-64
+=== RUN   TestH8cJSONResourceBoundary/size-65537-arrays-63
+=== RUN   TestH8cJSONResourceBoundary/size-65537-arrays-64
+=== RUN   TestH8cJSONResourceBoundary/flat-65535
+=== RUN   TestH8cJSONResourceBoundary/flat-65536
+--- PASS: TestH8cJSONResourceBoundary (0.26s)
+    --- PASS: TestH8cJSONResourceBoundary/size-65535-arrays-63 (0.00s)
+    --- PASS: TestH8cJSONResourceBoundary/size-65535-arrays-64 (0.00s)
+    --- PASS: TestH8cJSONResourceBoundary/size-65536-arrays-63 (0.00s)
+    --- PASS: TestH8cJSONResourceBoundary/size-65536-arrays-64 (0.00s)
+    --- PASS: TestH8cJSONResourceBoundary/size-65537-arrays-63 (0.00s)
+    --- PASS: TestH8cJSONResourceBoundary/size-65537-arrays-64 (0.00s)
+    --- PASS: TestH8cJSONResourceBoundary/flat-65535 (0.14s)
+    --- PASS: TestH8cJSONResourceBoundary/flat-65536 (0.12s)
+=== RUN   TestH8cJSONNestedCancellation
+--- PASS: TestH8cJSONNestedCancellation (0.02s)
+=== RUN   TestH8cJSONDiagnosticAndObservation
+=== RUN   TestH8cJSONDiagnosticAndObservation/accepted
+=== RUN   TestH8cJSONDiagnosticAndObservation/domain
+=== RUN   TestH8cJSONDiagnosticAndObservation/depth
+--- PASS: TestH8cJSONDiagnosticAndObservation (0.00s)
+    --- PASS: TestH8cJSONDiagnosticAndObservation/accepted (0.00s)
+    --- PASS: TestH8cJSONDiagnosticAndObservation/domain (0.00s)
+    --- PASS: TestH8cJSONDiagnosticAndObservation/depth (0.00s)
+=== RUN   TestH8cJSONCanceledProgramDoesNotPublish
+--- PASS: TestH8cJSONCanceledProgramDoesNotPublish (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.308s
