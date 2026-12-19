@@ -33,7 +33,12 @@ var errInvalidValue = errors.New(
 // representation. Visibility, binding lifetime and execution
 // authority are separate from this value representation.
 type sicValue struct {
-	kind       valueKind
+	kind valueKind
+	// A nonzero denominator stores an exact FRACTION alongside its
+	// numerator in i. This uses the existing alignment space on 64-bit
+	// targets. Larger denominators use the existing retained pair.
+	inlineDenominator uint32
+
 	s          string
 	i          sicInteger
 	f          float64
@@ -68,11 +73,22 @@ func valueFromFraction(f sicFraction) (sicValue, error) {
 	if !f.valid() {
 		return sicValue{}, errFractionInvalid
 	}
+	if f.denominator.large == nil && f.denominator.small <= math.MaxUint32 {
+		return sicValue{
+			kind: valueFraction, i: f.numerator, inlineDenominator: uint32(f.denominator.small),
+		}, nil
+	}
 	return sicValue{kind: valueFraction, fraction: &f}, nil
 }
 
 func (v sicValue) asFraction() (sicFraction, bool) {
-	if v.kind != valueFraction || v.fraction == nil || !v.fraction.valid() {
+	if v.kind != valueFraction {
+		return sicFraction{}, false
+	}
+	if v.inlineDenominator != 0 {
+		return sicFraction{numerator: v.i, denominator: integerFromInt64(int64(v.inlineDenominator))}, true
+	}
+	if v.fraction == nil || !v.fraction.valid() {
 		return sicFraction{}, false
 	}
 	return *v.fraction, true
