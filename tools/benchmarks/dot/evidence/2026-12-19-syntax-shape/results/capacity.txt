@@ -1,0 +1,5 @@
+Capacity differential: 106 policy cases and 3 cancellation cases, exact outcomes
+small: 0.198 -> 0.183 ms; +2.30% paired; 7/15 wins
+medium: 1.722 -> 1.508 ms; -12.27% paired; 14/15 wins
+large: 5.666 -> 5.243 ms; -8.91% paired; 14/15 wins
+late-wide-denial: 6.136 -> 5.618 ms; -6.81% paired; 15/15 wins

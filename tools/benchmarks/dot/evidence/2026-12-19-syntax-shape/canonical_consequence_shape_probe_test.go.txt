@@ -1,0 +1,57 @@
+package compiler
+
+import (
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotSyntaxShapeConservative(t *testing.T) {
+	literal := &canonical.Expression{Kind: canonical.IntegerExpression, Value: "4"}
+	ref := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "a"}
+	div := &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpDivide, Left: literal, Right: ref}
+	x := &canonical.Expression{Kind: canonical.StructuredExtractionExpression, Left: div,
+		Right: &canonical.Expression{Kind: canonical.JSONInterpretationExpression, Right: ref}}
+	e := &canonicalExecutor{syntaxShapes: make(map[*canonical.Expression]consequenceShape)}
+	if got, want := e.consequenceShape(x), shapeExtraction|shapeJSON|shapeDivisor|shapeFraction; got != want {
+		t.Fatalf("shape %b, want %b", got, want)
+	}
+	if got := e.consequenceShape(&canonical.Expression{Kind: "UNRECOGNIZED-PROBE"}); got != shapeAll {
+		t.Fatalf("unknown shape did not select full inspection: %b", got)
+	}
+	for len(e.syntaxShapes) < 1024 {
+		e.syntaxShapes[new(canonical.Expression)] = 0
+	}
+	if got := e.consequenceShape(&canonical.Expression{Kind: canonical.IntegerExpression}); got != shapeAll {
+		t.Fatalf("full cache did not select full inspection: %b", got)
+	}
+}
+
+func TestDotSyntaxShapeKeepsLiveBindingCheck(t *testing.T) {
+	ref := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "a"}
+	x := &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpDivide,
+		Left: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "12"}, Right: ref}
+	cached := &canonicalExecutor{syntaxShapes: make(map[*canonical.Expression]consequenceShape)}
+	reference := &canonicalExecutor{}
+	f := newCanonicalFrame(nil)
+	for _, v := range []struct {
+		value     int64
+		protected bool
+	}{{3, false}, {3, true}, {2, false}, {0, false}} {
+		// Ordinary stores intentionally do not clear protection. Use
+		// fresh lexical frames for the two unprotected uses.
+		if !v.protected {
+			f = newCanonicalFrame(nil)
+		}
+		storeSigilBinding(f.sigils, "a", canonicalEntry(valueFromInt64(v.value)), v.protected)
+		a, ae := q36Run(cached, x, f)
+		b, be := q36Run(reference, x, f)
+		if (ae == nil) != (be == nil) || (ae != nil && ae.Error() != be.Error()) ||
+			(ae == nil && (!a.value.identical(b.value) || a.tainted != b.tainted)) || cached.steps != reference.steps {
+			t.Fatalf("live binding changed outcome: %v / %v", ae, be)
+		}
+		if v.protected && (ae == nil || ae.Code != "C1-R021") {
+			t.Fatalf("live protected consequence not recognized: %v", ae)
+		}
+	}
+}

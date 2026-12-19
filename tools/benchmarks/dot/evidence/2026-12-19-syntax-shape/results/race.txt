@@ -1,0 +1,6 @@
+=== RUN   TestDotSyntaxShapeConservative
+--- PASS: TestDotSyntaxShapeConservative (0.00s)
+=== RUN   TestDotSyntaxShapeKeepsLiveBindingCheck
+--- PASS: TestDotSyntaxShapeKeepsLiveBindingCheck (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	13.310s

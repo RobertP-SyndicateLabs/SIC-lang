@@ -1,0 +1,109 @@
+diff --git a/compiler/canonical_bridge.go b/compiler/canonical_bridge.go
+index efea825..950fb94 100644
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -170,0 +171 @@ type canonicalExecutor struct {
++	syntaxShapes            map[*canonical.Expression]consequenceShape
+@@ -240,5 +241,6 @@ func executeCanonicalWithOwner(
+-		altarOwner: owner,
+-		lifetime:   lifetime,
+-		name:       name,
+-		output:     output,
+-		works:      make(map[string]*canonical.Undertaking),
++		altarOwner:   owner,
++		lifetime:     lifetime,
++		name:         name,
++		output:       output,
++		works:        make(map[string]*canonical.Undertaking),
++		syntaxShapes: make(map[*canonical.Expression]consequenceShape),
+diff --git a/compiler/canonical_consequence_admission.go b/compiler/canonical_consequence_admission.go
+index 8c2c9bb..8c4afac 100644
+--- a/compiler/canonical_consequence_admission.go
++++ b/compiler/canonical_consequence_admission.go
+@@ -118,0 +119 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
++	shape := e.consequenceShape(expression)
+@@ -120 +121 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
+-	if canonicalFractionDependency(expression, frame) && canonicalProtectedDependency(expression, frame) {
++	if shape&shapeFraction != 0 && canonicalFractionDependency(expression, frame) && canonicalProtectedDependency(expression, frame) {
+@@ -123 +124 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
+-	if canonicalProtectedExtraction(expression, frame) {
++	if shape&shapeExtraction != 0 && canonicalProtectedExtraction(expression, frame) {
+@@ -127 +128 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
+-	if canonicalProtectedJSON(expression, frame) {
++	if shape&shapeJSON != 0 && canonicalProtectedJSON(expression, frame) {
+@@ -131 +132 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
+-	if canonicalProtectedDivisor(expression, frame) {
++	if shape&shapeDivisor != 0 && canonicalProtectedDivisor(expression, frame) {
+@@ -140 +141 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
+-	if canonicalUnsupportedProtectedLogical(expression, frame) {
++	if shape&shapeLogical != 0 && canonicalUnsupportedProtectedLogical(expression, frame) {
+diff --git a/compiler/canonical_consequence_shape.go b/compiler/canonical_consequence_shape.go
+new file mode 100644
+index 0000000..a034e74
+--- /dev/null
++++ b/compiler/canonical_consequence_shape.go
+@@ -0,0 +1,64 @@
++package compiler
++
++import "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++
++// Scratch prototype. These flags only answer whether a syntax feature
++// exists. They never encode a binding, taint, authority or an admission
++// result. Unrecognized kinds and unavailable caches run all old checks.
++type consequenceShape uint8
++
++const (
++	shapeFraction consequenceShape = 1 << iota
++	shapeExtraction
++	shapeJSON
++	shapeDivisor
++	shapeLogical
++	shapeAll = shapeFraction | shapeExtraction | shapeJSON | shapeDivisor | shapeLogical
++)
++
++func (e *canonicalExecutor) consequenceShape(x *canonical.Expression) consequenceShape {
++	if e.syntaxShapes == nil {
++		return shapeAll
++	}
++	return classifyConsequenceShape(e.syntaxShapes, x)
++}
++
++func classifyConsequenceShape(m map[*canonical.Expression]consequenceShape, x *canonical.Expression) consequenceShape {
++	if x == nil {
++		return 0
++	}
++	if shape, ok := m[x]; ok {
++		return shape
++	}
++	if len(m) >= 1024 {
++		return shapeAll
++	}
++
++	var shape consequenceShape
++	switch x.Kind {
++	case canonical.ReferenceExpression, canonical.FractionExpression, canonical.ExactIntegerExpression:
++		shape = shapeFraction
++	case canonical.StructuredExtractionExpression:
++		shape = shapeExtraction
++	case canonical.JSONRefinementExpression, canonical.JSONInterpretationExpression, canonical.JSONInscriptionExpression:
++		shape = shapeJSON
++	case canonical.BinaryExpression:
++		switch x.Operator {
++		case canonical.OpDivide, canonical.OpRemainder:
++			shape = shapeDivisor
++		case canonical.OpAnd, canonical.OpOr:
++			shape = shapeLogical
++		}
++	case canonical.IntegerExpression, canonical.BooleanExpression, canonical.TextExpression, canonical.UnaryExpression,
++		canonical.TextRealizationExpression, canonical.TextOperationExpression, canonical.ObservationExpression, canonical.OmenPresenceExpression:
++		// These nodes have no local flags; their children may still have
++		// checks, so visit both.
++	default:
++		shape = shapeAll
++	}
++	shape |= classifyConsequenceShape(m, x.Left) | classifyConsequenceShape(m, x.Right)
++	if len(m) < 1024 {
++		m[x] = shape
++	}
++	return shape
++}
