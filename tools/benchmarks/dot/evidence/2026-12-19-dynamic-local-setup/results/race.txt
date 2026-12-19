@@ -1,0 +1,6 @@
+=== RUN   TestDotSetupBoundary
+--- PASS: TestDotSetupBoundary (0.07s)
+=== RUN   TestDotIndexedLiveParity
+--- PASS: TestDotIndexedLiveParity (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.083s

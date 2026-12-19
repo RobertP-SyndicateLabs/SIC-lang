@@ -1,0 +1,3 @@
+=== RUN   TestDotSetupBoundary
+--- PASS: TestDotSetupBoundary (0.01s)
+PASS

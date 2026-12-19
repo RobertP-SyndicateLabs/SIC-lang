@@ -1,0 +1,191 @@
+package compiler
+
+import (
+	"sync"
+	"testing"
+)
+
+const dotSetupThreshold = 16
+const dotSetupReads = 30
+
+type dotSetupSyntax struct {
+	names [6]string
+	refs  [dotSetupReads]string
+}
+
+type dotSetupPlan struct {
+	names   [6]string
+	indices [dotSetupReads]int
+}
+
+// Takes only fixed synthetic binding declarations/use sites, not live scope.
+func dotBuildSetup(s *dotSetupSyntax) *dotSetupPlan {
+	p := new(dotSetupPlan)
+	p.names = s.names
+	for i, name := range s.refs {
+		slot := -1
+		for j, own := range s.names {
+			if own == name {
+				if slot >= 0 {
+					return nil
+				}
+				slot = j
+			}
+		}
+		if slot < 0 {
+			return nil
+		}
+		p.indices[i] = slot
+	}
+	return p
+}
+
+func dotSetupFixture() dotSetupSyntax {
+	s := dotSetupSyntax{names: dotIndexNames}
+	for i := range s.refs {
+		s.refs[i] = s.names[(i*5+1)%6]
+	}
+	return s
+}
+
+type dotSetupResult struct {
+	value                          int64
+	marked, rows, polls, firstFast int
+	started                        bool
+}
+
+// Model only: fresh six-binding frames, with one poll at each row boundary.
+// This is not connected to actual canonical instructions or policy effects.
+func dotRunSetup(s *dotSetupSyntax, n, stop int, lane string) (r dotSetupResult) {
+	var plan *dotSetupPlan
+	var ready chan *dotSetupPlan
+	var wg sync.WaitGroup
+	if lane == "async" {
+		defer wg.Wait()
+	}
+	for row := 0; row < n; row++ {
+		r.polls++
+		if row == stop {
+			break
+		}
+		if row == dotSetupThreshold {
+			switch lane {
+			case "sync":
+				r.started = true
+				plan = dotBuildSetup(s)
+			case "async":
+				r.started = true
+				ready = make(chan *dotSetupPlan, 1)
+				out := ready
+				wg.Go(func() { out <- dotBuildSetup(s) })
+			}
+		}
+		if ready != nil {
+			select {
+			case plan = <-ready:
+				ready = nil
+			default:
+			}
+		}
+		if plan == nil {
+			base := newLazySigilTable()
+			for i, name := range s.names {
+				storeSigilBinding(base, name, canonicalEntry(valueFromInt64(int64(row*6+i))), false)
+			}
+			for _, name := range s.refs {
+				value, exists, protected := readSigilBinding(base, name)
+				if !exists {
+					panic("unbound model fixture")
+				}
+				if protected {
+					r.marked++
+				}
+				r.value += value.canonical.i.small
+			}
+		} else {
+			if r.firstFast == 0 {
+				r.firstFast = row + 1
+			}
+			frame := new(dotIndexScope)
+			for i, name := range plan.names {
+				frame.slots[i].name = name
+				frame.put(i, canonicalEntry(valueFromInt64(int64(row*6+i))), false)
+			}
+			for k, i := range plan.indices {
+				value, exists, protected := frame.get(i, s.refs[k], true)
+				if !exists {
+					panic("invalid guarded ordinal")
+				}
+				if protected {
+					r.marked++
+				}
+				r.value += value.canonical.i.small
+			}
+		}
+		r.rows++
+	}
+	return
+}
+
+func dotSetupExpected(n int) int64 {
+	return int64(90*n*(n-1) + 75*n)
+}
+
+func TestDotSetupBoundary(t *testing.T) {
+	s := dotSetupFixture()
+	for _, n := range []int{0, 1, 8, 16, 17, 64, 512} {
+		for _, stop := range []int{-1, 0, 15, 16, 17, 37, 513} {
+			rows, polls := n, n
+			if stop >= 0 && stop < n {
+				rows, polls = stop, stop+1
+			}
+			for _, lane := range []string{"normal", "sync", "async"} {
+				r := dotRunSetup(&s, n, stop, lane)
+				if r.rows != rows || r.polls != polls || r.value != dotSetupExpected(rows) || r.marked != 0 ||
+					r.started != (rows > dotSetupThreshold && lane != "normal") ||
+					(r.firstFast != 0 && (r.firstFast <= dotSetupThreshold || r.firstFast > rows || lane == "normal")) ||
+					(lane == "sync" && rows > dotSetupThreshold && r.firstFast != dotSetupThreshold+1) {
+					t.Fatal(n, stop, lane, r)
+				}
+			}
+		}
+	}
+	s.refs[2] = "missing"
+	if dotBuildSetup(&s) != nil {
+		t.Fatal("ambiguous input accepted")
+	}
+	s = dotSetupFixture()
+	s.names[1] = s.names[0]
+	if dotBuildSetup(&s) != nil {
+		t.Fatal("duplicate declaration accepted")
+	}
+}
+
+func BenchmarkDotDynamicSetup(b *testing.B) {
+	s := dotSetupFixture()
+	for _, tc := range []struct {
+		name string
+		n    int
+	}{{"short", 8}, {"medium", 64}, {"large", 512}} {
+		for _, lane := range []string{"normal", "sync", "async"} {
+			b.Run(tc.name+"/"+lane, func(b *testing.B) {
+				var switched, first int
+				b.ReportAllocs()
+				for b.Loop() {
+					r := dotRunSetup(&s, tc.n, -1, lane)
+					if r.value != dotSetupExpected(tc.n) || r.rows != tc.n || r.polls != tc.n || r.marked != 0 {
+						b.Fatal(r)
+					}
+					if r.firstFast != 0 {
+						switched++
+						first += r.firstFast
+					}
+				}
+				b.ReportMetric(float64(switched)*100/float64(b.N), "switch_pct")
+				if switched > 0 {
+					b.ReportMetric(float64(first)/float64(switched), "first_row")
+				}
+			})
+		}
+	}
+}

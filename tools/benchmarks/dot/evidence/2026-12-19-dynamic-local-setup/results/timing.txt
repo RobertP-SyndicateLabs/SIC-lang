@@ -1,0 +1,42 @@
+threads=1 short
+  normal: 7.78 us / 8080 B / 73 allocs; switch 0.0%; first -
+  sync: 7.68 us / 8080 B / 73 allocs; switch 0.0%; first -
+  async: 7.96 us / 8080 B / 73 allocs; switch 0.0%; first -
+  sync vs normal: -0.72% [-13.06%, +11.21%], 7/13 wins
+  async vs normal: +5.70% [-15.92%, +16.38%], 6/13 wins
+  async vs sync: +1.01% [-3.58%, +3.97%], 6/13 wins
+threads=1 medium
+  normal: 58.71 us / 64528 B / 577 allocs; switch 0.0%; first -
+  sync: 41.91 us / 57968 B / 482 allocs; switch 100.0%; first 17.0
+  async: 58.12 us / 65048 B / 582 allocs; switch 0.0%; first -
+  sync vs normal: -28.44% [-35.79%, -22.91%], 13/13 wins
+  async vs normal: +1.45% [-4.98%, +9.99%], 6/13 wins
+  async vs sync: +38.80% [+31.75%, +51.19%], 0/13 wins
+threads=1 large
+  normal: 466.40 us / 516112 B / 4609 allocs; switch 0.0%; first -
+  sync: 278.55 us / 445040 B / 3618 allocs; switch 100.0%; first 17.0
+  async: 474.83 us / 516635 B / 4614 allocs; switch 0.0%; first -
+  sync vs normal: -38.27% [-40.22%, -36.72%], 13/13 wins
+  async vs normal: +0.34% [-8.96%, +9.15%], 6/13 wins
+  async vs sync: +65.48% [+61.14%, +74.26%], 1/13 wins
+threads=2 short
+  normal: 7.54 us / 8080 B / 73 allocs; switch 0.0%; first -
+  sync: 7.95 us / 8080 B / 73 allocs; switch 0.0%; first -
+  async: 8.14 us / 8080 B / 73 allocs; switch 0.0%; first -
+  sync vs normal: +1.10% [-1.76%, +14.36%], 4/13 wins
+  async vs normal: +6.05% [-4.70%, +31.85%], 4/13 wins
+  async vs sync: +10.91% [+2.28%, +23.47%], 3/13 wins
+threads=2 medium
+  normal: 61.38 us / 64528 B / 577 allocs; switch 0.0%; first -
+  sync: 42.01 us / 57968 B / 482 allocs; switch 100.0%; first 17.0
+  async: 86.51 us / 64745 B / 577 allocs; switch 19.0%; first 49.83
+  sync vs normal: -31.61% [-41.66%, -27.43%], 13/13 wins
+  async vs normal: +36.24% [-0.33%, +62.67%], 4/13 wins
+  async vs sync: +100.29% [+61.62%, +148.60%], 0/13 wins
+threads=2 large
+  normal: 485.69 us / 516112 B / 4609 allocs; switch 0.0%; first -
+  sync: 285.18 us / 445040 B / 3618 allocs; switch 100.0%; first 17.0
+  async: 398.93 us / 459170 B / 3814 allocs; switch 94.2%; first 96.25
+  sync vs normal: -38.32% [-41.97%, -36.54%], 13/13 wins
+  async vs normal: -15.33% [-23.87%, -10.79%], 12/13 wins
+  async vs sync: +31.53% [+23.41%, +39.89%], 0/13 wins
