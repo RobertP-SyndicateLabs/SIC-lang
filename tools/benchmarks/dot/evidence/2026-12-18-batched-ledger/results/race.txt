@@ -1,0 +1,10 @@
+=== RUN   TestDotTandemLedgerCheckpointParity
+--- PASS: TestDotTandemLedgerCheckpointParity (1.12s)
+=== RUN   TestDotTandemBatchIndependence
+--- PASS: TestDotTandemBatchIndependence (0.13s)
+=== RUN   TestDotTandemOrderedBatchRefusal
+--- PASS: TestDotTandemOrderedBatchRefusal (0.12s)
+=== RUN   TestDotBudgetBatchRejectsLiveAndWrappedContexts
+--- PASS: TestDotBudgetBatchRejectsLiveAndWrappedContexts (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.378s

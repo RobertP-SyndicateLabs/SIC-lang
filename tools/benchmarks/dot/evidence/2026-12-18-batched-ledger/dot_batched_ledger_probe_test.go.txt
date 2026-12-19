@@ -1,0 +1,527 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"reflect"
+	"strconv"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+// This is a benchmark-only template, never a selectable runtime path.
+// The fast loop is only for this known public ledger: no contextual
+// bindings, aliases, observations, handlers, early outputs, or calls.
+const tandemLedger = `LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL WideLedger.
+MODE CHANT.
+PROFILE CIVIL.
+WORK MAIN:
+    SIGIL balance BE %s
+    SIGIL credit BE %s
+    SIGIL ceiling BE balance + credit * 3
+    SIGIL cycle BE credit * 4
+    SIGIL i BE 0
+    SIGIL corrections BE 0
+    REPEAT WHILE i < %d:
+        balance BECOMES balance + credit
+        DISCERN balance > ceiling:
+            balance BECOMES balance - cycle
+            corrections BECOMES corrections + 1
+        CEASE DISCERN
+        i BECOMES i + 1
+    CEASE REPEAT
+    SAY: balance
+    SAY: corrections
+CEASE WORK.
+`
+
+type tandemInput struct {
+	base, credit *big.Int // immutable, shared only for reading
+	count        int
+}
+
+func tandemInputFor(index, bits, count int) tandemInput {
+	base := new(big.Int).Lsh(big.NewInt(1), uint(bits-1))
+	base.Add(base, big.NewInt(int64(23+index)))
+	if index%2 != 0 {
+		base.Neg(base)
+	}
+	credit := new(big.Int).Lsh(big.NewInt(1), uint(bits-4))
+	credit.Add(credit, big.NewInt(13))
+	return tandemInput{base, credit, count}
+}
+func (w tandemInput) source() string {
+	return fmt.Sprintf(tandemLedger, w.base.String(), w.credit.String(), w.count)
+}
+func (w tandemInput) witness() string {
+	balance := new(big.Int).Add(w.base, new(big.Int).Mul(w.credit, big.NewInt(int64(w.count%4))))
+	return fmt.Sprintf("%s\n%d\n", balance, w.count/4)
+}
+func (w tandemInput) goLedger() string {
+	balance := new(big.Int).Set(w.base)
+	ceiling := new(big.Int).Add(w.base, new(big.Int).Mul(w.credit, big.NewInt(3)))
+	cycle := new(big.Int).Mul(w.credit, big.NewInt(4))
+	corrections := 0
+	for i := 0; i < w.count; i++ {
+		balance.Add(balance, w.credit)
+		if balance.Cmp(ceiling) > 0 {
+			balance.Sub(balance, cycle)
+			corrections++
+		}
+	}
+	return fmt.Sprintf("%s\n%d\n", balance, corrections)
+}
+
+type tandemTapeEvent struct {
+	span canonical.Span
+	cost int // zero is a lifetime poll, not a step
+}
+type tandemTape []tandemTapeEvent
+
+func (p tandemTape) run(e *canonicalExecutor) {
+	for i := range p {
+		event := &p[i]
+		if event.cost == 0 {
+			e.checkLifetime(event.span)
+		} else {
+			e.charge(event.cost, event.span)
+		}
+	}
+}
+
+// A mutation tape's final event is its existing lifetime check immediately
+// before publication. Run it after the exact local computation, not before.
+func (p tandemTape) beforeMutation(e *canonicalExecutor) {
+	p[:len(p)-1].run(e)
+}
+func (p tandemTape) beforeCommit(e *canonicalExecutor) {
+	e.checkLifetime(p[len(p)-1].span)
+}
+
+func tandemAppendBinary(tape tandemTape, expr *canonical.Expression, op string) tandemTape {
+	if expr == nil || expr.Kind != canonical.BinaryExpression || expr.Operator != op ||
+		expr.Left == nil || expr.Right == nil || expr.Left.Left != nil || expr.Left.Right != nil ||
+		expr.Right.Left != nil || expr.Right.Right != nil {
+		panic("unsupported benchmark expression")
+	}
+	return append(tape,
+		tandemTapeEvent{expr.Span, 0}, // consequence admission lifetime poll
+		tandemTapeEvent{expr.Span, canonicalExpressionCharge},
+		tandemTapeEvent{expr.Left.Span, canonicalExpressionCharge},
+		tandemTapeEvent{expr.Right.Span, canonicalExpressionCharge})
+}
+func tandemMutationTape(ins *canonical.Instruction, name, operator string) tandemTape {
+	if ins.Kind != canonical.Mutation || ins.Name != name {
+		panic("unexpected benchmark mutation")
+	}
+	tape := tandemAppendBinary(tandemTape{{ins.Span, canonicalInstructionCharge}}, ins.Expression, operator)
+	return append(tape, tandemTapeEvent{ins.Span, 0}) // mutation publication lifetime poll
+}
+
+// Charges are derived from the same checkpoint tape used by the strict
+// path. No guessed cost or host timing is part of the program budget.
+func tandemTapeCost(tapes ...tandemTape) int {
+	total := 0
+	for _, tape := range tapes {
+		for _, event := range tape {
+			total += event.cost
+		}
+	}
+	return total
+}
+
+type tandemPrepared struct {
+	exitCost, regularCost, correctionCost               int
+	main                                                *canonical.Undertaking
+	works                                               map[string]*canonical.Undertaking
+	loopCheck, add, branch, adjust, correction, advance tandemTape
+}
+
+func prepareTandemLedger(w tandemInput) (tandemPrepared, error) {
+	m, err := canonical.Check(w.source(), "ledger.sic")
+	if err != nil {
+		return tandemPrepared{}, err
+	}
+	if len(m.Works) != 1 {
+		panic("benchmark has more than one WORK")
+	}
+	main := &m.Works[0]
+	if len(main.Body) != 9 || main.Body[6].Kind != canonical.Iteration {
+		panic("unexpected benchmark MAIN")
+	}
+	loop := &main.Body[6]
+	if len(loop.Body) != 3 || loop.Body[1].Kind != canonical.Conditional {
+		panic("unexpected benchmark loop")
+	}
+	cond := &loop.Body[1]
+	if len(cond.Branches) != 1 || len(cond.Branches[0].Body) != 2 {
+		panic("unexpected benchmark branch")
+	}
+	branch := &cond.Branches[0]
+	p := tandemPrepared{
+		main: main, works: map[string]*canonical.Undertaking{main.Name: main},
+		loopCheck:  tandemAppendBinary(tandemTape{{loop.Span, 1}, {loop.Span, 0}}, loop.Expression, canonical.OpLess),
+		add:        tandemMutationTape(&loop.Body[0], "balance", canonical.OpAdd),
+		branch:     tandemAppendBinary(tandemTape{{cond.Span, 1}, {branch.Span, 0}, {branch.Span, 0}}, branch.Condition, canonical.OpGreater),
+		adjust:     tandemMutationTape(&branch.Body[0], "balance", canonical.OpSubtract),
+		correction: tandemMutationTape(&branch.Body[1], "corrections", canonical.OpAdd),
+		advance:    tandemMutationTape(&loop.Body[2], "i", canonical.OpAdd),
+	}
+	p.exitCost = tandemTapeCost(p.loopCheck)
+	p.regularCost = tandemTapeCost(p.loopCheck, p.add, p.branch, p.advance)
+	p.correctionCost = tandemTapeCost(p.adjust, p.correction)
+	return p, nil
+}
+
+type tandemOutcome struct {
+	output, err string
+	steps       int
+}
+
+// Require the known inert Background context. A wrapper with a nil Done
+// channel can still have an observable or failing Err method.
+func tandemCanBatch(ctx context.Context) bool { return ctx == context.Background() }
+
+func (p tandemPrepared) run(ctx context.Context, typed bool, bound int) tandemOutcome {
+	return p.runMode(ctx, typed, false, bound)
+}
+
+func (p tandemPrepared) runMode(ctx context.Context, typed bool, batched bool, bound int) (out tandemOutcome) {
+	lifetime := newExecutionLifetime(ctx)
+	if err := lifetime.err(); err != nil {
+		out.err = err.Error()
+		return
+	}
+	var output bytes.Buffer
+	e := &canonicalExecutor{
+		lifetime: lifetime, name: "ledger.sic", output: &output, works: p.works,
+		boundedSteps: bound >= 0, stepAllowance: bound,
+	}
+	defer func() {
+		if raw := recover(); raw != nil {
+			abort, ok := raw.(canonicalAbort)
+			if !ok {
+				panic(raw)
+			}
+			out.err = abort.err.Error()
+		}
+		out.output, out.steps = output.String(), e.steps
+	}()
+	if !typed {
+		e.invoke(p.main, nil, p.main.Span)
+	} else {
+		e.tick(p.main.Span) // MAIN invocation charge
+		frame := newCanonicalFrame(nil)
+		e.passage(p.main.Body[:6], frame)
+		slot := func(name string) *big.Int {
+			entry, found, protected := readSigilBinding(frame.sigils, name)
+			if !found || protected || entry.canonical == nil || entry.canonical.observation != nil {
+				panic("non-public benchmark input")
+			}
+			n, ok := entry.canonical.asInteger()
+			if !ok {
+				panic("non-integer benchmark slot")
+			}
+			return n.bigCopy()
+		}
+		balance, credit, ceiling, cycle := slot("balance"), slot("credit"), slot("ceiling"), slot("cycle")
+		// The numeric slots are private and never referenced by a published
+		// value. For this template the largest balance is below 3073 bits;
+		// overflow and invalid count are outside the experiment.
+		count, err := strconv.Atoi(p.main.Body[6].Expression.Right.Value)
+		if err != nil || count < 0 || count > 12003 {
+			panic("benchmark count is outside its admitted range")
+		}
+		for _, n := range []*big.Int{balance, credit, ceiling, cycle} {
+			if n.BitLen() > 3073 {
+				panic("benchmark operand is outside its admitted range")
+			}
+		}
+		e.tick(p.main.Body[6].Span)
+		i, corrections := 0, 0
+		mayBatch := batched && tandemCanBatch(ctx)
+		worst := p.regularCost + p.correctionCost
+		limit := e.executionStepLimit()
+		for {
+			// The template has a closed integer domain and private slots.
+			// If the budget can pay even the longer branch, there is no
+			// possible budget fault inside this iteration. Charge the
+			// actual path, not its upper bound. Otherwise replay ticks
+			// individually so the first refusal keeps its original span.
+			if mayBatch && worst <= limit-e.steps {
+				if i >= count {
+					e.steps += p.exitCost
+					break
+				}
+				balance.Add(balance, credit)
+				actual := p.regularCost
+				if balance.Cmp(ceiling) > 0 {
+					balance.Sub(balance, cycle)
+					corrections++
+					actual += p.correctionCost
+				}
+				e.steps += actual
+				i++
+				continue
+			}
+			p.loopCheck.run(e)
+			if i >= count {
+				break
+			}
+			p.add.beforeMutation(e)
+			balance.Add(balance, credit)
+			p.add.beforeCommit(e)
+			p.branch.run(e)
+			if balance.Cmp(ceiling) > 0 {
+				p.adjust.beforeMutation(e)
+				balance.Sub(balance, cycle)
+				p.adjust.beforeCommit(e)
+				p.correction.beforeMutation(e)
+				nextCorrections := corrections + 1
+				p.correction.beforeCommit(e)
+				corrections = nextCorrections
+			}
+			p.advance.beforeMutation(e)
+			nextIndex := i + 1
+			p.advance.beforeCommit(e)
+			i = nextIndex
+		}
+		// No intermediate binding can escape this private region.
+		n, err := integerFromBig(balance)
+		if err != nil {
+			panic(err)
+		}
+		writeSigilInteger(frame.sigils, "balance", n)
+		writeSigilInteger(frame.sigils, "i", integerFromInt64(int64(i)))
+		writeSigilInteger(frame.sigils, "corrections", integerFromInt64(int64(corrections)))
+		e.passage(p.main.Body[7:], frame)
+	}
+	if err := lifetime.err(); err != nil {
+		out.err = err.Error()
+	}
+	return
+}
+
+type tandemCancel struct {
+	context.Context
+	count, limit int
+}
+
+func (c *tandemCancel) Err() error {
+	c.count++
+	if c.count >= c.limit {
+		return context.Canceled
+	}
+	return nil
+}
+
+func TestDotTandemLedgerCheckpointParity(t *testing.T) {
+	for _, i := range []int{0, 1} {
+		w := tandemInputFor(i, 3072, 17)
+		p, err := prepareTandemLedger(w)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := p.run(context.Background(), false, -1)
+		var untouched bytes.Buffer
+		if err = ExecuteCanonical(w.source(), "ledger.sic", &untouched); err != nil || untouched.String() != w.witness() || want.output != untouched.String() {
+			t.Fatalf("unexpected tree-walker result: %v", err)
+		}
+		for _, batched := range []bool{false, true} {
+			if got := p.runMode(context.Background(), true, batched, -1); got != want {
+				t.Fatalf("complete run differs: batched=%v typed=%+v, walker=%+v", batched, got, want)
+			}
+		}
+		for cut := 0; cut <= want.steps+1; cut++ {
+			a := p.run(context.Background(), false, cut)
+			for _, batched := range []bool{false, true} {
+				b := p.runMode(context.Background(), true, batched, cut)
+				if a != b {
+					t.Fatalf("quota %d: batched=%v typed=%+v, walker=%+v", cut, batched, b, a)
+				}
+			}
+		}
+		count := &tandemCancel{Context: context.Background(), limit: 100000}
+		p.run(count, false, -1)
+		for cut := 1; cut <= count.count; cut++ {
+			ca := &tandemCancel{Context: context.Background(), limit: cut}
+			cb := &tandemCancel{Context: context.Background(), limit: cut}
+			a, b := p.run(ca, false, -1), p.runMode(cb, true, true, -1)
+			if a != b || ca.count != cb.count {
+				t.Fatalf("poll %d: typed=%+v/%d, walker=%+v/%d", cut, b, cb.count, a, ca.count)
+			}
+		}
+	}
+}
+
+func tandemBatch(count, workers int, evaluate func(int) tandemOutcome) []tandemOutcome {
+	out := make([]tandemOutcome, count)
+	if workers == 1 {
+		for i := range out {
+			out[i] = evaluate(i)
+		}
+		return out
+	}
+	var done sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		done.Add(1)
+		go func(w int) {
+			defer done.Done()
+			for i := w; i < count; i += workers {
+				out[i] = evaluate(i)
+			}
+		}(w)
+	}
+	done.Wait()
+	return out
+}
+func TestDotTandemBatchIndependence(t *testing.T) {
+	work := make([]tandemPrepared, 64)
+	for i := range work {
+		var err error
+		work[i], err = prepareTandemLedger(tandemInputFor(i, 3072, 23+i%16))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	walker := tandemBatch(len(work), 1, func(i int) tandemOutcome { return work[i].run(context.Background(), false, -1) })
+	for _, workers := range []int{1, 4} {
+		got := tandemBatch(len(work), workers, func(i int) tandemOutcome { return work[i].run(context.Background(), true, -1) })
+		if !reflect.DeepEqual(got, walker) {
+			t.Fatal("ordered results differ")
+		}
+	}
+}
+
+func TestDotTandemOrderedBatchRefusal(t *testing.T) {
+	work := make([]tandemPrepared, 64)
+	for i := range work {
+		var err error
+		work[i], err = prepareTandemLedger(tandemInputFor(i, 3072, 30+i%7))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func(typed bool, workers int) []tandemOutcome {
+		return tandemBatch(len(work), workers, func(i int) tandemOutcome {
+			limit := -1
+			if i == 13 || i == 31 {
+				limit = 75
+			}
+			return work[i].runMode(context.Background(), typed, typed, limit)
+		})
+	}
+	want := run(false, 1)
+	for _, i := range []int{13, 31} {
+		if want[i].err == "" || want[i].output != "" {
+			t.Fatal("expected private failure with no output")
+		}
+	}
+	for _, i := range []int{12, 14, 30, 32} {
+		if want[i].err != "" || want[i].output == "" {
+			t.Fatal("independent neighbor did not complete")
+		}
+	}
+	if got := run(true, 4); !reflect.DeepEqual(got, want) {
+		t.Fatal("batch successful and refused outcomes changed order or content")
+	}
+}
+
+func TestDotBudgetBatchRejectsLiveAndWrappedContexts(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	withValue := context.WithValue(context.Background(), struct{ label string }{"probe"}, 1)
+	// The deterministic test wrapper inherits nil Done but still records
+	// and fails Err at a certain poll. It must never qualify.
+	wrapped := &tandemCancel{Context: context.Background(), limit: 5}
+	if !tandemCanBatch(context.Background()) ||
+		tandemCanBatch(ctx) || tandemCanBatch(withValue) || tandemCanBatch(wrapped) {
+		t.Fatal("batch context whitelist changed")
+	}
+	p, err := prepareTandemLedger(tandemInputFor(0, 3072, 17))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cancel()
+	if got, want := p.runMode(ctx, true, true, -1), p.run(ctx, false, -1); got != want || got.err == "" {
+		t.Fatalf("pre-cancelled host changed outcome: %+v vs %+v", got, want)
+	}
+}
+
+func TestDotTandemTimingLane(t *testing.T) {
+	mode := os.Getenv("SIC_TANDEM_MODE")
+	if mode == "" {
+		t.Skip("timing only")
+	}
+	n, _ := strconv.Atoi(os.Getenv("SIC_TANDEM_COUNT"))
+	workers, _ := strconv.Atoi(os.Getenv("SIC_TANDEM_WORKERS"))
+	samples, _ := strconv.Atoi(os.Getenv("SIC_TANDEM_SAMPLES"))
+	if !(n == 1 || n == 64) || !(workers == 1 || workers == 4) || samples < 1 {
+		t.Fatal("invalid timing configuration")
+	}
+	inputs := make([]tandemInput, n)
+	plans := make([]tandemPrepared, n)
+	source := make([]string, n)
+	want := make([]string, n)
+	for i := range inputs {
+		inputs[i] = tandemInputFor(i, 3072, 12003)
+		source[i], want[i] = inputs[i].source(), inputs[i].witness()
+		var err error
+		plans[i], err = prepareTandemLedger(inputs[i])
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	live, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	evaluate := func(i int) tandemOutcome {
+		switch mode {
+		case "tree":
+			var output bytes.Buffer
+			err := ExecuteCanonical(source[i], "ledger.sic", &output)
+			if err != nil {
+				return tandemOutcome{output: output.String(), err: err.Error()}
+			}
+			return tandemOutcome{output: output.String()}
+		case "prepared":
+			return plans[i].run(context.Background(), false, -1)
+		case "typed":
+			return plans[i].run(context.Background(), true, -1)
+		case "batched":
+			return plans[i].runMode(context.Background(), true, true, -1)
+		case "typed-live":
+			return plans[i].run(live, true, -1)
+		case "batched-live":
+			return plans[i].runMode(live, true, true, -1)
+		case "go":
+			return tandemOutcome{output: inputs[i].goLedger()}
+		default:
+			panic(mode)
+		}
+	}
+	var ns []int64
+	for trial := -1; trial < samples; trial++ {
+		t0 := time.Now()
+		results := tandemBatch(n, workers, evaluate)
+		elapsed := time.Since(t0).Nanoseconds()
+		for i, actual := range results {
+			if actual.err != "" || actual.output != want[i] {
+				t.Fatalf("lane %s item %d output differs: %s", mode, i, actual.err)
+			}
+		}
+		if trial >= 0 {
+			ns = append(ns, elapsed)
+		}
+	}
+	raw, _ := json.Marshal(ns)
+	fmt.Printf("TIMED=%s\n", raw)
+}

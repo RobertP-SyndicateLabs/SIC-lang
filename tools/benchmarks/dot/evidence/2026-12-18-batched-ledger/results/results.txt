@@ -1,0 +1,9 @@
+1 1 typed: 2.956 ms; batched: 0.548 ms; typed-live: 3.319 ms; batched-live: 5.326 ms; go: 0.605 ms; python: 2.047 ms
+  batched vs typed median paired -80.51%, wins 7/7
+  batched-live vs typed-live median paired +51.31%, wins 2/7
+64 1 typed: 205.298 ms; batched: 37.083 ms; typed-live: 211.053 ms; batched-live: 221.696 ms; go: 33.575 ms; python: 144.711 ms
+  batched vs typed median paired -79.56%, wins 7/7
+  batched-live vs typed-live median paired +1.79%, wins 2/7
+64 4 typed: 73.726 ms; batched: 15.519 ms; typed-live: 79.274 ms; batched-live: 84.486 ms; go: 16.800 ms; python: 67.307 ms
+  batched vs typed median paired -79.65%, wins 7/7
+  batched-live vs typed-live median paired +9.63%, wins 3/7

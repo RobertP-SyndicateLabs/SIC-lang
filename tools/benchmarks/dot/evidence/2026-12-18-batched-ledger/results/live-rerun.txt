@@ -1,0 +1,1 @@
+Live only (1 ledger): typed 3.596 ms, batched variant fallback 3.599 ms; paired +1.63%, 6/13 wins
