@@ -1,0 +1,14 @@
+diff --git a/compiler/canonical_bridge.go b/compiler/canonical_bridge.go
+index efea825..d22c809 100644
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -1238,0 +1239,9 @@ func (e *canonicalExecutor) expressionValue(
++	// An INTEGER literal does not read a binding or introduce an
++	// observation. With no enclosing expression observation, entering
++	// and restoring another accumulator would leave state unchanged.
++	// Retain the original logical charge and the existing error path.
++	if parent == nil && expression.Kind == canonical.IntegerExpression {
++		e.charge(canonicalExpressionCharge, expression.Span)
++		value, err := parseInteger(expression.Value)
++		return e.integerResult(value, err, expression.Span)
++	}
