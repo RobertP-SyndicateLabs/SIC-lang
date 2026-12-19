@@ -1,0 +1,15 @@
+1 1 typed-live: 3.391 ms; precheck-live: 2.076 ms; go-checked: 4.529 ms; go-reserved: 2.640 ms; go: 0.470 ms; python: 2.018 ms
+  precheck-live vs typed-live median paired -42.49%, wins 9/9
+  go-reserved vs precheck-live median paired +31.92%, wins 0/9
+  go-checked vs typed-live median paired +31.87%, wins 0/9
+  go-reserved vs go median paired +455.77%, wins 0/9
+64 1 typed-live: 226.597 ms; precheck-live: 136.174 ms; go-checked: 282.934 ms; go-reserved: 178.130 ms; go: 32.980 ms; python: 140.633 ms
+  precheck-live vs typed-live median paired -38.74%, wins 9/9
+  go-reserved vs precheck-live median paired +23.94%, wins 0/9
+  go-checked vs typed-live median paired +25.90%, wins 0/9
+  go-reserved vs go median paired +428.76%, wins 0/9
+64 4 typed-live: 82.034 ms; precheck-live: 50.238 ms; go-checked: 71.455 ms; go-reserved: 56.158 ms; go: 14.075 ms; python: 49.361 ms
+  precheck-live vs typed-live median paired -38.98%, wins 9/9
+  go-reserved vs precheck-live median paired +21.91%, wins 2/9
+  go-checked vs typed-live median paired -3.93%, wins 5/9
+  go-reserved vs go median paired +382.28%, wins 0/9
