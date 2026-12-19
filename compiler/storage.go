@@ -20,6 +20,11 @@ type sigilEnvironment struct {
 	mu         sync.RWMutex
 	entries    map[string]sigilEntry
 	compact    *[2]compactSigilSlot // set only during compact construction
+
+	// True only when this table has never accepted any raw marker key.
+	// False means unknown, not necessarily protected. Readers use this only
+	// while holding mu; all paths that could add a marker clear it under mu.
+	markerFree bool
 }
 
 // storageBacking preserves historical nil-map behavior.
@@ -144,6 +149,9 @@ func storeSigilBinding(
 	sigils.generation.Store(nil)
 	defer sigils.mu.Unlock()
 
+	if sigils.markerFree && (protect || strings.HasPrefix(name, sicInvisibleMetaPrefix)) {
+		sigils.markerFree = false
+	}
 	if sigils.entries == nil && sigils.compact != nil {
 		sigils.writeLocked(name, entry)
 		if protect && name != "" {
@@ -176,7 +184,7 @@ func rangeSigilRepresentations(
 // newLazySigilTable keeps the lock and snapshot state but defers allocating
 // the backing map. Canonical lexical passages often never bind a local SIGIL.
 func newLazySigilTable() sigilTable {
-	return &sigilEnvironment{}
+	return &sigilEnvironment{markerFree: true}
 }
 
 // newSigilTable constructs an independent initialized environment.
@@ -223,6 +231,7 @@ func snapshotSigilEntries(sigils sigilTable) sigilTable {
 
 	if sigils.entries == nil && sigils.compact != nil {
 		snapshot := newSigilTableWithCapacity(len(sigils.compact))
+		snapshot.markerFree = sigils.markerFree
 		for _, slot := range sigils.compact {
 			if slot.used {
 				snapshot.entries[slot.name] = slot.value
@@ -231,6 +240,7 @@ func snapshotSigilEntries(sigils sigilTable) sigilTable {
 		return snapshot
 	}
 	snapshot := newSigilTableWithCapacity(len(sigils.entries))
+	snapshot.markerFree = sigils.markerFree
 
 	for name, value := range sigils.entries {
 		snapshot.entries[name] = value
@@ -271,7 +281,7 @@ func readSigilBinding(sigils sigilTable, name string) (sigilEntry, bool, bool) {
 	sigils.mu.RLock()
 	entry, exists := sigils.lookupLocked(name)
 	protected := false
-	if exists {
+	if exists && !sigils.markerFree {
 		_, protected = sigils.lookupLocked(sicInvisibleMetaPrefix + name)
 	}
 	sigils.mu.RUnlock()
@@ -301,6 +311,10 @@ func restoreSigilBinding(
 		sigils.materializeLocked()
 	}
 
+	if sigils.markerFree && (snapshot.hadInvisible ||
+		(snapshot.existed && strings.HasPrefix(name, sicInvisibleMetaPrefix))) {
+		sigils.markerFree = false
+	}
 	if snapshot.existed {
 		sigils.entries[name] = snapshot.entry
 	} else {
@@ -341,7 +355,7 @@ func copySigilEntries(dst, src sigilTable) {
 // newSigilTableWithCapacity constructs an empty initialized environment
 // with an internal allocation hint.
 func newSigilTableWithCapacity(capacity int) sigilTable {
-	return &sigilEnvironment{entries: make(map[string]sigilEntry, capacity)}
+	return &sigilEnvironment{entries: make(map[string]sigilEntry, capacity), markerFree: true}
 }
 
 // countSigilEntries returns the number of raw stored entries.
@@ -491,6 +505,8 @@ func mergeSigilSnapshot(dst, snapshot sigilTable) {
 	} else if dst.entries == nil {
 		dst.entries = make(map[string]sigilEntry, len(snapshot.entries))
 	}
+	// Snapshot backing is stable; unknown always restores live marker lookups.
+	dst.markerFree = dst.markerFree && snapshot.markerFree
 	for name, entry := range snapshot.entries {
 		dst.entries[name] = entry
 	}

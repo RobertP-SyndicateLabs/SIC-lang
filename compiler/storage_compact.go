@@ -17,6 +17,7 @@ type compactSigilEnvironment struct {
 func newCompactSigilTable() sigilTable {
 	table := new(compactSigilEnvironment)
 	table.env.compact = &table.slots
+	table.env.markerFree = true
 	return &table.env
 }
 
