@@ -1,0 +1,9 @@
+=== RUN   TestDotSharedPreflightMatrix
+    dot_batch_guard_test.go:83: 864 preflight result/poll comparisons
+--- PASS: TestDotSharedPreflightMatrix (0.01s)
+=== RUN   TestDotRowAdmissionExecutionParity
+--- PASS: TestDotRowAdmissionExecutionParity (3.10s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.76s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	4.899s

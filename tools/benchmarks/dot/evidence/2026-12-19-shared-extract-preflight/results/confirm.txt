@@ -1,0 +1,10 @@
+row-512: clean 5.758 ms / 1363734 B / 9735 allocs; overlay-off 5.841 ms / 1363735 B / 9735 allocs; syntax 5.839 ms / 1363734 B / 9735 allocs; shared 5.656 ms / 1363734 B / 9735 allocs
+  shared vs syntax: -3.39% [-4.58%, +0.30%], 13/19 wins
+  shared vs overlay-off: -3.26% [-5.27%, -1.82%], 16/19 wins
+  shared vs clean: -2.03% [-4.51%, -0.63%], 14/19 wins
+  syntax vs overlay-off: -0.88% [-2.89%, +0.98%], 12/19 wins
+checksum-25000: clean 35.216 ms / 4025682 B / 50089 allocs; overlay-off 35.459 ms / 4025677 B / 50089 allocs; syntax 34.929 ms / 4025677 B / 50089 allocs; shared 35.743 ms / 4025677 B / 50089 allocs
+  shared vs syntax: +1.45% [-3.13%, +3.91%], 7/19 wins
+  shared vs overlay-off: +0.97% [-2.06%, +3.77%], 8/19 wins
+  shared vs clean: +1.41% [-0.28%, +6.13%], 6/19 wins
+  syntax vs overlay-off: +0.65% [-2.17%, +2.95%], 9/19 wins

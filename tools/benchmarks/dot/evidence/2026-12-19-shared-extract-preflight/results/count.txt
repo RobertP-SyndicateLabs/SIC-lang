@@ -1,0 +1,10 @@
+=== RUN   TestDotSharedPreflightCounts
+    dot_batch_count_test.go:24: rows=0 shared_preflights=1 binding_searches=1 extra_marker_lookups=0
+    dot_batch_count_test.go:24: rows=17 shared_preflights=69 binding_searches=86 extra_marker_lookups=0
+    dot_batch_count_test.go:24: rows=128 shared_preflights=513 binding_searches=641 extra_marker_lookups=0
+    dot_batch_count_test.go:24: rows=256 shared_preflights=1025 binding_searches=1281 extra_marker_lookups=0
+    dot_batch_count_test.go:24: rows=511 shared_preflights=2045 binding_searches=2556 extra_marker_lookups=0
+    dot_batch_count_test.go:24: rows=512 shared_preflights=2049 binding_searches=2561 extra_marker_lookups=0
+--- PASS: TestDotSharedPreflightCounts (0.02s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.025s

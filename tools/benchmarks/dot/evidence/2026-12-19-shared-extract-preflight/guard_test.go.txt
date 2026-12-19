@@ -1,0 +1,84 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotSharedPreflightMatrix(t *testing.T) {
+	old := dotBatchMode
+	defer func() { dotBatchMode = old }()
+	bind := func(f *canonicalFrame, n string, state int) {
+		switch state {
+		case 0:
+			return
+		case 1:
+			storeSigilBinding(f.sigils, n, sigilEntry{raw: ""}, false)
+		case 2, 3:
+			storeSigilBinding(f.sigils, n, canonicalEntry(valueFromInt64(9)), state == 3)
+		case 4, 5:
+			storeSigilBinding(f.sigils, n, canonicalEntry(sicValue{kind: valueFraction}), state == 5)
+		}
+	}
+	run := func(x *canonical.Expression, f *canonicalFrame, mode uint8, at int) (msg string, polls int) {
+		dotBatchMode = mode
+		ctx := &capacityProfileCancel{Context: context.Background(), at: at}
+		e := &canonicalExecutor{name: profileName, lifetime: newExecutionLifetime(ctx)}
+		defer func() {
+			polls = ctx.n
+			if v := recover(); v != nil {
+				abort, ok := v.(canonicalAbort)
+				if !ok {
+					panic(v)
+				}
+				msg = fmt.Sprint(abort.err)
+			}
+		}()
+		e.admitCanonicalConsequences(x, f)
+		return
+	}
+	count := 0
+	for a := 0; a < 6; a++ {
+		for b := 0; b < 6; b++ {
+			for _, shape := range []string{"literal", "same", "distinct"} {
+				for _, near := range []bool{false, true} {
+					parent := newCanonicalFrame(nil)
+					leaf := newCanonicalFrame(parent)
+					bind(parent, "left", a)
+					bind(parent, "right", b)
+					if near {
+						bind(leaf, "left", b)
+						bind(leaf, "right", a)
+					}
+					l := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "left"}
+					r := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "right"}
+					if shape == "same" {
+						l.Value = "right"
+					}
+					if shape == "literal" {
+						l.Kind = canonical.IntegerExpression
+						l.Value = "0"
+					}
+					x := &canonical.Expression{Kind: canonical.StructuredExtractionExpression, Left: l, Right: r}
+					if !dotAtomicIndexShape(x) {
+						t.Fatal(shape)
+					}
+					for _, at := range []int{1, 999} {
+						base, p := run(x, leaf, 0, at)
+						for _, mode := range []uint8{1, 2} {
+							got, q := run(x, leaf, mode, at)
+							if base != got || p != q {
+								t.Fatal(a, b, shape, near, at, mode, base, got, p, q)
+							}
+							count++
+						}
+					}
+				}
+			}
+		}
+	}
+	t.Logf("%d preflight result/poll comparisons", count)
+}

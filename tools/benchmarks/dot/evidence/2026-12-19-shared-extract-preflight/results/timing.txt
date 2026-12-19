@@ -1,0 +1,25 @@
+row-0: clean 0.523 ms / 544460 B / 2359 allocs; overlay-off 0.536 ms / 544461 B / 2359 allocs; syntax 0.544 ms / 544461 B / 2359 allocs; shared 0.520 ms / 544460 B / 2359 allocs
+  shared vs syntax: -1.17% [-12.20%, +19.84%], 8/13 wins
+  shared vs overlay-off: -0.42% [-20.64%, +12.28%], 7/13 wins
+  shared vs clean: -0.10% [-8.01%, +15.96%], 7/13 wins
+  syntax vs overlay-off: +0.25% [-8.39%, +9.02%], 6/13 wins
+row-17: clean 0.764 ms / 572630 B / 2627 allocs; overlay-off 0.797 ms / 572630 B / 2627 allocs; syntax 0.810 ms / 572630 B / 2627 allocs; shared 0.740 ms / 572630 B / 2627 allocs
+  shared vs syntax: -5.78% [-19.40%, -0.35%], 10/13 wins
+  shared vs overlay-off: -4.56% [-19.98%, +2.50%], 9/13 wins
+  shared vs clean: -0.29% [-26.66%, +1.88%], 7/13 wins
+  syntax vs overlay-off: -0.11% [-13.23%, +12.13%], 7/13 wins
+row-512: clean 6.019 ms / 1363741 B / 9735 allocs; overlay-off 6.401 ms / 1363741 B / 9735 allocs; syntax 5.945 ms / 1363740 B / 9735 allocs; shared 6.137 ms / 1363740 B / 9735 allocs
+  shared vs syntax: -0.81% [-2.84%, +14.49%], 8/13 wins
+  shared vs overlay-off: -6.54% [-17.22%, -0.21%], 10/13 wins
+  shared vs clean: -2.78% [-9.28%, +6.19%], 8/13 wins
+  syntax vs overlay-off: -5.58% [-12.85%, -1.90%], 11/13 wins
+checksum-25000: clean 38.052 ms / 4025688 B / 50089 allocs; overlay-off 38.654 ms / 4025688 B / 50089 allocs; syntax 37.065 ms / 4025688 B / 50089 allocs; shared 37.241 ms / 4025688 B / 50089 allocs
+  shared vs syntax: +0.66% [-3.67%, +20.01%], 5/13 wins
+  shared vs overlay-off: +0.40% [-12.90%, +5.60%], 6/13 wins
+  shared vs clean: -0.45% [-2.46%, +7.68%], 8/13 wins
+  syntax vs overlay-off: -0.26% [-14.31%, +4.09%], 7/13 wins
+governed-12000: clean 25.825 ms / 4651149 B / 72101 allocs; overlay-off 28.584 ms / 4651149 B / 72101 allocs; syntax 26.652 ms / 4651144 B / 72101 allocs; shared 32.557 ms / 4651149 B / 72101 allocs
+  shared vs syntax: +23.48% [-5.52%, +36.07%], 4/13 wins
+  shared vs overlay-off: +11.57% [-2.79%, +30.65%], 5/13 wins
+  shared vs clean: +2.77% [-1.04%, +54.06%], 6/13 wins
+  syntax vs overlay-off: +3.70% [-9.26%, +8.49%], 6/13 wins

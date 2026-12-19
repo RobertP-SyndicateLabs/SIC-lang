@@ -1,0 +1,68 @@
+package compiler
+
+import (
+	"fmt"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+var dotBatchMode uint8
+
+type dotOperandOwner struct {
+	table    sigilTable
+	fraction bool
+}
+
+func dotFindOperand(frame *canonicalFrame, name string) dotOperandOwner {
+	owner, entry, ok := frame.resolve(name)
+	if !ok {
+		return dotOperandOwner{}
+	}
+	return dotOperandOwner{owner.sigils, entry.canonical != nil && entry.canonical.kind == valueFraction}
+}
+
+// Use the already resolved, execution-owned table. No marker is fetched
+// before one of the original checks needs it. No payload is memoized.
+func (r dotOperandOwner) marked(name string) bool {
+	if r.table == nil {
+		return false
+	}
+	t := r.table
+	t.mu.RLock()
+	var found bool
+	if !t.markerFree {
+		_, found = t.lookupLocked(sicInvisibleMetaPrefix + name)
+	}
+	t.mu.RUnlock()
+	return found
+}
+
+// Called only for two atomic operands, after the unchanged lifetime poll.
+// For this shape a protected operand always fails, but a fractional
+// dependency takes diagnostic precedence over extraction. If the left
+// operand settles the fraction question, resolve the right operand only
+// if the existing protection short circuit still needs it.
+func (e *canonicalExecutor) dotSharedExtractPreflight(x *canonical.Expression, frame *canonicalFrame) {
+	l, r := x.Left, x.Right
+	var a dotOperandOwner
+	if l.Kind == canonical.ReferenceExpression {
+		a = dotFindOperand(frame, l.Value)
+	}
+	if a.fraction {
+		if a.marked(l.Value) || (l.Value != r.Value && dotFindOperand(frame, r.Value).marked(r.Value)) {
+			e.fail("C1-R021", x.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+		}
+		return
+	}
+	b := a
+	if l.Kind != canonical.ReferenceExpression || l.Value != r.Value {
+		b = dotFindOperand(frame, r.Value)
+	}
+	if !a.marked(l.Value) && (l.Kind == canonical.ReferenceExpression && l.Value == r.Value || !b.marked(r.Value)) {
+		return
+	}
+	if b.fraction {
+		e.fail("C1-R021", x.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+	}
+	e.fail("C1-R021", x.Span, fmt.Errorf("protected extraction requires governed admission"))
+}
