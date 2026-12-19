@@ -1,0 +1,88 @@
+package compiler
+
+import "testing"
+
+// The two candidates use the same live value-and-marker read. The
+// depth lane assumes the lexical owner has already been proven.
+//
+//go:noinline
+func dotWalkRead(f *canonicalFrame, name string) (sigilEntry, bool, bool) {
+	for ; f != nil; f = f.parent {
+		if v, ok, marker := readSigilBinding(f.sigils, name); ok {
+			return v, ok, marker
+		}
+	}
+	return sigilEntry{}, false, false
+}
+
+//go:noinline
+func dotDepthRead(f *canonicalFrame, name string, depth int) (sigilEntry, bool, bool) {
+	for depth > 0 && f != nil {
+		f = f.parent
+		depth--
+	}
+	if f != nil {
+		return readSigilBinding(f.sigils, name)
+	}
+	return sigilEntry{}, false, false
+}
+
+func TestDotDepthStillReadsLiveBinding(t *testing.T) {
+	root := newCanonicalFrame(nil)
+	child := newCanonicalFrame(root)
+	leaf := newCanonicalFrame(child)
+	for _, n := range []int64{12, 99} {
+		storeSigilBinding(root.sigils, "a", canonicalEntry(valueFromInt64(n)), n == 99)
+		got, ok, p := dotDepthRead(leaf, "a", 2)
+		want, ok2, p2 := dotWalkRead(leaf, "a")
+		if !ok || ok != ok2 || p != p2 || p != (n == 99) || got != want {
+			t.Fatal("live value or marker mismatch", n)
+		}
+	}
+	storeSigilBinding(child.sigils, "a", canonicalEntry(valueFromInt64(7)), false)
+	shallow, _, protected := dotWalkRead(leaf, "a")
+	deep, _, deepProtected := dotDepthRead(leaf, "a", 2)
+	if shallow == deep || protected || !deepProtected {
+		t.Fatal("negative control did not distinguish a stale depth from lexical shadowing")
+	}
+	known, ok, p := dotDepthRead(leaf, "a", 1)
+	if !ok || p || known != shallow {
+		t.Fatal("valid nearest depth differs")
+	}
+}
+
+func BenchmarkDotLexicalDepth(b *testing.B) {
+	for _, tc := range []struct {
+		name  string
+		depth int
+	}{{"local", 0}, {"parent", 1}, {"grandparent", 2}} {
+		f := newCanonicalFrame(nil)
+		x := canonicalEntry(valueFromInt64(42))
+		storeSigilBinding(f.sigils, "value", x, true)
+		for range tc.depth {
+			f = newCanonicalFrame(f)
+			storeSigilBinding(f.sigils, "other", canonicalEntry(valueFromInt64(12)), false)
+		}
+		for _, fast := range []bool{false, true} {
+			label := "walk"
+			if fast {
+				label = "depth"
+			}
+			b.Run(tc.name+"/"+label, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					var got sigilEntry
+					var ok, p bool
+					if fast {
+						got, ok, p = dotDepthRead(f, "value", tc.depth)
+					} else {
+						got, ok, p = dotWalkRead(f, "value")
+					}
+					if !ok || !p || got != x {
+						b.Fatal("result/marker changed")
+					}
+				}
+			})
+		}
+	}
+}

@@ -1,0 +1,10 @@
+=== RUN   TestDotLexicalCounts
+    dot_lexical_count_test.go:21: rows=0 resolve=[5 1 0 0 14] protection=[11 3 0 0 0] expression=[5 1 0 0 0]
+    dot_lexical_count_test.go:21: rows=17 resolve=[272 161 24 12 208] protection=[1067 190 36 0 0] expression=[272 144 24 0 0]
+    dot_lexical_count_test.go:21: rows=128 resolve=[2020 1196 190 76 1484] protection=[7976 1411 285 0 0] expression=[2020 1068 190 0 0]
+    dot_lexical_count_test.go:21: rows=256 resolve=[4036 2320 382 80 2956] protection=[15944 2819 573 0 0] expression=[4036 2064 382 0 0]
+    dot_lexical_count_test.go:21: rows=511 resolve=[8069 4573 798 85 5922] protection=[31868 5624 1197 0 0] expression=[8069 4062 798 0 0]
+    dot_lexical_count_test.go:21: rows=512 resolve=[8085 4581 800 85 5934] protection=[31933 5632 1200 0 0] expression=[8087 4069 800 0 0]
+--- PASS: TestDotLexicalCounts (0.02s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.021s

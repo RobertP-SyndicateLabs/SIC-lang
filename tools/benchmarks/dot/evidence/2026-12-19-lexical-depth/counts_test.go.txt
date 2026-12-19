@@ -1,0 +1,23 @@
+package compiler
+
+import (
+	"bytes"
+	"testing"
+)
+
+var dotResolveDepth, dotProtectionDepth, dotExpressionDepth [5]int
+
+func TestDotLexicalCounts(t *testing.T) {
+	for _, f := range rowProfileFixtures(t) {
+		dotResolveDepth, dotProtectionDepth, dotExpressionDepth = [5]int{}, [5]int{}, [5]int{}
+		var out bytes.Buffer
+		err := ExecuteCanonical(f.Source, profileName, &out)
+		if out.String() != f.Output || rowProfileStatus(err) != f.Status {
+			t.Fatal(f.Limit, err)
+		}
+		if dotProtectionDepth[0]+dotResolveDepth[0] == 0 {
+			t.Fatal("empty counter")
+		}
+		t.Logf("rows=%d resolve=%v protection=%v expression=%v", f.Limit, dotResolveDepth, dotProtectionDepth, dotExpressionDepth)
+	}
+}
