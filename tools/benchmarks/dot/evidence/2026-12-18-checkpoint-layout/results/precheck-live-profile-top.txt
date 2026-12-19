@@ -1,0 +1,33 @@
+File: probe
+Build ID: 5123427c9f4b57039643c5d3600a1779dda2a84a
+Type: cpu
+Time: 2026-12-18 22:18:53 EST
+Duration: 3.38s, Total samples = 3.35s (99.09%)
+Showing nodes accounting for 3.27s, 97.61% of 3.35s total
+Dropped 44 nodes (cum <= 0.02s)
+Showing top 24 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+     0.91s 27.16% 27.16%      1.03s 30.75%  context.(*cancelCtx).Err
+     0.66s 19.70% 46.87%      1.69s 50.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executionLifetime.err (inline)
+     0.44s 13.13% 60.00%      0.44s 13.13%  math/big.addVV
+     0.31s  9.25% 69.25%      1.99s 59.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.tandemTape.runLiveApproved
+     0.22s  6.57% 75.82%      0.22s  6.57%  math/big.nat.cmp
+     0.17s  5.07% 80.90%      2.16s 64.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.tandemLiveReplay.run
+     0.11s  3.28% 84.18%      0.11s  3.28%  sync/atomic.(*Value).Load (inline)
+     0.10s  2.99% 87.16%      0.10s  2.99%  math/big.subVV
+     0.06s  1.79% 88.96%      0.55s 16.42%  math/big.(*Int).Add
+     0.05s  1.49% 90.45%      3.20s 95.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.tandemPrepared.runCheckedLiveLoop
+     0.04s  1.19% 91.64%      0.32s  9.55%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.tandemLiveReplay.beforeCommit (inline)
+     0.04s  1.19% 92.84%      0.26s  7.76%  math/big.(*Int).Cmp
+     0.04s  1.19% 94.03%      0.06s  1.79%  math/big.nat.scan
+     0.03s   0.9% 94.93%      0.03s   0.9%  math/big.nat.norm (inline)
+     0.03s   0.9% 95.82%      0.13s  3.88%  math/big.nat.sub
+     0.02s   0.6% 96.42%      0.49s 14.63%  math/big.nat.add
+     0.01s   0.3% 96.72%      0.10s  2.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     0.01s   0.3% 97.01%      0.14s  4.18%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     0.01s   0.3% 97.31%      0.14s  4.18%  math/big.(*Int).Sub
+     0.01s   0.3% 97.61%      0.04s  1.19%  runtime.newobject
+         0     0% 97.61%      0.10s  2.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+         0     0% 97.61%      0.10s  2.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+         0     0% 97.61%      0.03s   0.9%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke
+         0     0% 97.61%      0.03s   0.9%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext

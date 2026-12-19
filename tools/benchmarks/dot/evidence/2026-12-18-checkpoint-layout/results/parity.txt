@@ -1,0 +1,7 @@
+=== RUN   TestDotCompactEveryGroupPoll
+--- PASS: TestDotCompactEveryGroupPoll (0.00s)
+=== RUN   TestDotCompactLedgerParity
+--- PASS: TestDotCompactLedgerParity (0.14s)
+=== RUN   TestDotCompactLongCorpus
+--- PASS: TestDotCompactLongCorpus (2.06s)
+PASS

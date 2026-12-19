@@ -1,0 +1,12 @@
+1 1 precheck-live: 2.073 ms; compact-live: 1.937 ms; prefix-live: 1.830 ms; go: 0.500 ms; python: 2.071 ms
+  compact-live vs precheck-live median paired -5.18%, wins 8/9
+  prefix-live vs precheck-live median paired -11.27%, wins 8/9
+  prefix-live vs python median paired -11.91%, wins 8/9
+64 1 precheck-live: 140.727 ms; compact-live: 131.823 ms; prefix-live: 124.246 ms; go: 32.215 ms; python: 139.978 ms
+  compact-live vs precheck-live median paired -7.79%, wins 9/9
+  prefix-live vs precheck-live median paired -8.30%, wins 8/9
+  prefix-live vs python median paired -9.63%, wins 7/9
+64 4 precheck-live: 57.177 ms; compact-live: 51.972 ms; prefix-live: 44.930 ms; go: 13.925 ms; python: 49.830 ms
+  compact-live vs precheck-live median paired -2.49%, wins 5/9
+  prefix-live vs precheck-live median paired -15.20%, wins 7/9
+  prefix-live vs python median paired -3.40%, wins 6/9
