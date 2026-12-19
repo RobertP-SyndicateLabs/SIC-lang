@@ -1,0 +1,7 @@
+=== RUN   TestDotDelayedSyntaxParity
+--- PASS: TestDotDelayedSyntaxParity (0.09s)
+=== RUN   TestDotDelayedSyntaxActivation
+--- PASS: TestDotDelayedSyntaxActivation (0.00s)
+=== RUN   TestDotHoldoutParity
+--- PASS: TestDotHoldoutParity (0.04s)
+PASS

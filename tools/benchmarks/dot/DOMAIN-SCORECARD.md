@@ -22,6 +22,29 @@ The goal of this matrix is to keep differently shaped evidence separate.
 Raw-language timing helps identify engineering gaps; a matched assurance
 comparison is needed to show what SIC's rules buy.
 
+## What SIC can claim now
+
+- **Runtime progress, not language leadership:** the [final H.8 Linux
+  runtime](evidence/2026-12-19-h8b-runtime/README.md) cut exact-arithmetic
+  time 55.20% and wide-integer time 51.33–54.04% versus Gate H. The
+  corresponding native Fold reductions were 27.08% and 29.43–35.32%.
+- **One fresh-process Python win:** the [earlier 512-row capacity
+  policy](evidence/2026-12-18-cumulative/README.md) took 12.065 ms in
+  SIC and 22.749 ms in Python; Go took 2.549 ms. For resident execution
+  on that comparison the order was Go 0.905 ms, Python 1.652 ms,
+  SIC 7.603 ms. These are identified revisions, not the current branch tip.
+- **One matched-governance prototype win:** the [typed ledger
+  probe](evidence/2026-12-18-matched-go-ledger/README.md) beat a direct
+  Go control with corresponding polling and accounting. Bare Go still
+  led; the probe is not the maintained runtime or a complete independent
+  implementation of SIC's authority and publication model.
+- **Best next claim to test:** a named, realistic exact policy with
+  limits and explicit refusals. Compare time, allocation and audit
+  surface only after matching exact values, charged limits, cancellation
+  and publication order on the identical cases. Peak memory, sustained
+  concurrency, tooling and first-time reader success remain separate
+  measurements, not conclusions from these timing results.
+
 ## Physical Fold evidence (2026-12-19)
 
 | Scope | Qualified source | What the run establishes |
