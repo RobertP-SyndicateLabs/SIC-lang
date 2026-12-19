@@ -81,7 +81,7 @@ func readStructuredJSON(decoder *json.Decoder, depth int, budget *int, check fun
 			if end, err := decoder.Token(); err != nil || end != json.Delim('}') {
 				return sicValue{}, errStructuredDomain
 			}
-			return valueFromCodex(fields)
+			return takeStructuredCodex(fields)
 		case '[':
 			items := []sicValue{}
 			for decoder.More() {
@@ -94,7 +94,7 @@ func readStructuredJSON(decoder *json.Decoder, depth int, budget *int, check fun
 			if end, err := decoder.Token(); err != nil || end != json.Delim(']') {
 				return sicValue{}, errStructuredDomain
 			}
-			return valueFromLitany(items)
+			return takeStructuredLitany(items)
 		}
 	}
 	return sicValue{}, errStructuredDomain

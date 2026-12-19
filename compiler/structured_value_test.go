@@ -2,6 +2,9 @@ package compiler
 
 import (
 	"errors"
+	"math"
+	"math/big"
+	"math/rand"
 	"strings"
 	"testing"
 )
@@ -86,5 +89,51 @@ func TestStructuredValueAdmissionBounds(t *testing.T) {
 	}
 	if _, err := valueFromLitany([]sicValue{v}); !errors.Is(err, errStructuredLimit) {
 		t.Fatal("depth ceiling not enforced", err)
+	}
+}
+
+func TestStructuredIntegerByteMeasurement(t *testing.T) {
+	values := []int64{
+		math.MinInt64, math.MinInt64 + 1, -100, -99, -10, -9, -1,
+		0, 1, 9, 10, 99, 100, math.MaxInt64 - 1, math.MaxInt64,
+	}
+	r := rand.New(rand.NewSource(90921))
+	for i := 0; i < 1000; i++ {
+		values = append(values, int64(r.Uint64()))
+	}
+	for _, n := range values {
+		v := integerFromInt64(n)
+		depth, nodes, bytes, err := structuredMeasure(valueFromInteger(v))
+		if err != nil || depth != 1 || nodes != 1 || bytes != len(v.String()) {
+			t.Fatalf("measure %d = %d, %d, %d, %v", n, depth, nodes, bytes, err)
+		}
+	}
+	expanded, err := integerFromBig(new(big.Int).Lsh(big.NewInt(-1), 128))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, bytes, err := structuredMeasure(valueFromInteger(expanded)); err != nil || bytes != len(expanded.String()) {
+		t.Fatalf("expanded measure = %d, %v", bytes, err)
+	}
+}
+
+func TestStructuredDecodedOwnershipRetainsExactBounds(t *testing.T) {
+	var checks int
+	value, err := interpretStructuredJSON(`{"z":[-9223372036854775808,0,null],"a":{"":9223372036854775808}}`, func() { checks++ })
+	if err != nil {
+		t.Fatal(err)
+	}
+	meta := value.structured
+	if checks == 0 || meta == nil || meta.depth != 3 || meta.nodes != 7 || meta.bytes != 42 {
+		t.Fatalf("unexpected decoded metadata: %+v, %d checks", meta, checks)
+	}
+	if meta.fields[0].name != "a" || meta.fields[1].name != "z" {
+		t.Fatalf("keys lost canonical order: %+v", meta.fields)
+	}
+	if _, err := interpretStructuredJSON(`{"same":0,"s\u0061me":1}`, nil); !errors.Is(err, errStructuredDomain) {
+		t.Fatalf("duplicate decoded key lost its domain failure: %v", err)
+	}
+	if _, err := interpretStructuredJSON("[0,"+strings.Repeat("0,", structuredMaxNodes-2)+"0]", nil); !errors.Is(err, errStructuredLimit) {
+		t.Fatalf("node ceiling lost its resource failure: %v", err)
 	}
 }
