@@ -1,0 +1,24 @@
+checksum-0 eager: 0.0213 -> 0.0222 ms, +0.02% paired, 5/11 wins; 25481 -> 25673 B/op; 84 -> 86 allocs/op
+checksum-0 repeat1: 0.0213 -> 0.0209 ms, +0.85% paired, 5/11 wins; 25481 -> 25481 B/op; 84 -> 84 allocs/op
+checksum-0 repeat16: 0.0213 -> 0.0226 ms, +0.71% paired, 5/11 wins; 25481 -> 25481 B/op; 84 -> 84 allocs/op
+checksum-0 repeat16 vs eager: -0.36% paired, 6/11 wins
+small eager: 0.1798 -> 0.1928 ms, +5.60% paired, 3/11 wins; 118139 -> 122788 B/op; 458 -> 469 allocs/op
+small repeat1: 0.1798 -> 0.1816 ms, +0.43% paired, 5/11 wins; 118139 -> 122788 B/op; 458 -> 469 allocs/op
+small repeat16: 0.1798 -> 0.1789 ms, -1.20% paired, 6/11 wins; 118139 -> 118139 B/op; 458 -> 458 allocs/op
+small repeat16 vs eager: -4.45% paired, 6/11 wins
+medium eager: 1.6656 -> 1.4344 ms, -13.59% paired, 10/11 wins; 417245 -> 421892 B/op; 2792 -> 2803 allocs/op
+medium repeat1: 1.6656 -> 1.5123 ms, -6.18% paired, 10/11 wins; 417245 -> 421892 B/op; 2792 -> 2803 allocs/op
+medium repeat16: 1.6656 -> 1.5368 ms, -7.73% paired, 7/11 wins; 417245 -> 421893 B/op; 2792 -> 2803 allocs/op
+medium repeat16 vs eager: +11.44% paired, 2/11 wins
+large eager: 6.1003 -> 6.1695 ms, -4.46% paired, 6/11 wins; 1357896 -> 1362543 B/op; 9720 -> 9731 allocs/op
+large repeat1: 6.1003 -> 5.6515 ms, -7.22% paired, 9/11 wins; 1357896 -> 1362542 B/op; 9720 -> 9731 allocs/op
+large repeat16: 6.1003 -> 5.6054 ms, -1.89% paired, 8/11 wins; 1357896 -> 1362544 B/op; 9720 -> 9731 allocs/op
+large repeat16 vs eager: -0.35% paired, 6/11 wins
+checksum-25000 eager: 39.7418 -> 33.9555 ms, -14.56% paired, 10/11 wins; 4025704 -> 4026826 B/op; 50089 -> 50096 allocs/op
+checksum-25000 repeat1: 39.7418 -> 34.8336 ms, -16.87% paired, 10/11 wins; 4025704 -> 4026218 B/op; 50089 -> 50094 allocs/op
+checksum-25000 repeat16: 39.7418 -> 36.1980 ms, -15.73% paired, 7/11 wins; 4025704 -> 4026218 B/op; 50089 -> 50094 allocs/op
+checksum-25000 repeat16 vs eager: +1.59% paired, 5/11 wins
+governed-12000 eager: 28.4388 -> 25.3345 ms, -10.69% paired, 10/11 wins; 4651165 -> 4652293 B/op; 72101 -> 72108 allocs/op
+governed-12000 repeat1: 28.4388 -> 26.6374 ms, -9.25% paired, 8/11 wins; 4651165 -> 4651685 B/op; 72101 -> 72106 allocs/op
+governed-12000 repeat16: 28.4388 -> 26.1705 ms, -4.05% paired, 7/11 wins; 4651165 -> 4651685 B/op; 72101 -> 72106 allocs/op
+governed-12000 repeat16 vs eager: +2.31% paired, 3/11 wins

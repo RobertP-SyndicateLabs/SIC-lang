@@ -1,0 +1,6 @@
+=== RUN   TestDotDelayedSyntaxParity
+--- PASS: TestDotDelayedSyntaxParity (0.70s)
+=== RUN   TestDotDelayedSyntaxActivation
+--- PASS: TestDotDelayedSyntaxActivation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.731s

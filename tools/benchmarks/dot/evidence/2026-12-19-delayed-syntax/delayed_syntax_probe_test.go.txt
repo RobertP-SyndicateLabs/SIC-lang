@@ -1,0 +1,106 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+var dotDelayedModes = map[string]int{"plain": 0, "eager": -1, "repeat1": 1, "repeat16": 16}
+
+func TestDotDelayedSyntaxParity(t *testing.T) {
+	for name, f := range capacityProfileFixtures(t) {
+		for _, at := range []int{1, 2, 7, 40, 300, 3500, 9000, 1000000} {
+			a := &capacityProfileCancel{Context: context.Background(), at: at}
+			var first bytes.Buffer
+			want := executeCanonicalWithShapeProbe(a, f.source, profileName, &first, nil, 0)
+			for mode, activation := range dotDelayedModes {
+				b := &capacityProfileCancel{Context: context.Background(), at: at}
+				var second bytes.Buffer
+				got := executeCanonicalWithShapeProbe(b, f.source, profileName, &second, nil, activation)
+				if fmt.Sprint(want) != fmt.Sprint(got) || a.n != b.n || first.String() != second.String() {
+					t.Fatalf("%s %s poll %d: %q/%v/%d != %q/%v/%d", name, mode, at, first.String(), want, a.n, second.String(), got, b.n)
+				}
+			}
+		}
+	}
+}
+
+func TestDotDelayedSyntaxActivation(t *testing.T) {
+	for _, tc := range []struct {
+		loops     []int
+		threshold int
+		wantMemo  bool
+	}{
+		{[]int{0}, 1, false}, {[]int{1}, 1, true}, {[]int{15}, 16, false}, {[]int{16}, 16, true},
+		{[]int{8, 8}, 16, false}, {[]int{8, 16}, 16, true},
+	} {
+		var body bytes.Buffer
+		body.WriteString("SIGIL i BE 0\n")
+		for _, n := range tc.loops {
+			fmt.Fprintf(&body, "i BECOMES 0\nREPEAT WHILE i < %d:\ni BECOMES i + 1\nCEASE REPEAT\n", n)
+		}
+		body.WriteString("SAY: i")
+		m, err := canonical.Check(canonicalFixture(body.String()), profileName)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, threshold := range []int{0, tc.threshold} {
+			var out bytes.Buffer
+			e := &canonicalExecutor{output: &out, name: profileName, syntaxRepeatAt: threshold}
+			e.invoke(&m.Works[0], nil, m.Works[0].Span)
+			if got, want := e.syntaxShapes != nil, threshold > 0 && tc.wantMemo; got != want {
+				t.Fatalf("%+v threshold %d memo=%v, want %v", tc, threshold, got, want)
+			}
+			if out.String() != fmt.Sprintf("%d\n", tc.loops[len(tc.loops)-1]) {
+				t.Fatal("unexpected output", out.String())
+			}
+		}
+	}
+}
+
+func BenchmarkDotDelayedSyntax(b *testing.B) {
+	mode := os.Getenv("SIC_DOT_SYNTAX_MODE")
+	activation, ok := dotDelayedModes[mode]
+	if !ok {
+		b.Fatal("unknown mode")
+	}
+	fixtures := capacityProfileFixtures(b)
+	root := filepath.Join(os.Getenv("SIC_CAPACITY_PROFILE_ROOT"), "tools", "benchmarks", "dot", "evidence", "2026-12-18-cumulative", "sentinels", "cases")
+	for _, n := range []string{"checksum-0", "checksum-25000", "governed-12000"} {
+		src, err := os.ReadFile(filepath.Join(root, n+".sic"))
+		if err != nil {
+			b.Fatal(err)
+		}
+		var out bytes.Buffer
+		if err := executeCanonicalWithShapeProbe(context.Background(), string(src), profileName, &out, nil, 0); err != nil {
+			b.Fatal(err)
+		}
+		fixtures[n] = capacityProfileCase{source: string(src), output: out.String()}
+	}
+	f, ok := fixtures[os.Getenv("SIC_DOT_SYNTAX_CASE")]
+	if !ok {
+		b.Fatal("unknown case")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var out bytes.Buffer
+	var err error
+	b.ReportAllocs()
+	for b.Loop() {
+		out.Reset()
+		err = executeCanonicalWithShapeProbe(ctx, f.source, profileName, &out, nil, activation)
+	}
+	diag := ""
+	if err != nil {
+		diag = err.Error()
+	}
+	if diag != f.diagnostic || out.String() != f.output {
+		b.Fatal("outcome mismatch", diag, out.String())
+	}
+}
