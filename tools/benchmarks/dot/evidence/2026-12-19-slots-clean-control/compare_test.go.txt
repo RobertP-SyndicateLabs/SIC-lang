@@ -1,0 +1,99 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"strconv"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func slotWorkSource(n int) (string, string) {
+	source := canonicalTestHeader + fmt.Sprintf(`
+WORK AddOne WITH SIGIL a AS INTEGER MUST YIELD INTEGER:
+    BESTOW a + 1
+CEASE WORK.
+WORK MAIN:
+    SIGIL i BE 0
+    SIGIL total BE 0
+    REPEAT WHILE i < %d:
+        SUMMON WORK AddOne WITH SIGIL i TO YIELD SIGIL result
+        total BECOMES total + result
+        i BECOMES i + 1
+    CEASE REPEAT
+    SAY: total
+CEASE WORK.
+`, n)
+	return source, fmt.Sprintf("%d\n", n*(n+1)/2)
+}
+
+func BenchmarkDotSlotWork(b *testing.B) {
+	n, err := strconv.Atoi(os.Getenv("SIC_SLOT_WORK"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	source, expected := slotWorkSource(n)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var out bytes.Buffer
+	b.ReportAllocs()
+	for b.Loop() {
+		out.Reset()
+		if err := ExecuteCanonicalContext(ctx, source, profileName, &out); err != nil || out.String() != expected {
+			b.Fatalf("calls %d got %q / %v", n, out.String(), err)
+		}
+	}
+}
+
+type slotFingerprint struct {
+	Case               string
+	Allowance, Cutoff  int
+	Output, Diagnostic string
+	Steps, Polls       int
+}
+
+func TestDotCleanFingerprint(t *testing.T) {
+	var result []slotFingerprint
+	for _, k := range []int{1, 17, 512, 25000} {
+		source, expected := slotWorkSource(k)
+		var out bytes.Buffer
+		err := ExecuteCanonical(source, profileName, &out)
+		if err != nil || out.String() != expected {
+			t.Fatalf("unexpected WORK oracle %d: %q / %v", k, out.String(), err)
+		}
+	}
+	var names, sources []string
+	for _, f := range rowProfileFixtures(t) {
+		names = append(names, fmt.Sprintf("rows-%d", f.Limit))
+		sources = append(sources, f.Source)
+	}
+	for _, k := range []int{1, 17, 512, 25000} {
+		source, _ := slotWorkSource(k)
+		names = append(names, fmt.Sprintf("work-%d", k))
+		sources = append(sources, source)
+	}
+	for i, source := range sources {
+		m, err := canonical.Check(source, profileName)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, allowance := range []int{0, 17, 500, 9000, 1000000} {
+			for _, cutoff := range []int{1, 300, 9000, 1000000} {
+				x := smallBounded(m, allowance, cutoff, dotSlotProbe)
+				result = append(result, slotFingerprint{names[i], allowance, cutoff, x.output, fmt.Sprint(x.failure), x.steps, x.polls})
+			}
+		}
+	}
+	data, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(os.Getenv("SIC_SLOT_FINGERPRINT"), append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d semantic/cancellation/budget vectors", len(result))
+}

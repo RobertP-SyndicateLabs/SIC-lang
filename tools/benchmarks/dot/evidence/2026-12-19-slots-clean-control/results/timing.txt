@@ -1,0 +1,32 @@
+row-0: clean 0.534 ms / 544460 B / 2359 allocs; layout-only 0.532 ms / 544508 B / 2359 allocs; six-slots 0.521 ms / 544844 B / 2359 allocs
+  six-slots vs clean: +0.69% [-5.85%, +7.94%], 5/11 wins
+  layout-only vs clean: -1.51% [-4.50%, +12.35%], 7/11 wins
+  six-slots vs layout-only: -3.77% [-10.15%, +8.58%], 6/11 wins
+row-17: clean 0.787 ms / 572630 B / 2627 allocs; layout-only 0.764 ms / 573334 B / 2627 allocs; six-slots 0.735 ms / 571494 B / 2593 allocs
+  six-slots vs clean: +0.39% [-5.26%, +4.09%], 5/11 wins
+  layout-only vs clean: -0.73% [-4.38%, +8.12%], 6/11 wins
+  six-slots vs layout-only: +0.07% [-10.48%, +6.82%], 5/11 wins
+row-512: clean 6.116 ms / 1363737 B / 9735 allocs; layout-only 6.069 ms / 1379706 B / 9735 allocs; six-slots 5.909 ms / 1314170 B / 8711 allocs
+  six-slots vs clean: +0.28% [-7.50%, +2.21%], 5/11 wins
+  layout-only vs clean: +3.47% [-5.40%, +12.63%], 5/11 wins
+  six-slots vs layout-only: -2.79% [-8.35%, +1.10%], 8/11 wins
+work-1: clean 0.032 ms / 42809 B / 106 allocs; layout-only 0.033 ms / 42857 B / 106 allocs; six-slots 0.033 ms / 42857 B / 106 allocs
+  six-slots vs clean: +3.11% [-1.17%, +34.17%], 3/11 wins
+  layout-only vs clean: -4.24% [-11.27%, +12.89%], 7/11 wins
+  six-slots vs layout-only: +2.45% [-11.20%, +35.73%], 5/11 wins
+work-512: clean 1.487 ms / 459813 B / 4706 allocs; layout-only 1.485 ms / 476213 B / 4706 allocs; six-slots 1.557 ms / 476213 B / 4706 allocs
+  six-slots vs clean: +3.79% [-25.15%, +10.60%], 5/11 wins
+  layout-only vs clean: -1.69% [-25.05%, +3.40%], 6/11 wins
+  six-slots vs layout-only: +3.16% [-0.12%, +8.70%], 3/11 wins
+work-25000: clean 70.370 ms / 20442408 B / 225103 allocs; layout-only 72.073 ms / 21242424 B / 225103 allocs; six-slots 71.899 ms / 21242424 B / 225103 allocs
+  six-slots vs clean: +1.56% [-3.94%, +8.54%], 5/11 wins
+  layout-only vs clean: +2.99% [-5.88%, +10.13%], 4/11 wins
+  six-slots vs layout-only: -0.24% [-4.04%, +2.57%], 6/11 wins
+checksum-25000: clean 42.311 ms / 4025688 B / 50089 allocs; layout-only 39.674 ms / 4025704 B / 50089 allocs; six-slots 40.217 ms / 4025704 B / 50089 allocs
+  six-slots vs clean: -1.04% [-37.82%, +4.83%], 6/11 wins
+  layout-only vs clean: -2.97% [-39.35%, +5.00%], 6/11 wins
+  six-slots vs layout-only: -0.05% [-1.90%, +5.43%], 6/11 wins
+governed-12000: clean 27.281 ms / 4651144 B / 72101 allocs; layout-only 27.245 ms / 5035234 B / 72101 allocs; six-slots 29.038 ms / 5035240 B / 72102 allocs
+  six-slots vs clean: -3.76% [-14.22%, +19.79%], 6/11 wins
+  layout-only vs clean: +1.05% [-12.82%, +5.66%], 5/11 wins
+  six-slots vs layout-only: +3.25% [-8.56%, +18.55%], 5/11 wins

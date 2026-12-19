@@ -1,0 +1,8 @@
+row-512: clean 6.262 ms / 1363738 B / 9735 allocs; layout-only 6.033 ms / 1379706 B / 9735 allocs; six-slots 6.039 ms / 1314168 B / 8711 allocs
+  six-slots vs clean: -3.05% [-5.79%, +0.36%], 13/19 wins
+  layout-only vs clean: -2.51% [-6.14%, -0.30%], 14/19 wins
+  six-slots vs layout-only: -4.15% [-5.77%, +1.24%], 13/19 wins
+work-25000: clean 70.179 ms / 20442408 B / 225103 allocs; layout-only 70.061 ms / 21242424 B / 225103 allocs; six-slots 69.533 ms / 21242424 B / 225103 allocs
+  six-slots vs clean: +0.36% [-1.88%, +1.94%], 8/19 wins
+  layout-only vs clean: +0.80% [-3.87%, +4.01%], 9/19 wins
+  six-slots vs layout-only: +0.80% [-3.39%, +2.18%], 8/19 wins
