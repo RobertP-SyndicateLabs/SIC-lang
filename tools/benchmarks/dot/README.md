@@ -209,3 +209,9 @@ same-contract end-to-end policy benchmark.
 See the [domain-by-domain scorecard](DOMAIN-SCORECARD.md) for the
 current evidence on speed, exactness, governance, memory, portability,
 tooling and interoperability. It also identifies unmeasured domains.
+
+## Prepared and tandem ledger probe
+
+See the [benchmark-only prepared/typed/parallel experiment](evidence/2026-12-18-tandem-ledger/README.md)
+for a single ledger and 64 independent ledgers, including Go/Python
+references, step/cancellation parity and ordered results.

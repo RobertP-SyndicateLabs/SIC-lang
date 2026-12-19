@@ -1,0 +1,9 @@
+1 1 tree: 27.496 ms; prepared: 26.335 ms; typed: 2.738 ms; go: 0.473 ms; python: 1.976 ms
+  prepared vs tree median paired +7.95%, wins 2/4
+  typed vs tree median paired -89.88%, wins 4/4
+64 1 tree: 1762.890 ms; prepared: 1807.675 ms; typed: 190.191 ms; go: 32.392 ms; python: 138.124 ms
+  prepared vs tree median paired +2.87%, wins 2/4
+  typed vs tree median paired -89.06%, wins 4/4
+64 4 tree: 815.793 ms; prepared: 834.842 ms; typed: 52.969 ms; go: 14.055 ms; python: 49.414 ms
+  prepared vs tree median paired +2.91%, wins 2/4
+  typed vs tree median paired -93.70%, wins 4/4
