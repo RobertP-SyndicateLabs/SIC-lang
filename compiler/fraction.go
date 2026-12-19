@@ -202,7 +202,7 @@ func (v sicFraction) compare(w sicFraction) (int, error) {
 			return 0, nil
 		}
 	}
-	return v.ratCopy().Cmp(w.ratCopy()), nil
+	return compareWideFractions(v, w), nil
 }
 
 // Whole-number extraction succeeds only without loss of meaning.
