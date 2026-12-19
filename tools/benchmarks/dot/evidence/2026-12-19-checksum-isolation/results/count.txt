@@ -1,0 +1,6 @@
+=== RUN   TestDotChecksumBackingUse
+    dot_count_test.go:25: checksum map branch=350014 inline scan branch=0
+    dot_count_test.go:35: row policy map branch=32138 inline scan branch=65925
+--- PASS: TestDotChecksumBackingUse (0.05s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.052s

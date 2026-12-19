@@ -1,0 +1,39 @@
+package compiler
+
+import (
+	"io"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+var dotCountLookups [2]int
+
+func TestDotChecksumBackingUse(t *testing.T) {
+	prior := dotSlotProbe
+	defer func() { dotSlotProbe = prior }()
+	dotSlotProbe = true
+	path := filepath.Join(os.Getenv("SIC_CAPACITY_PROFILE_ROOT"), "tools/benchmarks/dot/evidence/2026-12-18-cumulative/sentinels/cases/checksum-25000.sic")
+	checksum, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dotCountLookups = [2]int{}
+	if err := ExecuteCanonical(string(checksum), profileName, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("checksum map branch=%d inline scan branch=%d", dotCountLookups[0], dotCountLookups[1])
+	if dotCountLookups[0] == 0 || dotCountLookups[1] != 0 {
+		t.Fatal("unexpected checksum backing")
+	}
+	fixtures := rowProfileFixtures(t)
+	source := fixtures[len(fixtures)-1].Source
+	dotCountLookups = [2]int{}
+	if err := ExecuteCanonical(source, profileName, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("row policy map branch=%d inline scan branch=%d", dotCountLookups[0], dotCountLookups[1])
+	if dotCountLookups[1] == 0 {
+		t.Fatal("positive control never entered compact")
+	}
+}

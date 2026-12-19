@@ -1,0 +1,6 @@
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	      86	  44129763 ns/op	 4025850 B/op	   50090 allocs/op
+PASS

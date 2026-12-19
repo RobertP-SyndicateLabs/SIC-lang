@@ -1,0 +1,24 @@
+checksum-25000 default clean: 37.459 ms / 50089 allocs; slots: 38.660 ms / 50089 allocs; split: 39.545 ms / 50089 allocs
+  slots vs clean: +3.71% [-3.83%, +7.65%], 5/15 wins
+  split vs clean: +7.22% [-1.00%, +30.32%], 5/15 wins
+  split vs slots: -2.03% [-7.52%, +20.48%], 8/15 wins
+checksum-25000 7 clean: 36.179 ms / 50089 allocs; slots: 39.603 ms / 50089 allocs; split: 41.257 ms / 50089 allocs
+  slots vs clean: +7.43% [-2.48%, +22.16%], 5/15 wins
+  split vs clean: +15.95% [+5.81%, +21.77%], 2/15 wins
+  split vs slots: +9.06% [-7.23%, +13.93%], 6/15 wins
+checksum-25000 23 clean: 39.845 ms / 50089 allocs; slots: 39.448 ms / 50089 allocs; split: 39.399 ms / 50089 allocs
+  slots vs clean: -1.74% [-8.02%, +5.15%], 8/15 wins
+  split vs clean: -2.33% [-7.31%, +6.69%], 9/15 wins
+  split vs slots: -1.80% [-9.32%, +1.32%], 10/15 wins
+row-512 default clean: 6.378 ms / 9735 allocs; slots: 5.671 ms / 8711 allocs; split: 5.717 ms / 8711 allocs
+  slots vs clean: -8.66% [-17.12%, +9.20%], 11/15 wins
+  split vs clean: -6.90% [-14.16%, -4.29%], 14/15 wins
+  split vs slots: -1.21% [-17.38%, +5.53%], 9/15 wins
+row-512 7 clean: 6.055 ms / 9735 allocs; slots: 5.919 ms / 8711 allocs; split: 5.874 ms / 8711 allocs
+  slots vs clean: -2.56% [-9.90%, +6.11%], 10/15 wins
+  split vs clean: -2.61% [-7.48%, +0.21%], 10/15 wins
+  split vs slots: +0.19% [-5.89%, +3.37%], 7/15 wins
+row-512 23 clean: 6.513 ms / 9735 allocs; slots: 5.918 ms / 8711 allocs; split: 6.157 ms / 8711 allocs
+  slots vs clean: -6.99% [-9.80%, +24.80%], 11/15 wins
+  split vs clean: -7.17% [-11.00%, -2.34%], 12/15 wins
+  split vs slots: +3.44% [-9.32%, +11.65%], 6/15 wins
