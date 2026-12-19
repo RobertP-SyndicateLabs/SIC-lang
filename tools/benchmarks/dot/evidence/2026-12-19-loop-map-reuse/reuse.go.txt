@@ -1,0 +1,89 @@
+package compiler
+
+import "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+
+var dotSlotProbe bool
+
+// The allowed passage neither transfers its scope nor creates owners
+// for deferred operations. This is intentionally not a general escape proof.
+func dotLocalMapReusable(body []canonical.Instruction) bool {
+	n := 0
+	for i := range body {
+		if body[i].Kind == canonical.Establishment {
+			n++
+		}
+	}
+	if n < 3 || n > 8 {
+		return false
+	}
+	left := 384
+	var scalar func(*canonical.Expression, int) bool
+	scalar = func(x *canonical.Expression, depth int) bool {
+		if x == nil {
+			return true
+		}
+		left--
+		if left < 0 || depth >= 24 {
+			return false
+		}
+		switch x.Kind {
+		case canonical.IntegerExpression, canonical.TextExpression, canonical.BooleanExpression,
+			canonical.ReferenceExpression, canonical.UnaryExpression, canonical.BinaryExpression,
+			canonical.FractionExpression, canonical.ExactIntegerExpression, canonical.StructuredExtractionExpression:
+			return scalar(x.Left, depth+1) && scalar(x.Right, depth+1)
+		default:
+			return false
+		}
+	}
+	var visit func([]canonical.Instruction, int) bool
+	visit = func(list []canonical.Instruction, depth int) bool {
+		if depth >= 12 {
+			return false
+		}
+		for i := range list {
+			x := &list[i]
+			left--
+			if left < 0 || x.Invisible || x.Ephemeral || x.BroadContext || len(x.Context) != 0 ||
+				len(x.Recovery) != 0 || len(x.Body) != 0 || len(x.Arguments) != 0 || x.Seal != nil ||
+				x.Altar != nil || x.Capture != "" || !scalar(x.Expression, 0) {
+				return false
+			}
+			switch x.Kind {
+			case canonical.Establishment, canonical.Mutation, canonical.Failure:
+				if len(x.Branches) != 0 {
+					return false
+				}
+			case canonical.Conditional:
+				for _, br := range x.Branches {
+					left--
+					if left < 0 || !scalar(br.Condition, 0) || !visit(br.Body, depth+1) {
+						return false
+					}
+				}
+			default:
+				return false
+			}
+		}
+		return true
+	}
+	return visit(body, 0)
+}
+
+func dotLocalMapFrame(parent *canonicalFrame, reclaimed map[string]sigilEntry) *canonicalFrame {
+	f := newCanonicalFrame(parent)
+	f.sigils.entries = reclaimed
+	return f
+}
+
+func dotReclaimLocalMap(f *canonicalFrame) map[string]sigilEntry {
+	t := f.sigils
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.compact != nil || !t.markerFree || t.generation.Load() != nil || len(t.entries) > 8 {
+		return nil
+	}
+	ret := t.entries
+	t.entries = nil
+	clear(ret)
+	return ret
+}

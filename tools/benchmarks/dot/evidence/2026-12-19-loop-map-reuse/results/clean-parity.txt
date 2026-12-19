@@ -1,0 +1,4 @@
+=== RUN   TestDotCleanFingerprint
+    dot_slots_compare_test.go:98: 200 semantic/cancellation/budget vectors
+--- PASS: TestDotCleanFingerprint (0.32s)
+PASS

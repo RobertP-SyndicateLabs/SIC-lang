@@ -1,0 +1,10 @@
+=== RUN   TestDotReusableCounts
+    dot_map_reuse_count_test.go:31: rows=0 eligible_frames=0 reused_backings=0
+    dot_map_reuse_count_test.go:31: rows=17 eligible_frames=2 reused_backings=1
+    dot_map_reuse_count_test.go:31: rows=128 eligible_frames=113 reused_backings=112
+    dot_map_reuse_count_test.go:31: rows=256 eligible_frames=241 reused_backings=240
+    dot_map_reuse_count_test.go:31: rows=511 eligible_frames=496 reused_backings=495
+    dot_map_reuse_count_test.go:31: rows=512 eligible_frames=496 reused_backings=495
+--- PASS: TestDotReusableCounts (0.03s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.034s

@@ -1,0 +1,12 @@
+row-512: clean 6.063 ms / 1363738 B / 9735 allocs; overlay-off 6.059 ms / 1363736 B / 9735 allocs; reuse 6.037 ms / 1134036 B / 8745 allocs
+  reuse vs clean: -1.03% [-6.35%, +2.08%], 10/19 wins
+  overlay-off vs clean: -0.76% [-8.33%, +4.75%], 10/19 wins
+  reuse vs overlay-off: -0.68% [-5.80%, +3.18%], 11/19 wins
+work-25000: clean 66.738 ms / 20442408 B / 225103 allocs; overlay-off 65.313 ms / 20442408 B / 225103 allocs; reuse 67.237 ms / 20442408 B / 225103 allocs
+  reuse vs clean: +1.71% [-3.95%, +25.96%], 9/19 wins
+  overlay-off vs clean: -0.95% [-3.06%, +2.27%], 12/19 wins
+  reuse vs overlay-off: +2.94% [+1.54%, +11.19%], 4/19 wins
+checksum-25000: clean 37.951 ms / 4025688 B / 50089 allocs; overlay-off 37.405 ms / 4025682 B / 50089 allocs; reuse 38.878 ms / 4025688 B / 50089 allocs
+  reuse vs clean: +0.79% [-3.42%, +4.00%], 9/19 wins
+  overlay-off vs clean: -0.40% [-9.55%, +1.15%], 10/19 wins
+  reuse vs overlay-off: +1.45% [-0.31%, +5.12%], 6/19 wins

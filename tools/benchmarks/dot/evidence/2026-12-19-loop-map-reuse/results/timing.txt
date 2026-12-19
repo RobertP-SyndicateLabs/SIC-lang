@@ -1,0 +1,32 @@
+row-0: clean 0.735 ms / 544460 B / 2359 allocs; overlay-off 0.577 ms / 544460 B / 2359 allocs; reuse 0.597 ms / 544460 B / 2359 allocs
+  reuse vs clean: -5.71% [-22.52%, -3.91%], 9/11 wins
+  overlay-off vs clean: -6.50% [-26.86%, -2.37%], 9/11 wins
+  reuse vs overlay-off: +5.40% [-2.72%, +7.54%], 4/11 wins
+row-17: clean 0.783 ms / 572630 B / 2627 allocs; overlay-off 0.806 ms / 572630 B / 2627 allocs; reuse 0.862 ms / 572631 B / 2627 allocs
+  reuse vs clean: +0.41% [-23.99%, +11.00%], 5/11 wins
+  overlay-off vs clean: -2.62% [-28.54%, +9.30%], 7/11 wins
+  reuse vs overlay-off: +4.57% [-8.14%, +14.62%], 5/11 wins
+row-512: clean 6.781 ms / 1363739 B / 9735 allocs; overlay-off 6.651 ms / 1363741 B / 9735 allocs; reuse 6.292 ms / 1134036 B / 8745 allocs
+  reuse vs clean: -5.16% [-11.98%, +0.37%], 8/11 wins
+  overlay-off vs clean: -2.13% [-6.13%, +8.17%], 6/11 wins
+  reuse vs overlay-off: -6.81% [-9.73%, +4.26%], 7/11 wins
+work-1: clean 0.039 ms / 42809 B / 106 allocs; overlay-off 0.035 ms / 42809 B / 106 allocs; reuse 0.035 ms / 42809 B / 106 allocs
+  reuse vs clean: -10.35% [-13.24%, -2.12%], 9/11 wins
+  overlay-off vs clean: -9.82% [-12.21%, -3.15%], 9/11 wins
+  reuse vs overlay-off: +8.50% [-22.64%, +14.13%], 5/11 wins
+work-512: clean 1.610 ms / 459813 B / 4706 allocs; overlay-off 1.499 ms / 459812 B / 4706 allocs; reuse 1.508 ms / 459812 B / 4706 allocs
+  reuse vs clean: -2.91% [-5.32%, +29.73%], 8/11 wins
+  overlay-off vs clean: -7.32% [-17.57%, +23.39%], 7/11 wins
+  reuse vs overlay-off: +3.99% [-1.17%, +24.09%], 3/11 wins
+work-25000: clean 80.161 ms / 20442432 B / 225103 allocs; overlay-off 72.873 ms / 20442408 B / 225103 allocs; reuse 70.181 ms / 20442408 B / 225103 allocs
+  reuse vs clean: +1.25% [-7.60%, +34.60%], 5/11 wins
+  overlay-off vs clean: -4.02% [-9.40%, +4.16%], 7/11 wins
+  reuse vs overlay-off: -0.02% [-3.48%, +20.32%], 6/11 wins
+checksum-25000: clean 39.407 ms / 4025688 B / 50089 allocs; overlay-off 39.489 ms / 4025688 B / 50089 allocs; reuse 40.459 ms / 4025688 B / 50089 allocs
+  reuse vs clean: -0.35% [-16.58%, +2.67%], 7/11 wins
+  overlay-off vs clean: -2.41% [-17.56%, +2.08%], 7/11 wins
+  reuse vs overlay-off: +4.38% [-0.68%, +6.67%], 4/11 wins
+governed-12000: clean 29.372 ms / 4651149 B / 72101 allocs; overlay-off 27.911 ms / 4651144 B / 72101 allocs; reuse 29.061 ms / 4651148 B / 72101 allocs
+  reuse vs clean: -6.36% [-19.41%, +10.65%], 6/11 wins
+  overlay-off vs clean: +1.87% [-8.61%, +7.55%], 3/11 wins
+  reuse vs overlay-off: -0.10% [-8.08%, +4.48%], 6/11 wins

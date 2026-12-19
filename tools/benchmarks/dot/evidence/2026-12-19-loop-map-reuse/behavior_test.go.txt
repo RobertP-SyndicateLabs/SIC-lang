@@ -1,0 +1,55 @@
+package compiler
+
+import (
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotReusableScopeIsolation(t *testing.T) {
+	parent := newCanonicalFrame(nil)
+	frame := dotLocalMapFrame(parent, nil)
+	v := canonicalEntry(valueFromInt64(21))
+	storeSigilBinding(frame.sigils, "local", v, false)
+	next := dotReclaimLocalMap(frame)
+	if next == nil || len(next) != 0 || frame.sigils.entries != nil {
+		t.Fatal("recycled map not detached and empty")
+	}
+	second := dotLocalMapFrame(parent, next)
+	if second == frame || second.sigils == frame.sigils || second.parent != parent {
+		t.Fatal("scope identity reused")
+	}
+	if _, ok, _ := readSigilBinding(second.sigils, "local"); ok {
+		t.Fatal("previous local leaked into next scope")
+	}
+	storeSigilBinding(second.sigils, "local", v, true)
+	if dotReclaimLocalMap(second) != nil {
+		t.Fatal("marker-bearing scope recycled")
+	}
+	if got, ok, hidden := readSigilBinding(second.sigils, "local"); !ok || !hidden || got != v {
+		t.Fatal("rejection removed live protection")
+	}
+	third := dotLocalMapFrame(parent, nil)
+	storeSigilBinding(third.sigils, "local", v, false)
+	_ = visibleSnapshot(third.sigils)
+	if third.sigils.generation.Load() == nil || dotReclaimLocalMap(third) != nil {
+		t.Fatal("published table recycled")
+	}
+}
+
+func TestDotReusableScopeSelection(t *testing.T) {
+	body := []canonical.Instruction{{Kind: canonical.Establishment}, {Kind: canonical.Establishment}, {Kind: canonical.Establishment}}
+	if !dotLocalMapReusable(body) {
+		t.Fatal("local body excluded")
+	}
+	for _, x := range []canonical.Instruction{
+		{Kind: canonical.Invocation}, {Kind: canonical.Communication}, {Kind: canonical.LifetimeBlock},
+		{Kind: canonical.Conditional, Branches: []canonical.Branch{{Body: []canonical.Instruction{{Kind: canonical.Invocation}}}}},
+		{Kind: canonical.Mutation, Expression: &canonical.Expression{Kind: canonical.ObservationExpression}},
+		{Kind: canonical.Establishment, Ephemeral: true},
+	} {
+		if dotLocalMapReusable(append(body, x)) {
+			t.Fatal("nonlocal operation selected", x.Kind)
+		}
+	}
+}
