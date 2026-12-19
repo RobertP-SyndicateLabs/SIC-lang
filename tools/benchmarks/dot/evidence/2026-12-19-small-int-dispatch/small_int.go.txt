@@ -1,0 +1,53 @@
+package compiler
+
+import "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+
+// Research-only switch set by the Go test binary. Both evaluated operands,
+// expression accounting, observation aggregation and the outer checks stay
+// on the normal path; only the arithmetic or comparison dispatch differs.
+var dotSmallIntProbe bool
+
+func dotSmallIntBinary(op string, a, b int64) (sicValue, bool) {
+	switch op {
+	case canonical.OpEqual:
+		return valueFromBoolean(a == b), true
+	case canonical.OpNotEqual:
+		return valueFromBoolean(a != b), true
+	case canonical.OpGreater:
+		return valueFromBoolean(a > b), true
+	case canonical.OpLess:
+		return valueFromBoolean(a < b), true
+	case canonical.OpGreaterEqual:
+		return valueFromBoolean(a >= b), true
+	case canonical.OpLessEqual:
+		return valueFromBoolean(a <= b), true
+	}
+	// Restrict this proof to signed 32-bit operands. Their sum, difference
+	// and product fit int64, and valid division cannot overflow. In
+	// particular, zero divisors still use the original diagnostic path.
+	if int64(int32(a)) != a || int64(int32(b)) != b {
+		return sicValue{}, false
+	}
+	var result int64
+	switch op {
+	case canonical.OpAdd:
+		result = a + b
+	case canonical.OpSubtract:
+		result = a - b
+	case canonical.OpMultiply:
+		result = a * b
+	case canonical.OpDivide:
+		if b == 0 {
+			return sicValue{}, false
+		}
+		result = a / b
+	case canonical.OpRemainder:
+		if b == 0 {
+			return sicValue{}, false
+		}
+		result = a % b
+	default:
+		return sicValue{}, false
+	}
+	return valueFromInteger(integerFromInt64(result)), true
+}

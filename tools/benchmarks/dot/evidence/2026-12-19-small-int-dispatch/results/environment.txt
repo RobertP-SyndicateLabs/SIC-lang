@@ -1,0 +1,3 @@
+go version go1.26.4 linux/amd64
+Python 3.12.16
+model name	: INTEL(R) XEON(R) PLATINUM 8573C

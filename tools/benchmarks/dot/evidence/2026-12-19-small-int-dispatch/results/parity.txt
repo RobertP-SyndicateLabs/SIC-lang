@@ -1,0 +1,5 @@
+=== RUN   TestDotSmallIntBoundaries
+--- PASS: TestDotSmallIntBoundaries (0.00s)
+=== RUN   TestDotSmallIntExecutionParity
+--- PASS: TestDotSmallIntExecutionParity (0.41s)
+PASS
