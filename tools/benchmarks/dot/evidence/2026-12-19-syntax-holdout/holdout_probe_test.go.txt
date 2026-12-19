@@ -1,0 +1,73 @@
+package compiler
+
+import (
+    "bytes"
+    "context"
+    "fmt"
+    "strings"
+    "testing"
+
+    "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func syntaxHoldoutFixtures() map[string]capacityProfileCase {
+    result := make(map[string]capacityProfileCase)
+    for _, n := range []int{15,16,17} {
+        body := fmt.Sprintf("SIGIL i BE 0\nREPEAT WHILE i < %d:\ni BECOMES i + 1\nCEASE REPEAT\nSAY: i",n)
+        result[fmt.Sprintf("edge-%d", n)] = capacityProfileCase{source:canonicalFixture(body),output:fmt.Sprintf("%d\n",n)}
+        if n == 16 {
+            result["edge-late-refusal"] = capacityProfileCase{source:canonicalFixture(body+"\nSIGIL z BE 0\nSAY: i / z\nSAY: 99"),output:"16\n"}
+        }
+    }
+    for _, n := range []int{1,128} {
+        body := "WORK Short:\nSIGIL i BE 0\nREPEAT WHILE i < 8:\ni BECOMES i + 1\nCEASE REPEAT\nSAY: i\nCEASE WORK.\n"
+        src := canonicalTestHeader+body+"WORK MAIN:\n"+strings.Repeat("SUMMON WORK Short\n",n)+"CEASE WORK.\n"
+        result[fmt.Sprintf("work-%d", n)] = capacityProfileCase{source:src,output:strings.Repeat("8\n",n)}
+    }
+    return result
+}
+
+func TestDotHoldoutParity(t *testing.T) {
+    for name, f := range syntaxHoldoutFixtures() {
+        for _, at := range []int{1,40,90,190,270,500,2200,1000000} {
+            var before bytes.Buffer
+            a := &capacityProfileCancel{Context:context.Background(),at:at}
+            want := executeCanonicalWithShapeProbe(a,f.source,profileName,&before,nil,0)
+            if at == 1000000 && (before.String() != f.output || (want != nil) != (name == "edge-late-refusal") || (want != nil && !strings.Contains(want.Error(),"C1-R010"))) {
+                t.Fatalf("%s unexpected control: output=%q diagnostic=%v",name,before.String(),want)
+            }
+            for mode, threshold := range dotDelayedModes {
+                var after bytes.Buffer
+                b := &capacityProfileCancel{Context:context.Background(),at:at}
+                got := executeCanonicalWithShapeProbe(b,f.source,profileName,&after,nil,threshold)
+                if fmt.Sprint(want)!=fmt.Sprint(got) || before.String()!=after.String() || a.n!=b.n {
+                    t.Fatalf("%s %s poll %d: output %q/%q diagnostic %v/%v polls %d/%d",name,mode,at,before.String(),after.String(),want,got,a.n,b.n)
+                }
+            }
+        }
+    }
+}
+
+func TestDotHoldoutCacheStats(t *testing.T) {
+    cases:=syntaxHoldoutFixtures()
+    for _, name:=range []string{"edge-15","edge-16","edge-17","edge-late-refusal","work-1","work-128"} {
+        f:=cases[name]
+        m,err:=canonical.Check(f.source,profileName)
+        if err!=nil {t.Fatal(err)}
+        var main *canonical.Undertaking
+        for i:=range m.Works {
+            if m.Works[i].Name=="MAIN" {main=&m.Works[i];break}
+        }
+        if main==nil {t.Fatal("missing MAIN")}
+        for _, mode:=range []string{"plain","eager","repeat1","repeat16"} {
+            threshold:=dotDelayedModes[mode]
+            var out bytes.Buffer
+            e:=&canonicalExecutor{output:&out,name:profileName,syntaxRepeatAt:threshold,lifetime:newExecutionLifetime(context.Background()),works:make(map[string]*canonical.Undertaking)}
+            for i:=range m.Works {w:=&m.Works[i]; e.works[w.Name]=w}
+            if threshold<0 { e.syntaxShapes=make(map[*canonical.Expression]consequenceShape); e.syntaxRepeatAt=0 }
+            refusal:=func()(raised any){ defer func(){if v:=recover(); v!=nil {if a,ok:=v.(canonicalAbort);ok{raised=a.err}else{panic(v)}}}(); e.invoke(main,nil,main.Span); return }()
+            if out.String()!=f.output || (refusal!=nil)!=(name=="edge-late-refusal") {t.Fatalf("%s %s output=%q refusal=%v",name,mode,out.String(),refusal)}
+            t.Logf("%s %s active=%v lookups=%d hits=%d entries=%d",name,mode,e.syntaxShapes!=nil,e.dotShapeLookups,e.dotShapeHits,len(e.syntaxShapes))
+        }
+    }
+}
