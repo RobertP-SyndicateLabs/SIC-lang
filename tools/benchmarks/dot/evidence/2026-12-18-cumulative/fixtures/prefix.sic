@@ -1,0 +1,50 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL CapacityRelease.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK EligibleRelease
+    WITH SIGIL capacity AS INTEGER,
+         SIGIL numerator AS INTEGER,
+         SIGIL denominator AS INTEGER
+    MUST YIELD FRACTION:
+    DISCERN capacity < 0 OR capacity > 512 OR numerator < 0 OR numerator > 6144 OR denominator < 1 OR denominator > 12:
+        RAISE OMEN "row_range"
+    CEASE DISCERN
+    SIGIL requested BE FRACTION numerator OVER denominator
+    SIGIL available BE FRACTION capacity OVER 1
+    SIGIL reserve BE FRACTION 3 OVER 2
+    DISCERN available - requested < reserve:
+        BESTOW FRACTION 0 OVER 1
+    CEASE DISCERN
+    BESTOW requested
+CEASE WORK.
+
+WORK MAIN:
+    SIGIL batch BE INTERPRET "[1,[4,1,2],[0,0,0]]" AS JSON TO YIELD LITANY
+    SIGIL count BE EXTRACT 0 FROM batch TO YIELD INTEGER
+    DISCERN count < 0 OR count > 512:
+        RAISE OMEN "batch_budget"
+    CEASE DISCERN
+
+    SIGIL quota BE FRACTION 320 OVER 1
+    SIGIL committed BE FRACTION 0 OVER 1
+    SIGIL i BE 1
+    REPEAT WHILE i <= count:
+        SIGIL row BE EXTRACT i FROM batch TO YIELD LITANY
+        SIGIL capacity BE EXTRACT 0 FROM row TO YIELD INTEGER
+        SIGIL numerator BE EXTRACT 1 FROM row TO YIELD INTEGER
+        SIGIL denominator BE EXTRACT 2 FROM row TO YIELD INTEGER
+        SUMMON WORK EligibleRelease
+            WITH SIGIL capacity, SIGIL numerator, SIGIL denominator
+            TO YIELD SIGIL offered
+        SIGIL nextTotal BE committed + offered
+        DISCERN nextTotal <= quota:
+            committed BECOMES nextTotal
+        CEASE DISCERN
+        i BECOMES i + 1
+    CEASE REPEAT
+
+    SAY: committed
+CEASE WORK.

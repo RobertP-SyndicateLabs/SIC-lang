@@ -1,0 +1,69 @@
+File: profile-h-bin
+Build ID: 943d2bac6b0ef722557d012f950dff954b8156d4
+Type: cpu
+Time: 2026-12-18 20:48:04 EST
+Duration: 5.76s, Total samples = 5.74s (99.70%)
+Showing nodes accounting for 3.13s, 54.53% of 5.74s total
+Dropped 145 nodes (cum <= 0.03s)
+Showing top 60 nodes out of 183
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      5.71s 99.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.ExecuteCanonical (inline)
+         0     0%     0%      5.71s 99.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.ExecuteCanonicalContext (inline)
+         0     0%     0%      5.71s 99.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeCanonicalWithOwner
+         0     0%     0%      5.71s 99.48%  main.main
+         0     0%     0%      5.71s 99.48%  runtime.main
+     0.12s  2.09%  2.09%      5.58s 97.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+         0     0%  2.09%      5.58s 97.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%  2.09%      5.58s 97.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+     0.04s   0.7%  2.79%      5.58s 97.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+     0.13s  2.26%  5.05%      5.58s 97.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+         0     0%  5.05%      5.58s 97.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+     0.11s  1.92%  6.97%      3.96s 68.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+     0.24s  4.18% 11.15%      3.02s 52.61%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     0.44s  7.67% 18.82%      2.92s 50.87%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     0.01s  0.17% 18.99%      1.87s 32.58%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateCanonicalControl
+     0.15s  2.61% 21.60%      1.62s 28.22%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+     0.12s  2.09% 23.69%      1.29s 22.47%  runtime.mallocgc
+     0.16s  2.79% 26.48%      1.06s 18.47%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.captureSigilBinding
+     0.21s  3.66% 30.14%         1s 17.42%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     0.05s  0.87% 31.01%      0.83s 14.46%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+     0.03s  0.52% 31.53%      0.77s 13.41%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).fractionBinary
+     0.01s  0.17% 31.71%      0.66s 11.50%  runtime.newobject
+     0.09s  1.57% 33.28%      0.56s  9.76%  runtime.mallocgcSmallScanNoHeader
+     0.05s  0.87% 34.15%      0.56s  9.76%  runtime.mapaccess2_faststr
+         0     0% 34.15%      0.54s  9.41%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.interpretStructuredJSON
+     0.06s  1.05% 35.19%      0.51s  8.89%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredJSON
+     0.19s  3.31% 38.50%      0.51s  8.89%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+         0     0% 38.50%      0.46s  8.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicFraction.ratCopy
+         0     0% 38.50%      0.45s  7.84%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicFraction.arithmetic
+         0     0% 38.50%      0.40s  6.97%  runtime.systemstack
+     0.02s  0.35% 38.85%      0.37s  6.45%  math/big.(*Rat).norm
+     0.02s  0.35% 39.20%      0.36s  6.27%  math/big.(*Rat).SetFrac
+     0.19s  3.31% 42.51%      0.35s  6.10%  runtime.concatstrings
+     0.05s  0.87% 43.38%      0.34s  5.92%  runtime.concatstring2
+         0     0% 43.38%      0.32s  5.57%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalControl
+     0.01s  0.17% 43.55%      0.31s  5.40%  runtime.growslice
+     0.29s  5.05% 48.61%      0.29s  5.05%  aeshashbody
+         0     0% 48.61%      0.28s  4.88%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.bigCopy
+         0     0% 48.61%      0.28s  4.88%  math/big.NewInt (inline)
+     0.02s  0.35% 48.95%      0.28s  4.88%  runtime.makeslice
+     0.02s  0.35% 49.30%      0.27s  4.70%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).establish
+     0.08s  1.39% 50.70%      0.27s  4.70%  math/big.(*Int).lehmerGCD
+         0     0% 50.70%      0.27s  4.70%  math/big.nat.make (inline)
+         0     0% 50.70%      0.26s  4.53%  encoding/json.(*Decoder).Decode
+         0     0% 50.70%      0.26s  4.53%  encoding/json.(*Decoder).Token
+     0.04s   0.7% 51.39%      0.26s  4.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedLogical
+         0     0% 51.39%      0.25s  4.36%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicFraction.compare
+     0.03s  0.52% 51.92%      0.25s  4.36%  runtime.deductAssistCredit
+         0     0% 51.92%      0.24s  4.18%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.fractionFromIntegers
+         0     0% 51.92%      0.23s  4.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.publishCanonicalBinding
+         0     0% 51.92%      0.22s  3.83%  runtime.gcAssistAlloc
+         0     0% 51.92%      0.22s  3.83%  runtime.gcAssistAlloc.func2
+         0     0% 51.92%      0.22s  3.83%  runtime.gcAssistAlloc1
+     0.08s  1.39% 53.31%      0.22s  3.83%  runtime.mallocgcTiny
+     0.06s  1.05% 54.36%      0.21s  3.66%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalUnsupportedProtectedLogical
+         0     0% 54.36%      0.21s  3.66%  runtime.(*mcache).nextFree
+         0     0% 54.36%      0.21s  3.66%  runtime.(*mcache).refill
+         0     0% 54.36%      0.21s  3.66%  runtime.gcDrainN
+     0.01s  0.17% 54.53%      0.20s  3.48%  math/big.nat.set (inline)
+         0     0% 54.53%      0.19s  3.31%  runtime.(*mcentral).cacheSpan

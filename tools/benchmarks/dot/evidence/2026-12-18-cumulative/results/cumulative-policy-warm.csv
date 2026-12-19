@@ -1,0 +1,1585 @@
+case,runtime,block,ns
+medium,Go,0,262164
+medium,Go,0,301162
+medium,Go,0,261814
+medium,Go,0,388460
+medium,Go,0,328793
+medium,Go,0,291728
+medium,Go,0,248384
+medium,Go,0,327941
+medium,Go,0,301322
+medium,Go,0,236127
+medium,Go,0,221225
+medium,Go,0,229667
+small,SIC baseline,0,356733
+small,SIC baseline,0,277927
+small,SIC baseline,0,286109
+small,SIC baseline,0,320581
+small,SIC baseline,0,286891
+small,SIC baseline,0,273632
+small,SIC baseline,0,306970
+small,SIC baseline,0,374650
+small,SIC baseline,0,401269
+small,SIC baseline,0,442550
+small,SIC baseline,0,387028
+small,SIC baseline,0,450391
+large,Python,0,1631614
+large,Python,0,1702639
+large,Python,0,1728306
+large,Python,0,1641609
+large,Python,0,1778630
+large,Python,0,1660958
+large,Python,0,1713064
+large,Python,0,1729428
+large,Python,0,1696499
+large,Python,0,1719784
+large,Python,0,1639546
+large,Python,0,1715377
+small,Go,0,16004
+small,Go,0,10405
+small,Go,0,33069
+small,Go,0,12168
+small,Go,0,15823
+small,Go,0,12218
+small,Go,0,11717
+small,Go,0,28001
+small,Go,0,17566
+small,Go,0,109291
+small,Go,0,14741
+small,Go,0,9625
+medium,SIC candidate,0,2142114
+medium,SIC candidate,0,2074935
+medium,SIC candidate,0,1809075
+medium,SIC candidate,0,2391680
+medium,SIC candidate,0,1782967
+medium,SIC candidate,0,1771820
+medium,SIC candidate,0,2160921
+medium,SIC candidate,0,1824348
+medium,SIC candidate,0,1733173
+medium,SIC candidate,0,1640577
+medium,SIC candidate,0,1716660
+medium,SIC candidate,0,2097798
+large,Go,0,770761
+large,Go,0,1513601
+large,Go,0,997414
+large,Go,0,739705
+large,Go,0,848134
+large,Go,0,717563
+large,Go,0,681721
+large,Go,0,843728
+large,Go,0,900121
+large,Go,0,699226
+large,Go,0,802167
+large,Go,0,744854
+medium,SIC baseline,0,3681994
+medium,SIC baseline,0,3659811
+medium,SIC baseline,0,3433038
+medium,SIC baseline,0,5092603
+medium,SIC baseline,0,8139635
+medium,SIC baseline,0,3923919
+medium,SIC baseline,0,5328580
+medium,SIC baseline,0,3235058
+medium,SIC baseline,0,2997108
+medium,SIC baseline,0,3863229
+medium,SIC baseline,0,3294575
+medium,SIC baseline,0,3563780
+medium,Python,0,459925
+medium,Python,0,463440
+medium,Python,0,557068
+medium,Python,0,456490
+medium,Python,0,482849
+medium,Python,0,390372
+medium,Python,0,430682
+medium,Python,0,387699
+medium,Python,0,405905
+medium,Python,0,412926
+medium,Python,0,400218
+medium,Python,0,384505
+large,SIC baseline,0,43842249
+large,SIC baseline,0,63317481
+large,SIC baseline,0,55366753
+large,SIC baseline,0,15704728
+large,SIC baseline,0,13638746
+large,SIC baseline,0,20049243
+large,SIC baseline,0,22179209
+large,SIC baseline,0,14947646
+large,SIC baseline,0,14489112
+large,SIC baseline,0,16106116
+large,SIC baseline,0,15248147
+large,SIC baseline,0,16927491
+small,SIC candidate,0,193474
+small,SIC candidate,0,199192
+small,SIC candidate,0,195617
+small,SIC candidate,0,232411
+small,SIC candidate,0,304807
+small,SIC candidate,0,201756
+small,SIC candidate,0,193294
+small,SIC candidate,0,247002
+small,SIC candidate,0,198321
+small,SIC candidate,0,213763
+small,SIC candidate,0,214745
+small,SIC candidate,0,192763
+large,SIC candidate,0,8107999
+large,SIC candidate,0,7298531
+large,SIC candidate,0,9969781
+large,SIC candidate,0,9933057
+large,SIC candidate,0,7584140
+large,SIC candidate,0,7030988
+large,SIC candidate,0,7694321
+large,SIC candidate,0,7621425
+large,SIC candidate,0,8282945
+large,SIC candidate,0,7002626
+large,SIC candidate,0,7326132
+large,SIC candidate,0,7514037
+small,Python,0,27070
+small,Python,0,27210
+small,Python,0,27701
+small,Python,0,26629
+small,Python,0,26889
+small,Python,0,27159
+small,Python,0,26609
+small,Python,0,26599
+small,Python,0,26398
+small,Python,0,26318
+small,Python,0,26529
+small,Python,0,26739
+small,Go,1,16304
+small,Go,1,30976
+small,Go,1,12268
+small,Go,1,10816
+small,Go,1,17275
+small,Go,1,11167
+small,Go,1,31366
+small,Go,1,10085
+small,Go,1,16874
+small,Go,1,18216
+small,Go,1,14221
+small,Go,1,30205
+medium,SIC candidate,1,2309429
+medium,SIC candidate,1,2172268
+medium,SIC candidate,1,1949180
+medium,SIC candidate,1,1807413
+medium,SIC candidate,1,1704562
+medium,SIC candidate,1,1640758
+medium,SIC candidate,1,2198136
+medium,SIC candidate,1,1727906
+medium,SIC candidate,1,1630824
+medium,SIC candidate,1,1729218
+medium,SIC candidate,1,1634589
+medium,SIC candidate,1,2266206
+medium,Python,1,417863
+medium,Python,1,440416
+medium,Python,1,441077
+medium,Python,1,425244
+medium,Python,1,760055
+medium,Python,1,388941
+medium,Python,1,485122
+medium,Python,1,422149
+medium,Python,1,386036
+medium,Python,1,526853
+medium,Python,1,468237
+medium,Python,1,1712082
+small,SIC baseline,1,273672
+small,SIC baseline,1,327460
+small,SIC baseline,1,388270
+small,SIC baseline,1,281082
+small,SIC baseline,1,320611
+small,SIC baseline,1,277798
+small,SIC baseline,1,264828
+small,SIC baseline,1,288203
+small,SIC baseline,1,371556
+small,SIC baseline,1,368831
+small,SIC baseline,1,396262
+small,SIC baseline,1,368230
+large,Python,1,1580369
+large,Python,1,1664463
+large,Python,1,1709489
+large,Python,1,1643631
+large,Python,1,1592838
+large,Python,1,1693776
+large,Python,1,1705613
+large,Python,1,1858247
+large,Python,1,1803157
+large,Python,1,1719263
+large,Python,1,1629521
+large,Python,1,1635570
+small,SIC candidate,1,293531
+small,SIC candidate,1,256656
+small,SIC candidate,1,264168
+small,SIC candidate,1,262325
+small,SIC candidate,1,275445
+small,SIC candidate,1,253061
+small,SIC candidate,1,260202
+small,SIC candidate,1,267853
+small,SIC candidate,1,282685
+small,SIC candidate,1,251950
+small,SIC candidate,1,286180
+small,SIC candidate,1,251279
+large,SIC candidate,1,7973761
+large,SIC candidate,1,7694963
+large,SIC candidate,1,7360602
+large,SIC candidate,1,6924632
+large,SIC candidate,1,7704837
+large,SIC candidate,1,7387662
+large,SIC candidate,1,7414341
+large,SIC candidate,1,7895467
+large,SIC candidate,1,8356193
+large,SIC candidate,1,8162799
+large,SIC candidate,1,7207076
+large,SIC candidate,1,8159805
+medium,Go,1,330866
+medium,Go,1,253192
+medium,Go,1,313971
+medium,Go,1,337255
+medium,Go,1,246672
+medium,Go,1,282694
+medium,Go,1,344445
+medium,Go,1,254904
+medium,Go,1,253592
+medium,Go,1,259000
+medium,Go,1,300782
+medium,Go,1,213363
+small,Python,1,27450
+small,Python,1,46458
+small,Python,1,35191
+small,Python,1,28131
+small,Python,1,26459
+small,Python,1,26609
+small,Python,1,26419
+small,Python,1,26409
+small,Python,1,26329
+small,Python,1,26219
+small,Python,1,26088
+small,Python,1,26579
+large,SIC baseline,1,16540554
+large,SIC baseline,1,14133822
+large,SIC baseline,1,14176494
+large,SIC baseline,1,22427828
+large,SIC baseline,1,15211904
+large,SIC baseline,1,15546134
+large,SIC baseline,1,21267181
+large,SIC baseline,1,19803433
+large,SIC baseline,1,15002577
+large,SIC baseline,1,13057262
+large,SIC baseline,1,13362709
+large,SIC baseline,1,13501884
+large,Go,1,1309181
+large,Go,1,1771550
+large,Go,1,1557926
+large,Go,1,1271837
+large,Go,1,1238117
+large,Go,1,1213712
+large,Go,1,1158500
+large,Go,1,1473142
+large,Go,1,1614078
+large,Go,1,1220361
+large,Go,1,1131000
+large,Go,1,1070992
+medium,SIC baseline,1,3971769
+medium,SIC baseline,1,4726846
+medium,SIC baseline,1,4663804
+medium,SIC baseline,1,4712886
+medium,SIC baseline,1,4679186
+medium,SIC baseline,1,3754680
+medium,SIC baseline,1,4649614
+medium,SIC baseline,1,3157994
+medium,SIC baseline,1,3759718
+medium,SIC baseline,1,5290493
+medium,SIC baseline,1,3014134
+medium,SIC baseline,1,3477423
+large,SIC candidate,2,7077216
+large,SIC candidate,2,6676588
+large,SIC candidate,2,6923460
+large,SIC candidate,2,13169652
+large,SIC candidate,2,10481958
+large,SIC candidate,2,8788428
+large,SIC candidate,2,9070582
+large,SIC candidate,2,8008322
+large,SIC candidate,2,9851197
+large,SIC candidate,2,9557356
+large,SIC candidate,2,8221185
+large,SIC candidate,2,9084001
+medium,SIC baseline,2,4211761
+medium,SIC baseline,2,4195527
+medium,SIC baseline,2,4428539
+medium,SIC baseline,2,5637103
+medium,SIC baseline,2,4276656
+medium,SIC baseline,2,3971699
+medium,SIC baseline,2,4464962
+medium,SIC baseline,2,4048461
+medium,SIC baseline,2,4802879
+medium,SIC baseline,2,3650888
+medium,SIC baseline,2,3114480
+medium,SIC baseline,2,3283939
+small,SIC baseline,2,483109
+small,SIC baseline,2,406066
+small,SIC baseline,2,369913
+small,SIC baseline,2,482849
+small,SIC baseline,2,400357
+small,SIC baseline,2,382210
+small,SIC baseline,2,346598
+small,SIC baseline,2,308863
+small,SIC baseline,2,321652
+small,SIC baseline,2,320791
+small,SIC baseline,2,285429
+small,SIC baseline,2,351846
+medium,Python,2,640910
+medium,Python,2,663924
+medium,Python,2,665136
+medium,Python,2,642683
+medium,Python,2,758753
+medium,Python,2,711594
+medium,Python,2,663204
+medium,Python,2,665647
+medium,Python,2,677875
+medium,Python,2,641762
+medium,Python,2,687288
+medium,Python,2,653840
+large,SIC baseline,2,14392412
+large,SIC baseline,2,12610276
+large,SIC baseline,2,16921783
+large,SIC baseline,2,20971626
+large,SIC baseline,2,21558377
+large,SIC baseline,2,16942724
+large,SIC baseline,2,15914365
+large,SIC baseline,2,18530825
+large,SIC baseline,2,21189176
+large,SIC baseline,2,21289122
+large,SIC baseline,2,21527652
+large,SIC baseline,2,15542995
+large,Python,2,1860440
+large,Python,2,1678884
+large,Python,2,1521854
+large,Python,2,1609372
+large,Python,2,1885097
+large,Python,2,1543355
+large,Python,2,1609823
+large,Python,2,1503917
+large,Python,2,1545157
+large,Python,2,1516966
+large,Python,2,1562152
+large,Python,2,1593909
+small,Python,2,46749
+small,Python,2,46047
+small,Python,2,46318
+small,Python,2,47239
+small,Python,2,46809
+small,Python,2,46198
+small,Python,2,83352
+small,Python,2,48531
+small,Python,2,44836
+small,Python,2,46177
+small,Python,2,44986
+small,Python,2,44355
+large,Go,2,1321059
+large,Go,2,1935330
+large,Go,2,1601150
+large,Go,2,1333817
+large,Go,2,1397972
+large,Go,2,1269403
+large,Go,2,1211558
+large,Go,2,1715268
+large,Go,2,1674107
+large,Go,2,1357112
+large,Go,2,1051062
+large,Go,2,1439292
+small,SIC candidate,2,319539
+small,SIC candidate,2,353439
+small,SIC candidate,2,340360
+small,SIC candidate,2,329253
+small,SIC candidate,2,365957
+small,SIC candidate,2,487796
+small,SIC candidate,2,544019
+small,SIC candidate,2,545470
+small,SIC candidate,2,544879
+small,SIC candidate,2,520243
+small,SIC candidate,2,539712
+small,SIC candidate,2,531490
+small,Go,2,27411
+small,Go,2,15893
+small,Go,2,18858
+small,Go,2,17666
+small,Go,2,30845
+small,Go,2,19479
+small,Go,2,20340
+small,Go,2,17035
+small,Go,2,26639
+small,Go,2,31426
+small,Go,2,24967
+small,Go,2,17706
+medium,SIC candidate,2,2458177
+medium,SIC candidate,2,2482713
+medium,SIC candidate,2,2145308
+medium,SIC candidate,2,2028587
+medium,SIC candidate,2,1978894
+medium,SIC candidate,2,2130507
+medium,SIC candidate,2,2747422
+medium,SIC candidate,2,1846891
+medium,SIC candidate,2,1828523
+medium,SIC candidate,2,1683551
+medium,SIC candidate,2,1750759
+medium,SIC candidate,2,2549071
+medium,Go,2,428859
+medium,Go,2,277427
+medium,Go,2,296976
+medium,Go,2,364405
+medium,Go,2,309665
+medium,Go,2,28128469
+medium,Go,2,286110
+medium,Go,2,472383
+medium,Go,2,251008
+medium,Go,2,233363
+medium,Go,2,225771
+medium,Go,2,258499
+medium,Go,3,749240
+medium,Go,3,428489
+medium,Go,3,416061
+medium,Go,3,256326
+medium,Go,3,259110
+medium,Go,3,267292
+medium,Go,3,316013
+medium,Go,3,250037
+medium,Go,3,236267
+medium,Go,3,327972
+medium,Go,3,229737
+medium,Go,3,211821
+large,SIC baseline,3,15379260
+large,SIC baseline,3,18468938
+large,SIC baseline,3,20814507
+large,SIC baseline,3,79592905
+large,SIC baseline,3,83215021
+large,SIC baseline,3,23424867
+large,SIC baseline,3,21214843
+large,SIC baseline,3,22169614
+large,SIC baseline,3,15624183
+large,SIC baseline,3,15784114
+large,SIC baseline,3,16041251
+large,SIC baseline,3,20529618
+medium,SIC candidate,3,3529580
+medium,SIC candidate,3,3116333
+medium,SIC candidate,3,2711379
+medium,SIC candidate,3,2827800
+medium,SIC candidate,3,2865015
+medium,SIC candidate,3,2842211
+medium,SIC candidate,3,4035802
+medium,SIC candidate,3,2717688
+medium,SIC candidate,3,1760434
+medium,SIC candidate,3,1961298
+medium,SIC candidate,3,1729968
+medium,SIC candidate,3,2188301
+small,Python,3,27631
+small,Python,3,27760
+small,Python,3,27691
+small,Python,3,26459
+small,Python,3,27070
+small,Python,3,27180
+small,Python,3,27460
+small,Python,3,26509
+small,Python,3,27730
+small,Python,3,137261
+small,Python,3,30866
+small,Python,3,27250
+small,SIC candidate,3,191171
+small,SIC candidate,3,1616262
+small,SIC candidate,3,319980
+small,SIC candidate,3,355692
+small,SIC candidate,3,270247
+small,SIC candidate,3,261333
+small,SIC candidate,3,257859
+small,SIC candidate,3,2106241
+small,SIC candidate,3,275985
+small,SIC candidate,3,290276
+small,SIC candidate,3,277026
+small,SIC candidate,3,2459850
+large,SIC candidate,3,7417836
+large,SIC candidate,3,7189290
+large,SIC candidate,3,7950879
+large,SIC candidate,3,6994385
+large,SIC candidate,3,7481380
+large,SIC candidate,3,6758388
+large,SIC candidate,3,7077566
+large,SIC candidate,3,8336484
+large,SIC candidate,3,8075221
+large,SIC candidate,3,7482881
+large,SIC candidate,3,7087581
+large,SIC candidate,3,7682214
+small,SIC baseline,3,283296
+small,SIC baseline,3,275895
+small,SIC baseline,3,334781
+small,SIC baseline,3,294322
+small,SIC baseline,3,353569
+small,SIC baseline,3,327260
+small,SIC baseline,3,619810
+small,SIC baseline,3,473745
+small,SIC baseline,3,481066
+small,SIC baseline,3,519192
+small,SIC baseline,3,409541
+small,SIC baseline,3,370794
+medium,SIC baseline,3,5523546
+medium,SIC baseline,3,5935160
+medium,SIC baseline,3,4839753
+medium,SIC baseline,3,5742247
+medium,SIC baseline,3,5157359
+medium,SIC baseline,3,4874243
+medium,SIC baseline,3,5687998
+medium,SIC baseline,3,4741067
+medium,SIC baseline,3,5652365
+medium,SIC baseline,3,5597735
+medium,SIC baseline,3,5179040
+medium,SIC baseline,3,5258868
+large,Python,3,2759249
+large,Python,3,2721895
+large,Python,3,2743947
+large,Python,3,2808332
+large,Python,3,2719270
+large,Python,3,2729746
+large,Python,3,2754092
+large,Python,3,2753501
+large,Python,3,2708875
+large,Python,3,2734372
+large,Python,3,2751769
+large,Python,3,2717148
+large,Go,3,1551387
+large,Go,3,1779211
+large,Go,3,1647608
+large,Go,3,1306438
+large,Go,3,1348439
+large,Go,3,1346235
+large,Go,3,1191038
+large,Go,3,1603564
+large,Go,3,1677101
+large,Go,3,1266439
+large,Go,3,1265477
+large,Go,3,1451190
+medium,Python,3,664645
+medium,Python,3,654330
+medium,Python,3,670964
+medium,Python,3,690774
+medium,Python,3,730342
+medium,Python,3,664085
+medium,Python,3,691615
+medium,Python,3,694960
+medium,Python,3,703352
+medium,Python,3,645617
+medium,Python,3,670925
+medium,Python,3,608273
+small,Go,3,28842
+small,Go,3,46158
+small,Go,3,22283
+small,Go,3,19999
+small,Go,3,58526
+small,Go,3,20010
+small,Go,3,21762
+small,Go,3,44044
+small,Go,3,28041
+small,Go,3,58646
+small,Go,3,25307
+small,Go,3,18598
+medium,SIC baseline,4,5014239
+medium,SIC baseline,4,5386875
+medium,SIC baseline,4,5202745
+medium,SIC baseline,4,6013405
+medium,SIC baseline,4,4792673
+medium,SIC baseline,4,5213150
+medium,SIC baseline,4,5989800
+medium,SIC baseline,4,4681721
+medium,SIC baseline,4,5845208
+medium,SIC baseline,4,5608070
+medium,SIC baseline,4,5188504
+medium,SIC baseline,4,5852588
+small,Python,4,45977
+small,Python,4,45487
+small,Python,4,45216
+small,Python,4,79677
+small,Python,4,47440
+small,Python,4,46638
+small,Python,4,46298
+small,Python,4,44826
+small,Python,4,44936
+small,Python,4,45917
+small,Python,4,45236
+small,Python,4,45166
+small,SIC baseline,4,463591
+small,SIC baseline,4,505271
+small,SIC baseline,4,869946
+small,SIC baseline,4,752264
+small,SIC baseline,4,845991
+small,SIC baseline,4,749370
+small,SIC baseline,4,710894
+small,SIC baseline,4,740687
+small,SIC baseline,4,581103
+small,SIC baseline,4,503118
+small,SIC baseline,4,475538
+small,SIC baseline,4,567743
+large,SIC candidate,4,11397135
+large,SIC candidate,4,11543961
+large,SIC candidate,4,10629319
+large,SIC candidate,4,10927457
+large,SIC candidate,4,8787486
+large,SIC candidate,4,12513665
+large,SIC candidate,4,9382379
+large,SIC candidate,4,11959121
+large,SIC candidate,4,12947681
+large,SIC candidate,4,10340926
+large,SIC candidate,4,6615989
+large,SIC candidate,4,7530651
+large,Go,4,831951
+large,Go,4,1212359
+large,Go,4,1084151
+large,Go,4,780505
+large,Go,4,722761
+large,Go,4,758814
+large,Go,4,682582
+large,Go,4,811070
+large,Go,4,973378
+large,Go,4,694429
+large,Go,4,756030
+large,Go,4,781427
+small,Go,4,17626
+small,Go,4,10155
+small,Go,4,12198
+small,Go,4,10886
+small,Go,4,36995
+small,Go,4,11927
+small,Go,4,12589
+small,Go,4,9624
+small,Go,4,18497
+small,Go,4,38757
+small,Go,4,14171
+small,Go,4,9654
+large,SIC baseline,4,14719080
+large,SIC baseline,4,14013475
+large,SIC baseline,4,15776142
+large,SIC baseline,4,19526777
+large,SIC baseline,4,19020063
+large,SIC baseline,4,14177135
+large,SIC baseline,4,16309515
+large,SIC baseline,4,20667900
+large,SIC baseline,4,19517052
+large,SIC baseline,4,17059535
+large,SIC baseline,4,20128960
+large,SIC baseline,4,18897964
+medium,Go,4,271088
+medium,Go,4,308202
+medium,Go,4,263417
+medium,Go,4,247824
+medium,Go,4,283947
+medium,Go,4,258329
+medium,Go,4,366818
+medium,Go,4,311086
+medium,Go,4,228826
+medium,Go,4,229698
+medium,Go,4,220383
+medium,Go,4,181907
+large,Python,4,1574120
+large,Python,4,1717621
+large,Python,4,1658504
+large,Python,4,2428284
+large,Python,4,2526638
+large,Python,4,2392892
+large,Python,4,1883725
+large,Python,4,1517868
+large,Python,4,1577145
+large,Python,4,1538167
+large,Python,4,1871727
+large,Python,4,1650823
+small,SIC candidate,4,340830
+small,SIC candidate,4,335603
+small,SIC candidate,4,324887
+small,SIC candidate,4,370364
+small,SIC candidate,4,636554
+small,SIC candidate,4,553542
+small,SIC candidate,4,494927
+small,SIC candidate,4,565129
+small,SIC candidate,4,499182
+small,SIC candidate,4,538881
+small,SIC candidate,4,548986
+small,SIC candidate,4,554794
+medium,SIC candidate,4,2983088
+medium,SIC candidate,4,3347402
+medium,SIC candidate,4,2776504
+medium,SIC candidate,4,1806031
+medium,SIC candidate,4,1932646
+medium,SIC candidate,4,1633057
+medium,SIC candidate,4,2300967
+medium,SIC candidate,4,1750599
+medium,SIC candidate,4,1860951
+medium,SIC candidate,4,1670862
+medium,SIC candidate,4,1998473
+medium,SIC candidate,4,3574045
+medium,Python,4,398185
+medium,Python,4,384754
+medium,Python,4,400958
+medium,Python,4,384164
+medium,Python,4,392726
+medium,Python,4,416932
+medium,Python,4,389832
+medium,Python,4,395570
+medium,Python,4,383633
+medium,Python,4,384174
+medium,Python,4,392426
+medium,Python,4,379317
+medium,SIC baseline,5,3121241
+medium,SIC baseline,5,3627544
+medium,SIC baseline,5,3023347
+medium,SIC baseline,5,3474939
+medium,SIC baseline,5,3079038
+medium,SIC baseline,5,2995235
+medium,SIC baseline,5,3370697
+medium,SIC baseline,5,2833288
+medium,SIC baseline,5,3560696
+medium,SIC baseline,5,3126799
+medium,SIC baseline,5,3000434
+medium,SIC baseline,5,3397085
+small,Python,5,46358
+small,Python,5,47560
+small,Python,5,48781
+small,Python,5,46919
+small,Python,5,45177
+small,Python,5,75421
+small,Python,5,45797
+small,Python,5,44966
+small,Python,5,48351
+small,Python,5,48762
+small,Python,5,79477
+small,Python,5,48121
+small,Go,5,27661
+small,Go,5,18717
+small,Go,5,48041
+small,Go,5,19879
+small,Go,5,27250
+small,Go,5,73158
+small,Go,5,22172
+small,Go,5,17045
+small,Go,5,61520
+small,Go,5,28562
+small,Go,5,53919
+small,Go,5,17105
+small,SIC candidate,5,344015
+small,SIC candidate,5,323024
+small,SIC candidate,5,349272
+small,SIC candidate,5,327170
+small,SIC candidate,5,353979
+small,SIC candidate,5,349333
+small,SIC candidate,5,317846
+small,SIC candidate,5,319679
+small,SIC candidate,5,354410
+small,SIC candidate,5,319099
+small,SIC candidate,5,317155
+small,SIC candidate,5,343805
+medium,SIC candidate,5,3599062
+medium,SIC candidate,5,3320884
+medium,SIC candidate,5,2899866
+medium,SIC candidate,5,2955037
+medium,SIC candidate,5,3037558
+medium,SIC candidate,5,2778988
+medium,SIC candidate,5,3867055
+medium,SIC candidate,5,2997660
+medium,SIC candidate,5,2778167
+medium,SIC candidate,5,2785628
+medium,SIC candidate,5,2824996
+medium,SIC candidate,5,3698377
+large,Python,5,1590043
+large,Python,5,1537176
+large,Python,5,1590785
+large,Python,5,1560950
+large,Python,5,1517387
+large,Python,5,1539689
+large,Python,5,1585276
+large,Python,5,1516856
+large,Python,5,1572187
+large,Python,5,1509094
+large,Python,5,1529635
+large,Python,5,1548673
+medium,Go,5,219322
+medium,Go,5,186073
+medium,Go,5,185873
+medium,Go,5,185282
+medium,Go,5,201816
+medium,Go,5,189999
+medium,Go,5,185042
+medium,Go,5,180284
+medium,Go,5,183579
+medium,Go,5,199943
+medium,Go,5,192372
+medium,Go,5,184651
+medium,Python,5,418214
+medium,Python,5,446144
+medium,Python,5,427267
+medium,Python,5,391545
+medium,Python,5,411394
+medium,Python,5,408750
+medium,Python,5,392166
+medium,Python,5,405525
+medium,Python,5,393838
+medium,Python,5,402450
+medium,Python,5,387328
+medium,Python,5,382982
+large,SIC candidate,5,12869246
+large,SIC candidate,5,12109241
+large,SIC candidate,5,12615264
+large,SIC candidate,5,10801891
+large,SIC candidate,5,11390496
+large,SIC candidate,5,12642984
+large,SIC candidate,5,11272974
+large,SIC candidate,5,11826026
+large,SIC candidate,5,12124362
+large,SIC candidate,5,12000180
+large,SIC candidate,5,7089954
+large,SIC candidate,5,7332321
+small,SIC baseline,5,357975
+small,SIC baseline,5,384694
+small,SIC baseline,5,388210
+small,SIC baseline,5,396001
+small,SIC baseline,5,404033
+small,SIC baseline,5,360029
+small,SIC baseline,5,375461
+small,SIC baseline,5,494365
+small,SIC baseline,5,387528
+small,SIC baseline,5,349643
+small,SIC baseline,5,286921
+small,SIC baseline,5,511150
+large,SIC baseline,5,12558000
+large,SIC baseline,5,41329602
+large,SIC baseline,5,61548665
+large,SIC baseline,5,13343582
+large,SIC baseline,5,13698513
+large,SIC baseline,5,12627982
+large,SIC baseline,5,12717382
+large,SIC baseline,5,12262385
+large,SIC baseline,5,13400947
+large,SIC baseline,5,13061899
+large,SIC baseline,5,12946579
+large,SIC baseline,5,12415551
+large,Go,5,1122227
+large,Go,5,1520602
+large,Go,5,1378213
+large,Go,5,942923
+large,Go,5,805372
+large,Go,5,700848
+large,Go,5,719936
+large,Go,5,946819
+large,Go,5,976153
+large,Go,5,729561
+large,Go,5,1022281
+large,Go,5,958196
+large,SIC baseline,6,14150326
+large,SIC baseline,6,13343763
+large,SIC baseline,6,14022408
+large,SIC baseline,6,12414099
+large,SIC baseline,6,12051595
+large,SIC baseline,6,13413224
+large,SIC baseline,6,12368931
+large,SIC baseline,6,12410383
+large,SIC baseline,6,13118122
+large,SIC baseline,6,13379245
+large,SIC baseline,6,14118259
+large,SIC baseline,6,12057385
+large,SIC candidate,6,7182871
+large,SIC candidate,6,6849171
+large,SIC candidate,6,7702864
+large,SIC candidate,6,8622433
+large,SIC candidate,6,10803535
+large,SIC candidate,6,10789394
+large,SIC candidate,6,11721021
+large,SIC candidate,6,13133844
+large,SIC candidate,6,11775811
+large,SIC candidate,6,11275957
+large,SIC candidate,6,11422412
+large,SIC candidate,6,12125485
+small,SIC candidate,6,195808
+small,SIC candidate,6,198681
+small,SIC candidate,6,226121
+small,SIC candidate,6,203368
+small,SIC candidate,6,196559
+small,SIC candidate,6,194105
+small,SIC candidate,6,189959
+small,SIC candidate,6,220954
+small,SIC candidate,6,192964
+small,SIC candidate,6,191721
+small,SIC candidate,6,191892
+small,SIC candidate,6,205211
+small,Python,6,26729
+small,Python,6,26589
+small,Python,6,26469
+small,Python,6,26299
+small,Python,6,27531
+small,Python,6,26679
+small,Python,6,26739
+small,Python,6,26779
+small,Python,6,26569
+small,Python,6,26189
+small,Python,6,26359
+small,Python,6,26629
+small,Go,6,17405
+small,Go,6,10325
+small,Go,6,32198
+small,Go,6,10916
+small,Go,6,16214
+small,Go,6,10525
+small,Go,6,11497
+small,Go,6,9474
+small,Go,6,34942
+small,Go,6,17355
+small,Go,6,15523
+small,Go,6,9584
+medium,Go,6,189318
+medium,Go,6,181336
+medium,Go,6,200605
+medium,Go,6,187225
+medium,Go,6,182948
+medium,Go,6,182308
+medium,Go,6,178402
+medium,Go,6,194215
+medium,Go,6,180235
+medium,Go,6,179574
+medium,Go,6,188917
+medium,Go,6,179594
+medium,Python,6,425074
+medium,Python,6,399246
+medium,Python,6,460196
+medium,Python,6,389852
+medium,Python,6,394790
+medium,Python,6,494786
+medium,Python,6,398575
+medium,Python,6,544860
+medium,Python,6,413798
+medium,Python,6,449460
+medium,Python,6,448618
+medium,Python,6,460686
+medium,SIC baseline,6,3277490
+medium,SIC baseline,6,3561216
+medium,SIC baseline,6,3041143
+medium,SIC baseline,6,3605992
+medium,SIC baseline,6,2967014
+medium,SIC baseline,6,3140288
+medium,SIC baseline,6,3241257
+medium,SIC baseline,6,2838766
+medium,SIC baseline,6,3251922
+medium,SIC baseline,6,2885395
+medium,SIC baseline,6,3851252
+medium,SIC baseline,6,3880134
+small,SIC baseline,6,276376
+small,SIC baseline,6,270297
+small,SIC baseline,6,279880
+small,SIC baseline,6,298629
+small,SIC baseline,6,275815
+small,SIC baseline,6,269946
+small,SIC baseline,6,300471
+small,SIC baseline,6,295354
+small,SIC baseline,6,304226
+small,SIC baseline,6,274193
+small,SIC baseline,6,362792
+small,SIC baseline,6,400368
+large,Python,6,1772831
+large,Python,6,1685133
+large,Python,6,1926157
+large,Python,6,1854912
+large,Python,6,1917224
+large,Python,6,1594831
+large,Python,6,1628741
+large,Python,6,1601210
+large,Python,6,1860160
+large,Python,6,1750338
+large,Python,6,1593638
+large,Python,6,1607268
+large,Go,6,844139
+large,Go,6,1075959
+large,Go,6,950495
+large,Go,6,730772
+large,Go,6,726016
+large,Go,6,757421
+large,Go,6,636794
+large,Go,6,965207
+large,Go,6,858720
+large,Go,6,662442
+large,Go,6,705625
+large,Go,6,762509
+medium,SIC candidate,6,2396587
+medium,SIC candidate,6,2302719
+medium,SIC candidate,6,1978434
+medium,SIC candidate,6,1931104
+medium,SIC candidate,6,1641018
+medium,SIC candidate,6,1689209
+medium,SIC candidate,6,3490822
+medium,SIC candidate,6,2388836
+medium,SIC candidate,6,1966886
+medium,SIC candidate,6,1897354
+medium,SIC candidate,6,2058872
+medium,SIC candidate,6,2293265
+small,Python,7,30905
+small,Python,7,28452
+small,Python,7,28502
+small,Python,7,28012
+small,Python,7,27450
+small,Python,7,26489
+small,Python,7,26258
+small,Python,7,26378
+small,Python,7,26218
+small,Python,7,26338
+small,Python,7,27380
+small,Python,7,27280
+medium,SIC baseline,7,3863420
+medium,SIC baseline,7,4005969
+medium,SIC baseline,7,3847456
+medium,SIC baseline,7,4293971
+medium,SIC baseline,7,3441801
+medium,SIC baseline,7,4331917
+medium,SIC baseline,7,4171783
+medium,SIC baseline,7,4162789
+medium,SIC baseline,7,4070143
+medium,SIC baseline,7,3363266
+medium,SIC baseline,7,4268755
+medium,SIC baseline,7,4330505
+medium,Go,7,259180
+medium,Go,7,251829
+medium,Go,7,270147
+medium,Go,7,887823
+medium,Go,7,358837
+medium,Go,7,199443
+medium,Go,7,213013
+medium,Go,7,255695
+medium,Go,7,270497
+medium,Go,7,195507
+medium,Go,7,310255
+medium,Go,7,189598
+large,SIC baseline,7,20809489
+large,SIC baseline,7,15271722
+large,SIC baseline,7,20043935
+large,SIC baseline,7,19639331
+large,SIC baseline,7,19851112
+large,SIC baseline,7,18982858
+large,SIC baseline,7,19377988
+large,SIC baseline,7,17731592
+large,SIC baseline,7,18492879
+large,SIC baseline,7,12553022
+large,SIC baseline,7,12653209
+large,SIC baseline,7,12200434
+large,Go,7,838951
+large,Go,7,1051002
+large,Go,7,934562
+large,Go,7,715430
+large,Go,7,760837
+large,Go,7,824550
+large,Go,7,730342
+large,Go,7,846352
+large,Go,7,852982
+large,Go,7,746095
+large,Go,7,671446
+large,Go,7,697093
+small,SIC baseline,7,347790
+small,SIC baseline,7,369572
+small,SIC baseline,7,383533
+small,SIC baseline,7,458964
+small,SIC baseline,7,329894
+small,SIC baseline,7,338707
+small,SIC baseline,7,287282
+small,SIC baseline,7,275905
+small,SIC baseline,7,329974
+small,SIC baseline,7,274904
+small,SIC baseline,7,279320
+small,SIC baseline,7,268804
+small,Go,7,16173
+small,Go,7,10375
+small,Go,7,12278
+small,Go,7,30695
+small,Go,7,17015
+small,Go,7,11317
+small,Go,7,13860
+small,Go,7,10065
+small,Go,7,36103
+small,Go,7,18067
+small,Go,7,14321
+small,Go,7,9894
+large,Python,7,1912797
+large,Python,7,1568322
+large,Python,7,1551206
+large,Python,7,1794353
+large,Python,7,1701638
+large,Python,7,1615170
+large,Python,7,1560039
+large,Python,7,1533010
+large,Python,7,1730750
+large,Python,7,1645956
+large,Python,7,1567801
+large,Python,7,1544526
+small,SIC candidate,7,370203
+small,SIC candidate,7,269546
+small,SIC candidate,7,253152
+small,SIC candidate,7,363133
+small,SIC candidate,7,265199
+small,SIC candidate,7,273782
+small,SIC candidate,7,271629
+small,SIC candidate,7,223978
+small,SIC candidate,7,241784
+small,SIC candidate,7,194416
+small,SIC candidate,7,213123
+small,SIC candidate,7,215846
+medium,SIC candidate,7,2181722
+medium,SIC candidate,7,2052802
+medium,SIC candidate,7,1748817
+medium,SIC candidate,7,2011862
+medium,SIC candidate,7,1603052
+medium,SIC candidate,7,1646116
+medium,SIC candidate,7,2257944
+medium,SIC candidate,7,1698222
+medium,SIC candidate,7,1642150
+medium,SIC candidate,7,1645696
+medium,SIC candidate,7,1671322
+medium,SIC candidate,7,2132790
+large,SIC candidate,7,7377046
+large,SIC candidate,7,6942138
+large,SIC candidate,7,6810195
+large,SIC candidate,7,7370607
+large,SIC candidate,7,7671979
+large,SIC candidate,7,7192325
+large,SIC candidate,7,7344408
+large,SIC candidate,7,7414270
+large,SIC candidate,7,6851865
+large,SIC candidate,7,6749726
+large,SIC candidate,7,7924770
+large,SIC candidate,7,7311830
+medium,Python,7,499433
+medium,Python,7,396372
+medium,Python,7,458853
+medium,Python,7,410723
+medium,Python,7,397253
+medium,Python,7,459424
+medium,Python,7,398064
+medium,Python,7,426757
+medium,Python,7,391795
+medium,Python,7,403412
+medium,Python,7,388290
+medium,Python,7,386488
+small,SIC baseline,8,350735
+small,SIC baseline,8,460736
+small,SIC baseline,8,391314
+small,SIC baseline,8,425344
+small,SIC baseline,8,315523
+small,SIC baseline,8,296945
+small,SIC baseline,8,377033
+small,SIC baseline,8,314231
+small,SIC baseline,8,278349
+small,SIC baseline,8,268504
+small,SIC baseline,8,318848
+small,SIC baseline,8,273862
+medium,Go,8,252361
+medium,Go,8,242556
+medium,Go,8,287843
+medium,Go,8,268534
+medium,Go,8,238720
+medium,Go,8,246011
+medium,Go,8,252911
+medium,Go,8,241585
+medium,Go,8,248885
+medium,Go,8,243428
+medium,Go,8,258709
+medium,Go,8,220874
+large,Go,8,1040427
+large,Go,8,1086704
+large,Go,8,1012546
+large,Go,8,909415
+large,Go,8,810880
+large,Go,8,690043
+large,Go,8,717363
+large,Go,8,933901
+large,Go,8,987770
+large,Go,8,695701
+large,Go,8,666017
+large,Go,8,747958
+large,SIC candidate,8,7325009
+large,SIC candidate,8,6979133
+large,SIC candidate,8,7034874
+large,SIC candidate,8,7544081
+large,SIC candidate,8,7538293
+large,SIC candidate,8,6773400
+large,SIC candidate,8,6659563
+large,SIC candidate,8,6642458
+large,SIC candidate,8,7567105
+large,SIC candidate,8,7487908
+large,SIC candidate,8,6721024
+large,SIC candidate,8,6746330
+medium,SIC baseline,8,3130213
+medium,SIC baseline,8,3381052
+medium,SIC baseline,8,3490042
+medium,SIC baseline,8,3484674
+medium,SIC baseline,8,3325741
+medium,SIC baseline,8,3261796
+medium,SIC baseline,8,3342264
+medium,SIC baseline,8,2814230
+medium,SIC baseline,8,3476262
+medium,SIC baseline,8,3023306
+medium,SIC baseline,8,3028534
+medium,SIC baseline,8,3227196
+small,Python,8,27991
+small,Python,8,27850
+small,Python,8,27170
+small,Python,8,27030
+small,Python,8,26800
+small,Python,8,26639
+small,Python,8,26539
+small,Python,8,26208
+small,Python,8,26640
+small,Python,8,26899
+small,Python,8,26649
+small,Python,8,26499
+small,Go,8,16264
+small,Go,8,10546
+small,Go,8,13930
+small,Go,8,30755
+small,Go,8,16795
+small,Go,8,11016
+small,Go,8,12128
+small,Go,8,9825
+small,Go,8,34891
+small,Go,8,18507
+small,Go,8,14161
+small,Go,8,9834
+small,SIC candidate,8,188767
+small,SIC candidate,8,191531
+small,SIC candidate,8,227173
+small,SIC candidate,8,199643
+small,SIC candidate,8,192162
+small,SIC candidate,8,192572
+small,SIC candidate,8,187305
+small,SIC candidate,8,310306
+small,SIC candidate,8,211280
+small,SIC candidate,8,392096
+small,SIC candidate,8,243587
+small,SIC candidate,8,257749
+medium,Python,8,392446
+medium,Python,8,416591
+medium,Python,8,398134
+medium,Python,8,540764
+medium,Python,8,402681
+medium,Python,8,429911
+medium,Python,8,402811
+medium,Python,8,401649
+medium,Python,8,413988
+medium,Python,8,396421
+medium,Python,8,405265
+medium,Python,8,390493
+large,SIC baseline,8,12957946
+large,SIC baseline,8,12876316
+large,SIC baseline,8,12932017
+large,SIC baseline,8,12285129
+large,SIC baseline,8,12668701
+large,SIC baseline,8,12054340
+large,SIC baseline,8,12157541
+large,SIC baseline,8,12739885
+large,SIC baseline,8,12680518
+large,SIC baseline,8,11689395
+large,SIC baseline,8,13316742
+large,SIC baseline,8,12193604
+large,Python,8,6911923
+large,Python,8,16110192
+large,Python,8,29202074
+large,Python,8,1581882
+large,Python,8,1567220
+large,Python,8,1593168
+large,Python,8,1595101
+large,Python,8,1575151
+large,Python,8,1621910
+large,Python,8,1805340
+large,Python,8,1643762
+large,Python,8,1666586
+medium,SIC candidate,8,2072922
+medium,SIC candidate,8,3003958
+medium,SIC candidate,8,2225476
+medium,SIC candidate,8,2345362
+medium,SIC candidate,8,1741146
+medium,SIC candidate,8,1779652
+medium,SIC candidate,8,2691400
+medium,SIC candidate,8,1953146
+medium,SIC candidate,8,1710490
+medium,SIC candidate,8,1883835
+medium,SIC candidate,8,2021927
+medium,SIC candidate,8,2090357
+large,SIC baseline,9,13537035
+large,SIC baseline,9,13016772
+large,SIC baseline,9,12823850
+large,SIC baseline,9,12657234
+large,SIC baseline,9,12348952
+large,SIC baseline,9,12880011
+large,SIC baseline,9,12750601
+large,SIC baseline,9,12168537
+large,SIC baseline,9,11988143
+large,SIC baseline,9,13357633
+large,SIC baseline,9,12660339
+large,SIC baseline,9,12087218
+medium,Go,9,262475
+medium,Go,9,250628
+medium,Go,9,288604
+medium,Go,9,253762
+medium,Go,9,240613
+medium,Go,9,253151
+medium,Go,9,253943
+medium,Go,9,249496
+medium,Go,9,246452
+medium,Go,9,248465
+medium,Go,9,250647
+medium,Go,9,198271
+large,Go,9,857348
+large,Go,9,1061849
+large,Go,9,897667
+large,Go,9,695040
+large,Go,9,813774
+large,Go,9,727618
+large,Go,9,625929
+large,Go,9,930746
+large,Go,9,1084672
+large,Go,9,839693
+large,Go,9,773245
+large,Go,9,777440
+small,Go,9,58436
+small,Go,9,10886
+small,Go,9,13701
+small,Go,9,11226
+small,Go,9,17035
+small,Go,9,31867
+small,Go,9,12489
+small,Go,9,10245
+small,Go,9,17886
+small,Go,9,38607
+small,Go,9,14211
+small,Go,9,9974
+medium,SIC baseline,9,3379760
+medium,SIC baseline,9,3462602
+medium,SIC baseline,9,3112427
+medium,SIC baseline,9,6809463
+medium,SIC baseline,9,3950247
+medium,SIC baseline,9,3181770
+medium,SIC baseline,9,3520005
+medium,SIC baseline,9,3220586
+medium,SIC baseline,9,3881145
+medium,SIC baseline,9,3153147
+medium,SIC baseline,9,3130184
+medium,SIC baseline,9,3503201
+medium,SIC candidate,9,2246567
+medium,SIC candidate,9,2102075
+medium,SIC candidate,9,1864806
+medium,SIC candidate,9,1777739
+medium,SIC candidate,9,1800943
+medium,SIC candidate,9,1701407
+medium,SIC candidate,9,2457606
+medium,SIC candidate,9,1709929
+medium,SIC candidate,9,1720856
+medium,SIC candidate,9,1811909
+medium,SIC candidate,9,1599437
+medium,SIC candidate,9,2090759
+large,SIC candidate,9,7544711
+large,SIC candidate,9,7038949
+large,SIC candidate,9,6633574
+large,SIC candidate,9,6721193
+large,SIC candidate,9,9509245
+large,SIC candidate,9,7721421
+large,SIC candidate,9,6803304
+large,SIC candidate,9,6718579
+large,SIC candidate,9,6732629
+large,SIC candidate,9,7065739
+large,SIC candidate,9,6558334
+large,SIC candidate,9,7005901
+small,SIC baseline,9,270978
+small,SIC baseline,9,274192
+small,SIC baseline,9,300952
+small,SIC baseline,9,280141
+small,SIC baseline,9,284858
+small,SIC baseline,9,287672
+small,SIC baseline,9,270026
+small,SIC baseline,9,271239
+small,SIC baseline,9,280862
+small,SIC baseline,9,290597
+small,SIC baseline,9,449419
+small,SIC baseline,9,397504
+small,Python,9,27160
+small,Python,9,26649
+small,Python,9,26820
+small,Python,9,26249
+small,Python,9,26870
+small,Python,9,26579
+small,Python,9,26760
+small,Python,9,26679
+small,Python,9,26609
+small,Python,9,25998
+small,Python,9,26489
+small,Python,9,25928
+large,Python,9,1747284
+large,Python,9,1592857
+large,Python,9,1553260
+large,Python,9,1652465
+large,Python,9,1559278
+large,Python,9,1563895
+large,Python,9,1866068
+large,Python,9,1828904
+large,Python,9,1613048
+large,Python,9,1578877
+large,Python,9,1721736
+large,Python,9,1695258
+medium,Python,9,450431
+medium,Python,9,393958
+medium,Python,9,474867
+medium,Python,9,391835
+medium,Python,9,465493
+medium,Python,9,387919
+medium,Python,9,414778
+medium,Python,9,389301
+medium,Python,9,392937
+medium,Python,9,496389
+medium,Python,9,390303
+medium,Python,9,427457
+small,SIC candidate,9,189448
+small,SIC candidate,9,187084
+small,SIC candidate,9,185562
+small,SIC candidate,9,248845
+small,SIC candidate,9,199533
+small,SIC candidate,9,192282
+small,SIC candidate,9,182998
+small,SIC candidate,9,327640
+small,SIC candidate,9,191832
+small,SIC candidate,9,187305
+small,SIC candidate,9,188897
+small,SIC candidate,9,185042
+large,Python,10,1549083
+large,Python,10,1617714
+large,Python,10,1658283
+large,Python,10,1567110
+large,Python,10,1693204
+large,Python,10,1823506
+large,Python,10,1616773
+large,Python,10,1761976
+large,Python,10,1731701
+large,Python,10,1614239
+large,Python,10,1641720
+large,Python,10,1700766
+medium,Python,10,468007
+medium,Python,10,435890
+medium,Python,10,393277
+medium,Python,10,414368
+medium,Python,10,449620
+medium,Python,10,461467
+medium,Python,10,520784
+medium,Python,10,490870
+medium,Python,10,472383
+medium,Python,10,434447
+medium,Python,10,397283
+medium,Python,10,390954
+medium,SIC baseline,10,3369815
+medium,SIC baseline,10,3535808
+medium,SIC baseline,10,3267725
+medium,SIC baseline,10,3646512
+medium,SIC baseline,10,3150593
+medium,SIC baseline,10,3441030
+medium,SIC baseline,10,3794648
+medium,SIC baseline,10,6516914
+medium,SIC baseline,10,4705755
+medium,SIC baseline,10,3698888
+medium,SIC baseline,10,3589298
+medium,SIC baseline,10,2895920
+large,SIC candidate,10,6807369
+large,SIC candidate,10,7751375
+large,SIC candidate,10,7440719
+large,SIC candidate,10,8479113
+large,SIC candidate,10,7732557
+large,SIC candidate,10,7288056
+large,SIC candidate,10,7648544
+large,SIC candidate,10,7788299
+large,SIC candidate,10,7336836
+large,SIC candidate,10,6952954
+large,SIC candidate,10,7420229
+large,SIC candidate,10,8027460
+large,SIC baseline,10,15177583
+large,SIC baseline,10,14506879
+large,SIC baseline,10,12926910
+large,SIC baseline,10,12258679
+large,SIC baseline,10,11770212
+large,SIC baseline,10,13615631
+large,SIC baseline,10,13754725
+large,SIC baseline,10,13120925
+large,SIC baseline,10,12330395
+large,SIC baseline,10,12872029
+large,SIC baseline,10,13954578
+large,SIC baseline,10,14299665
+large,Go,10,787165
+large,Go,10,1201343
+large,Go,10,1128947
+large,Go,10,740967
+large,Go,10,749450
+large,Go,10,899270
+large,Go,10,672016
+large,Go,10,811480
+large,Go,10,926159
+large,Go,10,657335
+large,Go,10,763240
+large,Go,10,794996
+small,Python,10,27440
+small,Python,10,26559
+small,Python,10,27079
+small,Python,10,27440
+small,Python,10,28913
+small,Python,10,27621
+small,Python,10,27521
+small,Python,10,26699
+small,Python,10,26559
+small,Python,10,26549
+small,Python,10,27240
+small,Python,10,26609
+small,SIC baseline,10,260192
+small,SIC baseline,10,281824
+small,SIC baseline,10,274503
+small,SIC baseline,10,272660
+small,SIC baseline,10,294202
+small,SIC baseline,10,410883
+small,SIC baseline,10,367339
+small,SIC baseline,10,440397
+small,SIC baseline,10,383322
+small,SIC baseline,10,374119
+small,SIC baseline,10,386447
+small,SIC baseline,10,362211
+small,Go,10,17095
+small,Go,10,10365
+small,Go,10,32167
+small,Go,10,11277
+small,Go,10,16734
+small,Go,10,11097
+small,Go,10,11997
+small,Go,10,30015
+small,Go,10,16864
+small,Go,10,19930
+small,Go,10,14671
+small,Go,10,31527
+medium,Go,10,255185
+medium,Go,10,247553
+medium,Go,10,370184
+medium,Go,10,439194
+medium,Go,10,898148
+medium,Go,10,287873
+medium,Go,10,192442
+medium,Go,10,226131
+medium,Go,10,192142
+medium,Go,10,191411
+medium,Go,10,200053
+medium,Go,10,186304
+small,SIC candidate,10,184040
+small,SIC candidate,10,315012
+small,SIC candidate,10,276876
+small,SIC candidate,10,196339
+small,SIC candidate,10,189748
+small,SIC candidate,10,247854
+small,SIC candidate,10,185162
+small,SIC candidate,10,195116
+small,SIC candidate,10,205622
+small,SIC candidate,10,205472
+small,SIC candidate,10,302904
+small,SIC candidate,10,193624
+medium,SIC candidate,10,2080774
+medium,SIC candidate,10,2130907
+medium,SIC candidate,10,1725262
+medium,SIC candidate,10,1743539
+medium,SIC candidate,10,1648349
+medium,SIC candidate,10,1599367
+medium,SIC candidate,10,2192538
+medium,SIC candidate,10,1682910
+medium,SIC candidate,10,1647798
+medium,SIC candidate,10,1728046
+medium,SIC candidate,10,1608580
+medium,SIC candidate,10,2115265

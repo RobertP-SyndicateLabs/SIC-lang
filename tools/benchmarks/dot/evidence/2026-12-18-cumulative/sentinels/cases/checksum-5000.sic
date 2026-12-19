@@ -1,0 +1,16 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL Benchmark.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK MAIN:
+    SIGIL s BE 37
+    SIGIL i BE 0
+    SIGIL n BE 5000
+    REPEAT WHILE i < n:
+        s BECOMES (s * 17 + i) % 1000003
+        i BECOMES i + 1
+    CEASE REPEAT
+    SAY: s
+CEASE WORK.

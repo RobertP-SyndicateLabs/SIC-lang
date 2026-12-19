@@ -1,0 +1,35 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"log"
+	"os"
+	"strconv"
+	"time"
+
+	// SIC_IMPORT
+)
+
+func main() {
+	in, err := os.ReadFile(os.Args[1])
+	if err != nil { log.Fatal(err) }
+	want := os.Args[2]
+	samples, err := strconv.Atoi(os.Args[3])
+	if err != nil { log.Fatal(err) }
+	var output bytes.Buffer
+	_ = output
+	source := string(in)
+	_ = source
+	out := make([]int64, 0, samples)
+	for i := -5; i < samples; i++ {
+		output.Reset()
+		t := time.Now()
+		// EVALUATE
+		elapsed := time.Since(t)
+		// CHECK
+		if i >= 0 { out = append(out, elapsed.Nanoseconds()) }
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil { fmt.Fprintln(os.Stderr,err); os.Exit(1) }
+}

@@ -1,0 +1,30 @@
+SIC qualification workspace: [temporary qualification workspace]
+Sat Dec 19 01:48:45 UTC 2026
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Preparing worktree (detached HEAD 391e294)
+HEAD is now at 391e294 Merge pull request #1 from RobertP-SyndicateLabs/gpt/h6-qualification-queued-cbda361
+Preparing worktree (detached HEAD 8b0c5d4)
+HEAD is now at 8b0c5d4 Compare expanded exact fractions without renormalizing retained values
+391e294fb69601335d55c3451f3d49e74247a17c
+650ba5d48eb86e1d8ee86ca8fac9fbdd9213eae3
+8b0c5d4820b9d528aa39f4357f6bc6eea2fc5922
+9934fe2ddbad9ea4ab69e03699107336c52c33ad
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.016s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.005s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	20.356s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.064s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+CLI exit/status/diagnostic parity: 56 cases
+Checks complete. Logs and native binaries retained in [temporary qualification workspace]

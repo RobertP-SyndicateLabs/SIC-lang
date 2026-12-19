@@ -1,0 +1,621 @@
+round,case,runtime,wall_ms
+0,small,SIC candidate,2.517775
+0,small,Python,19.518094
+0,small,SIC baseline,3.705428
+0,small,Go,0.984235
+0,medium,SIC candidate,4.609134
+0,medium,Python,20.43538
+0,medium,Go,2.522432
+0,medium,SIC baseline,6.888329
+0,bad-range-late,Python,19.894436
+0,bad-range-late,Go,2.086952
+0,bad-range-late,SIC baseline,3.363015
+0,bad-range-late,SIC candidate,3.546505
+0,empty,SIC baseline,2.214209
+0,empty,Python,18.847881
+0,empty,Go,1.24734
+0,empty,SIC candidate,2.505897
+0,large,Go,2.964771
+0,large,SIC baseline,16.67419
+0,large,SIC candidate,10.636259
+0,large,Python,22.285244
+1,empty,SIC baseline,2.673453
+1,empty,Go,0.972277
+1,empty,Python,21.473143
+1,empty,SIC candidate,3.569859
+1,medium,SIC baseline,7.314364
+1,medium,Go,2.574087
+1,medium,SIC candidate,5.066576
+1,medium,Python,18.948327
+1,small,SIC candidate,3.852714
+1,small,SIC baseline,3.594234
+1,small,Go,1.230185
+1,small,Python,23.410746
+1,large,SIC baseline,19.373293
+1,large,SIC candidate,11.727591
+1,large,Python,31.342015
+1,large,Go,2.545015
+1,bad-range-late,Python,18.109787
+1,bad-range-late,SIC baseline,3.847136
+1,bad-range-late,Go,1.079004
+1,bad-range-late,SIC candidate,3.968494
+2,small,Go,0.929314
+2,small,Python,18.77975
+2,small,SIC candidate,3.676526
+2,small,SIC baseline,2.685481
+2,large,Go,1.943452
+2,large,SIC candidate,10.210224
+2,large,Python,21.403611
+2,large,SIC baseline,18.508983
+2,medium,SIC baseline,6.849122
+2,medium,Python,23.93148
+2,medium,SIC candidate,6.30337
+2,medium,Go,1.654148
+2,bad-range-late,SIC baseline,3.562759
+2,bad-range-late,Python,20.555606
+2,bad-range-late,Go,1.162235
+2,bad-range-late,SIC candidate,3.742743
+2,empty,SIC baseline,2.415194
+2,empty,SIC candidate,2.460551
+2,empty,Python,19.59737
+2,empty,Go,1.000739
+3,large,SIC baseline,15.998328
+3,large,Go,3.166026
+3,large,Python,21.447945
+3,large,SIC candidate,11.86981
+3,bad-range-late,SIC baseline,3.282968
+3,bad-range-late,SIC candidate,3.991618
+3,bad-range-late,Go,1.040657
+3,bad-range-late,Python,18.188484
+3,medium,SIC baseline,6.720213
+3,medium,Python,19.89061
+3,medium,Go,1.2608
+3,medium,SIC candidate,4.680679
+3,small,Go,1.971133
+3,small,Python,19.134801
+3,small,SIC candidate,2.880928
+3,small,SIC baseline,3.279373
+3,empty,Python,17.733344
+3,empty,Go,1.067497
+3,empty,SIC candidate,2.392731
+3,empty,SIC baseline,2.721554
+4,large,Python,23.990527
+4,large,Go,2.430447
+4,large,SIC candidate,11.0865
+4,large,SIC baseline,20.156761
+4,empty,SIC baseline,3.894685
+4,empty,Python,21.015191
+4,empty,SIC candidate,4.156169
+4,empty,Go,1.32163
+4,small,SIC candidate,3.499005
+4,small,Python,20.776781
+4,small,SIC baseline,3.195019
+4,small,Go,1.059815
+4,medium,Python,24.243128
+4,medium,Go,1.53299
+4,medium,SIC baseline,8.688811
+4,medium,SIC candidate,5.721637
+4,bad-range-late,SIC candidate,3.703285
+4,bad-range-late,Go,1.043531
+4,bad-range-late,SIC baseline,3.908917
+4,bad-range-late,Python,20.091185
+5,medium,SIC baseline,7.319161
+5,medium,Python,24.7563
+5,medium,Go,1.578277
+5,medium,SIC candidate,5.187653
+5,empty,Python,20.553524
+5,empty,SIC candidate,3.568056
+5,empty,SIC baseline,3.502521
+5,empty,Go,1.173512
+5,bad-range-late,Go,1.163768
+5,bad-range-late,SIC candidate,3.460158
+5,bad-range-late,SIC baseline,3.709123
+5,bad-range-late,Python,21.658555
+5,small,SIC candidate,2.899596
+5,small,Python,20.738345
+5,small,SIC baseline,4.69514
+5,small,Go,1.288721
+5,large,Go,2.988927
+5,large,SIC baseline,18.709146
+5,large,Python,23.030748
+5,large,SIC candidate,13.504398
+6,empty,SIC baseline,4.303676
+6,empty,Python,19.147991
+6,empty,Go,2.191867
+6,empty,SIC candidate,2.858275
+6,bad-range-late,Go,0.967209
+6,bad-range-late,SIC baseline,4.084864
+6,bad-range-late,Python,25.756258
+6,bad-range-late,SIC candidate,4.631832
+6,large,SIC candidate,12.111133
+6,large,Python,22.280528
+6,large,SIC baseline,20.317166
+6,large,Go,3.336246
+6,small,SIC candidate,2.714264
+6,small,SIC baseline,2.76643
+6,small,Python,19.418377
+6,small,Go,1.047097
+6,medium,SIC candidate,5.703209
+6,medium,SIC baseline,6.721804
+6,medium,Python,21.335491
+6,medium,Go,1.439733
+7,medium,Python,21.880881
+7,medium,Go,1.425081
+7,medium,SIC candidate,6.032102
+7,medium,SIC baseline,8.04017
+7,bad-range-late,Go,1.036751
+7,bad-range-late,SIC candidate,4.335443
+7,bad-range-late,SIC baseline,3.602908
+7,bad-range-late,Python,19.659852
+7,large,SIC candidate,11.880766
+7,large,SIC baseline,17.400496
+7,large,Python,23.589208
+7,large,Go,2.106682
+7,small,Python,19.371999
+7,small,SIC candidate,3.123574
+7,small,SIC baseline,3.470798
+7,small,Go,1.128446
+7,empty,SIC candidate,3.501899
+7,empty,Python,24.287875
+7,empty,Go,1.494233
+7,empty,SIC baseline,3.752207
+8,medium,Go,2.733432
+8,medium,SIC baseline,7.295677
+8,medium,Python,21.965665
+8,medium,SIC candidate,5.059535
+8,small,SIC baseline,3.337327
+8,small,SIC candidate,2.470826
+8,small,Go,0.995992
+8,small,Python,19.309547
+8,empty,SIC candidate,3.356876
+8,empty,Python,21.902293
+8,empty,SIC baseline,4.031677
+8,empty,Go,1.295772
+8,large,Go,3.033572
+8,large,SIC candidate,12.225792
+8,large,Python,23.472858
+8,large,SIC baseline,20.160738
+8,bad-range-late,SIC candidate,4.218131
+8,bad-range-late,Python,22.464438
+8,bad-range-late,Go,1.67625
+8,bad-range-late,SIC baseline,4.515126
+9,large,Go,3.269618
+9,large,SIC candidate,11.477063
+9,large,Python,24.037526
+9,large,SIC baseline,19.207367
+9,medium,SIC baseline,6.584823
+9,medium,Go,1.241512
+9,medium,Python,21.012777
+9,medium,SIC candidate,6.290361
+9,small,Go,2.390618
+9,small,SIC candidate,2.674565
+9,small,Python,19.071989
+9,small,SIC baseline,4.276706
+9,bad-range-late,Python,19.096145
+9,bad-range-late,SIC baseline,3.321234
+9,bad-range-late,SIC candidate,2.20098
+9,bad-range-late,Go,0.962052
+9,empty,Go,0.812603
+9,empty,SIC baseline,2.060083
+9,empty,Python,19.214518
+9,empty,SIC candidate,3.614524
+10,small,SIC baseline,4.016754
+10,small,Python,19.647594
+10,small,Go,1.200732
+10,small,SIC candidate,4.021952
+10,medium,Go,2.482002
+10,medium,SIC baseline,7.147379
+10,medium,SIC candidate,5.380846
+10,medium,Python,20.511612
+10,large,Go,2.549412
+10,large,Python,22.187931
+10,large,SIC baseline,52.793307
+10,large,SIC candidate,68.241709
+10,empty,SIC candidate,7.90425
+10,empty,SIC baseline,5.638896
+10,empty,Go,1.384071
+10,empty,Python,21.354528
+10,bad-range-late,SIC baseline,4.057985
+10,bad-range-late,SIC candidate,3.771195
+10,bad-range-late,Go,1.051022
+10,bad-range-late,Python,20.942665
+11,small,SIC candidate,4.61968
+11,small,Python,21.194384
+11,small,SIC baseline,4.214735
+11,small,Go,1.433454
+11,medium,Go,1.518077
+11,medium,SIC candidate,6.658081
+11,medium,SIC baseline,6.820059
+11,medium,Python,22.759931
+11,bad-range-late,SIC candidate,3.715293
+11,bad-range-late,Go,2.11191
+11,bad-range-late,Python,19.589249
+11,bad-range-late,SIC baseline,4.175528
+11,large,Go,2.26963
+11,large,Python,20.916546
+11,large,SIC baseline,19.632812
+11,large,SIC candidate,12.541195
+11,empty,Python,22.577744
+11,empty,Go,1.292056
+11,empty,SIC candidate,3.589928
+11,empty,SIC baseline,3.0803
+12,large,SIC candidate,11.678719
+12,large,Go,2.174501
+12,large,Python,22.29636
+12,large,SIC baseline,19.040082
+12,medium,Go,1.647268
+12,medium,SIC baseline,7.023679
+12,medium,Python,19.530462
+12,medium,SIC candidate,5.93462
+12,bad-range-late,Python,19.143234
+12,bad-range-late,Go,1.068718
+12,bad-range-late,SIC baseline,3.261817
+12,bad-range-late,SIC candidate,4.155859
+12,empty,Go,0.988942
+12,empty,SIC baseline,2.385591
+12,empty,SIC candidate,2.318943
+12,empty,Python,19.999781
+12,small,SIC baseline,3.171113
+12,small,Go,0.985797
+12,small,SIC candidate,3.725428
+12,small,Python,20.415671
+13,medium,SIC candidate,5.322611
+13,medium,Go,1.2533
+13,medium,SIC baseline,6.426801
+13,medium,Python,20.823299
+13,empty,SIC baseline,3.57746
+13,empty,Python,20.392108
+13,empty,Go,1.052054
+13,empty,SIC candidate,2.615308
+13,large,SIC candidate,11.00457
+13,large,Go,2.025312
+13,large,SIC baseline,18.099511
+13,large,Python,22.748505
+13,bad-range-late,Go,1.046676
+13,bad-range-late,SIC candidate,2.597742
+13,bad-range-late,Python,19.641395
+13,bad-range-late,SIC baseline,3.738867
+13,small,SIC candidate,2.458498
+13,small,Python,21.002222
+13,small,Go,1.394998
+13,small,SIC baseline,3.330748
+14,small,SIC candidate,2.617992
+14,small,SIC baseline,3.737405
+14,small,Go,2.476114
+14,small,Python,22.327977
+14,medium,SIC baseline,8.226123
+14,medium,SIC candidate,5.47811
+14,medium,Python,20.992398
+14,medium,Go,3.003839
+14,large,Python,23.576314
+14,large,SIC candidate,12.148489
+14,large,SIC baseline,17.358183
+14,large,Go,2.216353
+14,bad-range-late,SIC baseline,3.339861
+14,bad-range-late,SIC candidate,3.440629
+14,bad-range-late,Go,2.279886
+14,bad-range-late,Python,20.64629
+14,empty,SIC baseline,3.600624
+14,empty,Python,19.72029
+14,empty,SIC candidate,3.547736
+14,empty,Go,2.032352
+15,large,SIC baseline,16.817921
+15,large,Python,20.535508
+15,large,Go,2.080353
+15,large,SIC candidate,12.325878
+15,small,Go,0.938628
+15,small,SIC baseline,2.671791
+15,small,SIC candidate,3.644549
+15,small,Python,18.518036
+15,empty,Go,1.028479
+15,empty,SIC candidate,3.273294
+15,empty,SIC baseline,3.430554
+15,empty,Python,18.058732
+15,medium,SIC candidate,5.389309
+15,medium,SIC baseline,7.174409
+15,medium,Go,1.255763
+15,medium,Python,19.326723
+15,bad-range-late,SIC candidate,3.587044
+15,bad-range-late,SIC baseline,3.999169
+15,bad-range-late,Python,19.221609
+15,bad-range-late,Go,2.428524
+16,empty,SIC baseline,3.676455
+16,empty,SIC candidate,3.530931
+16,empty,Python,18.992452
+16,empty,Go,2.257102
+16,large,SIC baseline,17.169227
+16,large,Python,20.942684
+16,large,Go,2.147552
+16,large,SIC candidate,9.508845
+16,medium,SIC candidate,4.551269
+16,medium,Python,19.694593
+16,medium,Go,1.291305
+16,medium,SIC baseline,9.052735
+16,bad-range-late,SIC baseline,4.80393
+16,bad-range-late,Python,21.885588
+16,bad-range-late,SIC candidate,4.21071
+16,bad-range-late,Go,2.253557
+16,small,SIC baseline,3.852474
+16,small,SIC candidate,3.588085
+16,small,Python,18.84778
+16,small,Go,1.050662
+17,large,SIC candidate,10.761914
+17,large,Python,20.750182
+17,large,Go,3.327252
+17,large,SIC baseline,18.661657
+17,medium,Python,24.889256
+17,medium,Go,2.468272
+17,medium,SIC candidate,5.277906
+17,medium,SIC baseline,6.40502
+17,bad-range-late,SIC baseline,3.654533
+17,bad-range-late,SIC candidate,2.370429
+17,bad-range-late,Go,0.963774
+17,bad-range-late,Python,20.245752
+17,small,SIC baseline,2.754182
+17,small,Go,0.941692
+17,small,SIC candidate,2.798127
+17,small,Python,21.645105
+17,empty,Go,2.161723
+17,empty,SIC baseline,2.313035
+17,empty,SIC candidate,3.261135
+17,empty,Python,21.681819
+18,small,SIC baseline,3.208008
+18,small,Go,1.025264
+18,small,Python,22.091159
+18,small,SIC candidate,2.821641
+18,empty,Python,17.975379
+18,empty,SIC candidate,3.301385
+18,empty,Go,2.059071
+18,empty,SIC baseline,4.071956
+18,bad-range-late,SIC candidate,3.689555
+18,bad-range-late,SIC baseline,2.57615
+18,bad-range-late,Go,0.957295
+18,bad-range-late,Python,19.959307
+18,medium,Go,1.401918
+18,medium,Python,19.2839
+18,medium,SIC candidate,5.635761
+18,medium,SIC baseline,7.066601
+18,large,Go,2.345182
+18,large,SIC candidate,15.064528
+18,large,Python,25.467195
+18,large,SIC baseline,20.152565
+19,medium,SIC candidate,5.756038
+19,medium,SIC baseline,6.407163
+19,medium,Go,1.325124
+19,medium,Python,22.074916
+19,small,Python,20.77605
+19,small,SIC baseline,4.025938
+19,small,Go,1.074848
+19,small,SIC candidate,3.817853
+19,large,SIC candidate,13.643492
+19,large,Python,22.307047
+19,large,SIC baseline,21.790107
+19,large,Go,2.555981
+19,bad-range-late,Go,2.114232
+19,bad-range-late,Python,26.218748
+19,bad-range-late,SIC baseline,5.364212
+19,bad-range-late,SIC candidate,4.69443
+19,empty,SIC baseline,4.238871
+19,empty,SIC candidate,4.092596
+19,empty,Go,1.288611
+19,empty,Python,22.60225
+20,small,SIC baseline,4.400778
+20,small,Go,1.37645
+20,small,SIC candidate,2.812949
+20,small,Python,21.615472
+20,empty,SIC candidate,3.14145
+20,empty,Go,1.19246
+20,empty,SIC baseline,3.090545
+20,empty,Python,21.232149
+20,medium,SIC baseline,7.404737
+20,medium,Go,2.558605
+20,medium,SIC candidate,5.724741
+20,medium,Python,23.107912
+20,large,Go,2.683598
+20,large,Python,23.525485
+20,large,SIC baseline,20.41528
+20,large,SIC candidate,12.474797
+20,bad-range-late,SIC candidate,3.816581
+20,bad-range-late,SIC baseline,4.540673
+20,bad-range-late,Go,1.401197
+20,bad-range-late,Python,21.805261
+21,small,Go,2.520699
+21,small,SIC baseline,4.578509
+21,small,SIC candidate,4.287492
+21,small,Python,21.628941
+21,empty,Python,19.988054
+21,empty,Go,1.250575
+21,empty,SIC candidate,4.147787
+21,empty,SIC baseline,3.685408
+21,large,SIC candidate,11.547177
+21,large,Python,29.8391
+21,large,SIC baseline,23.084978
+21,large,Go,4.048171
+21,medium,SIC candidate,6.79375
+21,medium,Python,29.235375
+21,medium,Go,1.605035
+21,medium,SIC baseline,23.399119
+21,bad-range-late,SIC baseline,19.310663
+21,bad-range-late,Go,7.484404
+21,bad-range-late,Python,97.952708
+21,bad-range-late,SIC candidate,6.184836
+22,small,SIC baseline,4.434878
+22,small,Go,1.146913
+22,small,Python,21.240441
+22,small,SIC candidate,4.638967
+22,large,Python,24.054911
+22,large,SIC candidate,12.744463
+22,large,SIC baseline,20.53785
+22,large,Go,3.879824
+22,empty,SIC candidate,3.848758
+22,empty,SIC baseline,2.320776
+22,empty,Go,0.934912
+22,empty,Python,22.396177
+22,bad-range-late,SIC candidate,3.457955
+22,bad-range-late,Python,20.108971
+22,bad-range-late,SIC baseline,3.166857
+22,bad-range-late,Go,2.342999
+22,medium,Go,1.150178
+22,medium,Python,20.345778
+22,medium,SIC candidate,6.639544
+22,medium,SIC baseline,8.17654
+23,empty,SIC candidate,4.044566
+23,empty,Python,21.142727
+23,empty,Go,2.533558
+23,empty,SIC baseline,4.889105
+23,small,Go,1.511127
+23,small,SIC candidate,3.592112
+23,small,Python,24.618298
+23,small,SIC baseline,3.238232
+23,large,SIC baseline,18.458038
+23,large,Go,3.742282
+23,large,SIC candidate,12.829728
+23,large,Python,23.371388
+23,medium,SIC candidate,7.744345
+23,medium,Go,1.803597
+23,medium,SIC baseline,8.146145
+23,medium,Python,25.213291
+23,bad-range-late,Python,20.631277
+23,bad-range-late,SIC baseline,4.029493
+23,bad-range-late,Go,1.112532
+23,bad-range-late,SIC candidate,3.643307
+24,empty,Python,21.404402
+24,empty,SIC candidate,4.27206
+24,empty,Go,2.354716
+24,empty,SIC baseline,2.7188
+24,medium,SIC candidate,5.147744
+24,medium,SIC baseline,5.360406
+24,medium,Go,1.210407
+24,medium,Python,23.241748
+24,small,SIC candidate,2.715856
+24,small,SIC baseline,3.248316
+24,small,Python,19.300173
+24,small,Go,1.161554
+24,large,Python,24.959138
+24,large,SIC candidate,12.065316
+24,large,SIC baseline,20.33308
+24,large,Go,3.430665
+24,bad-range-late,SIC baseline,4.547093
+24,bad-range-late,Python,26.099191
+24,bad-range-late,SIC candidate,3.154619
+24,bad-range-late,Go,1.019135
+25,medium,SIC baseline,6.454633
+25,medium,Python,22.224625
+25,medium,Go,1.568692
+25,medium,SIC candidate,5.348539
+25,bad-range-late,Go,2.310841
+25,bad-range-late,SIC candidate,2.624001
+25,bad-range-late,SIC baseline,3.729102
+25,bad-range-late,Python,20.791363
+25,empty,Go,1.163357
+25,empty,Python,22.853238
+25,empty,SIC baseline,3.145706
+25,empty,SIC candidate,3.932321
+25,small,Go,1.134995
+25,small,Python,20.546972
+25,small,SIC baseline,3.281827
+25,small,SIC candidate,3.111937
+25,large,Go,4.629955
+25,large,SIC baseline,21.156157
+25,large,SIC candidate,12.137051
+25,large,Python,24.318198
+26,bad-range-late,SIC baseline,4.23833
+26,bad-range-late,Python,22.151328
+26,bad-range-late,SIC candidate,4.461076
+26,bad-range-late,Go,1.447234
+26,medium,Python,23.317349
+26,medium,Go,1.544877
+26,medium,SIC baseline,8.184271
+26,medium,SIC candidate,6.299966
+26,large,SIC candidate,13.128507
+26,large,Python,22.203284
+26,large,SIC baseline,20.400579
+26,large,Go,3.5229
+26,empty,Python,18.809895
+26,empty,SIC candidate,2.895619
+26,empty,SIC baseline,2.465168
+26,empty,Go,0.998285
+26,small,SIC candidate,3.474089
+26,small,SIC baseline,3.983276
+26,small,Go,0.984364
+26,small,Python,19.3248
+27,empty,Go,1.141755
+27,empty,Python,20.339539
+27,empty,SIC candidate,3.948445
+27,empty,SIC baseline,4.234915
+27,bad-range-late,SIC candidate,3.455261
+27,bad-range-late,SIC baseline,3.457384
+27,bad-range-late,Python,19.59043
+27,bad-range-late,Go,1.297925
+27,large,Go,1.967988
+27,large,Python,22.219167
+27,large,SIC baseline,18.494491
+27,large,SIC candidate,11.989375
+27,medium,Python,22.940716
+27,medium,SIC baseline,8.041231
+27,medium,SIC candidate,6.139955
+27,medium,Go,3.202009
+27,small,SIC baseline,4.171031
+27,small,Python,19.640553
+27,small,SIC candidate,4.363924
+27,small,Go,1.307468
+28,empty,SIC baseline,4.495102
+28,empty,Python,23.533316
+28,empty,Go,1.260971
+28,empty,SIC candidate,2.686212
+28,bad-range-late,SIC baseline,4.757702
+28,bad-range-late,Python,20.108911
+28,bad-range-late,SIC candidate,3.54358
+28,bad-range-late,Go,0.985726
+28,large,Go,1.812701
+28,large,Python,21.360858
+28,large,SIC candidate,11.033682
+28,large,SIC baseline,19.092619
+28,medium,Go,2.687554
+28,medium,Python,20.645358
+28,medium,SIC candidate,5.878347
+28,medium,SIC baseline,7.217231
+28,small,SIC candidate,2.721534
+28,small,Python,20.654251
+28,small,Go,1.221112
+28,small,SIC baseline,3.049405
+29,small,Go,0.928212
+29,small,SIC candidate,4.120087
+29,small,SIC baseline,2.915389
+29,small,Python,21.611526
+29,large,SIC candidate,12.334592
+29,large,SIC baseline,17.133334
+29,large,Go,2.409626
+29,large,Python,22.63672
+29,medium,Python,18.667105
+29,medium,SIC candidate,6.812117
+29,medium,SIC baseline,7.406739
+29,medium,Go,1.300128
+29,bad-range-late,SIC baseline,3.398698
+29,bad-range-late,Go,1.977752
+29,bad-range-late,Python,30.71804
+29,bad-range-late,SIC candidate,4.124744
+29,empty,SIC candidate,3.254737
+29,empty,Go,1.04947
+29,empty,Python,18.711048
+29,empty,SIC baseline,2.723196
+30,medium,Python,19.405899
+30,medium,Go,2.88263
+30,medium,SIC candidate,5.374176
+30,medium,SIC baseline,6.937687
+30,small,Go,1.169276
+30,small,SIC candidate,2.984791
+30,small,Python,22.185578
+30,small,SIC baseline,3.087101
+30,bad-range-late,SIC candidate,3.986801
+30,bad-range-late,Python,20.219082
+30,bad-range-late,Go,2.230814
+30,bad-range-late,SIC baseline,4.434358
+30,empty,Python,22.293526
+30,empty,Go,1.188103
+30,empty,SIC baseline,3.806
+30,empty,SIC candidate,3.804824
+30,large,SIC candidate,11.064848
+30,large,Go,2.211305
+30,large,SIC baseline,17.759804
+30,large,Python,22.980685

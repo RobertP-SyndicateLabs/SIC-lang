@@ -1,0 +1,50 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL CapacityRelease.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK EligibleRelease
+    WITH SIGIL capacity AS INTEGER,
+         SIGIL numerator AS INTEGER,
+         SIGIL denominator AS INTEGER
+    MUST YIELD FRACTION:
+    DISCERN capacity < 0 OR capacity > 512 OR numerator < 0 OR numerator > 6144 OR denominator < 1 OR denominator > 12:
+        RAISE OMEN "row_range"
+    CEASE DISCERN
+    SIGIL requested BE FRACTION numerator OVER denominator
+    SIGIL available BE FRACTION capacity OVER 1
+    SIGIL reserve BE FRACTION 3 OVER 2
+    DISCERN available - requested < reserve:
+        BESTOW FRACTION 0 OVER 1
+    CEASE DISCERN
+    BESTOW requested
+CEASE WORK.
+
+WORK MAIN:
+    SIGIL batch BE INTERPRET "[35,[13,16,8],[22,7,7],[25,34,8],[3,1,11],[25,15,12],[21,17,9],[27,18,10],[24,5,3],[14,9,5],[26,40,8],[25,35,9],[2,20,7],[22,26,4],[21,20,11],[22,25,5],[16,31,11],[9,20,9],[10,43,11],[20,40,5],[5,17,10],[25,50,1],[7,44,8],[8,33,8],[9,26,7],[24,33,11],[20,43,5],[12,4,8],[18,29,7],[13,27,3],[19,48,6],[5,18,2],[18,37,2],[29,40,4],[14,25,3],[28,50,4]]" AS JSON TO YIELD LITANY
+    SIGIL count BE EXTRACT 0 FROM batch TO YIELD INTEGER
+    DISCERN count < 0 OR count > 512:
+        RAISE OMEN "batch_budget"
+    CEASE DISCERN
+
+    SIGIL quota BE FRACTION 320 OVER 1
+    SIGIL committed BE FRACTION 0 OVER 1
+    SIGIL i BE 1
+    REPEAT WHILE i <= count:
+        SIGIL row BE EXTRACT i FROM batch TO YIELD LITANY
+        SIGIL capacity BE EXTRACT 0 FROM row TO YIELD INTEGER
+        SIGIL numerator BE EXTRACT 1 FROM row TO YIELD INTEGER
+        SIGIL denominator BE EXTRACT 2 FROM row TO YIELD INTEGER
+        SUMMON WORK EligibleRelease
+            WITH SIGIL capacity, SIGIL numerator, SIGIL denominator
+            TO YIELD SIGIL offered
+        SIGIL nextTotal BE committed + offered
+        DISCERN nextTotal <= quota:
+            committed BECOMES nextTotal
+        CEASE DISCERN
+        i BECOMES i + 1
+    CEASE REPEAT
+
+    SAY: committed
+CEASE WORK.

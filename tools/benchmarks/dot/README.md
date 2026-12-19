@@ -191,3 +191,9 @@ showed a possible 1.75% slowdown (middle half -1.12% to +5.30%).
 The protected-argument and chamber cases were inconclusive on time.
 The first trial's known protected spill had shown a slowdown, so the
 review candidate preserves the normal map for that case.
+
+## Same-session Gate H versus full optimization branch
+
+See [cumulative Linux benchmark and Fold rehearsal](evidence/2026-12-18-cumulative/README.md)
+for exact revisions, raw timings, reproducer, and the native qualification
+helper. New benchmark evidence belongs in this branch.

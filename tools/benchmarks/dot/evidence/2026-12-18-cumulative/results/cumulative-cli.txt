@@ -1,0 +1,11 @@
+Sentinel status/stdout/stderr parity: 18
+launch+print: 3.622 -> 3.756 ms, paired -1.77% (bootstrap 95% -26.70% to +10.45%), 17/31 candidate wins
+checksum25k: 69.404 -> 44.627 ms, paired -33.83% (bootstrap 95% -34.72% to -32.96%), 31/31 candidate wins
+branch+call25k: 159.671 -> 104.731 ms, paired -33.71% (bootstrap 95% -35.17% to -32.09%), 30/31 candidate wins
+exact12k: 46.258 -> 21.888 ms, paired -52.45% (bootstrap 95% -53.60% to -50.11%), 30/31 candidate wins
+governed12k: 45.653 -> 32.656 ms, paired -26.59% (bootstrap 95% -28.65% to -25.78%), 30/31 candidate wins
+governed-spill: 31.157 -> 25.882 ms, paired -16.31% (bootstrap 95% -19.79% to -14.49%), 30/31 candidate wins
+json8k: 76.301 -> 66.012 ms, paired -13.65% (bootstrap 95% -15.40% to -10.55%), 26/31 candidate wins
+wide128: 65.776 -> 33.128 ms, paired -50.10% (bootstrap 95% -51.85% to -48.51%), 30/31 candidate wins
+wide1024: 73.535 -> 35.774 ms, paired -52.84% (bootstrap 95% -53.77% to -50.66%), 30/31 candidate wins
+wide4096: 108.844 -> 50.688 ms, paired -52.26% (bootstrap 95% -53.87% to -50.61%), 31/31 candidate wins

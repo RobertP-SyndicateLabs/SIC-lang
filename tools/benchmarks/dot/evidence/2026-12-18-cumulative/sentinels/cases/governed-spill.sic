@@ -1,0 +1,22 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL MultiDestination.
+MODE CHANT.
+PROFILE CIVIL.
+WORK MAIN:
+    SIGIL i BE 0
+    INVISIBLE SIGIL flag BE TRUE
+    SIGIL a BE 0
+    SIGIL b BE 0
+    REPEAT WHILE i < 8000:
+        DISCERN flag:
+            a BECOMES 1
+        OTHERWISE:
+            b BECOMES 1
+        CEASE DISCERN
+        i BECOMES i + 1
+    CEASE REPEAT
+    SAY: a
+    SAY: b
+    SAY: i
+CEASE WORK.

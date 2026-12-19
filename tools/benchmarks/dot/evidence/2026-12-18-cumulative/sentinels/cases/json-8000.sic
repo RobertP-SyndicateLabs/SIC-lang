@@ -1,0 +1,17 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL Performance.
+MODE CHANT.
+PROFILE CIVIL.
+WORK MAIN:
+    SIGIL i BE 0
+    SIGIL total BE 0
+    SIGIL row BE "{\"reserve\":7,\"flags\":[true,null],\"name\":\"sample\"}"
+    REPEAT WHILE i < 8000:
+        SIGIL doc AS CODEX BE INTERPRET row AS JSON TO YIELD CODEX
+        SIGIL amount BE EXTRACT "reserve" FROM doc TO YIELD INTEGER
+        total BECOMES total + amount
+        i BECOMES i + 1
+    CEASE REPEAT
+    SAY: total
+CEASE WORK.

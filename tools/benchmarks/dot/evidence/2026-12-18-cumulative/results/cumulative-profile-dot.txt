@@ -1,0 +1,69 @@
+File: profile-dot-bin
+Build ID: a3bc9eb41a72d6a7525ab72c21e4065a8dd61635
+Type: cpu
+Time: 2026-12-18 20:48:15 EST
+Duration: 2.80s, Total samples = 2.80s (99.86%)
+Showing nodes accounting for 1.65s, 58.93% of 2.80s total
+Dropped 77 nodes (cum <= 0.01s)
+Showing top 60 nodes out of 172
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      2.80s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.ExecuteCanonical (inline)
+         0     0%     0%      2.80s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.ExecuteCanonicalContext (inline)
+         0     0%     0%      2.80s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeCanonicalWithOwner
+         0     0%     0%      2.80s   100%  main.main
+         0     0%     0%      2.80s   100%  runtime.main
+     0.16s  5.71%  5.71%      2.68s 95.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+         0     0%  5.71%      2.68s 95.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%  5.71%      2.68s 95.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%  5.71%      2.68s 95.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+     0.05s  1.79%  7.50%      2.68s 95.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+     0.01s  0.36%  7.86%      2.68s 95.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+     0.07s  2.50% 10.36%      1.80s 64.29%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+     0.11s  3.93% 14.29%      1.38s 49.29%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     0.19s  6.79% 21.07%      1.36s 48.57%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+         0     0% 21.07%      0.83s 29.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateCanonicalControl
+     0.11s  3.93% 25.00%      0.59s 21.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+         0     0% 25.00%      0.45s 16.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.interpretStructuredJSON
+     0.02s  0.71% 25.71%      0.43s 15.36%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredJSON
+     0.01s  0.36% 26.07%      0.42s 15.00%  runtime.mallocgc
+     0.14s  5.00% 31.07%      0.38s 13.57%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     0.03s  1.07% 32.14%      0.34s 12.14%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+     0.02s  0.71% 32.86%      0.31s 11.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*sigilEnvironment).lookupLocked (inline)
+     0.02s  0.71% 33.57%      0.31s 11.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding
+     0.05s  1.79% 35.36%      0.29s 10.36%  runtime.mapaccess2_faststr
+         0     0% 35.36%      0.25s  8.93%  runtime.systemstack
+     0.08s  2.86% 38.21%      0.24s  8.57%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     0.06s  2.14% 40.36%      0.24s  8.57%  runtime.mallocgcSmallScanNoHeader
+         0     0% 40.36%      0.23s  8.21%  encoding/json.(*Decoder).Token
+     0.02s  0.71% 41.07%      0.23s  8.21%  runtime.newobject
+         0     0% 41.07%      0.21s  7.50%  encoding/json.(*Decoder).Decode
+     0.01s  0.36% 41.43%      0.17s  6.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedLogical
+         0     0% 41.43%      0.14s  5.00%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalControl
+         0     0% 41.43%      0.14s  5.00%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).establish
+     0.03s  1.07% 42.50%      0.14s  5.00%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalFrame).resolve
+         0     0% 42.50%      0.14s  5.00%  runtime.growslice
+         0     0% 42.50%      0.13s  4.64%  encoding/json.(*Decoder).readValue
+         0     0% 42.50%      0.13s  4.64%  encoding/json.(*scanner).error (inline)
+         0     0% 42.50%      0.13s  4.64%  encoding/json.state0
+         0     0% 42.50%      0.13s  4.64%  encoding/json.state1
+         0     0% 42.50%      0.13s  4.64%  encoding/json.stateEndTop
+         0     0% 42.50%      0.13s  4.64%  encoding/json.stateEndValue
+     0.05s  1.79% 44.29%      0.13s  4.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+         0     0% 44.29%      0.12s  4.29%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Check
+         0     0% 44.29%      0.12s  4.29%  runtime.deductAssistCredit
+         0     0% 44.29%      0.12s  4.29%  runtime.gcAssistAlloc
+         0     0% 44.29%      0.12s  4.29%  runtime.gcAssistAlloc.func2
+         0     0% 44.29%      0.12s  4.29%  runtime.gcAssistAlloc1
+         0     0% 44.29%      0.12s  4.29%  runtime.gcDrainN
+     0.08s  2.86% 47.14%      0.11s  3.93%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+     0.01s  0.36% 47.50%      0.11s  3.93%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.captureSigilEntry
+     0.10s  3.57% 51.07%      0.10s  3.57%  aeshashbody
+         0     0% 51.07%      0.10s  3.57%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Parse
+     0.05s  1.79% 52.86%      0.10s  3.57%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).fractionResult
+     0.01s  0.36% 53.21%      0.10s  3.57%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.storeSigilBinding
+         0     0% 53.21%      0.10s  3.57%  runtime.wbBufFlush
+         0     0% 53.21%      0.10s  3.57%  runtime.wbBufFlush.func1
+     0.05s  1.79% 55.00%      0.10s  3.57%  runtime.wbBufFlush1
+     0.10s  3.57% 58.57%      0.10s  3.57%  sync/atomic.(*Int32).Add (inline)
+         0     0% 58.57%      0.09s  3.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.publishCanonicalBinding
+     0.01s  0.36% 58.93%      0.08s  2.86%  gcWriteBarrier
