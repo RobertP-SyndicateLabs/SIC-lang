@@ -1,0 +1,10 @@
+=== RUN   TestDotOperandCounts
+    dot_operand_counts_test.go:87: row-0 roots=11 evaluated=24 evaluated_refs=6 walks_fraction/extract/json/divisor/logical/protection=24/24/24/24/24/44
+    dot_operand_counts_test.go:89: row-0 searches_fraction/protection=6/14 inside_preflight=6/2 repeated_fraction/protection/cross=1/0/2 unique_in_roots=5
+    dot_operand_counts_test.go:87: row-512 roots=6015 evaluated=31180 evaluated_refs=12956 walks_fraction/extract/json/divisor/logical/protection=31178/31180/31180/31180/31180/118837
+    dot_operand_counts_test.go:89: row-512 searches_fraction/protection=12954/38765 inside_preflight=12954/10756 repeated_fraction/protection/cross=1537/6144/4610 unique_in_roots=11419
+    dot_operand_counts_test.go:87: checksum roots=75005 evaluated=325007 evaluated_refs=125003 walks_fraction/extract/json/divisor/logical/protection=325007/325007/325007/325007/325007/100003
+    dot_operand_counts_test.go:89: checksum searches_fraction/protection=125003/50002 inside_preflight=125003/0 repeated_fraction/protection/cross=0/0/0 unique_in_roots=125003
+--- PASS: TestDotOperandCounts (0.05s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.057s

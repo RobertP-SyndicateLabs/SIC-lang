@@ -1,0 +1,107 @@
+package compiler
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strconv"
+	"testing"
+)
+
+type dotOperandCounts struct {
+	roots, expressions, refs                                                               int
+	fractionNodes, extractionNodes, jsonNodes, divisorNodes, logicalNodes, protectionNodes int
+	fractionSearches, protectionSearches, fractionRootSearches, protectionRootSearches     int
+	fractionRepeats, protectionRepeats, acrossFamilies, uniqueNamesInRoots                 int
+	active                                                                                 bool
+	f, p                                                                                   map[string]bool
+}
+
+var dotOperands dotOperandCounts
+
+func dotBeginPreflight() {
+	c := &dotOperands
+	if c.active {
+		panic("nested measured preflight")
+	}
+	c.active = true
+	c.roots++
+	clear(c.f)
+	clear(c.p)
+}
+
+func dotEndPreflight() {
+	c := &dotOperands
+	c.uniqueNamesInRoots += len(c.f)
+	for n := range c.p {
+		if !c.f[n] {
+			c.uniqueNamesInRoots++
+		}
+	}
+	c.active = false
+}
+
+func dotVisitOperand(name string, fraction bool) {
+	c := &dotOperands
+	var mine, other map[string]bool
+	if fraction {
+		c.fractionSearches++
+		if !c.active {
+			return
+		}
+		c.fractionRootSearches++
+		mine, other = c.f, c.p
+	} else {
+		c.protectionSearches++
+		if !c.active {
+			return
+		}
+		c.protectionRootSearches++
+		mine, other = c.p, c.f
+	}
+	if mine[name] {
+		if fraction {
+			c.fractionRepeats++
+		} else {
+			c.protectionRepeats++
+		}
+	} else if other[name] {
+		c.acrossFamilies++
+	}
+	mine[name] = true
+}
+
+func TestDotOperandCounts(t *testing.T) {
+	run := func(source, key, status, want string) {
+		dotOperands = dotOperandCounts{f: make(map[string]bool), p: make(map[string]bool)}
+		var out bytes.Buffer
+		err := ExecuteCanonical(source, profileName, &out)
+		if rowProfileStatus(err) != status || out.String() != want {
+			t.Fatal(key, err, out.String())
+		}
+		c := dotOperands
+		if c.active || c.refs > c.expressions ||
+			c.fractionRootSearches+c.protectionRootSearches != c.uniqueNamesInRoots+c.fractionRepeats+c.protectionRepeats+c.acrossFamilies {
+			t.Fatal("inconsistent accounting", key, c)
+		}
+		t.Logf("%s roots=%d evaluated=%d evaluated_refs=%d walks_fraction/extract/json/divisor/logical/protection=%d/%d/%d/%d/%d/%d",
+			key, c.roots, c.expressions, c.refs, c.fractionNodes, c.extractionNodes, c.jsonNodes, c.divisorNodes, c.logicalNodes, c.protectionNodes)
+		t.Logf("%s searches_fraction/protection=%d/%d inside_preflight=%d/%d repeated_fraction/protection/cross=%d/%d/%d unique_in_roots=%d",
+			key, c.fractionSearches, c.protectionSearches, c.fractionRootSearches, c.protectionRootSearches, c.fractionRepeats, c.protectionRepeats, c.acrossFamilies, c.uniqueNamesInRoots)
+	}
+	f := rowProfileFixtures(t)
+	run(f[0].Source, "row-0", f[0].Status, f[0].Output)
+	run(f[len(f)-1].Source, "row-512", f[len(f)-1].Status, f[len(f)-1].Output)
+	p := filepath.Join(os.Getenv("SIC_CAPACITY_PROFILE_ROOT"), "tools", "benchmarks", "dot", "evidence", "2026-12-18-cumulative", "sentinels", "cases", "checksum-25000.sic")
+	data, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := 37
+	for i := 0; i < 25000; i++ {
+		s = (s*17 + i) % 1000003
+	}
+	run(string(data), "checksum", "ok", fmtIntChecksum(s))
+}
+
+func fmtIntChecksum(x int) string { return strconv.Itoa(x) + "\n" }
