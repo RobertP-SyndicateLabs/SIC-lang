@@ -1,0 +1,1 @@
+PASS 106 cases x 6 lanes: 44 successful, 62 refusals per lane; 6 SIC host-cancellation checks

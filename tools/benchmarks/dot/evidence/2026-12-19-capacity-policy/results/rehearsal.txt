@@ -1,0 +1,10 @@
+Capacity evidence retained in <scratch>
+Sat Dec 19 11:59:32 UTC 2026
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+Pinned runtime: c35cbacd599181dbf5321a8f655c08a84ddc2f55 028c98904d7de133dfa5070ac3a539b5461334e7
+PASS 106 cases x 6 lanes: 44 successful, 62 refusals per lane; 6 SIC host-cancellation checks
+Capacity evidence retained in <scratch>

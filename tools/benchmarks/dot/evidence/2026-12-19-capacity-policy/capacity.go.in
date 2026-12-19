@@ -1,0 +1,204 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
+)
+
+type inputCase struct {
+	Name, Raw, Source string
+	Cancel            bool
+	Poll              int
+}
+type traceCancel struct {
+	context.Context
+	seen, at int
+}
+
+func (c *traceCancel) Err() error {
+	c.seen++
+	if c.seen >= c.at {
+		return context.Canceled
+	}
+	return c.Context.Err()
+}
+
+type request struct {
+	Mode    string
+	Cases   []inputCase
+	Samples int
+}
+type answer struct {
+	Output, Status, Diagnostic string
+	Ns                         []int64
+}
+
+// Identical units algorithm used by the scaled SIC manuscript. The
+// historical Go rational implementation is left intact beside this.
+func numericTokensAreIntegers(v any) bool {
+	switch v := v.(type) {
+	case json.Number:
+		return !strings.ContainsAny(string(v), ".eE")
+	case []any:
+		for _, x := range v {
+			if !numericTokensAreIntegers(x) {
+				return false
+			}
+		}
+	case map[string]any:
+		for _, x := range v {
+			if !numericTokensAreIntegers(x) {
+				return false
+			}
+		}
+	}
+	return true
+}
+func parseCapacity(raw []byte) (any, bool) {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var parsed any
+	if err := decoder.Decode(&parsed); err != nil || decoder.Decode(new(any)) != io.EOF {
+		return nil, false
+	}
+	return parsed, numericTokensAreIntegers(parsed)
+}
+func releaseScaled(raw []byte) (string, string) {
+	parsed, valid := parseCapacity(raw)
+	if !valid {
+		return "", "invalid_json"
+	}
+	batch, ok := parsed.([]any)
+	if !ok {
+		return "", "input_shape"
+	}
+	count, ok := itemInt(batch, 0)
+	if !ok {
+		return "", "input_shape"
+	}
+	if count < 0 || count > 512 {
+		return "", "batch_budget"
+	}
+	const unit int64 = 27720
+	var committed int64
+	for i := 1; i <= int(count); i++ {
+		if i >= len(batch) {
+			return "", "input_shape"
+		}
+		row, ok := batch[i].([]any)
+		if !ok {
+			return "", "input_shape"
+		}
+		c, a := itemInt(row, 0)
+		n, b := itemInt(row, 1)
+		d, z := itemInt(row, 2)
+		if !(a && b && z) {
+			return "", "input_shape"
+		}
+		if c < 0 || c > 512 || n < 0 || n > 6144 || d < 1 || d > 12 {
+			return "", "row_range"
+		}
+		requested := n * (unit / d)
+		if c*unit-requested >= 3*unit/2 && committed+requested <= 320*unit {
+			committed += requested
+		}
+	}
+	g, h := committed, unit
+	for h != 0 {
+		g, h = h, g%h
+	}
+	return fmt.Sprintf("%d/%d\n", committed/g, unit/g), "ok"
+}
+func status(err error) string {
+	if err == nil {
+		return "ok"
+	}
+	if errors.Is(err, context.Canceled) {
+		return "canceled"
+	}
+	var omen *compiler.CanonicalOmen
+	var fault *compiler.CanonicalRuntimeError
+	if errors.As(err, &fault) && fault.Code == "C1-R008" && errors.As(err, &omen) {
+		switch omen.Name {
+		case "index_out_of_range", "member_domain_mismatch":
+			return "input_shape"
+		default:
+			return omen.Name
+		}
+	}
+	return "unexpected"
+}
+func main() {
+	var req request
+	if err := json.NewDecoder(os.Stdin).Decode(&req); err != nil {
+		log.Fatal(err)
+	}
+	out := make([]answer, 0, len(req.Cases))
+	for _, c := range req.Cases {
+		a := answer{}
+		ctx, cancel := context.WithCancel(context.Background())
+		if c.Cancel {
+			cancel()
+		}
+		var host context.Context = ctx
+		if c.Poll > 0 {
+			host = &traceCancel{Context: ctx, at: c.Poll}
+		}
+		raw := []byte(c.Raw)
+		var buf bytes.Buffer
+		var first answer
+		repeats := 1
+		if req.Samples > 0 {
+			repeats = req.Samples + 2
+		}
+		for i := 0; i < repeats; i++ {
+			buf.Reset()
+			start := time.Now()
+			switch req.Mode {
+			case "sic-old", "sic-scaled":
+				err := compiler.ExecuteCanonicalContext(host, c.Source, c.Name+".sic", &buf)
+				a.Output, a.Status = buf.String(), status(err)
+				if err != nil {
+					a.Diagnostic = err.Error()
+				} else {
+					a.Diagnostic = ""
+				}
+			case "go-rat":
+				v, deny := release(raw)
+				a.Status = deny
+				if deny == "" {
+					a.Output, a.Status = v.String()+"\n", "ok"
+				}
+			case "go-scaled":
+				a.Output, a.Status = releaseScaled(raw)
+			default:
+				log.Fatal("unknown lane")
+			}
+			d := time.Since(start).Nanoseconds()
+			if i == 0 {
+				first = a
+			}
+			if a.Output != first.Output || a.Status != first.Status || a.Diagnostic != first.Diagnostic {
+				log.Fatal("nonrepeatable result: ", c.Name)
+			}
+			if req.Samples > 0 && i >= 2 {
+				a.Ns = append(a.Ns, d)
+			}
+		}
+		cancel()
+		out = append(out, a)
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
+		log.Fatal(err)
+	}
+}

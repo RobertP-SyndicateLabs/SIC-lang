@@ -1,0 +1,17 @@
+PASS 106 cases x 6 lanes: 44 successful, 62 refusals per lane; 6 SIC host-cancellation checks
+small sic-old: 0.248 ms; sic-scaled: 0.192 ms; go-rat: 0.013 ms; go-scaled: 0.003 ms; py-rat: 0.029 ms; py-scaled: 0.008 ms
+  sic-scaled vs sic-old: -4.45% paired, 7/13 wins
+  sic-scaled vs go-scaled: +5330.94% paired, 0/13 wins
+  sic-scaled vs py-scaled: +1985.90% paired, 0/13 wins
+medium sic-old: 1.999 ms; sic-scaled: 1.600 ms; go-rat: 0.220 ms; go-scaled: 0.053 ms; py-rat: 0.407 ms; py-scaled: 0.089 ms
+  sic-scaled vs sic-old: -20.69% paired, 12/13 wins
+  sic-scaled vs go-scaled: +2824.82% paired, 0/13 wins
+  sic-scaled vs py-scaled: +1658.66% paired, 0/13 wins
+large sic-old: 7.340 ms; sic-scaled: 5.967 ms; go-rat: 0.972 ms; go-scaled: 0.276 ms; py-rat: 1.662 ms; py-scaled: 0.356 ms
+  sic-scaled vs sic-old: -19.21% paired, 12/13 wins
+  sic-scaled vs go-scaled: +2109.07% paired, 0/13 wins
+  sic-scaled vs py-scaled: +1553.11% paired, 0/13 wins
+late-wide-denial sic-old: 7.176 ms; sic-scaled: 6.108 ms; go-rat: 1.015 ms; go-scaled: 0.216 ms; py-rat: 1.619 ms; py-scaled: 0.357 ms
+  sic-scaled vs sic-old: -13.83% paired, 13/13 wins
+  sic-scaled vs go-scaled: +2678.21% paired, 0/13 wins
+  sic-scaled vs py-scaled: +1625.95% paired, 0/13 wins
