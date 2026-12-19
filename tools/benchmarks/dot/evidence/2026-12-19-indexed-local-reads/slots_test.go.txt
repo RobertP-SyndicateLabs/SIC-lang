@@ -1,0 +1,131 @@
+package compiler
+
+import (
+	"sync"
+	"testing"
+)
+
+// A benchmark model of fixed lexical slots, not an interpreter table.
+// A slot owns its live value, validity and marker under one lock.
+type dotIndexCell struct {
+	name             string
+	value            sigilEntry
+	valid, protected bool
+}
+type dotIndexScope struct {
+	mu    sync.RWMutex
+	slots [6]dotIndexCell
+}
+
+func (s *dotIndexScope) put(i int, v sigilEntry, protect bool) {
+	s.mu.Lock()
+	p := &s.slots[i]
+	p.valid, p.value, p.protected = true, v, p.protected || protect
+	s.mu.Unlock()
+}
+
+//go:noinline
+func (s *dotIndexScope) get(i int, name string, guard bool) (sigilEntry, bool, bool) {
+	s.mu.RLock()
+	if i < 0 || i >= len(s.slots) {
+		s.mu.RUnlock()
+		return sigilEntry{}, false, false
+	}
+	p := &s.slots[i]
+	if !p.valid || guard && p.name != name {
+		s.mu.RUnlock()
+		return sigilEntry{}, false, false
+	}
+	v, m := p.value, p.protected
+	s.mu.RUnlock()
+	return v, true, m
+}
+
+var dotIndexNames = [6]string{"row", "capacity", "numerator", "denominator", "demand", "admitted"}
+
+func TestDotIndexedLiveParity(t *testing.T) {
+	base := newLazySigilTable()
+	var probe dotIndexScope
+	for i, n := range dotIndexNames {
+		probe.slots[i].name = n
+	}
+	for generation := 0; generation < 40; generation++ {
+		for i, n := range dotIndexNames {
+			if generation == 0 && i == 5 {
+				continue
+			}
+			protect := (generation+i)%11 == 0
+			v := canonicalEntry(valueFromInt64(int64(generation*17 + i)))
+			if generation == 5 {
+				v = sigilEntry{raw: ""}
+			}
+			probe.put(i, v, protect)
+			storeSigilBinding(base, n, v, protect)
+		}
+		for i, n := range dotIndexNames {
+			want, ok, prot := readSigilBinding(base, n)
+			for _, guard := range []bool{false, true} {
+				got, k, p := probe.get(i, n, guard)
+				if got != want || k != ok || p != prot {
+					t.Fatal(generation, n, guard)
+				}
+			}
+			if _, k, _ := probe.get(i, dotIndexNames[(i+1)%6], true); k {
+				t.Fatal("wrong ordinal passed guard")
+			}
+		}
+	}
+	for _, i := range []int{-1, 6, 400} {
+		if _, ok, _ := probe.get(i, "row", false); ok {
+			t.Fatal(i)
+		}
+	}
+}
+
+func BenchmarkDotIndexedLocal(b *testing.B) {
+	for _, tc := range []struct {
+		name      string
+		size      int
+		protected bool
+	}{
+		{"plain-six", 6, false}, {"marked-six", 6, true}, {"plain-two", 2, false}, {"marked-two", 2, true},
+	} {
+		for _, mode := range []string{"current", "guarded", "proven"} {
+			b.Run(tc.name+"/"+mode, func(b *testing.B) {
+				v := [6]sigilEntry{}
+				var base sigilTable
+				if tc.size == 2 {
+					base = newCompactSigilTable()
+				} else {
+					base = newLazySigilTable()
+				}
+				var probe dotIndexScope
+				for i, n := range dotIndexNames[:tc.size] {
+					v[i] = canonicalEntry(valueFromInt64(int64(100 + i)))
+					probe.slots[i].name = n
+					probe.put(i, v[i], tc.protected && i == 0)
+					storeSigilBinding(base, n, v[i], tc.protected && i == 0)
+				}
+				b.ReportAllocs()
+				i := 0
+				for b.Loop() {
+					n := dotIndexNames[i]
+					var got sigilEntry
+					var ok, p bool
+					if mode == "current" {
+						got, ok, p = readSigilBinding(base, n)
+					} else {
+						got, ok, p = probe.get(i, n, mode == "guarded")
+					}
+					if !ok || got != v[i] || p != (tc.protected && i == 0) {
+						b.Fatal(i, mode)
+					}
+					i++
+					if i == tc.size {
+						i = 0
+					}
+				}
+			})
+		}
+	}
+}

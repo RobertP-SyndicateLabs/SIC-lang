@@ -1,0 +1,3 @@
+=== RUN   TestDotIndexedLiveParity
+--- PASS: TestDotIndexedLiveParity (0.00s)
+PASS
