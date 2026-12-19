@@ -1,0 +1,18 @@
+  0 full     0.516 ms  544460 B/op  2359 allocs/op
+  0 prepared 0.336 ms  427645 B/op  2082 allocs/op
+ 17 full     0.719 ms  572630 B/op  2627 allocs/op
+ 17 prepared 0.534 ms  455775 B/op  2348 allocs/op
+128 full     2.038 ms  756594 B/op  4344 allocs/op
+128 prepared 1.745 ms  639737 B/op  4065 allocs/op
+256 full     3.307 ms  955517 B/op  6116 allocs/op
+256 prepared 3.132 ms  838660 B/op  5837 allocs/op
+511 full     6.056 ms  1362228 B/op  9722 allocs/op
+511 prepared 5.809 ms  1245370 B/op  9443 allocs/op
+512 full     5.895 ms  1363738 B/op  9735 allocs/op
+512 prepared 5.748 ms  1246877 B/op  9456 allocs/op
+  0 check    0.156 ms  116808 B/op  277 allocs/op
+512 check    0.153 ms  116848 B/op  279 allocs/op
+prepared 17->128: 10.92 us per additional row (paired)
+prepared 128->256: 10.68 us per additional row (paired)
+prepared 256->511: 10.45 us per additional row (paired)
+prepared 0->512: 10.58 us per additional row (paired)

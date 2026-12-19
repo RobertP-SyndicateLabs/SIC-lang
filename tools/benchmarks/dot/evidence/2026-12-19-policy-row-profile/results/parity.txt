@@ -1,0 +1,3 @@
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS

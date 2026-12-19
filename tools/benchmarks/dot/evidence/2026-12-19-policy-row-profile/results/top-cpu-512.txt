@@ -1,0 +1,27 @@
+File: probe
+Build ID: 2648ebf40ec52f176004625c57bde265c89b58dd
+Type: cpu
+Time: 2026-12-19 12:02:21 EST
+Duration: 3.87s, Total samples = 3840ms (99.18%)
+Showing nodes accounting for 2550ms, 66.41% of 3840ms total
+Dropped 57 nodes (cum <= 19.20ms)
+Showing top 18 nodes out of 124
+      flat  flat%   sum%        cum   cum%
+     430ms 11.20% 11.20%     1840ms 47.92%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     260ms  6.77% 17.97%     1220ms 31.77%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+     250ms  6.51% 24.48%     1940ms 50.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     230ms  5.99% 30.47%      230ms  5.99%  aeshashbody
+     200ms  5.21% 35.68%      530ms 13.80%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     190ms  4.95% 40.62%      190ms  4.95%  sync/atomic.(*Int32).Add (inline)
+     180ms  4.69% 45.31%     3800ms 98.96%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     130ms  3.39% 48.70%      460ms 11.98%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     120ms  3.12% 51.82%      120ms  3.12%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedJSON
+     100ms  2.60% 54.43%      100ms  2.60%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.combineObservationMetadata
+      80ms  2.08% 56.51%       90ms  2.34%  context.(*cancelCtx).Err
+      70ms  1.82% 58.33%       70ms  1.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDivisor
+      70ms  1.82% 60.16%       80ms  2.08%  runtime.wbBufFlush1
+      60ms  1.56% 61.72%       80ms  2.08%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedExtraction
+      50ms  1.30% 63.02%     2650ms 69.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+      50ms  1.30% 64.32%      530ms 13.80%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding
+      40ms  1.04% 65.36%      100ms  2.60%  gcWriteBarrier
+      40ms  1.04% 66.41%     3800ms 98.96%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)

@@ -1,0 +1,27 @@
+File: probe
+Build ID: 2648ebf40ec52f176004625c57bde265c89b58dd
+Type: cpu
+Time: 2026-12-19 12:02:07 EST
+Duration: 3.32s, Total samples = 3.29s (98.96%)
+Showing nodes accounting for 0.60s, 18.24% of 3.29s total
+Dropped 82 nodes (cum <= 0.02s)
+Showing top 18 nodes out of 130
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      3.26s 99.09%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.BenchmarkDotRowProfile
+         0     0%     0%      3.26s 99.09%  testing.(*B).run1.func1
+         0     0%     0%      3.26s 99.09%  testing.(*B).runN
+         0     0%     0%      3.25s 98.78%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%     0%      3.25s 98.78%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%     0%      3.25s 98.78%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0%     0%      3.25s 98.78%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.profilePrepared
+     0.02s  0.61%  0.61%      3.24s 98.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+         0     0%  0.61%      3.24s 98.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+         0     0%  0.61%      3.24s 98.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+     0.01s   0.3%  0.91%      3.18s 96.66%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+         0     0%  0.91%      3.14s 95.44%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+         0     0%  0.91%      3.13s 95.14%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+         0     0%  0.91%      3.11s 94.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.interpretStructuredJSON
+     0.47s 14.29% 15.20%      2.44s 74.16%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredIntegerArrayNode
+     0.05s  1.52% 16.72%      1.20s 36.47%  runtime.mallocgc
+     0.04s  1.22% 17.93%      1.10s 33.43%  runtime.growslice
+     0.01s   0.3% 18.24%      0.81s 24.62%  runtime.systemstack

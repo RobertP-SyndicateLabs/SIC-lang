@@ -1,0 +1,27 @@
+File: probe
+Build ID: 2648ebf40ec52f176004625c57bde265c89b58dd
+Type: cpu
+Time: 2026-12-19 12:02:07 EST
+Duration: 3.32s, Total samples = 3290ms (98.96%)
+Showing nodes accounting for 1930ms, 58.66% of 3290ms total
+Dropped 82 nodes (cum <= 16.45ms)
+Showing top 18 nodes out of 130
+      flat  flat%   sum%        cum   cum%
+     470ms 14.29% 14.29%     2440ms 74.16%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredIntegerArrayNode
+     240ms  7.29% 21.58%      350ms 10.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore.func2
+     120ms  3.65% 25.23%      600ms 18.24%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.takeStructuredLitany
+     120ms  3.65% 28.88%      170ms  5.17%  runtime.typePointers.next
+     110ms  3.34% 32.22%      110ms  3.34%  runtime.memclrNoHeapPointers
+      90ms  2.74% 34.95%      230ms  6.99%  runtime.scanObject
+      90ms  2.74% 37.69%      150ms  4.56%  runtime.tryDeferToSpanScan
+      80ms  2.43% 40.12%      310ms  9.42%  encoding/json.checkValid
+      80ms  2.43% 42.55%      260ms  7.90%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*structuredValue).include
+      70ms  2.13% 44.68%      180ms  5.47%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.structuredMeasure
+      60ms  1.82% 46.50%      110ms  3.34%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+      60ms  1.82% 48.33%       60ms  1.82%  internal/strconv.small (inline)
+      60ms  1.82% 50.15%      110ms  3.34%  runtime.(*mspan).writeHeapBitsSmall
+      60ms  1.82% 51.98%      580ms 17.63%  runtime.mallocgcSmallScanNoHeader
+      60ms  1.82% 53.80%       60ms  1.82%  runtime.memmove
+      60ms  1.82% 55.62%       60ms  1.82%  runtime.typePointers.nextFast (inline)
+      50ms  1.52% 57.14%      140ms  4.26%  encoding/json.state1
+      50ms  1.52% 58.66%      100ms  3.04%  encoding/json.stateEndValue

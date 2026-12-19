@@ -1,0 +1,26 @@
+File: probe
+Build ID: 2648ebf40ec52f176004625c57bde265c89b58dd
+Type: alloc_space
+Time: 2026-12-19 12:02:25 EST
+Showing nodes accounting for 755.36MB, 99.58% of 758.54MB total
+Dropped 14 nodes (cum <= 3.79MB)
+Showing top 18 nodes out of 24
+      flat  flat%   sum%        cum   cum%
+  248.09MB 32.71% 32.71%   248.09MB 32.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.storeSigilBinding
+  239.25MB 31.54% 64.25%   262.76MB 34.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredIntegerArrayNode
+  155.51MB 20.50% 84.75%   403.60MB 53.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.publishCanonicalBinding
+   36.50MB  4.81% 89.56%    36.50MB  4.81%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newLazySigilTable (inline)
+   27.50MB  3.63% 93.19%       64MB  8.44%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newCanonicalFrame (inline)
+      25MB  3.30% 96.48%   755.36MB 99.58%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+   23.50MB  3.10% 99.58%    23.50MB  3.10%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.takeStructuredLitany
+         0     0% 99.58%   403.60MB 53.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).establish
+         0     0% 99.58%   262.76MB 34.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+         0     0% 99.58%   262.76MB 34.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+         0     0% 99.58%   262.76MB 34.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+         0     0% 99.58%   755.36MB 99.58%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0% 99.58%   755.36MB 99.58%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0% 99.58%   755.36MB 99.58%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+         0     0% 99.58%   755.36MB 99.58%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+         0     0% 99.58%   755.36MB 99.58%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.BenchmarkDotRowProfile
+         0     0% 99.58%   248.09MB 32.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.assignSigilRepresentation (inline)
+         0     0% 99.58%       35MB  4.61%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalIterationFrame (inline)

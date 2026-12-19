@@ -1,0 +1,23 @@
+File: probe
+Build ID: 2648ebf40ec52f176004625c57bde265c89b58dd
+Type: alloc_space
+Time: 2026-12-19 12:02:10 EST
+Showing nodes accounting for 3476.48MB, 99.67% of 3487.84MB total
+Dropped 41 nodes (cum <= 17.44MB)
+      flat  flat%   sum%        cum   cum%
+ 3122.45MB 89.52% 89.52%  3470.98MB 99.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredIntegerArrayNode
+  348.53MB  9.99% 99.52%   348.53MB  9.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.takeStructuredLitany
+    4.50MB  0.13% 99.65%  3484.98MB 99.92%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.profilePrepared
+       1MB 0.029% 99.67%  3479.98MB 99.77%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0% 99.67%  3471.48MB 99.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+         0     0% 99.67%  3471.48MB 99.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+         0     0% 99.67%  3471.48MB 99.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+         0     0% 99.67%  3478.98MB 99.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+         0     0% 99.67%  3480.48MB 99.79%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0% 99.67%  3480.48MB 99.79%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0% 99.67%  3478.98MB 99.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+         0     0% 99.67%  3478.98MB 99.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+         0     0% 99.67%  3485.48MB 99.93%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.BenchmarkDotRowProfile
+         0     0% 99.67%  3471.48MB 99.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.interpretStructuredJSON
+         0     0% 99.67%  3485.48MB 99.93%  testing.(*B).run1.func1
+         0     0% 99.67%  3485.48MB 99.93%  testing.(*B).runN

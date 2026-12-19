@@ -1,0 +1,118 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"strconv"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+type rowProfileFixture struct {
+	Limit                  int
+	Source, Status, Output string
+}
+
+func rowProfileFixtures(tb testing.TB) []rowProfileFixture {
+	tb.Helper()
+	data, err := os.ReadFile(os.Getenv("SIC_ROW_PROFILE_FIXTURES"))
+	if err != nil {
+		tb.Fatal(err)
+	}
+	var f []rowProfileFixture
+	if err := json.Unmarshal(data, &f); err != nil || len(f) != 6 {
+		tb.Fatalf("fixture load: %v, %d", err, len(f))
+	}
+	return f
+}
+
+func rowProfileStatus(err error) string {
+	if err == nil {
+		return "ok"
+	}
+	var fault *CanonicalRuntimeError
+	var omen *CanonicalOmen
+	if errors.As(err, &fault) && fault.Code == "C1-R008" && errors.As(err, &omen) {
+		return omen.Name
+	}
+	if errors.Is(err, context.Canceled) {
+		return "canceled"
+	}
+	return "unexpected"
+}
+
+func TestDotRowProfileParity(t *testing.T) {
+	for _, f := range rowProfileFixtures(t) {
+		var full bytes.Buffer
+		err := ExecuteCanonical(f.Source, profileName, &full)
+		if rowProfileStatus(err) != f.Status || full.String() != f.Output {
+			t.Fatalf("oracle limit %d: %q / %v", f.Limit, full.String(), err)
+		}
+		m, err := canonical.Check(f.Source, profileName)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, at := range []int{1, 17, 300, 3500, 9000, 1000000} {
+			a := &capacityProfileCancel{Context: context.Background(), at: at}
+			b := &capacityProfileCancel{Context: context.Background(), at: at}
+			var x, y bytes.Buffer
+			e1 := ExecuteCanonicalContext(a, f.Source, profileName, &x)
+			e2 := profilePrepared(b, m, &y)
+			if fmt.Sprint(e1) != fmt.Sprint(e2) || x.String() != y.String() || a.n != b.n {
+				t.Fatalf("limit %d poll %d full=%q/%v/%d prepared=%q/%v/%d", f.Limit, at, x.String(), e1, a.n, y.String(), e2, b.n)
+			}
+		}
+	}
+}
+
+func BenchmarkDotRowProfile(b *testing.B) {
+	limit, err := strconv.Atoi(os.Getenv("SIC_ROW_PROFILE_LIMIT"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	var f rowProfileFixture
+	for _, v := range rowProfileFixtures(b) {
+		if v.Limit == limit {
+			f = v
+			break
+		}
+	}
+	if f.Source == "" {
+		b.Fatal("unknown allowance")
+	}
+	check, err := canonical.Check(f.Source, profileName)
+	if err != nil {
+		b.Fatal(err)
+	}
+	phase := os.Getenv("SIC_ROW_PROFILE_PHASE")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var out bytes.Buffer
+	b.ReportAllocs()
+	for b.Loop() {
+		out.Reset()
+		switch phase {
+		case "full":
+			err = ExecuteCanonicalContext(ctx, f.Source, profileName, &out)
+		case "prepared":
+			err = profilePrepared(ctx, check, &out)
+		case "check":
+			check, err = canonical.Check(f.Source, profileName)
+		default:
+			b.Fatal("unknown phase")
+		}
+		// Verify each operation's status, not only the last one.
+		if phase == "check" {
+			if err != nil || check == nil {
+				b.Fatal(err)
+			}
+		} else if rowProfileStatus(err) != f.Status || out.String() != f.Output {
+			b.Fatalf("limit %d: %q / %v", f.Limit, out.String(), err)
+		}
+	}
+}
