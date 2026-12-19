@@ -1,4 +1,5 @@
 import argparse
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
@@ -40,13 +41,42 @@ def policy_units(batch):
         if cap*U-ask>=41580 and committed+ask<=8870400: committed+=ask
     return committed
 
+class QualificationError(RuntimeError):
+    pass
+
+def require(condition, message):
+    if not condition:
+        raise QualificationError(message)
+
 def oracle(raw):
-    try: batch=parse(raw)
-    except ValueError: return ("invalid_json","")
-    try: total=policy_units(batch)
-    except Refused as exc: return (str(exc),"")
-    common=math.gcd(total,U)
-    return ("ok",f"{total//common}/{U//common}\n")
+    """Independent rational rule model; shares no policy arithmetic."""
+    try:
+        batch = parse(raw)
+    except ValueError:
+        return ("invalid_json", "")
+    if type(batch) is not list or not batch or type(batch[0]) is not int:
+        return ("input_shape", "")
+    count = batch[0]
+    if count not in range(513):
+        return ("batch_budget", "")
+    total = Fraction(0)
+    for pos in range(1, count + 1):
+        if pos >= len(batch):
+            return ("input_shape", "")
+        row = batch[pos]
+        if type(row) is not list or len(row) < 3:
+            return ("input_shape", "")
+        capacity, numerator, denominator = row[:3]
+        if any(type(value) is not int for value in (capacity, numerator, denominator)):
+            return ("input_shape", "")
+        if (capacity not in range(513) or numerator not in range(6145)
+                or denominator not in range(1, 13)):
+            return ("row_range", "")
+        requested = Fraction(numerator, denominator)
+        if (requested + Fraction(3, 2) <= capacity
+                and requested <= 320 - total):
+            total += requested
+    return ("ok", f"{total.numerator}/{total.denominator}\n")
 
 def python_result(mode,raw):
     try: batch=parse(raw)
@@ -63,6 +93,7 @@ def python_result(mode,raw):
 def corpus():
     r=random.Random(205331815)
     raws={p.stem:p.read_text().strip() for p in sorted((OLD/"fixtures").glob("*.json"))}
+    require(len(raws) == 35, ("historical fixture count", len(raws), 35))
     def encode(z): return json.dumps(z,separators=(",",":"))
     for i in range(64):
         n=r.choice((1,3,7,17,96,128,320,512))
@@ -81,27 +112,44 @@ def corpus():
 def go_call(probe,mode,cases,samples=0):
     p=subprocess.run([probe],input=json.dumps(dict(Mode=mode,Cases=cases,Samples=samples)),
                      text=True,capture_output=True,check=True,timeout=60)
-    return json.loads(p.stdout)
+    results = json.loads(p.stdout)
+    require(type(results) is list and len(results) == len(cases),
+            (mode, "probe answer count or shape", len(cases)))
+    for result in results:
+        require(type(result) is dict and all(type(result.get(k)) is str
+                for k in ("Status", "Output", "Diagnostic")),
+                (mode, "malformed probe answer", result))
+    return results
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--exe",required=True)
+    p.add_argument("--reuse-template",type=Path)
     p.add_argument("--blocks",type=int,default=13)
     p.add_argument("--qualify-only",action="store_true")
     a=p.parse_args()
     probe=str(Path(a.exe).resolve(strict=True))
+    require(a.qualify_only or a.blocks > 0, ("positive timing block count required", a.blocks))
     raws=corpus()
+    require(len(raws) == 106, ("corpus size", len(raws), 106))
     oracle_map={name:oracle(raw) for name,raw in raws.items()}
-    assert oracle_map["reserve-exact"]==("ok","3/2\n")
-    assert oracle_map["quota-exact"]==("ok","320/1\n")
-    assert oracle_map["late-wide-denial"]==("row_range","")
+    require(oracle_map["reserve-exact"]==("ok","3/2\n"),
+            ("independent oracle sentinel", "reserve-exact"))
+    require(oracle_map["quota-exact"]==("ok","320/1\n"),
+            ("independent oracle sentinel", "quota-exact"))
+    require(oracle_map["late-wide-denial"]==("row_range",""),
+            ("independent oracle sentinel", "late-wide-denial"))
     templates={"sic-old":(OLD/"policy.sic.in").read_text(),"sic-scaled":(D/"scaled.sic.in").read_text()}
+    if a.reuse_template:
+        templates["sic-old"]=templates["sic-scaled"]
+        templates["sic-scaled"]=a.reuse_template.read_text()
     def case(name, mode, cancel=False, poll=0):
         raw=raws[name]
         source=templates[mode].replace("@INPUT@",json.dumps(raw)) if mode in templates else ""
         return {"Name":name,"Raw":raw,"Source":source,"Cancel":cancel,"Poll":poll}
     def check(name,mode,status,out):
-        assert (status,out)==oracle_map[name],(name,mode,(status,out),oracle_map[name])
+        require((status,out)==oracle_map[name],
+                (name, mode, "unexpected policy outcome", (status,out), oracle_map[name]))
     full={}
     for mode in MODES:
         if mode.startswith("py"):
@@ -109,23 +157,30 @@ def main():
         else:
             tests=[case(n,mode) for n in raws]
             got=go_call(probe,mode,tests)
-            assert len(got)==len(tests)
             for n,row in zip(raws,got):
                 check(n,mode,row["Status"],row["Output"])
                 if mode in templates:
-                    assert (not row["Diagnostic"])==(row["Status"]=="ok"),(mode,n,row)
+                    require((not row["Diagnostic"])==(row["Status"]=="ok"),
+                            (mode, n, "missing or unexpected diagnostic", row))
             if mode in templates:
                 denial=go_call(probe,mode,[case("large",mode,True)])[0]
-                assert denial["Status"]=="canceled" and not denial["Output"],(mode,denial)
+                require(denial["Status"]=="canceled" and not denial["Output"] and denial["Diagnostic"],
+                        (mode, "pre-cancellation must not publish", denial))
                 full[mode]={n:row["Diagnostic"] for n,row in zip(raws,got) if row["Diagnostic"]}
                 for poll in (3500,9000):
                     fault=go_call(probe,mode,[case("large",mode,poll=poll)])[0]
-                    assert fault["Status"]=="canceled" and not fault["Output"] and "C1-R018" in fault["Diagnostic"],(mode,poll,fault)
+                    require(fault["Status"]=="canceled" and not fault["Output"]
+                            and "C1-R018" in fault["Diagnostic"],
+                            (mode, poll, "in-flight cancellation must not publish", fault))
                     full[mode][f"cancellation-poll-{poll}"]=fault["Diagnostic"]
     successes=sum(v[0]=="ok" for v in oracle_map.values())
-    print(f"PASS {len(raws)} cases x {len(MODES)} lanes: {successes} successful, {len(raws)-successes} refusals per lane; 6 SIC host-cancellation checks",flush=True)
+    qualification = (f"PASS {len(raws)} cases x {len(MODES)} lanes: "
+                     f"{successes} successful, {len(raws)-successes} refusals per lane; "
+                     "6 SIC host-cancellation checks")
     Path("capacity-diagnostics.json").write_text(json.dumps(full,indent=1)+"\n")
-    if a.qualify_only:return
+    if a.qualify_only:
+        print(qualification, flush=True)
+        return
     data=[]
     r=random.Random(20261219657)
     for block in range(a.blocks):
@@ -142,10 +197,13 @@ def main():
             else:
                 row=go_call(probe,mode,[case(name,mode)],7)[0]
                 check(name,mode,row["Status"],row["Output"])
-                actual=row["Ns"]
-            assert len(actual)==7 and all(ns>0 for ns in actual)
+                actual=row.get("Ns")
+            require(type(actual) is list and len(actual)==7
+                    and all(type(ns) is int and ns>0 for ns in actual),
+                    (name, mode, "expected seven positive integer timings", actual))
             data.extend((name,mode,block,ns) for ns in actual)
     Path("capacity-raw.json").write_text(json.dumps({"columns":["case_index","mode_index","block","ns"],"cases":TIMED,"modes":MODES,"rows":[(TIMED.index(n),MODES.index(m),i,ns) for n,m,i,ns in data]},separators=(",",":"))+"\n")
+    print(qualification, flush=True)
     for name in TIMED:
         def dt(mode,block=None):
             return statistics.median(ns for n,m,i,ns in data if n==name and m==mode and (block is None or i==block))

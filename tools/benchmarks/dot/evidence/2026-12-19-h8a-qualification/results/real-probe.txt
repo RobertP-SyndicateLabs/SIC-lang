@@ -1,0 +1,4 @@
+normal rational/scaled: PASS 106 cases x 6 lanes: 44 successful, 62 refusals per lane; 6 SIC host-cancellation checks
+normal scoped/reuse: PASS 106 cases x 6 lanes: 44 successful, 62 refusals per lane; 6 SIC host-cancellation checks
+optimized rational/scaled: PASS 106 cases x 6 lanes: 44 successful, 62 refusals per lane; 6 SIC host-cancellation checks
+optimized scoped/reuse: PASS 106 cases x 6 lanes: 44 successful, 62 refusals per lane; 6 SIC host-cancellation checks

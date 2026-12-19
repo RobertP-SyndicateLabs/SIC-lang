@@ -1,0 +1,9 @@
+test_bad_probe_is_rejected_even_under_python_optimize (__main__.QualificationTests.test_bad_probe_is_rejected_even_under_python_optimize) ... ok
+test_missing_historical_fixture_is_not_qualified (__main__.QualificationTests.test_missing_historical_fixture_is_not_qualified) ... ok
+test_oracle_checks_reserve_shape_and_late_refusal (__main__.QualificationTests.test_oracle_checks_reserve_shape_and_late_refusal) ... ok
+test_scaled_arithmetic_defect_cannot_move_oracle (__main__.QualificationTests.test_scaled_arithmetic_defect_cannot_move_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.700s
+
+OK
