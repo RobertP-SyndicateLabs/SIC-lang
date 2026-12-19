@@ -1,0 +1,6 @@
+checksum-0: 0.0200 -> 0.0206 ms, +2.36% paired, 3/11 wins; 25465 -> 25657 B/op; 84 -> 86 allocs/op
+small: 0.1740 -> 0.1863 ms, +0.43% paired, 5/11 wins; 118123 -> 122772 B/op; 458 -> 469 allocs/op
+medium: 1.5065 -> 1.3861 ms, -5.50% paired, 8/11 wins; 417228 -> 421877 B/op; 2792 -> 2803 allocs/op
+large: 5.4716 -> 5.1078 ms, -6.89% paired, 11/11 wins; 1357879 -> 1362527 B/op; 9720 -> 9731 allocs/op
+checksum-25000: 35.9797 -> 33.5831 ms, -5.75% paired, 8/11 wins; 4025682 -> 4026824 B/op; 50089 -> 50097 allocs/op
+governed-12000: 25.8584 -> 24.6990 ms, -1.90% paired, 6/11 wins; 4651149 -> 4652308 B/op; 72101 -> 72108 allocs/op

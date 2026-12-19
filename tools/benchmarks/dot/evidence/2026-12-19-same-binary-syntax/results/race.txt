@@ -1,0 +1,4 @@
+=== RUN   TestDotSameSyntaxParity
+--- PASS: TestDotSameSyntaxParity (0.36s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.379s

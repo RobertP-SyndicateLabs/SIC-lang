@@ -1,0 +1,66 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestDotSameSyntaxParity(t *testing.T) {
+	for name, f := range capacityProfileFixtures(t) {
+		for _, at := range []int{1, 2, 7, 40, 300, 3500, 9000, 1000000} {
+			a := &capacityProfileCancel{Context: context.Background(), at: at}
+			b := &capacityProfileCancel{Context: context.Background(), at: at}
+			var first, second bytes.Buffer
+			x := executeCanonicalWithShapeProbe(a, f.source, profileName, &first, nil, false)
+			y := executeCanonicalWithShapeProbe(b, f.source, profileName, &second, nil, true)
+			if fmt.Sprint(x) != fmt.Sprint(y) || a.n != b.n || first.String() != second.String() {
+				t.Fatalf("%s poll %d: %q/%v/%d != %q/%v/%d", name, at, first.String(), x, a.n, second.String(), y, b.n)
+			}
+		}
+	}
+}
+
+func BenchmarkDotSameSyntax(b *testing.B) {
+	mode := os.Getenv("SIC_DOT_SYNTAX_MODE")
+	if mode != "memo" && mode != "plain" {
+		b.Fatal("set SIC_DOT_SYNTAX_MODE")
+	}
+	fixtures := capacityProfileFixtures(b)
+	root := filepath.Join(os.Getenv("SIC_CAPACITY_PROFILE_ROOT"), "tools", "benchmarks", "dot", "evidence", "2026-12-18-cumulative", "sentinels", "cases")
+	for _, n := range []string{"checksum-0", "checksum-25000", "governed-12000"} {
+		src, err := os.ReadFile(filepath.Join(root, n+".sic"))
+		if err != nil {
+			b.Fatal(err)
+		}
+		var out bytes.Buffer
+		if err := executeCanonicalWithShapeProbe(context.Background(), string(src), profileName, &out, nil, false); err != nil {
+			b.Fatal(err)
+		}
+		fixtures[n] = capacityProfileCase{source: string(src), output: out.String()}
+	}
+	f, ok := fixtures[os.Getenv("SIC_DOT_SYNTAX_CASE")]
+	if !ok {
+		b.Fatal("unknown case")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var out bytes.Buffer
+	var err error
+	memo := mode == "memo"
+	b.ReportAllocs()
+	for b.Loop() {
+		out.Reset()
+		err = executeCanonicalWithShapeProbe(ctx, f.source, profileName, &out, nil, memo)
+	}
+	diag := ""
+	if err != nil {
+		diag = err.Error()
+	}
+	if diag != f.diagnostic || out.String() != f.output {
+		b.Fatal("outcome mismatch", diag, out.String())
+	}
+}
