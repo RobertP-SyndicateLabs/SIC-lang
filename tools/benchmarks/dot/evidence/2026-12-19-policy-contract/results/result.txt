@@ -1,0 +1,7 @@
+PASS 560 exact cases x 3 lanes; 12 independent sentinel outcomes
+small limit=512 status=ok: sic-scaled 0.211 ms; go-scaled 0.003 ms; py-scaled 0.008 ms
+large limit=512 status=ok: sic-scaled 5.930 ms; go-scaled 0.252 ms; py-scaled 0.363 ms
+large limit=17 status=row_work_budget: sic-scaled 0.856 ms; go-scaled 0.243 ms; py-scaled 0.097 ms
+large limit=511 status=row_work_budget: sic-scaled 5.902 ms; go-scaled 0.217 ms; py-scaled 0.387 ms
+late-wide-denial limit=512 status=row_range: sic-scaled 6.144 ms; go-scaled 0.199 ms; py-scaled 0.367 ms
+late-wide-denial limit=511 status=row_work_budget: sic-scaled 6.208 ms; go-scaled 0.221 ms; py-scaled 0.366 ms

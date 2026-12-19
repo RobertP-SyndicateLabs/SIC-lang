@@ -41,9 +41,30 @@ comparison is needed to show what SIC's rules buy.
 - **Best next claim to test:** a named, realistic exact policy with
   limits and explicit refusals. Compare time, allocation and audit
   surface only after matching exact values, charged limits, cancellation
-  and publication order on the identical cases. Peak memory, sustained
+  and publication order on the identical cases. The [first row-budget match](evidence/2026-12-19-policy-contract/README.md)
+  passed 560 input/budget combinations per lane, but Go and CPython led
+  SIC on every block of all six timed cases. This matches a policy-level
+  limit, not the full runtime contract. Peak memory, sustained
   concurrency, tooling and first-time reader success remain separate
   measurements, not conclusions from these timing results.
+
+## Proving the broader claim
+
+A production choice depends on more than the fastest benchmark. Keep
+these checks separate so a win on one cannot stand in for the rest:
+
+| What SIC must demonstrate | Evidence that would count |
+|---|---|
+| Runtime efficiency | Named workloads with comparable obligations; report cold start, resident throughput, tail latency, allocation traffic and peak memory separately. |
+| Semantic fidelity | Same exact results, refusals, and ordered effects after lowering to each supported target. A backend that cannot implement a guarantee must reject rather than silently weaken it. |
+| Portability | The same SIC source and conformance cases on a second independent target, without target-specific manuscript edits. Keep a portable capability profile explicit. |
+| Compatibility and migration | A SIC manuscript calls a real existing library or service and is callable from its existing host, with error and data round-trips and no incumbent rewrite. Test separately from target portability. |
+| Authoring and maintenance | Cold readers predict outputs, explain a refusal, and change a rule correctly. Measure time and errors against the existing-language baseline; do not use lines of code as a readability verdict. |
+| Operations and tooling | Diagnose a refusal at its SIC source location on each target and measure failure recovery, sustained concurrency, and resource pressure independently. |
+
+Before Runic, use the canonical interpreter as the reference and
+strengthen the measurements it can support now. Later Distillation
+evidence is required for the portability and compatibility claims.
 
 ## Physical Fold evidence (2026-12-19)
 

@@ -1,0 +1,12 @@
+small limit=512: SIC/go-scaled 51.87x paired; 15/15 blocks favored go-scaled
+small limit=512: SIC/py-scaled 22.45x paired; 15/15 blocks favored py-scaled
+large limit=512: SIC/go-scaled 26.79x paired; 15/15 blocks favored go-scaled
+large limit=512: SIC/py-scaled 16.05x paired; 15/15 blocks favored py-scaled
+large limit=17: SIC/go-scaled 3.76x paired; 15/15 blocks favored go-scaled
+large limit=17: SIC/py-scaled 8.83x paired; 15/15 blocks favored py-scaled
+large limit=511: SIC/go-scaled 27.02x paired; 15/15 blocks favored go-scaled
+large limit=511: SIC/py-scaled 15.23x paired; 15/15 blocks favored py-scaled
+late-wide-denial limit=512: SIC/go-scaled 31.23x paired; 15/15 blocks favored go-scaled
+late-wide-denial limit=512: SIC/py-scaled 16.80x paired; 15/15 blocks favored py-scaled
+late-wide-denial limit=511: SIC/go-scaled 29.97x paired; 15/15 blocks favored go-scaled
+late-wide-denial limit=511: SIC/py-scaled 16.85x paired; 15/15 blocks favored py-scaled
