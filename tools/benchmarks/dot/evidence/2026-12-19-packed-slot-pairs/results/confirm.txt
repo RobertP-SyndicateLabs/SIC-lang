@@ -1,0 +1,8 @@
+row-512: clean 6.748 ms / 1363741 B / 9735 allocs; pairs-only 6.619 ms / 1363738 B / 9735 allocs; six-packed 6.194 ms / 1306394 B / 8711 allocs
+  six-packed vs clean: -5.86% [-13.92%, +0.00%], 13/19 wins
+  pairs-only vs clean: +0.92% [-7.00%, +2.76%], 9/19 wins
+  six-packed vs pairs-only: -4.53% [-13.62%, -0.27%], 14/19 wins
+work-25000: clean 79.729 ms / 20442432 B / 225103 allocs; pairs-only 76.249 ms / 20442408 B / 225103 allocs; six-packed 75.469 ms / 20442432 B / 225103 allocs
+  six-packed vs clean: -0.21% [-8.43%, +9.02%], 10/19 wins
+  pairs-only vs clean: +0.94% [-8.82%, +6.41%], 9/19 wins
+  six-packed vs pairs-only: +0.66% [-2.22%, +2.56%], 8/19 wins

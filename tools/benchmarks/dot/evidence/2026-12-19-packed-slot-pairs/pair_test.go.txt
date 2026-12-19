@@ -1,0 +1,39 @@
+package compiler
+
+import (
+	"maps"
+	"testing"
+)
+
+func TestDotPackedPairsEmptyKeySnapshotAndSpill(t *testing.T) {
+	for _, size := range []int{2, 6} {
+		tab := newCompactSigilTable()
+		if size == 6 {
+			tab = dotNewLoopTable()
+		}
+		ref := newSigilTable()
+		all := []string{"", "a", "b", "c", "d", "e"}
+		for _, key := range all[:size] {
+			for _, dst := range []sigilTable{tab, ref} {
+				storeSigilBinding(dst, key, sigilEntry{raw: "old"}, false)
+			}
+		}
+		before := snapshotSigilEntries(tab)
+		if tab.entries != nil || tab.compact.count() != size || !maps.Equal(before.entries, snapshotSigilEntries(ref).entries) {
+			t.Fatal("initial packed entries differ", size)
+		}
+		for _, dst := range []sigilTable{tab, ref} {
+			storeSigilBinding(dst, "", sigilEntry{raw: "new"}, false)
+		}
+		if tab.entries != nil || countSigilEntries(tab) != size {
+			t.Fatal("updating empty key changed occupancy", size)
+		}
+		for _, dst := range []sigilTable{tab, ref} {
+			storeSigilBinding(dst, "overflow", sigilEntry{raw: "next"}, false)
+		}
+		if tab.entries == nil || tab.compact.count() != 0 ||
+			!maps.Equal(tab.entries, ref.entries) || before.entries[""].raw != "old" {
+			t.Fatal("spill lost content or rewrote snapshot", size)
+		}
+	}
+}

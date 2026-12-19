@@ -1,0 +1,10 @@
+package compiler
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestDotLayoutSize(t *testing.T) {
+	t.Logf("environment=%d compact_environment=%d", reflect.TypeOf(sigilEnvironment{}).Size(), reflect.TypeOf(compactSigilEnvironment{}).Size())
+}

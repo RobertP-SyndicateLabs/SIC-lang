@@ -1,0 +1,11 @@
+=== RUN   TestDotPackedPairsEmptyKeySnapshotAndSpill
+--- PASS: TestDotPackedPairsEmptyKeySnapshotAndSpill (0.00s)
+=== RUN   TestDotSlotExecutionParity
+--- PASS: TestDotSlotExecutionParity (0.59s)
+=== RUN   TestDotSlotSelectionAndShadowing
+--- PASS: TestDotSlotSelectionAndShadowing (0.00s)
+=== RUN   TestDotSlotSpillAndLiveMarker
+--- PASS: TestDotSlotSpillAndLiveMarker (0.00s)
+=== RUN   TestCompactSigilStorageMatchesMap
+--- PASS: TestCompactSigilStorageMatchesMap (0.00s)
+PASS

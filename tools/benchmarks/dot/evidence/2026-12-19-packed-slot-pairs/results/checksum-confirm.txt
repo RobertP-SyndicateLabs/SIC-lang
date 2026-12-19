@@ -1,0 +1,4 @@
+checksum-25000: clean 36.076 ms / 4025677 B / 50089 allocs; pairs-only 38.248 ms / 4025688 B / 50089 allocs; six-packed 38.805 ms / 4025688 B / 50089 allocs
+  six-packed vs clean: +7.32% [+6.39%, +8.30%], 4/19 wins
+  pairs-only vs clean: +6.61% [+1.57%, +7.75%], 4/19 wins
+  six-packed vs pairs-only: -0.25% [-0.93%, +1.13%], 10/19 wins
