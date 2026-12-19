@@ -22,3 +22,26 @@ func canonicalIterationFrame(parent *canonicalFrame, needsFrame bool) *canonical
 	}
 	return parent
 }
+
+// A loop that captures one WORK result and otherwise only mutates existing
+// bindings can use the existing compact table for its fresh local scope.
+// The payload and even a later protection marker fit the slot budget;
+// the normal spill and snapshot mechanisms remain available.
+func canonicalCompactCaptureLoop(body []canonical.Instruction) bool {
+	if len(body) < 2 || body[0].Kind != canonical.Invocation || body[0].Capture == "" {
+		return false
+	}
+	for i := 1; i < len(body); i++ {
+		if body[i].Kind != canonical.Mutation {
+			return false
+		}
+	}
+	return true
+}
+
+func canonicalIterationStorage(parent *canonicalFrame, needsFrame, compact bool) *canonicalFrame {
+	if compact {
+		return &canonicalFrame{parent: parent, sigils: newCompactSigilTable()}
+	}
+	return canonicalIterationFrame(parent, needsFrame)
+}

@@ -1107,6 +1107,7 @@ func (e *canonicalExecutor) instruction(
 		incoming := e.controlObservation
 		converges := observationPassageConverges(instruction.Body)
 		needsFrame := canonicalLoopNeedsFrame(instruction.Body)
+		compactCapture := needsFrame && canonicalCompactCaptureLoop(instruction.Body)
 		for {
 			// Empty bodies cannot bypass the step guard.
 			e.tick(instruction.Span)
@@ -1129,7 +1130,7 @@ func (e *canonicalExecutor) instruction(
 
 			result := e.passage(
 				instruction.Body,
-				canonicalIterationFrame(frame, needsFrame),
+				canonicalIterationStorage(frame, needsFrame, compactCapture),
 			)
 
 			if result.returned {
