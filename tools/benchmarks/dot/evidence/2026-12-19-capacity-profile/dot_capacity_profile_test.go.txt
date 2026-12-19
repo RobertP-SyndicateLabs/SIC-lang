@@ -1,0 +1,190 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+const profileName = "capacity-profile.sic"
+
+type capacityProfileCase struct{ source, output, diagnostic string }
+
+func capacityProfileFixtures(tb testing.TB) map[string]capacityProfileCase {
+	tb.Helper()
+	root := os.Getenv("SIC_CAPACITY_PROFILE_ROOT")
+	if root == "" {
+		tb.Skip("set SIC_CAPACITY_PROFILE_ROOT to the repository root")
+	}
+	base := filepath.Join(root, "tools", "benchmarks", "dot", "evidence")
+	read := func(parts ...string) []byte {
+		v, err := os.ReadFile(filepath.Join(parts...))
+		if err != nil {
+			tb.Fatal(err)
+		}
+		return v
+	}
+	template := string(read(base, "2026-12-19-capacity-policy", "scaled.sic.in"))
+	fixtures := map[string]capacityProfileCase{}
+	for _, f := range []string{"small", "medium", "large", "bad-type-late", "bad-range-late", "invalid-json"} {
+		raw := strings.TrimSpace(string(read(base, "2026-12-18-cumulative", "fixtures", f+".json")))
+		quoted, _ := json.Marshal(raw)
+		s := strings.ReplaceAll(template, "@INPUT@", string(quoted))
+		var out bytes.Buffer
+		err := ExecuteCanonical(s, profileName, &out)
+		diag := ""
+		if err != nil {
+			diag = err.Error()
+		}
+		fixtures[f] = capacityProfileCase{s, out.String(), diag}
+	}
+	return fixtures
+}
+
+// Measurement control only. Use a checked immutable manuscript with a
+// fresh executor and writer; leave every runtime operation unchanged.
+// Not an API or a license to persist authority across invocations.
+func profilePrepared(ctx context.Context, m *canonical.Manuscript, out io.Writer) (err error) {
+	life := newExecutionLifetime(ctx)
+	if err = life.err(); err != nil {
+		return err
+	}
+	e := &canonicalExecutor{lifetime: life, name: profileName, output: out, works: make(map[string]*canonical.Undertaking)}
+	for i := range m.Works {
+		w := &m.Works[i]
+		e.works[w.Name] = w
+	}
+	defer func() {
+		if v := recover(); v != nil {
+			f, ok := v.(canonicalAbort)
+			if !ok {
+				panic(v)
+			}
+			err = f.err
+		}
+	}()
+	main := e.works["MAIN"]
+	for _, ins := range main.Body {
+		if ins.Kind == canonical.AltarBlock {
+			e.fail("C1-R019", ins.Span, fmt.Errorf("ALTAR requires explicit host ownership"))
+		}
+	}
+	e.invoke(main, nil, main.Span)
+	return life.err()
+}
+
+type capacityProfileCancel struct {
+	context.Context
+	n, at int
+}
+
+func (c *capacityProfileCancel) Err() error {
+	c.n++
+	if c.n >= c.at {
+		return context.Canceled
+	}
+	return c.Context.Err()
+}
+func TestDotCapacityPreparedParity(t *testing.T) {
+	for name, f := range capacityProfileFixtures(t) {
+		m, err := canonical.Check(f.source, profileName)
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		for _, poll := range []int{1, 2, 7, 40, 300, 3500, 9000, 1000000} {
+			a := &capacityProfileCancel{Context: context.Background(), at: poll}
+			b := &capacityProfileCancel{Context: context.Background(), at: poll}
+			var x, y bytes.Buffer
+			e1 := ExecuteCanonicalContext(a, f.source, profileName, &x)
+			e2 := profilePrepared(b, m, &y)
+			if fmt.Sprint(e1) != fmt.Sprint(e2) || x.String() != y.String() || a.n != b.n {
+				t.Fatalf("%s poll %d public %q/%v/%d prepared %q/%v/%d", name, poll, x.String(), e1, a.n, y.String(), e2, b.n)
+			}
+		}
+	}
+}
+func BenchmarkDotCapacityProfile(b *testing.B) {
+	fs := capacityProfileFixtures(b)
+	for _, name := range []string{"small", "medium", "large", "bad-range-late"} {
+		f := fs[name]
+		b.Run(name, func(b *testing.B) {
+			m, err := canonical.Check(f.source, profileName)
+			if err != nil {
+				b.Fatal(err)
+			}
+			host, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			for _, phase := range []string{"full", "prepared", "check"} {
+				b.Run(phase, func(b *testing.B) {
+					var out bytes.Buffer
+					var err error
+					b.ReportAllocs()
+					for b.Loop() {
+						out.Reset()
+						switch phase {
+						case "full":
+							err = ExecuteCanonicalContext(host, f.source, profileName, &out)
+						case "prepared":
+							err = profilePrepared(host, m, &out)
+						case "check":
+							_, err = canonical.Check(f.source, profileName)
+						}
+					}
+					diag := ""
+					if err != nil {
+						diag = err.Error()
+					}
+					if phase == "check" {
+						if err != nil {
+							b.Fatal(err)
+						}
+						return
+					}
+					if out.String() != f.output || diag != f.diagnostic {
+						b.Fatalf("unexpected %q / %s", out.String(), diag)
+					}
+				})
+			}
+		})
+	}
+}
+
+func BenchmarkDotCapacityReuse(b *testing.B) {
+	fs := capacityProfileFixtures(b)
+	original := fs["large"]
+	root := filepath.Join(os.Getenv("SIC_CAPACITY_PROFILE_ROOT"), "tools", "benchmarks", "dot", "evidence")
+	file, err := os.ReadFile(filepath.Join(root, "2026-12-19-capacity-profile", "reused.sic.in"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(root, "2026-12-18-cumulative", "fixtures", "large.json"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	quoted, _ := json.Marshal(strings.TrimSpace(string(raw)))
+	reused := strings.ReplaceAll(string(file), "@INPUT@", string(quoted))
+	for _, lane := range []struct{ name, source string }{{"scoped", original.source}, {"reused", reused}} {
+		b.Run(lane.name, func(b *testing.B) {
+			host, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			var out bytes.Buffer
+			var err error
+			b.ReportAllocs()
+			for b.Loop() {
+				out.Reset()
+				err = ExecuteCanonicalContext(host, lane.source, profileName, &out)
+			}
+			if err != nil || out.String() != original.output {
+				b.Fatalf("result %v / %q", err, out.String())
+			}
+		})
+	}
+}

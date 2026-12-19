@@ -1,0 +1,6 @@
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotCapacityProfile/large/full    	     608	   6573785 ns/op	 1357908 B/op	    9720 allocs/op
+PASS

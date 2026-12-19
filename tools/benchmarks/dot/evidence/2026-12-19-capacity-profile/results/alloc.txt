@@ -1,0 +1,32 @@
+File: probe
+Build ID: e6fe9bc26aace99a6e2545aa4d073e02b20e4c13
+Type: alloc_space
+Time: 2026-12-19 07:03:27 EST
+Showing nodes accounting for 775.61MB, 99.23% of 781.66MB total
+Dropped 31 nodes (cum <= 3.91MB)
+Showing top 24 nodes out of 41
+      flat  flat%   sum%        cum   cum%
+  238.59MB 30.52% 30.52%   238.59MB 30.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.storeSigilBinding
+  221.78MB 28.37% 58.90%   243.78MB 31.19%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredIntegerArrayNode
+  143.51MB 18.36% 77.26%   382.10MB 48.88%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.publishCanonicalBinding
+      41MB  5.25% 82.50%       41MB  5.25%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newLazySigilTable (inline)
+   30.18MB  3.86% 86.36%    30.18MB  3.86%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit (inline)
+      27MB  3.45% 89.82%       68MB  8.70%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newCanonicalFrame (inline)
+   26.50MB  3.39% 93.21%   720.38MB 92.16%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+      22MB  2.81% 96.02%       22MB  2.81%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.takeStructuredLitany
+   12.54MB  1.60% 97.63%    12.54MB  1.60%  unicode/utf8.AppendRune (inline)
+    6.51MB  0.83% 98.46%    12.02MB  1.54%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).passage
+       4MB  0.51% 98.97%        4MB  0.51%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).primary
+    0.50MB 0.064% 99.03%    12.52MB  1.60%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).manuscript
+    0.50MB 0.064% 99.10%   777.61MB 99.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeCanonicalWithOwner
+    0.50MB 0.064% 99.16%        5MB  0.64%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).expression
+    0.50MB 0.064% 99.23%     4.50MB  0.58%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).prefix
+         0     0% 99.23%    12.54MB  1.60%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).scanText
+         0     0% 99.23%    10.12MB  1.29%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).scanWord
+         0     0% 99.23%     7.50MB  0.96%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).instruction
+         0     0% 99.23%        6MB  0.77%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).iteration
+         0     0% 99.23%    12.02MB  1.54%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).undertaking
+         0     0% 99.23%    56.73MB  7.26%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Check
+         0     0% 99.23%    43.22MB  5.53%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Lex
+         0     0% 99.23%    55.73MB  7.13%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Parse
+         0     0% 99.23%   382.10MB 48.88%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).establish

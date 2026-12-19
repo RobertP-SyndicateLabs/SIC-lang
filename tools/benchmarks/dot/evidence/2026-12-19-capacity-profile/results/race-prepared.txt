@@ -1,0 +1,4 @@
+=== RUN   TestDotCapacityPreparedParity
+--- PASS: TestDotCapacityPreparedParity (0.34s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.357s

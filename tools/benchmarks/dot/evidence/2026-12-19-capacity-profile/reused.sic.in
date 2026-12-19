@@ -1,0 +1,44 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL CapacityRelease.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK MAIN:
+    SIGIL batch BE INTERPRET @INPUT@ AS JSON TO YIELD LITANY
+    SIGIL count BE EXTRACT 0 FROM batch TO YIELD INTEGER
+    DISCERN count < 0 OR count > 512:
+        RAISE OMEN "batch_budget"
+    CEASE DISCERN
+
+    SIGIL units BE 27720
+    SIGIL reserve BE 41580
+    SIGIL quota BE 8870400
+    SIGIL committed BE 0
+    SIGIL i BE 1
+    SIGIL row BE INTERPRET "[]" AS JSON TO YIELD LITANY
+    SIGIL capacity BE 0
+    SIGIL numerator BE 0
+    SIGIL denominator BE 0
+    SIGIL requested BE 0
+    SIGIL nextTotal BE 0
+    REPEAT WHILE i <= count:
+        row BECOMES EXTRACT i FROM batch TO YIELD LITANY
+        capacity BECOMES EXTRACT 0 FROM row TO YIELD INTEGER
+        numerator BECOMES EXTRACT 1 FROM row TO YIELD INTEGER
+        denominator BECOMES EXTRACT 2 FROM row TO YIELD INTEGER
+        DISCERN capacity < 0 OR capacity > 512 OR numerator < 0 OR numerator > 6144 OR denominator < 1 OR denominator > 12:
+            RAISE OMEN "row_range"
+        CEASE DISCERN
+        requested BECOMES numerator * (units / denominator)
+        DISCERN capacity * units - requested >= reserve:
+            nextTotal BECOMES committed + requested
+            DISCERN nextTotal <= quota:
+                committed BECOMES nextTotal
+            CEASE DISCERN
+        CEASE DISCERN
+        i BECOMES i + 1
+    CEASE REPEAT
+
+    SAY: FRACTION committed OVER units
+CEASE WORK.

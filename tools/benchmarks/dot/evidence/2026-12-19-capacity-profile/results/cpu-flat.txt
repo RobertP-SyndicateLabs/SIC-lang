@@ -1,0 +1,33 @@
+File: probe
+Build ID: e6fe9bc26aace99a6e2545aa4d073e02b20e4c13
+Type: cpu
+Time: 2026-12-19 07:03:23 EST
+Duration: 4.01s, Total samples = 3960ms (98.69%)
+Showing nodes accounting for 2750ms, 69.44% of 3960ms total
+Dropped 95 nodes (cum <= 19.80ms)
+Showing top 24 nodes out of 154
+      flat  flat%   sum%        cum   cum%
+     340ms  8.59%  8.59%     1640ms 41.41%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     310ms  7.83% 16.41%      310ms  7.83%  aeshashbody
+     270ms  6.82% 23.23%     1750ms 44.19%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     220ms  5.56% 28.79%      640ms 16.16%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     180ms  4.55% 33.33%     1100ms 27.78%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+     150ms  3.79% 37.12%      150ms  3.79%  sync/atomic.(*Int32).Add (inline)
+     110ms  2.78% 39.90%     3770ms 95.20%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     100ms  2.53% 42.42%      100ms  2.53%  context.(*cancelCtx).Err
+     100ms  2.53% 44.95%      210ms  5.30%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     100ms  2.53% 47.47%      570ms 14.39%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     100ms  2.53% 50.00%      100ms  2.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDivisor
+      80ms  2.02% 52.02%     3770ms 95.20%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+      80ms  2.02% 54.04%      130ms  3.28%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedExtraction
+      70ms  1.77% 55.81%       70ms  1.77%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedJSON
+      70ms  1.77% 57.58%       70ms  1.77%  internal/runtime/maps.h2 (inline)
+      70ms  1.77% 59.34%      130ms  3.28%  runtime.tryDeferToSpanScan
+      60ms  1.52% 60.86%      170ms  4.29%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+      60ms  1.52% 62.37%     2490ms 62.88%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+      50ms  1.26% 63.64%      160ms  4.04%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalFractionDependency
+      50ms  1.26% 64.90%      630ms 15.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding
+      50ms  1.26% 66.16%       50ms  1.26%  runtime.memclrNoHeapPointers
+      50ms  1.26% 67.42%      140ms  3.54%  runtime.wbBufFlush1
+      40ms  1.01% 68.43%      160ms  4.04%  gcWriteBarrier
+      40ms  1.01% 69.44%       40ms  1.01%  memeqbody

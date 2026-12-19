@@ -1,0 +1,14 @@
+small           full         0.191 ms    118124 B/op      458 allocations/op
+small           prepared     0.098 ms     24770 B/op      202 allocations/op
+small           check        0.070 ms     93344 B/op      256 allocations/op
+medium          full         1.517 ms    417229 B/op     2792 allocations/op
+medium          prepared     1.298 ms    320802 B/op     2532 allocations/op
+medium          check        0.085 ms     96416 B/op      260 allocations/op
+large           full         5.397 ms   1357882 B/op     9720 allocations/op
+large           prepared     5.302 ms   1246856 B/op     9455 allocations/op
+large           check        0.142 ms    111008 B/op      264 allocations/op
+bad-range-late  full         0.091 ms     99708 B/op      311 allocations/op
+bad-range-late  prepared     0.022 ms      6552 B/op       57 allocations/op
+bad-range-late  check        0.065 ms     93152 B/op      254 allocations/op
+replay-512      scoped       5.753 ms   1357882 B/op     9720 allocations/op
+replay-512      reused       5.910 ms    937158 B/op     7926 allocations/op
