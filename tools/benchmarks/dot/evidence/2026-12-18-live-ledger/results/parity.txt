@@ -1,0 +1,16 @@
+=== RUN   TestDotTandemLedgerCheckpointParity
+--- PASS: TestDotTandemLedgerCheckpointParity (0.12s)
+=== RUN   TestDotTandemBatchIndependence
+--- PASS: TestDotTandemBatchIndependence (0.01s)
+=== RUN   TestDotTandemOrderedBatchRefusal
+--- PASS: TestDotTandemOrderedBatchRefusal (0.01s)
+=== RUN   TestDotBudgetBatchRejectsLiveAndWrappedContexts
+--- PASS: TestDotBudgetBatchRejectsLiveAndWrappedContexts (0.00s)
+=== RUN   TestDotTandemTimingLane
+    dot_live_ledger_probe_test.go:471: timing only
+--- SKIP: TestDotTandemTimingLane (0.00s)
+=== RUN   TestDotLiveLedgerPrecheckParity
+--- PASS: TestDotLiveLedgerPrecheckParity (0.19s)
+=== RUN   TestDotTrustedLiveSignalEveryTapeBoundary
+--- PASS: TestDotTrustedLiveSignalEveryTapeBoundary (0.00s)
+PASS

@@ -221,3 +221,9 @@ references, step/cancellation parity and ordered results.
 See the [uncancellable typed-ledger experiment](evidence/2026-12-18-batched-ledger/README.md)
 for guarded batch accounting, strict fallback, and separate measurements
 for live cancellable execution. Production behavior is unchanged.
+
+## Live ledger budget precheck
+
+See the [live cancellation experiment](evidence/2026-12-18-live-ledger/README.md).
+It retains the original Err polls and logical step counts. The
+channel-only timing control is not a qualifying replacement.

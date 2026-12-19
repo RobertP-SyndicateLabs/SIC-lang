@@ -1,0 +1,17 @@
+=== RUN   TestDotTandemLedgerCheckpointParity
+--- PASS: TestDotTandemLedgerCheckpointParity (1.22s)
+=== RUN   TestDotTandemBatchIndependence
+--- PASS: TestDotTandemBatchIndependence (0.15s)
+=== RUN   TestDotTandemOrderedBatchRefusal
+--- PASS: TestDotTandemOrderedBatchRefusal (0.13s)
+=== RUN   TestDotBudgetBatchRejectsLiveAndWrappedContexts
+--- PASS: TestDotBudgetBatchRejectsLiveAndWrappedContexts (0.00s)
+=== RUN   TestDotTandemTimingLane
+    dot_live_ledger_probe_test.go:471: timing only
+--- SKIP: TestDotTandemTimingLane (0.00s)
+=== RUN   TestDotLiveLedgerPrecheckParity
+--- PASS: TestDotLiveLedgerPrecheckParity (1.80s)
+=== RUN   TestDotTrustedLiveSignalEveryTapeBoundary
+--- PASS: TestDotTrustedLiveSignalEveryTapeBoundary (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	4.319s

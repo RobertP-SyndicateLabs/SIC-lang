@@ -1,0 +1,9 @@
+1 1 typed-live: 3.527 ms; precheck-live: 2.112 ms; channel-live: 2.677 ms; go: 0.488 ms; python: 2.093 ms
+  precheck-live vs typed-live median paired -41.25%, wins 5/5
+  channel-live vs typed-live median paired -23.52%, wins 5/5
+64 1 typed-live: 235.796 ms; precheck-live: 145.162 ms; channel-live: 178.556 ms; go: 34.173 ms; python: 137.857 ms
+  precheck-live vs typed-live median paired -38.57%, wins 5/5
+  channel-live vs typed-live median paired -22.05%, wins 5/5
+64 4 typed-live: 77.958 ms; precheck-live: 49.394 ms; channel-live: 60.562 ms; go: 11.977 ms; python: 49.246 ms
+  precheck-live vs typed-live median paired -31.23%, wins 5/5
+  channel-live vs typed-live median paired -15.24%, wins 4/5
