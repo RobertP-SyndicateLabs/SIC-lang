@@ -203,3 +203,9 @@ helper. New benchmark evidence belongs in this branch.
 See the [integer-array evidence and reproducer](evidence/2026-12-18-integer-json/README.md)
 for the narrow standard-validated path, exact decoder agreement, and a
 same-contract end-to-end policy benchmark.
+
+## Domain scorecard
+
+See the [domain-by-domain scorecard](DOMAIN-SCORECARD.md) for the
+current evidence on speed, exactness, governance, memory, portability,
+tooling and interoperability. It also identifies unmeasured domains.

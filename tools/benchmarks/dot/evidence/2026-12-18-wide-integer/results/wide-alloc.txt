@@ -1,0 +1,12 @@
+narrow48
+ ns: 29231246 -> 29435556, paired -1.09%, 5/9 wins
+ bytes: 4132440 -> 4132440, paired +0.00%, 2/9 wins
+ allocs: 60162 -> 60162, paired +0.00%, 1/9 wins
+wide128
+ ns: 36036995 -> 27494842, paired -25.57%, 9/9 wins
+ bytes: 10567808 -> 5526456, paired -47.70%, 9/9 wins
+ allocs: 213240 -> 90207, paired -57.70%, 9/9 wins
+wide3072
+ ns: 40899746 -> 33358548, paired -18.44%, 7/9 wins
+ bytes: 41702272 -> 11262336, paired -72.99%, 9/9 wins
+ allocs: 213282 -> 90250, paired -57.69%, 9/9 wins

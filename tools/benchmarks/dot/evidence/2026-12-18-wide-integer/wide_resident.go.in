@@ -1,0 +1,28 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"log"
+	"os"
+	"strconv"
+	"time"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
+)
+
+func main(){
+	raw,err:=os.ReadFile(os.Args[1]);if err!=nil{log.Fatal(err)}
+	source:=string(raw)
+	n,err:=strconv.Atoi(os.Args[3]);if err!=nil{log.Fatal(err)}
+	var times []int64
+	var out bytes.Buffer
+	for i:=-2;i<n;i++ {
+		out.Reset()
+		t:=time.Now()
+		err:=compiler.ExecuteCanonical(source,"wide-resident.sic",&out)
+		ns:=time.Since(t).Nanoseconds()
+		if err!=nil||out.String()!=os.Args[2]{log.Fatal(err,out.String())}
+		if i>=0{times=append(times,ns)}
+	}
+	if err=json.NewEncoder(os.Stdout).Encode(times);err!=nil{log.Fatal(err)}
+}

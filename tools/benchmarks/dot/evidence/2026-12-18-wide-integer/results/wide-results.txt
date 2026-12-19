@@ -1,0 +1,7 @@
+Five cases equal the independent four-step cycle oracle in all four versions.
+fresh 128-12003 SIC-base: 39.741 ms; SIC-opt: 33.734 ms; Go: 2.249 ms; Python: 24.077 ms paired -16.07%, 19/21 candidate wins
+fresh 768-neg-12003 SIC-base: 41.827 ms; SIC-opt: 34.089 ms; Go: 1.926 ms; Python: 24.485 ms paired -13.18%, 18/21 candidate wins
+fresh 3072-12003 SIC-base: 44.737 ms; SIC-opt: 36.267 ms; Go: 2.930 ms; Python: 25.788 ms paired -19.17%, 21/21 candidate wins
+resident 128-12003 SIC-base: 31.288 ms; SIC-opt: 26.645 ms; Go: 0.317 ms; Python: 0.612 ms paired -15.32%, 6/7 candidate wins
+resident 768-neg-12003 SIC-base: 31.733 ms; SIC-opt: 28.231 ms; Go: 0.388 ms; Python: 0.996 ms paired -11.43%, 6/7 candidate wins
+resident 3072-12003 SIC-base: 35.450 ms; SIC-opt: 33.162 ms; Go: 0.790 ms; Python: 2.054 ms paired -6.95%, 4/7 candidate wins

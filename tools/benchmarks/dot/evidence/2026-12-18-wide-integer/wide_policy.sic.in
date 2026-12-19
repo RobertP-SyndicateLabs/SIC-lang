@@ -1,0 +1,23 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL WideLedger.
+MODE CHANT.
+PROFILE CIVIL.
+WORK MAIN:
+    SIGIL balance BE @BASE@
+    SIGIL credit BE @CREDIT@
+    SIGIL ceiling BE balance + credit * 3
+    SIGIL cycle BE credit * 4
+    SIGIL i BE 0
+    SIGIL corrections BE 0
+    REPEAT WHILE i < @COUNT@:
+        balance BECOMES balance + credit
+        DISCERN balance > ceiling:
+            balance BECOMES balance - cycle
+            corrections BECOMES corrections + 1
+        CEASE DISCERN
+        i BECOMES i + 1
+    CEASE REPEAT
+    SAY: balance
+    SAY: corrections
+CEASE WORK.

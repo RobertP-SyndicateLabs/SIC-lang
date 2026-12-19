@@ -1,0 +1,29 @@
+# SIC-Lang domain scorecard
+
+This is an engineering scorecard for the pre-Runic review branch. A
+measurable win on one workload does not make SIC superior over a language
+as a whole. Claim leadership only for a named workload and contract:
+match required behavior and output, pin toolchains and inputs, report
+startup and resident timing separately, record allocation traffic and peak
+memory separately, and have someone else rerun it. Runtime safeguards
+cannot be traded away to win a benchmark.
+
+| Domain | What is measured now | Standing and next useful evidence |
+|---|---|---|
+| Ordinary control and WORK calls | Same-session Gate H comparison: about 34% less time for both 25k checksum and branch-and-call. Compact calls lower allocation traffic on eligible scopes. | Clear improvement over Gate H. Earlier Python/Go comparisons still leave major throughput gaps. Next: repeated calls with realistic arity, locals, and native Fold parity. |
+| Exact arithmetic | Bounded fraction operations, wide fraction ordering, and a three-width integer ledger with a closed-form oracle. | Wide comparison is a strong SIC-to-SIC win. Python and Go still lead the simple wide-integer ledger in resident operation. Next: exact workloads with realistic boundary and precision needs, not just repeated adds. |
+| Structured data and short-lived programs | JSON decode alone and a matched capacity policy, both fresh and resident. A narrow integer-array path reduces allocations. | SIC beats Python in fresh launch plus one capacity workflow, not in resident work or general JSON. Next: mixed real JSON input and a separate time-to-first-result comparison. |
+| Governed computation and failure behavior | Protected and quota sentinels, cancellation and boundary checks, 35 matching policy outcomes including late no-output refusal. | Distinctive and tested within scope. Not a claim that other implementations provide the same authority model. Next: separately match denial, quotas, visibility and provenance against explicit alternative implementations. |
+| Memory footprint and portability | Allocation traffic on selected workloads; Linux ordinary/race tests and boundary checks; some commits cross-built for Android ARM64. | Allocation traffic is not peak RSS. The optimization tip still needs native Fold qualification. Next: peak RSS/device thermal behavior and repeated native timing. |
+| Concurrency, I/O and sustained services | Conformance checks for selected coordination and publication behaviors. | No defensible throughput leadership claim. Next: bounded parallel workload, tail latency and fairness, cancellation, and memory pressure. |
+| Readability, tooling, and interoperability | Exact diagnostics and inspectable example manuscripts. | Grammar clarity is plausible, not measured. Next: ask independent users to modify and audit a matched task; report mistakes and time. Tooling and distillation are separate work, not established by this branch. |
+
+The goal of this matrix is to keep differently shaped evidence separate.
+Raw-language timing helps identify engineering gaps; a matched assurance
+comparison is needed to show what SIC's rules buy. The current next
+checkpoint for adoption is independent review plus a physical Fold run,
+not a general superiority claim.
+
+See [cumulative same-session evidence](evidence/2026-12-18-cumulative/README.md),
+[integer-array ingestion evidence](evidence/2026-12-18-integer-json/README.md),
+and [wide-integer ledger evidence](evidence/2026-12-18-wide-integer/README.md).
