@@ -1,0 +1,37 @@
+package compiler
+
+import (
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotIndexedGuardAndSpill(t *testing.T) {
+	x := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "x"}
+	y := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "y"}
+	p := &dotRowSlotPlan{names: [6]string{"x", "y", "z"}, sites: map[*canonical.Expression]uint8{x: 0, y: 0}}
+	frame := dotIndexedFrame(newCanonicalFrame(nil), p)
+	if _, ok, _ := dotReadIndexedRef(frame, x); ok {
+		t.Fatal("unestablished entry looked present")
+	}
+	storeSigilBinding(frame.sigils, "x", canonicalEntry(valueFromInt64(4)), false)
+	storeSigilBinding(frame.sigils, "y", canonicalEntry(valueFromInt64(8)), false)
+	if v, ok, m := dotReadIndexedRef(frame, y); !ok || m || v.text() != "8" {
+		t.Fatal("wrong ordinal did not fall back")
+	}
+	if v, ok, m := dotReadIndexedRef(frame, x); !ok || m || v.text() != "4" {
+		t.Fatal("hint missed ordinary value")
+	}
+	storeSigilBinding(frame.sigils, "x", canonicalEntry(valueFromInt64(11)), true)
+	if frame.sigils.entries == nil {
+		t.Fatal("unplanned marker did not trigger spill")
+	}
+	if v, ok, m := dotReadIndexedRef(frame, x); !ok || !m || v.text() != "11" {
+		t.Fatal("spill lost live value or marker")
+	}
+	child := newCanonicalFrame(frame)
+	storeSigilBinding(child.sigils, "x", canonicalEntry(valueFromInt64(15)), false)
+	if v, ok, m := dotReadIndexedRef(child, x); !ok || m || v.text() != "15" {
+		t.Fatal("near binding lost")
+	}
+}

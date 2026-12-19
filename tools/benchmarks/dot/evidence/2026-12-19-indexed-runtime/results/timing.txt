@@ -1,0 +1,32 @@
+row-0: clean 0.527 ms / 544460 B / 2359 allocs; overlay-off 0.610 ms / 544508 B / 2359 allocs; indexed 0.668 ms / 544508 B / 2359 allocs
+  indexed vs clean: +5.14% [-2.75%, +28.73%], 4/11 wins
+  overlay-off vs clean: -1.75% [-26.03%, +21.19%], 6/11 wins
+  indexed vs overlay-off: +15.15% [-4.17%, +31.02%], 4/11 wins
+row-17: clean 0.791 ms / 572630 B / 2627 allocs; overlay-off 0.878 ms / 573334 B / 2627 allocs; indexed 0.832 ms / 574206 B / 2631 allocs
+  indexed vs clean: +2.30% [-12.80%, +13.40%], 5/11 wins
+  overlay-off vs clean: +4.43% [-6.39%, +18.66%], 4/11 wins
+  indexed vs overlay-off: -3.04% [-15.59%, +2.65%], 8/11 wins
+row-512: clean 7.335 ms / 1363741 B / 9735 allocs; overlay-off 6.275 ms / 1379709 B / 9735 allocs; indexed 6.990 ms / 1324787 B / 8749 allocs
+  indexed vs clean: -0.71% [-26.22%, +17.92%], 7/11 wins
+  overlay-off vs clean: -13.77% [-28.02%, +2.63%], 7/11 wins
+  indexed vs overlay-off: +5.89% [-8.52%, +41.69%], 4/11 wins
+work-1: clean 0.033 ms / 42809 B / 106 allocs; overlay-off 0.032 ms / 42857 B / 106 allocs; indexed 0.038 ms / 42858 B / 106 allocs
+  indexed vs clean: +1.12% [-4.06%, +21.21%], 5/11 wins
+  overlay-off vs clean: +0.18% [-7.07%, +7.70%], 5/11 wins
+  indexed vs overlay-off: +3.71% [-7.51%, +32.76%], 4/11 wins
+work-512: clean 1.763 ms / 459812 B / 4706 allocs; overlay-off 1.450 ms / 476213 B / 4706 allocs; indexed 1.727 ms / 476214 B / 4706 allocs
+  indexed vs clean: +1.43% [-15.31%, +3.26%], 5/11 wins
+  overlay-off vs clean: -11.41% [-13.85%, -7.14%], 11/11 wins
+  indexed vs overlay-off: +8.52% [+0.39%, +15.29%], 2/11 wins
+work-25000: clean 78.856 ms / 20442432 B / 225103 allocs; overlay-off 74.749 ms / 21242424 B / 225103 allocs; indexed 70.656 ms / 21242424 B / 225103 allocs
+  indexed vs clean: -7.18% [-29.69%, +8.95%], 7/11 wins
+  overlay-off vs clean: -11.60% [-24.73%, +2.67%], 7/11 wins
+  indexed vs overlay-off: +6.11% [-9.09%, +10.14%], 4/11 wins
+checksum-25000: clean 38.438 ms / 4025688 B / 50089 allocs; overlay-off 40.593 ms / 4025704 B / 50089 allocs; indexed 45.641 ms / 4025704 B / 50089 allocs
+  indexed vs clean: +16.98% [+0.50%, +41.74%], 2/11 wins
+  overlay-off vs clean: +3.41% [-0.18%, +23.37%], 3/11 wins
+  indexed vs overlay-off: -1.87% [-17.25%, +39.49%], 6/11 wins
+governed-12000: clean 30.198 ms / 4651144 B / 72101 allocs; overlay-off 28.460 ms / 5035234 B / 72102 allocs; indexed 29.286 ms / 5035346 B / 72102 allocs
+  indexed vs clean: -6.93% [-10.28%, +15.55%], 8/11 wins
+  overlay-off vs clean: -3.88% [-7.85%, +9.24%], 6/11 wins
+  indexed vs overlay-off: +1.99% [-14.47%, +29.80%], 5/11 wins

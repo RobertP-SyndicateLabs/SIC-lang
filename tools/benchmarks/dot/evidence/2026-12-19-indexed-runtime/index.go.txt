@@ -1,0 +1,125 @@
+package compiler
+
+import "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+
+type dotRowSlotPlan struct {
+	names [6]string
+	sites map[*canonical.Expression]uint8
+}
+
+// Hints identify storage candidates only. Unknown references, missing
+// bindings, naming mismatches, nearer scopes and spill keep the normal path.
+func dotPlanRowSlots(body []canonical.Instruction) *dotRowSlotPlan {
+	p := new(dotRowSlotPlan)
+	n := 0
+	for i := range body {
+		in := &body[i]
+		switch in.Kind {
+		case canonical.Establishment:
+			if n == len(p.names) || in.Name == "" || in.Invisible || in.Ephemeral {
+				return nil
+			}
+			for j := 0; j < n; j++ {
+				if p.names[j] == in.Name {
+					return nil
+				}
+			}
+			p.names[n] = in.Name
+			n++
+		case canonical.Mutation, canonical.Conditional:
+		default:
+			return nil
+		}
+	}
+	if n < 3 {
+		return nil
+	}
+	p.sites = make(map[*canonical.Expression]uint8)
+	left := 288
+	var expr func(*canonical.Expression, int)
+	expr = func(x *canonical.Expression, depth int) {
+		if x == nil || left <= 0 {
+			return
+		}
+		left--
+		if depth >= 24 {
+			left = 0
+			return
+		}
+		if x.Kind == canonical.ReferenceExpression {
+			for i, name := range p.names[:n] {
+				if x.Value == name {
+					p.sites[x] = uint8(i)
+					break
+				}
+			}
+		}
+		expr(x.Left, depth+1)
+		expr(x.Right, depth+1)
+	}
+	var visit func([]canonical.Instruction, int)
+	visit = func(body []canonical.Instruction, depth int) {
+		if depth >= 16 {
+			left = 0
+			return
+		}
+		for i := range body {
+			if left <= 0 {
+				return
+			}
+			left--
+			in := &body[i]
+			expr(in.Expression, 0)
+			for j := range in.Branches {
+				q := &in.Branches[j]
+				expr(q.Condition, 0)
+				visit(q.Body, depth+1)
+			}
+		}
+	}
+	visit(body, 0)
+	if left <= 0 || len(p.sites) == 0 {
+		return nil
+	}
+	return p
+}
+
+func dotIndexedFrame(parent *canonicalFrame, p *dotRowSlotPlan) *canonicalFrame {
+	t := new(dotLoopEnvironment)
+	t.pairs[0].next = &t.pairs[1]
+	t.pairs[1].next = &t.pairs[2]
+	t.pairs[0].named = true
+	for i, name := range p.names {
+		t.pairs[i/2].slots[i%2].name = name
+	}
+	t.env.compact = &t.pairs[0]
+	t.env.markerFree = true
+	return &canonicalFrame{parent: parent, sigils: &t.env, dotRowPlan: p}
+}
+
+func dotReadIndexedRef(frame *canonicalFrame, x *canonical.Expression) (sigilEntry, bool, bool) {
+	if p := frame.dotRowPlan; p != nil {
+		if ordinal, hint := p.sites[x]; hint {
+			t := frame.sigils
+			t.mu.RLock()
+			if t.entries == nil && t.compact != nil && t.compact.named {
+				node := t.compact
+				for i := ordinal / 2; i > 0 && node != nil; i-- {
+					node = node.next
+				}
+				i := ordinal % 2
+				if node != nil && node.used&(1<<i) != 0 && node.slots[i].name == x.Value {
+					v := node.slots[i].value
+					protected := false
+					if !t.markerFree {
+						_, protected = t.lookupLocked(sicInvisibleMetaPrefix + x.Value)
+					}
+					t.mu.RUnlock()
+					return v, true, protected
+				}
+			}
+			t.mu.RUnlock()
+		}
+	}
+	return readSigilBinding(frame.sigils, x.Value)
+}

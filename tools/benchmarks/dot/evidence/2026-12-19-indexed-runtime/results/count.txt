@@ -1,0 +1,10 @@
+=== RUN   TestDotActualIndexCount
+    dot_index_count_test.go:31: rows=0 indexed_frames=0 valid_direct_reads=0
+    dot_index_count_test.go:31: rows=17 indexed_frames=2 valid_direct_reads=71
+    dot_index_count_test.go:31: rows=128 indexed_frames=113 valid_direct_reads=8035
+    dot_index_count_test.go:31: rows=256 indexed_frames=241 valid_direct_reads=17219
+    dot_index_count_test.go:31: rows=511 indexed_frames=496 valid_direct_reads=35532
+    dot_index_count_test.go:31: rows=512 indexed_frames=496 valid_direct_reads=35604
+--- PASS: TestDotActualIndexCount (0.03s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.033s

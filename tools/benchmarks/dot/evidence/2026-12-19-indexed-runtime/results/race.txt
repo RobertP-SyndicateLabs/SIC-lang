@@ -1,0 +1,12 @@
+=== RUN   TestDotIndexedGuardAndSpill
+--- PASS: TestDotIndexedGuardAndSpill (0.00s)
+=== RUN   TestDotSlotExecutionParity
+--- PASS: TestDotSlotExecutionParity (3.82s)
+=== RUN   TestDotSlotSelectionAndShadowing
+--- PASS: TestDotSlotSelectionAndShadowing (0.01s)
+=== RUN   TestDotSlotSpillAndLiveMarker
+--- PASS: TestDotSlotSpillAndLiveMarker (0.00s)
+=== RUN   TestCompactSigilStorageMatchesMap
+--- PASS: TestCompactSigilStorageMatchesMap (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	4.894s
