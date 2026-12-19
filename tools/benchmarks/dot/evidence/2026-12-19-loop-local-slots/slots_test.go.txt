@@ -1,0 +1,87 @@
+package compiler
+
+import (
+	"bytes"
+	"fmt"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotSlotSelectionAndShadowing(t *testing.T) {
+	last := dotSlotProbe
+	defer func() { dotSlotProbe = last }()
+	cases := rowProfileFixtures(t)
+	m, err := canonical.Check(cases[len(cases)-1].Source, profileName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, ins := range m.Works[0].Body {
+		if ins.Kind == canonical.Iteration {
+			found = dotSmallLocalLoop(ins.Body)
+		}
+	}
+	if !found {
+		t.Fatal("capacity loop should select slots")
+	}
+	for n := 0; n <= 8; n++ {
+		var body []canonical.Instruction
+		for i := 0; i < n; i++ {
+			body = append(body, canonical.Instruction{Kind: canonical.Establishment})
+		}
+		if dotSmallLocalLoop(body) != (n >= 3 && n <= 6) {
+			t.Fatal(n)
+		}
+	}
+	source := canonicalFixture("SIGIL i BE 0\nSIGIL x BE 7\nREPEAT WHILE i < 2:\nSIGIL k BE i\nSIGIL y BE 4\nSIGIL z BE 5\ni BECOMES k + 1\nCEASE REPEAT\nSAY: x\nSAY: i")
+	outer := newCanonicalFrame(nil)
+	writeSigilInteger(outer.sigils, "x", integerFromInt64(7))
+	first := dotIterationStorage(outer, true, false, true)
+	writeSigilInteger(first.sigils, "x", integerFromInt64(42))
+	sibling := dotIterationStorage(outer, true, false, true)
+	if owner, entry, ok := first.resolve("x"); !ok || owner != first || entry.text() != "42" {
+		t.Fatal("nearest scope did not win")
+	}
+	if owner, entry, ok := sibling.resolve("x"); !ok || owner != outer || entry.text() != "7" {
+		t.Fatal("new iteration retained another scope's binding")
+	}
+	for _, mode := range []bool{false, true} {
+		dotSlotProbe = mode
+		var out bytes.Buffer
+		if err := ExecuteCanonical(source, profileName, &out); err != nil || out.String() != "7\n2\n" {
+			t.Fatalf("mode %v: %q %v", mode, out.String(), err)
+		}
+	}
+}
+
+func TestDotSlotSpillAndLiveMarker(t *testing.T) {
+	t1, t2 := dotNewLoopTable(), newLazySigilTable()
+	for n := 0; n < 6; n++ {
+		for _, t0 := range []sigilTable{t1, t2} {
+			storeSigilBinding(t0, fmt.Sprint(n), canonicalEntry(valueFromInteger(integerFromInt64(int64(n)))), false)
+		}
+	}
+	if t1.entries != nil || countSigilEntries(t1) != 6 {
+		t.Fatal("unexpected early spill")
+	}
+	for _, t0 := range []sigilTable{t1, t2} {
+		storeSigilBinding(t0, "2", canonicalEntry(valueFromInteger(integerFromInt64(42))), true)
+	}
+	if t1.entries == nil || countSigilEntries(t1) != 7 {
+		t.Fatal("marker did not trigger expected spill")
+	}
+	for _, t0 := range []sigilTable{t1, t2} {
+		e, exists, p := readSigilBinding(t0, "2")
+		if !exists || !p || e.text() != "42" {
+			t.Fatal("stale value or marker after spill")
+		}
+		v := visibleSnapshot(t0)
+		for n := 0; n < 6; n++ {
+			got, ok := lookupSigilEntry(v, fmt.Sprint(n))
+			if n == 2 && ok || n != 2 && (!ok || got != fmt.Sprint(n)) {
+				t.Fatal(n, got, ok)
+			}
+		}
+	}
+}

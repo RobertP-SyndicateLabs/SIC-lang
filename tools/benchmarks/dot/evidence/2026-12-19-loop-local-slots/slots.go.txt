@@ -1,0 +1,45 @@
+package compiler
+
+import "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+
+var dotSlotProbe bool
+
+type dotLoopEnvironment struct {
+	env   sigilEnvironment
+	slots [6]compactSigilSlot
+}
+
+func dotNewLoopTable() sigilTable {
+	t := new(dotLoopEnvironment)
+	t.env.compact = t.slots[:]
+	t.env.markerFree = true
+	return &t.env
+}
+
+// This is a storage-selection heuristic, not a proof of visibility.
+// Every iteration still has its own lexical scope; declarations in nested
+// conditionals use their own existing child frames. Extra keys (including
+// markers) use the canonical spill/copy path if six slots are not enough.
+func dotSmallLocalLoop(body []canonical.Instruction) bool {
+	direct := 0
+	for i := range body {
+		switch body[i].Kind {
+		case canonical.Establishment:
+			direct++
+			if direct > 6 {
+				return false
+			}
+		case canonical.Mutation, canonical.Conditional:
+		default:
+			return false
+		}
+	}
+	return direct >= 3
+}
+
+func dotIterationStorage(parent *canonicalFrame, needsFrame, compactCapture, smallLocals bool) *canonicalFrame {
+	if smallLocals {
+		return &canonicalFrame{parent: parent, sigils: dotNewLoopTable()}
+	}
+	return canonicalIterationStorage(parent, needsFrame, compactCapture)
+}
