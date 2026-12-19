@@ -1,0 +1,1 @@
+sic-dot-android: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /system/bin/linker64, Go BuildID=_rVR2Oy2HXBh5weXeSQ8/a9LIRuLVf-ZNzNWv_0dT/N_m_MNPtE-HpEX3e0uia/F-HHoJSlp2qk3KZQQDVt, BuildID[sha1]=4c82f94846f3f7da227ce11e4c4ee9588f6d879e, with debug_info, not stripped

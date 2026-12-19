@@ -1,0 +1,24 @@
+go test -count=1 ./...
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.023s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.007s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	20.122s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.072s
+go vet ./...
+go test -race -count=1 ./...
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.079s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.017s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	26.502s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	1.326s
+H71 paired CLI
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7 native shutdown
+H7_SIGINT_AND_REBIND_PASS
+QUALIFIED h

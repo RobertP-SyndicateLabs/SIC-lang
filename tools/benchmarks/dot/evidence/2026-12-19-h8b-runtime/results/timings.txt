@@ -1,0 +1,11 @@
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+launch+print: 3.915 -> 4.020 ms, paired +8.57% (bootstrap 95% -1.55% to +24.40%), 13/31 candidate wins
+checksum25k: 74.001 -> 46.193 ms, paired -36.32% (bootstrap 95% -38.63% to -34.69%), 31/31 candidate wins
+branch+call25k: 157.480 -> 107.354 ms, paired -31.60% (bootstrap 95% -34.21% to -30.21%), 30/31 candidate wins
+exact12k: 45.210 -> 21.137 ms, paired -55.20% (bootstrap 95% -55.87% to -52.92%), 31/31 candidate wins
+governed12k: 46.855 -> 33.416 ms, paired -30.19% (bootstrap 95% -33.56% to -26.31%), 31/31 candidate wins
+governed-spill: 33.150 -> 26.623 ms, paired -17.35% (bootstrap 95% -22.48% to -15.37%), 28/31 candidate wins
+json8k: 79.001 -> 69.051 ms, paired -11.31% (bootstrap 95% -14.55% to -10.40%), 30/31 candidate wins
+wide128: 66.801 -> 31.203 ms, paired -54.04% (bootstrap 95% -54.49% to -52.85%), 31/31 candidate wins
+wide1024: 76.148 -> 34.177 ms, paired -53.72% (bootstrap 95% -55.12% to -53.34%), 31/31 candidate wins
+wide4096: 104.804 -> 49.996 ms, paired -51.33% (bootstrap 95% -53.07% to -50.00%), 31/31 candidate wins
