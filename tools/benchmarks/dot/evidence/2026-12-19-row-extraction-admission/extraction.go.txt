@@ -1,0 +1,17 @@
+package compiler
+
+import "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+
+// A single extraction whose operands are leaves cannot contain a JSON,
+// divisor, or short-circuit expression. The caller has already performed
+// the lifetime, fraction, and live protection/extraction checks in order.
+func dotAtomicIndexShape(x *canonical.Expression) bool {
+	if x.Kind != canonical.StructuredExtractionExpression {
+		return false
+	}
+	l, r := x.Left, x.Right
+	return l != nil && r != nil &&
+		(l.Kind == canonical.IntegerExpression || l.Kind == canonical.ReferenceExpression) &&
+		r.Kind == canonical.ReferenceExpression &&
+		l.Left == nil && l.Right == nil && r.Left == nil && r.Right == nil
+}

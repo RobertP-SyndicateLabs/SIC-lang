@@ -1,0 +1,63 @@
+package compiler
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotRowAdmissionShape(t *testing.T) {
+	leaf := &canonical.Expression{Kind: canonical.ReferenceExpression}
+	atom := &canonical.Expression{Kind: canonical.IntegerExpression}
+	for _, shape := range []*canonical.Expression{
+		{Kind: canonical.StructuredExtractionExpression, Left: atom, Right: leaf},
+		{Kind: canonical.StructuredExtractionExpression, Left: leaf, Right: leaf},
+	} {
+		if !dotAtomicIndexShape(shape) {
+			t.Fatal("eligible extraction not selected")
+		}
+	}
+	for _, shape := range []*canonical.Expression{
+		{Kind: canonical.BinaryExpression, Left: atom, Right: leaf},
+		{Kind: canonical.StructuredExtractionExpression, Left: nil, Right: leaf},
+		{Kind: canonical.StructuredExtractionExpression, Left: atom, Right: atom},
+		{Kind: canonical.StructuredExtractionExpression, Left: atom, Right: &canonical.Expression{Kind: canonical.ReferenceExpression, Left: atom}},
+		{Kind: canonical.StructuredExtractionExpression, Left: &canonical.Expression{Kind: canonical.JSONInterpretationExpression, Right: leaf}, Right: leaf},
+	} {
+		if dotAtomicIndexShape(shape) {
+			t.Fatal("unsupported shape selected")
+		}
+	}
+}
+
+func TestDotRowAdmissionExtractRefusals(t *testing.T) {
+	prior := dotRowAdmission
+	defer func() { dotRowAdmission = prior }()
+	preamble := "SIGIL input BE INTERPRET \"[4]\" AS JSON TO YIELD LITANY\n"
+	for _, tc := range []struct{ stmt, want string }{
+		{"SAY: EXTRACT 0 FROM input TO YIELD INTEGER", "4\n"},
+		{"SAY: EXTRACT 1 FROM input TO YIELD INTEGER", "index_out_of_range"},
+		{"SAY: EXTRACT 0 FROM input TO YIELD TEXT", "member_domain_mismatch"},
+	} {
+		var baseline string
+		for _, enabled := range []bool{false, true} {
+			dotRowAdmission = enabled
+			var out bytes.Buffer
+			err := ExecuteCanonical(canonicalFixture(preamble+tc.stmt), profileName, &out)
+			got := out.String()
+			if err != nil {
+				got = err.Error() + "\n" + got
+			}
+			if !strings.Contains(got, tc.want) {
+				t.Fatalf("%s: got %s", tc.stmt, got)
+			}
+			if !enabled {
+				baseline = got
+			} else if got != baseline {
+				t.Fatalf("%q != %q", got, baseline)
+			}
+		}
+	}
+}

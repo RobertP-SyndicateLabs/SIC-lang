@@ -1,0 +1,10 @@
+=== RUN   TestDotRowAdmissionCount
+    dot_row_admission_count_test.go:25: allowance 0: 1 eligible extractions
+    dot_row_admission_count_test.go:25: allowance 17: 69 eligible extractions
+    dot_row_admission_count_test.go:25: allowance 128: 513 eligible extractions
+    dot_row_admission_count_test.go:25: allowance 256: 1025 eligible extractions
+    dot_row_admission_count_test.go:25: allowance 511: 2045 eligible extractions
+    dot_row_admission_count_test.go:25: allowance 512: 2049 eligible extractions
+--- PASS: TestDotRowAdmissionCount (0.03s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.035s

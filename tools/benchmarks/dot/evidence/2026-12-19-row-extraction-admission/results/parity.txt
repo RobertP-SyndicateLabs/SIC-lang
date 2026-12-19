@@ -1,0 +1,9 @@
+=== RUN   TestDotRowAdmissionExecutionParity
+--- PASS: TestDotRowAdmissionExecutionParity (0.32s)
+=== RUN   TestDotRowAdmissionShape
+--- PASS: TestDotRowAdmissionShape (0.00s)
+=== RUN   TestDotRowAdmissionExtractRefusals
+--- PASS: TestDotRowAdmissionExtractRefusals (0.00s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.07s)
+PASS
