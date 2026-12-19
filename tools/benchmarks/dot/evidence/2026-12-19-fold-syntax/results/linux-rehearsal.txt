@@ -1,0 +1,40 @@
+REPORT: <scratch>/report.log
+Sat Dec 19 15:29:02 UTC 2026
+go version go1.26.4 linux/amd64
+Python 3.12.16
+Host: linux/amd64 Target: linux/amd64 Machine: x86_64
+LINUX REHEARSAL ONLY
+Source: ba99d630ebacd4cf1457d02bc7451bf6f1d7da56 6c5244b19bb16b2c674bd2356681b7092a48416f
+=== RUN   TestDotDelayedSyntaxParity
+--- PASS: TestDotDelayedSyntaxParity (0.07s)
+=== RUN   TestDotDelayedSyntaxActivation
+--- PASS: TestDotDelayedSyntaxActivation (0.00s)
+PASS
+== Paired benchmark: 4 cache modes, 6 workloads, 11 blocks ==
+checksum-0 eager: 0.0206 -> 0.0227 ms, +10.48% paired, 4/11 wins; 25481 -> 25673 B/op; 84 -> 86 allocs/op
+checksum-0 repeat1: 0.0206 -> 0.0216 ms, +2.49% paired, 3/11 wins; 25481 -> 25481 B/op; 84 -> 84 allocs/op
+checksum-0 repeat16: 0.0206 -> 0.0211 ms, +5.38% paired, 5/11 wins; 25481 -> 25481 B/op; 84 -> 84 allocs/op
+checksum-0 repeat16 vs eager: -6.01% paired, 7/11 wins
+small eager: 0.1963 -> 0.1831 ms, -3.84% paired, 6/11 wins; 118139 -> 122788 B/op; 458 -> 469 allocs/op
+small repeat1: 0.1963 -> 0.1806 ms, -9.82% paired, 7/11 wins; 118139 -> 122788 B/op; 458 -> 469 allocs/op
+small repeat16: 0.1963 -> 0.1864 ms, -1.86% paired, 6/11 wins; 118139 -> 118139 B/op; 458 -> 458 allocs/op
+small repeat16 vs eager: -0.36% paired, 6/11 wins
+medium eager: 1.5518 -> 1.4309 ms, -5.95% paired, 8/11 wins; 417244 -> 421894 B/op; 2792 -> 2803 allocs/op
+medium repeat1: 1.5518 -> 1.4580 ms, -1.49% paired, 6/11 wins; 417244 -> 421892 B/op; 2792 -> 2803 allocs/op
+medium repeat16: 1.5518 -> 1.5133 ms, -5.42% paired, 9/11 wins; 417244 -> 421892 B/op; 2792 -> 2803 allocs/op
+medium repeat16 vs eager: +3.65% paired, 4/11 wins
+large eager: 5.5724 -> 5.5738 ms, -3.63% paired, 7/11 wins; 1357896 -> 1362544 B/op; 9720 -> 9731 allocs/op
+large repeat1: 5.5724 -> 5.2501 ms, -5.91% paired, 10/11 wins; 1357896 -> 1362542 B/op; 9720 -> 9731 allocs/op
+large repeat16: 5.5724 -> 5.4386 ms, -3.80% paired, 7/11 wins; 1357896 -> 1362543 B/op; 9720 -> 9731 allocs/op
+large repeat16 vs eager: -0.81% paired, 6/11 wins
+checksum-25000 eager: 37.0355 -> 34.5628 ms, -7.92% paired, 8/11 wins; 4025704 -> 4026826 B/op; 50089 -> 50096 allocs/op
+checksum-25000 repeat1: 37.0355 -> 35.3923 ms, -7.91% paired, 9/11 wins; 4025704 -> 4026218 B/op; 50089 -> 50094 allocs/op
+checksum-25000 repeat16: 37.0355 -> 34.7819 ms, -7.18% paired, 9/11 wins; 4025704 -> 4026218 B/op; 50089 -> 50094 allocs/op
+checksum-25000 repeat16 vs eager: -4.52% paired, 7/11 wins
+governed-12000 eager: 27.3996 -> 25.6086 ms, -4.65% paired, 8/11 wins; 4651165 -> 4652293 B/op; 72101 -> 72108 allocs/op
+governed-12000 repeat1: 27.3996 -> 26.7077 ms, -3.35% paired, 6/11 wins; 4651165 -> 4651685 B/op; 72101 -> 72106 allocs/op
+governed-12000 repeat16: 27.3996 -> 25.7538 ms, -8.12% paired, 11/11 wins; 4651165 -> 4651685 B/op; 72101 -> 72106 allocs/op
+governed-12000 repeat16 vs eager: -0.26% paired, 6/11 wins
+DOT_SYNTAX_LINUX_REHEARSAL_PASS
+REPORT: <scratch>/report.log
+RAW: <scratch>/delayed-raw.csv
