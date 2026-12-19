@@ -1,0 +1,246 @@
+package compiler
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+)
+
+type mixKind int
+
+const (
+	mixLedger mixKind = iota
+	mixSmall
+	mixWide
+)
+
+type mixSpec struct {
+	kind       mixKind
+	id, rounds int
+}
+type mixJob struct {
+	spec    mixSpec
+	ledger  tandemPrepared
+	matrix  matrixPlan
+	witness string
+}
+
+func newMixJob(s mixSpec) (mixJob, error) {
+	j := mixJob{spec: s}
+	var err error
+	if s.kind == mixLedger {
+		w := tandemInputFor(s.id, 3072, s.rounds)
+		j.ledger, err = prepareTandemLedger(w)
+		j.witness = w.witness()
+	} else {
+		bits := 128
+		if s.kind == mixWide {
+			bits = 1024
+		}
+		w := matrixInput{s.id, bits, s.rounds}
+		j.matrix, err = makeMatrixPlan(w)
+		j.witness = w.witness()
+	}
+	return j, err
+}
+
+// Freeze the rules before observing this run. These choose only a
+// replay layout, never admission, arithmetic, limits or cancellation.
+type mixMode int
+
+const (
+	mixReserve mixMode = iota
+	mixPrefix
+	mixLedgerOnly
+	mixShape
+)
+
+var mixModes = [...]string{"reserved", "prefix", "ledger-only", "shape"}
+
+func preferMixPrefix(kind mixKind, workers int, mode mixMode) bool {
+	switch mode {
+	case mixPrefix:
+		return true
+	case mixLedgerOnly:
+		return kind == mixLedger
+	case mixShape:
+		return kind == mixLedger || (kind == mixWide && workers > 1)
+	default:
+		return false
+	}
+}
+func (j mixJob) reference(ctx context.Context, limit int) tandemOutcome {
+	if j.spec.kind == mixLedger {
+		return j.ledger.run(ctx, false, limit)
+	}
+	return j.matrix.run(ctx, 0, limit, false)
+}
+func (j mixJob) run(ctx context.Context, workers int, mode mixMode, limit int) tandemOutcome {
+	prefix := preferMixPrefix(j.spec.kind, workers, mode)
+	if j.spec.kind == mixLedger {
+		if prefix {
+			return j.ledger.runKernel(ctx, true, false, false, false, 4, limit)
+		}
+		return j.ledger.runPaths(ctx, true, false, true, false, limit)
+	}
+	if prefix {
+		return j.matrix.run(ctx, 3, limit, false)
+	}
+	return j.matrix.run(ctx, 1, limit, false)
+}
+func TestDotMixedCheckpointBoundary(t *testing.T) {
+	kinds := []mixKind{mixLedger, mixSmall, mixWide}
+	ctx, cancel := newTrustedLedgerHost(context.Background())
+	defer cancel()
+	for _, kind := range kinds {
+		j, err := newMixJob(mixSpec{kind, 1, 4})
+		if err != nil {
+			t.Fatal(err)
+		}
+		success := j.reference(ctx, -1)
+		if success.err != "" || success.output != j.witness {
+			t.Fatalf("fixture: %+v", success)
+		}
+		for quota := 0; quota <= success.steps+1; quota++ {
+			want := j.reference(ctx, quota)
+			for mode := range mixModes {
+				for _, workers := range []int{1, 4} {
+					if got := j.run(ctx, workers, mixMode(mode), quota); got != want {
+						t.Fatalf("kind %d quota %d mode %s workers %d: got %+v want %+v", kind, quota, mixModes[mode], workers, got, want)
+					}
+				}
+			}
+		}
+		trace := &tandemCancel{Context: context.Background(), limit: 1000000}
+		j.reference(trace, -1)
+		for poll := 1; poll <= trace.count+1; poll++ {
+			ref := &tandemCancel{Context: context.Background(), limit: poll}
+			want := j.reference(ref, -1)
+			for mode := range mixModes {
+				alt := &tandemCancel{Context: context.Background(), limit: poll}
+				if got := j.run(alt, 4, mixMode(mode), -1); got != want || ref.count != alt.count {
+					t.Fatalf("kind %d poll %d mode %s: got %+v/%d want %+v/%d", kind, poll, mixModes[mode], got, alt.count, want, ref.count)
+				}
+			}
+		}
+	}
+
+	// Independent mixed jobs: a tight budget and a cancelled custom host
+	// fail in place without changing their ordered neighbors.
+	jobs := make([]mixJob, 9)
+	wants := make([]tandemOutcome, len(jobs))
+	for i := range jobs {
+		j, err := newMixJob(mixSpec{kinds[i%3], i, 4})
+		if err != nil {
+			t.Fatal(err)
+		}
+		jobs[i] = j
+		c, b := mixRunConditions(ctx, i)
+		wants[i] = j.reference(c, b)
+	}
+	for mode := range mixModes {
+		got := tandemBatch(len(jobs), 4, func(i int) tandemOutcome {
+			c, b := mixRunConditions(ctx, i)
+			return jobs[i].run(c, 4, mixMode(mode), b)
+		})
+		if !reflect.DeepEqual(got, wants) || got[2].err == "" || got[5].err == "" || got[2].output != "" || got[5].output != "" {
+			t.Fatalf("unordered or incorrect mixed outcomes mode %s", mixModes[mode])
+		}
+	}
+}
+func mixRunConditions(ctx context.Context, i int) (context.Context, int) {
+	if i == 2 {
+		return ctx, 25
+	}
+	if i == 5 {
+		return &tandemCancel{Context: ctx, limit: 23}, -1
+	}
+	return ctx, -1
+}
+
+type mixCase struct {
+	name    string
+	counts  [3]int
+	workers int
+}
+
+var mixCases = []mixCase{
+	{"balanced-serial", [3]int{4, 4, 4}, 1},
+	{"balanced-parallel", [3]int{4, 4, 4}, 4},
+	{"ledger-heavy", [3]int{8, 2, 2}, 4},
+	{"matrix-heavy", [3]int{2, 5, 5}, 4},
+}
+
+type mixMeasurement struct {
+	Case  string `json:"case"`
+	Mode  string `json:"mode"`
+	Block int    `json:"block"`
+	Ns    int64  `json:"ns"`
+}
+
+func TestDotMixedCheckpointTiming(t *testing.T) {
+	if os.Getenv("SIC_MIXED_CHECKPOINT_TIMING") != "1" {
+		t.Skip("timing only")
+	}
+	ctx, cancel := newTrustedLedgerHost(context.Background())
+	defer cancel()
+	var samples []mixMeasurement
+	for _, cs := range mixCases {
+		var jobs []mixJob
+		var wants []tandemOutcome
+		// Alternate workload families instead of sorting by layout.
+		n := cs.counts
+		for cycle := 0; len(jobs) < 12; cycle++ {
+			for k := mixLedger; k <= mixWide; k++ {
+				if n[k] == 0 {
+					continue
+				}
+				n[k]--
+				id := len(jobs)*2 + 1
+				rounds := 257 + ((id*43 + int(k)*71) % 503)
+				if k == mixLedger {
+					rounds = 4019 + ((id * 239) % 5993)
+				}
+				job, err := newMixJob(mixSpec{k, id, rounds})
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := job.reference(ctx, -1)
+				if want.err != "" || want.output != job.witness {
+					t.Fatalf("fixture %s job %d", cs.name, id)
+				}
+				jobs = append(jobs, job)
+				wants = append(wants, want)
+			}
+		}
+		for block := -1; block < 16; block++ {
+			for offset := range mixModes {
+				// Balanced fixed lane order: four rotations plus their reversals.
+				slot := offset
+				if (block/4)%2 != 0 {
+					slot = len(mixModes) - 1 - offset
+				}
+				mode := mixMode((block + 1 + slot) % len(mixModes))
+				for trial := 0; trial < 3; trial++ {
+					start := time.Now()
+					got := tandemBatch(len(jobs), cs.workers, func(i int) tandemOutcome {
+						return jobs[i].run(ctx, cs.workers, mode, wants[i].steps+64)
+					})
+					d := time.Since(start).Nanoseconds()
+					if !reflect.DeepEqual(got, wants) {
+						t.Fatalf("timing parity case %s mode %s", cs.name, mixModes[mode])
+					}
+					if block >= 0 {
+						samples = append(samples, mixMeasurement{cs.name, mixModes[mode], block, d})
+					}
+				}
+			}
+		}
+	}
+	raw, _ := json.Marshal(samples)
+	fmt.Printf("TIMED=%s\n", raw)
+}

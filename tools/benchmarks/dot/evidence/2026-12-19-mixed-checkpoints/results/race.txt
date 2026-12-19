@@ -1,0 +1,4 @@
+=== RUN   TestDotMixedCheckpointBoundary
+--- PASS: TestDotMixedCheckpointBoundary (3.12s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	4.136s
