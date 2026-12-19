@@ -1106,6 +1106,7 @@ func (e *canonicalExecutor) instruction(
 	case canonical.Iteration:
 		incoming := e.controlObservation
 		converges := observationPassageConverges(instruction.Body)
+		needsFrame := canonicalLoopNeedsFrame(instruction.Body)
 		for {
 			// Empty bodies cannot bypass the step guard.
 			e.tick(instruction.Span)
@@ -1128,7 +1129,7 @@ func (e *canonicalExecutor) instruction(
 
 			result := e.passage(
 				instruction.Body,
-				newCanonicalFrame(frame),
+				canonicalIterationFrame(frame, needsFrame),
 			)
 
 			if result.returned {
