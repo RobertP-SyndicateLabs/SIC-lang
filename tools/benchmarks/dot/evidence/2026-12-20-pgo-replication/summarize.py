@@ -32,7 +32,10 @@ for session in range(1,4):
         if len(selected)!=(21 if case=="prepared" else 11):
             raise RuntimeError(("missing pairs",session,case,selected))
         groups[session,case]={l:[rows[session,case,b,l] for b in sorted(selected)] for l in lanes}
-print(f"validated {len(rows)} raw rows across three sessions; CPUs {cpus}")
+if any(c < 0 for c in cpus) and cpus != [-1, -1, -1]:
+    raise RuntimeError(("invalid managed affinity marker", cpus))
+affinity = "Android-managed affinity" if cpus == [-1, -1, -1] else f"CPUs {cpus}"
+print(f"validated {len(rows)} raw rows across three sessions; {affinity}")
 aggregate={}
 for case in cases:
     print(f"\n{case} (negative means shorter time):")

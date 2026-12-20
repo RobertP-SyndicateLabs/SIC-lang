@@ -20,12 +20,12 @@ case "$mode:$host" in
 esac
 test "$(go env GOVERSION)" = go1.26.4
 if [[ "$mode" == fold ]]; then
-    cores=( "$(python3 -c 'import os; print(sorted(os.sched_getaffinity(0))[-1])')" )
-    cores+=("${cores[0]}" "${cores[0]}")
+    # Android may change the allowed CPU mask after a successful preflight.
+    cores=(android-managed)
 else
     cores=("${4:-1}" "${5:-3}" "${6:-7}")
+    for cpu in "${cores[@]}"; do taskset -c "$cpu" true; done
 fi
-for cpu in "${cores[@]}"; do taskset -c "$cpu" true; done
 w="$(mktemp -d "${TMPDIR:-$HOME}/sic-pgo-native.XXXXXXXX")"
 report="$w/report.log"
 echo "REPORT: $report"

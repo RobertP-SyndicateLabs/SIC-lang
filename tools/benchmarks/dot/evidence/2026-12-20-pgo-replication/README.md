@@ -9,8 +9,11 @@ or maintained build changes. The fresh profile is collected locally
 in each run and is not transferred from Linux to Android.
 
 The Fold runner verifies the pinned checkout commit and tree, requires
-a clean checkout and native Android ARM64, and uses the highest
-numbered CPU available to the Termux process for all three sessions.
+a clean checkout and native Android ARM64. Android manages CPU
+placement for training and all three timing sessions (one Go worker
+per sample). The report prints allowed CPU masks at session boundaries;
+CSV CPU -1 denotes managed affinity. Interpret native intervals as
+unbound, interleaved evidence, not fixed-core measurements.
 It runs full PGO tests, vet, H71/H7 checks, 56 CLI comparisons, and
 36 cancellation/output/error fingerprints before reporting performance.
 The race suite is not run on Android. On Linux it runs the focused
@@ -21,7 +24,7 @@ From a clean pinned checkout, use
 Use `linux 1 3 7` for the Linux rehearsal with those permitted CPU IDs.
 Use the full reviewed revision and tree when handing off native
 qualification. No download other than the clone is needed for a
-Termux installation with matching Go, Python, git, and taskset.
+Termux installation with matching Go, Python, and git.
 
 ## Linux replication
 
@@ -50,3 +53,13 @@ build change or integration is implied.
 
 [Linux report](results/linux-report.txt) · raw sessions
 [1](results/session-1.csv), [2](results/session-2.csv), [3](results/session-3.csv).
+
+### Fold affinity correction
+
+The first native attempt authenticated the exact checkout but stopped
+at the first training program when Android rejected the request to
+pin CPU 7. No native timing or parity result was produced. The runner
+now avoids `taskset` altogether on Fold, not just on training, so the
+two native builds are interleaved under the same scheduler policy.
+Linux remains pinned. No changes to runtime, the workloads, training
+corpus, or parity checks.

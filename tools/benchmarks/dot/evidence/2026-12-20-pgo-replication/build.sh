@@ -11,6 +11,12 @@ test "$(go env GOVERSION)" = go1.26.4
 arch="$(go env GOOS)/$(go env GOARCH)"
 case "$arch" in linux/amd64|android/arm64) ;; *) exit 2 ;; esac
 test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = "$arch"
+pin=()
+if [[ "$arch" == linux/amd64 ]]; then
+    pin=(taskset -c "$2")
+else
+    test "$2" = android-managed
+fi
 w="$(mkdir -p "$1"; cd "$1"; pwd)"
 export SIC_CAPACITY_PROFILE_ROOT="$repo" SIC_ROW_PROFILE_FIXTURES="$w/fixtures.json"
 python3 -B -O "$d/../2026-12-19-policy-row-profile/fixtures.py" "$w/fixtures.json"
@@ -29,7 +35,7 @@ profiles=()
 for name in json-8000 governed-spill fraction-12000 decision-5000; do
     printf 'TRAIN %s: ' "$name"
     sha256sum "$repo/tools/benchmarks/dot/evidence/2026-12-18-cumulative/sentinels/cases/$name.sic" | cut -d' ' -f1
-    GOMAXPROCS=1 SIC_SMALL_SENTINEL="$name" taskset -c "$2" "$w/base.test" -test.run='^$' \
+    GOMAXPROCS=1 SIC_SMALL_SENTINEL="$name" "${pin[@]}" "$w/base.test" -test.run='^$' \
         -test.bench='^BenchmarkDotSmallIntSentinel$' -test.benchtime=2s -test.cpuprofile="$w/$name.pprof"
     profiles+=("$w/$name.pprof")
 done

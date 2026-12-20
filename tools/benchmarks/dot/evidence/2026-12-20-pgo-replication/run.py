@@ -2,8 +2,10 @@ import csv, json, os, random, re, subprocess, sys, time
 from pathlib import Path
 
 w = Path(sys.argv[1]).resolve(strict=True)
-cores = [int(arg) for arg in sys.argv[2:]]
-if len(cores) != 3 or len(set(cores)) not in (1, 3) or not set(cores) <= os.sched_getaffinity(0):
+managed = sys.argv[2:] == ["android-managed"]
+cores = [-1] * 3 if managed else [int(arg) for arg in sys.argv[2:]]
+if not managed and (len(cores) != 3 or len(set(cores)) not in (1, 3)
+                    or not set(cores) <= os.sched_getaffinity(0)):
     raise ValueError("three permitted CPU IDs required: all equal or all distinct")
 env = {k:v for k,v in os.environ.items() if not k.startswith("SIC_DOT_")}
 env["GOMAXPROCS"] = "1"
@@ -26,7 +28,7 @@ fresh = {
     "fresh-launch": (sentinels/"checksum-0.sic", b"37\n"),
 }
 def prefix(cpu):
-    return ["taskset", "-c", str(cpu)]
+    return [] if managed else ["taskset", "-c", str(cpu)]
 for lane in lanes:
     text = subprocess.check_output(prefix(cores[0])+[str(w/f"{lane}.test"),"-test.run=^TestH8GSourceFingerprints$","-test.v"],
                                    env=env,text=True,timeout=40)
@@ -56,6 +58,8 @@ def sample(cpu, case, lane):
     return m.groups()
 
 for session,cpu in enumerate(cores,1):
+    if managed:
+        print(f"session {session} allowed CPUs before: {sorted(os.sched_getaffinity(0))}", flush=True)
     rng = random.Random(94291+179*session)
     secondary = set(rng.sample(range(21),11))
     with (w/f"session-{session}.csv").open("w",newline="") as f:
@@ -69,4 +73,6 @@ for session,cpu in enumerate(cores,1):
                 measurement = sample(cpu,case,lane)
                 if block >= 0:
                     writer.writerow((session,cpu,block,case,lane,*measurement))
-    print(f"session {session}/3 complete (CPU {cpu})",flush=True)
+    if managed:
+        print(f"session {session} allowed CPUs after: {sorted(os.sched_getaffinity(0))}", flush=True)
+    print(f"session {session}/3 complete ({'Android-managed' if managed else f'CPU {cpu}'})",flush=True)
