@@ -1,0 +1,12 @@
+policy-full default: clean 6.731 ms / 9737 allocs; off 6.837 ms / 9737 allocs; private 6.369 ms / 9737 allocs
+  private vs clean: -6.88% [-13.32%, -2.68%], 14/19 wins
+  private vs off: -5.53% [-8.35%, -0.41%], 14/19 wins
+policy-full 7: clean 6.618 ms / 9737 allocs; off 6.706 ms / 9737 allocs; private 6.215 ms / 9737 allocs
+  private vs clean: -9.24% [-11.72%, -3.08%], 17/19 wins
+  private vs off: -11.08% [-14.61%, -4.69%], 15/19 wins
+policy-prepared default: clean 6.474 ms / 9456 allocs; off 6.466 ms / 9456 allocs; private 6.035 ms / 9456 allocs
+  private vs clean: -6.92% [-9.85%, -3.83%], 15/19 wins
+  private vs off: -5.41% [-15.59%, +1.23%], 13/19 wins
+policy-prepared 7: clean 6.463 ms / 9456 allocs; off 6.428 ms / 9456 allocs; private 5.928 ms / 9456 allocs
+  private vs clean: -4.41% [-8.34%, -1.27%], 15/19 wins
+  private vs off: -5.52% [-9.47%, -2.20%], 14/19 wins

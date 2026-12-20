@@ -1,0 +1,21 @@
+package compiler
+
+import (
+    "bytes"
+    "testing"
+)
+
+var dotPrivateCaptures, dotPrivateVisibilityReads int
+
+func TestDotPrivateReadCounts(t *testing.T) {
+    if !dotPrivateReads {t.Fatal("enable private read lane")}
+    for _, f := range rowProfileFixtures(t) {
+        dotPrivateCaptures,dotPrivateVisibilityReads=0,0
+        var b bytes.Buffer
+        err:=ExecuteCanonical(f.Source,profileName,&b)
+        if rowProfileStatus(err)!=f.Status || b.String()!=f.Output {t.Fatal(f.Limit,err,b.String())}
+        if f.Limit==512 && (dotPrivateCaptures==0||dotPrivateVisibilityReads==0) {t.Fatal("no fast read activation")}
+        t.Logf("allowance=%d capture=%d visibility=%d total=%d",f.Limit,dotPrivateCaptures,
+            dotPrivateVisibilityReads,dotPrivateCaptures+dotPrivateVisibilityReads)
+    }
+}

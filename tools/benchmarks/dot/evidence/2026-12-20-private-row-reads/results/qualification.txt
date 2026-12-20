@@ -1,0 +1,3 @@
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.030s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	21.635s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.605s

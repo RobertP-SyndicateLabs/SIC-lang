@@ -1,0 +1,83 @@
+package compiler
+
+import (
+    "bytes"
+    "context"
+    "fmt"
+    "sync"
+    "testing"
+
+    "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotRowPrivateEligibility(t *testing.T) {
+    f:=rowProfileFixtures(t)[5]
+    m,err:=canonical.Check(f.Source,profileName)
+    if err!=nil {t.Fatal(err)}
+    hits:=0
+    for _,w:=range m.Works {
+        for _,x:=range w.Body {
+            if x.Kind==canonical.Iteration && dotPrivateBody(x.Body) { hits++ }
+        }
+    }
+    if hits!=1 {t.Fatal("expected eligible capacity loop",hits)}
+    for _,kind:= range []canonical.InstructionKind{canonical.Invocation,canonical.Suspension,canonical.Communication,
+        canonical.DiagnosticObservation,canonical.LifetimeBlock,canonical.ChamberBlock,canonical.AltarBlock,
+        canonical.OmenBlock,canonical.WeaveBlock,canonical.ChoirBlock,canonical.Iteration} {
+        if dotPrivateBody([]canonical.Instruction{{Kind:kind}}) {t.Fatal(kind)}
+    }
+    for _,kind:=range []canonical.ExpressionKind{canonical.ObservationExpression,canonical.FractionExpression,
+        canonical.JSONInterpretationExpression} {
+        if dotPrivateBody([]canonical.Instruction{{Kind:canonical.Establishment,Expression:&canonical.Expression{Kind:kind}}}) {t.Fatal(kind)}
+    }
+    parent:=newCanonicalFrame(nil)
+    frame:=dotIterationStorage(parent,true,false,true)
+    if frame==parent || !frame.sigils.dotOwnedRow || parent.sigils.dotOwnedRow {t.Fatal("bad ownership")}
+    storeSigilBinding(parent.sigils,"x",canonicalEntry(valueFromInt64(4)),true)
+    if _,ok,p:=readSigilBinding(frame.sigils,"x");ok||p {t.Fatal("bad local miss")}
+    storeSigilBinding(frame.sigils,"x",sigilEntry{raw:""},false)
+    if v,ok,p:=readSigilBinding(frame.sigils,"x");!ok||p||v.raw!="" {t.Fatal("bad empty shadow",v,ok,p)}
+    storeSigilBinding(frame.sigils,"x",canonicalEntry(valueFromInt64(8)),true)
+    if _,ok,p:=readSigilBinding(frame.sigils,"x");!ok||!p {t.Fatal("bad protected transition")}
+    if frame.sigils.markerFree {t.Fatal("protected table remained marker free")}
+}
+
+func TestDotRowPrivateParity(t *testing.T) {
+    initial:=dotPrivateReads
+    defer func(){dotPrivateReads=initial}()
+    for _,f:=range rowProfileFixtures(t) {
+        m,err:=canonical.Check(f.Source,profileName)
+        if err!=nil {t.Fatal(err)}
+        for _,at:=range []int{1,17,300,3500,9000,1000000} {
+            run:=func(enabled bool)(string,string,int){
+                dotPrivateReads=enabled
+                c:=&capacityProfileCancel{Context:context.Background(),at:at}
+                var out bytes.Buffer
+                err:=profilePrepared(c,m,&out)
+                return fmt.Sprint(err),out.String(),c.n
+            }
+            a,b,c:=run(false)
+            x,y,z:=run(true)
+            if a!=x||b!=y||c!=z {t.Fatal(f.Limit,at,a,b,c,x,y,z)}
+        }
+    }
+}
+
+func TestDotRowPrivateConcurrent(t *testing.T) {
+    if !dotPrivateReads {t.Skip("private lane disabled")}
+    f:=rowProfileFixtures(t)[5]
+    m,err:=canonical.Check(f.Source,profileName)
+    if err!=nil {t.Fatal(err)}
+    var wg sync.WaitGroup
+    for i:=0;i<8;i++ {
+        wg.Go(func(){
+            for j:=0;j<3;j++ {
+                var out bytes.Buffer
+                if err:=profilePrepared(context.Background(),m,&out);err!=nil||out.String()!=f.Output {
+                    t.Error(err,out.String())
+                }
+            }
+        })
+    }
+    wg.Wait()
+}

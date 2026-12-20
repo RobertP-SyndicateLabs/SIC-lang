@@ -1,0 +1,10 @@
+=== RUN   TestDotPrivateReadCounts
+    dot_private_count_test.go:17: allowance=0 capture=1 visibility=4 total=5
+    dot_private_count_test.go:17: allowance=17 capture=600 visibility=1385 total=1985
+    dot_private_count_test.go:17: allowance=128 capture=4520 visibility=10430 total=14950
+    dot_private_count_test.go:17: allowance=256 capture=8972 visibility=20862 total=29834
+    dot_private_count_test.go:17: allowance=511 capture=17922 visibility=41745 total=59667
+    dot_private_count_test.go:17: allowance=512 capture=17957 visibility=41824 total=59781
+--- PASS: TestDotPrivateReadCounts (0.02s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.024s
