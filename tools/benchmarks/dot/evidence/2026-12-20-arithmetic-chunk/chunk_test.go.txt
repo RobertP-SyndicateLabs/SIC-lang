@@ -1,0 +1,132 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotArithmeticChunkAudit(t *testing.T) {
+	for _, f := range rowProfileFixtures(t) {
+		before := dotChunkHits
+		var out bytes.Buffer
+		err := ExecuteCanonical(f.Source, profileName, &out)
+		if rowProfileStatus(err) != f.Status || out.String() != f.Output {
+			t.Fatal(f.Limit, out.String(), err)
+		}
+		n := dotChunkHits - before
+		if n != f.Limit {
+			t.Fatalf("allowance %d: want %d chunks; got %d", f.Limit, f.Limit, n)
+		}
+		t.Logf("allowance=%d chunks=%d", f.Limit, n)
+	}
+}
+
+func TestDotArithmeticChunkBoundaries(t *testing.T) {
+	ref := func(n string) *canonical.Expression {
+		return &canonical.Expression{Kind: canonical.ReferenceExpression, Value: n}
+	}
+	lit := func(v string) *canonical.Expression {
+		return &canonical.Expression{Kind: canonical.IntegerExpression, Value: v}
+	}
+	makeRoot := func(multiplier string) *canonical.Expression {
+		return &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpGreaterEqual, Right: ref("reserve"),
+			Left: &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpSubtract, Right: ref("requested"),
+				Left: &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpMultiply, Left: ref("capacity"), Right: lit(multiplier)}}}
+	}
+	meta := newObservationMetadata("SIMULATED", time.Unix(1000, 0), time.Second, true)
+	sibling := newObservationMetadata("SIMULATED", time.Unix(2000, 0), time.Second, true)
+	for _, which := range []string{"ordinary", "observed", "protected", "shadowed", "wide", "overflow", "missing", "type"} {
+		multiplier := "27720"
+		stored := valueFromInt64(12)
+		switch which {
+		case "observed", "protected":
+			stored.observation = meta
+		case "wide", "overflow":
+			x, err := parseInteger("1" + strings.Repeat("0", 1050))
+			if err != nil {
+				t.Fatal(err)
+			}
+			stored = valueFromInteger(x)
+			if which == "overflow" {
+				multiplier = "1" + strings.Repeat("0", 19000)
+			}
+		case "type":
+			stored = valueFromText("not an integer")
+		}
+		for _, byQuota := range []bool{false, true} {
+			for at := 1; at <= 10; at++ {
+				compare := func(owned bool) (fingerprint string, out sicValue) {
+					poll, allowance := at, 9
+					if byQuota {
+						poll, allowance = 100, at-1
+					}
+					ctx := &capacityProfileCancel{Context: context.Background(), at: poll}
+					e := &canonicalExecutor{name: which, lifetime: newExecutionLifetime(ctx), ownsCheckedTree: owned, boundedSteps: true, stepAllowance: allowance}
+					outer := newCanonicalFrame(nil)
+					frame := newCanonicalFrame(outer)
+					if which != "missing" {
+						storeSigilBinding(outer.sigils, "capacity", canonicalEntry(stored), which == "protected" || which == "shadowed")
+					}
+					if which == "shadowed" {
+						storeSigilBinding(frame.sigils, "capacity", canonicalEntry(valueFromInt64(12)), false)
+					}
+					requested := valueFromInt64(450)
+					if which == "observed" {
+						requested.observation = sibling
+					}
+					storeSigilBinding(frame.sigils, "requested", canonicalEntry(requested), false)
+					storeSigilBinding(frame.sigils, "reserve", canonicalEntry(valueFromInt64(90)), false)
+					tainted := false
+					// Exercise the expression wrapper with an existing outer accumulator.
+					e.expressionObservation = sibling
+					defer func() {
+						failure := recover()
+						if failure != nil {
+							abort, ok := failure.(canonicalAbort)
+							if !ok {
+								panic(failure)
+							}
+							failure = abort.err.Error()
+						}
+						fingerprint = fmt.Sprintf("%v|%d|%d|%v|%#v|%#v|%#v|%#v", failure, e.steps, ctx.n, tainted, out.observation, e.observation, e.expressionObservation, e.reachabilityObservation)
+					}()
+					root := makeRoot(multiplier)
+					var mark func(*canonical.Expression)
+					pos := 0
+					mark = func(n *canonical.Expression) {
+						if n == nil {
+							return
+						}
+						pos++
+						n.Span.Start = canonical.Position{Line: pos, Column: 1}
+						mark(n.Left)
+						mark(n.Right)
+					}
+					mark(root)
+					// This internal fixture compares dispatch only. Runtime admission
+					// remains at evaluateOutcome and is exercised by CLI parity.
+					out = e.expressionValue(root, frame, &tainted)
+					return
+				}
+				before := dotChunkHits
+				a, x := compare(false)
+				if which == "overflow" && at == 10 && !strings.Contains(a, "C1-R001") {
+					t.Fatalf("overflow not exercised: %s", a)
+				}
+				if dotChunkHits != before {
+					t.Fatal("unowned tree entered chunk")
+				}
+				b, y := compare(true)
+				if a != b || x.kind != y.kind || x.kind != 0 && !x.identical(y) {
+					t.Fatalf("%s poll=%d: generic %s; chunk %s", which, at, a, b)
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,69 @@
+
+// chunkShape recognizes just ((atom * atom) - atom) >= atom. A chunk never
+// skips a leaf dispatch, admits consequences, or moves a lifetime poll.
+func chunkShape(root *canonical.Expression) (sub, mul *canonical.Expression) {
+    atom := func(x *canonical.Expression) bool {
+        return x != nil && (x.Kind == canonical.ReferenceExpression || x.Kind == canonical.IntegerExpression)
+    }
+    sub = root.Left
+    if sub == nil || sub.Kind != canonical.BinaryExpression || sub.Operator != canonical.OpSubtract {
+        return nil, nil
+    }
+    mul = sub.Left
+    if mul == nil || mul.Kind != canonical.BinaryExpression || mul.Operator != canonical.OpMultiply ||
+        !atom(mul.Left) || !atom(mul.Right) || !atom(sub.Right) || !atom(root.Right) {
+        return nil, nil
+    }
+    return sub, mul
+}
+
+func (e *canonicalExecutor) evalArithmeticChunk(root, sub, mul *canonical.Expression, frame *canonicalFrame, tainted *bool) sicValue {
+    // dot-hit
+    // The comparison's charge and wrapper are still handled by the caller.
+    // Both fused nodes are first children: the observation accumulator on
+    // entry to each is nil. Their normal unwind merges with nil, an identity.
+    e.charge(canonicalExpressionCharge, sub.Span)
+    e.charge(canonicalExpressionCharge, mul.Span)
+    a := e.expressionValue(mul.Left, frame, tainted)
+    b := e.expressionValue(mul.Right, frame, tainted)
+    var product sicValue
+    if a.kind == valueInteger && b.kind == valueInteger {
+        x := e.integer(a, mul.Left.Span)
+        y := e.integer(b, mul.Right.Span)
+        result, err := x.mul(y)
+        product = e.integerResult(result, err, mul.Span)
+    } else {
+        product = e.binaryOperands(mul, a, b, tainted)
+    }
+    product = e.finishChunkNode(mul, product)
+
+    requested := e.expressionValue(sub.Right, frame, tainted)
+    var difference sicValue
+    if product.kind == valueInteger && requested.kind == valueInteger {
+        x := e.integer(product, sub.Left.Span)
+        y := e.integer(requested, sub.Right.Span)
+        result, err := x.sub(y)
+        difference = e.integerResult(result, err, sub.Span)
+    } else {
+        difference = e.binaryOperands(sub, product, requested, tainted)
+    }
+    difference = e.finishChunkNode(sub, difference)
+
+    reserve := e.expressionValue(root.Right, frame, tainted)
+    if difference.kind == valueInteger && reserve.kind == valueInteger {
+        a := e.integer(difference, root.Left.Span)
+        b := e.integer(reserve, root.Right.Span)
+        return valueFromBoolean(a.cmp(b) >= 0)
+    }
+    return e.binaryOperands(root, difference, reserve, tainted)
+}
+
+// Same completion order as expressionValue, whose nil-parent merge is an
+// identity. Never memoize values, metadata or a binding's protection flag.
+func (e *canonicalExecutor) finishChunkNode(expression *canonical.Expression, value sicValue) sicValue {
+    e.retainExpressionConsequence(expression, e.expressionObservation)
+    value.observation = combineObservationMetadata(e.expressionObservation, value.observation)
+    e.expressionObservation = value.observation
+    e.observation = combineObservationMetadata(e.observation, value.observation)
+    return value
+}
