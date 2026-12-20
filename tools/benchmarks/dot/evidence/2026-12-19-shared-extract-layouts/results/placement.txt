@@ -1,0 +1,6 @@
+clean-default 7362e0 github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+overlay-default 7362e0 github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+clean-7 51fce0 github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+overlay-7 8074e0 github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+clean-23 70ea20 github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+overlay-23 584680 github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences

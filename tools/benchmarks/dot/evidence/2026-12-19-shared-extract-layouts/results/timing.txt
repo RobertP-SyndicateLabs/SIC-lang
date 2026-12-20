@@ -1,0 +1,45 @@
+row-512 default: clean 5.709 ms / 9735 allocs; off 5.751 ms / 9735 allocs; syntax 5.684 ms / 9735 allocs; shared 5.618 ms / 9735 allocs
+  shared vs clean: -0.35% [-1.79%, +5.62%], 7/13 wins
+  shared vs off: -1.72% [-2.35%, +2.86%], 8/13 wins
+  shared vs syntax: -0.68% [-3.15%, +1.93%], 8/13 wins
+  syntax vs off: -1.22% [-4.40%, +2.87%], 7/13 wins
+row-512 7: clean 5.814 ms / 9735 allocs; off 5.921 ms / 9735 allocs; syntax 5.670 ms / 9735 allocs; shared 5.568 ms / 9735 allocs
+  shared vs clean: -3.57% [-8.23%, -2.65%], 11/13 wins
+  shared vs off: -6.26% [-6.74%, -4.25%], 12/13 wins
+  shared vs syntax: -1.77% [-3.61%, +0.63%], 9/13 wins
+  syntax vs off: -3.52% [-5.04%, -1.04%], 12/13 wins
+row-512 23: clean 5.766 ms / 9735 allocs; off 5.748 ms / 9735 allocs; syntax 5.747 ms / 9735 allocs; shared 5.676 ms / 9735 allocs
+  shared vs clean: -2.70% [-7.36%, +1.21%], 9/13 wins
+  shared vs off: -3.99% [-4.81%, -0.04%], 10/13 wins
+  shared vs syntax: -2.70% [-5.50%, -1.24%], 11/13 wins
+  syntax vs off: -1.33% [-2.06%, +3.10%], 7/13 wins
+checksum-25000 default: clean 35.334 ms / 50089 allocs; off 34.803 ms / 50089 allocs; syntax 35.047 ms / 50089 allocs; shared 35.014 ms / 50089 allocs
+  shared vs clean: -1.69% [-3.29%, -0.30%], 10/13 wins
+  shared vs off: +1.00% [+0.15%, +2.95%], 3/13 wins
+  shared vs syntax: -0.02% [-1.49%, +2.04%], 7/13 wins
+  syntax vs off: +2.21% [-1.41%, +4.45%], 4/13 wins
+checksum-25000 7: clean 35.699 ms / 50089 allocs; off 35.785 ms / 50089 allocs; syntax 36.048 ms / 50089 allocs; shared 35.957 ms / 50089 allocs
+  shared vs clean: +1.07% [-0.42%, +4.49%], 5/13 wins
+  shared vs off: +2.53% [-2.11%, +6.00%], 5/13 wins
+  shared vs syntax: +0.59% [-3.79%, +1.97%], 5/13 wins
+  syntax vs off: +1.28% [-1.80%, +3.70%], 4/13 wins
+checksum-25000 23: clean 35.919 ms / 50089 allocs; off 35.326 ms / 50089 allocs; syntax 35.231 ms / 50089 allocs; shared 35.240 ms / 50089 allocs
+  shared vs clean: -1.89% [-4.62%, +4.26%], 8/13 wins
+  shared vs off: -0.98% [-6.25%, +2.75%], 8/13 wins
+  shared vs syntax: +1.23% [-2.13%, +8.50%], 6/13 wins
+  syntax vs off: +0.65% [-2.07%, +2.09%], 5/13 wins
+governed-12000 default: clean 24.914 ms / 72101 allocs; off 25.045 ms / 72101 allocs; syntax 25.015 ms / 72101 allocs; shared 25.223 ms / 72101 allocs
+  shared vs clean: -0.29% [-3.18%, +4.32%], 7/13 wins
+  shared vs off: +0.19% [-4.38%, +4.98%], 6/13 wins
+  shared vs syntax: +0.01% [-1.57%, +2.45%], 6/13 wins
+  syntax vs off: -0.12% [-2.05%, +2.08%], 7/13 wins
+governed-12000 7: clean 25.235 ms / 72101 allocs; off 25.665 ms / 72101 allocs; syntax 25.379 ms / 72101 allocs; shared 25.659 ms / 72101 allocs
+  shared vs clean: +2.07% [-1.23%, +7.33%], 4/13 wins
+  shared vs off: +0.05% [-1.67%, +4.28%], 6/13 wins
+  shared vs syntax: +1.37% [-2.81%, +7.90%], 4/13 wins
+  syntax vs off: -0.09% [-1.94%, +2.87%], 7/13 wins
+governed-12000 23: clean 25.810 ms / 72101 allocs; off 25.652 ms / 72101 allocs; syntax 25.502 ms / 72101 allocs; shared 25.545 ms / 72101 allocs
+  shared vs clean: +0.03% [-1.87%, +2.12%], 6/13 wins
+  shared vs off: -2.07% [-4.32%, +1.49%], 8/13 wins
+  shared vs syntax: -1.49% [-4.87%, +2.52%], 8/13 wins
+  syntax vs off: -1.27% [-4.96%, +1.59%], 9/13 wins

@@ -1,0 +1,27 @@
+=== Layout default ===
+=== RUN   TestDotSharedPreflightMatrix
+    dot_batch_guard_test.go:83: 864 preflight result/poll comparisons
+--- PASS: TestDotSharedPreflightMatrix (0.00s)
+=== RUN   TestDotRowAdmissionExecutionParity
+--- PASS: TestDotRowAdmissionExecutionParity (0.30s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.07s)
+PASS
+=== Layout 7 ===
+=== RUN   TestDotSharedPreflightMatrix
+    dot_batch_guard_test.go:83: 864 preflight result/poll comparisons
+--- PASS: TestDotSharedPreflightMatrix (0.00s)
+=== RUN   TestDotRowAdmissionExecutionParity
+--- PASS: TestDotRowAdmissionExecutionParity (0.31s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.07s)
+PASS
+=== Layout 23 ===
+=== RUN   TestDotSharedPreflightMatrix
+    dot_batch_guard_test.go:83: 864 preflight result/poll comparisons
+--- PASS: TestDotSharedPreflightMatrix (0.00s)
+=== RUN   TestDotRowAdmissionExecutionParity
+--- PASS: TestDotRowAdmissionExecutionParity (0.32s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
