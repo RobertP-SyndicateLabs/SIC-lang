@@ -1,0 +1,126 @@
+Sun Dec 20 23:00:09 UTC 2026
+go version go1.26.4 linux/amd64
+Python 3.12.16
+MODE: linux HOST: linux/amd64 TARGET: linux/amd64 CGO: 1
+REVISION: 342f2330d7c1935707106d80ae9225aee8d6e17d
+TREE: 1c83469b3fb8e02167b41a7af51556ecb0119e86
+CPUS: 1 3 7
+TRAIN json-8000: df4cb8c5fbb3c8670250c4675d455732a1d75dc99101ad7131ab479069e33d7d
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	      43	  60125826 ns/op	30828213 B/op	  536100 allocs/op
+PASS
+TRAIN governed-spill: ebc580d95fd6ca452069a3e55a69004c120034feec18902375dc486f054ec7f0
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	     136	  17334327 ns/op	 6571561 B/op	   72107 allocs/op
+PASS
+TRAIN fraction-12000: 58483e03cd69cf5053dc83c995be533ad335392f9124bcd5752f98a194ca6e44
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	     168	  14285186 ns/op	 2330083 B/op	   36092 allocs/op
+PASS
+TRAIN decision-5000: 414cb7770183716af45b8b365caaf08952a4e6111166064de5f88611c6de91b6
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	     133	  18199899 ns/op	 5088528 B/op	   60154 allocs/op
+PASS
+File: base.test
+Build ID: ef345e0942dd48d6c9db683b34600a6c8f8633c7
+Type: cpu
+Time: 2026-12-20 18:00:22 EST
+Duration: 9.88s, Total samples = 9800ms (99.20%)
+Showing nodes accounting for 5540ms, 56.53% of 9800ms total
+Dropped 194 nodes (cum <= 49ms)
+Showing top 20 nodes out of 146
+      flat  flat%   sum%        cum   cum%
+     790ms  8.06%  8.06%     4550ms 46.43%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     500ms  5.10% 13.16%     2260ms 23.06%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+     480ms  4.90% 18.06%     4840ms 49.39%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     470ms  4.80% 22.86%     9750ms 99.49%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     410ms  4.18% 27.04%      410ms  4.18%  aeshashbody
+     380ms  3.88% 30.92%      480ms  4.90%  context.(*cancelCtx).Err
+     270ms  2.76% 33.67%     9750ms 99.49%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+     260ms  2.65% 36.33%     5880ms 60.00%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+     240ms  2.45% 38.78%      240ms  2.45%  runtime.memclrNoHeapPointers
+     210ms  2.14% 40.92%      690ms  7.04%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     210ms  2.14% 43.06%      210ms  2.14%  sync/atomic.(*Int32).Add (inline)
+     180ms  1.84% 44.90%      990ms 10.10%  runtime.mallocgcSmallScanNoHeader
+     180ms  1.84% 46.73%      210ms  2.14%  runtime.tryDeferToSpanScan
+     150ms  1.53% 48.27%      690ms  7.04%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+     150ms  1.53% 49.80%      830ms  8.47%  runtime.mapaccess2_faststr
+     150ms  1.53% 51.33%      150ms  1.53%  time.runtimeNow
+     130ms  1.33% 52.65%      290ms  2.96%  gcWriteBarrier
+     130ms  1.33% 53.98%      340ms  3.47%  runtime.concatstrings
+     130ms  1.33% 55.31%      130ms  1.33%  runtime.nextFreeFast (inline)
+     120ms  1.22% 56.53%      120ms  1.22%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.combineObservationMetadata
+BINARY base-cli 10525847 bytes; build ID 215V1izDNvH6VCEmtBaZ/-Od1k7kv2HIEXB6im7Bf/AKiPcNKP4COV0Bn0a7Ey/drWCAflYlsXnEl8l_AfI
+BINARY pgo-cli 10640307 bytes; build ID 3ruzhLw5b0g2Fua7Si00/RK-7exS6CvwDmMqEy9HU/-wHprrc8Z7jesDtN1qxG/AdCgetUjH51ylcY-ce1R
+BINARY base.test 15729809 bytes; build ID c7ItQba8jDMHweALcNza/aALgrBB4RuCQPDf74TE6/G7llUfC9kanq0QGgkej7/LmW2-HaCNmWDe7FjjClH
+BINARY pgo.test 15865184 bytes; build ID 1VCJEjPnSJfovJ9tNpvz/CY195k6DI2TuvvOh3mZw/4bEGGPjPuBdmbPG-4LFV/f8jvynWvDnDAr6eQnO3u
+	build	-pgo=mixed.pprof
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.025s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.003s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	20.468s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.050s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	7.683s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+DOT_PGO_CORRECTNESS_PASS
+36 source execution fingerprints match in both builds
+session 1/3 complete (CPU 1)
+session 2/3 complete (CPU 3)
+session 3/3 complete (CPU 7)
+validated 588 raw rows across three sessions; CPUs [1, 3, 7]
+
+prepared (negative means shorter time):
+median of session lane medians, ms: base 4.9112; pgo 4.6102
+pgo vs base: -6.20% [-7.45%, -3.76%]; 3/3 sessions favorable; per session -6.20% -6.07% -6.87%
+
+full (negative means shorter time):
+median of session lane medians, ms: base 5.1253; pgo 4.8582
+pgo vs base: -5.62% [-8.18%, -3.82%]; 3/3 sessions favorable; per session -7.17% -5.62% -4.53%
+
+check (negative means shorter time):
+median of session lane medians, ms: base 0.1509; pgo 0.1469
+pgo vs base: -3.31% [-7.85%, +0.56%]; 3/3 sessions favorable; per session -3.08% -3.31% -6.86%
+
+checksum-25000 (negative means shorter time):
+median of session lane medians, ms: base 31.2578; pgo 27.6616
+pgo vs base: -10.46% [-14.10%, -8.66%]; 3/3 sessions favorable; per session -9.25% -10.46% -12.79%
+
+governed-12000 (negative means shorter time):
+median of session lane medians, ms: base 23.7400; pgo 21.2942
+pgo vs base: -9.99% [-12.80%, -6.86%]; 3/3 sessions favorable; per session -9.99% -9.15% -10.88%
+
+exact-12000 (negative means shorter time):
+median of session lane medians, ms: base 12.7797; pgo 11.6717
+pgo vs base: -9.55% [-13.21%, -6.46%]; 3/3 sessions favorable; per session -8.76% -10.22% -9.55%
+
+fresh-policy (negative means shorter time):
+median of session lane medians, ms: base 10.8005; pgo 10.0269
+pgo vs base: -8.15% [-14.75%, -1.54%]; 3/3 sessions favorable; per session -8.15% -10.96% -4.43%
+
+fresh-launch (negative means shorter time):
+median of session lane medians, ms: base 5.0648; pgo 4.5828
+pgo vs base: -8.35% [-18.15%, +9.49%]; 2/3 sessions favorable; per session +4.18% -10.52% -8.35%
+DOT_PGO_REPLICATION_PASS linux 342f2330d7c1935707106d80ae9225aee8d6e17d
