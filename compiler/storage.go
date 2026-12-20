@@ -22,10 +22,14 @@ type sigilEnvironment struct {
 	compact    *[2]compactSigilSlot // set only during compact construction
 
 	// True only when this table has never accepted any raw marker key.
-	// False means unknown, not necessarily protected. Readers use this only
-	// while holding mu; all paths that could add a marker clear it under mu.
-	markerFree       bool
-	privateIteration bool // set at fresh row-frame construction, before passage executes
+	// False means unknown, not necessarily protected. Shared readers hold mu.
+	// Only a fresh, unshared iteration table may be read without mu, and only
+	// until its first marker. All paths that add a marker clear this under mu.
+	markerFree bool
+
+	// Set during fresh frame construction for allow-listed synchronous bodies.
+	// No other goroutine may access the table while this fast path is eligible.
+	privateIteration bool
 }
 
 // storageBacking preserves historical nil-map behavior.

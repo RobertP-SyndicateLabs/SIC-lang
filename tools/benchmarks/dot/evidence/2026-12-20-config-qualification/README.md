@@ -46,3 +46,21 @@ execution improved 11.03% and 15.29% respectively. The validation-only
 difference was inconclusive. All five comparisons against the enabled
 hardened overlay had intervals crossing zero; this neither declares equal
 speed nor settles the possible warm cost. No cross-language timing was run.
+
+## Maintained review follow-up and native entry point
+
+The review follow-up changes no runtime behavior. It documents the
+single-owner exception to the storage lock, tests the synchronous body
+allow-list (including nested branches), and covers live marker transitions,
+nearest-binding shadowing, stale caller-owned guard metadata, and the guard
+preparation limit for both logical operators.
+
+Run `bash fold-maintained.sh FULL_COMMIT TREE` from an isolated detached
+checkout of the reviewed revision (pass the script's repository path when
+invoking from the root). The runner rejects dirty or mismatched source and
+requires Android ARM64 for a Fold pass. Both build and timing stages use
+archives of tracked candidate source only. The report records the full
+revision, tree, environment, native tests, exact fixture/fingerprint
+comparisons, and paired timings. It does not run Android race detection.
+`linux-rehearsal` as a third argument exercises the same runner on Linux
+without producing a Fold qualification marker.

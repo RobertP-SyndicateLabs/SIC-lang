@@ -5,12 +5,14 @@ unset GOFLAGS SIC_DOT_GUARD_PLAN SIC_DOT_PRIVATE_READS SIC_DOT_EXPR_MASK SIC_DOT
 d="$(cd "$(dirname "$0")" && pwd)"
 repo="$(git -C "$d" rev-parse --show-toplevel)"
 w="$(cd "$1" && pwd)" # WORK directory from qualify-maintained.sh
+test -z "$(git -C "$repo" status --porcelain --untracked-files=all)"
+candidate="$(git -C "$repo" rev-parse HEAD)"
+test "$(cat "$w/candidate-revision")" = "$candidate $(git -C "$repo" rev-parse "$candidate^{tree}")"
 old="$d/../2026-12-20-owned-plan-hardening"
 (cd "$w/control"; sha256sum -c "$old/results/candidate-files.sha256")
 mkdir "$w/candidate" "$w/previous"
 git -C "$repo" archive c13e01b887a53706740548e286a325a10effd6b1 | tar -x -C "$w/previous"
-git -C "$repo" ls-files -co --exclude-standard -z -- canonical compiler cli docs go.mod go.sum tools |
-   (cd "$repo"; tar -cf - --null -T -) | tar -xf - -C "$w/candidate"
+git -C "$repo" archive "$candidate" | tar -x -C "$w/candidate"
 for lane in previous control candidate; do
  for probe in dot_capacity_profile_test.go row_profile_test.go dot_operand_sentinel_test.go dot_consequence_route_test.go; do
   if [[ "$lane" == control || "$probe" == dot_consequence_route_test.go ]]; then continue; fi
