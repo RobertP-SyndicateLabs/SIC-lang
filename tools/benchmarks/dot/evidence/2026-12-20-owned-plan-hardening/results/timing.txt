@@ -1,0 +1,10 @@
+policy-full default: prior 8.027 ms / 9737 allocs; hard 8.047 ms / 9737 allocs
+  hard vs prior: +0.26% [-8.21%, +10.46%], 9/19 wins
+policy-prepared default: prior 7.637 ms / 9456 allocs; hard 8.068 ms / 9456 allocs
+  hard vs prior: +9.37% [-0.51%, +21.95%], 6/19 wins
+policy-check default: prior 0.262 ms / 281 allocs; hard 0.297 ms / 281 allocs
+  hard vs prior: +8.78% [-4.21%, +28.60%], 6/19 wins
+checksum-25000 default: prior 49.711 ms / 50089 allocs; hard 47.876 ms / 50090 allocs
+  hard vs prior: -3.69% [-7.46%, +11.14%], 11/19 wins
+governed-12000 default: prior 35.120 ms / 72101 allocs; hard 35.502 ms / 72101 allocs
+  hard vs prior: +0.27% [-10.64%, +8.64%], 9/19 wins

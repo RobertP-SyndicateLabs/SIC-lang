@@ -1,0 +1,13 @@
+package compiler
+
+import "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+
+func (e *canonicalExecutor) ownedConsequenceRoute(x *canonical.Expression) uint8 {
+    if !e.ownsCheckedTree {
+        // Not a claim about syntax. Treat metadata on a caller-supplied
+        // or manually constructed AST as untrusted.
+        return canonical.DotRouteFraction|canonical.DotRouteExtraction|canonical.DotRouteJSON|
+            canonical.DotRouteDivisor|canonical.DotRouteLogical
+    }
+    return x.DotConsequenceRoute()
+}

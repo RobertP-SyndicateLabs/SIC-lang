@@ -1,0 +1,4 @@
+policy-full default: prior 7.723 ms / 9737 allocs; hard 7.673 ms / 9737 allocs
+  hard vs prior: -1.65% [-4.20%, +3.83%], 14/23 wins
+policy-prepared default: prior 7.177 ms / 9456 allocs; hard 7.267 ms / 9456 allocs
+  hard vs prior: +2.41% [-1.83%, +7.27%], 9/23 wins
