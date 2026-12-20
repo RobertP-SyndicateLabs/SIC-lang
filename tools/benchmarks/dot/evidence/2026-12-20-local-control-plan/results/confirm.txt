@@ -1,0 +1,17 @@
+36 source execution fingerprints match across all three lanes
+policy-full: baseline 5.174 ms; off 5.264 ms; on 5.079 ms
+  on vs off: -1.31% [-5.56%, +3.60%], 13/23 wins
+  on vs baseline: -1.50% [-4.34%, -0.17%], 16/23 wins
+  off vs baseline: +2.68% [-2.02%, +3.81%], 9/23 wins
+policy-prepared: baseline 4.816 ms; off 4.937 ms; on 4.778 ms
+  on vs off: -1.87% [-4.78%, -0.83%], 19/23 wins
+  on vs baseline: -1.68% [-4.19%, +0.68%], 13/23 wins
+  off vs baseline: +1.22% [+0.59%, +3.09%], 6/23 wins
+checksum-25000: baseline 32.170 ms; off 31.600 ms; on 30.744 ms
+  on vs off: -3.07% [-5.44%, +0.36%], 15/23 wins
+  on vs baseline: -2.73% [-6.60%, +1.22%], 15/23 wins
+  off vs baseline: -1.36% [-4.14%, +0.54%], 14/23 wins
+governed-12000: baseline 23.753 ms; off 23.351 ms; on 23.097 ms
+  on vs off: -0.78% [-3.29%, +0.30%], 15/23 wins
+  on vs baseline: -0.62% [-6.01%, +0.09%], 15/23 wins
+  off vs baseline: +0.36% [-6.29%, +3.49%], 11/23 wins

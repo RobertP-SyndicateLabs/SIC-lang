@@ -1,0 +1,25 @@
+package compiler
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestDotLocalControlAudit(t *testing.T) {
+	if !dotRowControlMode {
+		t.Fatal("audit requires enabled mode")
+	}
+	for _, f := range rowProfileFixtures(t) {
+		before := dotRowControlHits.Load()
+		var out bytes.Buffer
+		err := ExecuteCanonical(f.Source, profileName, &out)
+		if rowProfileStatus(err) != f.Status || out.String() != f.Output {
+			t.Fatal(f.Limit, out.String(), err)
+		}
+		hits := dotRowControlHits.Load() - before
+		t.Logf("allowance=%d full-control-plan=%d", f.Limit, hits)
+		if f.Limit == 0 && hits != 0 || f.Limit == 512 && hits == 0 {
+			t.Fatal("unexpected zero/full activation", f.Limit, hits)
+		}
+	}
+}

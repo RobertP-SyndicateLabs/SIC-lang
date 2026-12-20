@@ -1,0 +1,48 @@
+=== RUN   TestDotLocalControlAudit
+    dot_local_control_audit_test.go:20: allowance=0 full-control-plan=0
+    dot_local_control_audit_test.go:20: allowance=17 full-control-plan=34
+    dot_local_control_audit_test.go:20: allowance=128 full-control-plan=256
+    dot_local_control_audit_test.go:20: allowance=256 full-control-plan=512
+    dot_local_control_audit_test.go:20: allowance=511 full-control-plan=1022
+    dot_local_control_audit_test.go:20: allowance=512 full-control-plan=1024
+--- PASS: TestDotLocalControlAudit (0.02s)
+PASS
+=== scratch control mode 0 ===
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.033s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.003s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	20.483s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.066s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	7.721s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+=== scratch control mode 1 ===
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.021s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.003s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	20.514s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.065s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	7.706s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+DOT_LOCAL_CONTROL_LINUX_PASS

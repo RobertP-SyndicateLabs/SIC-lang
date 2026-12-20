@@ -1,0 +1,33 @@
+package compiler
+
+import (
+	"os"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+var dotRowControlMode = os.Getenv("SIC_DOT_ROW_CONTROL") == "1"
+
+// A positive result only replaces the initial admission scan. Evaluation,
+// charges, cancellation, and the post-evaluation taint check remain intact.
+func (e *canonicalExecutor) dotRowControlOrdinary(x *canonical.Expression, f *canonicalFrame) bool {
+	if !e.ownsCheckedTree || f == nil {
+		return false
+	}
+	names, ok := x.DotControlGuardNames()
+	if !ok {
+		return false
+	}
+	table := f.sigils
+	if table == nil || !table.privateIteration || !table.markerFree || table.compact != nil {
+		return false
+	}
+	for i := 0; i < names.Len(); i++ {
+		// Presence is enough because this table is private and marker-free.
+		// Misses cannot imply that a possibly protected ancestor is ordinary.
+		if _, present := table.entries[names.At(i)]; !present {
+			return false
+		}
+	}
+	return true
+}
