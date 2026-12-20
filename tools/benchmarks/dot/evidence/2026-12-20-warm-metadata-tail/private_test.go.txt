@@ -1,0 +1,26 @@
+package compiler
+
+import (
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotPrivateDependencyLookup(t *testing.T) {
+	expr := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "quantity"}
+	parent := newCanonicalFrame(nil)
+	local := privateIterationStorage(parent, true, false, true)
+	value := canonicalEntry(valueFromInt64(3))
+	storeSigilBinding(parent.sigils, "quantity", value, true)
+	if !canonicalProtectedDependency(expr, local) {
+		t.Fatal("private miss must see the live protected parent")
+	}
+	storeSigilBinding(local.sigils, "quantity", sigilEntry{raw: ""}, false)
+	if canonicalProtectedDependency(expr, local) {
+		t.Fatal("present raw empty value must shadow the protected parent")
+	}
+	storeSigilBinding(local.sigils, "quantity", value, true)
+	if !canonicalProtectedDependency(expr, local) {
+		t.Fatal("first local marker must restore the protected lookup")
+	}
+}

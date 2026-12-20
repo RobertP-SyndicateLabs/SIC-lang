@@ -1,0 +1,9 @@
+36 source execution fingerprints match across both lanes
+policy-full: base 20.092 ms; candidate 18.279 ms
+  candidate vs base: -2.09% [-13.10%, +30.03%], 11/21 wins
+policy-prepared: base 21.667 ms; candidate 13.394 ms
+  candidate vs base: -16.13% [-38.92%, +0.55%], 14/21 wins
+checksum-25000: base 127.562 ms; candidate 111.242 ms
+  candidate vs base: -5.86% [-22.57%, +3.63%], 12/21 wins
+governed-12000: base 70.969 ms; candidate 66.466 ms
+  candidate vs base: -0.20% [-14.21%, +7.32%], 11/21 wins

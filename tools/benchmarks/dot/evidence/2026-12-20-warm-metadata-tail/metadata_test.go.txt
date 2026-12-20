@@ -1,0 +1,35 @@
+package compiler
+
+import (
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotMetadataTailRestoresOuterAccumulator(t *testing.T) {
+	past := time.Unix(1000, 0)
+	outer := newObservationMetadata("SIMULATED", past, time.Second, true)
+	inner := newObservationMetadata("MEASURED", past.Add(time.Second), time.Minute, true)
+	e := &canonicalExecutor{expressionObservation: outer, observation: outer}
+	f := newCanonicalFrame(nil)
+	var tainted bool
+	literal := &canonical.Expression{Kind: canonical.IntegerExpression, Value: "7"}
+	v := e.expressionValue(literal, f, &tainted)
+	if !v.identical(valueFromInt64(7)) || v.observation != nil || e.expressionObservation != outer ||
+		e.observation != outer || e.reachabilityObservation != nil || tainted {
+		t.Fatal("ordinary child changed the enclosing dependency")
+	}
+	sample := valueFromInt64(5)
+	sample.observation = inner
+	storeSigilBinding(f.sigils, "sample", canonicalEntry(sample), false)
+	expr := &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpAdd,
+		Left: &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "sample"}, Right: literal}
+	got := e.expressionValue(expr, f, &tainted)
+	want := combineObservationMetadata(outer, inner)
+	if !got.identical(valueFromInt64(12)) || got.observation != inner ||
+		!q36Same(e.observation, want) || !q36Same(e.expressionObservation, want) ||
+		e.reachabilityObservation != inner || tainted {
+		t.Fatal("observed child lost its dependency across an ordinary sibling")
+	}
+}

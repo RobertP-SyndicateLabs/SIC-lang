@@ -1,0 +1,35 @@
+File: base.test
+Build ID: 3390146789f61174b395a1187804ffaefda9a45d
+Type: cpu
+Time: 2026-12-20 12:33:41 EST
+Duration: 3.40s, Total samples = 3.32s (97.77%)
+Showing nodes accounting for 1.59s, 47.89% of 3.32s total
+Dropped 57 nodes (cum <= 0.02s)
+Showing top 26 nodes out of 117
+      flat  flat%   sum%        cum   cum%
+     0.15s  4.52%  4.52%      3.30s 99.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+         0     0%  4.52%      3.30s 99.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%  4.52%      3.30s 99.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%  4.52%      3.30s 99.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+     0.03s   0.9%  5.42%      3.30s 99.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+         0     0%  5.42%      3.30s 99.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.BenchmarkDotRowProfile
+         0     0%  5.42%      3.30s 99.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0%  5.42%      3.30s 99.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.profilePrepared
+         0     0%  5.42%      3.30s 99.40%  testing.(*B).run1.func1
+         0     0%  5.42%      3.30s 99.40%  testing.(*B).runN
+     0.02s   0.6%  6.02%      1.95s 58.73%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+     0.10s  3.01%  9.04%      1.51s 45.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     0.30s  9.04% 18.07%      1.50s 45.18%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+         0     0% 18.07%      1.05s 31.63%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateCanonicalControl
+     0.14s  4.22% 22.29%      0.91s 27.41%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+     0.17s  5.12% 27.41%      0.53s 15.96%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     0.06s  1.81% 29.22%      0.53s 15.96%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding
+     0.03s   0.9% 30.12%      0.48s 14.46%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).establish
+     0.03s   0.9% 31.02%      0.47s 14.16%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*sigilEnvironment).lookupLocked (inline)
+     0.11s  3.31% 34.34%      0.44s 13.25%  runtime.mapaccess2_faststr
+     0.01s   0.3% 34.64%      0.41s 12.35%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+     0.01s   0.3% 34.94%      0.40s 12.05%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalFrame).resolve
+         0     0% 34.94%      0.40s 12.05%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.publishCanonicalBinding
+     0.05s  1.51% 36.45%      0.39s 11.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.captureSigilEntry
+     0.38s 11.45% 47.89%      0.38s 11.45%  sync/atomic.(*Int32).Add (inline)
+         0     0% 47.89%      0.33s  9.94%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.assignSigilRepresentation (inline)

@@ -1,0 +1,39 @@
+File: base.test
+Build ID: 3390146789f61174b395a1187804ffaefda9a45d
+Type: cpu
+Time: 2026-12-20 12:34:03 EST
+Duration: 4.70s, Total samples = 4.64s (98.64%)
+Showing nodes accounting for 3.47s, 74.78% of 4.64s total
+Dropped 114 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 116
+      flat  flat%   sum%        cum   cum%
+     0.38s  8.19%  8.19%      2.12s 45.69%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     0.34s  7.33% 15.52%      0.36s  7.76%  sync/atomic.(*Int32).Add (inline)
+     0.28s  6.03% 21.55%      0.62s 13.36%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     0.24s  5.17% 26.72%      0.24s  5.17%  aeshashbody
+     0.23s  4.96% 31.68%      2.21s 47.63%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     0.23s  4.96% 36.64%      0.80s 17.24%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     0.20s  4.31% 40.95%      1.37s 29.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+     0.15s  3.23% 44.18%      0.15s  3.23%  runtime.asyncPreempt
+     0.12s  2.59% 46.77%      4.61s 99.35%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     0.11s  2.37% 49.14%      0.23s  4.96%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     0.11s  2.37% 51.51%      0.82s 17.67%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding
+     0.08s  1.72% 53.23%      0.70s 15.09%  runtime.mapaccess2_faststr
+     0.07s  1.51% 54.74%      0.10s  2.16%  context.(*cancelCtx).Err
+     0.07s  1.51% 56.25%      0.68s 14.66%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).establish
+     0.07s  1.51% 57.76%      0.44s  9.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.captureSigilEntry
+     0.07s  1.51% 59.27%      0.07s  1.51%  memeqbody
+     0.07s  1.51% 60.78%      0.07s  1.51%  runtime.memclrNoHeapPointers
+     0.06s  1.29% 62.07%      0.14s  3.02%  gcWriteBarrier
+     0.06s  1.29% 63.36%      0.16s  3.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+     0.06s  1.29% 64.66%      2.78s 59.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+     0.06s  1.29% 65.95%      0.06s  1.29%  runtime.nextFreeFast (inline)
+     0.05s  1.08% 67.03%      0.49s 10.56%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+     0.05s  1.08% 68.10%      0.34s  7.33%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalFractionDependency
+     0.05s  1.08% 69.18%      0.05s  1.08%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.combineObservationMetadata
+     0.05s  1.08% 70.26%      0.40s  8.62%  runtime.mallocgcSmallScanNoHeader
+     0.05s  1.08% 71.34%      0.05s  1.08%  runtime.tryDeferToSpanScan
+     0.04s  0.86% 72.20%      0.07s  1.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue.func1
+     0.04s  0.86% 73.06%      0.75s 16.16%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*sigilEnvironment).lookupLocked (inline)
+     0.04s  0.86% 73.92%      0.33s  7.11%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredIntegerArrayNode
+     0.04s  0.86% 74.78%      0.06s  1.29%  runtime.bulkBarrierPreWrite

@@ -1,0 +1,13 @@
+36 source execution fingerprints match across all three lanes
+policy-full: base 7.786 ms; candidate 6.635 ms; private 7.815 ms
+  candidate vs base: -13.97% [-22.89%, -1.16%], 15/21 wins
+  private vs base: -4.53% [-9.15%, +8.49%], 13/21 wins
+policy-prepared: base 7.647 ms; candidate 7.307 ms; private 7.895 ms
+  candidate vs base: -0.75% [-7.68%, +7.26%], 11/21 wins
+  private vs base: +5.00% [-4.03%, +13.26%], 9/21 wins
+checksum-25000: base 47.026 ms; candidate 41.836 ms; private 45.292 ms
+  candidate vs base: -10.86% [-13.79%, -4.60%], 17/21 wins
+  private vs base: -2.70% [-8.67%, +0.80%], 13/21 wins
+governed-12000: base 36.333 ms; candidate 32.969 ms; private 34.146 ms
+  candidate vs base: -5.46% [-10.48%, -4.80%], 17/21 wins
+  private vs base: +4.76% [-4.40%, +10.16%], 10/21 wins
