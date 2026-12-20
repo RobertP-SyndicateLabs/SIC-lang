@@ -1,0 +1,34 @@
+import json
+import math
+import sys
+import time
+
+# BODY
+
+def main():
+    with open(sys.argv[1], encoding="utf-8") as f:
+        raw=f.read()
+    allowance,n=map(int,sys.argv[2:4])
+    if n==0:
+        status,out=python_lane(raw,allowance)
+        if status!="ok":
+            print(status,file=sys.stderr)
+            raise SystemExit(1)
+        sys.stdout.write(out)
+        return
+    ns=[]
+    want=None
+    for i in range(n+2):
+        start=time.perf_counter_ns()
+        got=python_lane(raw,allowance)
+        elapsed=time.perf_counter_ns()-start
+        if i==0:
+            want=got
+        if got!=want:
+            raise RuntimeError("inconsistent output")
+        if i>=2:
+            ns.append(elapsed)
+    print(json.dumps(dict(status=want[0],output=want[1],ns=ns)))
+
+if __name__=="__main__":
+    main()

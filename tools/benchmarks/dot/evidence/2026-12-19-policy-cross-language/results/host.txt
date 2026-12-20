@@ -1,0 +1,5 @@
+Linux 6.18.64 x86_64
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+go version go1.26.4 linux/amd64
+Python 3.12.16
+CPU affinity: 4; GOMAXPROCS=1

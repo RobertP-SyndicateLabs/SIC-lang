@@ -1,0 +1,24 @@
+package main
+import ("bytes"; "encoding/json"; "fmt"; "io"; "os"; "strconv"; "strings"; "time")
+// BODY
+func main() {
+    raw,err:=os.ReadFile(os.Args[1]);if err!=nil {panic(err)}
+    limit,err:=strconv.Atoi(os.Args[2]);if err!=nil {panic(err)}
+    n,err:=strconv.Atoi(os.Args[3]);if err!=nil {panic(err)}
+    if n==0 {
+        result,status:=releaseScaled(raw,limit)
+        if status!="ok" {fmt.Fprintln(os.Stderr,status);os.Exit(1)}
+        fmt.Print(result);return
+    }
+    ns:=make([]int64,0,n)
+    var wantOut,wantStatus string
+    for i:=0;i<n+2;i++ {
+        start:=time.Now()
+        result,status:=releaseScaled(raw,limit)
+        elapsed:=time.Since(start).Nanoseconds()
+        if i==0 {wantOut,wantStatus=result,status}
+        if result!=wantOut || status!=wantStatus {panic("inconsistent output")}
+        if i>=2 {ns=append(ns,elapsed)}
+    }
+    if err:=json.NewEncoder(os.Stdout).Encode(map[string]any{"output":wantOut,"status":wantStatus,"ns":ns});err!=nil {panic(err)}
+}

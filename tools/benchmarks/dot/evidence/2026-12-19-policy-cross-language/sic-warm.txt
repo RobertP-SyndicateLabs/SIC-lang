@@ -1,0 +1,37 @@
+package main
+import ("bytes"; "context"; "encoding/json"; "errors"; "fmt"; "os"; "strconv"; "time";
+"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+"github.com/RobertP-SyndicateLabs/SIC-lang/compiler")
+func status(e error) string {
+    if e==nil {return "ok"}
+    var fault *compiler.CanonicalRuntimeError
+    var omen *compiler.CanonicalOmen
+    if errors.As(e,&fault) && fault.Code=="C1-R008" && errors.As(e,&omen) {
+         switch omen.Name {case "index_out_of_range","member_domain_mismatch": return "input_shape"}
+         return omen.Name
+    }
+    return "unexpected"
+}
+func main(){
+    path:=os.Args[1]
+    raw,err:=os.ReadFile(path);if err!=nil {panic(err)};source:=string(raw)
+    n,err:=strconv.Atoi(os.Args[2]);if err!=nil {panic(err)}
+    m,err:=canonical.Check(source,path);if err!=nil {panic(err)}
+    ctx,cancel:=context.WithCancel(context.Background());defer cancel()
+    var out bytes.Buffer
+    var wantOut,wantStatus,wantDiagnostic string
+    ns:=make([]int64,0,n)
+    for i:=0;i<n+2;i++ {
+        out.Reset()
+        start:=time.Now()
+        if os.Args[3]=="prepared" {err=compiler.DotBenchmarkPrepared(ctx,m,&out,path)} else {
+            err=compiler.ExecuteCanonicalContext(ctx,source,path,&out)
+        }
+        s,o,d:=status(err),out.String(),fmt.Sprint(err)
+        elapsed:=time.Since(start).Nanoseconds()
+        if i==0 {wantOut,wantStatus,wantDiagnostic=o,s,d}
+        if o!=wantOut || s!=wantStatus || d!=wantDiagnostic {panic("inconsistent output")}
+        if i>=2 {ns=append(ns,elapsed)}
+    }
+    if err:=json.NewEncoder(os.Stdout).Encode(map[string]any{"output":wantOut,"status":wantStatus,"diagnostic":wantDiagnostic,"ns":ns});err!=nil {panic(err)}
+}
