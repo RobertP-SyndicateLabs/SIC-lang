@@ -1,0 +1,13 @@
+=== RUN   TestDotArithmeticChunkAudit
+    dot_isolated_chunk_test.go:26: allowance=0 chunks=0
+    dot_isolated_chunk_test.go:26: allowance=17 chunks=17
+    dot_isolated_chunk_test.go:26: allowance=128 chunks=128
+    dot_isolated_chunk_test.go:26: allowance=256 chunks=256
+    dot_isolated_chunk_test.go:26: allowance=511 chunks=511
+    dot_isolated_chunk_test.go:26: allowance=512 chunks=512
+--- PASS: TestDotArithmeticChunkAudit (0.02s)
+=== RUN   TestDotArithmeticChunkBoundaries
+--- PASS: TestDotArithmeticChunkBoundaries (0.02s)
+=== RUN   TestDotArithmeticChunkFractionFallsBack
+--- PASS: TestDotArithmeticChunkFractionFallsBack (0.00s)
+PASS

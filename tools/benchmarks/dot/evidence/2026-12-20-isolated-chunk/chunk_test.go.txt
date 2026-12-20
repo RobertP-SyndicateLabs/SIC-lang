@@ -1,0 +1,163 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotArithmeticChunkAudit(t *testing.T) {
+	for _, f := range rowProfileFixtures(t) {
+		before := dotChunkHits
+		var out bytes.Buffer
+		err := ExecuteCanonical(f.Source, profileName, &out)
+		if rowProfileStatus(err) != f.Status || out.String() != f.Output {
+			t.Fatal(f.Limit, out.String(), err)
+		}
+		n := dotChunkHits - before
+		if n != f.Limit {
+			t.Fatalf("allowance %d: want %d chunks; got %d", f.Limit, f.Limit, n)
+		}
+		t.Logf("allowance=%d chunks=%d", f.Limit, n)
+	}
+}
+
+func TestDotArithmeticChunkBoundaries(t *testing.T) {
+	makeRoot := func(multiplier string) *canonical.Expression {
+		source := fmt.Sprintf(`LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL ChunkBoundary.
+MODE CHANT.
+PROFILE CIVIL.
+WORK MAIN:
+    SIGIL capacity BE 12
+    SIGIL requested BE 450
+    SIGIL reserve BE 90
+    DISCERN capacity * %s - requested >= reserve:
+        SAY: "yes"
+    CEASE DISCERN
+CEASE WORK.
+`, multiplier)
+		m, err := canonical.Check(source, profileName)
+		if err != nil {
+			t.Fatal(err)
+		}
+		root := m.Works[0].Body[3].Branches[0].Condition
+		if !root.HasIntegerArithmeticChunk() {
+			t.Fatal("checked INTEGER group not planned")
+		}
+		return root
+	}
+	meta := newObservationMetadata("SIMULATED", time.Unix(1000, 0), time.Second, true)
+	sibling := newObservationMetadata("SIMULATED", time.Unix(2000, 0), time.Second, true)
+	for _, which := range []string{"ordinary", "observed", "protected", "shadowed", "wide", "overflow", "missing", "type"} {
+		multiplier := "27720"
+		stored := valueFromInt64(12)
+		switch which {
+		case "observed", "protected":
+			stored.observation = meta
+		case "wide", "overflow":
+			x, err := parseInteger("1" + strings.Repeat("0", 1050))
+			if err != nil {
+				t.Fatal(err)
+			}
+			stored = valueFromInteger(x)
+			if which == "overflow" {
+				multiplier = "1" + strings.Repeat("0", 19000)
+			}
+		case "type":
+			stored = valueFromText("not an integer")
+		}
+		root := makeRoot(multiplier)
+		for _, byQuota := range []bool{false, true} {
+			for at := 1; at <= 10; at++ {
+				compare := func(owned bool) (fingerprint string, out sicValue) {
+					poll, allowance := at+1, 9
+					if byQuota {
+						poll, allowance = 100, at-1
+					}
+					ctx := &capacityProfileCancel{Context: context.Background(), at: poll}
+					e := &canonicalExecutor{name: which, lifetime: newExecutionLifetime(ctx), ownsCheckedTree: owned, boundedSteps: true, stepAllowance: allowance}
+					outer := newCanonicalFrame(nil)
+					frame := newCanonicalFrame(outer)
+					if which != "missing" {
+						storeSigilBinding(outer.sigils, "capacity", canonicalEntry(stored), which == "protected" || which == "shadowed")
+					}
+					if which == "shadowed" {
+						storeSigilBinding(frame.sigils, "capacity", canonicalEntry(valueFromInt64(12)), false)
+					}
+					requested := valueFromInt64(450)
+					if which == "observed" {
+						requested.observation = sibling
+					}
+					storeSigilBinding(frame.sigils, "requested", canonicalEntry(requested), false)
+					storeSigilBinding(frame.sigils, "reserve", canonicalEntry(valueFromInt64(90)), false)
+					tainted := false
+					// Exercise the expression wrapper with an existing outer accumulator.
+					e.expressionObservation = sibling
+					defer func() {
+						failure := recover()
+						if failure != nil {
+							abort, ok := failure.(canonicalAbort)
+							if !ok {
+								panic(failure)
+							}
+							failure = abort.err.Error()
+						}
+						fingerprint = fmt.Sprintf("%v|%d|%d|%v|%#v|%#v|%#v|%#v", failure, e.steps, ctx.n, tainted, out.observation, e.observation, e.expressionObservation, e.reachabilityObservation)
+					}()
+					result := e.evaluateOutcome(root, frame)
+					out, tainted = result.value, result.tainted
+					return
+				}
+				before := dotChunkHits
+				a, x := compare(false)
+				if which == "overflow" && at == 10 && !strings.Contains(a, "C1-R001") {
+					t.Fatalf("overflow not exercised: %s", a)
+				}
+				if dotChunkHits != before {
+					t.Fatal("unowned tree entered chunk")
+				}
+				b, y := compare(true)
+				if a != b || x.kind != y.kind || x.kind != 0 && !x.identical(y) {
+					t.Fatalf("%s poll=%d: generic %s; chunk %s", which, at, a, b)
+				}
+			}
+		}
+	}
+}
+
+func TestDotArithmeticChunkFractionFallsBack(t *testing.T) {
+	source := `LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL FractionFallback.
+MODE CHANT.
+PROFILE CIVIL.
+WORK MAIN:
+    SIGIL capacity BE FRACTION 7 OVER 2
+    SIGIL units BE FRACTION 4 OVER 1
+    SIGIL requested BE FRACTION 1 OVER 2
+    SIGIL reserve BE FRACTION 11 OVER 1
+    DISCERN capacity * units - requested >= reserve:
+        SAY: "yes"
+    CEASE DISCERN
+CEASE WORK.
+`
+	m, err := canonical.Check(source, profileName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.Works[0].Body[4].Branches[0].Condition.HasIntegerArithmeticChunk() {
+		t.Fatal("fraction planned as INTEGER")
+	}
+	before := dotChunkHits
+	var out bytes.Buffer
+	if err := ExecuteCanonical(source, profileName, &out); err != nil || strings.TrimSpace(out.String()) != "yes" || dotChunkHits != before {
+		t.Fatalf("fraction fallback: %q %v; %d hits", out.String(), err, dotChunkHits-before)
+	}
+}

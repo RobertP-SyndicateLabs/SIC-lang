@@ -1,0 +1,33 @@
+
+// evalOwnedArithmeticChunk consumes a validation-time INTEGER fact only on
+// an executor-owned tree, after the ordinary outcome admission has run.
+func (e *canonicalExecutor) evalOwnedArithmeticChunk(root *canonical.Expression, frame *canonicalFrame, tainted *bool) sicValue {
+    // dot-hit
+    sub, mul := root.Left, root.Left.Left
+    e.charge(canonicalExpressionCharge, root.Span)
+    e.charge(canonicalExpressionCharge, sub.Span)
+    e.charge(canonicalExpressionCharge, mul.Span)
+
+    a := e.expressionValue(mul.Left, frame, tainted)
+    b := e.expressionValue(mul.Right, frame, tainted)
+    x, y := e.integer(a, mul.Left.Span), e.integer(b, mul.Right.Span)
+    product, prodErr := x.mul(y)
+    productValue := e.finishOwnedChunkNode(mul, e.integerResult(product, prodErr, mul.Span))
+
+    requested := e.expressionValue(sub.Right, frame, tainted)
+    x, y = e.integer(productValue, sub.Left.Span), e.integer(requested, sub.Right.Span)
+    difference, diffErr := x.sub(y)
+    differenceValue := e.finishOwnedChunkNode(sub, e.integerResult(difference, diffErr, sub.Span))
+
+    reserve := e.expressionValue(root.Right, frame, tainted)
+    x, y = e.integer(differenceValue, root.Left.Span), e.integer(reserve, root.Right.Span)
+    return e.finishOwnedChunkNode(root, valueFromBoolean(x.cmp(y) >= 0))
+}
+
+func (e *canonicalExecutor) finishOwnedChunkNode(expression *canonical.Expression, value sicValue) sicValue {
+    e.retainExpressionConsequence(expression, e.expressionObservation)
+    value.observation = combineObservationMetadata(e.expressionObservation, value.observation)
+    e.expressionObservation = value.observation
+    e.observation = combineObservationMetadata(e.observation, value.observation)
+    return value
+}
