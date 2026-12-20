@@ -1,0 +1,36 @@
+validated 684 raw rows across three sessions; CPUs [2, 4, 6]
+
+prepared (negative means shorter time):
+median of session lane medians, ms: baseline 5.0241; plan-only 5.0177; always 5.0283; expression 5.1002
+expression vs baseline: +0.91% [-1.10%, +10.90%]; 0/3 sessions favorable; per session +0.91% +8.07% +0.21%
+plan-only vs baseline: +0.90% [-2.74%, +5.70%]; 1/3 sessions favorable; per session +2.06% -0.39% +0.90%
+always vs baseline: -1.33% [-6.93%, +1.19%]; 2/3 sessions favorable; per session +0.63% -4.21% -1.33%
+always vs plan-only: -2.21% [-7.82%, -0.15%]; 3/3 sessions favorable; per session -0.72% -6.12% -2.21%
+
+full (negative means shorter time):
+median of session lane medians, ms: baseline 5.3457; plan-only 5.4337; always 5.3223; expression 5.2823
+expression vs baseline: -1.98% [-7.21%, +2.31%]; 3/3 sessions favorable; per session -3.63% -1.98% -0.56%
+plan-only vs baseline: -1.19% [-7.07%, +2.38%]; 3/3 sessions favorable; per session -1.19% -5.99% -0.78%
+always vs baseline: +0.61% [-6.84%, +15.68%]; 1/3 sessions favorable; per session -5.17% +7.79% +0.61%
+always vs plan-only: +6.06% [-7.66%, +21.75%]; 1/3 sessions favorable; per session -1.24% +15.99% +6.06%
+
+check (negative means shorter time):
+median of session lane medians, ms: baseline 0.1594; plan-only 0.1549; always 0.1648; expression 0.1626
+expression vs baseline: +0.88% [-8.21%, +2.71%]; 1/3 sessions favorable; per session +0.88% -2.86% +1.47%
+plan-only vs baseline: -5.60% [-13.80%, +2.92%]; 2/3 sessions favorable; per session -5.60% -12.83% +2.16%
+always vs baseline: +3.06% [-16.80%, +14.81%]; 1/3 sessions favorable; per session +6.99% -6.65% +3.06%
+always vs plan-only: +4.26% [-4.55%, +38.95%]; 0/3 sessions favorable; per session +5.61% +4.26% +0.14%
+
+checksum-25000 (negative means shorter time):
+median of session lane medians, ms: baseline 33.4332; plan-only 35.8997; always 32.1747; expression 31.6574
+expression vs baseline: -4.17% [-17.71%, +10.55%]; 2/3 sessions favorable; per session -4.17% -6.04% +4.30%
+plan-only vs baseline: +0.54% [-18.26%, +13.94%]; 1/3 sessions favorable; per session +1.38% -2.32% +0.54%
+always vs baseline: -3.10% [-6.10%, +4.02%]; 2/3 sessions favorable; per session -3.10% -4.02% +0.61%
+always vs plan-only: -0.33% [-15.28%, +5.56%]; 2/3 sessions favorable; per session -9.16% -0.33% +1.25%
+
+governed-12000 (negative means shorter time):
+median of session lane medians, ms: baseline 24.0475; plan-only 23.9708; always 24.6146; expression 24.1258
+expression vs baseline: +2.53% [-3.27%, +21.43%]; 0/3 sessions favorable; per session +0.36% +13.15% +2.53%
+plan-only vs baseline: +0.92% [-6.61%, +17.34%]; 1/3 sessions favorable; per session -4.42% +3.20% +0.92%
+always vs baseline: -0.64% [-6.58%, +9.90%]; 2/3 sessions favorable; per session -1.02% +6.74% -0.64%
+always vs plan-only: +1.85% [-7.12%, +11.46%]; 1/3 sessions favorable; per session +3.77% +1.85% -2.37%

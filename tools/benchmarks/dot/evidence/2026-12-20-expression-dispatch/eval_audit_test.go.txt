@@ -1,0 +1,27 @@
+package compiler
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestDotExpressionDispatchAudit(t *testing.T) {
+	for _, f := range rowProfileFixtures(t) {
+		if f.Limit != 0 && f.Limit != 512 {
+			continue
+		}
+		start := auditBinaryCalls.Load()
+		logical := auditLogicalCalls.Load()
+		var out bytes.Buffer
+		err := ExecuteCanonical(f.Source, profileName, &out)
+		if rowProfileStatus(err) != f.Status || out.String() != f.Output {
+			t.Fatal(f.Limit, out.String(), err)
+		}
+		n := auditBinaryCalls.Load() - start
+		k := auditLogicalCalls.Load() - logical
+		if n < k || f.Limit == 512 && (k == 0 || n == k) {
+			t.Fatal(n, k)
+		}
+		t.Logf("allowance=%d binary=%d logical=%d nonlogical=%d", f.Limit, n, k, n-k)
+	}
+}

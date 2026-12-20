@@ -1,0 +1,10 @@
+=== RUN   TestDotLocalControlAudit
+    dot_local_control_audit_test.go:21: allowance=0 attempts=6 hits=0 fallbacks=6
+    dot_local_control_audit_test.go:21: allowance=17 attempts=149 hits=34 fallbacks=115
+    dot_local_control_audit_test.go:21: allowance=128 attempts=1092 hits=256 fallbacks=836
+    dot_local_control_audit_test.go:21: allowance=256 attempts=2180 hits=512 fallbacks=1668
+    dot_local_control_audit_test.go:21: allowance=511 attempts=4381 hits=1022 fallbacks=3359
+    dot_local_control_audit_test.go:21: allowance=512 attempts=4387 hits=1024 fallbacks=3363
+--- PASS: TestDotLocalControlAudit (0.02s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.020s

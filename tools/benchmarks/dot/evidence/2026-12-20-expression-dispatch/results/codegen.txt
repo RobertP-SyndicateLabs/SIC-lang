@@ -1,0 +1,20 @@
+--- base ---
+  5db4a0        723 T github.com/RobertP-SyndicateLabs/SIC-lang/canonical.prepareGuardPlan
+  738660        399 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalControl
+  733220       6246 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+  canonical_bridge.go:1549		0x733283		e818370000		CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedLogical(SB)
+--- plan-only ---
+  5db4a0        820 T github.com/RobertP-SyndicateLabs/SIC-lang/canonical.prepareGuardPlan
+  7387c0        399 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalControl
+  733380       6246 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+  canonical_bridge.go:1549		0x7333e3		e818370000		CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedLogical(SB)
+--- always ---
+  5db4a0        820 T github.com/RobertP-SyndicateLabs/SIC-lang/canonical.prepareGuardPlan
+  7387c0        431 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalControl
+  733380       6246 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+  canonical_bridge.go:1549		0x7333e3		e818370000		CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedLogical(SB)
+--- expression ---
+  5db4a0        723 T github.com/RobertP-SyndicateLabs/SIC-lang/canonical.prepareGuardPlan
+  738680        399 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalControl
+  733220       6278 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+  canonical_bridge.go:1554		0x7332ab		e810370000		CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedLogical(SB)

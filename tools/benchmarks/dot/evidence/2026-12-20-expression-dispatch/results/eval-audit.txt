@@ -1,0 +1,6 @@
+=== RUN   TestDotExpressionDispatchAudit
+    dot_expression_counts_test.go:25: allowance=0 binary=5 logical=1 nonlogical=4
+    dot_expression_counts_test.go:25: allowance=512 binary=10532 logical=2561 nonlogical=7971
+--- PASS: TestDotExpressionDispatchAudit (0.01s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.011s

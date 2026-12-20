@@ -1,0 +1,5 @@
+Linux x86_64
+AMD EPYC 9V74 80-Core Processor
+go version go1.26.4 linux/amd64
+Python 3.12.16
+Timing CPU sequence: 2, 4, 6; GOMAXPROCS=1; tests on disjoint logical CPUs.
