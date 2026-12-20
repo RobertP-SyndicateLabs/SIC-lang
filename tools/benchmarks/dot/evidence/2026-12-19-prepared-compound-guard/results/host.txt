@@ -1,0 +1,4 @@
+Linux 6.18.64 x86_64
+model name	: AMD EPYC 9V74 80-Core Processor
+go version go1.26.4 linux/amd64
+CPU affinity: 4; GOMAXPROCS=1

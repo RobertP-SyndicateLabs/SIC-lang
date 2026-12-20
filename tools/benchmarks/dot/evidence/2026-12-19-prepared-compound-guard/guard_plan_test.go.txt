@@ -1,0 +1,154 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"reflect"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotPreparedGuardPlan(t *testing.T) {
+	m, err := canonical.Check(rowProfileFixtures(t)[5].Source, profileName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var plans [][]string
+	var expr func(*canonical.Expression)
+	expr = func(x *canonical.Expression) {
+		if x == nil {
+			return
+		}
+		if names, ok := x.DotGuardNames(); ok {
+			plans = append(plans, names)
+		}
+		expr(x.Left)
+		expr(x.Right)
+	}
+	var walk func([]canonical.Instruction)
+	walk = func(instructions []canonical.Instruction) {
+		for _, x := range instructions {
+			expr(x.Expression)
+			for _, y := range x.Arguments {
+				expr(y)
+			}
+			for _, r := range x.Branches {
+				expr(r.Condition)
+				walk(r.Body)
+			}
+			walk(x.Body)
+		}
+	}
+	for _, w := range m.Works {
+		walk(w.Body)
+	}
+	if enabled := dotGuardMode == "plan" || dotGuardMode == "fused"; enabled {
+		if !reflect.DeepEqual(plans, [][]string{{"capacity", "numerator", "denominator"}}) {
+			t.Fatal(plans)
+		}
+	} else if len(plans) != 0 {
+		t.Fatal(plans)
+	}
+	t.Logf("plans=%v", plans)
+}
+
+func TestDotPreparedGuardLiveBinding(t *testing.T) {
+	if dotGuardMode != "plan" && dotGuardMode != "fused" {
+		t.Skip("plan mode only")
+	}
+	m, err := canonical.Check(rowProfileFixtures(t)[5].Source, profileName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var plan *canonical.Expression
+	var walk func([]canonical.Instruction)
+	walk = func(instructions []canonical.Instruction) {
+		for _, x := range instructions {
+			for _, r := range x.Branches {
+				if r.Condition != nil {
+					if _, ok := r.Condition.DotGuardNames(); ok {
+						plan = r.Condition
+					}
+				}
+				walk(r.Body)
+			}
+			walk(x.Body)
+		}
+	}
+	for _, w := range m.Works {
+		walk(w.Body)
+	}
+	if plan == nil {
+		t.Fatal("missing plan")
+	}
+	run := func(f *canonicalFrame, mode string, cut int) (diag string, polls int) {
+		old := dotGuardMode
+		dotGuardMode = mode
+		defer func() { dotGuardMode = old }()
+		ctx := &capacityProfileCancel{Context: context.Background(), at: cut}
+		e := &canonicalExecutor{name: profileName, lifetime: newExecutionLifetime(ctx), output: &bytes.Buffer{}}
+		defer func() {
+			polls = ctx.n
+			if p := recover(); p != nil {
+				a, ok := p.(canonicalAbort)
+				if !ok {
+					panic(p)
+				}
+				diag = fmt.Sprint(a.err)
+			}
+		}()
+		e.admitCanonicalConsequences(plan, f)
+		return
+	}
+	mode := dotGuardMode
+	variants := 0
+	for _, name := range []string{"capacity", "numerator", "denominator"} {
+		for state := 0; state < 6; state++ {
+			for outer := 0; outer < 2; outer++ {
+				root := newCanonicalFrame(nil)
+				f := newCanonicalFrame(root)
+				storeSigilBinding(root.sigils, name, canonicalEntry(valueFromInt64(4)), outer == 1)
+				switch state {
+				case 1:
+					storeSigilBinding(f.sigils, name, sigilEntry{raw: ""}, false)
+				case 2, 3:
+					storeSigilBinding(f.sigils, name, canonicalEntry(valueFromInt64(1)), state == 3)
+				case 4, 5:
+					storeSigilBinding(f.sigils, name, canonicalEntry(sicValue{kind: valueFraction}), state == 5)
+				}
+				for _, cut := range []int{1, 999} {
+					want, p := run(f, "off", cut)
+					got, q := run(f, mode, cut)
+					if want != got || p != q {
+						t.Fatal(name, state, outer, cut, want, p, got, q)
+					}
+					variants++
+				}
+			}
+		}
+	}
+	t.Logf("%d live-binding/preflight comparisons", variants)
+}
+
+func TestDotPreparedGuardExecution(t *testing.T) {
+	old := dotGuardMode
+	defer func() { dotGuardMode = old }()
+	for _, f := range rowProfileFixtures(t) {
+		for _, at := range []int{1, 17, 300, 3500, 9000, 1000000} {
+			run := func(mode string) (string, string, int) {
+				dotGuardMode = mode
+				ctx := &capacityProfileCancel{Context: context.Background(), at: at}
+				var out bytes.Buffer
+				err := ExecuteCanonicalContext(ctx, f.Source, profileName, &out)
+				return out.String(), fmt.Sprint(err), ctx.n
+			}
+			a, b, c := run("off")
+			x, y, z := run(old)
+			if a != x || b != y || c != z {
+				t.Fatal(f.Limit, at, a, b, c, x, y, z)
+			}
+		}
+	}
+}

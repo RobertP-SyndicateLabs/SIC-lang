@@ -1,0 +1,12 @@
+policy-full default: clean 5.924 ms / 9735 allocs; off 5.985 ms / 9735 allocs; plan 5.524 ms / 9737 allocs
+  plan vs clean: -7.08% [-9.36%, -3.52%], 13/15 wins
+  plan vs off: -7.45% [-12.00%, -4.44%], 12/15 wins
+policy-full 7: clean 5.919 ms / 9735 allocs; off 5.961 ms / 9735 allocs; plan 5.671 ms / 9737 allocs
+  plan vs clean: -4.28% [-5.40%, +0.18%], 11/15 wins
+  plan vs off: -4.75% [-5.68%, -2.05%], 12/15 wins
+policy-prepared default: clean 5.633 ms / 9456 allocs; off 5.722 ms / 9456 allocs; plan 5.310 ms / 9456 allocs
+  plan vs clean: -6.47% [-7.26%, -2.15%], 14/15 wins
+  plan vs off: -4.79% [-10.02%, -0.59%], 12/15 wins
+policy-prepared 7: clean 5.801 ms / 9456 allocs; off 5.746 ms / 9456 allocs; plan 5.602 ms / 9456 allocs
+  plan vs clean: -0.93% [-15.15%, +0.32%], 10/15 wins
+  plan vs off: -3.51% [-7.10%, -1.14%], 12/15 wins

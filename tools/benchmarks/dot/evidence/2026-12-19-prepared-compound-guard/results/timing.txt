@@ -1,0 +1,60 @@
+policy-full default: clean 6.580 ms / 9736 allocs; off 6.161 ms / 9736 allocs; walk 5.879 ms / 9736 allocs; plan 5.506 ms / 9737 allocs; fused 5.557 ms / 9737 allocs
+  plan vs clean: -8.92% [-21.31%, -5.20%], 10/11 wins
+  plan vs off: -10.47% [-28.47%, -5.20%], 9/11 wins
+  plan vs walk: -5.49% [-29.51%, -0.78%], 9/11 wins
+  fused vs clean: -4.65% [-20.62%, +3.85%], 7/11 wins
+  fused vs plan: +0.55% [-1.67%, +29.98%], 3/11 wins
+policy-full 7: clean 6.203 ms / 9736 allocs; off 6.756 ms / 9736 allocs; walk 7.617 ms / 9736 allocs; plan 6.182 ms / 9738 allocs; fused 5.983 ms / 9737 allocs
+  plan vs clean: -0.34% [-16.79%, +16.43%], 6/11 wins
+  plan vs off: -7.34% [-20.37%, +20.14%], 7/11 wins
+  plan vs walk: -12.11% [-26.30%, +6.95%], 8/11 wins
+  fused vs clean: -6.42% [-9.60%, +6.61%], 7/11 wins
+  fused vs plan: -7.14% [-13.66%, +1.74%], 8/11 wins
+policy-prepared default: clean 6.189 ms / 9456 allocs; off 5.941 ms / 9456 allocs; walk 5.603 ms / 9456 allocs; plan 5.522 ms / 9456 allocs; fused 5.818 ms / 9456 allocs
+  plan vs clean: -7.66% [-30.71%, -2.97%], 10/11 wins
+  plan vs off: -6.44% [-42.27%, +8.43%], 8/11 wins
+  plan vs walk: -1.66% [-13.13%, +4.90%], 6/11 wins
+  fused vs clean: -1.41% [-12.79%, +5.49%], 6/11 wins
+  fused vs plan: +5.50% [-3.78%, +34.11%], 4/11 wins
+policy-prepared 7: clean 6.214 ms / 9456 allocs; off 6.824 ms / 9456 allocs; walk 5.631 ms / 9456 allocs; plan 5.545 ms / 9456 allocs; fused 5.584 ms / 9456 allocs
+  plan vs clean: -6.00% [-13.50%, +32.05%], 7/11 wins
+  plan vs off: -5.74% [-20.25%, +7.02%], 8/11 wins
+  plan vs walk: -0.55% [-3.71%, +47.64%], 6/11 wins
+  fused vs clean: -11.01% [-14.69%, +2.01%], 8/11 wins
+  fused vs plan: -0.57% [-18.52%, +5.00%], 6/11 wins
+policy-check default: clean 0.159 ms / 279 allocs; off 0.161 ms / 279 allocs; walk 0.159 ms / 279 allocs; plan 0.156 ms / 281 allocs; fused 0.152 ms / 281 allocs
+  plan vs clean: +4.92% [-3.10%, +7.17%], 4/11 wins
+  plan vs off: -0.70% [-15.67%, +5.72%], 6/11 wins
+  plan vs walk: -2.89% [-26.31%, +5.96%], 6/11 wins
+  fused vs clean: -4.43% [-8.87%, +1.54%], 8/11 wins
+  fused vs plan: -4.02% [-11.20%, +2.48%], 7/11 wins
+policy-check 7: clean 0.181 ms / 279 allocs; off 0.157 ms / 279 allocs; walk 0.178 ms / 279 allocs; plan 0.170 ms / 281 allocs; fused 0.160 ms / 281 allocs
+  plan vs clean: -5.91% [-27.14%, +13.43%], 6/11 wins
+  plan vs off: +2.87% [-2.93%, +42.91%], 4/11 wins
+  plan vs walk: +2.83% [-14.29%, +14.10%], 3/11 wins
+  fused vs clean: -12.50% [-29.02%, +2.54%], 7/11 wins
+  fused vs plan: -9.52% [-33.11%, +16.65%], 8/11 wins
+checksum-25000 default: clean 39.596 ms / 50090 allocs; off 42.140 ms / 50090 allocs; walk 37.338 ms / 50090 allocs; plan 38.099 ms / 50089 allocs; fused 41.351 ms / 50090 allocs
+  plan vs clean: -1.10% [-12.93%, +8.62%], 6/11 wins
+  plan vs off: +1.09% [-15.25%, +14.43%], 4/11 wins
+  plan vs walk: -3.28% [-21.96%, +14.05%], 6/11 wins
+  fused vs clean: -3.60% [-11.15%, +12.99%], 6/11 wins
+  fused vs plan: -1.27% [-21.55%, +17.96%], 7/11 wins
+checksum-25000 7: clean 36.186 ms / 50089 allocs; off 39.854 ms / 50090 allocs; walk 38.294 ms / 50090 allocs; plan 35.787 ms / 50090 allocs; fused 38.047 ms / 50090 allocs
+  plan vs clean: -0.12% [-7.30%, +13.26%], 6/11 wins
+  plan vs off: -0.18% [-16.77%, +3.62%], 6/11 wins
+  plan vs walk: -8.88% [-24.94%, -0.53%], 9/11 wins
+  fused vs clean: +0.10% [-14.74%, +15.80%], 5/11 wins
+  fused vs plan: +1.65% [-3.10%, +3.92%], 5/11 wins
+governed-12000 default: clean 29.291 ms / 72101 allocs; off 26.123 ms / 72101 allocs; walk 26.485 ms / 72101 allocs; plan 26.980 ms / 72101 allocs; fused 25.730 ms / 72101 allocs
+  plan vs clean: -3.23% [-10.21%, +12.37%], 6/11 wins
+  plan vs off: +2.52% [-3.35%, +64.34%], 4/11 wins
+  plan vs walk: +1.52% [-9.44%, +60.45%], 4/11 wins
+  fused vs clean: -7.77% [-32.91%, +10.00%], 7/11 wins
+  fused vs plan: -2.67% [-29.57%, +1.91%], 7/11 wins
+governed-12000 7: clean 27.838 ms / 72101 allocs; off 28.099 ms / 72101 allocs; walk 28.470 ms / 72101 allocs; plan 28.152 ms / 72101 allocs; fused 28.230 ms / 72102 allocs
+  plan vs clean: -2.99% [-14.32%, +15.27%], 6/11 wins
+  plan vs off: +2.81% [-8.45%, +7.59%], 4/11 wins
+  plan vs walk: -1.42% [-27.92%, +14.07%], 6/11 wins
+  fused vs clean: -2.79% [-15.00%, +11.80%], 7/11 wins
+  fused vs plan: +0.21% [-3.25%, +9.52%], 5/11 wins

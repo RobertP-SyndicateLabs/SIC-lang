@@ -1,0 +1,76 @@
+package canonical
+
+import "os"
+
+var dotPrepareGuard = os.Getenv("SIC_DOT_GUARD_PLAN") == "plan" ||
+	os.Getenv("SIC_DOT_GUARD_PLAN") == "fused"
+
+// Guard plan describes syntax only. The backing slice is read-only for this
+// experiment, whose checked trees are never mutated after validation.
+func (e *Expression) DotGuardNames() ([]string, bool) {
+	if e.dotGuard == nil {
+		return nil, false
+	}
+	return e.dotGuard.names, true
+}
+
+type dotGuardPlan struct{ names []string }
+
+func dotGuardPrepare(x *Expression) {
+	op := x.Operator
+	if x.Left == nil || x.Left.Kind != BinaryExpression || x.Left.Operator != op ||
+		x.Left.Left == nil || x.Left.Left.Kind != BinaryExpression || x.Left.Left.Operator != op ||
+		!dotGuardComparison(x.Right, nil) {
+		return
+	}
+	var names [32]string
+	n := 0
+	collect := func(a *Expression) {
+		if a.Kind == IntegerExpression {
+			return
+		}
+		for i := 0; i < n; i++ {
+			if names[i] == a.Value {
+				return
+			}
+		}
+		names[n] = a.Value
+		n++
+	}
+	if dotGuardPrefix(x.Left, op, 15, collect) {
+		x.dotGuard = &dotGuardPlan{names: append([]string(nil), names[:n]...)}
+	}
+}
+
+func dotGuardPrefix(x *Expression, op string, remaining int, visit func(*Expression)) bool {
+	if x == nil || x.Kind != BinaryExpression {
+		return false
+	}
+	if x.Operator == op {
+		return remaining > 0 && dotGuardPrefix(x.Left, op, remaining-1, visit) &&
+			dotGuardComparison(x.Right, visit)
+	}
+	return dotGuardComparison(x, visit)
+}
+
+func dotGuardComparison(x *Expression, visit func(*Expression)) bool {
+	if x == nil || x.Kind != BinaryExpression {
+		return false
+	}
+	switch x.Operator {
+	case OpLess, OpLessEqual, OpGreater, OpGreaterEqual, OpEqual, OpNotEqual:
+		if !dotGuardAtom(x.Left) || !dotGuardAtom(x.Right) {
+			return false
+		}
+		if visit != nil {
+			visit(x.Left)
+			visit(x.Right)
+		}
+		return true
+	}
+	return false
+}
+
+func dotGuardAtom(x *Expression) bool {
+	return x != nil && (x.Kind == IntegerExpression || x.Kind == ReferenceExpression)
+}

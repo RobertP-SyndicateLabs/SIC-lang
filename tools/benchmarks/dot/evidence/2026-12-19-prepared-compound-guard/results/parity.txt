@@ -1,0 +1,96 @@
+=== default off ===
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:59: plan mode only
+--- SKIP: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.05s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
+=== default walk ===
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:59: plan mode only
+--- SKIP: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.06s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
+=== default plan ===
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[[capacity numerator denominator]]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:132: 72 live-binding/preflight comparisons
+--- PASS: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.05s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.07s)
+PASS
+=== default fused ===
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[[capacity numerator denominator]]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:132: 72 live-binding/preflight comparisons
+--- PASS: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.05s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.08s)
+PASS
+=== 7 off ===
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:59: plan mode only
+--- SKIP: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.06s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.07s)
+PASS
+=== 7 walk ===
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:59: plan mode only
+--- SKIP: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.06s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.07s)
+PASS
+=== 7 plan ===
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[[capacity numerator denominator]]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:132: 72 live-binding/preflight comparisons
+--- PASS: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.06s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
+=== 7 fused ===
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[[capacity numerator denominator]]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:132: 72 live-binding/preflight comparisons
+--- PASS: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.05s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
