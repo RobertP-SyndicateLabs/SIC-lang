@@ -1,0 +1,21 @@
+package compiler
+
+import (
+    "os"
+    "strings"
+)
+
+var dotWriteMode=os.Getenv("SIC_DOT_WRITE_MODE")
+var dotPrivateWrites=dotWriteMode=="store" || dotWriteMode=="both"
+var dotReusePrivateLookup=dotWriteMode=="reuse" || dotWriteMode=="both"
+
+func dotFastPrivateWrite(sigils sigilTable,name string,entry sigilEntry,protect bool) bool {
+    if !dotPrivateWrites || !sigils.dotOwnedRow || !sigils.markerFree || protect ||
+        strings.HasPrefix(name,sicInvisibleMetaPrefix) {return false}
+    // The immutable owner classification is only attached to fresh,
+    // non-escaping iteration frames. Keep the normal snapshot invalidation.
+    sigils.generation.Store(nil)
+    if sigils.entries==nil {sigils.entries=make(map[string]sigilEntry)}
+    sigils.entries[name]=entry
+    return true
+}

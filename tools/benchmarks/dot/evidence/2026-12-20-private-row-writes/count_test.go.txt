@@ -1,0 +1,16 @@
+package compiler
+
+import (
+    "bytes"
+    "testing"
+)
+func TestDotPrivateWriteCounts(t *testing.T) {
+    for _,f:=range rowProfileFixtures(t) {
+        dotWriteHits,dotReuseHits=0,0
+        var out bytes.Buffer
+        err:=ExecuteCanonical(f.Source,profileName,&out)
+        if rowProfileStatus(err)!=f.Status||out.String()!=f.Output {t.Fatal(f.Limit,err,out.String())}
+        if f.Limit==512&&(dotWriteHits==0||dotReuseHits==0) {t.Fatal("fast lanes did not activate")}
+        t.Logf("allowance=%d stores=%d reused_destinations=%d",f.Limit,dotWriteHits,dotReuseHits)
+    }
+}

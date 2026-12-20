@@ -1,0 +1,9 @@
+=== RUN   TestDotPrivateWriteCounts
+    dot_private_writes_count_test.go:14: allowance=0 stores=0 reused_destinations=0
+    dot_private_writes_count_test.go:14: allowance=17 stores=85 reused_destinations=85
+    dot_private_writes_count_test.go:14: allowance=128 stores=640 reused_destinations=640
+    dot_private_writes_count_test.go:14: allowance=256 stores=1280 reused_destinations=1280
+    dot_private_writes_count_test.go:14: allowance=511 stores=2555 reused_destinations=2555
+    dot_private_writes_count_test.go:14: allowance=512 stores=2560 reused_destinations=2560
+--- PASS: TestDotPrivateWriteCounts (0.02s)
+PASS

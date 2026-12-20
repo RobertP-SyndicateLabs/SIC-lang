@@ -1,0 +1,38 @@
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[[capacity numerator denominator]]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:132: 72 live-binding/preflight comparisons
+--- PASS: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.06s)
+=== RUN   TestDotPrivateWritePrecedence
+--- PASS: TestDotPrivateWritePrecedence (0.00s)
+=== RUN   TestDotRowPrivateEligibility
+--- PASS: TestDotRowPrivateEligibility (0.00s)
+=== RUN   TestDotRowPrivateParity
+--- PASS: TestDotRowPrivateParity (0.04s)
+=== RUN   TestDotRowPrivateConcurrent
+--- PASS: TestDotRowPrivateConcurrent (0.06s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
+=== RUN   TestDotPreparedGuardPlan
+    dot_prepared_guard_test.go:54: plans=[[capacity numerator denominator]]
+--- PASS: TestDotPreparedGuardPlan (0.00s)
+=== RUN   TestDotPreparedGuardLiveBinding
+    dot_prepared_guard_test.go:132: 72 live-binding/preflight comparisons
+--- PASS: TestDotPreparedGuardLiveBinding (0.00s)
+=== RUN   TestDotPreparedGuardExecution
+--- PASS: TestDotPreparedGuardExecution (0.06s)
+=== RUN   TestDotPrivateWritePrecedence
+--- PASS: TestDotPrivateWritePrecedence (0.00s)
+=== RUN   TestDotRowPrivateEligibility
+--- PASS: TestDotRowPrivateEligibility (0.00s)
+=== RUN   TestDotRowPrivateParity
+--- PASS: TestDotRowPrivateParity (0.05s)
+=== RUN   TestDotRowPrivateConcurrent
+--- PASS: TestDotRowPrivateConcurrent (0.05s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS

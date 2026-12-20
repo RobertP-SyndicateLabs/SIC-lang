@@ -1,0 +1,56 @@
+policy-full default: baseline 6.389 ms / 9737 allocs; off 6.171 ms / 9737 allocs; store 6.026 ms / 9737 allocs; reuse 6.158 ms / 9737 allocs; both 6.111 ms / 9737 allocs
+  store vs baseline: -8.10% [-11.44%, +0.04%], 8/11 wins
+  store vs off: -3.99% [-9.20%, -1.76%], 10/11 wins
+  reuse vs baseline: -4.29% [-8.58%, +8.03%], 7/11 wins
+  reuse vs off: +2.48% [-8.61%, +6.75%], 5/11 wins
+  both vs baseline: -5.98% [-9.26%, +2.99%], 8/11 wins
+  both vs off: +3.13% [-15.79%, +9.79%], 5/11 wins
+policy-full 7: baseline 6.410 ms / 9737 allocs; off 6.566 ms / 9737 allocs; store 6.184 ms / 9737 allocs; reuse 5.918 ms / 9737 allocs; both 6.028 ms / 9737 allocs
+  store vs baseline: -0.80% [-5.96%, +7.22%], 6/11 wins
+  store vs off: -2.22% [-6.26%, +10.85%], 7/11 wins
+  reuse vs baseline: -6.71% [-10.79%, +11.94%], 7/11 wins
+  reuse vs off: -5.20% [-11.77%, +7.84%], 7/11 wins
+  both vs baseline: -3.93% [-10.91%, +1.35%], 6/11 wins
+  both vs off: -2.51% [-15.68%, +3.13%], 8/11 wins
+policy-prepared default: baseline 6.240 ms / 9456 allocs; off 6.190 ms / 9456 allocs; store 6.226 ms / 9456 allocs; reuse 5.680 ms / 9456 allocs; both 5.953 ms / 9456 allocs
+  store vs baseline: -1.73% [-4.88%, +5.49%], 6/11 wins
+  store vs off: +3.30% [-0.22%, +5.28%], 3/11 wins
+  reuse vs baseline: -10.65% [-14.26%, -0.52%], 9/11 wins
+  reuse vs off: -7.17% [-14.20%, -1.00%], 9/11 wins
+  both vs baseline: -5.67% [-11.31%, -2.60%], 10/11 wins
+  both vs off: -0.85% [-12.03%, +2.41%], 7/11 wins
+policy-prepared 7: baseline 6.015 ms / 9456 allocs; off 5.910 ms / 9456 allocs; store 5.669 ms / 9456 allocs; reuse 5.961 ms / 9456 allocs; both 5.813 ms / 9456 allocs
+  store vs baseline: -3.49% [-9.67%, +0.25%], 8/11 wins
+  store vs off: -0.25% [-11.11%, +6.78%], 6/11 wins
+  reuse vs baseline: -0.89% [-9.87%, +5.43%], 6/11 wins
+  reuse vs off: +2.07% [-6.65%, +7.98%], 5/11 wins
+  both vs baseline: -2.10% [-11.76%, +2.13%], 7/11 wins
+  both vs off: -4.21% [-9.52%, +5.52%], 6/11 wins
+checksum-25000 default: baseline 42.736 ms / 50089 allocs; off 42.207 ms / 50089 allocs; store 41.604 ms / 50090 allocs; reuse 40.384 ms / 50089 allocs; both 40.859 ms / 50089 allocs
+  store vs baseline: +0.78% [-16.07%, +5.87%], 5/11 wins
+  store vs off: -3.16% [-8.68%, +12.79%], 6/11 wins
+  reuse vs baseline: -5.51% [-17.74%, -1.30%], 9/11 wins
+  reuse vs off: -6.18% [-12.08%, +0.44%], 8/11 wins
+  both vs baseline: -2.53% [-16.38%, -0.04%], 9/11 wins
+  both vs off: -0.59% [-11.71%, +1.38%], 6/11 wins
+checksum-25000 7: baseline 40.528 ms / 50089 allocs; off 42.001 ms / 50089 allocs; store 40.695 ms / 50089 allocs; reuse 41.161 ms / 50089 allocs; both 40.758 ms / 50089 allocs
+  store vs baseline: +0.45% [-7.76%, +5.02%], 5/11 wins
+  store vs off: -4.37% [-11.29%, +0.07%], 8/11 wins
+  reuse vs baseline: -1.50% [-3.95%, +5.07%], 7/11 wins
+  reuse vs off: -2.28% [-8.04%, +0.54%], 7/11 wins
+  both vs baseline: -0.49% [-8.33%, +2.77%], 6/11 wins
+  both vs off: -3.62% [-10.34%, +4.48%], 7/11 wins
+governed-12000 default: baseline 28.317 ms / 72101 allocs; off 26.924 ms / 72101 allocs; store 28.394 ms / 72101 allocs; reuse 27.707 ms / 72101 allocs; both 29.179 ms / 72101 allocs
+  store vs baseline: -0.86% [-9.99%, +4.50%], 6/11 wins
+  store vs off: +3.62% [-0.99%, +8.33%], 3/11 wins
+  reuse vs baseline: -0.85% [-8.41%, +2.57%], 7/11 wins
+  reuse vs off: +1.09% [-0.98%, +13.15%], 3/11 wins
+  both vs baseline: -4.30% [-6.81%, +7.24%], 6/11 wins
+  both vs off: +2.62% [-0.92%, +12.87%], 3/11 wins
+governed-12000 7: baseline 27.835 ms / 72101 allocs; off 27.822 ms / 72101 allocs; store 28.181 ms / 72101 allocs; reuse 29.042 ms / 72101 allocs; both 28.050 ms / 72101 allocs
+  store vs baseline: +2.56% [-2.40%, +10.61%], 4/11 wins
+  store vs off: -1.60% [-7.86%, +11.01%], 6/11 wins
+  reuse vs baseline: +3.99% [+1.12%, +6.49%], 2/11 wins
+  reuse vs off: +1.86% [-6.79%, +8.86%], 3/11 wins
+  both vs baseline: -0.60% [-4.59%, +7.61%], 6/11 wins
+  both vs off: +1.42% [-5.88%, +3.80%], 5/11 wins

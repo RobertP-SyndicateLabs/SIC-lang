@@ -1,0 +1,12 @@
+policy-full default: baseline 6.372 ms / 9737 allocs; off 6.546 ms / 9737 allocs; reuse 6.475 ms / 9737 allocs
+  reuse vs baseline: -3.76% [-8.76%, +2.37%], 11/17 wins
+  reuse vs off: -2.48% [-11.03%, +10.59%], 9/17 wins
+policy-full 7: baseline 6.908 ms / 9737 allocs; off 6.507 ms / 9737 allocs; reuse 6.634 ms / 9737 allocs
+  reuse vs baseline: -1.61% [-8.00%, +11.84%], 9/17 wins
+  reuse vs off: -3.82% [-11.29%, +9.89%], 10/17 wins
+policy-prepared default: baseline 6.655 ms / 9456 allocs; off 6.228 ms / 9456 allocs; reuse 6.002 ms / 9456 allocs
+  reuse vs baseline: -5.11% [-16.62%, +8.01%], 11/17 wins
+  reuse vs off: -4.24% [-9.55%, +1.26%], 11/17 wins
+policy-prepared 7: baseline 6.183 ms / 9456 allocs; off 5.929 ms / 9456 allocs; reuse 5.840 ms / 9456 allocs
+  reuse vs baseline: -2.11% [-6.37%, +0.47%], 12/17 wins
+  reuse vs off: -1.50% [-3.92%, +4.24%], 11/17 wins

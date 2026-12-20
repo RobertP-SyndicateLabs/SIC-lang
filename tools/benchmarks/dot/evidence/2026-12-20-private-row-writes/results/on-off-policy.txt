@@ -1,0 +1,6 @@
+=== RUN   TestDotPrivateWrotePolicy
+--- PASS: TestDotPrivateWrotePolicy (0.09s)
+PASS
+=== RUN   TestDotPrivateWrotePolicy
+--- PASS: TestDotPrivateWrotePolicy (0.09s)
+PASS

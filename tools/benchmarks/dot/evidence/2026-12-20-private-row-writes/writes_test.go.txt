@@ -1,0 +1,87 @@
+package compiler
+
+import (
+    "bytes"
+    "context"
+    "fmt"
+    "strings"
+    "testing"
+
+    "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotPrivateWritePrecedence(t *testing.T) {
+    saved1,saved2:=dotPrivateWrites,dotReusePrivateLookup
+    defer func(){dotPrivateWrites,dotReusePrivateLookup=saved1,saved2}()
+    literal:=func(v string)*canonical.Expression{
+        return &canonical.Expression{Kind:canonical.IntegerExpression,Value:v}
+    }
+    for _,scenario:=range []string{"new","duplicate","divide","context","mismatch","protector"} {
+        for _,cut:=range []int{1,3,7,999} {
+            run:=func(write,reuse bool)(diag string,polls int,datum string, exists,protected bool){
+                dotPrivateWrites,dotReusePrivateLookup=write,reuse
+                root:=newCanonicalFrame(nil)
+                row:=dotIterationStorage(root,true,false,true)
+                x:=canonical.Instruction{Kind:canonical.Establishment,Name:"x",Expression:literal("9")}
+                switch scenario {
+                case "duplicate","divide","context","mismatch":
+                    storeSigilBinding(root.sigils,"x",canonicalEntry(valueFromInt64(4)),false)
+                }
+                if scenario=="divide"||scenario=="context" {
+                    x.Expression=&canonical.Expression{Kind:canonical.BinaryExpression,Operator:canonical.OpDivide,Left:literal("1"),Right:literal("0")}
+                }
+                if scenario=="context" {root.context=map[string]bool{"x":true}}
+                if scenario=="mismatch" {x.Type="TEXT"}
+                if scenario=="protector" {x.Invisible=true}
+                ctx:=&capacityProfileCancel{Context:context.Background(),at:cut}
+                e:=&canonicalExecutor{lifetime:newExecutionLifetime(ctx),name:profileName}
+                defer func(){
+                    polls=ctx.n
+                    v,ok,marker:=readSigilBinding(row.sigils,"x")
+                    datum,exists,protected=v.text(),ok,marker
+                    if p:=recover();p!=nil {
+                        a,ok:=p.(canonicalAbort)
+                        if !ok {panic(p)}
+                        diag=fmt.Sprint(a.err)
+                    }
+                }()
+                e.instruction(x,row)
+                return
+            }
+            a,b,c,d,e:=run(false,false)
+            for _,mode:=range [][2]bool{{true,false},{false,true},{true,true}} {
+                f,g,h,i,j:=run(mode[0],mode[1])
+                if a!=f||b!=g||c!=h||d!=i||e!=j {t.Fatal(scenario,cut,mode,a,b,c,d,e,f,g,h,i,j)}
+            }
+            if cut==999 {
+                codes:=map[string]string{"duplicate":"C1-R002","divide":"C1-R010","context":"C1-R002","mismatch":"C1-R003"}
+                if code:=codes[scenario];code!=""&&!strings.Contains(a,code){t.Fatal(scenario,"unexpected error",a)}
+                if scenario=="new" && (a!=""||c!="9"||!d||e) {t.Fatal(scenario,a,c,d,e)}
+                if scenario=="protector" && (a!=""||c!="9"||!d||!e) {t.Fatal(scenario,a,c,d,e)}
+            }
+        }
+    }
+}
+
+func TestDotPrivateWrotePolicy(t *testing.T) {
+    saved1,saved2:=dotPrivateWrites,dotReusePrivateLookup
+    defer func(){dotPrivateWrites,dotReusePrivateLookup=saved1,saved2}()
+    for _,f:=range rowProfileFixtures(t) {
+        m,err:=canonical.Check(f.Source,profileName)
+        if err!=nil {t.Fatal(err)}
+        for _,at:=range []int{1,17,300,3500,9000,1000000} {
+            run:=func(write,reuse bool)(string,string,int){
+                dotPrivateWrites,dotReusePrivateLookup=write,reuse
+                c:=&capacityProfileCancel{Context:context.Background(),at:at}
+                var out bytes.Buffer
+                err:=profilePrepared(c,m,&out)
+                return fmt.Sprint(err),out.String(),c.n
+            }
+            a,b,c:=run(false,false)
+            for _,mode:=range [][2]bool{{true,false},{false,true},{true,true}} {
+                f,g,h:=run(mode[0],mode[1])
+                if a!=f||b!=g||c!=h {t.Fatal(at,mode,a,b,c,f,g,h)}
+            }
+        }
+    }
+}
