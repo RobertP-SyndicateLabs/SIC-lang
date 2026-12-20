@@ -1,0 +1,12 @@
+=== RUN   TestDotCompoundGuardParity
+    dot_compound_guard_test.go:108: 8640 diagnostic/poll comparisons; 192 eligible shapes/bindings
+--- PASS: TestDotCompoundGuardParity (0.03s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
+=== RUN   TestDotCompoundGuardParity
+    dot_compound_guard_test.go:108: 8640 diagnostic/poll comparisons; 192 eligible shapes/bindings
+--- PASS: TestDotCompoundGuardParity (0.03s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS

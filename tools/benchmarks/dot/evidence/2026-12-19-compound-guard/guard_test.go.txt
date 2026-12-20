@@ -1,0 +1,109 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotCompoundGuardParity(t *testing.T) {
+	old := dotCompoundMode
+	defer func() { dotCompoundMode = old }()
+	atom := func(n string) *canonical.Expression {
+		return &canonical.Expression{Kind: canonical.ReferenceExpression, Value: n}
+	}
+	number := &canonical.Expression{Kind: canonical.IntegerExpression, Value: "4"}
+	binary := func(op string, a, b *canonical.Expression) *canonical.Expression {
+		return &canonical.Expression{Kind: canonical.BinaryExpression, Operator: op, Left: a, Right: b}
+	}
+	bind := func(f *canonicalFrame, n string, state int) {
+		switch state {
+		case 0:
+		case 1:
+			storeSigilBinding(f.sigils, n, sigilEntry{raw: ""}, false)
+		case 2, 3:
+			storeSigilBinding(f.sigils, n, canonicalEntry(valueFromInt64(9)), state == 3)
+		case 4, 5:
+			storeSigilBinding(f.sigils, n, canonicalEntry(sicValue{kind: valueFraction}), state == 5)
+		}
+	}
+	run := func(x *canonical.Expression, f *canonicalFrame, on bool, at int) (diag string, polls int) {
+		dotCompoundMode = on
+		ctx := &capacityProfileCancel{Context: context.Background(), at: at}
+		e := &canonicalExecutor{name: profileName, lifetime: newExecutionLifetime(ctx)}
+		defer func() {
+			polls = ctx.n
+			if v := recover(); v != nil {
+				abort, ok := v.(canonicalAbort)
+				if !ok {
+					panic(v)
+				}
+				diag = fmt.Sprint(abort.err)
+			}
+		}()
+		e.admitCanonicalConsequences(x, f)
+		return
+	}
+	count, eligible := 0, 0
+	for _, op := range []string{canonical.OpAnd, canonical.OpOr} {
+		for _, depth := range []int{2, 3, 5, 16, 17} {
+			for _, shape := range []string{"plain", "mixed", "divisor", "extract", "nested", "atomic"} {
+				for a := 0; a < 6; a++ {
+					for b := 0; b < 6; b++ {
+						for _, shadow := range []bool{false, true} {
+							root := newCanonicalFrame(nil)
+							f := newCanonicalFrame(root)
+							bind(root, "a", a)
+							bind(root, "b", b)
+							if shadow {
+								bind(f, "a", b)
+								bind(f, "b", a)
+							}
+							x := binary(canonical.OpLess, atom("a"), number)
+							term := binary(canonical.OpGreater, atom("b"), number)
+							for i := 0; i < depth; i++ {
+								x = binary(op, x, term)
+							}
+							switch shape {
+							case "mixed":
+								if op == canonical.OpAnd {
+									x.Left.Operator = canonical.OpOr
+								} else {
+									x.Left.Operator = canonical.OpAnd
+								}
+							case "divisor":
+								x.Right = binary(canonical.OpDivide, number, atom("b"))
+							case "extract":
+								x.Right = &canonical.Expression{Kind: canonical.StructuredExtractionExpression, Left: number, Right: atom("b")}
+							case "nested":
+								x.Right = binary(op, term, term)
+							case "atomic":
+								x.Right = atom("b")
+							}
+							if dotOrdinaryCompoundGuard(x, f) {
+								eligible++
+								if shape != "plain" || depth < 3 || depth > 16 {
+									t.Fatal("unexpected eligibility", op, depth, shape, a, b)
+								}
+							}
+							for _, at := range []int{1, 999} {
+								want, p := run(x, f, false, at)
+								got, q := run(x, f, true, at)
+								if want != got || p != q {
+									t.Fatal(op, depth, shape, a, b, shadow, at, want, p, got, q)
+								}
+								count++
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if eligible == 0 {
+		t.Fatal("empty eligible set")
+	}
+	t.Logf("%d diagnostic/poll comparisons; %d eligible shapes/bindings", count, eligible)
+}

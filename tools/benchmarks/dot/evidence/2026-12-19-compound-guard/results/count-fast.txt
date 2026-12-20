@@ -1,0 +1,13 @@
+=== RUN   TestDotOperandCounts
+    dot_operand_counts_test.go:96: row-0 logical_searches=1 logical_repeats=0
+    dot_operand_counts_test.go:101: row-0 roots=11 evaluated=24 evaluated_refs=6 walks_fraction/extract/json/divisor/logical/protection=24/24/24/24/24/44
+    dot_operand_counts_test.go:103: row-0 searches_fraction/protection=6/14 inside_preflight=6/2 repeated_fraction/protection/cross=1/0/2 unique_in_roots=5
+    dot_operand_counts_test.go:96: row-512 logical_searches=2561 logical_repeats=1024
+    dot_operand_counts_test.go:101: row-512 roots=6015 evaluated=31180 evaluated_refs=12956 walks_fraction/extract/json/divisor/logical/protection=31178/31180/31180/31180/19404/93237
+    dot_operand_counts_test.go:103: row-512 searches_fraction/protection=12954/33645 inside_preflight=12954/5636 repeated_fraction/protection/cross=1537/1024/4610 unique_in_roots=11419
+    dot_operand_counts_test.go:96: checksum logical_searches=0 logical_repeats=0
+    dot_operand_counts_test.go:101: checksum roots=75005 evaluated=325007 evaluated_refs=125003 walks_fraction/extract/json/divisor/logical/protection=325007/325007/325007/325007/325007/100003
+    dot_operand_counts_test.go:103: checksum searches_fraction/protection=125003/50002 inside_preflight=125003/0 repeated_fraction/protection/cross=0/0/0 unique_in_roots=125003
+--- PASS: TestDotOperandCounts (0.05s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.053s

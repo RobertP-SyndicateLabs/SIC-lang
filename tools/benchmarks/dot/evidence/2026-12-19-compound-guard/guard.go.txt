@@ -1,0 +1,75 @@
+package compiler
+
+import (
+	"os"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+var dotCompoundMode = os.Getenv("SIC_DOT_COMPOUND") == "1"
+
+// Predicate for a bounded, left-associated cascade with atomic RHS comparisons.
+// A positive result proves the left prefix ordinary in source order.
+// A protected binding or unfamiliar shape leaves the original checker in charge.
+func dotOrdinaryCompoundGuard(x *canonical.Expression, f *canonicalFrame) bool {
+	if x.Kind != canonical.BinaryExpression ||
+		(x.Operator != canonical.OpAnd && x.Operator != canonical.OpOr) ||
+		x.Left == nil || x.Left.Kind != canonical.BinaryExpression ||
+		x.Left.Operator != x.Operator || x.Left.Left == nil ||
+		x.Left.Left.Kind != canonical.BinaryExpression || x.Left.Left.Operator != x.Operator {
+		return false
+	}
+	return dotGuardTailIsComparison(x.Right) && dotOrdinaryGuardCascade(x.Left, f, x.Operator, 15)
+}
+
+func dotOrdinaryGuardCascade(x *canonical.Expression, f *canonicalFrame, op string, remaining int) bool {
+	if x == nil || x.Kind != canonical.BinaryExpression {
+		return false
+	}
+	if x.Operator == op {
+		return remaining > 0 && dotOrdinaryGuardCascade(x.Left, f, op, remaining-1) &&
+			dotOrdinaryGuardComparison(x.Right, f)
+	}
+	return dotOrdinaryGuardComparison(x, f)
+}
+
+func dotGuardTailIsComparison(x *canonical.Expression) bool {
+	if x == nil || x.Kind != canonical.BinaryExpression {
+		return false
+	}
+	switch x.Operator {
+	case canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual,
+		canonical.OpEqual, canonical.OpNotEqual:
+		return dotGuardAtomShape(x.Left) && dotGuardAtomShape(x.Right)
+	}
+	return false
+}
+
+func dotGuardAtomShape(x *canonical.Expression) bool {
+	return x != nil && (x.Kind == canonical.IntegerExpression || x.Kind == canonical.ReferenceExpression)
+}
+
+func dotOrdinaryGuardComparison(x *canonical.Expression, f *canonicalFrame) bool {
+	if x == nil || x.Kind != canonical.BinaryExpression {
+		return false
+	}
+	switch x.Operator {
+	case canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual,
+		canonical.OpEqual, canonical.OpNotEqual:
+		return dotOrdinaryGuardAtom(x.Left, f) && dotOrdinaryGuardAtom(x.Right, f)
+	}
+	return false
+}
+
+func dotOrdinaryGuardAtom(x *canonical.Expression, f *canonicalFrame) bool {
+	if x == nil {
+		return false
+	}
+	switch x.Kind {
+	case canonical.IntegerExpression:
+		return true
+	case canonical.ReferenceExpression:
+		return !canonicalProtectedDependency(x, f)
+	}
+	return false
+}

@@ -1,0 +1,18 @@
+row-512 default: clean 5.878 ms / 9736 allocs; off 5.920 ms / 9735 allocs; compound 5.799 ms / 9735 allocs
+  compound vs clean: -1.22% [-3.36%, +0.75%], 6/11 wins
+  compound vs off: +0.08% [-2.74%, +4.24%], 5/11 wins
+row-512 7: clean 6.088 ms / 9736 allocs; off 5.960 ms / 9736 allocs; compound 6.027 ms / 9736 allocs
+  compound vs clean: +1.28% [-3.09%, +2.21%], 5/11 wins
+  compound vs off: -0.55% [-5.12%, +7.49%], 6/11 wins
+checksum-25000 default: clean 34.956 ms / 50089 allocs; off 36.139 ms / 50089 allocs; compound 35.802 ms / 50090 allocs
+  compound vs clean: +3.27% [-0.55%, +5.38%], 3/11 wins
+  compound vs off: -0.75% [-1.43%, +5.10%], 6/11 wins
+checksum-25000 7: clean 37.137 ms / 50089 allocs; off 35.526 ms / 50089 allocs; compound 36.356 ms / 50089 allocs
+  compound vs clean: -4.22% [-5.71%, +8.03%], 6/11 wins
+  compound vs off: +1.50% [-1.70%, +9.45%], 4/11 wins
+governed-12000 default: clean 24.831 ms / 72101 allocs; off 25.231 ms / 72101 allocs; compound 24.830 ms / 72101 allocs
+  compound vs clean: +0.66% [-1.31%, +2.35%], 5/11 wins
+  compound vs off: -0.78% [-14.62%, +1.62%], 6/11 wins
+governed-12000 7: clean 26.244 ms / 72101 allocs; off 26.232 ms / 72102 allocs; compound 25.787 ms / 72101 allocs
+  compound vs clean: +2.17% [-4.39%, +3.19%], 5/11 wins
+  compound vs off: +1.40% [-3.29%, +5.74%], 5/11 wins
