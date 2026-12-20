@@ -89,3 +89,14 @@ and [wide-integer ledger evidence](evidence/2026-12-18-wide-integer/README.md).
   runs without optimization switches. The old overlay was also qualified
   separately with switches unset and enabled. The tracked candidate requires
   its own independent review and native run; do not reuse the old native pass.
+
+### Cross-language re-benchmark of the Fold-qualified runtime
+
+The [same-host comparison](evidence/2026-12-20-maintained-cross-language/README.md)
+pinned the maintained runtime at `ef70e8d`. On 512 rows it took 52.30%
+less paired fresh-process time than CPython and 49.19% less paired warm
+checked-tree time than Gate H. At 5.467 ms warm it still trailed both
+Go and CPython (about 0.4 ms). On the checksum, SIC finished before Node
+fresh on this host, but every direct control led warm. The runnable
+evidence and 1,428 timing rows give targets for reducing execution
+overhead, not a proof of broad parity or matched engine assurance.

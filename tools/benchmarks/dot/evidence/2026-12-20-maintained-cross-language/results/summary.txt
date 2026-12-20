@@ -1,0 +1,72 @@
+PASS all timed entry points against independent expected results
+Completed 7/21 shuffled timing blocks
+Completed 14/21 shuffled timing blocks
+Completed 21/21 shuffled timing blocks
+fresh capacity-512: gate-h 16.4836 ms; pre-stack 13.0277 ms; candidate 11.2031 ms; python 24.5297 ms; go 2.9362 ms
+  candidate vs gate-h: -30.16% [-31.74%, -25.71%], 19/21 wins
+  candidate vs pre-stack: -8.64% [-15.65%, -5.22%], 15/21 wins
+  candidate vs python: -52.30% [-55.47%, -49.42%], 21/21 wins
+  candidate vs go: +282.40% [+246.91%, +319.66%], 0/21 wins
+warm capacity-512: gate-h-full 10.6987 ms; gate-h-prepared 10.6859 ms; pre-stack-full 7.1590 ms; pre-stack-prepared 6.8261 ms; candidate-full 5.8703 ms; candidate-prepared 5.4670 ms; python 0.4093 ms; go 0.4033 ms
+  candidate-prepared vs gate-h-full: -49.42% [-50.60%, -46.53%], 21/21 wins
+  candidate-prepared vs gate-h-prepared: -49.19% [-50.56%, -46.99%], 21/21 wins
+  candidate-prepared vs pre-stack-full: -23.85% [-25.17%, -21.03%], 21/21 wins
+  candidate-prepared vs pre-stack-prepared: -19.47% [-23.20%, -17.49%], 21/21 wins
+  candidate-prepared vs candidate-full: -7.59% [-13.16%, -4.94%], 17/21 wins
+  candidate-prepared vs python: +1233.11% [+1139.59%, +1353.23%], 0/21 wins
+  candidate-prepared vs go: +1372.63% [+1192.18%, +1448.09%], 0/21 wins
+fresh capacity-8: gate-h 4.6531 ms; pre-stack 4.7863 ms; candidate 4.6066 ms; python 23.8803 ms; go 2.5404 ms
+  candidate vs gate-h: +5.46% [-8.42%, +12.08%], 9/21 wins
+  candidate vs pre-stack: -2.95% [-8.61%, +12.59%], 11/21 wins
+  candidate vs python: -80.86% [-83.62%, -78.55%], 21/21 wins
+  candidate vs go: +98.81% [+69.05%, +142.42%], 0/21 wins
+warm capacity-8: gate-h-full 0.2864 ms; gate-h-prepared 0.1664 ms; pre-stack-full 0.1991 ms; pre-stack-prepared 0.1055 ms; candidate-full 0.1925 ms; candidate-prepared 0.0925 ms; python 0.0099 ms; go 0.0045 ms
+  candidate-prepared vs gate-h-full: -67.50% [-69.98%, -63.16%], 21/21 wins
+  candidate-prepared vs gate-h-prepared: -44.02% [-47.43%, -29.73%], 20/21 wins
+  candidate-prepared vs pre-stack-full: -51.90% [-57.87%, -40.96%], 20/21 wins
+  candidate-prepared vs pre-stack-prepared: -10.90% [-15.90%, -1.80%], 15/21 wins
+  candidate-prepared vs candidate-full: -47.99% [-55.33%, -40.83%], 21/21 wins
+  candidate-prepared vs python: +855.45% [+798.02%, +998.06%], 0/21 wins
+  candidate-prepared vs go: +2066.62% [+1878.20%, +2578.32%], 0/21 wins
+fresh refuse-17: gate-h 6.9014 ms; pre-stack 5.9629 ms; candidate 5.4576 ms; python 24.3409 ms; go 2.8031 ms
+  candidate vs gate-h: -25.36% [-28.58%, -11.69%], 20/21 wins
+  candidate vs pre-stack: -5.48% [-21.03%, -2.14%], 16/21 wins
+  candidate vs python: -78.01% [-80.16%, -76.01%], 21/21 wins
+  candidate vs go: +97.97% [+74.22%, +113.50%], 0/21 wins
+warm refuse-17: gate-h-full 1.9978 ms; gate-h-prepared 1.9233 ms; pre-stack-full 0.9824 ms; pre-stack-prepared 0.8678 ms; candidate-full 0.9481 ms; candidate-prepared 0.7307 ms; python 0.1042 ms; go 0.3533 ms
+  candidate-prepared vs gate-h-full: -62.29% [-68.29%, -58.59%], 21/21 wins
+  candidate-prepared vs gate-h-prepared: -62.06% [-64.63%, -58.93%], 21/21 wins
+  candidate-prepared vs pre-stack-full: -27.18% [-33.07%, -20.24%], 16/21 wins
+  candidate-prepared vs pre-stack-prepared: -10.24% [-23.14%, +1.53%], 14/21 wins
+  candidate-prepared vs candidate-full: -16.69% [-32.97%, -4.22%], 17/21 wins
+  candidate-prepared vs python: +621.93% [+485.12%, +704.26%], 0/21 wins
+  candidate-prepared vs go: +121.64% [+75.55%, +137.96%], 0/21 wins
+fresh invalid-last: gate-h 17.9552 ms; pre-stack 13.6436 ms; candidate 12.1560 ms; python 24.5623 ms; go 3.0114 ms
+  candidate vs gate-h: -33.62% [-37.09%, -30.65%], 20/21 wins
+  candidate vs pre-stack: -14.17% [-17.52%, -2.77%], 16/21 wins
+  candidate vs python: -53.46% [-54.54%, -47.54%], 21/21 wins
+  candidate vs go: +315.30% [+281.71%, +379.81%], 0/21 wins
+warm invalid-last: gate-h-full 11.5902 ms; gate-h-prepared 11.2025 ms; pre-stack-full 7.7446 ms; pre-stack-prepared 7.3381 ms; candidate-full 6.1447 ms; candidate-prepared 5.9156 ms; python 0.4066 ms; go 0.3659 ms
+  candidate-prepared vs gate-h-full: -50.46% [-52.52%, -46.68%], 21/21 wins
+  candidate-prepared vs gate-h-prepared: -46.45% [-49.92%, -44.58%], 21/21 wins
+  candidate-prepared vs pre-stack-full: -22.70% [-25.23%, -19.24%], 20/21 wins
+  candidate-prepared vs pre-stack-prepared: -22.97% [-26.69%, -19.27%], 19/21 wins
+  candidate-prepared vs candidate-full: -9.34% [-16.05%, -1.86%], 16/21 wins
+  candidate-prepared vs python: +1325.03% [+1267.67%, +1394.43%], 0/21 wins
+  candidate-prepared vs go: +1568.27% [+1464.06%, +1718.04%], 0/21 wins
+fresh checksum-0: candidate 3.8813 ms; python 15.4337 ms; go 2.4419 ms; c 2.2077 ms; node 81.5837 ms
+  candidate vs python: -74.06% [-77.48%, -69.36%], 21/21 wins
+  candidate vs go: +77.22% [+55.87%, +109.06%], 2/21 wins
+  candidate vs c: +95.62% [+64.82%, +202.28%], 1/21 wins
+  candidate vs node: -95.47% [-96.00%, -95.08%], 21/21 wins
+fresh checksum-25000: candidate 46.2671 ms; python 15.8235 ms; go 2.5723 ms; c 1.5345 ms; node 88.7793 ms
+  candidate vs python: +198.53% [+164.45%, +206.53%], 0/21 wins
+  candidate vs go: +1784.06% [+1650.44%, +2106.52%], 0/21 wins
+  candidate vs c: +2961.25% [+1928.44%, +3564.58%], 0/21 wins
+  candidate vs node: -46.92% [-56.94%, -44.00%], 21/21 wins
+warm checksum-25000: candidate-full 36.7503 ms; candidate-prepared 40.1980 ms; python 1.4803 ms; go 0.1330 ms; c 0.1175 ms; node 0.1266 ms
+  candidate-prepared vs candidate-full: +8.47% [+6.44%, +14.44%], 1/21 wins
+  candidate-prepared vs python: +2570.15% [+2488.86%, +2743.45%], 0/21 wins
+  candidate-prepared vs go: +30371.03% [+28839.29%, +31170.84%], 0/21 wins
+  candidate-prepared vs c: +33522.31% [+32852.01%, +35297.46%], 0/21 wins
+  candidate-prepared vs node: +32730.46% [+30742.18%, +33431.98%], 0/21 wins

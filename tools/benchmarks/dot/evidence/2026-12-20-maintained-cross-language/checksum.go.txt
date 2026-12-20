@@ -1,0 +1,29 @@
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+    "os"
+    "strconv"
+    "time"
+)
+func checksum(n uint64) uint64 {
+    s:=uint64(37)
+    for i:=uint64(0);i<n;i++ {s=(s*17+i)%1000003}
+    return s
+}
+func main() {
+    n,err:=strconv.ParseUint(os.Args[1],10,64);if err!=nil {panic(err)}
+    rounds,err:=strconv.Atoi(os.Args[2]);if err!=nil {panic(err)}
+    if rounds==0 {fmt.Println(checksum(n));return}
+    values:=make([]int64,0,rounds)
+    var first uint64
+    for i:=-30;i<rounds;i++ {
+        start:=time.Now()
+        got:=checksum(n)
+        elapsed:=time.Since(start).Nanoseconds()
+        if i==-30 {first=got} else if got!=first {panic("inconsistent result")}
+        if i>=0 {values=append(values,elapsed)}
+    }
+    if err:=json.NewEncoder(os.Stdout).Encode(map[string]any{"output":fmt.Sprintln(first),"ns":values});err!=nil {panic(err)}
+}

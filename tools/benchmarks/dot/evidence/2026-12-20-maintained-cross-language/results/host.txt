@@ -1,0 +1,7 @@
+Linux x86_64
+INTEL(R) XEON(R) PLATINUM 8573C
+pid 5's current affinity list: 4
+go version go1.26.4 linux/amd64
+Python 3.12.16
+v24.24.0
+gcc (Debian 14.2.0-19) 14.2.0
