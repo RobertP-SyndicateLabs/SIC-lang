@@ -1,0 +1,38 @@
+package compiler
+import ("bytes";"testing";"github.com/RobertP-SyndicateLabs/SIC-lang/canonical")
+func TestDotExpressionRouteCounts(t *testing.T) {
+    dotRouteCounting=true
+    defer func(){dotRouteCounting=false}()
+    for _,f:=range rowProfileFixtures(t) {
+        dotRouteOmitted=[5]int{}
+        dotRouteRoots=0
+        var out bytes.Buffer
+        err:=ExecuteCanonical(f.Source,profileName,&out)
+        if rowProfileStatus(err)!=f.Status||out.String()!=f.Output {t.Fatal(f.Limit,err,out.String())}
+        if f.Limit==512 && (dotRouteRoots==0 || dotRouteOmitted[2]<5000) {t.Fatal("missing intended activation")}
+        t.Logf("rows=%d preflights=%d omitted_fraction_extract_json_divisor_logical=%v",f.Limit,dotRouteRoots,dotRouteOmitted)
+    }
+}
+
+func TestDotRouteAuditNegativeControls(t *testing.T) {
+    f:=newCanonicalFrame(nil)
+    storeSigilBinding(f.sigils,"a",canonicalEntry(valueFromInt64(2)),true)
+    a:=&canonical.Expression{Kind:canonical.ReferenceExpression,Value:"a"}
+    n:=&canonical.Expression{Kind:canonical.IntegerExpression,Value:"1"}
+    cmp:=&canonical.Expression{Kind:canonical.BinaryExpression,Operator:canonical.OpGreater,Left:a,Right:n}
+    checks:=[]struct{bit uint8;x *canonical.Expression}{
+        {canonical.DotRouteFraction,&canonical.Expression{Kind:canonical.FractionExpression,Left:n,Right:a}},
+        {canonical.DotRouteExtraction,&canonical.Expression{Kind:canonical.StructuredExtractionExpression,Left:a,Right:n}},
+        {canonical.DotRouteJSON,&canonical.Expression{Kind:canonical.JSONInterpretationExpression,Right:a}},
+        {canonical.DotRouteDivisor,&canonical.Expression{Kind:canonical.BinaryExpression,Operator:canonical.OpDivide,Left:n,Right:a}},
+        {canonical.DotRouteLogical,&canonical.Expression{Kind:canonical.BinaryExpression,Operator:canonical.OpOr,Left:cmp,Right:cmp}},
+    }
+    for _,c:=range checks {
+        func(){
+            defer func(){
+                if got:=recover();got!="syntax route excluded a live runtime consequence" {t.Error(c.bit,got)}
+            }()
+            dotAuditRoute(31&^c.bit,c.x,f)
+        }()
+    }
+}

@@ -1,0 +1,4 @@
+=== RUN   TestDotRouteAuditNegativeControls
+--- PASS: TestDotRouteAuditNegativeControls (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.004s

@@ -1,0 +1,13 @@
+=== RUN   TestDotExpressionRouteCounts
+    dot_consequence_counts_test.go:13: rows=0 preflights=11 omitted_fraction_extract_json_divisor_logical=[7 10 10 11 10]
+    dot_consequence_counts_test.go:13: rows=17 preflights=217 omitted_fraction_extract_json_divisor_logical=[7 148 216 200 199]
+    dot_consequence_counts_test.go:13: rows=128 preflights=1557 omitted_fraction_extract_json_divisor_logical=[7 1044 1556 1429 1428]
+    dot_consequence_counts_test.go:13: rows=256 preflights=3033 omitted_fraction_extract_json_divisor_logical=[7 2008 3032 2777 2776]
+    dot_consequence_counts_test.go:13: rows=511 preflights=6004 omitted_fraction_extract_json_divisor_logical=[7 3959 6003 5493 5492]
+    dot_consequence_counts_test.go:13: rows=512 preflights=6015 omitted_fraction_extract_json_divisor_logical=[6 3966 6014 5503 5502]
+--- PASS: TestDotExpressionRouteCounts (0.03s)
+=== RUN   TestDotExpressionRouteLiveRefusals
+--- PASS: TestDotExpressionRouteLiveRefusals (0.00s)
+=== RUN   TestDotExpressionRouteWarmParity
+--- PASS: TestDotExpressionRouteWarmParity (0.00s)
+PASS

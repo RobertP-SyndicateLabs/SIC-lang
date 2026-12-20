@@ -1,0 +1,20 @@
+package compiler
+import "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+
+var dotRouteCounting bool
+var dotRouteRoots int
+var dotRouteOmitted [5]int
+
+func dotAuditRoute(route uint8,x *canonical.Expression,f *canonicalFrame) {
+    family:=[5]uint8{canonical.DotRouteFraction,canonical.DotRouteExtraction,canonical.DotRouteJSON,
+        canonical.DotRouteDivisor,canonical.DotRouteLogical}
+    legacy:=[5]func(*canonical.Expression,*canonicalFrame)bool{canonicalFractionDependency,
+        canonicalProtectedExtraction,canonicalProtectedJSON,canonicalProtectedDivisor,canonicalUnsupportedProtectedLogical}
+    if dotRouteCounting {dotRouteRoots++}
+    for i,bit :=range family {
+        if route&bit==0 {
+            if dotRouteCounting {dotRouteOmitted[i]++}
+            if legacy[i](x,f) {panic("syntax route excluded a live runtime consequence")}
+        }
+    }
+}

@@ -1,0 +1,52 @@
+package compiler
+
+import (
+    "bytes"
+    "context"
+    "fmt"
+    "os"
+    "strings"
+    "testing"
+
+    "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestDotExpressionRouteLiveRefusals(t *testing.T) {
+    fixture:=rowProfileFixtures(t)[5]
+    prefix:=strings.Split(fixture.Source,"WORK MAIN:")[0]+"WORK MAIN:\n"
+    for _, c:=range []struct{setup, expr string; bit uint8; want string}{
+        {"INVISIBLE SIGIL a BE 2\n","FRACTION 1 OVER a",canonical.DotRouteFraction,"protected fractional"},
+        {"INVISIBLE SIGIL a BE 2\n","17 / a",canonical.DotRouteDivisor,"protected divisor"},
+        {"INVISIBLE SIGIL a BE 2\n","(a > 0) OR (a < 5)",canonical.DotRouteLogical,"protected short circuit"},
+        {"INVISIBLE SIGIL a BE \"[1,2]\"\n","INTERPRET a AS JSON TO YIELD LITANY",canonical.DotRouteJSON,"protected JSON"},
+        {"INVISIBLE SIGIL a BE 1\nSIGIL b BE INTERPRET \"[1,2]\" AS JSON TO YIELD LITANY\n","EXTRACT a FROM b TO YIELD INTEGER",canonical.DotRouteExtraction,"protected extraction"},
+    } {
+        source:=prefix+c.setup+"SIGIL result BE "+c.expr+"\nSAY: result\nCEASE WORK.\n"
+        m,err:=canonical.Check(source,profileName)
+        if err!=nil {t.Fatal(c.expr,err)}
+        ex:=m.Works[0].Body[len(m.Works[0].Body)-2].Expression
+        if ex.DotConsequenceRoute()&c.bit==0 {t.Fatal("lost route",c.expr)}
+        var out bytes.Buffer
+        err=profilePrepared(context.Background(),m,&out)
+        if err==nil||!strings.Contains(err.Error(),c.want)||out.Len()!=0 {t.Fatal(c.expr,out.String(),err)}
+    }
+}
+
+func TestDotExpressionRouteWarmParity(t *testing.T) {
+    if os.Getenv("SIC_DOT_EXPR_MASK")!="1" {t.Skip("needs prepared masks")}
+    x:=&canonical.Expression{Kind:canonical.IntegerExpression,Value:"1"}
+    if x.DotConsequenceRoute()!=31 {t.Fatal("synthetic expression did not retain original checks",x.DotConsequenceRoute())}
+}
+
+func TestDotExpressionRouteFingerprint(t *testing.T) {
+    for _, f:=range rowProfileFixtures(t) {
+        m,err:=canonical.Check(f.Source,profileName)
+        if err!=nil {t.Fatal(err)}
+        for _,at:=range []int{1,17,300,3500,9000,1000000} {
+            ctx:=&capacityProfileCancel{Context:context.Background(),at:at}
+            var out bytes.Buffer
+            err:=profilePrepared(ctx,m,&out)
+            fmt.Printf("ROUTE_PARITY %d %d %d %q %q\n",f.Limit,at,ctx.n,out.String(),fmt.Sprint(err))
+        }
+    }
+}

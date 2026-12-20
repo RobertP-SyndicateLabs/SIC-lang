@@ -1,0 +1,30 @@
+policy-full default: baseline 6.564 ms / 9737 allocs; off 6.617 ms / 9737 allocs; route 5.704 ms / 9737 allocs
+  route vs baseline: -12.13% [-14.87%, -5.19%], 10/13 wins
+  route vs off: -12.59% [-19.26%, -9.57%], 12/13 wins
+policy-full 7: baseline 6.459 ms / 9737 allocs; off 6.835 ms / 9737 allocs; route 6.005 ms / 9737 allocs
+  route vs baseline: -13.54% [-18.10%, +1.70%], 9/13 wins
+  route vs off: -9.10% [-21.56%, -5.49%], 11/13 wins
+policy-prepared default: baseline 6.246 ms / 9456 allocs; off 6.326 ms / 9456 allocs; route 5.161 ms / 9456 allocs
+  route vs baseline: -14.15% [-16.85%, -9.13%], 12/13 wins
+  route vs off: -12.73% [-24.88%, -8.23%], 11/13 wins
+policy-prepared 7: baseline 6.116 ms / 9456 allocs; off 6.225 ms / 9456 allocs; route 5.436 ms / 9456 allocs
+  route vs baseline: -9.12% [-14.82%, -4.83%], 11/13 wins
+  route vs off: -14.54% [-27.44%, -7.29%], 12/13 wins
+policy-check default: baseline 0.174 ms / 281 allocs; off 0.179 ms / 281 allocs; route 0.181 ms / 281 allocs
+  route vs baseline: +2.12% [-0.77%, +8.56%], 4/13 wins
+  route vs off: -1.29% [-5.16%, +7.70%], 7/13 wins
+policy-check 7: baseline 0.178 ms / 281 allocs; off 0.176 ms / 281 allocs; route 0.173 ms / 281 allocs
+  route vs baseline: -1.93% [-4.15%, +2.81%], 8/13 wins
+  route vs off: -0.39% [-3.98%, +6.76%], 7/13 wins
+checksum-25000 default: baseline 41.684 ms / 50089 allocs; off 40.553 ms / 50089 allocs; route 37.102 ms / 50089 allocs
+  route vs baseline: -11.42% [-14.53%, -8.20%], 12/13 wins
+  route vs off: -8.72% [-10.99%, -3.63%], 12/13 wins
+checksum-25000 7: baseline 45.532 ms / 50090 allocs; off 42.460 ms / 50089 allocs; route 37.547 ms / 50089 allocs
+  route vs baseline: -18.65% [-20.98%, -11.32%], 13/13 wins
+  route vs off: -17.42% [-22.34%, -4.49%], 12/13 wins
+governed-12000 default: baseline 29.243 ms / 72101 allocs; off 29.194 ms / 72101 allocs; route 25.413 ms / 72101 allocs
+  route vs baseline: -15.39% [-26.72%, -6.70%], 11/13 wins
+  route vs off: -10.14% [-19.27%, -5.51%], 10/13 wins
+governed-12000 7: baseline 28.473 ms / 72101 allocs; off 30.279 ms / 72101 allocs; route 25.315 ms / 72101 allocs
+  route vs baseline: -8.81% [-19.46%, -8.38%], 11/13 wins
+  route vs off: -19.12% [-21.48%, -2.86%], 11/13 wins

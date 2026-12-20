@@ -1,0 +1,41 @@
+package canonical
+
+import "os"
+
+var dotRouteEnabled = os.Getenv("SIC_DOT_EXPR_MASK")=="1"
+
+const (
+    DotRouteFraction uint8=1<<iota
+    DotRouteExtraction
+    DotRouteJSON
+    DotRouteDivisor
+    DotRouteLogical
+    dotRouteAll=DotRouteFraction|DotRouteExtraction|DotRouteJSON|DotRouteDivisor|DotRouteLogical
+    dotRouteKnown uint8=0x80
+)
+
+// DotConsequenceRoute records syntax only. Unknown children fail closed
+// to the original scan for every family. Checked trees here are immutable.
+func (e *Expression) DotConsequenceRoute() uint8 {
+    if e==nil{return 0}
+    if e.dotRoute&dotRouteKnown==0 {return dotRouteAll}
+    return e.dotRoute & dotRouteAll
+}
+
+func dotSetConsequenceRoute(e *Expression) {
+    route:=e.Left.DotConsequenceRoute()|e.Right.DotConsequenceRoute()
+    switch e.Kind {
+    case ReferenceExpression, FractionExpression, ExactIntegerExpression:
+        route|=DotRouteFraction
+    case StructuredExtractionExpression:
+        route|=DotRouteExtraction
+    case JSONInterpretationExpression, JSONInscriptionExpression, JSONRefinementExpression:
+        route|=DotRouteJSON
+    case BinaryExpression:
+        switch e.Operator {
+        case OpDivide,OpRemainder:route|=DotRouteDivisor
+        case OpAnd,OpOr:route|=DotRouteLogical
+        }
+    }
+    e.dotRoute=dotRouteKnown|route
+}
