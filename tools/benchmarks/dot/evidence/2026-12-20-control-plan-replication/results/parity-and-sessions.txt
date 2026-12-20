@@ -1,0 +1,7 @@
+36 source execution fingerprints match in all four lanes
+session 1/6 complete (CPU 2)
+session 2/6 complete (CPU 4)
+session 3/6 complete (CPU 6)
+session 4/6 complete (CPU 4)
+session 5/6 complete (CPU 6)
+session 6/6 complete (CPU 2)

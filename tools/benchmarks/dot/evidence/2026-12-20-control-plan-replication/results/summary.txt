@@ -1,0 +1,24 @@
+validated 1080 raw rows across six sessions; CPUs [2, 4, 6, 4, 6, 2]
+
+prepared (negative means shorter time):
+median of session lane medians, ms: baseline 4.9831; off 5.0346; on 4.9510; always 5.0987
+on vs off: -2.20% [-3.37%, -0.85%]; 6/6 sessions favorable; per session -2.26% -1.01% -1.12% -3.13% -3.19% -2.14%
+always vs baseline: +1.01% [-0.88%, +2.38%]; 2/6 sessions favorable; per session +0.98% +1.44% +1.03% -1.15% -0.02% +1.75%
+on vs baseline: -1.15% [-2.17%, +0.21%]; 6/6 sessions favorable; per session -1.42% -1.53% -0.88% -2.10% -0.52% -0.60%
+off vs baseline: +1.48% [+0.21%, +2.65%]; 0/6 sessions favorable; per session +1.30% +2.16% +1.31% +1.53% +1.85% +1.43%
+
+full (negative means shorter time):
+median of session lane medians, ms: baseline 5.1849; off 5.2949; on 5.2123; always 5.2744
+on vs off: -2.31% [-8.66%, +2.19%]; 4/6 sessions favorable; per session -6.16% +0.37% -3.71% -0.90% -10.84% +2.19%
+always vs baseline: -1.26% [-5.33%, +2.61%]; 5/6 sessions favorable; per session -1.21% -3.33% +0.05% -1.30% -2.68% -0.72%
+on vs baseline: -1.13% [-4.88%, +4.65%]; 4/6 sessions favorable; per session -1.56% -8.06% -1.06% +1.14% -1.19% +5.08%
+off vs baseline: +2.32% [-2.95%, +6.97%]; 1/6 sessions favorable; per session +9.28% -4.97% +2.22% +0.72% +5.88% +2.42%
+
+checksum-25000 (negative means shorter time):
+median of session lane medians, ms: baseline 31.5319; off 31.3185; on 31.3231; always 32.5881
+on vs off: -0.66% [-4.37%, +5.15%]; 3/6 sessions favorable; per session -2.16% -1.35% +0.03% -3.75% +5.02% +2.93%
+always vs baseline: +1.75% [-8.21%, +11.84%]; 2/6 sessions favorable; per session -0.85% +2.42% +40.77% +1.08% -8.58% +9.40%
+on vs baseline: -1.27% [-4.18%, +5.35%]; 5/6 sessions favorable; per session +2.05% -1.14% -1.93% -3.58% -1.40% -0.30%
+off vs baseline: -1.35% [-6.08%, +1.78%]; 4/6 sessions favorable; per session +1.26% +0.38% -2.37% -3.41% -6.11% -0.33%
+
+PREDECLARED_REVIEW_BAR: NOT_MET
