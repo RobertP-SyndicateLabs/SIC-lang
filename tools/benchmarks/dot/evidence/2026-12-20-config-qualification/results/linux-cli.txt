@@ -1,0 +1,28 @@
+WORK: [temporary workspace]
+go version go1.26.4 linux/amd64
+53 diagnostic codes, families, reference counts and source files unchanged.
+Source coordinates changed for: C1-R001, C1-R002, C1-R003, C1-R004, C1-R005, C1-R006, C1-R007, C1-R008, C1-R009, C1-R010, C1-R011, C1-R012, C1-R013, C1-R014, C1-R015, C1-R016, C1-R017, C1-R018, C1-R019, C1-R021
+Updated four changed fingerprints and added fingerprints for two new planner files.
+canonical/ast.go: OK
+canonical/dot_consequence_route.go: OK
+canonical/dot_guard_plan.go: OK
+canonical/validate.go: OK
+compiler/canonical_bridge.go: OK
+compiler/canonical_consequence_admission.go: OK
+compiler/dot_capacity_profile_test.go: OK
+compiler/dot_compound_guard.go: OK
+compiler/dot_compound_guard_test.go: OK
+compiler/dot_consequence_route_test.go: OK
+compiler/dot_operand_sentinel_test.go: OK
+compiler/dot_plan_ownership.go: OK
+compiler/dot_plan_ownership_test.go: OK
+compiler/dot_prepared_guard_test.go: OK
+compiler/dot_row_private.go: OK
+compiler/dot_row_private_test.go: OK
+compiler/row_profile_test.go: OK
+compiler/storage.go: OK
+docs/language-design/H60_DIAGNOSTIC_REGISTRY.json: OK
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json: OK
+CLI exact status/stdout/stderr parity: 6 oracle-backed fixtures x 3 lanes
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+DOT_H8G_MAINTAINED_CLI_PARITY_PASS

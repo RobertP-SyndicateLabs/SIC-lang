@@ -1,0 +1,72 @@
+WORK: [temporary workspace]
+go version go1.26.4 linux/amd64
+53 diagnostic codes, families, reference counts and source files unchanged.
+Source coordinates changed for: C1-R001, C1-R002, C1-R003, C1-R004, C1-R005, C1-R006, C1-R007, C1-R008, C1-R009, C1-R010, C1-R011, C1-R012, C1-R013, C1-R014, C1-R015, C1-R016, C1-R017, C1-R018, C1-R019, C1-R021
+Updated four changed fingerprints and added fingerprints for two new planner files.
+canonical/ast.go: OK
+canonical/dot_consequence_route.go: OK
+canonical/dot_guard_plan.go: OK
+canonical/validate.go: OK
+compiler/canonical_bridge.go: OK
+compiler/canonical_consequence_admission.go: OK
+compiler/dot_capacity_profile_test.go: OK
+compiler/dot_compound_guard.go: OK
+compiler/dot_compound_guard_test.go: OK
+compiler/dot_consequence_route_test.go: OK
+compiler/dot_operand_sentinel_test.go: OK
+compiler/dot_plan_ownership.go: OK
+compiler/dot_plan_ownership_test.go: OK
+compiler/dot_prepared_guard_test.go: OK
+compiler/dot_row_private.go: OK
+compiler/dot_row_private_test.go: OK
+compiler/row_profile_test.go: OK
+compiler/storage.go: OK
+docs/language-design/H60_DIAGNOSTIC_REGISTRY.json: OK
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json: OK
+
+=== unset: guard=UNSET reads=UNSET mask=UNSET ===
+=== RUN   TestDotPlanOwnershipDisabledIsConservative
+--- PASS: TestDotPlanOwnershipDisabledIsConservative (0.00s)
+PASS
+--- PASS: TestDotPlanOwnershipDisabledIsConservative (0.00s)
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.050s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.008s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	23.250s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.087s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.877s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+
+=== enabled: guard=plan reads=1 mask=1 ===
+=== RUN   TestDotPlanOwnershipRejectsStaleFacts
+--- PASS: TestDotPlanOwnershipRejectsStaleFacts (0.00s)
+PASS
+--- PASS: TestDotPlanOwnershipRejectsStaleFacts (0.00s)
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.044s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.010s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	22.279s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.097s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	4.037s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+DOT_H8G_LINUX_BOTH_CONFIGURATIONS_PASS (36 exact fingerprints)

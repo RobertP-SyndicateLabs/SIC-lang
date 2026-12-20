@@ -78,3 +78,14 @@ Neither result is an adoption decision or a language-wide performance claim.
 See [cumulative same-session evidence](evidence/2026-12-18-cumulative/README.md),
 [integer-array ingestion evidence](evidence/2026-12-18-integer-json/README.md),
 and [wide-integer ledger evidence](evidence/2026-12-18-wide-integer/README.md).
+
+## H.8f/H.8g evidence (2026-12-20)
+
+- The [hardened Fold run](evidence/2026-12-20-config-qualification/results/fold-hardened.md)
+  used the enabled research overlay. Its confirmation did not establish a
+  policy regression from hardening. The timing label "default" referred to
+  build layout, not disabled feature switches.
+- The [maintained-source candidate](evidence/2026-12-20-config-qualification/README.md)
+  runs without optimization switches. The old overlay was also qualified
+  separately with switches unset and enabled. The tracked candidate requires
+  its own independent review and native run; do not reuse the old native pass.

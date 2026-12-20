@@ -24,7 +24,8 @@ type sigilEnvironment struct {
 	// True only when this table has never accepted any raw marker key.
 	// False means unknown, not necessarily protected. Readers use this only
 	// while holding mu; all paths that could add a marker clear it under mu.
-	markerFree bool
+	markerFree       bool
+	privateIteration bool // set at fresh row-frame construction, before passage executes
 }
 
 // storageBacking preserves historical nil-map behavior.
@@ -104,6 +105,9 @@ func captureSigilEntry(
 		return sigilEntry{}, false
 	}
 
+	if sigils.privateIteration && sigils.markerFree {
+		return sigils.lookupLocked(name)
+	}
 	sigils.mu.RLock()
 	entry, exists := sigils.lookupLocked(name)
 	sigils.mu.RUnlock()
@@ -278,6 +282,10 @@ func readSigilBinding(sigils sigilTable, name string) (sigilEntry, bool, bool) {
 		return sigilEntry{}, false, false
 	}
 
+	if sigils.privateIteration && sigils.markerFree {
+		entry, exists := sigils.lookupLocked(name)
+		return entry, exists, false
+	}
 	sigils.mu.RLock()
 	entry, exists := sigils.lookupLocked(name)
 	protected := false

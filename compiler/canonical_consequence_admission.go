@@ -116,19 +116,22 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
 	}
 
 	e.checkLifetime(expression.Span)
+	route := e.ownedConsequenceRoute(expression)
 
-	if canonicalFractionDependency(expression, frame) && canonicalProtectedDependency(expression, frame) {
+	if route&canonical.RouteFraction != 0 && canonicalFractionDependency(expression, frame) && canonicalProtectedDependency(expression, frame) {
 		e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
 	}
-	if canonicalProtectedExtraction(expression, frame) {
+	names, planned := expression.GuardNames()
+	planned = planned && e.ownsCheckedTree
+	if route&canonical.RouteExtraction != 0 && canonicalProtectedExtraction(expression, frame) {
 		e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
 	}
 
-	if canonicalProtectedJSON(expression, frame) {
+	if route&canonical.RouteJSON != 0 && canonicalProtectedJSON(expression, frame) {
 		e.fail("C1-R021", expression.Span, fmt.Errorf("protected JSON requires governed admission"))
 	}
 
-	if canonicalProtectedDivisor(expression, frame) {
+	if route&canonical.RouteDivisor != 0 && canonicalProtectedDivisor(expression, frame) {
 		e.fail(
 			"C1-R021",
 			expression.Span,
@@ -137,7 +140,8 @@ func (e *canonicalExecutor) admitCanonicalConsequences(
 			),
 		)
 	}
-	if canonicalUnsupportedProtectedLogical(expression, frame) {
+	if route&canonical.RouteLogical != 0 && (!planned || !preparedGuardBindingsOrdinary(names, frame)) &&
+		canonicalUnsupportedProtectedLogical(expression, frame) {
 		e.fail(
 			"C1-R021",
 			expression.Span,
@@ -176,4 +180,14 @@ func normalizeProtectedCancellation(
 	}
 
 	panic(recovered)
+}
+
+func (e *canonicalExecutor) ownedConsequenceRoute(x *canonical.Expression) uint8 {
+	if !e.ownsCheckedTree {
+		// Not a claim about syntax. Treat metadata on a caller-supplied
+		// or manually constructed AST as untrusted.
+		return canonical.RouteFraction | canonical.RouteExtraction | canonical.RouteJSON |
+			canonical.RouteDivisor | canonical.RouteLogical
+	}
+	return x.ConsequenceRoute()
 }

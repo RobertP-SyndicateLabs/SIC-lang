@@ -1,0 +1,19 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"testing"
+)
+
+func TestH8GSourceFingerprints(t *testing.T) {
+	for _, f := range rowProfileFixtures(t) {
+		for _, at := range []int{1, 17, 300, 3500, 9000, 1000000} {
+			ctx := &capacityProfileCancel{Context: context.Background(), at: at}
+			var out bytes.Buffer
+			err := ExecuteCanonicalContext(ctx, f.Source, profileName, &out)
+			fmt.Printf("SOURCE_PARITY %d %d %d %q %q\n", f.Limit, at, ctx.n, out.String(), fmt.Sprint(err))
+		}
+	}
+}

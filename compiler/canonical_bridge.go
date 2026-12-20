@@ -168,6 +168,7 @@ func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
 type canonicalResult = executionOutcome
 
 type canonicalExecutor struct {
+	ownsCheckedTree         bool
 	altarOwner              *CanonicalAltarService
 	lifetime                executionLifetime
 	boundedSteps            bool
@@ -237,11 +238,12 @@ func executeCanonicalWithOwner(
 	}
 
 	executor := &canonicalExecutor{
-		altarOwner: owner,
-		lifetime:   lifetime,
-		name:       name,
-		output:     output,
-		works:      make(map[string]*canonical.Undertaking),
+		ownsCheckedTree: true, // Check above returns a fresh tree, never exposed by this entry point.
+		altarOwner:      owner,
+		lifetime:        lifetime,
+		name:            name,
+		output:          output,
+		works:           make(map[string]*canonical.Undertaking),
 	}
 
 	for i := range manuscript.Works {
@@ -1108,6 +1110,7 @@ func (e *canonicalExecutor) instruction(
 		converges := observationPassageConverges(instruction.Body)
 		needsFrame := canonicalLoopNeedsFrame(instruction.Body)
 		compactCapture := needsFrame && canonicalCompactCaptureLoop(instruction.Body)
+		privateReads := e.ownsCheckedTree && needsFrame && !compactCapture && privateIterationBody(instruction.Body)
 		for {
 			// Empty bodies cannot bypass the step guard.
 			e.tick(instruction.Span)
@@ -1130,7 +1133,7 @@ func (e *canonicalExecutor) instruction(
 
 			result := e.passage(
 				instruction.Body,
-				canonicalIterationStorage(frame, needsFrame, compactCapture),
+				privateIterationStorage(frame, needsFrame, compactCapture, privateReads),
 			)
 
 			if result.returned {

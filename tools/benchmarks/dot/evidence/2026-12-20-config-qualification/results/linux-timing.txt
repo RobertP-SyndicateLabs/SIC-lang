@@ -1,0 +1,18 @@
+Linux amd64, Intel Xeon Platinum 8573C, Go 1.26.4, taskset CPU 4, GOMAXPROCS=1
+17 randomized paired blocks after one discarded warmup
+36 source execution fingerprints match across all three lanes
+policy-full: previous 7.512 ms; control 6.246 ms; candidate 6.110 ms
+  candidate vs previous: -20.92% [-24.78%, -13.92%], 17/17 wins
+  candidate vs control: -6.31% [-12.52%, +5.46%], 12/17 wins
+policy-prepared: previous 7.414 ms; control 5.873 ms; candidate 5.945 ms
+  candidate vs previous: -20.33% [-23.91%, -14.42%], 14/17 wins
+  candidate vs control: +7.60% [-4.93%, +11.51%], 8/17 wins
+policy-check: previous 0.192 ms; control 0.201 ms; candidate 0.202 ms
+  candidate vs previous: +3.82% [-1.02%, +21.13%], 8/17 wins
+  candidate vs control: -2.09% [-5.59%, +10.93%], 9/17 wins
+checksum-25000: previous 45.908 ms; control 38.148 ms; candidate 39.762 ms
+  candidate vs previous: -11.03% [-17.51%, -5.76%], 14/17 wins
+  candidate vs control: +2.13% [-3.50%, +11.88%], 7/17 wins
+governed-12000: previous 34.308 ms; control 27.663 ms; candidate 27.802 ms
+  candidate vs previous: -15.29% [-27.49%, -8.55%], 14/17 wins
+  candidate vs control: -3.68% [-6.15%, +5.80%], 10/17 wins
