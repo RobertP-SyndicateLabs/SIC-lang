@@ -1,0 +1,79 @@
+go version go1.26.4 linux/amd64
+Python 3.12.16
+Host: linux/amd64 Target: linux/amd64 Machine: x86_64 CGO: 1
+Gate H: 391e294fb69601335d55c3451f3d49e74247a17c 650ba5d48eb86e1d8ee86ca8fac9fbdd9213eae3
+Stack source: 865b08b08d39360c80a99bdea8baa302f7decc39 55e9f4c1bdd5dfa68c6df14cce820be9e3828f9a
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+Linux rehearsal; GOMAXPROCS=1 during timings; no fixed CPU affinity.
+== Maintained full repository tests and diagnostic inventory ==
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.082s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.007s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	22.618s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.101s
+== Scratch overlay behavior, vet, and host boundary checks ==
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.046s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.005s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	22.264s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+== Report the scratch-only static diagnostic inventory separately ==
+DIAGNOSTIC_REGISTRY_SOURCE_MATCH
+--- FAIL: TestRepositoryRegistryCurrent (0.03s)
+    main_test.go:92: diagnostic registry source drift; regenerate and review
+--- FAIL: TestDiagnosticSemanticContractCoverage (0.03s)
+    semantic_contract_test.go:99: identity or source mapping changed: C1-R021
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.064s
+FAIL
+SCRATCH_DIAGNOSTIC_INVENTORY_DRIFT: not production-adoptable; maintained inventory tested separately
+=== RUN   TestDotExpressionRouteCounts
+    dot_consequence_counts_test.go:13: rows=0 preflights=11 omitted_fraction_extract_json_divisor_logical=[7 10 10 11 10]
+    dot_consequence_counts_test.go:13: rows=17 preflights=217 omitted_fraction_extract_json_divisor_logical=[7 148 216 200 199]
+    dot_consequence_counts_test.go:13: rows=128 preflights=1557 omitted_fraction_extract_json_divisor_logical=[7 1044 1556 1429 1428]
+    dot_consequence_counts_test.go:13: rows=256 preflights=3033 omitted_fraction_extract_json_divisor_logical=[7 2008 3032 2777 2776]
+    dot_consequence_counts_test.go:13: rows=511 preflights=6004 omitted_fraction_extract_json_divisor_logical=[7 3959 6003 5493 5492]
+    dot_consequence_counts_test.go:13: rows=512 preflights=6015 omitted_fraction_extract_json_divisor_logical=[6 3966 6014 5503 5502]
+--- PASS: TestDotExpressionRouteCounts (0.03s)
+=== RUN   TestDotRouteAuditNegativeControls
+--- PASS: TestDotRouteAuditNegativeControls (0.00s)
+=== RUN   TestDotExpressionRouteLiveRefusals
+--- PASS: TestDotExpressionRouteLiveRefusals (0.00s)
+PASS
+36 exact route-off/on cancellation, diagnostic and output fingerprints matched.
+CLI exact exit/status/stdout/stderr parity: 6 fixtures x 5 lanes
+policy-512-full: gate-h 16.842 ms; maintained 9.660 ms; overlay-off 9.509 ms; guard+reads 8.981 ms; full-stack 8.338 ms
+  full-stack vs gate-h: -54.06% [-68.05%, -46.76%], 11/13 wins
+  full-stack vs maintained: -16.01% [-39.75%, +23.69%], 7/13 wins
+  full-stack vs overlay-off: -12.31% [-46.15%, +26.62%], 8/13 wins
+  full-stack vs guard+reads: -7.16% [-24.53%, -2.98%], 10/13 wins
+policy-512-reused: gate-h 14.384 ms; maintained 8.492 ms; overlay-off 9.444 ms; guard+reads 7.727 ms; full-stack 7.468 ms
+  full-stack vs gate-h: -48.39% [-56.34%, -39.41%], 13/13 wins
+  full-stack vs maintained: -18.03% [-31.25%, -7.49%], 11/13 wins
+  full-stack vs overlay-off: -22.18% [-35.69%, -6.82%], 10/13 wins
+  full-stack vs guard+reads: +0.44% [-17.58%, +5.59%], 6/13 wins
+policy-17-refusal: gate-h 2.364 ms; maintained 0.769 ms; overlay-off 0.879 ms; guard+reads 0.773 ms; full-stack 0.785 ms
+  full-stack vs gate-h: -66.36% [-71.23%, -64.84%], 13/13 wins
+  full-stack vs maintained: +4.88% [-5.60%, +10.02%], 6/13 wins
+  full-stack vs overlay-off: -7.41% [-17.54%, +22.09%], 8/13 wins
+  full-stack vs guard+reads: +3.26% [-15.56%, +9.48%], 5/13 wins
+checksum-25000: gate-h 78.530 ms; maintained 52.767 ms; overlay-off 52.447 ms; guard+reads 52.109 ms; full-stack 47.193 ms
+  full-stack vs gate-h: -40.69% [-50.82%, -31.06%], 13/13 wins
+  full-stack vs maintained: -4.50% [-27.25%, +14.17%], 7/13 wins
+  full-stack vs overlay-off: -12.20% [-28.00%, -7.14%], 10/13 wins
+  full-stack vs guard+reads: -11.54% [-25.90%, +6.25%], 9/13 wins
+governed-12000: gate-h 58.432 ms; maintained 38.975 ms; overlay-off 37.976 ms; guard+reads 39.916 ms; full-stack 36.138 ms
+  full-stack vs gate-h: -33.38% [-41.42%, -29.17%], 13/13 wins
+  full-stack vs maintained: -7.72% [-19.62%, -4.03%], 12/13 wins
+  full-stack vs overlay-off: -9.38% [-23.19%, -0.73%], 10/13 wins
+  full-stack vs guard+reads: -8.78% [-24.02%, -4.45%], 10/13 wins
+DOT_COMBINED_LINUX_REHEARSAL_PASS
