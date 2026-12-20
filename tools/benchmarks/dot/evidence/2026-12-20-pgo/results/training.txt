@@ -1,0 +1,57 @@
+TRAIN decision-5000: 414cb7770183716af45b8b365caaf08952a4e6111166064de5f88611c6de91b6
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	     120	  19580947 ns/op	 5088526 B/op	   60154 allocs/op
+PASS
+TRAIN fraction-12000: 58483e03cd69cf5053dc83c995be533ad335392f9124bcd5752f98a194ca6e44
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	     170	  14289898 ns/op	 2330080 B/op	   36092 allocs/op
+PASS
+TRAIN governed-spill: ebc580d95fd6ca452069a3e55a69004c120034feec18902375dc486f054ec7f0
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	     141	  17250324 ns/op	 6571561 B/op	   72107 allocs/op
+PASS
+TRAIN json-8000: df4cb8c5fbb3c8670250c4675d455732a1d75dc99101ad7131ab479069e33d7d
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDotSmallIntSentinel 	      42	  57025084 ns/op	30828209 B/op	  536100 allocs/op
+PASS
+File: base.test
+Build ID: 4dd6d2a5ce4681ac321e27a010d9dc80d76d52ac
+Type: cpu
+Time: 2026-12-20 17:42:17 EST
+Duration: 9.72s, Total samples = 9620ms (98.99%)
+Showing nodes accounting for 4930ms, 51.25% of 9620ms total
+Dropped 215 nodes (cum <= 48.10ms)
+Showing top 20 nodes out of 162
+      flat  flat%   sum%        cum   cum%
+     560ms  5.82%  5.82%     4130ms 42.93%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     510ms  5.30% 11.12%     4410ms 45.84%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     480ms  4.99% 16.11%      480ms  4.99%  aeshashbody
+     430ms  4.47% 20.58%     9570ms 99.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     380ms  3.95% 24.53%     2140ms 22.25%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+     290ms  3.01% 27.55%      390ms  4.05%  context.(*cancelCtx).Err
+     250ms  2.60% 30.15%     5430ms 56.44%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+     220ms  2.29% 32.43%      710ms  7.38%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     210ms  2.18% 34.62%      210ms  2.18%  runtime.nextFreeFast (inline)
+     190ms  1.98% 36.59%     9570ms 99.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+     180ms  1.87% 38.46%      180ms  1.87%  runtime.memclrNoHeapPointers
+     180ms  1.87% 40.33%      180ms  1.87%  sync/atomic.(*Int32).Add (inline)
+     170ms  1.77% 42.10%      230ms  2.39%  runtime.tryDeferToSpanScan
+     130ms  1.35% 43.45%      320ms  3.33%  gcWriteBarrier
+     130ms  1.35% 44.80%      740ms  7.69%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+     130ms  1.35% 46.15%      840ms  8.73%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalPlanProtectedConditional
+     130ms  1.35% 47.51%     1160ms 12.06%  runtime.mallocgcSmallScanNoHeader
+     120ms  1.25% 48.75%      430ms  4.47%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     120ms  1.25% 50.00%      450ms  4.68%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalFractionDependency
+     120ms  1.25% 51.25%      490ms  5.09%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding

@@ -1,0 +1,5 @@
+BINARY base-cli 10525863 bytes; build ID db47qid-HnJ5Y72WZ2nK/c9yRU5of_kEaktXyy0Sm/ATW1pHNC-wbN_GmxTE7i/QKC21s-NzBJPMrQWA0RU
+BINARY pgo-cli 10670592 bytes; build ID BW-ey77KDJkMH_KIerap/bLgKfl2_520qtCHAzYTm/Zruok_NIkc0dH9R4amkK/u2Pv6tI36TZ-AS6cAR24
+BINARY base.test 15729801 bytes; build ID yaqzwLpXeRVW20MNU56o/14oLOnu4BciygZJzZeEl/0lBpj6-DM5QC7H9ONil3/PKEC_nIANX2ghHTsXjga
+BINARY pgo.test 15893841 bytes; build ID u26hh6INmbZ7AlOeheeC/s5zUYKbAPvq0eZY-rRqf/nhefmO5AQTl5xDsXEmUY/dCcymRu4qd3izdAc79UM
+	build	-pgo=mixed.pprof
