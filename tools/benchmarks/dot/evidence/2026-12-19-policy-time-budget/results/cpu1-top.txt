@@ -1,0 +1,44 @@
+File: clean.test
+Build ID: 6e0bbd9174af19c5cb3da9d60c8416d9190f535c
+Type: cpu
+Time: 2026-12-19 21:32:40 EST
+Duration: 3.76s, Total samples = 3670ms (97.48%)
+Showing nodes accounting for 2880ms, 78.47% of 3670ms total
+Dropped 64 nodes (cum <= 18.35ms)
+Showing top 35 nodes out of 142
+      flat  flat%   sum%        cum   cum%
+     780ms 21.25% 21.25%      790ms 21.53%  sync/atomic.(*Int32).Add (inline)
+     250ms  6.81% 28.07%     1560ms 42.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     150ms  4.09% 32.15%     1500ms 40.87%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     110ms  3.00% 35.15%      380ms 10.35%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*sigilEnvironment).lookupLocked (inline)
+     100ms  2.72% 37.87%     3560ms 97.00%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     100ms  2.72% 40.60%      670ms 18.26%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     100ms  2.72% 43.32%      100ms  2.72%  runtime.asyncPreempt
+      90ms  2.45% 45.78%       90ms  2.45%  aeshashbody
+      90ms  2.45% 48.23%     1080ms 29.43%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+      90ms  2.45% 50.68%     2250ms 61.31%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+      80ms  2.18% 52.86%      140ms  3.81%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+      80ms  2.18% 55.04%      140ms  3.81%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedExtraction
+      80ms  2.18% 57.22%      970ms 26.43%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding
+      70ms  1.91% 59.13%       70ms  1.91%  internal/sync.(*Mutex).Lock (inline)
+      60ms  1.63% 60.76%       90ms  2.45%  context.(*cancelCtx).Err
+      60ms  1.63% 62.40%      400ms 10.90%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.captureSigilEntry
+      60ms  1.63% 64.03%      230ms  6.27%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+      50ms  1.36% 65.40%      230ms  6.27%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedLogical
+      40ms  1.09% 66.49%       40ms  1.09%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedJSON
+      40ms  1.09% 67.57%       80ms  2.18%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalUnsupportedProtectedLogical
+      40ms  1.09% 68.66%      270ms  7.36%  runtime.mapaccess2_faststr
+      40ms  1.09% 69.75%       50ms  1.36%  runtime.scanblock
+      30ms  0.82% 70.57%      220ms  5.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalFractionDependency
+      30ms  0.82% 71.39%       30ms  0.82%  runtime.spanOf (inline)
+      30ms  0.82% 72.21%       30ms  0.82%  runtime.strhash
+      30ms  0.82% 73.02%       50ms  1.36%  runtime.typePointers.next
+      30ms  0.82% 73.84%      340ms  9.26%  sync.(*RWMutex).RUnlock (inline)
+      30ms  0.82% 74.66%       30ms  0.82%  sync/atomic.(*Value).Load (inline)
+      20ms  0.54% 75.20%      590ms 16.08%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).admitCanonicalConsequences
+      20ms  0.54% 75.75%     1350ms 36.78%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateCanonicalControl
+      20ms  0.54% 76.29%       20ms  0.54%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue.func1
+      20ms  0.54% 76.84%      420ms 11.44%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalFrame).resolve
+      20ms  0.54% 77.38%       60ms  1.63%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDivisor
+      20ms  0.54% 77.93%       20ms  0.54%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.combineObservationMetadata
+      20ms  0.54% 78.47%       20ms  0.54%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.parseInteger

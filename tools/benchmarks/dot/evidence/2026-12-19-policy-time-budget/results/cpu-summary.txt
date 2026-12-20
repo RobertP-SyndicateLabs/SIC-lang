@@ -1,0 +1,22 @@
+PROFILE 1: total sampled CPU 3670 ms
+ 31.1%    1140 ms  Bindings outside preflight
+ 21.5%     790 ms  Other expression evaluation
+ 13.6%     500 ms  Bindings inside preflight
+ 10.4%     380 ms  Other consequence/control checks
+  6.5%     240 ms  Allocation or GC outside categories above
+  6.0%     220 ms  Other statement/scope execution
+  5.4%     200 ms  JSON decoder
+  4.4%     160 ms  Lifetime polls and budget charges
+  1.1%      40 ms  Other host/harness samples
+ 21.3%     780 ms  RWMutex reader atomic ops (overlaps categories above)
+PROFILE 2: total sampled CPU 3300 ms
+ 26.4%     870 ms  Bindings outside preflight
+ 24.8%     820 ms  Other expression evaluation
+ 19.1%     630 ms  Bindings inside preflight
+  8.5%     280 ms  Other consequence/control checks
+  7.0%     230 ms  Other statement/scope execution
+  7.0%     230 ms  JSON decoder
+  4.8%     160 ms  Allocation or GC outside categories above
+  1.8%      60 ms  Lifetime polls and budget charges
+  0.6%      20 ms  Other host/harness samples
+ 21.5%     710 ms  RWMutex reader atomic ops (overlaps categories above)

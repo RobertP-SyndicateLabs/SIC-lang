@@ -1,0 +1,3 @@
+clean, wall=13.7260ms
+timed, wall=14.9172ms, inside=11.1568ms, read=0.0257ms, grammar=0.0045ms, check=0.3548ms, execute=10.3633ms, other_cli_inside=0.1978ms, outside_main=3.5981ms
+timed vs clean wall +10.34% [-5.86%,+26.84%]

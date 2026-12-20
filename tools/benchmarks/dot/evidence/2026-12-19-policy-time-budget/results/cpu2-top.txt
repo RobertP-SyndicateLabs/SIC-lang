@@ -1,0 +1,44 @@
+File: clean.test
+Build ID: 6e0bbd9174af19c5cb3da9d60c8416d9190f535c
+Type: cpu
+Time: 2026-12-19 21:33:02 EST
+Duration: 3.41s, Total samples = 3300ms (96.86%)
+Showing nodes accounting for 2690ms, 81.52% of 3300ms total
+Dropped 62 nodes (cum <= 16.50ms)
+Showing top 35 nodes out of 123
+      flat  flat%   sum%        cum   cum%
+     740ms 22.42% 22.42%      750ms 22.73%  sync/atomic.(*Int32).Add (inline)
+     200ms  6.06% 28.48%     1450ms 43.94%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     180ms  5.45% 33.94%     1360ms 41.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     140ms  4.24% 38.18%      230ms  6.97%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     120ms  3.64% 41.82%      590ms 17.88%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+      90ms  2.73% 44.55%     3270ms 99.09%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+      90ms  2.73% 47.27%      380ms 11.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*sigilEnvironment).lookupLocked (inline)
+      90ms  2.73% 50.00%      800ms 24.24%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding
+      80ms  2.42% 52.42%       80ms  2.42%  runtime.asyncPreempt
+      60ms  1.82% 54.24%      840ms 25.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+      60ms  1.82% 56.06%      100ms  3.03%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue.func1
+      60ms  1.82% 57.88%       60ms  1.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedJSON
+      50ms  1.52% 59.39%     2100ms 63.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+      50ms  1.52% 60.91%      190ms  5.76%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedLogical
+      50ms  1.52% 62.42%       70ms  2.12%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.combineObservationMetadata
+      50ms  1.52% 63.94%      280ms  8.48%  runtime.mapaccess2_faststr
+      40ms  1.21% 65.15%       40ms  1.21%  aeshashbody
+      40ms  1.21% 66.36%       40ms  1.21%  context.(*cancelCtx).Err
+      40ms  1.21% 67.58%       50ms  1.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDivisor
+      40ms  1.21% 68.79%      450ms 13.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.captureSigilEntry
+      40ms  1.21% 70.00%       40ms  1.21%  memeqbody
+      30ms  0.91% 70.91%       80ms  2.42%  gcWriteBarrier
+      30ms  0.91% 71.82%       30ms  0.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).boolean
+      30ms  0.91% 72.73%       70ms  2.12%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+      30ms  0.91% 73.64%     1290ms 39.09%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateCanonicalControl
+      30ms  0.91% 74.55%      350ms 10.61%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalFractionDependency
+      30ms  0.91% 75.45%       70ms  2.12%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalUnsupportedProtectedLogical
+      30ms  0.91% 76.36%       30ms  0.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.observationLocalPassage
+      30ms  0.91% 77.27%       30ms  0.91%  runtime.findObject
+      30ms  0.91% 78.18%       30ms  0.91%  runtime.gcmarknewobject
+      30ms  0.91% 79.09%       30ms  0.91%  runtime.memclrNoHeapPointers
+      20ms  0.61% 79.70%      470ms 14.24%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalFrame).resolve
+      20ms  0.61% 80.30%      200ms  6.06%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredIntegerArrayNode
+      20ms  0.61% 80.91%      230ms  6.97%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.storeSigilBinding
+      20ms  0.61% 81.52%       20ms  0.61%  internal/sync.(*Mutex).Lock (inline)

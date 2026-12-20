@@ -1,0 +1,6 @@
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkDotRowProfile 	     379	   8974767 ns/op	 1246875 B/op	    9456 allocs/op
+PASS

@@ -1,0 +1,18 @@
+package compiler
+
+import (
+    "os"
+    "time"
+)
+
+var DotStages [6]int64
+var dotDetail = os.Getenv("SIC_POLICY_TIMING_DETAIL")=="1"
+var dotByLine [128]int64
+var dotLineCalls [128]int
+
+func dotStarted() time.Time { return time.Now() }
+func dotStage(slot int,start time.Time) { DotStages[slot]+=time.Since(start).Nanoseconds() }
+func dotElapsedLine(line int,start time.Time) {
+    dotByLine[line]+=time.Since(start).Nanoseconds()
+    dotLineCalls[line]++
+}

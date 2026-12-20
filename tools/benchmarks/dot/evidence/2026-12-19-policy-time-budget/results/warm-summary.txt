@@ -1,0 +1,3 @@
+clock=false: total=7.6142ms, json-input=0.0000ms, setup=0.0000ms, allowance=0.0000ms, extract-and-bind=0.0000ms, range-guard=0.0000ms, request-arithmetic=0.0000ms, release-decision=0.0000ms, increment=0.0000ms, output=0.0000ms, other=7.6142ms
+clock=true: total=8.7598ms, json-input=0.3797ms, setup=0.0052ms, allowance=0.2987ms, extract-and-bind=1.7110ms, range-guard=1.7507ms, request-arithmetic=0.4653ms, release-decision=1.7315ms, increment=0.3085ms, output=0.0069ms, other=0.5975ms
+clock on/off, median paired total change: +10.59%
