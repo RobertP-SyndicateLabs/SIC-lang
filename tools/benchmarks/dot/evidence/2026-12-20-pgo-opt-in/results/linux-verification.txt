@@ -1,0 +1,39 @@
+mode=review-only-opt-in
+builder_revision=8ed2c10a0d19c9e92a2b2471d3e70734bcefd6e0
+builder_tree=f92807d603d1e309525f492083813324c84e7b62
+source_revision=ef70e8da56827e913befd8228362f090f64dc88d
+source_tree=b212c327553c8b877734de411fd02b5c46175e29
+host=linux/amd64
+affinity=2
+go version go1.26.4 linux/amd64
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.027s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.004s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	20.453s
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-cumulative	[no test files]
+?   	github.com/RobertP-SyndicateLabs/SIC-lang/tools/benchmarks/dot/evidence/2026-12-18-wide-integer	[no test files]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.049s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	7.744s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+DOT_PGO_CORRECTNESS_PASS
+36 source execution fingerprints match
+sic-pgo: OK
+sic-baseline: OK
+training.pprof: OK
+qualification.log: OK
+BUILD.txt: OK
+DOT_PGO_OPT_IN_READY
+Wrong pinned tree rejected before output creation.
+Existing destination rejected and its original file preserved.
+Emitted sic-pgo and sic-baseline matched the expected First Light output:
+The core is stable.
+35
