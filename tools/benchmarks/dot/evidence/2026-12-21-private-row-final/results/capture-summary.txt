@@ -1,0 +1,5 @@
+base: 25.708 ms, 8833500 B/op, 96015 allocs/op
+layout: 25.422 ms, 9217496 B/op, 96015 allocs/op
+  vs base: -0.77% [-9.14%, +3.44%]
+private: 27.790 ms, 8449496 B/op, 96015 allocs/op
+  vs base: -3.29% [-10.05%, +15.36%]

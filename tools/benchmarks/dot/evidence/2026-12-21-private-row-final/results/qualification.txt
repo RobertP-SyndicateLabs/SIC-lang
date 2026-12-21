@@ -1,0 +1,151 @@
+=== RUN   TestCanonicalCompactCaptureLoopEligibility
+--- PASS: TestCanonicalCompactCaptureLoopEligibility (0.00s)
+=== RUN   TestCanonicalCompactCaptureLoopStorageMatchesMap
+--- PASS: TestCanonicalCompactCaptureLoopStorageMatchesMap (0.00s)
+=== RUN   TestCanonicalCompactCaptureLoopManuscript
+--- PASS: TestCanonicalCompactCaptureLoopManuscript (0.00s)
+=== RUN   TestCanonicalPrivateIterationDoesNotReclassifySharedStorage
+--- PASS: TestCanonicalPrivateIterationDoesNotReclassifySharedStorage (0.00s)
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/INVOKE
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/AWAIT
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SAY
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SCRIBE
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/EPHEMERAL_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHAMBER_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/ALTAR_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/OMEN_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/WEAVE_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHOIR_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/REPEAT
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/broad_context
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/capture
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/lifetime
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/protected_storage
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/observation_expression
+--- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/INVOKE (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/AWAIT (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SAY (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SCRIBE (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/EPHEMERAL_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHAMBER_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/ALTAR_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/OMEN_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/WEAVE_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHOIR_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/REPEAT (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/broad_context (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/capture (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/lifetime (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/protected_storage (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/observation_expression (0.00s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
+=== RUN   TestCanonicalCompactCaptureLoopEligibility
+--- PASS: TestCanonicalCompactCaptureLoopEligibility (0.00s)
+=== RUN   TestCanonicalCompactCaptureLoopStorageMatchesMap
+--- PASS: TestCanonicalCompactCaptureLoopStorageMatchesMap (0.00s)
+=== RUN   TestCanonicalCompactCaptureLoopManuscript
+--- PASS: TestCanonicalCompactCaptureLoopManuscript (0.00s)
+=== RUN   TestCanonicalPrivateIterationDoesNotReclassifySharedStorage
+--- PASS: TestCanonicalPrivateIterationDoesNotReclassifySharedStorage (0.00s)
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/INVOKE
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/AWAIT
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SAY
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SCRIBE
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/EPHEMERAL_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHAMBER_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/ALTAR_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/OMEN_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/WEAVE_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHOIR_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/REPEAT
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/broad_context
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/capture
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/lifetime
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/protected_storage
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/observation_expression
+--- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/INVOKE (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/AWAIT (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SAY (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SCRIBE (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/EPHEMERAL_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHAMBER_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/ALTAR_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/OMEN_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/WEAVE_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHOIR_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/REPEAT (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/broad_context (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/capture (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/lifetime (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/protected_storage (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/observation_expression (0.00s)
+=== RUN   TestDotPrivateCompactSpillAndMarker
+--- PASS: TestDotPrivateCompactSpillAndMarker (0.00s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.05s)
+PASS
+=== RUN   TestCanonicalCompactCaptureLoopEligibility
+--- PASS: TestCanonicalCompactCaptureLoopEligibility (0.00s)
+=== RUN   TestCanonicalCompactCaptureLoopStorageMatchesMap
+--- PASS: TestCanonicalCompactCaptureLoopStorageMatchesMap (0.00s)
+=== RUN   TestCanonicalCompactCaptureLoopManuscript
+--- PASS: TestCanonicalCompactCaptureLoopManuscript (0.00s)
+=== RUN   TestCanonicalPrivateIterationDoesNotReclassifySharedStorage
+--- PASS: TestCanonicalPrivateIterationDoesNotReclassifySharedStorage (0.00s)
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/INVOKE
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/AWAIT
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SAY
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SCRIBE
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/EPHEMERAL_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHAMBER_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/ALTAR_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/OMEN_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/WEAVE_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHOIR_BLOCK
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/REPEAT
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/broad_context
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/capture
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/lifetime
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/protected_storage
+=== RUN   TestCanonicalPrivateIterationRejectsEscapeAndScheduling/observation_expression
+--- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/INVOKE (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/AWAIT (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SAY (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/SCRIBE (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/EPHEMERAL_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHAMBER_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/ALTAR_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/OMEN_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/WEAVE_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/CHOIR_BLOCK (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/REPEAT (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/broad_context (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/capture (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/lifetime (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/protected_storage (0.00s)
+    --- PASS: TestCanonicalPrivateIterationRejectsEscapeAndScheduling/observation_expression (0.00s)
+=== RUN   TestDotPrivateCompactSpillAndMarker
+--- PASS: TestDotPrivateCompactSpillAndMarker (0.00s)
+=== RUN   TestDotRowProfileParity
+--- PASS: TestDotRowProfileParity (0.06s)
+PASS
+36 source-execution fingerprints match across three lanes
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS

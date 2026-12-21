@@ -1,0 +1,10 @@
+package compiler
+
+import (
+	"testing"
+	"unsafe"
+)
+
+func TestDotCompactObjectSizes(t *testing.T) {
+	t.Logf("shared=%d capture=%d slot=%d", unsafe.Sizeof(sigilEnvironment{}), unsafe.Sizeof(compactSigilEnvironment{}), unsafe.Sizeof(compactSigilSlot{}))
+}

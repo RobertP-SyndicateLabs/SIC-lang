@@ -1,0 +1,15 @@
+WIDTH base
+=== RUN   TestDotCompactObjectSizes
+    dot_layout_test.go:9: shared=56 capture=168 slot=56
+--- PASS: TestDotCompactObjectSizes (0.00s)
+PASS
+WIDTH layout
+=== RUN   TestDotCompactObjectSizes
+    dot_layout_test.go:9: shared=56 capture=192 slot=56
+--- PASS: TestDotCompactObjectSizes (0.00s)
+PASS
+WIDTH private
+=== RUN   TestDotCompactObjectSizes
+    dot_layout_test.go:9: shared=56 capture=160 slot=48
+--- PASS: TestDotCompactObjectSizes (0.00s)
+PASS

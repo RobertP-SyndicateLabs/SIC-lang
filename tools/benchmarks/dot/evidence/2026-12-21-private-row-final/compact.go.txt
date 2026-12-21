@@ -1,0 +1,116 @@
+package compiler
+
+// Pack slot state next to the retained entry's eligibility bit. This
+// leaves room for a tail pointer in the compact object, not the shared
+// environment. An ordinary two-slot capture has no tail.
+type compactSigilSlot struct {
+	name string
+	raw string
+	canonical *sicValue
+	used bool
+	responseEligible bool
+}
+
+func (slot *compactSigilSlot) entry() sigilEntry {
+	return sigilEntry{raw: slot.raw, canonical: slot.canonical, responseEligible: slot.responseEligible}
+}
+
+type compactSigilSlots struct {
+	first [2]compactSigilSlot
+	tail *[3]compactSigilSlot
+}
+
+func (slots *compactSigilSlots) count() int {
+	if slots.tail != nil {
+		return 5
+	}
+	return 2
+}
+
+func (slots *compactSigilSlots) at(i int) *compactSigilSlot {
+	if i < len(slots.first) {
+		return &slots.first[i]
+	}
+	return &slots.tail[i-len(slots.first)]
+}
+
+type compactSigilEnvironment struct {
+	env sigilEnvironment
+	slots compactSigilSlots
+}
+
+type compactIterationSigilEnvironment struct {
+	head compactSigilEnvironment
+	tail [3]compactSigilSlot
+}
+
+func newCompactSigilTable() sigilTable {
+	table := new(compactSigilEnvironment)
+	table.env.compact = &table.slots
+	table.env.markerFree = true
+	return &table.env
+}
+
+func newCompactIterationSigilTable() sigilTable {
+	table := new(compactIterationSigilEnvironment)
+	table.head.slots.tail = &table.tail
+	table.head.env.compact = &table.head.slots
+	table.head.env.markerFree = true
+	table.head.env.privateIteration = true
+	return &table.head.env
+}
+
+// lookupLocked requires a read or write lock or exclusive ownership.
+func (table *sigilEnvironment) lookupLocked(key string) (sigilEntry, bool) {
+	slots := table.compact
+	if table.entries != nil || slots == nil {
+		entry, ok := table.entries[key]
+		return entry, ok
+	}
+	for i, n := 0, slots.count(); i < n; i++ {
+		slot := slots.at(i)
+		if slot.used && slot.name == key {
+			return slot.entry(), true
+		}
+	}
+	return sigilEntry{}, false
+}
+
+// The environment identity is unchanged when a compact table spills.
+func (table *sigilEnvironment) materializeLocked() {
+	if table.entries != nil {
+		return
+	}
+	table.entries = make(map[string]sigilEntry)
+	if slots := table.compact; slots != nil {
+		for i, n := 0, slots.count(); i < n; i++ {
+			slot := slots.at(i)
+			if slot.used {
+				table.entries[slot.name] = slot.entry()
+				*slot = compactSigilSlot{}
+			}
+		}
+	}
+}
+
+// Callers hold the existing lock and perform the existing publication checks.
+func (table *sigilEnvironment) writeLocked(key string, entry sigilEntry) {
+	if slots := table.compact; table.entries == nil && slots != nil {
+		var free *compactSigilSlot
+		for i, n := 0, slots.count(); i < n; i++ {
+			slot := slots.at(i)
+			if !slot.used {
+				free = slot
+			} else if slot.name == key {
+				free = slot
+				break
+			}
+		}
+		if free != nil {
+			*free = compactSigilSlot{name: key, raw: entry.raw, canonical: entry.canonical, used: true, responseEligible: entry.responseEligible}
+			return
+		}
+	}
+	table.materializeLocked()
+	table.entries[key] = entry
+}
