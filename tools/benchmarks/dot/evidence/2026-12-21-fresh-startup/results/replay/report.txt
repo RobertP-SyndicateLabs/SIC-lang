@@ -1,0 +1,39 @@
+RESULTS: [scratch]
+http-go
+  http-go: medians ms 3.0764 2.453 2.7724
+empty-go
+  empty-go: medians ms 1.1431 1.0749 0.9151
+cli-no-args
+  baseline: medians ms 3.2161 3.3474 2.9999
+  stripped: medians ms 3.2812 3.1252 3.0519
+  strip paired: +1.23% [-8.87%, +4.15%]; sessions 2.53 -10.49 1.23
+launch-print
+  baseline: medians ms 3.5658 3.4758 3.3701
+  stripped: medians ms 3.3215 3.4035 2.7217
+  probe: medians ms 3.9228 3.7202 3.5186
+  strip paired: -4.70% [-11.22%, +0.11%]; sessions -2.5 -4.7 -7.48
+  probe stages ms: check=0.1457 cli=0.4996 grammar=0.0054 invoke=0.0238 read=0.0333 signal-start=0.1432 signal-stop=0.0337
+  probe outside main ms (paired subtraction): 3.1602
+policy-512
+  baseline: medians ms 9.8375 9.3549 8.6849
+  stripped: medians ms 10.1227 9.7265 8.6473
+  probe: medians ms 10.6584 10.4381 9.5471
+  strip paired: +1.93% [-1.85%, +5.42%]; sessions 3.69 1.93 -0.6
+  probe stages ms: check=0.3364 cli=6.8118 grammar=0.0052 invoke=6.1025 read=0.0278 signal-start=0.1422 signal-stop=0.0687
+  probe outside main ms (paired subtraction): 3.2162
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+ 1825631 [scratch]/empty-go
+ 5191268 [scratch]/http-go
+10530447 [scratch]/baseline
+ 7368969 [scratch]/stripped
+24916315 total

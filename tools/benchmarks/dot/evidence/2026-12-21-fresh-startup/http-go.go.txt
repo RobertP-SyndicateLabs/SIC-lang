@@ -1,0 +1,4 @@
+package main
+import "net/http"
+var retained = http.DefaultServeMux
+func main() { if retained == nil { panic("missing default mux") } }
