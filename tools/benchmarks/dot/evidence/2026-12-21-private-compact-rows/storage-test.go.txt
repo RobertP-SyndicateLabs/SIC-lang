@@ -1,0 +1,30 @@
+package compiler
+
+import "testing"
+
+func TestDotPrivateCompactSpillAndMarker(t *testing.T) {
+	parent := newCanonicalFrame(nil)
+	frame := privateIterationStorage(parent, true, false, true)
+	sigil := frame.sigils
+	if frame == parent || !sigil.privateIteration || !sigil.markerFree || len(sigil.compact) != 5 {
+		t.Fatal("wrong private storage")
+	}
+	for _, k := range []string{"a", "b", "c", "d", "e"} {
+		writeSigilEntry(sigil, k, k)
+	}
+	if sigil.entries != nil {
+		t.Fatal("premature spill")
+	}
+	writeSigilEntry(sigil, "a", "updated")
+	storeSigilBinding(sigil, "b", sigilEntry{raw: "private"}, true)
+	if sigil.markerFree || sigil.entries == nil || countSigilEntries(sigil) != 6 {
+		t.Fatal("marker did not survive materialization")
+	}
+	for k,want := range map[string]string{"a":"updated","b":"private","c":"c","d":"d","e":"e",sicInvisibleMetaPrefix+"b":"1"} {
+		if got,ok := lookupSigilEntry(sigil,k); !ok || got != want {t.Fatalf("%s: %q != %q",k,got,want)}
+	}
+	other := privateIterationStorage(parent, true, false, true).sigils
+	if other == sigil || countSigilEntries(other) != 0 || countSigilEntries(parent.sigils) != 0 {
+		t.Fatal("private bindings escaped fresh lexical scope")
+	}
+}

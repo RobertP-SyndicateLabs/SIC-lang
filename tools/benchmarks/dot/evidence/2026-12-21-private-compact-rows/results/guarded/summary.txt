@@ -1,0 +1,32 @@
+Session 1: CPU 0; 13 blocks
+Session 2: CPU 2; 13 blocks
+Session 3: CPU 8; 13 blocks
+468 samples
+policy-512
+  base: 5.4180 ms; 1246877 B/op; 9456 allocs/op
+  layout: 5.6349 ms; 1262844 B/op; 9456 allocs/op
+  private: 5.1887 ms; 1164530 B/op; 8432 allocs/op
+  layout vs base: +3.90% [-1.77%, +7.34%]; session medians +6.98% +3.90% -1.78%
+  private vs base: -4.38% [-11.67%, -0.76%]; session medians -4.38% -2.34% -8.76%
+  private vs layout: -6.39% [-13.05%, -0.82%]; session medians -13.78% -2.50% -6.39%
+policy-128-stop
+  base: 1.6215 ms; 639737 B/op; 4065 allocs/op
+  layout: 1.6960 ms; 644569 B/op; 4065 allocs/op
+  private: 1.6324 ms; 620264 B/op; 3809 allocs/op
+  layout vs base: +3.89% [-1.19%, +10.89%]; session medians +21.87% +3.89% +2.22%
+  private vs base: -1.45% [-3.70%, +4.35%]; session medians +4.55% -2.32% -1.45%
+  private vs layout: -4.19% [-7.14%, -0.30%]; session medians -4.19% -4.22% -1.64%
+checksum-25000
+  base: 35.8852 ms; 4025954 B/op; 50089 allocs/op
+  layout: 34.7091 ms; 4025970 B/op; 50089 allocs/op
+  private: 34.5408 ms; 4025965 B/op; 50089 allocs/op
+  layout vs base: -2.23% [-10.04%, +3.72%]; session medians -0.03% -6.10% -2.23%
+  private vs base: -3.21% [-8.15%, +1.31%]; session medians +2.92% -4.73% -3.21%
+  private vs layout: -0.68% [-4.26%, +1.66%]; session medians -0.68% +0.90% -2.35%
+governed-12000
+  base: 26.4528 ms; 4651405 B/op; 72101 allocs/op
+  layout: 27.2366 ms; 5035472 B/op; 72101 allocs/op
+  private: 25.7567 ms; 5035464 B/op; 72101 allocs/op
+  layout vs base: +1.93% [-5.43%, +9.17%]; session medians +1.93% +2.80% -1.07%
+  private vs base: -1.46% [-7.24%, +1.83%]; session medians -1.46% +0.58% -4.73%
+  private vs layout: -2.38% [-11.11%, +6.16%]; session medians +0.62% -2.96% -2.38%
