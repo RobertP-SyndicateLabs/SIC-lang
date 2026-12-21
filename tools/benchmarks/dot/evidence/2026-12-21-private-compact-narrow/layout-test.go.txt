@@ -1,0 +1,10 @@
+package compiler
+
+import (
+    "testing"
+    "unsafe"
+)
+
+func TestDotSharedStorageWidth(t *testing.T) {
+    t.Logf("SIGIL_SHARED_WIDTH=%d",unsafe.Sizeof(sigilEnvironment{}))
+}

@@ -1,0 +1,51 @@
+package compiler
+
+import (
+    "bytes"
+    "context"
+    "strings"
+    "testing"
+
+    "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func BenchmarkDotTwoSlotCapture(b *testing.B) {
+    source := `LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL CaptureLoop.
+MODE CHANT.
+PROFILE CIVIL.
+WORK Step WITH SIGIL v AS INTEGER MUST YIELD INTEGER:
+    BESTOW v + 1
+CEASE WORK.
+WORK MAIN:
+    SIGIL n BE 0
+    REPEAT WHILE n < 12000:
+        SUMMON WORK Step WITH SIGIL n TO YIELD SIGIL result
+        n BECOMES result
+    CEASE REPEAT
+    SAY: n
+CEASE WORK.
+`
+    m,err := canonical.Check(source,"capture-loop.sic")
+    if err != nil { b.Fatal(err) }
+    loop := false
+    for _,work := range m.Works {
+        if strings.EqualFold(work.Name,"MAIN") {
+            for _,ins := range work.Body {
+                loop = loop || canonicalCompactCaptureLoop(ins.Body)
+            }
+        }
+    }
+    if !loop { b.Fatal("two-slot capture loop not selected") }
+    ctx,cancel := context.WithCancel(context.Background())
+    defer cancel()
+    var out bytes.Buffer
+    b.ReportAllocs()
+    for b.Loop() {
+        out.Reset()
+        if err := profilePrepared(ctx,m,&out); err != nil || out.String() != "12000\n" {
+            b.Fatalf("%q %v",out.String(),err)
+        }
+    }
+}

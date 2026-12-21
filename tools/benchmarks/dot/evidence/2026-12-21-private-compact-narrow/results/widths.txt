@@ -1,0 +1,3 @@
+    dot_storage_width_test.go:9: base SIGIL_SHARED_WIDTH=56
+    dot_storage_width_test.go:9: layout SIGIL_SHARED_WIDTH=72
+    dot_storage_width_test.go:9: private SIGIL_SHARED_WIDTH=56
