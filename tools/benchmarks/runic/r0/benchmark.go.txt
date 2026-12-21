@@ -1,0 +1,103 @@
+package compiler
+
+import (
+    "bytes"
+    "context"
+    "crypto/sha256"
+    "encoding/json"
+    "fmt"
+    "os"
+    "path/filepath"
+    "testing"
+
+    "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+type r0Expected struct {
+    Status string `json:"status"`
+    Output string `json:"output"`
+    Digest string `json:"source_sha256"`
+}
+
+func runicR0Manifest(t testing.TB) (string, map[string]r0Expected) {
+    t.Helper()
+    root := os.Getenv("R0_FIXTURES")
+    if root == "" { t.Fatal("missing R0_FIXTURES") }
+    data, err := os.ReadFile(filepath.Join(root,"oracle.json"))
+    if err != nil { t.Fatal(err) }
+    var cases map[string]r0Expected
+    if err := json.Unmarshal(data,&cases); err != nil || len(cases)!=9 {
+        t.Fatalf("invalid fixture inventory: %v (%d)", err,len(cases))
+    }
+    return root,cases
+}
+
+func runicR0Read(t testing.TB, root,name string, want r0Expected) string {
+    t.Helper()
+    data, err := os.ReadFile(filepath.Join(root,name+".sic"))
+    if err != nil { t.Fatal(err) }
+    if fmt.Sprintf("%x",sha256.Sum256(data))!=want.Digest { t.Fatal("fixture digest mismatch",name) }
+    return string(data)
+}
+
+func runicR0Check(t testing.TB, want r0Expected, out *bytes.Buffer, err error) {
+    t.Helper()
+    if rowProfileStatus(err)!=want.Status || out.String()!=want.Output {
+        t.Fatalf("output=%q; status=%s; err=%v",out.String(),rowProfileStatus(err),err)
+    }
+}
+
+func TestRunicR0Reference(t *testing.T) {
+    root,cases:=runicR0Manifest(t)
+    for name,want:=range cases {
+        t.Run(name,func(t *testing.T) {
+            source:=runicR0Read(t,root,name,want)
+            checked,err:=canonical.Check(source,profileName)
+            if err!=nil { t.Fatal(err) }
+            var full,prepared bytes.Buffer
+            for _,at:=range []int{1,17,300,3500,9000,1000000} {
+                ctx1:=&capacityProfileCancel{Context:context.Background(),at:at}
+                ctx2:=&capacityProfileCancel{Context:context.Background(),at:at}
+                full.Reset()
+                prepared.Reset()
+                a:=ExecuteCanonicalContext(ctx1,source,profileName,&full)
+                b:=profilePrepared(ctx2,checked,&prepared)
+                if fmt.Sprint(a)!=fmt.Sprint(b) || full.String()!=prepared.String() || ctx1.n!=ctx2.n {
+                    t.Fatalf("poll=%d full=%q/%v/%d pre=%q/%v/%d",at,full.String(),a,ctx1.n,prepared.String(),b,ctx2.n)
+                }
+            }
+            full.Reset()
+            runicR0Check(t,want,&full,ExecuteCanonical(source,profileName,&full))
+        })
+    }
+}
+
+func BenchmarkRunicR0(b *testing.B) {
+    root,cases:=runicR0Manifest(b)
+    name,phase:=os.Getenv("R0_CASE"),os.Getenv("R0_PHASE")
+    want,ok:=cases[name]
+    if !ok { b.Fatal("unknown fixture", name) }
+    source:=runicR0Read(b,root,name,want)
+    checked,err:=canonical.Check(source,profileName)
+    if err!=nil { b.Fatal(err) }
+    ctx,cancel:=context.WithCancel(context.Background())
+    defer cancel()
+    var out bytes.Buffer
+    b.ReportAllocs()
+    for b.Loop() {
+        out.Reset()
+        switch phase {
+        case "check":
+            m,e:=canonical.Check(source,profileName)
+            if e!=nil || m==nil { b.Fatal(e) }
+        case "full":
+            e:=ExecuteCanonicalContext(ctx,source,profileName,&out)
+            runicR0Check(b,want,&out,e)
+        case "prepared":
+            e:=profilePrepared(ctx,checked,&out)
+            runicR0Check(b,want,&out,e)
+        default:
+            b.Fatal("unknown timing boundary",phase)
+        }
+    }
+}

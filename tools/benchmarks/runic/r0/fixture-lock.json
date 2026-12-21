@@ -1,0 +1,47 @@
+{
+  "capture-12000": {
+    "output": "12000\n",
+    "source_sha256": "87054d97c5cc6084c2ddd46ad035f2a1b4d2eeac02591ca227c18d0fb96fd11d",
+    "status": "ok"
+  },
+  "checksum-0": {
+    "output": "37\n",
+    "source_sha256": "ac3db3599b6f290fd4043e9b0982527931e864f307e495b9b85456f0ff8267e5",
+    "status": "ok"
+  },
+  "checksum-25000": {
+    "output": "63317\n",
+    "source_sha256": "f2f70806e80da4524f4bccff0819d4ff99e7ff7a4588e215790be8ca03c41f2b",
+    "status": "ok"
+  },
+  "decision-25000": {
+    "output": "50740\n",
+    "source_sha256": "80e661b1e1866ab281d53388a0fd7a616fab25cb0c95314d61cd7f37df1c1d30",
+    "status": "ok"
+  },
+  "exact-12000": {
+    "output": "12001/3\n",
+    "source_sha256": "8bfea850307f79b1b9786b7e297435322fb5776c38f067cf0f526ed63a66d918",
+    "status": "ok"
+  },
+  "governed-12000": {
+    "output": "[REDACTED]\n12000\n",
+    "source_sha256": "f8b7ff28a346922ba7d3322b3c16f25174b4d8e62a852b25dfd7f1a655c56116",
+    "status": "ok"
+  },
+  "policy-128-stop": {
+    "output": "",
+    "source_sha256": "a9affccf15b51e15a88d31d2473b6059865be8947532d1fbddd2917f29797ebc",
+    "status": "row_work_budget"
+  },
+  "policy-512": {
+    "output": "8870101/27720\n",
+    "source_sha256": "4980354fbbaef10e3285d2f17b8f03ac61dd72fb16944b338cb1348caf0fb776",
+    "status": "ok"
+  },
+  "wide-4096": {
+    "output": "12000\n",
+    "source_sha256": "54e786f2173f627b8dc507e8ac0f72908a9c228c1dea4d5471f0110792a6c9fe",
+    "status": "ok"
+  }
+}

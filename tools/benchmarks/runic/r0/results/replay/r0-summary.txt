@@ -1,0 +1,17 @@
+Session 1 allowed CPUs: [0]
+Session 2 allowed CPUs: [2]
+Session 3 allowed CPUs: [8]
+429 samples; 3 sessions x 11 blocks; canonical only; PGO disabled
+check/policy-512: 0.1605 ms; sessions 0.1563 / 0.1605 / 0.1640; 118296 B/op; 281 allocs/op
+fresh/checksum-0: 3.9549 ms; sessions 4.0405 / 3.8982 / 3.9549
+fresh/policy-128-stop: 6.2529 ms; sessions 6.6362 / 6.2054 / 6.2529
+fresh/policy-512: 9.9339 ms; sessions 9.9339 / 10.3383 / 9.5248
+full/policy-512: 5.3029 ms; sessions 5.3029 / 5.3569 / 5.2170; 1365158 B/op; 9737 allocs/op
+prepared/capture-12000: 21.8791 ms; sessions 21.8791 / 21.7679 / 22.3549; 8833500 B/op; 96015 allocs/op
+prepared/checksum-25000: 33.6800 ms; sessions 32.4100 / 33.6800 / 34.8520; 4001453 B/op; 50015 allocs/op
+prepared/decision-25000: 89.5142 ms; sessions 90.6159 / 88.5247 / 89.5142; 25201720 B/op; 300019 allocs/op
+prepared/exact-12000: 13.7716 ms; sessions 13.7716 / 13.6125 / 14.3575; 2305526 B/op; 36018 allocs/op
+prepared/governed-12000: 24.1999 ms; sessions 24.6567 / 24.1999 / 24.0869; 4609588 B/op; 72019 allocs/op
+prepared/policy-128-stop: 1.5747 ms; sessions 1.5473 / 1.6120 / 1.5747; 639737 B/op; 4065 allocs/op
+prepared/policy-512: 4.9899 ms; sessions 4.9899 / 4.9496 / 5.1871; 1246848 B/op; 9455 allocs/op
+prepared/wide-4096: 39.9695 ms; sessions 44.4519 / 39.9695 / 38.8881; 32305109 B/op; 96159 allocs/op
