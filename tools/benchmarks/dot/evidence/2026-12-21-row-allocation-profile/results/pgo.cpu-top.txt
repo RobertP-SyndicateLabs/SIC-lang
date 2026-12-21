@@ -1,0 +1,29 @@
+File: pgo.test
+Build ID: 9c17a146682390bc4f52ef28a8da64d9d23780cf
+Type: cpu
+Time: 2026-12-21 15:17:46 EST
+Duration: 3.69s, Total samples = 3660ms (99.23%)
+Showing nodes accounting for 2480ms, 67.76% of 3660ms total
+Dropped 78 nodes (cum <= 18.30ms)
+Showing top 20 nodes out of 114
+      flat  flat%   sum%        cum   cum%
+     370ms 10.11% 10.11%     1680ms 45.90%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     310ms  8.47% 18.58%     1760ms 48.09%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     270ms  7.38% 25.96%      270ms  7.38%  aeshashbody
+     250ms  6.83% 32.79%      690ms 18.85%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     180ms  4.92% 37.70%     3640ms 99.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     110ms  3.01% 40.71%      220ms  6.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge (inline)
+     110ms  3.01% 43.72%     2280ms 62.30%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+     110ms  3.01% 46.72%      530ms 14.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     100ms  2.73% 49.45%      100ms  2.73%  internal/runtime/maps.h2 (inline)
+     100ms  2.73% 52.19%      790ms 21.58%  runtime.mapaccess2_faststr
+      80ms  2.19% 54.37%      110ms  3.01%  context.(*cancelCtx).Err
+      70ms  1.91% 56.28%     1130ms 30.87%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+      70ms  1.91% 58.20%       80ms  2.19%  runtime.tryDeferToSpanScan
+      50ms  1.37% 59.56%     1400ms 38.25%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateCanonicalControl
+      50ms  1.37% 60.93%       80ms  2.19%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue.func1
+      50ms  1.37% 62.30%      290ms  7.92%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalFractionDependency (inline)
+      50ms  1.37% 63.66%      310ms  8.47%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.captureSigilEntry
+      50ms  1.37% 65.03%      630ms 17.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding (inline)
+      50ms  1.37% 66.39%       50ms  1.37%  runtime.strhash
+      50ms  1.37% 67.76%       50ms  1.37%  sync/atomic.(*Int32).Add (inline)

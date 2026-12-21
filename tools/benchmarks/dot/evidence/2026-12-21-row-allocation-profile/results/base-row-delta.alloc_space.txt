@@ -1,0 +1,26 @@
+File: base.test
+Build ID: 0f0ecc876a20806959e3647379b00635532cbba9
+Type: alloc_space
+Time: 2026-12-21 15:18:03 EST
+Showing nodes accounting for 62.50MB, 100% of 62.52MB total
+Dropped 56 nodes (cum <= 0.31MB)
+      flat  flat%   sum%        cum   cum%
+   32.29MB 51.64% 51.64%    32.29MB 51.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.storeSigilBinding
+   18.07MB 28.90% 80.53%    50.35MB 80.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.publishCanonicalBinding
+    4.86MB  7.77% 88.30%     4.86MB  7.77%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newLazySigilTable (inline)
+    3.64MB  5.83% 94.13%     8.50MB 13.60%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newCanonicalFrame (inline)
+    3.64MB  5.83%   100%    62.50MB   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+         0     0%   100%    50.35MB 80.53%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).establish
+         0     0%   100%    62.50MB   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%   100%    62.50MB   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%   100%    62.50MB   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+         0     0%   100%    62.50MB   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+         0     0%   100%    62.50MB   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.BenchmarkDotRowProfile
+         0     0%   100%    32.29MB 51.64%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.assignSigilRepresentation (inline)
+         0     0%   100%     4.37MB  6.98%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalIterationFrame (inline)
+         0     0%   100%     4.37MB  6.98%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalIterationStorage (inline)
+         0     0%   100%    62.50MB   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0%   100%     4.37MB  6.98%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.privateIterationStorage (inline)
+         0     0%   100%    62.50MB   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.profilePrepared
+         0     0%   100%    62.50MB   100%  testing.(*B).run1.func1
+         0     0%   100%    62.50MB   100%  testing.(*B).runN

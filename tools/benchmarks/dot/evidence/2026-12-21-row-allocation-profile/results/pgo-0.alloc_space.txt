@@ -1,0 +1,23 @@
+File: pgo.test
+Build ID: 9c17a146682390bc4f52ef28a8da64d9d23780cf
+Type: alloc_space
+Time: 2026-12-21 15:17:50 EST
+Showing nodes accounting for 33292.05kB, 98.86% of 33676.91kB total
+Dropped 215 nodes (cum <= 168.38kB)
+      flat  flat%   sum%        cum   cum%
+30048.75kB 89.23% 89.23%    33255kB 98.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readStructuredIntegerArrayNode
+ 3206.25kB  9.52% 98.75%  3206.25kB  9.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.takeStructuredLitany
+   31.25kB 0.093% 98.84% 33408.43kB 99.20%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.profilePrepared
+    3.75kB 0.011% 98.85% 33368.43kB 99.08%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+    1.88kB 0.0056% 98.86% 33364.68kB 99.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+    0.12kB 0.00037% 98.86% 33650.64kB 99.92%  testing.(*B).runN
+    0.05kB 0.00014% 98.86% 33646.17kB 99.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.BenchmarkDotRowProfile
+         0     0% 98.86% 33256.55kB 98.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+         0     0% 98.86% 33256.55kB 98.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+         0     0% 98.86% 33256.55kB 98.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+         0     0% 98.86% 33377.18kB 99.11%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0% 98.86% 33377.18kB 99.11%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0% 98.86% 33364.68kB 99.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+         0     0% 98.86% 33364.68kB 99.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+         0     0% 98.86% 33256.55kB 98.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.interpretStructuredJSON (inline)
+         0     0% 98.86% 33647.23kB 99.91%  testing.(*B).run1.func1

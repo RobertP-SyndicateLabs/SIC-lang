@@ -1,0 +1,29 @@
+File: base.test
+Build ID: 0f0ecc876a20806959e3647379b00635532cbba9
+Type: cpu
+Time: 2026-12-21 15:17:59 EST
+Duration: 3.47s, Total samples = 3430ms (98.76%)
+Showing nodes accounting for 2370ms, 69.10% of 3430ms total
+Dropped 51 nodes (cum <= 17.15ms)
+Showing top 20 nodes out of 137
+      flat  flat%   sum%        cum   cum%
+     430ms 12.54% 12.54%     1750ms 51.02%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValueCore
+     250ms  7.29% 19.83%      250ms  7.29%  aeshashbody
+     220ms  6.41% 26.24%     1810ms 52.77%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).expressionValue
+     180ms  5.25% 31.49%      490ms 14.29%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     160ms  4.66% 36.15%      160ms  4.66%  context.(*cancelCtx).Err
+     160ms  4.66% 40.82%     3410ms 99.42%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+     140ms  4.08% 44.90%      560ms 16.33%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedDependency
+     120ms  3.50% 48.40%     1020ms 29.74%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).binary
+     110ms  3.21% 51.60%      110ms  3.21%  sync/atomic.(*Int32).Add (inline)
+      80ms  2.33% 53.94%       80ms  2.33%  runtime.memclrNoHeapPointers
+      70ms  2.04% 55.98%      150ms  4.37%  gcWriteBarrier
+      60ms  1.75% 57.73%     2200ms 64.14%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).evaluateOutcome
+      60ms  1.75% 59.48%     3410ms 99.42%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+      60ms  1.75% 61.22%      520ms 15.16%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.readSigilBinding
+      50ms  1.46% 62.68%      220ms  6.41%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+      50ms  1.46% 64.14%       50ms  1.46%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.combineObservationMetadata
+      50ms  1.46% 65.60%       50ms  1.46%  runtime.typePointers.next
+      40ms  1.17% 66.76%      140ms  4.08%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalFractionDependency
+      40ms  1.17% 67.93%       80ms  2.33%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalProtectedExtraction
+      40ms  1.17% 69.10%       40ms  1.17%  runtime.asyncPreempt

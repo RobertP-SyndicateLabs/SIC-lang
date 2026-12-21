@@ -1,0 +1,26 @@
+File: pgo.test
+Build ID: 9c17a146682390bc4f52ef28a8da64d9d23780cf
+Type: alloc_objects
+Time: 2026-12-21 15:17:50 EST
+Showing nodes accounting for 589680, 99.87% of 590474 total
+Dropped 55 nodes (cum <= 2952)
+      flat  flat%   sum%        cum   cum%
+    236800 40.10% 40.10%     382720 64.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.publishCanonicalBinding
+    145920 24.71% 64.82%     145920 24.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.storeSigilBinding
+     79600 13.48% 78.30%     159200 26.96%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newCanonicalFrame (inline)
+     79600 13.48% 91.78%      79600 13.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newLazySigilTable (inline)
+     47760  8.09% 99.87%     589959 99.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction
+         0     0% 99.87%     382720 64.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).establish (inline)
+         0     0% 99.87%     589959 99.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0% 99.87%     589959 99.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0% 99.87%     589959 99.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+         0     0% 99.87%     589959 99.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage (inline)
+         0     0% 99.87%     589801 99.89%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.BenchmarkDotRowProfile
+         0     0% 99.87%     145920 24.71%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.assignSigilRepresentation (inline)
+         0     0% 99.87%      81760 13.85%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalIterationFrame (inline)
+         0     0% 99.87%      81760 13.85%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.canonicalIterationStorage (inline)
+         0     0% 99.87%     589959 99.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0% 99.87%      81760 13.85%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.privateIterationStorage (inline)
+         0     0% 99.87%     589959 99.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.profilePrepared
+         0     0% 99.87%     589801 99.89%  testing.(*B).run1.func1
+         0     0% 99.87%     589796 99.89%  testing.(*B).runN
