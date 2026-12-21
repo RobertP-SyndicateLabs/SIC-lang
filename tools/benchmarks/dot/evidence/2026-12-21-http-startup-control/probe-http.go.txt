@@ -1,0 +1,54 @@
+// Scratch startup control only. There is no HTTP implementation here.
+package probehttp
+
+import (
+ "context"
+ "errors"
+ "io"
+ "net"
+ "net/textproto"
+ "net/url"
+ "time"
+)
+
+const (
+ StatusOK = 200
+ StatusNoContent = 204
+ StatusResetContent = 205
+ StatusNotModified = 304
+ StatusNotFound = 404
+ StatusMethodNotAllowed = 405
+ StatusInternalServerError = 500
+ StatusServiceUnavailable = 503
+ StatusGatewayTimeout = 504
+)
+
+const disabled = "DOT_STARTUP_CONTROL_ONLY: HTTP service unavailable"
+var ErrServerClosed = errors.New(disabled)
+
+type Header map[string][]string
+func (h Header) Set(string,string) { panic(disabled) }
+func (h Header) Add(string,string) { panic(disabled) }
+func CanonicalHeaderKey(key string) string { return textproto.CanonicalMIMEHeaderKey(key) }
+
+type Request struct { Method string; URL *url.URL; Body io.ReadCloser }
+func (*Request) Context() context.Context { panic(disabled) }
+type ResponseWriter interface { Header() Header; Write([]byte)(int,error); WriteHeader(int) }
+
+type Handler interface { ServeHTTP(ResponseWriter,*Request) }
+type HandlerFunc func(ResponseWriter,*Request)
+func (HandlerFunc) ServeHTTP(ResponseWriter,*Request) { panic(disabled) }
+type ServeMux struct{}
+func NewServeMux() *ServeMux { panic(disabled) }
+func (*ServeMux) Handle(string,Handler) { panic(disabled) }
+func (*ServeMux) ServeHTTP(ResponseWriter,*Request) { panic(disabled) }
+
+type Server struct {
+ Handler Handler
+ ReadHeaderTimeout, ReadTimeout, WriteTimeout, IdleTimeout time.Duration
+ MaxHeaderBytes int
+}
+func (*Server) Serve(net.Listener) error { panic(disabled) }
+func (*Server) Shutdown(context.Context) error { panic(disabled) }
+func Error(ResponseWriter,string,int) { panic(disabled) }
+func NotFound(ResponseWriter,*Request) { panic(disabled) }
