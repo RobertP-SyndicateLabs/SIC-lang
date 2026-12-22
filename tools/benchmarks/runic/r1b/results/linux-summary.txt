@@ -1,0 +1,28 @@
+Preparation  session 1: {'r1a': 172334.0, 'r1b': 91121.0}; r1b vs r1a +47.79% shorter; 5/5 wins; B/allocs {'r1a': (110624, 226), 'r1b': (56016, 115)}
+Preparation  session 2: {'r1a': 139391.0, 'r1b': 77662.0}; r1b vs r1a +43.98% shorter; 5/5 wins; B/allocs {'r1a': (110624, 226), 'r1b': (56016, 115)}
+Distribution true session 1: {'canonical': 5938.0, 'runic': 2220.0}; runic vs canonical +62.31% shorter; 5/5 wins; B/allocs {'canonical': (1792, 14), 'runic': (688, 8)}
+Distribution true session 2: {'canonical': 4875.0, 'runic': 1962.0}; runic vs canonical +59.31% shorter; 5/5 wins; B/allocs {'canonical': (1792, 14), 'runic': (688, 8)}
+Distribution false session 1: {'canonical': 5996.0, 'runic': 3058.0}; runic vs canonical +44.90% shorter; 4/5 wins; B/allocs {'canonical': (1792, 14), 'runic': (688, 8)}
+Distribution false session 2: {'canonical': 6031.0, 'runic': 2103.0}; runic vs canonical +65.92% shorter; 5/5 wins; B/allocs {'canonical': (1792, 14), 'runic': (688, 8)}
+Distribution alternating session 1: {'canonical': 9900.0, 'runic': 2870.0}; runic vs canonical +63.92% shorter; 5/5 wins; B/allocs {'canonical': (1792, 14), 'runic': (688, 8)}
+Distribution alternating session 2: {'canonical': 4633.0, 'runic': 1966.0}; runic vs canonical +58.70% shorter; 5/5 wins; B/allocs {'canonical': (1792, 14), 'runic': (688, 8)}
+Distribution balanced session 1: {'canonical': 7840.0, 'runic': 2499.0}; runic vs canonical +61.38% shorter; 5/5 wins; B/allocs {'canonical': (1792, 14), 'runic': (688, 8)}
+Distribution balanced session 2: {'canonical': 4947.0, 'runic': 2213.0}; runic vs canonical +57.83% shorter; 5/5 wins; B/allocs {'canonical': (1792, 14), 'runic': (688, 8)}
+Distribution wide session 1: {'canonical': 18320.0, 'runic': 10079.0}; runic vs canonical +44.76% shorter; 4/5 wins; B/allocs {'canonical': (3728, 28), 'runic': (2624, 22)}
+Distribution wide session 2: {'canonical': 7170.0, 'runic': 4773.0}; runic vs canonical +30.89% shorter; 5/5 wins; B/allocs {'canonical': (3728, 28), 'runic': (2624, 22)}
+Amortization N1 session 1: {'canonical': 95478.0, 'r1a': 260747.0, 'r1b': 208605.0}; r1b vs canonical -166.15% shorter; 0/5 wins; B/allocs {'canonical': (41936, 106), 'r1a': (165920, 345), 'r1b': (111312, 234)}
+Amortization N1 session 2: {'canonical': 44248.0, 'r1a': 186347.0, 'r1b': 171665.0}; r1b vs canonical -326.23% shorter; 0/5 wins; B/allocs {'canonical': (41936, 106), 'r1a': (165920, 345), 'r1b': (111312, 234)}
+Amortization N2 session 1: {'canonical': 64156.0, 'r1a': 225031.0, 'r1b': 169373.0}; r1b vs canonical -183.38% shorter; 0/5 wins; B/allocs {'canonical': (43728, 120), 'r1a': (166608, 353), 'r1b': (112000, 242)}
+Amortization N2 session 2: {'canonical': 57056.0, 'r1a': 185289.0, 'r1b': 140042.0}; r1b vs canonical -125.98% shorter; 0/5 wins; B/allocs {'canonical': (43728, 120), 'r1a': (166608, 353), 'r1b': (112000, 242)}
+Amortization N5 session 1: {'canonical': 80856.0, 'r1a': 218482.0, 'r1b': 155096.0}; r1b vs canonical -91.82% shorter; 0/5 wins; B/allocs {'canonical': (49104, 162), 'r1a': (168672, 377), 'r1b': (114064, 266)}
+Amortization N5 session 2: {'canonical': 100713.0, 'r1a': 248985.0, 'r1b': 228616.0}; r1b vs canonical -124.03% shorter; 1/5 wins; B/allocs {'canonical': (49104, 162), 'r1a': (168672, 377), 'r1b': (114064, 266)}
+Amortization N10 session 1: {'canonical': 138898.0, 'r1a': 448918.0, 'r1b': 252092.0}; r1b vs canonical -71.52% shorter; 1/5 wins; B/allocs {'canonical': (58064, 232), 'r1a': (172112, 417), 'r1b': (117504, 306)}
+Amortization N10 session 2: {'canonical': 211044.0, 'r1a': 405482.0, 'r1b': 191279.0}; r1b vs canonical -24.42% shorter; 2/5 wins; B/allocs {'canonical': (58064, 232), 'r1a': (172112, 417), 'r1b': (117504, 306)}
+Amortization N25 session 1: {'canonical': 229156.0, 'r1a': 352124.0, 'r1b': 236077.0}; r1b vs canonical +1.52% shorter; 3/5 wins; B/allocs {'canonical': (84944, 442), 'r1a': (182432, 537), 'r1b': (127824, 426)}
+Amortization N25 session 2: {'canonical': 155441.0, 'r1a': 210511.0, 'r1b': 171250.0}; r1b vs canonical -21.26% shorter; 0/5 wins; B/allocs {'canonical': (84944, 442), 'r1a': (182432, 537), 'r1b': (127824, 426)}
+Amortization N50 session 1: {'canonical': 646957.0, 'r1a': 644071.0, 'r1b': 539488.0}; r1b vs canonical +33.08% shorter; 4/5 wins; B/allocs {'canonical': (129744, 792), 'r1a': (199632, 737), 'r1b': (145024, 626)}
+Amortization N50 session 2: {'canonical': 380278.0, 'r1a': 394457.0, 'r1b': 291806.0}; r1b vs canonical +21.65% shorter; 4/5 wins; B/allocs {'canonical': (129744, 792), 'r1a': (199632, 737), 'r1b': (145024, 626)}
+Amortization N100 session 1: {'canonical': 582912.0, 'r1a': 387602.0, 'r1b': 380430.0}; r1b vs canonical +35.02% shorter; 5/5 wins; B/allocs {'canonical': (219344, 1492), 'r1a': (234032, 1137), 'r1b': (179424, 1026)}
+Amortization N100 session 2: {'canonical': 637551.0, 'r1a': 586333.0, 'r1b': 496235.0}; r1b vs canonical +22.17% shorter; 5/5 wins; B/allocs {'canonical': (219344, 1492), 'r1a': (234032, 1137), 'r1b': (179424, 1026)}
+Amortization N1000 session 1: {'canonical': 5103665.0, 'r1a': 2097485.0, 'r1b': 2272656.0}; r1b vs canonical +51.75% shorter; 4/5 wins; B/allocs {'canonical': (1832144, 14092), 'r1a': (853232, 8337), 'r1b': (798624, 8226)}
+Amortization N1000 session 2: {'canonical': 5240632.0, 'r1a': 2895849.0, 'r1b': 3200174.0}; r1b vs canonical +38.94% shorter; 4/5 wins; B/allocs {'canonical': (1832144, 14092), 'r1a': (853232, 8337), 'r1b': (798624, 8226)}

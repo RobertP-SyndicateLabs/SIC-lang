@@ -1,0 +1,102 @@
+package compiler
+
+import (
+	"context"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"io"
+	"testing"
+)
+
+const r1BenchBody = "SIGIL x AS INTEGER BE a + 12\nDISCERN a < b:\nSIGIL y AS INTEGER BE -x * b\nBESTOW y - a\nOTHERWISE:\nSIGIL y AS INTEGER BE x * b\nBESTOW y + a\nCEASE DISCERN"
+
+func BenchmarkRunicR1(b *testing.B) {
+	src := r1Source(r1BenchBody)
+	_, plan, err := r1Lower(src, "Compute")
+	if err != nil {
+		b.Fatal(err)
+	}
+	p, err := r1Prepare(src, "Compute", plan)
+	if err != nil {
+		b.Fatal(err)
+	}
+	for _, mode := range []string{"check", "check-lower", "verify", "prepare", "canonical-prepared", "runic-prepared", "canonical-full", "runic-full"} {
+		b.Run(mode, func(b *testing.B) {
+			b.ReportAllocs()
+			var seq int64
+			args := r1Args(integerFromInt64(0), integerFromInt64(11))
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			for b.Loop() {
+				seq++
+				a := seq%23 - 11
+				args[0].value = valueFromInt64(a)
+				switch mode {
+				case "check":
+					if _, err := canonical.Check(src, "r1.sic"); err != nil {
+						b.Fatal(err)
+					}
+					continue
+				case "check-lower":
+					if _, _, err := r1Lower(src, "Compute"); err != nil {
+						b.Fatal(err)
+					}
+					continue
+				case "verify":
+					if _, err := r1Verify(src, "Compute", plan); err != nil {
+						b.Fatal(err)
+					}
+					continue
+				case "prepare":
+					if _, err := r1Prepare(src, "Compute", plan); err != nil {
+						b.Fatal(err)
+					}
+					continue
+				}
+				runic := mode == "runic-prepared" || mode == "runic-full"
+				q := p
+				if mode == "runic-full" {
+					_, fresh, err := r1Lower(src, "Compute")
+					if err != nil {
+						b.Fatal(err)
+					}
+					q, err = r1Prepare(src, "Compute", fresh)
+					if err != nil {
+						b.Fatal(err)
+					}
+				}
+				work := q.work
+				if mode == "canonical-full" {
+					m, err := canonical.Check(src, "r1.sic")
+					if err != nil {
+						b.Fatal(err)
+					}
+					work = &m.Works[0]
+					if work.Name != "Compute" {
+						b.Fatal("work mismatch")
+					}
+				}
+				e := &canonicalExecutor{ownsCheckedTree: true, name: "r1.sic", output: io.Discard, lifetime: newExecutionLifetime(ctx)}
+				if runic {
+					if !q.ordinary(args) {
+						b.Fatal("ineligible input")
+					}
+					e.r1Body = func(e *canonicalExecutor, w *canonical.Undertaking, f *canonicalFrame) canonicalResult {
+						if w != q.work {
+							panic("unexpected benchmark boundary")
+						}
+						return q.execute(e, f)
+					}
+				}
+				outcome := e.invoke(work, args, work.Span)
+				n, ok := outcome.typedValue().asInteger()
+				want := (a+12)*11 + a
+				if a < 11 {
+					want = -(a+12)*11 - a
+				}
+				if !outcome.returned || !ok || n.cmp(integerFromInt64(want)) != 0 {
+					b.Fatal("benchmark oracle mismatch")
+				}
+			}
+		})
+	}
+}
