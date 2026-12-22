@@ -1,0 +1,142 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"testing"
+)
+
+func r1cReference(b testing.TB, src string) (*canonical.Manuscript, r1Plan) {
+	b.Helper()
+	_, plan, err := r1Lower(src, "Compute")
+	if err != nil {
+		b.Fatal(err)
+	}
+	m, ref, err := r1VerifyOwned(src, "Compute", plan)
+	if err != nil {
+		b.Fatal(err)
+	}
+	if err = r1Fidelity(src, "Compute", m, ref); err != nil {
+		b.Fatal(err)
+	}
+	return m, ref
+}
+func BenchmarkR1CPhase(b *testing.B) {
+	src := r1Source(r1BenchBody)
+	m, ref := r1cReference(b, src)
+	for _, lane := range []string{"parse", "validate", "check", "lower", "regenerate", "fidelity", "private", "full-a", "full-b", "full-c"} {
+		b.Run(lane, func(b *testing.B) {
+			b.ReportAllocs()
+			if lane == "validate" {
+				b.StopTimer()
+				for done := 0; done < b.N; {
+					count := min(128, b.N-done)
+					trees := make([]*canonical.Manuscript, count)
+					for i := range trees {
+						fresh, e := canonical.Parse(src, "r1.sic")
+						if e != nil {
+							b.Fatal(e)
+						}
+						trees[i] = fresh
+					}
+					b.StartTimer()
+					for _, tree := range trees {
+						if _, e := canonical.R1ResearchValidateParsed(tree, "r1.sic"); e != nil {
+							b.Fatal(e)
+						}
+					}
+					b.StopTimer()
+					done += count
+				}
+				return
+			}
+			for b.Loop() {
+				var err error
+				switch lane {
+				case "parse":
+					_, err = canonical.Parse(src, "r1.sic")
+				case "check":
+					_, err = canonical.Check(src, "r1.sic")
+				case "lower":
+					_, _, err = r1LowerChecked(src, "Compute", m)
+				case "regenerate":
+					_, _, err = r1VerifyOwned(src, "Compute", ref)
+				case "fidelity":
+					err = r1Fidelity(src, "Compute", m, ref)
+				case "private":
+					_, err = r1PreparePrivate(m, "Compute", ref)
+				case "full-a", "full-b":
+					_, p, e := r1Lower(src, "Compute")
+					if e != nil {
+						b.Fatal(e)
+					}
+					if lane == "full-a" {
+						_, err = r1PrepareLegacy(src, "Compute", p)
+					} else {
+						_, err = r1Prepare(src, "Compute", p)
+					}
+				case "full-c":
+					_, err = r1ShadowPrepare(src, "Compute", ref)
+				}
+				if err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+func BenchmarkR1CAmortization(b *testing.B) {
+	src := r1Source(r1BenchBody)
+	_, ref := r1cReference(b, src)
+	vectors := r1Vectors(b, "balanced")
+	for _, n := range []int{1, 2, 5, 10, 25, 50, 100, 1000} {
+		b.Run(fmt.Sprintf("N%d", n), func(b *testing.B) {
+			for _, lane := range []string{"canonical", "r1a", "r1b", "r1c"} {
+				b.Run(lane, func(b *testing.B) {
+					ctx, cancel := context.WithCancel(context.Background())
+					defer cancel()
+					seq := 0
+					b.ReportAllocs()
+					for b.Loop() {
+						var p *r1Prepared
+						var work *canonical.Undertaking
+						switch lane {
+						case "canonical":
+							m, e := canonical.Check(src, "r1.sic")
+							if e != nil {
+								b.Fatal(e)
+							}
+							work = &m.Works[0]
+						case "r1c":
+							var e error
+							p, e = r1ShadowPrepare(src, "Compute", ref)
+							if e != nil {
+								b.Fatal(e)
+							}
+							work = p.work
+						default:
+							_, plan, e := r1Lower(src, "Compute")
+							if e != nil {
+								b.Fatal(e)
+							}
+							if lane == "r1a" {
+								p, e = r1PrepareLegacy(src, "Compute", plan)
+							} else {
+								p, e = r1Prepare(src, "Compute", plan)
+							}
+							if e != nil {
+								b.Fatal(e)
+							}
+							work = p.work
+						}
+						for j := 0; j < n; j++ {
+							r1MeasureInvoke(b, ctx, work, p, vectors[seq%len(vectors)])
+							seq++
+						}
+					}
+				})
+			}
+		})
+	}
+}

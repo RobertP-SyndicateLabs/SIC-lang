@@ -1,0 +1,479 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/big"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+)
+
+const r1Header = canonicalTestHeader + "WORK Compute WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:\n"
+const r1Main = "CEASE WORK.\nWORK MAIN:\nCEASE WORK.\n"
+
+func r1Source(body string) string { return r1Header + body + "\n" + r1Main }
+
+type r1Cancellation struct {
+	context.Context
+	at, n int
+}
+
+func (c *r1Cancellation) Err() error {
+	c.n++
+	if c.at > 0 && c.n >= c.at {
+		return context.Canceled
+	}
+	return nil
+}
+
+type r1Fingerprint struct {
+	Value, Error, Output                                      string
+	Steps, Polls, Calls, BodyPoll                             int
+	Span                                                      canonical.Span
+	Observation                                               bool
+	Code, CauseType, Cause, Source, Trace, ObservationDetails string
+	Cancelled, IntegerLimit                                   bool
+}
+
+func r1Run(p *r1Prepared, args []canonicalArgument, budget, at int, runic, main bool) (f r1Fingerprint) {
+	if main && p.plan.Source != sha256.Sum256([]byte(r1CaptureSource)) {
+		return r1Fingerprint{Error: "R.1 unsupported wrapper"}
+	}
+	if runic && !p.ordinary(args) {
+		return r1Fingerprint{Error: "R.1 unsupported input"}
+	}
+	ctx := &r1Cancellation{Context: context.Background(), at: at}
+	var out bytes.Buffer
+	e := &canonicalExecutor{name: "r1.sic", output: &out, lifetime: newExecutionLifetime(ctx), ownsCheckedTree: true, boundedSteps: true, stepAllowance: budget, works: map[string]*canonical.Undertaking{}}
+	e.r1Trace = func(kind string, span canonical.Span) {
+		f.Trace += fmt.Sprintf("%s:%d:%d;", kind, span.Start.Offset, span.End.Offset)
+	}
+	for i := range p.manuscript.Works {
+		w := &p.manuscript.Works[i]
+		e.works[w.Name] = w
+	}
+	if runic || main {
+		e.r1Body = func(e *canonicalExecutor, w *canonical.Undertaking, frame *canonicalFrame) canonicalResult {
+			if main && w.Name == "MAIN" {
+				return e.passage(w.Body, frame)
+			}
+			if w != p.work {
+				panic("unexpected R.1 boundary")
+			}
+			var result canonicalResult
+			if runic {
+				result = p.execute(e, frame)
+			} else {
+				result = e.passage(w.Body, frame)
+			}
+			if main {
+				f.BodyPoll = ctx.n
+			}
+			return result
+		}
+	}
+	defer func() {
+		if v := recover(); v != nil {
+			if a, ok := v.(canonicalAbort); ok {
+				f.Error = fmt.Sprint(a.err)
+				f.Span = a.err.Span
+				f.Observation = a.err.observation != nil
+				f.Code = a.err.Code
+				f.Source = a.err.Source
+				f.CauseType = fmt.Sprintf("%T", a.err.Cause)
+				f.Cause = fmt.Sprint(a.err.Cause)
+				f.Cancelled = errors.Is(a.err.Cause, context.Canceled)
+				f.IntegerLimit = errors.Is(a.err.Cause, errIntegerLimit)
+				if a.err.observation != nil {
+					f.ObservationDetails = fmt.Sprintf("%d|%s|%s|%t", a.err.observation.origins, a.err.observation.started.UTC(), a.err.observation.expires.UTC(), a.err.observation.invalid)
+				}
+			} else {
+				panic(v)
+			}
+		}
+		f.Output = out.String()
+		f.Steps = e.steps
+		f.Polls = ctx.n
+		f.Calls = e.calls
+	}()
+	if main {
+		e.invoke(e.works["MAIN"], nil, e.works["MAIN"].Span)
+		return
+	}
+	result := e.invoke(p.work, args, p.work.Span)
+	if !result.returned {
+		panic("missing result")
+	}
+	n, ok := result.typedValue().asInteger()
+	if !ok {
+		panic("result domain")
+	}
+	f.Value = n.String()
+	if metadata := result.typedValue().observation; metadata != nil {
+		f.Observation = true
+		f.ObservationDetails = fmt.Sprintf("%d|%s|%s|%t", metadata.origins, metadata.started.UTC(), metadata.expires.UTC(), metadata.invalid)
+	}
+	return
+}
+func r1PreparedFor(t testing.TB, src string) *r1Prepared {
+	t.Helper()
+	m, plan, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r1Fidelity(src, "Compute", m, plan); err != nil {
+		t.Fatal(err)
+	}
+	if err := r1Structural(src, m, plan); err != nil {
+		t.Fatal(err)
+	}
+	_, reference, err := r1VerifyOwned(src, "Compute", plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := r1ShadowPrepare(src, "Compute", reference)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+func r1Args(a, b sicInteger) []canonicalArgument {
+	return []canonicalArgument{{value: valueFromInteger(a)}, {value: valueFromInteger(b)}}
+}
+func r1Assert(t testing.TB, p *r1Prepared, args []canonicalArgument, budget, at int, main bool) r1Fingerprint {
+	t.Helper()
+	a, b := r1Run(p, args, budget, at, false, main), r1Run(p, args, budget, at, true, main)
+	if a != b {
+		t.Fatalf("budget=%d poll=%d canonical=%+v Runic=%+v", budget, at, a, b)
+	}
+	return a
+}
+func TestRunicR1Differential(t *testing.T) {
+	cases := 0
+	for _, op := range []string{"==", "!=", "<", "<=", ">", ">="} {
+		src := r1Source("SIGIL x AS INTEGER BE a + 0012\nDISCERN a " + op + " b:\nSIGIL inner AS INTEGER BE -x * b\nBESTOW inner\nOTHERWISE:\nSIGIL inner AS INTEGER BE x - b\nBESTOW inner\nCEASE DISCERN")
+		p := r1PreparedFor(t, src)
+		for _, pair := range [][2]int64{{0, 0}, {2, 3}, {3, 2}, {-9223372036854775808, 2}, {9223372036854775807, -3}} {
+			args := r1Args(integerFromInt64(pair[0]), integerFromInt64(pair[1]))
+			f := r1Assert(t, p, args, 1000, 0, false)
+			if f.Error != "" {
+				t.Fatal(f)
+			}
+			// Independent arithmetic oracle on the same changing inputs.
+			a, b := big.NewInt(pair[0]), big.NewInt(pair[1])
+			cmp := a.Cmp(b)
+			selected := map[string]bool{"==": cmp == 0, "!=": cmp != 0, "<": cmp < 0, "<=": cmp <= 0, ">": cmp > 0, ">=": cmp >= 0}[op]
+			x := new(big.Int).Add(a, big.NewInt(12))
+			if selected {
+				x.Neg(x).Mul(x, b)
+			} else {
+				x.Sub(x, b)
+			}
+			if f.Value != x.String() {
+				t.Fatalf("oracle: %s != %s", f.Value, x)
+			}
+			for budget := 0; budget <= f.Steps; budget++ {
+				r1Assert(t, p, args, budget, 0, false)
+				cases++
+			}
+			for poll := 1; poll <= f.Polls+1; poll++ {
+				r1Assert(t, p, args, 1000, poll, false)
+				r1Assert(t, p, args, 1, poll, false)
+				cases += 2
+			}
+		}
+	}
+	t.Logf("%d exact cancellation/budget prefix comparisons", cases)
+}
+func TestRunicR1WideAndUntaken(t *testing.T) {
+	wide, err := integerFromBig(new(big.Int).Lsh(big.NewInt(1), 65535))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := r1PreparedFor(t, r1Source("DISCERN b > 0:\nSIGIL oversized AS INTEGER BE a * 2\nBESTOW oversized - oversized\nOTHERWISE:\nBESTOW -b\nCEASE DISCERN"))
+	f := r1Assert(t, p, r1Args(wide, integerFromInt64(1)), 1000, 0, false)
+	if !strings.Contains(f.Error, "C1-R001") {
+		t.Fatal(f)
+	}
+	f = r1Assert(t, p, r1Args(wide, integerFromInt64(-9223372036854775808)), 1000, 0, false)
+	if f.Value != "9223372036854775808" {
+		t.Fatal(f)
+	}
+}
+func TestRunicR1PlanIdentity(t *testing.T) {
+	src := r1Source("BESTOW a + 0012")
+	_, plan, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, other, err := r1Lower(r1Source("\nBESTOW a + 12"), "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r1StructureEqual(plan, other) || reflect.DeepEqual(plan.Spans, other.Spans) || plan.Source == other.Source {
+		t.Fatal("structure/provenance conflated")
+	}
+	if _, err = r1Verify(src, "Compute", other); err == nil {
+		t.Fatal("stale provenance accepted")
+	}
+	p, err := r1Prepare(src, "Compute", plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan.Code[0].Op = r1Return
+	plan.Spans[0] = canonical.Span{}
+	if _, err = r1Verify(src, "Compute", plan); err == nil {
+		t.Fatal("altered plan accepted")
+	}
+	if f := r1Assert(t, p, r1Args(integerFromInt64(3), integerFromInt64(4)), 1000, 0, false); f.Value != "15" {
+		t.Fatal(f)
+	}
+	r1Assert(t, p, r1Args(integerFromInt64(3), integerFromInt64(4)), 1000, 2, false)
+}
+func TestRunicR1Classification(t *testing.T) {
+	for _, body := range []string{"BESTOW a / b"} {
+		_, _, err := r1Lower(r1Source(body), "Compute")
+		if _, ok := err.(r1Unsupported); !ok {
+			t.Fatalf("expected unsupported: %v", err)
+		}
+	}
+	for _, body := range []string{"BESTOW missing", "SIGIL a AS INTEGER BE 1\nBESTOW a", "BESTOW a\nSAY: missing"} {
+		_, _, err := r1Lower(r1Source(body), "Compute")
+		if err == nil {
+			t.Fatal("invalid accepted")
+		}
+		if _, ok := err.(r1Unsupported); ok {
+			t.Fatal("invalid mislabeled unsupported")
+		}
+	}
+	p := r1PreparedFor(t, r1Source("BESTOW a"))
+	args := r1Args(integerFromInt64(1), integerFromInt64(2))
+	args[0].tainted = true
+	if f := r1Run(p, args, 1000, 0, true, false); f.Error != "R.1 unsupported input" || f.Steps != 0 || f.Polls != 0 {
+		t.Fatal(f)
+	}
+	if f := r1Run(p, args, 1000, 0, false, false); !strings.Contains(f.Error, "C1-R012") {
+		t.Fatal(f)
+	}
+}
+
+const r1CaptureSource = r1Header + "BESTOW a + b\nCEASE WORK.\nWORK MAIN:\nSIGIL left BE 3\nSIGIL right BE 5\nSUMMON WORK Compute WITH SIGIL left, SIGIL right TO YIELD SIGIL result\nSAY: result\nCEASE WORK.\n"
+
+func TestRunicR1CallerCapture(t *testing.T) {
+	p := r1PreparedFor(t, r1CaptureSource)
+	args := r1Args(integerFromInt64(3), integerFromInt64(5))
+	f := r1Assert(t, p, args, 1000, 0, true)
+	if f.Output != "8\n" || !strings.Contains(f.Trace, "capture-published:") || strings.Count(f.Trace, "historical-publication:") < 2 {
+		t.Fatal(f)
+	}
+	for at := 1; at <= f.Polls+1; at++ {
+		r1Assert(t, p, args, 1000, at, true)
+	}
+	c := r1Assert(t, p, args, 1000, f.BodyPoll+1, true)
+	if c.BodyPoll != f.BodyPoll || c.Output != "" || strings.Contains(c.Trace, "capture-published:") || !strings.Contains(c.Error, "C1-R018") || c.Span.Start.Line != p.manuscript.Works[1].Body[2].Span.Start.Line {
+		t.Fatalf("caller capture checkpoint not exercised: %+v; success %+v", c, f)
+	}
+}
+
+func TestRunicR1BranchesAndContinuation(t *testing.T) {
+	p := r1PreparedFor(t, r1Source("DISCERN a < b:\nSIGIL only AS INTEGER BE a * b\nOTHERWISE DISCERN a == b:\nSIGIL only AS INTEGER BE a - b\nCEASE DISCERN\nSIGIL only AS INTEGER BE a + b\nBESTOW only"))
+	for _, pair := range [][2]int64{{1, 2}, {2, 2}, {3, 2}} {
+		args := r1Args(integerFromInt64(pair[0]), integerFromInt64(pair[1]))
+		f := r1Assert(t, p, args, 1000, 0, false)
+		if f.Value != fmt.Sprint(pair[0]+pair[1]) {
+			t.Fatal(f)
+		}
+		for i := 1; i <= f.Polls+1; i++ {
+			r1Assert(t, p, args, 1000, i, false)
+		}
+	}
+}
+
+func TestRunicR1InputBoundaries(t *testing.T) {
+	p := r1PreparedFor(t, r1Source("BESTOW a + b"))
+	raw := []canonicalArgument{{value: valueFromText("0012")}, {value: valueFromInt64(1)}}
+	if f := r1Run(p, raw, 1000, 0, true, false); f.Error != "R.1 unsupported input" || f.Steps != 0 || f.Polls != 0 {
+		t.Fatal(f)
+	}
+	if f := r1Run(p, raw, 1000, 0, false, false); !strings.Contains(f.Error, "C1-R003") {
+		t.Fatal(f)
+	}
+	for _, args := range [][]canonicalArgument{nil, raw[:1], append(raw, raw...)} {
+		if f := r1Run(p, args, 1000, 0, true, false); f.Error != "R.1 unsupported input" || f.Steps != 0 || f.Polls != 0 {
+			t.Fatal(f)
+		}
+	}
+	atLimit := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1))
+	v, err := integerFromBig(atLimit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zero := integerFromInt64(0)
+	one := integerFromInt64(1)
+	if f := r1Assert(t, p, r1Args(v, zero), 100, 0, false); f.Value != atLimit.String() {
+		t.Fatal("ceiling result mismatch")
+	}
+	if f := r1Assert(t, p, r1Args(v, one), 100, 0, false); !strings.Contains(f.Error, "C1-R001") {
+		t.Fatal(f)
+	}
+	if v.String() != atLimit.String() {
+		t.Fatal("borrowed wide input changed")
+	}
+}
+
+func TestRunicR1IndependentPreparedInvocations(t *testing.T) {
+	p := r1PreparedFor(t, r1Source("SIGIL x AS INTEGER BE a * b\nBESTOW x + a"))
+	for i := int64(0); i < 16; i++ {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			t.Parallel()
+			for j := int64(0); j < 16; j++ {
+				f := r1Assert(t, p, r1Args(integerFromInt64(i), integerFromInt64(j)), 1000, 0, false)
+				if f.Value != fmt.Sprint(i*j+i) {
+					t.Fatal(f)
+				}
+			}
+		})
+	}
+}
+
+func TestRunicR1StructuralAudit(t *testing.T) {
+	src := r1Source("DISCERN a < b:\nSIGIL x AS INTEGER BE a + 12\nBESTOW x\nOTHERWISE:\nBESTOW b\nCEASE DISCERN")
+	m, p, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = r1Structural(src, m, p); err != nil {
+		t.Fatal(err)
+	}
+	mutate := func(label string, fn func(*r1Plan)) {
+		t.Run(label, func(t *testing.T) {
+			q := p
+			q.Code = append([]r1Node(nil), p.Code...)
+			q.Spans = append([]canonical.Span(nil), p.Spans...)
+			fn(&q)
+			if err := r1Structural(src, m, q); err == nil {
+				t.Fatal("structural audit accepted corruption")
+			}
+			if _, err := r1Verify(src, "Compute", q); err == nil {
+				t.Fatal("regeneration accepted corruption")
+			}
+		})
+	}
+	mutate("charge", func(q *r1Plan) { q.Code[0].Op = r1Poll })
+	mutate("provenance", func(q *r1Plan) { q.Spans[0] = canonical.Span{} })
+	mutate("backwards-branch", func(q *r1Plan) {
+		for i, n := range q.Code {
+			if n.Op == r1JumpFalse {
+				q.Code[i].Target = 0
+				return
+			}
+		}
+	})
+	mutate("fallthrough", func(q *r1Plan) {
+		for i, n := range q.Code {
+			if n.Op == r1JumpFalse {
+				q.Code[i].Target = len(q.Code)
+				return
+			}
+		}
+	})
+	mutate("uninitialized", func(q *r1Plan) {
+		for i, n := range q.Code {
+			if n.Op == r1Load {
+				q.Code[i].Slot = q.Slots - 1
+				return
+			}
+		}
+	})
+	mutate("underflow", func(q *r1Plan) {
+		for i, n := range q.Code {
+			if n.Op == r1Load {
+				q.Code[i].Op = r1Op(canonical.OpAdd)
+				return
+			}
+		}
+	})
+	mutate("history", func(q *r1Plan) {
+		for i, n := range q.Code {
+			if n.Op == r1History {
+				q.Code[i].Op = r1Poll
+				return
+			}
+		}
+	})
+	mutate("slot-range", func(q *r1Plan) {
+		for i, n := range q.Code {
+			if n.Op == r1Load {
+				q.Code[i].Slot = q.Slots
+				return
+			}
+		}
+	})
+	// Same type, valid span, valid accounting, but changed computational meaning.
+	q := p
+	q.Code = append([]r1Node(nil), p.Code...)
+	for i, n := range q.Code {
+		if n.Op == r1Op(canonical.OpAdd) {
+			q.Code[i].Op = r1Op(canonical.OpSubtract)
+			break
+		}
+	}
+	if err := r1Structural(src, m, q); err != nil {
+		t.Fatal("control expected to pass structural checks", err)
+	}
+	if _, err := r1Verify(src, "Compute", q); err == nil {
+		t.Fatal("exact regeneration must still reject changed meaning")
+	}
+}
+
+func TestRunicR1SpanOwnership(t *testing.T) {
+	src := r1Source("BESTOW a+b")
+	_, p, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ready, err := r1Prepare(src, "Compute", p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prior := r1Run(ready, r1Args(integerFromInt64(2), integerFromInt64(3)), 0, 0, true, false)
+	p.Spans[0] = canonical.Span{}
+	p.Spans[len(p.Spans)-1] = canonical.Span{}
+	if _, err = r1Verify(src, "Compute", p); err == nil {
+		t.Fatal("altered spans accepted")
+	}
+	after := r1Run(ready, r1Args(integerFromInt64(2), integerFromInt64(3)), 0, 0, true, false)
+	if prior != after {
+		t.Fatal("caller changed private provenance")
+	}
+	r1Assert(t, ready, r1Args(integerFromInt64(2), integerFromInt64(3)), 100, 2, false)
+}
+
+func TestRunicR1ObservationBoundary(t *testing.T) {
+	p := r1PreparedFor(t, r1Source("BESTOW a + b"))
+	args := r1Args(integerFromInt64(3), integerFromInt64(4))
+	args[0].value.observation = newObservationMetadata("SIMULATED", time.Time{}, 0, false)
+	c := r1Run(p, args, 1000, 0, false, false)
+	if c.Value != "7" || !c.Observation || c.ObservationDetails == "" {
+		t.Fatal("canonical observation evidence missing", c)
+	}
+	r := r1Run(p, args, 1000, 0, true, false)
+	if r.Error != "R.1 unsupported input" || r.Polls != 0 || r.Steps != 0 || r.Trace != "" {
+		t.Fatal("candidate admitted observation-bearing input", r)
+	}
+	args[0].value.observation = newObservationMetadata("MEASURED", time.Unix(1, 0), time.Second, true)
+	c = r1Run(p, args, 1000, 0, false, false)
+	if c.Code != "C1-R020" || !c.Observation || c.ObservationDetails == "" {
+		t.Fatal("canonical stale observation evidence missing", c)
+	}
+	r = r1Run(p, args, 1000, 0, true, false)
+	if r.Error != "R.1 unsupported input" || r.Polls != 0 || r.Steps != 0 || r.Trace != "" {
+		t.Fatal(r)
+	}
+}

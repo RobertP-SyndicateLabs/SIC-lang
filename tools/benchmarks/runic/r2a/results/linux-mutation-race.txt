@@ -1,0 +1,128 @@
+GO: go1.26.4 linux/amd64; PGO off
+BASELINE: ef70e8da56827e913befd8228362f090f64dc88d
+COMMAND: R1_RACE=1 bash reproduce.sh
+=== RUN   TestRunicR1Differential
+    r1_differential_test.go:192: 1965 exact cancellation/budget prefix comparisons
+--- PASS: TestRunicR1Differential (0.35s)
+=== RUN   TestRunicR1WideAndUntaken
+--- PASS: TestRunicR1WideAndUntaken (0.01s)
+=== RUN   TestRunicR1PlanIdentity
+--- PASS: TestRunicR1PlanIdentity (0.00s)
+=== RUN   TestRunicR1Classification
+--- PASS: TestRunicR1Classification (0.00s)
+=== RUN   TestRunicR1CallerCapture
+--- PASS: TestRunicR1CallerCapture (0.01s)
+=== RUN   TestRunicR1BranchesAndContinuation
+--- PASS: TestRunicR1BranchesAndContinuation (0.10s)
+=== RUN   TestRunicR1InputBoundaries
+--- PASS: TestRunicR1InputBoundaries (0.03s)
+=== RUN   TestRunicR1IndependentPreparedInvocations
+=== RUN   TestRunicR1IndependentPreparedInvocations/0
+=== PAUSE TestRunicR1IndependentPreparedInvocations/0
+=== RUN   TestRunicR1IndependentPreparedInvocations/1
+=== PAUSE TestRunicR1IndependentPreparedInvocations/1
+=== RUN   TestRunicR1IndependentPreparedInvocations/2
+=== PAUSE TestRunicR1IndependentPreparedInvocations/2
+=== RUN   TestRunicR1IndependentPreparedInvocations/3
+=== PAUSE TestRunicR1IndependentPreparedInvocations/3
+=== RUN   TestRunicR1IndependentPreparedInvocations/4
+=== PAUSE TestRunicR1IndependentPreparedInvocations/4
+=== RUN   TestRunicR1IndependentPreparedInvocations/5
+=== PAUSE TestRunicR1IndependentPreparedInvocations/5
+=== RUN   TestRunicR1IndependentPreparedInvocations/6
+=== PAUSE TestRunicR1IndependentPreparedInvocations/6
+=== RUN   TestRunicR1IndependentPreparedInvocations/7
+=== PAUSE TestRunicR1IndependentPreparedInvocations/7
+=== RUN   TestRunicR1IndependentPreparedInvocations/8
+=== PAUSE TestRunicR1IndependentPreparedInvocations/8
+=== RUN   TestRunicR1IndependentPreparedInvocations/9
+=== PAUSE TestRunicR1IndependentPreparedInvocations/9
+=== RUN   TestRunicR1IndependentPreparedInvocations/10
+=== PAUSE TestRunicR1IndependentPreparedInvocations/10
+=== RUN   TestRunicR1IndependentPreparedInvocations/11
+=== PAUSE TestRunicR1IndependentPreparedInvocations/11
+=== RUN   TestRunicR1IndependentPreparedInvocations/12
+=== PAUSE TestRunicR1IndependentPreparedInvocations/12
+=== RUN   TestRunicR1IndependentPreparedInvocations/13
+=== PAUSE TestRunicR1IndependentPreparedInvocations/13
+=== RUN   TestRunicR1IndependentPreparedInvocations/14
+=== PAUSE TestRunicR1IndependentPreparedInvocations/14
+=== RUN   TestRunicR1IndependentPreparedInvocations/15
+=== PAUSE TestRunicR1IndependentPreparedInvocations/15
+=== CONT  TestRunicR1IndependentPreparedInvocations/0
+=== CONT  TestRunicR1IndependentPreparedInvocations/8
+=== CONT  TestRunicR1IndependentPreparedInvocations/14
+=== CONT  TestRunicR1IndependentPreparedInvocations/12
+=== CONT  TestRunicR1IndependentPreparedInvocations/15
+=== CONT  TestRunicR1IndependentPreparedInvocations/7
+=== CONT  TestRunicR1IndependentPreparedInvocations/2
+=== CONT  TestRunicR1IndependentPreparedInvocations/11
+=== CONT  TestRunicR1IndependentPreparedInvocations/6
+=== CONT  TestRunicR1IndependentPreparedInvocations/9
+=== CONT  TestRunicR1IndependentPreparedInvocations/10
+=== CONT  TestRunicR1IndependentPreparedInvocations/5
+=== CONT  TestRunicR1IndependentPreparedInvocations/4
+=== CONT  TestRunicR1IndependentPreparedInvocations/3
+=== CONT  TestRunicR1IndependentPreparedInvocations/1
+=== CONT  TestRunicR1IndependentPreparedInvocations/13
+--- PASS: TestRunicR1IndependentPreparedInvocations (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/8 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/0 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/15 (0.04s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/12 (0.05s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/7 (0.05s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/6 (0.00s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/9 (0.00s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/5 (0.00s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/1 (0.00s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/10 (0.02s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/14 (0.08s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/11 (0.02s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/3 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/13 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/4 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/2 (0.03s)
+=== RUN   TestRunicR1StructuralAudit
+=== RUN   TestRunicR1StructuralAudit/charge
+=== RUN   TestRunicR1StructuralAudit/provenance
+=== RUN   TestRunicR1StructuralAudit/backwards-branch
+=== RUN   TestRunicR1StructuralAudit/fallthrough
+=== RUN   TestRunicR1StructuralAudit/uninitialized
+=== RUN   TestRunicR1StructuralAudit/underflow
+=== RUN   TestRunicR1StructuralAudit/history
+=== RUN   TestRunicR1StructuralAudit/slot-range
+--- PASS: TestRunicR1StructuralAudit (0.09s)
+    --- PASS: TestRunicR1StructuralAudit/charge (0.00s)
+    --- PASS: TestRunicR1StructuralAudit/provenance (0.00s)
+    --- PASS: TestRunicR1StructuralAudit/backwards-branch (0.00s)
+    --- PASS: TestRunicR1StructuralAudit/fallthrough (0.00s)
+    --- PASS: TestRunicR1StructuralAudit/uninitialized (0.03s)
+    --- PASS: TestRunicR1StructuralAudit/underflow (0.02s)
+    --- PASS: TestRunicR1StructuralAudit/history (0.01s)
+    --- PASS: TestRunicR1StructuralAudit/slot-range (0.01s)
+=== RUN   TestRunicR1SpanOwnership
+--- PASS: TestRunicR1SpanOwnership (0.03s)
+=== RUN   TestRunicR1ObservationBoundary
+--- PASS: TestRunicR1ObservationBoundary (0.01s)
+=== RUN   TestRunicR1Distributions
+--- PASS: TestRunicR1Distributions (0.50s)
+=== RUN   TestRunicR1FidelityCorruptions
+    r1_fidelity_test_test.go:92: 542 independent mutation rejections matched exact regeneration
+--- PASS: TestRunicR1FidelityCorruptions (0.33s)
+=== RUN   TestRunicR1FidelityShadowBoundary
+--- PASS: TestRunicR1FidelityShadowBoundary (0.00s)
+=== RUN   TestRunicR1R2aMutationPrefixes
+    r1_mutation_test.go:75: 1139 mutation prefix comparisons; ordered old, gate and committed values matched
+--- PASS: TestRunicR1R2aMutationPrefixes (0.23s)
+=== RUN   TestRunicR1R2aCommitBoundary
+--- PASS: TestRunicR1R2aCommitBoundary (0.02s)
+=== RUN   TestRunicR1R2aGeneratedFidelity
+    r1_mutation_test.go:185: 1836 corrupted plans rejected across 24 generated manuscript structures
+--- PASS: TestRunicR1R2aGeneratedFidelity (1.20s)
+=== RUN   TestRunicR1R2aConcurrentIsolation
+--- PASS: TestRunicR1R2aConcurrentIsolation (0.11s)
+=== RUN   TestRunicR1R2aStillDeferred
+--- PASS: TestRunicR1R2aStillDeferred (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.216s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	10.344s

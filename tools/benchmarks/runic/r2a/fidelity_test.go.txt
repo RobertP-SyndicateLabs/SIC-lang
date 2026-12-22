@@ -1,0 +1,170 @@
+package compiler
+
+import (
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestRunicR1FidelityCorruptions(t *testing.T) {
+	src := r1Source("SIGIL x AS INTEGER BE a + 0012\nDISCERN a < b:\nDISCERN x == b:\nSIGIL y AS INTEGER BE -x * b\nBESTOW y\nOTHERWISE:\nBESTOW x - b\nCEASE DISCERN\nOTHERWISE DISCERN a != b:\nBESTOW a * b\nOTHERWISE:\nBESTOW b + x\nCEASE DISCERN")
+	m, p, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r1Fidelity(src, "Compute", m, p); err != nil {
+		t.Fatal(err)
+	}
+	checked, regenerated, err := r1VerifyOwned(src, "Compute", p)
+	if err != nil || !reflect.DeepEqual(regenerated, p) {
+		t.Fatal("reference failed", err)
+	}
+	if err := r1Fidelity(src, "Compute", checked, regenerated); err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	mutate := func(label string, change func(*r1Plan)) {
+		t.Helper()
+		q := p
+		q.Code = append([]r1Node(nil), p.Code...)
+		q.Spans = append([]canonical.Span(nil), p.Spans...)
+		change(&q)
+		if reflect.DeepEqual(p, q) {
+			t.Fatal("mutation did not change plan", label)
+		}
+		if err := r1Fidelity(src, "Compute", m, q); err == nil {
+			t.Fatal("fidelity accepted", label)
+		}
+		if _, err := r1Verify(src, "Compute", q); err == nil {
+			t.Fatal("exact regeneration accepted", label)
+		}
+		count++
+	}
+	for i, n := range p.Code {
+		mutate(fmt.Sprintf("span %d", i), func(q *r1Plan) { q.Spans[i].End.Offset++ })
+		mutate(fmt.Sprintf("unused operand %d", i), func(q *r1Plan) { q.Code[i].Slot++ })
+		// Same-domain operator, valid alternative binding/literal, redirected edges.
+		switch n.Op {
+		case r1Op(canonical.OpAdd):
+			mutate("add=>subtract", func(q *r1Plan) { q.Code[i].Op = r1Op(canonical.OpSubtract) })
+		case r1Op(canonical.OpSubtract):
+			mutate("subtract=>add", func(q *r1Plan) { q.Code[i].Op = r1Op(canonical.OpAdd) })
+		case r1Op(canonical.OpMultiply):
+			mutate("multiply=>add", func(q *r1Plan) { q.Code[i].Op = r1Op(canonical.OpAdd) })
+		case r1Op(canonical.OpEqual):
+			mutate("equal=>not equal", func(q *r1Plan) { q.Code[i].Op = r1Op(canonical.OpNotEqual) })
+		case r1Load:
+			mutate("different initialized reference", func(q *r1Plan) {
+				if n.Slot == 0 {
+					q.Code[i].Slot = 1
+				} else {
+					q.Code[i].Slot = 0
+				}
+			})
+		case r1Literal:
+			mutate("literal substitution", func(q *r1Plan) { q.Code[i].Literal = "13" })
+		case r1Jump, r1JumpFalse:
+			for dest := i + 1; dest <= len(p.Code); dest++ {
+				if dest != n.Target {
+					mutate("redirected branch", func(q *r1Plan) { q.Code[i].Target = dest })
+				}
+			}
+		case r1Charge, r1Poll, r1History, r1Return:
+			old := n.Op
+			mutate("skipped obligation "+string(old), func(q *r1Plan) {
+				if old == r1Poll {
+					q.Code[i].Op = r1Charge
+				} else {
+					q.Code[i].Op = r1Poll
+				}
+			})
+		}
+	}
+	mutate("removed charge", func(q *r1Plan) {
+		q.Code = append(q.Code[:0], q.Code[1:]...)
+		q.Spans = append(q.Spans[:0], q.Spans[1:]...)
+	})
+	mutate("wrong source digest", func(q *r1Plan) { q.Source[0] ^= 1 })
+	mutate("extra slot", func(q *r1Plan) { q.Slots++ })
+	mutate("wrong WORK", func(q *r1Plan) { q.Work = "MAIN" })
+	t.Logf("%d independent mutation rejections matched exact regeneration", count)
+	// Demonstrate verifier does not merely duplicate static obligation inventory:
+	// choose a redirected jump that is accepted by the old structural audit.
+	found := false
+	for i, n := range p.Code {
+		if n.Op != r1JumpFalse && n.Op != r1Jump {
+			continue
+		}
+		for dest := i + 1; dest <= len(p.Code); dest++ {
+			if dest == n.Target {
+				continue
+			}
+			q := p
+			q.Code = append([]r1Node(nil), p.Code...)
+			q.Code[i].Target = dest
+			if r1Structural(src, m, q) == nil {
+				found = true
+				if r1Fidelity(src, "Compute", m, q) == nil {
+					t.Fatal("redirect not caught")
+				}
+				break
+			}
+		}
+		if found {
+			break
+		}
+	}
+	if !found {
+		t.Fatal("structural bypass negative control not found")
+	}
+	// Operand order must be exact even if both references are valid initialized slots.
+	q := p
+	q.Code = append([]r1Node(nil), p.Code...)
+	var loads []int
+	for i, n := range q.Code {
+		if n.Op == r1Load {
+			loads = append(loads, i)
+		}
+	}
+	a, b := loads[0], loads[1]
+	for _, i := range loads {
+		if p.Code[i].Slot != p.Code[a].Slot {
+			b = i
+			break
+		}
+	}
+	q.Code[a].Slot, q.Code[b].Slot = q.Code[b].Slot, q.Code[a].Slot
+	if reflect.DeepEqual(p, q) || r1Fidelity(src, "Compute", m, q) == nil {
+		t.Fatal("operand-order corruption accepted")
+	}
+}
+
+func TestRunicR1FidelityShadowBoundary(t *testing.T) {
+	src := r1Source("BESTOW a - b")
+	_, p, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, ref, err := r1VerifyOwned(src, "Compute", p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ready, err := r1ShadowPrepare(src, "Compute", ref)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f := r1Assert(t, ready, r1Args(integerFromInt64(5), integerFromInt64(2)), 1000, 0, false); f.Value != "3" {
+		t.Fatal(f)
+	}
+	if _, err := r1ShadowPrepare(r1Source("BESTOW a + b"), "Compute", ref); err == nil || !strings.Contains(err.Error(), "exact reference mismatch") {
+		t.Fatal("wrong source accepted", err)
+	}
+	ref.Code[0].Op = r1Return
+	ref.Spans[0] = canonical.Span{}
+	r1Assert(t, ready, r1Args(integerFromInt64(5), integerFromInt64(2)), 1000, 2, false)
+	if _, err := r1ShadowPrepare(src, "Compute", ref); err == nil {
+		t.Fatal("corrupted reference accepted")
+	}
+}

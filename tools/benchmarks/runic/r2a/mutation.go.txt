@@ -1,0 +1,218 @@
+package compiler
+
+import (
+	"fmt"
+	"math/big"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func r2aPrepare(t testing.TB, src string) *r1Prepared {
+	t.Helper()
+	m, plan, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r1Fidelity(src, "Compute", m, plan); err != nil {
+		t.Fatal(err)
+	}
+	if err := r1Structural(src, m, plan); err != nil {
+		t.Fatal(err)
+	}
+	p, err := r1Prepare(src, "Compute", plan) // Fresh exact regeneration, not shadow.
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestRunicR1R2aMutationPrefixes(t *testing.T) {
+	cases := 0
+	for _, body := range []string{
+		"SIGIL x AS INTEGER BE a\nx BECOMES x + b\nBESTOW x",
+		"SIGIL x AS INTEGER BE a\nDISCERN a < b:\nSIGIL local AS INTEGER BE b\nlocal BECOMES local - a\nx BECOMES x + local\nOTHERWISE:\nSIGIL local AS INTEGER BE a\nlocal BECOMES local + b\nx BECOMES local - x\nCEASE DISCERN\nBESTOW x",
+		"SIGIL x AS INTEGER BE a\nDISCERN a < b:\nx BECOMES x * b\nBESTOW x\nOTHERWISE:\nx BECOMES x - b\nCEASE DISCERN\nx BECOMES -x\nBESTOW x",
+		"a BECOMES a + b\nBESTOW a",
+	} {
+		p := r2aPrepare(t, r1Source(body))
+		for _, pair := range [][2]int64{{2, 3}, {3, 2}, {0, 0}, {-9223372036854775808, -1}, {9223372036854775807, 2}} {
+			args := r1Args(integerFromInt64(pair[0]), integerFromInt64(pair[1]))
+			f := r1Assert(t, p, args, 1000, 0, false)
+			if f.Error != "" || !strings.Contains(f.Trace, "mutation-published:") {
+				t.Fatal(f)
+			}
+			a, b := big.NewInt(pair[0]), big.NewInt(pair[1])
+			want := new(big.Int)
+			if strings.Contains(body, "local BECOMES") {
+				want.Set(b)
+			} else if strings.Contains(body, "x BECOMES x * b") {
+				if a.Cmp(b) < 0 {
+					want.Mul(a, b)
+				} else {
+					want.Sub(b, a)
+				}
+			} else {
+				want.Add(a, b)
+			}
+			if f.Value != want.String() {
+				t.Fatalf("oracle got %s want %s", f.Value, want)
+			}
+			for budget := 0; budget <= f.Steps; budget++ {
+				r1Assert(t, p, args, budget, 0, false)
+				cases++
+			}
+			for poll := 1; poll <= f.Polls+1; poll++ {
+				r1Assert(t, p, args, 1000, poll, false)
+				r1Assert(t, p, args, 1, poll, false)
+				cases += 2
+			}
+		}
+	}
+	t.Logf("%d mutation prefix comparisons; ordered old, gate and committed values matched", cases)
+}
+
+func TestRunicR1R2aCommitBoundary(t *testing.T) {
+	p := r2aPrepare(t, r1Source("SIGIL x AS INTEGER BE a\nx BECOMES x * b\nBESTOW x"))
+	args := r1Args(integerFromInt64(7), integerFromInt64(3))
+	good := r1Assert(t, p, args, 1000, 0, false)
+	if good.Value != "21" {
+		t.Fatal(good)
+	}
+	hit := false
+	for poll := 1; poll <= good.Polls; poll++ {
+		f := r1Assert(t, p, args, 1000, poll, false)
+		if strings.Contains(f.Trace, "mutation-gate:7:") && !strings.Contains(f.Trace, "mutation-published:") {
+			if f.Code != "C1-R018" || !f.Cancelled || f.Value != "" || !strings.Contains(f.Trace, "mutation-before:7:") || !strings.Contains(f.Trace, "mutation-aborted:7:") {
+				t.Fatal(f)
+			}
+			hit = true
+		}
+	}
+	if !hit {
+		t.Fatal("commit cancellation never observed")
+	}
+	wide, err := integerFromBig(new(big.Int).Lsh(big.NewInt(1), 65535))
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := r1Assert(t, p, r1Args(wide, integerFromInt64(2)), 1000, 0, false)
+	if f.Code != "C1-R001" || !f.IntegerLimit || !strings.Contains(f.Trace, "mutation-before:") || !strings.Contains(f.Trace, "mutation-aborted:"+wide.String()+":") || strings.Contains(f.Trace, "mutation-gate:") || strings.Contains(f.Trace, "mutation-published:") {
+		t.Fatal("overflow did not precede commit", f.Code)
+	}
+	// Failed expression or budget must never publish the destination.
+	for budget := 0; budget < good.Steps; budget++ {
+		r1Assert(t, p, args, budget, 0, false)
+	}
+	// Protected and observed inputs remain excluded before any candidate effect.
+	tainted := r1Args(integerFromInt64(7), integerFromInt64(3))
+	tainted[0].tainted = true
+	if f := r1Run(p, tainted, 1000, 0, true, false); f.Steps != 0 || f.Polls != 0 || f.Error != "R.1 unsupported input" {
+		t.Fatal(f)
+	}
+}
+
+func TestRunicR1R2aGeneratedFidelity(t *testing.T) {
+	controls := 0
+	for seed := 1; seed <= 24; seed++ {
+		body := fmt.Sprintf("SIGIL x AS INTEGER BE a + %d\nSIGIL y AS INTEGER BE b\n", seed)
+		for j := 0; j < 1+seed%4; j++ {
+			body += fmt.Sprintf("DISCERN x < y:\nSIGIL inner AS INTEGER BE x + %d\ninner BECOMES inner * 2\nx BECOMES inner - y\nOTHERWISE:\ny BECOMES y + x\nCEASE DISCERN\n", j+1)
+		}
+		src := r1Source(body + "BESTOW x + y")
+		p := r2aPrepare(t, src)
+		for _, pair := range [][2]int64{{0, 0}, {-1, 7}, {8, 2}, {-10, -20}} {
+			x, y := pair[0]+int64(seed), pair[1]
+			for j := 0; j < 1+seed%4; j++ {
+				if x < y {
+					x = (x+int64(j+1))*2 - y
+				} else {
+					y += x
+				}
+			}
+			f := r1Assert(t, p, r1Args(integerFromInt64(pair[0]), integerFromInt64(pair[1])), 1000, 0, false)
+			if f.Value != fmt.Sprint(x+y) {
+				t.Fatal("generated oracle", seed, f)
+			}
+		}
+		original := p.plan
+		reject := func(q r1Plan) {
+			t.Helper()
+			if reflect.DeepEqual(q, original) {
+				t.Fatal("unchanged negative control")
+			}
+			if r1Fidelity(src, "Compute", p.manuscript, q) == nil {
+				t.Fatal("matcher accepted corruption", seed)
+			}
+			if _, err := r1Verify(src, "Compute", q); err == nil {
+				t.Fatal("exact regeneration accepted corruption", seed)
+			}
+			controls++
+		}
+		for i, n := range original.Code {
+			clone := func() r1Plan {
+				q := original
+				q.Code = append([]r1Node(nil), original.Code...)
+				q.Spans = append([]canonical.Span(nil), original.Spans...)
+				return q
+			}
+			switch n.Op {
+			case r2MutationBegin, r2MutationCommit:
+				q := clone()
+				q.Code[i].Slot = (n.Slot + 1) % original.Slots
+				reject(q)
+				q = clone()
+				q.Code[i].Op = r1Poll
+				reject(q)
+				q = clone()
+				q.Code = append(q.Code[:i], q.Code[i+1:]...)
+				q.Spans = append(q.Spans[:i], q.Spans[i+1:]...)
+				reject(q)
+			case r1Jump, r1JumpFalse:
+				q := clone()
+				q.Code[i].Target = 0
+				reject(q)
+			case r1Load:
+				q := clone()
+				q.Code[i].Slot = (n.Slot + 1) % original.Slots
+				reject(q)
+			}
+		}
+	}
+	t.Logf("%d corrupted plans rejected across 24 generated manuscript structures", controls)
+}
+
+func TestRunicR1R2aConcurrentIsolation(t *testing.T) {
+	p := r2aPrepare(t, r1Source("SIGIL x AS INTEGER BE a\nx BECOMES x * b\nx BECOMES x - 1\nBESTOW x"))
+	var wg sync.WaitGroup
+	for k := 0; k < 256; k++ {
+		wg.Add(1)
+		go func(k int) {
+			defer wg.Done()
+			f := r1Run(p, r1Args(integerFromInt64(int64(k)), integerFromInt64(3)), 1000, 0, true, false)
+			if f.Error != "" || f.Value != fmt.Sprint(k*3-1) {
+				t.Errorf("isolated invocation %d: %+v", k, f)
+			}
+		}(k)
+	}
+	wg.Wait()
+}
+
+func TestRunicR1R2aStillDeferred(t *testing.T) {
+	for _, body := range []string{
+		"SIGIL x AS INTEGER BE a\nREPEAT WHILE x < b:\nx BECOMES x + 1\nCEASE REPEAT\nBESTOW x",
+		"SIGIL x AS INTEGER BE a\nx BECOMES x / b\nBESTOW x",
+	} {
+		// Require actual checked source for the unsupported classification.
+		src := r1Source(body)
+		if _, err := canonical.Check(src, "r1.sic"); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := r1Lower(src, "Compute"); err == nil {
+			t.Fatal("deferred operation accepted")
+		}
+	}
+}
