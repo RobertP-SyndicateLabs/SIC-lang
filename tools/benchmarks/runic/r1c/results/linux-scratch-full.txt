@@ -1,0 +1,4 @@
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.203s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.029s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	28.886s
+R1C_SCRATCH_VET_PASS
