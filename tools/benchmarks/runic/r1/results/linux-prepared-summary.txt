@@ -1,0 +1,3 @@
+session 1 cpu 1: 3005.0 -> 1392.0 ns/op, paired reduction 53.54%, 13/13 wins
+session 2 cpu 3: 3010.0 -> 1382.0 ns/op, paired reduction 54.09%, 12/13 wins
+RAW: linux-prepared-paired.csv

@@ -1,0 +1,45 @@
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkRunicR1/check-2         	    8613	     38839 ns/op	   40144 B/op	      92 allocs/op
+BenchmarkRunicR1/check-2         	    8815	     20586 ns/op	   40144 B/op	      92 allocs/op
+BenchmarkRunicR1/check-2         	    8766	     20664 ns/op	   40144 B/op	      92 allocs/op
+BenchmarkRunicR1/check-2         	    8678	     20897 ns/op	   40144 B/op	      92 allocs/op
+BenchmarkRunicR1/check-2         	    7281	     20962 ns/op	   40144 B/op	      92 allocs/op
+BenchmarkRunicR1/check-lower-2   	    6720	     25989 ns/op	   54608 B/op	     111 allocs/op
+BenchmarkRunicR1/check-lower-2   	    6736	     25629 ns/op	   54608 B/op	     111 allocs/op
+BenchmarkRunicR1/check-lower-2   	    7758	     25136 ns/op	   54608 B/op	     111 allocs/op
+BenchmarkRunicR1/check-lower-2   	    7087	     25322 ns/op	   54608 B/op	     111 allocs/op
+BenchmarkRunicR1/check-lower-2   	    6567	     27016 ns/op	   54608 B/op	     111 allocs/op
+BenchmarkRunicR1/verify-2        	    5101	     36606 ns/op	   54832 B/op	     113 allocs/op
+BenchmarkRunicR1/verify-2        	    5068	     35947 ns/op	   54832 B/op	     113 allocs/op
+BenchmarkRunicR1/verify-2        	    5385	     65371 ns/op	   54832 B/op	     113 allocs/op
+BenchmarkRunicR1/verify-2        	    5372	     36591 ns/op	   54832 B/op	     113 allocs/op
+BenchmarkRunicR1/verify-2        	    5270	     38114 ns/op	   54832 B/op	     113 allocs/op
+BenchmarkRunicR1/prepare-2       	    2646	     63612 ns/op	  110624 B/op	     226 allocs/op
+BenchmarkRunicR1/prepare-2       	    3104	     61668 ns/op	  110624 B/op	     226 allocs/op
+BenchmarkRunicR1/prepare-2       	    3012	     61236 ns/op	  110624 B/op	     226 allocs/op
+BenchmarkRunicR1/prepare-2       	    2736	     62968 ns/op	  110624 B/op	     226 allocs/op
+BenchmarkRunicR1/prepare-2       	    2851	     62913 ns/op	  110624 B/op	     226 allocs/op
+BenchmarkRunicR1/canonical-prepared-2         	   68053	      2833 ns/op	    1800 B/op	      15 allocs/op
+BenchmarkRunicR1/canonical-prepared-2         	   69711	      2838 ns/op	    1800 B/op	      15 allocs/op
+BenchmarkRunicR1/canonical-prepared-2         	   66573	      4232 ns/op	    1800 B/op	      15 allocs/op
+BenchmarkRunicR1/canonical-prepared-2         	   59115	      2699 ns/op	    1800 B/op	      15 allocs/op
+BenchmarkRunicR1/canonical-prepared-2         	   67515	      3052 ns/op	    1800 B/op	      15 allocs/op
+BenchmarkRunicR1/runic-prepared-2             	  135960	      1380 ns/op	     696 B/op	       9 allocs/op
+BenchmarkRunicR1/runic-prepared-2             	  136875	      1295 ns/op	     696 B/op	       9 allocs/op
+BenchmarkRunicR1/runic-prepared-2             	  147343	      1232 ns/op	     696 B/op	       9 allocs/op
+BenchmarkRunicR1/runic-prepared-2             	  152576	      1255 ns/op	     696 B/op	       9 allocs/op
+BenchmarkRunicR1/runic-prepared-2             	  143449	      1558 ns/op	     696 B/op	       9 allocs/op
+BenchmarkRunicR1/canonical-full-2             	    7682	     26130 ns/op	   41944 B/op	     107 allocs/op
+BenchmarkRunicR1/canonical-full-2             	    8476	     23196 ns/op	   41944 B/op	     107 allocs/op
+BenchmarkRunicR1/canonical-full-2             	    8312	     23342 ns/op	   41944 B/op	     107 allocs/op
+BenchmarkRunicR1/canonical-full-2             	    7695	     28524 ns/op	   41944 B/op	     107 allocs/op
+BenchmarkRunicR1/canonical-full-2             	    7436	     23742 ns/op	   41944 B/op	     107 allocs/op
+BenchmarkRunicR1/runic-full-2                 	    2042	     96240 ns/op	  165928 B/op	     346 allocs/op
+BenchmarkRunicR1/runic-full-2                 	    1825	    124233 ns/op	  165928 B/op	     346 allocs/op
+BenchmarkRunicR1/runic-full-2                 	    1766	    101226 ns/op	  165928 B/op	     346 allocs/op
+BenchmarkRunicR1/runic-full-2                 	    1669	    119726 ns/op	  165928 B/op	     346 allocs/op
+BenchmarkRunicR1/runic-full-2                 	    1734	    102724 ns/op	  165928 B/op	     346 allocs/op
+PASS
