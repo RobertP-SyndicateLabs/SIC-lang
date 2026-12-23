@@ -1,0 +1,279 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"math/big"
+	"math/rand"
+	"os"
+	"strconv"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+const r2cAccum = "SIGIL i AS INTEGER BE 0\nSIGIL sum AS INTEGER BE a\nREPEAT WHILE i < b:\nsum BECOMES sum + i\ni BECOMES i + 1\nCEASE REPEAT\nBESTOW sum"
+const r2cConditional = "SIGIL i AS INTEGER BE 0\nSIGIL sum AS INTEGER BE 0\nREPEAT WHILE i < b:\nDISCERN i < a:\nsum BECOMES sum + i\nOTHERWISE:\nsum BECOMES sum - i\nCEASE DISCERN\ni BECOMES i + 1\nCEASE REPEAT\nBESTOW sum"
+const r2cWide = "SIGIL i AS INTEGER BE 0\nSIGIL x AS INTEGER BE a\nREPEAT WHILE i < b:\nx BECOMES x + i + 1\ni BECOMES i + 1\nCEASE REPEAT\nBESTOW x"
+
+type r2cCell struct {
+	name, source                   string
+	n, outer, inner, budget, steps int
+	args                           []canonicalArgument
+	want                           sicInteger
+	refuse                         bool
+}
+
+func r2cCells() []r2cCell {
+	var cells []r2cCell
+	for _, n := range []int{0, 1, 10, 100, 512, 1000, 10000} {
+		for _, name := range []string{"counter", "accum", "conditional", "local", "nested", "wide", "empty-refusal"} {
+			a, b := integerFromInt64(2), integerFromInt64(int64(n))
+			c := r2cCell{name: name, n: n, outer: n, budget: canonicalMaxSteps}
+			var body string
+			N := int64(n)
+			var want *big.Int
+			switch name {
+			case "counter":
+				body = r2Counter
+				want = big.NewInt(N)
+				c.steps = 10 + 8*n
+			case "accum":
+				body = r2cAccum
+				want = big.NewInt(2 + N*(N-1)/2)
+				c.steps = 12 + 12*n
+			case "conditional":
+				body = r2cConditional
+				a = integerFromInt64(N / 2)
+				// Closed form: sum of indices below floor(n/2), minus remaining.
+				h := N / 2
+				want = big.NewInt(h*(h-1) - N*(N-1)/2)
+				c.steps = 12 + 16*n
+			case "local":
+				body = r2Local
+				want = big.NewInt(2 + N*3 + N*(N-1)/2)
+				c.steps = 12 + 20*n
+			case "nested":
+				body = r2Nested
+				want = big.NewInt(2 + N)
+				c.inner = n * 3
+				c.steps = 12 + 75*n
+			case "wide":
+				body = r2cWide
+				seed := new(big.Int).Lsh(big.NewInt(1), 1024)
+				var err error
+				a, err = integerFromBig(seed)
+				if err != nil {
+					panic(err)
+				}
+				want = new(big.Int).Add(seed, big.NewInt(N*(N+1)/2))
+				c.steps = 12 + 14*n
+			case "empty-refusal":
+				body = r2Empty
+				a, b = integerFromInt64(0), integerFromInt64(1)
+				// Invocation (1), iteration entry (1), n completed true
+				// guard attempts (4 each); next attempt refuses before charge.
+				c.budget = 2 + 4*n
+				c.steps = c.budget
+				c.refuse = true
+				want = big.NewInt(0)
+			}
+			c.source = r1Source(body)
+			c.args = r1Args(a, b)
+			var err error
+			c.want, err = integerFromBig(want)
+			if err != nil {
+				panic(err)
+			}
+			cells = append(cells, c)
+		}
+	}
+	return cells
+}
+
+type r2cReady struct {
+	canonical *canonical.Undertaking
+	p         *r1Prepared
+	ref       r1Plan
+}
+
+func r2cChecked(src string) *canonical.Undertaking {
+	m, err := canonical.Check(src, "r1.sic")
+	if err != nil {
+		panic(err)
+	}
+	for i := range m.Works {
+		if m.Works[i].Name == "Compute" {
+			return &m.Works[i]
+		}
+	}
+	panic("missing Compute")
+}
+func r2cFull(src string) *r1Prepared {
+	_, p, err := r1Lower(src, "Compute")
+	if err != nil {
+		panic(err)
+	}
+	m, ref, err := r1VerifyOwned(src, "Compute", p)
+	if err != nil {
+		panic(err)
+	}
+	// Include both independent audits in the fresh lane, not merely exact
+	// regeneration. This is a conservative fully verified preparation.
+	if err = r1Fidelity(src, "Compute", m, ref); err != nil {
+		panic(err)
+	}
+	if err = r1Structural(src, m, ref); err != nil {
+		panic(err)
+	}
+	out, err := r1PreparePrivate(m, "Compute", ref)
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
+func r2cPrepare(c r2cCell) r2cReady {
+	p := r2cFull(c.source)
+	return r2cReady{r2cChecked(c.source), p, p.plan}
+}
+
+type r2cOutcome struct {
+	value        sicInteger
+	code, cause  string
+	span         canonical.Span
+	steps, calls int
+	returned     bool
+}
+
+func r2cInvoke(c r2cCell, work *canonical.Undertaking, p *r1Prepared, ctx context.Context) (out r2cOutcome) {
+	e := &canonicalExecutor{ownsCheckedTree: true, name: "r1.sic", output: io.Discard, lifetime: newExecutionLifetime(ctx), boundedSteps: true, stepAllowance: c.budget}
+	// No trace callbacks, no string formatting of intermediate values.
+	if p != nil {
+		if !p.ordinary(c.args) {
+			panic("ineligible parameter vector")
+		}
+		e.r1Body = func(e *canonicalExecutor, w *canonical.Undertaking, f *canonicalFrame) canonicalResult {
+			if w != p.work {
+				panic("unexpected invocation")
+			}
+			return p.execute(e, f)
+		}
+	}
+	defer func() {
+		if v := recover(); v != nil {
+			if abort, ok := v.(canonicalAbort); ok {
+				out.code = abort.err.Code
+				out.span = abort.err.Span
+				out.cause = abort.err.Cause.Error()
+			} else {
+				panic(v)
+			}
+		}
+		out.steps = e.steps
+		out.calls = e.calls
+	}()
+	result := e.invoke(work, c.args, work.Span)
+	out.returned = result.returned
+	var ok bool
+	out.value, ok = result.typedValue().asInteger()
+	if !ok {
+		panic("unexpected result domain")
+	}
+	return
+}
+
+func r2cLane(c r2cCell, ready r2cReady, lane string, ctx context.Context) r2cOutcome {
+	var work *canonical.Undertaking
+	var p *r1Prepared
+	switch lane {
+	case "canonical-prepared":
+		work = ready.canonical
+	case "runic-prepared":
+		p = ready.p
+		work = p.work
+	case "canonical-fresh":
+		work = r2cChecked(c.source)
+	case "runic-fresh":
+		p = r2cFull(c.source)
+		work = p.work
+	case "shadow":
+		var err error
+		p, err = r1ShadowPrepare(c.source, "Compute", ready.ref)
+		if err != nil {
+			panic(err)
+		}
+		if err = r1Structural(c.source, p.manuscript, p.plan); err != nil {
+			panic(err)
+		}
+		work = p.work
+	default:
+		panic("invalid lane")
+	}
+	return r2cInvoke(c, work, p, ctx)
+}
+func r2cAssert(c r2cCell, got r2cOutcome, span canonical.Span) {
+	if got.steps != c.steps || got.calls != 0 {
+		panic(fmt.Sprintf("%s n=%d steps/calls got %d/%d want %d/0", c.name, c.n, got.steps, got.calls, c.steps))
+	}
+	if c.refuse {
+		if got.returned || got.code != "C1-R001" || got.cause != "execution step limit exceeded" || got.span != span {
+			panic(fmt.Sprintf("refusal mismatch %s n=%d %+v", c.name, c.n, got))
+		}
+	} else if got.code != "" || !got.returned || got.value.cmp(c.want) != 0 {
+		panic(fmt.Sprintf("result mismatch %s n=%d %+v", c.name, c.n, got))
+	}
+}
+
+var r2cLanes = []string{"canonical-prepared", "runic-prepared", "canonical-fresh", "runic-fresh", "shadow"}
+
+func TestR2CMatrix(t *testing.T) {
+	if os.Getenv("R2C_MATRIX") != "1" {
+		t.Skip("explicit benchmark only")
+	}
+	session, err := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if err != nil || session < 1 {
+		t.Fatal("invalid session")
+	}
+	blocks, err := strconv.Atoi(os.Getenv("R2C_BLOCKS"))
+	if err != nil || blocks < 2 {
+		t.Fatal("invalid blocks")
+	}
+	cells := r2cCells()
+	rng := rand.New(rand.NewSource(int64(20261223 + session)))
+	// Shuffle cell order per session. Rotate lanes per block, reverse on
+	// second session to avoid repeatedly giving one lane a warm advantage.
+	rng.Shuffle(len(cells), func(i, j int) { cells[i], cells[j] = cells[j], cells[i] })
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	for _, c := range cells {
+		ready := r2cPrepare(c)
+		var span canonical.Span
+		if c.refuse {
+			span = ready.canonical.Body[0].Span
+		}
+		for _, lane := range r2cLanes {
+			r2cAssert(c, r2cLane(c, ready, lane, ctx), span)
+		}
+		for block := 0; block < blocks; block++ {
+			for k := range r2cLanes {
+				offset := k
+				if session%2 == 0 {
+					offset = len(r2cLanes) - 1 - k
+				}
+				lane := r2cLanes[(offset+block+session)%len(r2cLanes)]
+				r := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						r2cAssert(c, r2cLane(c, ready, lane, ctx), span)
+					}
+				})
+				if r.N < 1 || r.NsPerOp() < 1 {
+					t.Fatal("invalid measurement")
+				}
+				fmt.Printf("R2C,%d,%s,%d,%d,%d,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, c.name, c.n, c.outer, c.inner, c.budget, c.steps, block, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+		fmt.Printf("CELL session=%d workload=%s n=%d complete\n", session, c.name, c.n)
+	}
+}

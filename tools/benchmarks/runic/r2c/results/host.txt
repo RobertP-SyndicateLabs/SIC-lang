@@ -1,0 +1,4 @@
+Linux x86_64
+model name	: AMD EPYC 9V74 80-Core Processor
+Allowed CPUs [0, 1, 2, 3, 4, 5, 6, 7, 8]; selected [0, 8]; GOMAXPROCS=1; PGO off; Go 1.26.4
+Blocks 4 per cell per session (first discarded); benchtime=30ms

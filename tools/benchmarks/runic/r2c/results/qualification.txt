@@ -1,0 +1,15 @@
+Canonical base: ef70e8da56827e913befd8228362f090f64dc88d
+Runic reference: 1a4ed00170bd39e31318bbae315ce1b9cc082498
+SHA256 exact unchanged source files:
+600d84feacc72c6dee6060ff9ec4bea9fabf2fd2563a9852841cc74cdb91bba5  tools/benchmarks/runic/r2b/lowering.go.txt
+608e2014b76c355bc8de17958e28adba8cc1fc5c072044331dc31ee4a120dbe8  tools/benchmarks/runic/r2b/evaluate.go.txt
+036c9d702a47ae980c51b5297f4a9c0a082f8198d37f6b434f3c9fa34a377c56  tools/benchmarks/runic/r2b/structural.go.txt
+130cc1534e3ac9acda4b81774c005c8daba0df01dac67b7a01f1858489865896  tools/benchmarks/runic/r2b/fidelity.go.txt
+Session 1:
+--- PASS: TestR2CMatrix (39.09s)
+PASS
+Session 2:
+--- PASS: TestR2CMatrix (37.72s)
+PASS
+Validated 1960 rows across 49 workloads/counts, two sessions.
+All timed and untimed invocations validated independent result, logical steps and refusal identity as applicable.
