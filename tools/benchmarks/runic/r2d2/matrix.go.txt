@@ -1,0 +1,183 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/rand"
+	"os"
+	"strconv"
+	"testing"
+)
+
+func r2d2Fresh(src string) *r1Prepared {
+	_, p, err := r1Lower(src, "Compute")
+	if err != nil {
+		panic(err)
+	}
+	m, ref, err := r1VerifyOwned(src, "Compute", p)
+	if err != nil {
+		panic(err)
+	}
+	if err = r1Fidelity(src, "Compute", m, ref); err != nil {
+		panic(err)
+	}
+	if err = r2dCompactStructural(src, m, ref); err != nil {
+		panic(err)
+	}
+	out, err := r1PreparePrivate(m, "Compute", ref)
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
+func r2d2Lane(c r2cCell, ready r2cReady, lane string, ctx context.Context) r2cOutcome {
+	switch lane {
+	case "compact-fresh":
+		p := r2d2Fresh(c.source)
+		return r2cInvoke(c, p.work, p, ctx)
+	case "compact-shadow":
+		p, err := r1ShadowPrepare(c.source, "Compute", ready.ref)
+		if err != nil {
+			panic(err)
+		}
+		if err = r2dCompactStructural(c.source, p.manuscript, p.plan); err != nil {
+			panic(err)
+		}
+		return r2cInvoke(c, p.work, p, ctx)
+	default:
+		return r2cLane(c, ready, lane, ctx)
+	}
+}
+func TestR2D2Matrix(t *testing.T) {
+	if os.Getenv("R2D2_MATRIX") != "1" {
+		t.Skip("explicit matrix only")
+	}
+	session, err := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if err != nil || session < 1 {
+		t.Fatal("session")
+	}
+	cells := r2cCells()
+	filtered := cells[:0]
+	for _, c := range cells {
+		if c.name == "counter" || c.name == "nested" || c.n == 0 || c.n == 512 || c.n == 10000 {
+			filtered = append(filtered, c)
+		}
+	}
+	cells = filtered
+	rng := rand.New(rand.NewSource(20261223 + int64(session)))
+	rng.Shuffle(len(cells), func(i, j int) { cells[i], cells[j] = cells[j], cells[i] })
+	lanes := []string{"canonical-prepared", "runic-prepared", "canonical-fresh", "runic-fresh", "shadow", "compact-fresh", "compact-shadow"}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	for _, c := range cells {
+		ready := r2cPrepare(c)
+		var span canonical.Span
+		if c.refuse {
+			span = ready.canonical.Body[0].Span
+		}
+		for _, lane := range lanes {
+			r2cAssert(c, r2d2Lane(c, ready, lane, ctx), span)
+		}
+		for block := 0; block < 4; block++ {
+			for i := range lanes {
+				pos := i
+				if session%2 == 0 {
+					pos = len(lanes) - 1 - i
+				}
+				lane := lanes[(pos+block+session)%len(lanes)]
+				r := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						r2cAssert(c, r2d2Lane(c, ready, lane, ctx), span)
+					}
+				})
+				fmt.Printf("ROW,%d,%s,%d,%d,%d,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, c.name, c.n, c.outer, c.inner, c.budget, c.steps, block, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+		fmt.Printf("CELL session=%d workload=%s n=%d complete\n", session, c.name, c.n)
+	}
+}
+func TestR2D2StructuralTiming(t *testing.T) {
+	if os.Getenv("R2D2_MATRIX") != "1" {
+		t.Skip("explicit timing only")
+	}
+	session, err := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if err != nil || session < 1 {
+		t.Fatal("session")
+	}
+	for _, c := range r2cCells() {
+		if c.n != 0 {
+			continue
+		}
+		ready := r2cPrepare(c)
+		p := ready.p
+		for block := 0; block < 6; block++ {
+			for i := 0; i < 2; i++ {
+				lane := []string{"original", "compact"}[(i+block+session)%2]
+				r := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						var e error
+						if lane == "original" {
+							e = r1Structural(c.source, p.manuscript, p.plan)
+						} else {
+							e = r2dCompactStructural(c.source, p.manuscript, p.plan)
+						}
+						if e != nil {
+							panic(e)
+						}
+					}
+				})
+				fmt.Printf("AUDIT,%d,%s,%d,%s,%d,%.3f,%d,%d\n", session, c.name, block, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+	}
+}
+
+// Confirm the specified cells after inspecting the primary matrix: apparent
+// regressions, positive small nested cells, and a near-neutral control.
+func TestR2D2Confirm(t *testing.T) {
+	if os.Getenv("R2D2_MATRIX") != "1" {
+		t.Skip("explicit confirmation only")
+	}
+	session, err := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if err != nil || session < 1 {
+		t.Fatal("session")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	chosen := map[string]map[int]bool{
+		"wide": {0: true, 512: true}, "accum": {512: true}, "local": {512: true},
+		"nested": {0: true, 10: true, 75: true, 512: true}, "empty-refusal": {10000: true},
+		"counter": {0: true, 100: true},
+	}
+	cells := r2cCells()
+	sel := cells[:0]
+	for _, c := range cells {
+		if chosen[c.name][c.n] {
+			sel = append(sel, c)
+		}
+	}
+	rng := rand.New(rand.NewSource(20261224 + int64(session)))
+	rng.Shuffle(len(sel), func(i, j int) { sel[i], sel[j] = sel[j], sel[i] })
+	for _, c := range sel {
+		ready := r2cPrepare(c)
+		var span canonical.Span
+		if c.refuse {
+			span = ready.canonical.Body[0].Span
+		}
+		for block := 0; block < 6; block++ {
+			for i := 0; i < 2; i++ {
+				lane := []string{"runic-fresh", "compact-fresh"}[(i+block+session)%2]
+				r := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						r2cAssert(c, r2d2Lane(c, ready, lane, ctx), span)
+					}
+				})
+				fmt.Printf("CONFIRM,%d,%s,%d,%d,%s,%d,%.3f,%d,%d\n", session, c.name, c.n, block, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+	}
+}

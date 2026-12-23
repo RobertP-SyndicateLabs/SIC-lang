@@ -1,0 +1,234 @@
+package compiler
+
+import (
+	"fmt"
+	"math/rand"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func r2d2Clone(p r1Plan) r1Plan {
+	q := p
+	q.Code = append([]r1Node(nil), p.Code...)
+	q.Spans = append([]canonical.Span(nil), p.Spans...)
+	return q
+}
+func r2d2Error(e error) string {
+	if e == nil {
+		return ""
+	}
+	return e.Error()
+}
+
+func TestR2D2Qualification(t *testing.T) {
+	accepted, rejected := 0, 0
+	reasons := map[string]int{}
+	// Compare precise first rejection text, not merely pass/fail. Both
+	// verifiers receive the same privately checked manuscript and plan.
+	check := func(src string, m *canonical.Manuscript, p r1Plan) {
+		t.Helper()
+		old, new := r2d2Error(r1Structural(src, m, p)), r2d2Error(r2dCompactStructural(src, m, p))
+		if old != new {
+			t.Fatalf("verification drift: old %q new %q", old, new)
+		}
+		if old == "" {
+			accepted++
+		} else {
+			rejected++
+			reasons[old]++
+		}
+	}
+	bodies := []string{r2Counter, r2cAccum, r2cConditional, r2Local, r2Nested, r2cWide, r2Empty, r2Early, r1BenchBody}
+	for seed := 1; seed <= 24; seed++ {
+		bodies = append(bodies, fmt.Sprintf("SIGIL i AS INTEGER BE 0\nSIGIL sum AS INTEGER BE a\nREPEAT WHILE i < b:\nSIGIL j AS INTEGER BE 0\nREPEAT WHILE j < %d:\nSIGIL local AS INTEGER BE i + j + %d\nsum BECOMES sum + local\nj BECOMES j + 1\nCEASE REPEAT\ni BECOMES i + 1\nCEASE REPEAT\nBESTOW sum", 1+seed%3, seed))
+	}
+	// Real checked loop-local declarations at and beyond each word edge.
+	// 2 parameters + n locals. Ancestor a/b survive the loop clear range.
+	for _, slots := range []int{63, 64, 65, 127, 128, 129, 255, 256, 257, 511, 512, 513} {
+		var b strings.Builder
+		b.WriteString("REPEAT WHILE a < b:\n")
+		for i := 0; i < slots-2; i++ {
+			fmt.Fprintf(&b, "SIGIL v%d AS INTEGER BE %d\n", i, i)
+		}
+		fmt.Fprintf(&b, "a BECOMES v%d + 1\nCEASE REPEAT\nBESTOW a", slots-3)
+		src := r1Source(b.String())
+		m, p, err := r1Lower(src, "Compute")
+		if err != nil {
+			t.Fatalf("slot boundary %d: %v", slots, err)
+		}
+		if p.Slots != slots {
+			t.Fatalf("slot boundary %d got %d", slots, p.Slots)
+		}
+		check(src, m, p)
+		if slots <= 512 && r1Structural(src, m, p) != nil {
+			t.Fatalf("valid boundary rejected %d", slots)
+		}
+		if slots == 513 && r1Structural(src, m, p) == nil {
+			t.Fatal("over-boundary accepted")
+		}
+		for _, i := range []int{0, len(p.Code) / 2, len(p.Code) - 2, len(p.Code) - 1} {
+			q := r2d2Clone(p)
+			q.Code[i].Slot = slots
+			check(src, m, q)
+			q = r2d2Clone(p)
+			q.Code[i].Target = -1
+			check(src, m, q)
+		}
+		for i, n := range p.Code {
+			if n.Op == r2ScopeExit {
+				for _, edge := range []int{2, 63, 64, 65, slots - 1, slots, slots + 1} {
+					q := r2d2Clone(p)
+					q.Code[i].Target = edge
+					check(src, m, q)
+					q = r2d2Clone(p)
+					q.Code[i].Slot = edge
+					check(src, m, q)
+				}
+			}
+		}
+	}
+	rng := rand.New(rand.NewSource(20261223))
+	for _, body := range bodies {
+		src := r1Source(body)
+		m, p, err := r1Lower(src, "Compute")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := r1Structural(src, m, p); err != nil {
+			t.Fatal(err)
+		}
+		check(src, m, p)
+		for _, slots := range []int{-1, 0, p.Slots - 1, p.Slots + 1, 511, 512, 513} {
+			q := p
+			q.Slots = slots
+			check(src, m, q)
+		}
+		for _, params := range []int{-1, 0, p.Parameters - 1, p.Parameters + 1, p.Slots + 1} {
+			q := p
+			q.Parameters = params
+			check(src, m, q)
+		}
+		q := p
+		q.Source[0] ^= 1
+		check(src, m, q)
+		q = p
+		q.Work = "MAIN"
+		check(src, m, q)
+		q = p
+		q.Code = nil
+		check(src, m, q)
+		q = p
+		q.Spans = q.Spans[:len(q.Spans)-1]
+		check(src, m, q)
+		for _, length := range []int{4095, 4096, 4097} {
+			q = r2d2Clone(p)
+			for len(q.Code) < length {
+				q.Code = append(q.Code, r1Node{Op: r1Poll})
+				q.Spans = append(q.Spans, p.Spans[0])
+			}
+			check(src, m, q)
+		}
+		for i, n := range p.Code {
+			for _, op := range []r1Op{r1Charge, r1Poll, r1Load, r1Bind, r1Jump, r1JumpFalse, r2Back, r2ScopeExit, r2MutationBegin, r2MutationCommit, r1Return, r1Op(canonical.OpAdd), "invalid"} {
+				q := r2d2Clone(p)
+				q.Code[i].Op = op
+				check(src, m, q)
+			}
+			for _, slot := range []int{-1, 0, 1, 63, 64, p.Slots - 1, p.Slots} {
+				q := r2d2Clone(p)
+				q.Code[i].Slot = slot
+				check(src, m, q)
+			}
+			for _, target := range []int{-1, 0, i - 1, i, i + 1, len(p.Code), len(p.Code) + 1} {
+				q := r2d2Clone(p)
+				q.Code[i].Target = target
+				check(src, m, q)
+			}
+			if n.Op == r1Literal {
+				for _, lit := range []string{"", "00", "-0", "9", "bad", "99999999999999999999"} {
+					q := r2d2Clone(p)
+					q.Code[i].Literal = lit
+					check(src, m, q)
+				}
+			}
+			q := r2d2Clone(p)
+			q.Spans[i].End.Offset++
+			check(src, m, q)
+			q = r2d2Clone(p)
+			q.Code = append(q.Code[:i], q.Code[i+1:]...)
+			q.Spans = append(q.Spans[:i], q.Spans[i+1:]...)
+			check(src, m, q)
+		}
+		for j := 0; j < 64; j++ {
+			q := r2d2Clone(p)
+			i, k := rng.Intn(len(p.Code)), rng.Intn(len(p.Code))
+			q.Code[i], q.Code[k] = q.Code[k], q.Code[i]
+			q.Code[i].Target = rng.Intn(len(p.Code)+2) - 1
+			check(src, m, q)
+		}
+	}
+	if accepted == 0 || rejected == 0 {
+		t.Fatal("missing acceptance or refusal controls")
+	}
+	// Explicitly retain the old structural verifier's limitation: an
+	// alternate valid literal may be structurally accepted, exact fresh
+	// regeneration must reject the changed meaning.
+	src := r1Source("BESTOW a + 1")
+	m, p, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, n := range p.Code {
+		if n.Op == r1Literal {
+			q := r2d2Clone(p)
+			q.Code[i].Literal = "2"
+			check(src, m, q)
+			if r2dCompactStructural(src, m, q) != nil {
+				t.Fatal("unexpected structural outcome")
+			}
+			if _, _, err := r1VerifyOwned(src, "Compute", q); err == nil {
+				t.Fatal("exact regeneration failed to reject semantic corruption")
+			}
+		}
+	}
+	t.Logf("EXACT VERIFIER OUTCOME PARITY: %d comparisons, %d accepts, %d rejects, %d distinct first rejection messages", accepted+rejected, accepted, rejected, len(reasons))
+}
+
+func TestR2D2QualificationConcurrent(t *testing.T) {
+	src := r1Source(r2Nested)
+	m, p, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := r2d2Clone(p)
+	for i, n := range q.Code {
+		if n.Op == r2Back {
+			q.Code[i].Target = -1
+			break
+		}
+	}
+	expected := r2d2Error(r1Structural(src, m, q))
+	if expected == "" {
+		t.Fatal("malformed control accepted")
+	}
+	var wg sync.WaitGroup
+	for i := 0; i < 64; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 32; j++ {
+				if e := r2dCompactStructural(src, m, p); e != nil {
+					t.Error(e)
+				}
+				if e := r2d2Error(r2dCompactStructural(src, m, q)); e != expected {
+					t.Errorf("concurrent outcome %q != %q", e, expected)
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	t.Log("4096 concurrent verifier calls matched expected outcomes")
+}

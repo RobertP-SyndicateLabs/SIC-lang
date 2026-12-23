@@ -1,0 +1,14 @@
+Go 1.26.4 linux/amd64, PGO off
+=== RUN   TestR2D2Qualification
+    r2d2_qualification_test.go:197: EXACT VERIFIER OUTCOME PARITY: 82148 comparisons, 36023 accepts, 46125 rejects, 28 distinct first rejection messages
+--- PASS: TestR2D2Qualification (5.07s)
+=== RUN   TestR2D2QualificationConcurrent
+    r2d2_qualification_test.go:233: 4096 concurrent verifier calls matched expected outcomes
+--- PASS: TestR2D2QualificationConcurrent (0.11s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	5.181s
+Validated 168 audit and 1960 matrix rows, 35 cells.
+Confirmation session 1 complete
+Confirmation session 2 complete
+Validated 264 confirmation rows
+VET_PASS
