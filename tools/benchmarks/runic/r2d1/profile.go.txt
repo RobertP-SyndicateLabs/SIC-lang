@@ -1,0 +1,122 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"os"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func r2dCell(name string, n int) r2cCell {
+	for _, c := range r2cCells() {
+		if c.name == name && c.n == n {
+			return c
+		}
+	}
+	panic("missing cell")
+}
+
+func TestR2DPhases(t *testing.T) {
+	if os.Getenv("R2D_PHASES") != "1" {
+		t.Skip("explicit attribution only")
+	}
+	session, err := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if err != nil || session < 1 {
+		t.Fatal("session")
+	}
+	phases := []string{"parse", "validate-parsed", "check", "lower-checked", "regenerate-compare", "fidelity", "structural", "prepare-private", "full-preparation"}
+	for _, name := range []string{"counter", "nested"} {
+		c := r2dCell(name, 0)
+		src := c.source
+		ready := r2cPrepare(c)
+		for block := 0; block < 4; block++ {
+			for i := range phases {
+				pos := i
+				if session%2 == 0 {
+					pos = len(phases) - 1 - i
+				}
+				phase := phases[(pos+block+session)%len(phases)]
+				r := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					if phase == "validate-parsed" {
+						b.StopTimer()
+						for done := 0; done < b.N; {
+							count := min(64, b.N-done)
+							trees := make([]*canonical.Manuscript, count)
+							for i := range trees {
+								var e error
+								trees[i], e = canonical.Parse(src, "r1.sic")
+								if e != nil {
+									panic(e)
+								}
+							}
+							b.StartTimer()
+							for _, m := range trees {
+								if _, e := canonical.R2DValidateParsed(m, "r1.sic"); e != nil {
+									panic(e)
+								}
+							}
+							b.StopTimer()
+							done += count
+						}
+						return
+					}
+					for b.Loop() {
+						var e error
+						switch phase {
+						case "parse":
+							_, e = canonical.Parse(src, "r1.sic")
+						case "check":
+							_, e = canonical.Check(src, "r1.sic")
+						case "lower-checked":
+							_, _, e = r1LowerChecked(src, "Compute", ready.p.manuscript)
+						case "regenerate-compare":
+							_, _, e = r1VerifyOwned(src, "Compute", ready.ref)
+						case "fidelity":
+							e = r1Fidelity(src, "Compute", ready.p.manuscript, ready.ref)
+						case "structural":
+							e = r1Structural(src, ready.p.manuscript, ready.ref)
+						case "prepare-private":
+							_, e = r1PreparePrivate(ready.p.manuscript, "Compute", ready.ref)
+						case "full-preparation":
+							_ = r2cFull(src)
+						default:
+							panic(phase)
+						}
+						if e != nil {
+							panic(e)
+						}
+					}
+				})
+				fmt.Printf("PHASE,%d,%s,%d,%s,%d,%.3f,%d,%d\n", session, name, block, phase, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+	}
+}
+
+func TestR2DPreparedProfile(t *testing.T) {
+	name := os.Getenv("R2D_PROFILE")
+	if name == "" {
+		t.Skip("explicit profile only")
+	}
+	c := r2dCell(name, 10000)
+	ready := r2cPrepare(c)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	// Profile only the unchanged Runic prepared invocation, including the
+	// same per-call oracle as R2c. Use fixed duration, not timing claims.
+	d, err := time.ParseDuration(os.Getenv("R2D_PROFILE_DURATION"))
+	if err != nil || d <= 0 {
+		t.Fatal("duration")
+	}
+	start := time.Now()
+	n := 0
+	for time.Since(start) < d {
+		r2cAssert(c, r2cLane(c, ready, "runic-prepared", ctx), canonical.Span{})
+		n++
+	}
+	fmt.Printf("PROFILE %s %d verified invocations, %d logical steps each\n", name, n, c.steps)
+}

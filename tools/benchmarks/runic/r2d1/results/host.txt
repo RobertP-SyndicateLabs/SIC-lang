@@ -1,0 +1,3 @@
+Linux x86_64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs [0, 8], GOMAXPROCS=1, Go 1.26.4, PGO off, 80ms, 4 blocks/session (first discarded)
