@@ -1,0 +1,7 @@
+GO: go1.26.4 linux/amd64; PGO off
+COMMAND: go test -pgo=off -count=1 ./canonical ./cli ./compiler
+COMMAND: go vet ./canonical ./cli ./compiler
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.060s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.007s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	31.515s
+SCRATCH_FULL_AND_VET_PASS

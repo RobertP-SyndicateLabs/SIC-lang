@@ -1,0 +1,195 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"io"
+	"math/big"
+	"math/rand"
+	"testing"
+)
+
+type r1Vector struct {
+	args []canonicalArgument
+	want sicInteger
+}
+
+func r1Vectors(t testing.TB, dist string) []r1Vector {
+	t.Helper()
+	out := make([]r1Vector, 64)
+	rng := rand.New(rand.NewSource(60371))
+	signs := make([]bool, 64)
+	for i := range signs {
+		signs[i] = i%2 == 0
+	}
+	rng.Shuffle(len(signs), func(i, j int) { signs[i], signs[j] = signs[j], signs[i] })
+	for i := range out {
+		var a, b *big.Int
+		switch dist {
+		case "true":
+			a, b = big.NewInt(int64(i-32)), big.NewInt(40)
+		case "false":
+			a, b = big.NewInt(int64(i+40)), big.NewInt(40)
+		case "alternating":
+			a, b = big.NewInt(int64(i%2*2+10)), big.NewInt(11)
+		case "balanced", "wide":
+			x := int64(rng.Intn(10000) + 1)
+			if signs[i] {
+				x = -x
+			}
+			a, b = big.NewInt(x+11), big.NewInt(11)
+			if dist == "wide" {
+				a.SetInt64(x)
+				a.Lsh(a, 1024)
+				b.Lsh(big.NewInt(1), 1023)
+			}
+		default:
+			t.Fatal("unknown distribution")
+		}
+		x := new(big.Int).Add(a, big.NewInt(12))
+		x.Mul(x, b)
+		if a.Cmp(b) < 0 {
+			x.Neg(x).Sub(x, a)
+		} else {
+			x.Add(x, a)
+		}
+		ai, err := integerFromBig(a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bi, err := integerFromBig(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := integerFromBig(x)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out[i] = r1Vector{r1Args(ai, bi), want}
+	}
+	return out
+}
+func r1MeasureInvoke(b *testing.B, ctx context.Context, work *canonical.Undertaking, p *r1Prepared, v r1Vector) {
+	e := &canonicalExecutor{ownsCheckedTree: true, name: "r1.sic", output: io.Discard, lifetime: newExecutionLifetime(ctx)}
+	if p != nil {
+		if !p.ordinary(v.args) {
+			b.Fatal("ineligible")
+		}
+		e.r1Body = func(e *canonicalExecutor, w *canonical.Undertaking, f *canonicalFrame) canonicalResult {
+			if w != p.work {
+				panic("wrong work")
+			}
+			return p.execute(e, f)
+		}
+	}
+	r := e.invoke(work, v.args, work.Span)
+	n, ok := r.typedValue().asInteger()
+	if !r.returned || !ok || n.cmp(v.want) != 0 {
+		b.Fatal("independent oracle mismatch")
+	}
+}
+func BenchmarkR1BDistribution(b *testing.B) {
+	src := r1Source(r1BenchBody)
+	p := r1PreparedFor(b, src)
+	for _, dist := range []string{"true", "false", "alternating", "balanced", "wide"} {
+		vectors := r1Vectors(b, dist)
+		b.Run(dist, func(b *testing.B) {
+			for _, lane := range []string{"canonical", "runic"} {
+				b.Run(lane, func(b *testing.B) {
+					ctx, cancel := context.WithCancel(context.Background())
+					defer cancel()
+					var seq int
+					var q *r1Prepared
+					if lane == "runic" {
+						q = p
+					}
+					b.ReportAllocs()
+					for b.Loop() {
+						r1MeasureInvoke(b, ctx, p.work, q, vectors[seq%len(vectors)])
+						seq++
+					}
+				})
+			}
+		})
+	}
+}
+func BenchmarkR1BAmortization(b *testing.B) {
+	src := r1Source(r1BenchBody)
+	vectors := r1Vectors(b, "balanced")
+	for _, n := range []int{1, 2, 5, 10, 25, 50, 100, 1000} {
+		b.Run(fmt.Sprintf("N%d", n), func(b *testing.B) {
+			for _, lane := range []string{"canonical", "r1a", "r1b"} {
+				b.Run(lane, func(b *testing.B) {
+					ctx, cancel := context.WithCancel(context.Background())
+					defer cancel()
+					seq := 0
+					b.ReportAllocs()
+					for b.Loop() {
+						var p *r1Prepared
+						var work *canonical.Undertaking
+						if lane == "canonical" {
+							m, err := canonical.Check(src, "r1.sic")
+							if err != nil {
+								b.Fatal(err)
+							}
+							work = &m.Works[0]
+						} else {
+							_, plan, err := r1Lower(src, "Compute")
+							if err != nil {
+								b.Fatal(err)
+							}
+							if lane == "r1a" {
+								p, err = r1PrepareLegacy(src, "Compute", plan)
+							} else {
+								p, err = r1Prepare(src, "Compute", plan)
+							}
+							if err != nil {
+								b.Fatal(err)
+							}
+							work = p.work
+						}
+						for j := 0; j < n; j++ {
+							r1MeasureInvoke(b, ctx, work, p, vectors[seq%len(vectors)])
+							seq++
+						}
+					}
+				})
+			}
+		})
+	}
+}
+func BenchmarkR1BPreparation(b *testing.B) {
+	src := r1Source(r1BenchBody)
+	_, plan, err := r1Lower(src, "Compute")
+	if err != nil {
+		b.Fatal(err)
+	}
+	for _, lane := range []string{"r1a", "r1b"} {
+		b.Run(lane, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				var err error
+				if lane == "r1a" {
+					_, err = r1PrepareLegacy(src, "Compute", plan)
+				} else {
+					_, err = r1Prepare(src, "Compute", plan)
+				}
+				if err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+func TestRunicR1Distributions(t *testing.T) {
+	p := r1PreparedFor(t, r1Source(r1BenchBody))
+	for _, dist := range []string{"true", "false", "alternating", "balanced", "wide"} {
+		for _, v := range r1Vectors(t, dist) {
+			f := r1Assert(t, p, v.args, 1000, 0, false)
+			if f.Value != v.want.String() {
+				t.Fatal(dist, f)
+			}
+		}
+	}
+}
