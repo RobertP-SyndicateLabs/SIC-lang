@@ -1,0 +1,45 @@
+# R.3a pinned source and obligation map
+
+Read-only source inspection at pinned references, not a new runtime qualification. External literature links and their relevance are in [REPORT.md](REPORT.md). The normative canonical reference remains authoritative.
+
+| Pinned source | Source-level responsibility |
+|---|---|
+| [RUNIC_ARCHITECTURE.md L85 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/docs/language-design/RUNIC_ARCHITECTURE.md#L85) | Original layers, families, law preservation and encoding independence |
+| [DISTILLATION_FIDELITY.md L12 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/docs/language-design/checkpoint-II/DISTILLATION_FIDELITY.md#L12) | Cross-target meaning and exact resource policies |
+| [SEMANTIC_CONTRACT.md L16 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/docs/language-design/SEMANTIC_CONTRACT.md#L16) | Semantic contract and value/lifetime/authority distinctions |
+| [SEMANTICS.md L252 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/SEMANTICS.md#L252) | Normative maintained semantics, original reference |
+| [token.go L39 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/canonical/token.go#L39) | Exclusive spans, byte offset and code-point columns |
+| [integer.go L34 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/integer.go#L34) | Inline small / retained immutable wide representation; canonical normalization |
+| [integer.go L195 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/integer.go#L195) | Exact addition detects int64 overflow, uses big.Int and normalizes |
+| [integer.go L10 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/integer.go#L10) | Magnitude ceiling |
+| [integer_wide_add.go L16 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/integer_wide_add.go#L16) | Own fresh receiver, ceiling, demotion |
+| [canonical_accounting.go L16 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_accounting.go#L16) | Observe cancellation then remaining budget and step charge |
+| [canonical_bridge.go L314 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_bridge.go#L314) | Uncharged lifetime checkpoint and C1-R018 |
+| [canonical_bridge.go L442 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_bridge.go#L442) | Call budget/depth, live authority, ownership restoration |
+| [canonical_bridge.go L701 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_bridge.go#L701) | Resolve old binding, evaluate, type/authority, commit gate |
+| [canonical_bridge.go L911 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_bridge.go#L911) | Historical observation before expression and return value check |
+| [canonical_bridge.go L1062 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_bridge.go#L1062) | Protected dependency/live control and all guard preflights |
+| [canonical_bridge.go L1108 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_bridge.go#L1108) | Guard attempt charge incl terminating false, lexical frame |
+| [canonical_bridge.go L1189 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_bridge.go#L1189) | Numerical limit vs arithmetic diagnostic attribution |
+| [observation_publication.go L46 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/observation_publication.go#L46) | Second historical publication check inside value publication |
+| [observation_scope.go L137 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/observation_scope.go#L137) | Historical observation checks remain live |
+| [lowering.go.txt L29 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/lowering.go.txt#L29) | Current plan fields, operation and span slices |
+| [lowering.go.txt L54 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/lowering.go.txt#L54) | Charge order, left/right operand order, normalized literals |
+| [lowering.go.txt L123 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/lowering.go.txt#L123) | Binding, mutation, branch, loop, return obligations |
+| [lowering.go.txt L228 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/lowering.go.txt#L228) | Bounded WORK signature, typed parameters, source identity |
+| [lowering.go.txt L254 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/lowering.go.txt#L254) | Exact regeneration, private plan ownership |
+| [evaluate.go.txt L10 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/evaluate.go.txt#L10) | Retained private manuscript, work, generic plan, constants |
+| [evaluate.go.txt L37 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/evaluate.go.txt#L37) | Per-PC literal materialization |
+| [evaluate.go.txt L55 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/evaluate.go.txt#L55) | Ordinary typed input eligibility |
+| [evaluate.go.txt L68 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/evaluate.go.txt#L68) | Live slot lifecycle; invalidation clears payload |
+| [evaluate.go.txt L94 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/evaluate.go.txt#L94) | Stack, charge, span fetch, mutation gate, exact arithmetic |
+| [fidelity.go.txt L28 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/fidelity.go.txt#L28) | Independent operation and span matching |
+| [fidelity.go.txt L263 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/fidelity.go.txt#L263) | Independent source and complete operation consumption |
+| [structural.go.txt L18 (1a4ed00)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1a4ed00170bd39e31318bbae315ce1b9cc082498/tools/benchmarks/runic/r2b/structural.go.txt#L18) | Research limits, source inventory, exact flows/joins/cycles |
+| [matrix.go.txt L113 (ee68a41)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ee68a41bb007e922f5c8f948d5e27cdf640271e4/tools/benchmarks/runic/r2c/matrix.go.txt#L113) | Full CHECK/lower/regeneration/fidelity/structure/private prep |
+| [matrix.go.txt L215 (ee68a41)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ee68a41bb007e922f5c8f948d5e27cdf640271e4/tools/benchmarks/runic/r2c/matrix.go.txt#L215) | Independent result/steps/refusal/restored call depth oracle |
+| [call-path.txt L4 (386102b)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/386102bbed4e18a9724d8a214ec0ee5281aef2a9/tools/benchmarks/runic/r2d4b/results/call-path.txt#L4) | Actual prior call-path evidence; no new disassembly |
+| [canonical_bridge.go L880 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/canonical_bridge.go#L880) | Caller post-return lifetime checkpoint before result capture |
+| [computed_mutation.go L8 (ef70e8d)](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/ef70e8da56827e913befd8228362f090f64dc88d/compiler/computed_mutation.go#L8) | Uncharged lifetime checkpoint before publishing mutation |
+
+All links resolved locally with git show. Positions are source anchors, not a standalone proof of these behaviors. Refer to the R.1/R.2 independent reviews and actual full test harnesses for executable evidence.
