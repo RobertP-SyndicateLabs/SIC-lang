@@ -1,0 +1,234 @@
+package compiler
+
+import (
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/big"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+)
+
+func r2d3Must(p *r1Prepared) *r2d3Prepared {
+	v, e := r2d3Derive(p)
+	if e != nil {
+		panic(e)
+	}
+	return v
+}
+func TestR2D3Layout(t *testing.T) {
+	t.Logf("LAYOUT original operation=%d bytes, span=%d, hot operation=%d, original fetch pair=%d, hot plus cold retained=%d per op (excludes backing strings/constants)",
+		reflect.TypeOf(r1Node{}).Size(), reflect.TypeOf(canonical.Span{}).Size(), reflect.TypeOf(r2d3Op{}).Size(), reflect.TypeOf(r1Node{}).Size()+reflect.TypeOf(canonical.Span{}).Size(), reflect.TypeOf(r1Node{}).Size()+reflect.TypeOf(canonical.Span{}).Size()+reflect.TypeOf(r2d3Op{}).Size())
+	for _, c := range r2cCells() {
+		if c.n == 0 {
+			p := r2cFull(c.source)
+			t.Logf("LAYOUT %s %d operations %d slots", c.name, len(p.plan.Code), p.plan.Slots)
+		}
+	}
+}
+func TestR2D3Qualification(t *testing.T) {
+	cases, corrupt := 0, 0
+	for _, c := range r2cCells() {
+		if c.n != 10 {
+			continue
+		}
+		p := r2cFull(c.source)
+		v := r2d3Must(p)
+		// Exact fingerprint and actual slot events; original and candidate run
+		// identical cancellation and budget prefixes. No trace formatting timed.
+		check := func(budget, at int) {
+			t.Helper()
+			var aEvents, bEvents []string
+			a := r2RunSlots(p, c.args, budget, at, true, false, func(kind string, slot int, live bool, value string) {
+				aEvents = append(aEvents, fmt.Sprintf("%s/%d/%t/%s", kind, slot, live, value))
+			})
+			b := r2d3RunSlots(v, c.args, budget, at, true, false, func(kind string, slot int, live bool, value string) {
+				bEvents = append(bEvents, fmt.Sprintf("%s/%d/%t/%s", kind, slot, live, value))
+			})
+			if a != b || !reflect.DeepEqual(aEvents, bEvents) {
+				t.Fatalf("fingerprint or state drift %s budget=%d at=%d\n%+v\n%+v", c.name, budget, at, a, b)
+			}
+			cases++
+		}
+		budget := c.budget
+		if c.refuse {
+			budget = 42
+		}
+		f := r1Run(p, c.args, budget, 0, true, false)
+		check(budget, 0)
+		for i := 1; i <= f.Polls+1; i++ {
+			check(budget, i)
+			check(1, i)
+		}
+		for i := 0; i <= f.Steps; i++ {
+			check(i, 0)
+		}
+		reject := func(q *r2d3Prepared) {
+			t.Helper()
+			if r2d3Validate(p.plan, q) == nil {
+				t.Fatal("malformed projection accepted")
+			}
+			corrupt++
+		}
+		clone := func() *r2d3Prepared {
+			q := *v
+			q.hot = append([]r2d3Op(nil), v.hot...)
+			q.spans = append([]canonical.Span(nil), v.spans...)
+			return &q
+		}
+		q := clone()
+		q.source[0] ^= 1
+		reject(q)
+		q = clone()
+		q.hot = q.hot[:len(q.hot)-1]
+		reject(q)
+		q = clone()
+		q.spans = q.spans[:len(q.spans)-1]
+		reject(q)
+		for i, n := range v.hot {
+			q = clone()
+			q.hot[i].Op = "invalid"
+			reject(q)
+			q = clone()
+			q.hot[i].Slot = n.Slot ^ 1
+			reject(q)
+			q = clone()
+			q.hot[i].Target = n.Target ^ 1
+			reject(q)
+			q = clone()
+			q.hot[i].Slot = -32768
+			if n.Slot != -32768 {
+				reject(q)
+			}
+			q = clone()
+			q.hot[i].Target = 32767
+			if n.Target != 32767 {
+				reject(q)
+			}
+			q = clone()
+			q.spans[i].Start.Offset++
+			reject(q)
+			q = clone()
+			q.spans[i].End.Line++
+			reject(q)
+		}
+		// Lossless checked narrowing; never admit a value from an unverified
+		// plan even if its low bits would coincide with the original.
+		for _, width := range []int{-32769, 32768, 65536} {
+			pp := *p
+			pp.plan = p.plan
+			pp.plan.Code = append([]r1Node(nil), p.plan.Code...)
+			pp.plan.Code[0].Slot = width
+			if _, e := r2d3Derive(&pp); e == nil {
+				t.Fatal("silent truncation")
+			}
+			corrupt++
+		}
+	}
+	// Reuse the exact canonical caller-capture boundary.
+	p := r2cFull(r1CaptureSource)
+	v := r2d3Must(p)
+	args := r1Args(integerFromInt64(3), integerFromInt64(5))
+	f := r1Run(p, args, 1000, 0, true, true)
+	for i := 0; i <= f.Polls+1; i++ {
+		if a, b := r1Run(p, args, 1000, i, true, true), r2d3RunSlots(v, args, 1000, i, true, true, nil); a != b {
+			t.Fatal("capture drift", a, b)
+		}
+		cases++
+	}
+	t.Logf("PROJECTION CONTROLS %d malformed cases rejected; %d exact old/new fingerprints and slot traces matched", corrupt, cases)
+}
+
+func TestR2D3OwnershipConcurrent(t *testing.T) {
+	src := r1Source(r2Local)
+	_, submitted, err := r1Lower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := r1Prepare(src, "Compute", submitted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = r1Fidelity(src, "Compute", p.manuscript, p.plan); err != nil {
+		t.Fatal(err)
+	}
+	if err = r1Structural(src, p.manuscript, p.plan); err != nil {
+		t.Fatal(err)
+	}
+	v := r2d3Must(p)
+	// Submitted plan backing arrays are not the private regenerated storage.
+	submitted.Code[0].Op = "invalid"
+	submitted.Spans[0].Start.Line++
+	if err = r2d3Validate(p.plan, v); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	for k := 0; k < 64; k++ {
+		wg.Add(1)
+		go func(k int) {
+			defer wg.Done()
+			args := r1Args(integerFromInt64(int64(k)), integerFromInt64(3))
+			a, b := r1Run(p, args, 10000, 0, true, false), r2d3RunSlots(v, args, 10000, 0, true, false, nil)
+			if a != b {
+				t.Errorf("concurrent fingerprint %d", k)
+			}
+		}(k)
+	}
+	wg.Wait()
+	t.Log("64 concurrent prepared invocations matched; submitted plan mutations isolated")
+}
+
+func TestR2D3AllOpcodesAndBounds(t *testing.T) {
+	cases := 0
+	for _, op := range []string{"==", "!=", "<", "<=", ">", ">="} {
+		src := r1Source("SIGIL x AS INTEGER BE a + 0012\nDISCERN a " + op + " b:\nSIGIL inner AS INTEGER BE -x * b\nBESTOW inner\nOTHERWISE:\nSIGIL inner AS INTEGER BE x - b\nBESTOW inner\nCEASE DISCERN")
+		p := r2cFull(src)
+		v := r2d3Must(p)
+		for _, pair := range [][2]int64{{0, 0}, {2, 3}, {3, 2}, {-9223372036854775808, 2}, {9223372036854775807, -3}} {
+			args := r1Args(integerFromInt64(pair[0]), integerFromInt64(pair[1]))
+			f := r1Run(p, args, 1000, 0, true, false)
+			for i := 0; i <= f.Polls+1; i++ {
+				if a, b := r1Run(p, args, 1000, i, true, false), r2d3RunSlots(v, args, 1000, i, true, false, nil); a != b {
+					t.Fatal("operator drift", op)
+				}
+				cases++
+			}
+			for i := 0; i <= f.Steps; i++ {
+				if a, b := r1Run(p, args, i, 0, true, false), r2d3RunSlots(v, args, i, 0, true, false, nil); a != b {
+					t.Fatal("operator budget drift", op)
+				}
+				cases++
+			}
+		}
+	}
+	p := r2cFull(r1Source("DISCERN b > 0:\nSIGIL oversized AS INTEGER BE a * 2\nBESTOW oversized - oversized\nOTHERWISE:\nBESTOW -b\nCEASE DISCERN"))
+	v := r2d3Must(p)
+	wide, e := integerFromBig(new(big.Int).Lsh(big.NewInt(1), 65535))
+	if e != nil {
+		t.Fatal(e)
+	}
+	args := r1Args(wide, integerFromInt64(1))
+	a, b := r1Run(p, args, 1000, 0, true, false), r2d3RunSlots(v, args, 1000, 0, true, false, nil)
+	if a != b || !b.IntegerLimit {
+		t.Fatal("wide ceiling drift", a, b)
+	}
+	// 512 live-slot bound and high backward/forward targets from real source.
+	var body strings.Builder
+	body.WriteString("REPEAT WHILE a < b:\n")
+	for i := 0; i < 510; i++ {
+		fmt.Fprintf(&body, "SIGIL v%d AS INTEGER BE %d\n", i, i)
+	}
+	body.WriteString("a BECOMES v509 + 1\nCEASE REPEAT\nBESTOW a")
+	p = r2cFull(r1Source(body.String()))
+	if p.plan.Slots != 512 || len(p.plan.Code) < 2000 {
+		t.Fatal("boundary fixture")
+	}
+	v = r2d3Must(p)
+	args = r1Args(integerFromInt64(0), integerFromInt64(1))
+	a, b = r1Run(p, args, 10000, 0, true, false), r2d3RunSlots(v, args, 10000, 0, true, false, nil)
+	if a != b || b.Value != "510" {
+		t.Fatal("high-index execution drift", a.Value, b.Value)
+	}
+	t.Logf("%d additional exact opcode/resource/cancellation fingerprints; wide ceiling and 512-slot execution passed", cases)
+}

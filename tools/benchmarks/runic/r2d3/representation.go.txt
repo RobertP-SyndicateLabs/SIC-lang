@@ -1,0 +1,81 @@
+package compiler
+
+import (
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+// Private execution projection; original checked plan is retained intact.
+// Literal text, source identity and spans remain cold in the verified plan.
+// Each hot entry has implicit source index PC, no remapped branch targets.
+// String op identity is unchanged: numeric dispatch is a separate hypothesis.
+type r2d3Op struct {
+	Op           r1Op
+	Slot, Target int16
+}
+type r2d3Prepared struct {
+	base   *r1Prepared
+	hot    []r2d3Op
+	spans  []canonical.Span
+	source [32]byte
+}
+
+func r2d3Known(op r1Op) bool {
+	switch op {
+	case r1Charge, r1Poll, r1History, r1Literal, r1Load, r1Bind, r2ScopeExit, r2Back, r2MutationBegin, r2MutationCommit, r1Jump, r1JumpFalse, r1Return,
+		r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
+		return true
+	}
+	return false
+}
+func r2d3Validate(p r1Plan, v *r2d3Prepared) error {
+	if v == nil || v.source != p.Source || len(v.hot) != len(p.Code) || len(v.spans) != len(p.Spans) || len(p.Code) != len(p.Spans) || len(p.Code) == 0 || len(p.Code) > 4096 || p.Slots < 0 || p.Slots > 512 {
+		return fmt.Errorf("compact identity or bounds")
+	}
+	for i, h := range v.hot {
+		n := p.Code[i]
+		// Independent widening comparison, not re-encoding and comparing casts.
+		if !r2d3Known(h.Op) || h.Op != n.Op || int(h.Slot) != n.Slot || int(h.Target) != n.Target || v.spans[i] != p.Spans[i] {
+			return fmt.Errorf("compact projection mismatch at %d", i)
+		}
+		switch h.Op {
+		case r1Load, r1Bind, r2MutationBegin, r2MutationCommit:
+			if h.Slot < 0 || int(h.Slot) >= p.Slots {
+				return fmt.Errorf("compact slot bound")
+			}
+		case r1Jump, r1JumpFalse:
+			if int(h.Target) <= i || int(h.Target) > len(p.Code) {
+				return fmt.Errorf("compact forward bound")
+			}
+		case r2Back:
+			if h.Target < 0 || int(h.Target) >= i {
+				return fmt.Errorf("compact backward bound")
+			}
+		case r2ScopeExit:
+			if int(h.Slot) < p.Parameters || h.Target < h.Slot || int(h.Target) > p.Slots {
+				return fmt.Errorf("compact clear bound")
+			}
+		}
+	}
+	return nil
+}
+
+// Only called with a privately prepared, freshly verified plan. Never an
+// admission shortcut: the prior exact regeneration/fidelity/structural checks
+// run first. Hot stream is owned per prepared WORK, never shared across WORKs.
+func r2d3Derive(p *r1Prepared) (*r2d3Prepared, error) {
+	if p == nil || len(p.plan.Code) != len(p.plan.Spans) || len(p.constants) != len(p.plan.Code) || len(p.plan.Code) == 0 || len(p.plan.Code) > 4096 {
+		return nil, fmt.Errorf("compact base bounds")
+	}
+	v := &r2d3Prepared{base: p, hot: make([]r2d3Op, len(p.plan.Code)), spans: p.plan.Spans, source: p.plan.Source}
+	for i, n := range p.plan.Code {
+		if n.Slot < -32768 || n.Slot > 32767 || n.Target < -32768 || n.Target > 32767 {
+			return nil, fmt.Errorf("compact operand width")
+		}
+		v.hot[i] = r2d3Op{n.Op, int16(n.Slot), int16(n.Target)}
+	}
+	if err := r2d3Validate(p.plan, v); err != nil {
+		return nil, err
+	}
+	return v, nil
+}

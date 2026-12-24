@@ -1,0 +1,174 @@
+=== RUN   TestR2D3Profile
+PROFILE accum hot-prepared 566 verified invocations (120012 steps each)
+--- PASS: TestR2D3Profile (2.00s)
+PASS
+
+File: r2d3.test
+Build ID: d311fb54229e7f2014a8285cb58e57fa599ed614
+Type: cpu
+Time: 2026-12-23 19:14:31 EST
+Duration: 1.99s, Total samples = 1.95s (98.03%)
+Showing nodes accounting for 1.95s, 100% of 1.95s total
+Showing top 20 nodes out of 48
+      flat  flat%   sum%        cum   cum%
+     1.36s 69.74% 69.74%      1.90s 97.44%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2d3Prepared).execute
+     0.16s  8.21% 77.95%      0.31s 15.90%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     0.10s  5.13% 83.08%      0.17s  8.72%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+     0.09s  4.62% 87.69%      0.09s  4.62%  context.(*cancelCtx).Err
+     0.04s  2.05% 89.74%      0.04s  2.05%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).executionStepLimit (inline)
+     0.04s  2.05% 91.79%      0.04s  2.05%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).read (inline)
+     0.04s  2.05% 93.85%      0.04s  2.05%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2d3Prepared).execute.func2 (inline)
+     0.02s  1.03% 94.87%      0.02s  1.03%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult
+     0.02s  1.03% 95.90%      0.02s  1.03%  runtime.asyncPreempt
+     0.01s  0.51% 96.41%      0.01s  0.51%  context.value
+     0.01s  0.51% 96.92%      1.91s 97.95%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+     0.01s  0.51% 97.44%      0.01s  0.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).replace (inline)
+     0.01s  0.51% 97.95%      0.01s  0.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.add
+     0.01s  0.51% 98.46%      0.01s  0.51%  internal/runtime/maps.(*Iter).Init
+     0.01s  0.51% 98.97%      0.01s  0.51%  internal/runtime/syscall/linux.Syscall6
+     0.01s  0.51% 99.49%      0.01s  0.51%  runtime.(*gcControllerState).releaseNextGCMarkWorker
+     0.01s  0.51%   100%      0.01s  0.51%  runtime.newobject
+         0     0%   100%      0.01s  0.51%  context.(*cancelCtx).Value
+         0     0%   100%      0.01s  0.51%  fmt.Fprintf
+         0     0%   100%      0.01s  0.51%  fmt.Printf
+
+=== source attribution ===
+Total: 1.95s
+ROUTINE ======================== github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2d3Prepared).execute in scratch/compiler/r2d3_evaluate_test.go
+     1.36s      1.90s (flat, cum) 97.44% of Total
+         .          .      8:func (v *r2d3Prepared) execute(e *canonicalExecutor, frame *canonicalFrame) canonicalResult {
+         .          .      9:	p := v.base
+         .          .     10:	slots := make([]r2Slot, p.plan.Slots)
+         .          .     11:	if e.r2SlotTrace != nil {
+         .          .     12:		defer func() {
+         .          .     13:			for i, s := range slots {
+         .          .     14:				e.r2SlotTrace("exit-snapshot", i, s.live, s.value.String())
+         .          .     15:			}
+         .          .     16:		}()
+         .          .     17:	}
+         .          .     18:	for i, param := range p.work.Parameters {
+         .          .     19:		entry, ok, protected := readSigilBinding(frame.sigils, param.Name)
+         .          .     20:		if !ok || protected || entry.canonical == nil || entry.canonical.observation != nil {
+         .          .     21:			panic("R.1 adapter invariant")
+         .          .     22:		}
+         .          .     23:		n, ok := entry.canonical.asInteger()
+         .          .     24:		if !ok {
+         .          .     25:			panic("R.1 adapter domain")
+         .          .     26:		}
+         .          .     27:		slots[i].bind(n)
+         .          .     28:	}
+         .          .     29:	stack := make([]sicInteger, 0, 16)
+         .          .     30:	pop := func() sicInteger { v := stack[len(stack)-1]; stack = stack[:len(stack)-1]; return v }
+         .          .     31:	var condition bool
+         .          .     32:	pending := -1
+         .          .     33:	var pendingSpan canonical.Span
+         .          .     34:	if e.r1Trace != nil {
+         .          .     35:		defer func() {
+         .          .     36:			if pending >= 0 {
+         .          .     37:				e.r1Trace("mutation-aborted:"+slots[pending].read().String(), pendingSpan)
+         .          .     38:			}
+         .          .     39:		}()
+         .          .     40:	}
+         .          .     41:
+     160ms      160ms     42:	for pc := 0; pc < len(v.hot); pc++ {
+      70ms       70ms     43:		op := v.hot[pc]
+     120ms      120ms     44:		switch op.Op {
+      10ms       10ms     45:		case r1Charge:
+     160ms      470ms     46:			e.charge(1, v.spans[pc])
+      30ms       30ms     47:		case r1Poll:
+     120ms      180ms     48:			e.checkLifetime(v.spans[pc])
+         .          .     49:		case r1History:
+         .       10ms     50:			e.checkObservationPublication(v.spans[pc])
+      10ms       10ms     51:		case r1Literal:
+         .          .     52:			stack = append(stack, p.constants[pc])
+      10ms       10ms     53:		case r1Load:
+      30ms       50ms     54:			stack = append(stack, slots[op.Slot].read())
+         .          .     55:		case r1Bind:
+         .          .     56:			slots[op.Slot].bind(pop())
+         .          .     57:			if e.r2SlotTrace != nil {
+         .          .     58:				s := slots[op.Slot]
+         .          .     59:				e.r2SlotTrace("bind", int(op.Slot), s.live, s.value.String())
+         .          .     60:			}
+      10ms       10ms     61:		case r2ScopeExit:
+      20ms       20ms     62:			for i := op.Slot; i < op.Target; i++ {
+         .          .     63:				slots[i].invalidate()
+         .          .     64:				if e.r2SlotTrace != nil {
+         .          .     65:					s := slots[i]
+         .          .     66:					e.r2SlotTrace("clear", int(i), s.live, s.value.String())
+         .          .     67:				}
+         .          .     68:			}
+         .          .     69:		case r2Back:
+         .          .     70:			pc = int(op.Target) - 1
+      40ms       50ms     71:		case r2MutationBegin:
+      10ms       30ms     72:			slots[op.Slot].read()
+      30ms       30ms     73:			if e.r1Trace != nil {
+         .          .     74:				pending, pendingSpan = int(op.Slot), v.spans[pc]
+         .          .     75:				e.r1Trace("mutation-before:"+slots[op.Slot].read().String(), v.spans[pc])
+         .          .     76:			}
+         .          .     77:		case r2MutationCommit:
+         .       10ms     78:			next := pop()
+         .          .     79:			if e.r1Trace != nil {
+         .          .     80:				e.r1Trace("mutation-gate:"+slots[op.Slot].read().String(), v.spans[pc])
+         .          .     81:			}
+         .          .     82:			// Match publishComputedMutation's uncharged lifetime checkpoint.
+         .          .     83:			// No assignment occurs on expression error or cancellation here.
+      10ms       30ms     84:			if err := e.lifetime.err(); err != nil {
+         .          .     85:				e.fail("C1-R018", v.spans[pc], err)
+         .          .     86:			}
+         .       10ms     87:			slots[op.Slot].replace(next)
+      20ms       30ms     88:			if e.r1Trace != nil {
+         .          .     89:				pending = -1
+         .          .     90:				e.r1Trace("mutation-published:"+next.String(), v.spans[pc])
+         .          .     91:			}
+         .          .     92:		case r1Jump:
+         .          .     93:			pc = int(op.Target) - 1
+     110ms      110ms     94:		case r1JumpFalse:
+      40ms       40ms     95:			if !condition {
+         .          .     96:				pc = int(op.Target) - 1
+         .          .     97:			}
+         .          .     98:		case r1Return:
+         .          .     99:			value := valueFromInteger(pop())
+         .          .    100:			e.checkValueObservationPublication(v.spans[pc], value)
+         .          .    101:			return typedExecutionReturn(value)
+      60ms       60ms    102:		case r1Op(canonical.OpNegate):
+         .          .    103:			n, err := pop().neg()
+         .          .    104:			v := e.integerResult(n, err, v.spans[pc])
+         .          .    105:			stack = append(stack, v.i)
+         .          .    106:		default:
+      20ms       50ms    107:			right, left := pop(), pop()
+         .          .    108:			var n sicInteger
+         .          .    109:			var err error
+         .          .    110:			switch op.Op {
+         .          .    111:			case r1Op(canonical.OpAdd):
+         .       10ms    112:				n, err = left.add(right)
+         .          .    113:			case r1Op(canonical.OpSubtract):
+         .          .    114:				n, err = left.sub(right)
+         .          .    115:			case r1Op(canonical.OpMultiply):
+         .          .    116:				n, err = left.mul(right)
+         .          .    117:			case r1Op(canonical.OpEqual):
+         .          .    118:				condition = left.cmp(right) == 0
+         .          .    119:				continue
+         .          .    120:			case r1Op(canonical.OpNotEqual):
+         .          .    121:				condition = left.cmp(right) != 0
+         .          .    122:				continue
+         .          .    123:			case r1Op(canonical.OpLess):
+      30ms       30ms    124:				condition = left.cmp(right) < 0
+         .          .    125:				continue
+         .          .    126:			case r1Op(canonical.OpLessEqual):
+         .          .    127:				condition = left.cmp(right) <= 0
+         .          .    128:				continue
+         .          .    129:			case r1Op(canonical.OpGreater):
+         .          .    130:				condition = left.cmp(right) > 0
+         .          .    131:				continue
+         .          .    132:			case r1Op(canonical.OpGreaterEqual):
+         .          .    133:				condition = left.cmp(right) >= 0
+         .          .    134:				continue
+         .          .    135:			default:
+         .          .    136:				panic(fmt.Sprintf("unverified R.1 operation %s", op.Op))
+         .          .    137:			}
+     220ms      240ms    138:			v := e.integerResult(n, err, v.spans[pc])
+      20ms       20ms    139:			stack = append(stack, v.i)
+         .          .    140:		}
+         .          .    141:	}
+         .          .    142:	return canonicalResult{}
+         .          .    143:}

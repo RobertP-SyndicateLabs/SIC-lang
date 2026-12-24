@@ -1,0 +1,27 @@
+Go 1.26.4 linux/amd64, PGO off
+=== RUN   TestR2D3Layout
+    r2d3_qualification_test.go:21: LAYOUT original operation=48 bytes, span=48, hot operation=24, original fetch pair=96, hot plus cold retained=120 per op (excludes backing strings/constants)
+    r2d3_qualification_test.go:26: LAYOUT counter 34 operations 3 slots
+    r2d3_qualification_test.go:26: LAYOUT accum 49 operations 4 slots
+    r2d3_qualification_test.go:26: LAYOUT conditional 72 operations 4 slots
+    r2d3_qualification_test.go:26: LAYOUT local 68 operations 5 slots
+    r2d3_qualification_test.go:26: LAYOUT nested 120 operations 7 slots
+    r2d3_qualification_test.go:26: LAYOUT wide 53 operations 4 slots
+    r2d3_qualification_test.go:26: LAYOUT empty-refusal 19 operations 2 slots
+--- PASS: TestR2D3Layout (0.00s)
+=== RUN   TestR2D3Qualification
+    r2d3_qualification_test.go:140: PROJECTION CONTROLS 2947 malformed cases rejected; 6286 exact old/new fingerprints and slot traces matched
+--- PASS: TestR2D3Qualification (0.84s)
+=== RUN   TestR2D3OwnershipConcurrent
+    r2d3_qualification_test.go:179: 64 concurrent prepared invocations matched; submitted plan mutations isolated
+--- PASS: TestR2D3OwnershipConcurrent (0.00s)
+=== RUN   TestR2D3AllOpcodesAndBounds
+    r2d3_qualification_test.go:233: 1260 additional exact opcode/resource/cancellation fingerprints; wide ceiling and 512-slot execution passed
+--- PASS: TestR2D3AllOpcodesAndBounds (0.02s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.866s
+VET_PASS
+Validated 280 phase and 2240 matrix rows, 35 cells.
+Confirmation session 1 complete
+Confirmation session 2 complete
+Validated 384 confirmation rows
