@@ -1,0 +1,14 @@
+=== RUN   TestR3BQualification
+    r3b_qualification_test.go:188: QUALIFICATION valid=60 all_kinds=23 format_rejections=30852 semantic_rejections=12237 independent_fidelity_rejections=12237 structural_reject=10743 structural_accept=1494 stale_source=60
+--- PASS: TestR3BQualification (5.50s)
+=== RUN   TestR3BBounds
+    r3b_qualification_test.go:297: BOUNDS 10 slot shapes, 3 PC edges, 6 original-width operands, 5 exact literal shapes
+--- PASS: TestR3BBounds (0.08s)
+=== RUN   TestR3BOwnership
+    r3b_qualification_test.go:351: OWNERSHIP submitted mutation isolated; 256 concurrent private decodes and admissions
+--- PASS: TestR3BOwnership (0.01s)
+=== RUN   TestR3BUnsupported
+    r3b_qualification_test.go:362: UNSUPPORTED 3 source classifications match reference
+--- PASS: TestR3BUnsupported (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	5.594s

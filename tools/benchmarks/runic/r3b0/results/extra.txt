@@ -1,0 +1,6 @@
+=== RUN   TestR3BExtra
+    r3b_extra_test.go:13: LAYOUT size=16 align=4: kind=0 reserved=2 A=4 B=8 span=12
+    r3b_extra_test.go:98: EXTRA 2410 malformed rejections, 2 cross-source stale controls, 6 unsupported/invalid classifications
+--- PASS: TestR3BExtra (0.04s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.051s

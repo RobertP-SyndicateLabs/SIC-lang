@@ -1,0 +1,175 @@
+package compiler
+
+import (
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"os"
+	"reflect"
+	"runtime"
+	"runtime/debug"
+	"strconv"
+	"testing"
+)
+
+func r3bSelected() []r3bFixture {
+	return r3bFixtures()[:7]
+}
+func r3bLayout(q r3bStream, p *r1Prepared) (int, int, int, int, int, int, int, int) {
+	ns := int(reflect.TypeOf(r1Node{}).Size())
+	rs := int(reflect.TypeOf(r3bRecord{}).Size())
+	ss := int(reflect.TypeOf(canonical.Span{}).Size())
+	cs := int(reflect.TypeOf(sicInteger{}).Size())
+	// Payload, including actual backing capacities, excluding slice headers,
+	// checked manuscript, strings (counted separately), wide limb backing.
+	orig := cap(p.plan.Code)*ns + cap(p.plan.Spans)*ss + cap(p.constants)*cs
+	small := cap(q.Code)*rs + cap(q.Spans)*ss + cap(q.Constants)*cs
+	literalBytes, lits := 0, 0
+	for _, op := range p.plan.Code {
+		if op.Op == r1Literal {
+			literalBytes += len(op.Literal)
+			lits++
+		}
+	}
+	return ns, rs, ss, cs, orig, small, literalBytes, lits
+}
+
+var r3bOrders = [6][3]int{{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}}
+
+func TestR3BTiming(t *testing.T) {
+	if os.Getenv("R3B_TIMING") != "1" {
+		t.Skip("explicit timing")
+	}
+	s, e := strconv.Atoi(os.Getenv("R3B_SESSION"))
+	if e != nil || s < 1 {
+		t.Fatal("session")
+	}
+	for _, c := range r3bSelected() {
+		m, p, q := r3bMustEncode(t, c.source)
+		got, e := r3bAdmit(c.source, "Compute", q)
+		if e != nil {
+			t.Fatal(e)
+		}
+		old, e := r3bGenericFull(c.source)
+		if e != nil {
+			t.Fatal(e)
+		}
+		actual, e := r3bDecode(got.stream)
+		if e != nil || !reflect.DeepEqual(actual, p) {
+			t.Fatal("precheck", e)
+		}
+		ns, rs, ss, cs, orig, small, lit, lits := r3bLayout(got.stream, old)
+		fmt.Printf("LAYOUT,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", s, c.name, len(p.Code), p.Slots, ns, rs, ss, cs, orig, small, lit, lits, cap(old.plan.Code), cap(old.plan.Spans))
+		phases := []string{"encode", "decode", "snapshot", "regeneration", "fidelity", "structural", "admit"}
+		full := []string{"generic-a", "generic-b", "compact-full"}
+		for block := 0; block < 7; block++ {
+			order := r3bOrders[(max(1, block)-1)%6]
+			if s%2 == 0 {
+				order = r3bOrders[5-(max(1, block)-1)%6]
+			}
+			lanes := []string{full[order[0]], full[order[1]], full[order[2]]}
+			for i := range phases {
+				lanes = append(lanes, phases[(i+block+s)%len(phases)])
+			}
+			for pos, l := range lanes {
+				b := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						switch l {
+						case "generic-a", "generic-b":
+							v, e := r3bGenericFull(c.source)
+							if e != nil || len(v.plan.Code) != len(p.Code) {
+								panic("generic full")
+							}
+						case "compact-full":
+							v, e := r3bFull(c.source)
+							if e != nil || len(v.stream.Code) != len(p.Code) {
+								panic("compact full")
+							}
+						case "encode":
+							v, e := r3bEncode(p)
+							if e != nil || len(v.Code) != len(p.Code) {
+								panic("encode")
+							}
+						case "decode":
+							v, e := r3bDecode(got.stream)
+							if e != nil || len(v.Code) != len(p.Code) {
+								panic("decode")
+							}
+						case "snapshot":
+							v, e := r3bSnapshot(q)
+							if e != nil || len(v.Code) != len(p.Code) {
+								panic("snapshot")
+							}
+						case "regeneration":
+							_, _, e := r1VerifyOwned(c.source, "Compute", actual)
+							if e != nil {
+								panic(e)
+							}
+						case "fidelity":
+							if e := r1Fidelity(c.source, "Compute", m, actual); e != nil {
+								panic(e)
+							}
+						case "structural":
+							if e := r1Structural(c.source, m, actual); e != nil {
+								panic(e)
+							}
+						case "admit":
+							v, e := r3bAdmit(c.source, "Compute", q)
+							if e != nil || len(v.stream.Code) != len(p.Code) {
+								panic("admit")
+							}
+						}
+					}
+				})
+				fmt.Printf("TIME,%d,%s,%d,%d,%s,%d,%.3f,%d,%d\n", s, c.name, block, pos, l, b.N, float64(b.T.Nanoseconds())/float64(b.N), b.AllocedBytesPerOp(), b.AllocsPerOp())
+			}
+		}
+		fmt.Printf("CELL timing %d %s\n", s, c.name)
+	}
+}
+func TestR3BMemory(t *testing.T) {
+	if os.Getenv("R3B_TIMING") != "1" {
+		t.Skip("explicit memory")
+	}
+	s, e := strconv.Atoi(os.Getenv("R3B_SESSION"))
+	if e != nil || s < 1 {
+		t.Fatal("session")
+	}
+	const batch = 64
+	for _, c := range r3bSelected() {
+		for block := 0; block < 4; block++ {
+			for k := 0; k < 2; k++ {
+				lane := []string{"generic", "compact"}[(k+block+s)%2]
+				roots := make([]any, batch)
+				prior := debug.SetGCPercent(-1)
+				// Disable automatic collection for a controlled unreclaimed HeapAlloc
+				// high-water proxy. This is not normal-GC peak live memory or RSS.
+				runtime.GC()
+				var a, b, z runtime.MemStats
+				runtime.ReadMemStats(&a)
+				for i := 0; i < batch; i++ {
+					if lane == "generic" {
+						v, e := r3bGenericFull(c.source)
+						if e != nil {
+							t.Fatal(e)
+						}
+						roots[i] = v
+					} else {
+						v, e := r3bFull(c.source)
+						if e != nil {
+							t.Fatal(e)
+						}
+						roots[i] = v
+					}
+				}
+				runtime.ReadMemStats(&b)
+				runtime.GC()
+				runtime.ReadMemStats(&z)
+				runtime.KeepAlive(roots)
+				debug.SetGCPercent(prior)
+				fmt.Printf("MEM,%d,%s,%d,%d,%s,%d,%d,%d,%d\n", s, c.name, block, k, lane, batch, int64(b.HeapAlloc)-int64(a.HeapAlloc), int64(z.HeapAlloc)-int64(a.HeapAlloc), b.TotalAlloc-a.TotalAlloc)
+			}
+		}
+		fmt.Printf("CELL memory %d %s\n", s, c.name)
+	}
+}

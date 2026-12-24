@@ -1,0 +1,8 @@
+=== RUN   TestR3BQualification
+    r3b_qualification_test.go:188: QUALIFICATION valid=60 all_kinds=23 format_rejections=30852 semantic_rejections=12237 independent_fidelity_rejections=12237 structural_reject=10743 structural_accept=1494 stale_source=60
+--- PASS: TestR3BQualification (35.61s)
+=== RUN   TestR3BOwnership
+    r3b_qualification_test.go:351: OWNERSHIP submitted mutation isolated; 256 concurrent private decodes and admissions
+--- PASS: TestR3BOwnership (0.04s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	36.665s
