@@ -1,0 +1,174 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/big"
+	"math/rand"
+	"os"
+	"strconv"
+	"testing"
+)
+
+var r2d4bOrders = [6][3]int{{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}}
+
+func r2d4bOrder(session, block int) [3]int {
+	if block == 0 {
+		return [3]int{0, 1, 2}
+	}
+	i := (block - 1) % 6
+	if session%2 == 0 {
+		i = 5 - i
+	}
+	return r2d4bOrders[i]
+}
+func r2d4bLane(c r2cCell, r r2cReady, lane int, fresh bool, ctx context.Context) r2cOutcome {
+	p := r.p
+	if fresh {
+		p = r2cFull(c.source)
+	}
+	switch lane {
+	case 0:
+		return r2cInvoke(c, p.work, p, ctx)
+	case 1:
+		return r2d4Invoke(c, p.work, p, ctx)
+	case 2:
+		return r2d4bInvoke(c, p.work, p, ctx)
+	default:
+		panic("lane")
+	}
+}
+func TestR2D4BTiming(t *testing.T) {
+	stage := os.Getenv("R2D4B_STAGE")
+	if stage == "" {
+		t.Skip("explicit timing")
+	}
+	session, e := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if e != nil || session < 1 {
+		t.Fatal("session")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	cells := r2d4Cells()
+	selected := map[string]map[int]bool{}
+	switch stage {
+	case "noise":
+		selected = map[string]map[int]bool{"counter": {512: true}, "wide": {512: true}}
+	case "focus":
+		selected = map[string]map[int]bool{"counter": {512: true, 10000: true}, "wide": {512: true, 10000: true}, "wide-negative": {512: true}, "wide65536": {512: true}}
+	case "matrix":
+		// Preselected before timing: all seven base workloads at two scales;
+		// intermediate crossover points, and extra widths.
+		for _, w := range []string{"counter", "accum", "conditional", "local", "nested", "wide", "empty-refusal"} {
+			selected[w] = map[int]bool{512: true, 10000: true}
+		}
+		for _, n := range []int{0, 25, 100, 300} {
+			selected["counter"][n] = true
+		}
+		for _, n := range []int{0, 25, 100} {
+			selected["nested"][n] = true
+		}
+		for _, w := range []string{"wide128", "wide4096", "wide65536", "wide-negative"} {
+			selected[w] = map[int]bool{512: true}
+		}
+	default:
+		t.Fatal("stage")
+	}
+	var chosen []r2cCell
+	for _, c := range cells {
+		if selected[c.name][c.n] {
+			chosen = append(chosen, c)
+		}
+	}
+	rng := rand.New(rand.NewSource(20261224 + int64(session)))
+	rng.Shuffle(len(chosen), func(i, j int) { chosen[i], chosen[j] = chosen[j], chosen[i] })
+	for _, c := range chosen {
+		r := r2cPrepare(c)
+		var span canonical.Span
+		if c.refuse {
+			span = r.canonical.Body[0].Span
+		}
+		for _, fresh := range []bool{false, true} {
+			for l := 0; l < 3; l++ {
+				r2cAssert(c, r2d4bLane(c, r, l, fresh, ctx), span)
+			}
+			for block := 0; block < 7; block++ {
+				for pos, l := range r2d4bOrder(session, block) {
+					actual := l
+					if stage == "noise" {
+						actual = 0
+					}
+					x := testing.Benchmark(func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							r2cAssert(c, r2d4bLane(c, r, actual, fresh, ctx), span)
+						}
+					})
+					fmt.Printf("ROW,%s,%d,%s,%d,%t,%d,%d,%d,%d,%.3f,%d,%d,%d,%d\n", stage, session, c.name, c.n, fresh, block, pos, l, x.N, float64(x.T.Nanoseconds())/float64(x.N), x.AllocedBytesPerOp(), x.AllocsPerOp(), c.steps, c.inner)
+				}
+			}
+		}
+		fmt.Printf("CELL %s %d %s %d\n", stage, session, c.name, c.n)
+	}
+}
+func TestR2D4BArithmeticTiming(t *testing.T) {
+	if os.Getenv("R2D4B_STAGE") != "kernel" {
+		t.Skip("explicit timing")
+	}
+	session, e := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if e != nil || session < 1 {
+		t.Fatal("session")
+	}
+	for _, c := range r2d4Pairs() {
+		x, y := r2d4Int(c.a), r2d4Int(c.b)
+		z := new(big.Int).Add(c.a, c.b)
+		refuse := z.BitLen() > sicIntegerMaxBits
+		var want sicInteger
+		if !refuse {
+			want = r2d4Int(z)
+		}
+		for block := 0; block < 7; block++ {
+			for pos, l := range r2d4bOrder(session, block) {
+				// Switch is outside timed iteration, not an artificial call on the common path.
+				r := testing.Benchmark(func(b *testing.B) {
+					var scratch r2d4Scratch
+					verify := func(got sicInteger, err error) {
+						if refuse {
+							if err != errIntegerLimit {
+								panic("refusal")
+							}
+						} else if err != nil || got.cmp(want) != 0 {
+							panic("result")
+						}
+					}
+					b.ReportAllocs()
+					switch l {
+					case 0:
+						for b.Loop() {
+							got, err := x.add(y)
+							verify(got, err)
+						}
+					case 1:
+						for b.Loop() {
+							got, err := scratch.add(x, y)
+							verify(got, err)
+						}
+					case 2:
+						for b.Loop() {
+							var got sicInteger
+							var err error
+							if (x.large == nil) != (y.large == nil) {
+								got, err = scratch.add(x, y)
+							} else {
+								got, err = x.add(y)
+							}
+							verify(got, err)
+						}
+					}
+				})
+				fmt.Printf("ARITH,%d,%s,%d,%d,%d,%d,%.3f,%d,%d\n", session, c.name, block, pos, l, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+	}
+}

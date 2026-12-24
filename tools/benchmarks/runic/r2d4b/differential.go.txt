@@ -1,0 +1,92 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func r2d4bRunSlots(p *r1Prepared, args []canonicalArgument, budget, at int, runic, main bool, trace func(string, int, bool, string)) (f r1Fingerprint) {
+	if main && p.plan.Source != sha256.Sum256([]byte(r1CaptureSource)) {
+		return r1Fingerprint{Error: "R.1 unsupported wrapper"}
+	}
+	if runic && !p.ordinary(args) {
+		return r1Fingerprint{Error: "R.1 unsupported input"}
+	}
+	ctx := &r1Cancellation{Context: context.Background(), at: at}
+	var out bytes.Buffer
+	e := &canonicalExecutor{name: "r1.sic", output: &out, lifetime: newExecutionLifetime(ctx), ownsCheckedTree: true, boundedSteps: true, stepAllowance: budget, works: map[string]*canonical.Undertaking{}}
+	e.r2SlotTrace = trace
+	e.r1Trace = func(kind string, span canonical.Span) {
+		f.Trace += fmt.Sprintf("%s:%d:%d;", kind, span.Start.Offset, span.End.Offset)
+	}
+	for i := range p.manuscript.Works {
+		w := &p.manuscript.Works[i]
+		e.works[w.Name] = w
+	}
+	if runic || main {
+		e.r1Body = func(e *canonicalExecutor, w *canonical.Undertaking, frame *canonicalFrame) canonicalResult {
+			if main && w.Name == "MAIN" {
+				return e.passage(w.Body, frame)
+			}
+			if w != p.work {
+				panic("unexpected R.1 boundary")
+			}
+			var result canonicalResult
+			if runic {
+				result = p.executeR2d4b(e, frame)
+			} else {
+				result = e.passage(w.Body, frame)
+			}
+			if main {
+				f.BodyPoll = ctx.n
+			}
+			return result
+		}
+	}
+	defer func() {
+		if v := recover(); v != nil {
+			if a, ok := v.(canonicalAbort); ok {
+				f.Error = fmt.Sprint(a.err)
+				f.Span = a.err.Span
+				f.Observation = a.err.observation != nil
+				f.Code = a.err.Code
+				f.Source = a.err.Source
+				f.CauseType = fmt.Sprintf("%T", a.err.Cause)
+				f.Cause = fmt.Sprint(a.err.Cause)
+				f.Cancelled = errors.Is(a.err.Cause, context.Canceled)
+				f.IntegerLimit = errors.Is(a.err.Cause, errIntegerLimit)
+				if a.err.observation != nil {
+					f.ObservationDetails = fmt.Sprintf("%d|%s|%s|%t", a.err.observation.origins, a.err.observation.started.UTC(), a.err.observation.expires.UTC(), a.err.observation.invalid)
+				}
+			} else {
+				panic(v)
+			}
+		}
+		f.Output = out.String()
+		f.Steps = e.steps
+		f.Polls = ctx.n
+		f.Calls = e.calls
+	}()
+	if main {
+		e.invoke(e.works["MAIN"], nil, e.works["MAIN"].Span)
+		return
+	}
+	result := e.invoke(p.work, args, p.work.Span)
+	if !result.returned {
+		panic("missing result")
+	}
+	n, ok := result.typedValue().asInteger()
+	if !ok {
+		panic("result domain")
+	}
+	f.Value = n.String()
+	if metadata := result.typedValue().observation; metadata != nil {
+		f.Observation = true
+		f.ObservationDetails = fmt.Sprintf("%d|%s|%s|%t", metadata.origins, metadata.started.UTC(), metadata.expires.UTC(), metadata.invalid)
+	}
+	return
+}

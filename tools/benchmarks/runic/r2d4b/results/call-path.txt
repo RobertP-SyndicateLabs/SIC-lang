@@ -1,0 +1,31 @@
+Original and wrapper call sites
+  r1_evaluate_test.go:197	0x8a0ea0		e8bb38eaff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.add(SB)
+  r2d4_evaluate_test.go:112	0x8c0b26		e855c8ffff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2d4Scratch).add(SB)
+Gated ADD comparison and branch destinations
+  r2d4b_evaluate_test.go:111	0x8cfadd		66813a4144			CMPW 0(DX), $0x4441
+  r2d4b_evaluate_test.go:111	0x8cfae2		0f8506070000			JNE 0x8d01ee
+  r2d4b_evaluate_test.go:111	0x8cfae8		807a0244			CMPB 0x2(DX), $0x44
+  r2d4b_evaluate_test.go:111	0x8cfaec		0f85fc060000			JNE 0x8d01ee
+  r2d4b_evaluate_test.go:112	0x8cfaf2		4d85ed				TESTQ R13, R13
+  r2d4b_evaluate_test.go:112	0x8cfaf5		0f95c2				SETNE DL
+  r2d4b_evaluate_test.go:112	0x8cfaf8		4d85ff				TESTQ R15, R15
+  r2d4b_evaluate_test.go:112	0x8cfafb		410f95c3			SETNE R11
+  r2d4b_evaluate_test.go:112	0x8cfaff		90				NOPL
+  r2d4b_evaluate_test.go:112	0x8cfb00		4138d3				CMPL R11, DL
+  r2d4b_evaluate_test.go:112	0x8cfb03		7420				JE 0x8cfb25
+  r2d4b_evaluate_test.go:113	0x8cfb05		488d842410020000		LEAQ 0x210(SP), AX
+  r2d4b_evaluate_test.go:113	0x8cfb0d		4c89c3				MOVQ R8, BX
+  r2d4b_evaluate_test.go:113	0x8cfb10		4c89e9				MOVQ R13, CX
+  r2d4b_evaluate_test.go:113	0x8cfb13		4c89e7				MOVQ R12, DI
+  r2d4b_evaluate_test.go:113	0x8cfb16		4c89fe				MOVQ R15, SI
+  r2d4b_evaluate_test.go:113	0x8cfb19		e862d8feff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2d4Scratch).add(SB)
+  r2d4b_evaluate_test.go:113	0x8cfb1e		6690				NOPW
+  r2d4b_evaluate_test.go:113	0x8cfb20		e97a010000			JMP 0x8cfc9f
+  r2d4b_evaluate_test.go:115	0x8cfb25		4c89c0				MOVQ R8, AX
+  r2d4b_evaluate_test.go:115	0x8cfb28		4c89eb				MOVQ R13, BX
+  r2d4b_evaluate_test.go:115	0x8cfb2b		4c89e1				MOVQ R12, CX
+  r2d4b_evaluate_test.go:115	0x8cfb2e		4c89ff				MOVQ R15, DI
+  r2d4b_evaluate_test.go:115	0x8cfb31		e82a4ce7ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.add(SB)
+  r2d4b_evaluate_test.go:115	0x8cfb36		e964010000			JMP 0x8cfc9f
+Wrapper fallback
+  r2d4_arithmetic_test.go:21	0x8bd411		e84a73e8ff		CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.add(SB)

@@ -1,0 +1,14 @@
+Focused Linux race qualification, separate crossover build overlay:
+go test -pgo=off -race -count=1 -v -run '^TestR2D4B(Concurrent|LiteralAndAliasing|Alternating)$' ./compiler
+
+=== RUN   TestR2D4BConcurrent
+    r2d4b_qualification_test.go:172: 256 concurrent/repeated invocation comparisons passed; shared wide input unchanged
+--- PASS: TestR2D4BConcurrent (0.06s)
+=== RUN   TestR2D4BLiteralAndAliasing
+    r2d4b_qualification_test.go:200: 64 shared prepared wide-literal/retained-binding invocations passed; literals unchanged
+--- PASS: TestR2D4BLiteralAndAliasing (0.01s)
+=== RUN   TestR2D4BAlternating
+    r2d4b_qualification_test.go:234: ALTERNATING 472 three-lane fingerprints including slot trace
+--- PASS: TestR2D4BAlternating (0.22s)
+PASS
+ok  github.com/RobertP-SyndicateLabs/SIC-lang/compiler 1.300s

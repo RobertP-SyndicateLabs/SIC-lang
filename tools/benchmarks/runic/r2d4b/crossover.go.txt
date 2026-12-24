@@ -1,0 +1,59 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/rand"
+	"os"
+	"strconv"
+	"testing"
+)
+
+// Four lanes, balanced positional rotations and reverse rotations. This is
+// a separate fresh-cost crossover experiment including CHECK for canonical.
+func TestR2D4BCrossover(t *testing.T) {
+	if os.Getenv("R2D4B_STAGE") != "crossover" {
+		t.Skip("explicit timing")
+	}
+	session, e := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if e != nil || session < 1 {
+		t.Fatal("session")
+	}
+	var cells []r2cCell
+	for _, c := range r2cCells() {
+		if (c.name == "counter" || c.name == "nested") && (c.n == 0 || c.n == 25 || c.n == 100 || c.n == 200 || c.n == 300 || c.n == 512) {
+			cells = append(cells, c)
+		}
+	}
+	rng := rand.New(rand.NewSource(20261226 + int64(session)))
+	rng.Shuffle(len(cells), func(i, j int) { cells[i], cells[j] = cells[j], cells[i] })
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	for _, c := range cells {
+		r := r2cPrepare(c)
+		for block := 0; block < 9; block++ {
+			for pos := 0; pos < 4; pos++ {
+				order := pos
+				if (block > 4) != (session%2 == 0) {
+					order = 3 - pos
+				}
+				lane := (order + block + session) % 4
+				x := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						var got r2cOutcome
+						if lane == 3 {
+							got = r2cLane(c, r, "canonical-fresh", ctx)
+						} else {
+							got = r2d4bLane(c, r, lane, true, ctx)
+						}
+						r2cAssert(c, got, canonical.Span{})
+					}
+				})
+				fmt.Printf("CROSS,%d,%s,%d,%d,%d,%d,%d,%.3f,%d,%d\n", session, c.name, c.n, block, pos, lane, x.N, float64(x.T.Nanoseconds())/float64(x.N), x.AllocedBytesPerOp(), x.AllocsPerOp())
+			}
+		}
+		fmt.Printf("CELL crossover %d %s %d\n", session, c.name, c.n)
+	}
+}

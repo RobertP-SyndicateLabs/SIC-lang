@@ -1,0 +1,21 @@
+R.2d4b scratch: /tmp/tmp.ITOrLiyWS5
+=== RUN   TestR2D4BArithmetic
+    r2d4b_qualification_test.go:90: ARITHMETIC 2425 independent big.Int oracle pairs, 68 ceiling refusals, 140 retained values unchanged
+--- PASS: TestR2D4BArithmetic (2.25s)
+=== RUN   TestR2D4BDifferential
+    r2d4b_qualification_test.go:147: DIFFERENTIAL 6297 exact fingerprints and ordered slot/mutation traces
+--- PASS: TestR2D4BDifferential (0.75s)
+=== RUN   TestR2D4BConcurrent
+    r2d4b_qualification_test.go:172: 256 concurrent/repeated invocation comparisons passed; shared wide input unchanged
+--- PASS: TestR2D4BConcurrent (0.03s)
+=== RUN   TestR2D4BLiteralAndAliasing
+    r2d4b_qualification_test.go:200: 64 shared prepared wide-literal/retained-binding invocations passed; literals unchanged
+--- PASS: TestR2D4BLiteralAndAliasing (0.00s)
+=== RUN   TestR2D4BAlternating
+    r2d4b_qualification_test.go:234: ALTERNATING 472 three-lane fingerprints including slot trace
+--- PASS: TestR2D4BAlternating (0.04s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.070s
+BINARY: /tmp/tmp.ITOrLiyWS5/r2d4b.test
+  r2d4b_evaluate_test.go:113	0x8cfb19		e862d8feff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2d4Scratch).add(SB)
+  r2d4b_evaluate_test.go:115	0x8cfb31		e82a4ce7ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.add(SB)
