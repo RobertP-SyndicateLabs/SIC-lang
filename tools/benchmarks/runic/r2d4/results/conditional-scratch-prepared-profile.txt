@@ -1,0 +1,117 @@
+=== RUN   TestR2D4Profile
+PROFILE conditional scratch-prepared 431 verified invocations (160012 steps each)
+--- PASS: TestR2D4Profile (2.00s)
+PASS
+
+=== cpu-flat ===
+File: r2d4.test
+Build ID: a5e10da9bcefa13d9b69dd90f2c6da93b42d96ed
+Type: cpu
+Time: 2026-12-23 19:47:47 EST
+Duration: 1.99s, Total samples = 1.98s (99.53%)
+Showing nodes accounting for 1.98s, 100% of 1.98s total
+Showing top 20 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+     1.31s 66.16% 66.16%      1.94s 97.98%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).executeR2d4
+     0.17s  8.59% 74.75%      0.36s 18.18%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+     0.12s  6.06% 80.81%      0.17s  8.59%  context.(*cancelCtx).Err
+     0.11s  5.56% 86.36%      0.37s 18.69%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     0.07s  3.54% 89.90%      0.07s  3.54%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).read (inline)
+     0.04s  2.02% 91.92%      0.04s  2.02%  sync/atomic.(*Value).Load (inline)
+     0.03s  1.52% 93.43%      0.20s 10.10%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executionLifetime.err (inline)
+     0.02s  1.01% 94.44%      0.02s  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult
+     0.02s  1.01% 95.45%      0.02s  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).executeR2d4.func2 (inline)
+     0.02s  1.01% 96.46%      0.02s  1.01%  runtime.asyncPreempt
+     0.01s  0.51% 96.97%      0.01s  0.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).executionStepLimit (inline)
+     0.01s  0.51% 97.47%      0.01s  0.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).bind (inline)
+     0.01s  0.51% 97.98%      0.01s  0.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2d4Scratch).add
+     0.01s  0.51% 98.48%      0.01s  0.51%  internal/runtime/maps.(*Iter).Init
+     0.01s  0.51% 98.99%      0.02s  1.01%  runtime.mallocgcSmallScanNoHeader
+     0.01s  0.51% 99.49%      0.01s  0.51%  runtime.memclrNoHeapPointers
+     0.01s  0.51%   100%      0.01s  0.51%  time.runtimeIsBubbled
+         0     0%   100%      1.96s 98.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke
+         0     0%   100%      1.96s 98.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%   100%      1.94s 97.98%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+
+=== cpu-cumulative ===
+File: r2d4.test
+Build ID: a5e10da9bcefa13d9b69dd90f2c6da93b42d96ed
+Type: cpu
+Time: 2026-12-23 19:47:47 EST
+Duration: 1.99s, Total samples = 1980ms (99.53%)
+Showing nodes accounting for 1910ms, 96.46% of 1980ms total
+Showing top 20 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     1980ms   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.TestR2D4Profile
+         0     0%     0%     1980ms   100%  testing.tRunner
+         0     0%     0%     1970ms 99.49%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Invoke
+         0     0%     0%     1970ms 99.49%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Lane
+         0     0%     0%     1960ms 98.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%     0%     1960ms 98.99%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%     0%     1950ms 98.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0%     0%     1940ms 97.98%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+    1310ms 66.16% 66.16%     1940ms 97.98%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).executeR2d4
+         0     0% 66.16%     1940ms 97.98%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Invoke.func1
+     110ms  5.56% 71.72%      370ms 18.69%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     170ms  8.59% 80.30%      360ms 18.18%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+      30ms  1.52% 81.82%      200ms 10.10%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executionLifetime.err (inline)
+     120ms  6.06% 87.88%      170ms  8.59%  context.(*cancelCtx).Err
+      70ms  3.54% 91.41%       70ms  3.54%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).read (inline)
+      40ms  2.02% 93.43%       40ms  2.02%  sync/atomic.(*Value).Load (inline)
+      20ms  1.01% 94.44%       20ms  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult
+      20ms  1.01% 95.45%       20ms  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).executeR2d4.func2 (inline)
+      20ms  1.01% 96.46%       20ms  1.01%  runtime.asyncPreempt
+         0     0% 96.46%       20ms  1.01%  runtime.mallocgc
+
+=== alloc-space ===
+File: r2d4.test
+Build ID: a5e10da9bcefa13d9b69dd90f2c6da93b42d96ed
+Type: alloc_space
+Time: 2026-12-23 19:47:49 EST
+Showing nodes accounting for 3112.95kB, 100% of 3112.95kB total
+Showing top 20 nodes out of 28
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 38.04% 38.04%  1184.27kB 38.04%  runtime/pprof.StartCPUProfile
+  902.59kB 28.99% 67.04%   902.59kB 28.99%  compress/flate.NewWriter (inline)
+     514kB 16.51% 83.55%      514kB 16.51%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit (inline)
+  512.09kB 16.45%   100%   512.09kB 16.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newCompactSigilTable (inline)
+         0     0%   100%   902.59kB 28.99%  compress/gzip.(*Writer).Write
+         0     0%   100%      514kB 16.51%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).scanSymbol
+         0     0%   100%      514kB 16.51%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Check
+         0     0%   100%      514kB 16.51%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Lex
+         0     0%   100%      514kB 16.51%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Parse
+         0     0%   100%   512.09kB 16.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%   100%   512.09kB 16.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%   100%  1026.09kB 32.96%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.TestR2D4Profile
+         0     0%   100%   512.09kB 16.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newCanonicalInvocationFrame
+         0     0%   100%      514kB 16.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2cChecked
+         0     0%   100%      514kB 16.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2cPrepare
+         0     0%   100%   512.09kB 16.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Invoke
+         0     0%   100%   512.09kB 16.45%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Lane
+         0     0%   100%  1184.27kB 38.04%  main.main
+         0     0%   100%  1184.27kB 38.04%  runtime.main
+         0     0%   100%   902.59kB 28.99%  runtime/pprof.(*profileBuilder).appendLocsForStack
+
+=== alloc-objects ===
+File: r2d4.test
+Build ID: a5e10da9bcefa13d9b69dd90f2c6da93b42d96ed
+Type: alloc_objects
+Time: 2026-12-23 19:47:49 EST
+Showing nodes accounting for 3107, 99.94% of 3109 total
+Dropped 13 nodes (cum <= 15)
+      flat  flat%   sum%        cum   cum%
+      2979 95.82% 95.82%       2979 95.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newCompactSigilTable (inline)
+       128  4.12% 99.94%        128  4.12%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit (inline)
+         0     0% 99.94%        128  4.12%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).scanSymbol
+         0     0% 99.94%        128  4.12%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Check
+         0     0% 99.94%        128  4.12%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Lex
+         0     0% 99.94%        128  4.12%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Parse
+         0     0% 99.94%       2979 95.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0% 99.94%       2979 95.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0% 99.94%       3107 99.94%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.TestR2D4Profile
+         0     0% 99.94%       2979 95.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.newCanonicalInvocationFrame
+         0     0% 99.94%        128  4.12%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2cChecked
+         0     0% 99.94%        128  4.12%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2cPrepare
+         0     0% 99.94%       2979 95.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Invoke
+         0     0% 99.94%       2979 95.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Lane
+         0     0% 99.94%       3107 99.94%  testing.tRunner

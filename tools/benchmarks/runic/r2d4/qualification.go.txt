@@ -1,0 +1,202 @@
+package compiler
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"math/big"
+	"math/rand"
+	"reflect"
+	"sync"
+	"testing"
+)
+
+func r2d4Int(v *big.Int) sicInteger {
+	x, e := integerFromBig(v)
+	if e != nil {
+		panic(e)
+	}
+	return x
+}
+func r2d4Power(bits int) *big.Int { return new(big.Int).Lsh(big.NewInt(1), uint(bits-1)) }
+func TestR2D4Arithmetic(t *testing.T) {
+	var scratch r2d4Scratch
+	vals := []*big.Int{big.NewInt(0), big.NewInt(1), big.NewInt(-1), big.NewInt(math.MaxInt64), big.NewInt(math.MinInt64)}
+	for _, bits := range []int{63, 64, 65, 128, 1024, 4096, 65536} {
+		x := r2d4Power(bits)
+		vals = append(vals, new(big.Int).Set(x), new(big.Int).Neg(x), new(big.Int).Sub(x, big.NewInt(1)), new(big.Int).Neg(new(big.Int).Sub(x, big.NewInt(1))))
+	}
+	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1))
+	vals = append(vals, max, new(big.Int).Neg(max))
+	count, refuse := 0, 0
+	var held []sicInteger
+	var expected []string
+	check := func(a, b *big.Int) {
+		t.Helper()
+		x, y := r2d4Int(a), r2d4Int(b)
+		want := new(big.Int).Add(a, b)
+		old, eo := x.add(y)
+		got, e := scratch.add(x, y)
+		if want.BitLen() > sicIntegerMaxBits {
+			if !errors.Is(e, errIntegerLimit) || !errors.Is(eo, errIntegerLimit) {
+				t.Fatal("ceiling refusal mismatch", e, eo)
+			}
+			refuse++
+		} else {
+			if e != nil || eo != nil || got.String() != want.String() || old.String() != want.String() {
+				t.Fatal("arithmetic mismatch")
+			}
+			if got.large != nil && (got.large == x.large || got.large == y.large || got.large == &scratch.small) {
+				t.Fatal("aliased result receiver")
+			}
+			// Retain sampled results across later scratch writes.
+			if count%17 == 0 {
+				held = append(held, got)
+				expected = append(expected, want.String())
+			}
+		}
+		if x.String() != a.String() || y.String() != b.String() {
+			t.Fatal("borrowed operand mutated")
+		}
+		count++
+	}
+	for _, a := range vals {
+		for _, b := range vals {
+			check(a, b)
+		}
+	}
+	rng := rand.New(rand.NewSource(20261224))
+	for i := 0; i < 1200; i++ {
+		bits := []int{64, 65, 128, 512, 1024, 4096, 65536}[i%7]
+		a := new(big.Int).Rand(rng, r2d4Power(bits))
+		a.SetBit(a, bits-1, 1)
+		if i%2 == 0 {
+			a.Neg(a)
+		}
+		b := big.NewInt(int64(rng.Uint64()))
+		if i%5 == 0 {
+			b = new(big.Int).Neg(new(big.Int).Set(a))
+		}
+		if i%3 == 0 {
+			check(b, a)
+		} else {
+			check(a, b)
+		}
+	}
+	for i, v := range held {
+		if v.String() != expected[i] {
+			t.Fatal("retained value mutated after scratch reuse", i)
+		}
+	}
+	t.Logf("ARITHMETIC %d independent big.Int oracle pairs, %d ceiling refusals, %d retained values unchanged", count, refuse, len(held))
+}
+func TestR2D4Differential(t *testing.T) {
+	count := 0
+	for _, c := range r2cCells() {
+		if c.n != 10 {
+			continue
+		}
+		p := r2cFull(c.source)
+		check := func(budget, at int) {
+			t.Helper()
+			var aEvents, bEvents []string
+			a := r2RunSlots(p, c.args, budget, at, true, false, func(kind string, slot int, live bool, value string) {
+				aEvents = append(aEvents, fmt.Sprintf("%s/%d/%t/%s", kind, slot, live, value))
+			})
+			b := r2d4RunSlots(p, c.args, budget, at, true, false, func(kind string, slot int, live bool, value string) {
+				bEvents = append(bEvents, fmt.Sprintf("%s/%d/%t/%s", kind, slot, live, value))
+			})
+			if a != b || !reflect.DeepEqual(aEvents, bEvents) {
+				t.Fatalf("differential drift %s budget=%d poll=%d", c.name, budget, at)
+			}
+			count++
+		}
+		f := r1Run(p, c.args, c.budget, 0, true, false)
+		check(c.budget, 0)
+		for i := 0; i <= f.Steps; i++ {
+			check(i, 0)
+		}
+		for i := 1; i <= f.Polls+1; i++ {
+			check(c.budget, i)
+			check(1, i)
+		}
+	}
+	// Actual failed addition at 65536-bit ceiling, with old binding preserved.
+	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1))
+	p := r2cFull(r1Source("SIGIL x AS INTEGER BE a\nx BECOMES x + b\nBESTOW x"))
+	args := r1Args(r2d4Int(max), integerFromInt64(1))
+	a, b := r1Run(p, args, 1000, 0, true, false), r2d4RunSlots(p, args, 1000, 0, true, false, nil)
+	if a != b || !b.IntegerLimit {
+		t.Fatal("wide mutation refusal drift", a, b)
+	}
+	for i := 0; i <= b.Polls+1; i++ {
+		if a, b := r1Run(p, args, 1000, i, true, false), r2d4RunSlots(p, args, 1000, i, true, false, nil); a != b {
+			t.Fatal("wide cancel drift")
+		}
+		count++
+	}
+	// Caller capture and lifetime checkpoint, retained original semantic wrapper.
+	p = r2cFull(r1CaptureSource)
+	args = r1Args(integerFromInt64(3), integerFromInt64(5))
+	f := r1Run(p, args, 1000, 0, true, true)
+	for i := 0; i <= f.Polls+1; i++ {
+		if a, b := r1Run(p, args, 1000, i, true, true), r2d4RunSlots(p, args, 1000, i, true, true, nil); a != b {
+			t.Fatal("caller capture drift")
+		}
+		count++
+	}
+	t.Logf("DIFFERENTIAL %d exact fingerprints and ordered slot/mutation traces", count)
+}
+
+func TestR2D4Concurrent(t *testing.T) {
+	p := r2cFull(r1Source(r2cWide))
+	wide := r2d4Int(r2d4Power(1024))
+	before := wide.String()
+	var wg sync.WaitGroup
+	for k := 0; k < 64; k++ {
+		wg.Add(1)
+		go func(k int) {
+			defer wg.Done()
+			args := r1Args(wide, integerFromInt64(int64(k%7)))
+			for j := 0; j < 4; j++ {
+				a, b := r1Run(p, args, 10000, 0, true, false), r2d4RunSlots(p, args, 10000, 0, true, false, nil)
+				if a != b {
+					t.Errorf("concurrent mismatch %d", k)
+				}
+			}
+		}(k)
+	}
+	wg.Wait()
+	if wide.String() != before {
+		t.Fatal("shared input mutated")
+	}
+	t.Log("256 concurrent/repeated invocation comparisons passed; shared wide input unchanged")
+}
+
+func TestR2D4LiteralAndAliasing(t *testing.T) {
+	src := r1Source("SIGIL x AS INTEGER BE 9223372036854775808\nSIGIL y AS INTEGER BE x\nREPEAT WHILE a < b:\nx BECOMES x + 1\na BECOMES a + 1\nCEASE REPEAT\nBESTOW x - y")
+	p := r2cFull(src)
+	before := make([]string, len(p.constants))
+	for i, c := range p.constants {
+		before[i] = c.String()
+	}
+	var wg sync.WaitGroup
+	for i := 0; i < 64; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			args := r1Args(integerFromInt64(0), integerFromInt64(int64(i%9)))
+			a, b := r1Run(p, args, 10000, 0, true, false), r2d4RunSlots(p, args, 10000, 0, true, false, nil)
+			if a != b || b.Value != fmt.Sprint(i%9) {
+				t.Errorf("independently retained slot alias drift %d", i)
+			}
+		}(i)
+	}
+	wg.Wait()
+	for i, c := range p.constants {
+		if c.String() != before[i] {
+			t.Fatal("prepared constant changed", i)
+		}
+	}
+	t.Log("64 shared prepared wide-literal/retained-binding invocations passed; literals unchanged")
+}

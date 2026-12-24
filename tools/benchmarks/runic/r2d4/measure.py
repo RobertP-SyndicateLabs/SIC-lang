@@ -1,0 +1,78 @@
+import csv, os, statistics as st, subprocess, sys
+from pathlib import Path
+binary, output, cpu_arg=sys.argv[1:]
+out=Path(output);out.mkdir(parents=True,exist_ok=False)
+allowed=sorted(os.sched_getaffinity(0))
+cpus=[allowed[0],allowed[-1]] if cpu_arg=="auto" else list(map(int,cpu_arg.split(",")))
+if len(cpus)!=2 or len(set(cpus))!=2 or not set(cpus)<=set(allowed):raise SystemExit("two allowed CPUs required")
+names=["counter","accum","conditional","local","nested","wide","empty-refusal"]
+counts=[0,10,25,50,100,200,300,512,10000]
+lanes=["canonical-prepared","runic-prepared","canonical-fresh","runic-fresh","shadow","scratch-prepared","scratch-fresh","scratch-shadow"]
+cells=[(w,n) for w in names for n in counts if w in ("counter","wide") or n in (0,512,10000) or (w=="nested" and n in (25,100))]
+extra=["wide128","wide4096","wide65536","wide-negative"]
+cells += [(w,n) for w in extra for n in (100,512)]
+arith=["small","promotion","wide64-demote","wide65-mixed","wide128-mixed","wide1024-mixed","wide1024-negative","wide4096-mixed","wide65536-mixed","wide-wide","wide-cancel","wide-overflow"]
+(out/"host.txt").write_text(subprocess.check_output(["uname","-sm"],text=True)+next(x for x in Path("/proc/cpuinfo").read_text().splitlines() if x.startswith("model name"))+"\n"+f"CPUs {cpus}, GOMAXPROCS=1, Go 1.26.4, PGO off; 50ms arithmetic (6 blocks), 35ms matrix (4 blocks), first discarded\n")
+rows=[]; audits=[]
+def run(cpu,pattern,session,benchtime):
+    env={**os.environ,"GOMAXPROCS":"1","R2D4_MATRIX":"1","R2C_SESSION":str(session)}
+    command=["taskset","-c",str(cpu),binary,"-test.run=^"+pattern+"$","-test.v","-test.count=1","-test.benchtime="+benchtime,"-test.timeout=20m"]
+    with subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env=env,bufsize=1) as p:
+        log=[]
+        for line in p.stdout:
+            log.append(line)
+            if line.startswith(("CELL ","panic:","--- FAIL")):print(line.rstrip(),flush=True)
+        if p.wait():raise RuntimeError("".join(log))
+    return log
+for s,cpu in enumerate(cpus,1):
+    for l in run(cpu,"TestR2D4ArithmeticTiming",s,"50ms"):
+        if l.startswith("ARITH,"):
+            x=l.strip().split(",")[1:]
+            audits.append([int(x[0]),cpu,x[1],int(x[2]),x[3],int(x[4]),float(x[5]),int(x[6]),int(x[7])])
+    print("Arithmetic session",s,"complete",flush=True)
+    for l in run(cpu,"TestR2D4Matrix",s,"35ms"):
+        if l.startswith("ROW,"):
+            x=l.strip().split(",")[1:]
+            rows.append([int(x[0]),cpu,x[1],*map(int,x[2:8]),x[8],int(x[9]),float(x[10]),int(x[11]),int(x[12])])
+def write(name,header,data):
+    with (out/name).open("w",newline="") as f:
+        w=csv.writer(f,lineterminator="\n");w.writerow(header);w.writerows(data)
+idx={(r[0],r[2],r[3],r[8],r[9]):r for r in rows}
+expected={(s,w,n,b,l) for s in (1,2) for w,n in cells for b in range(4) for l in lanes}
+assert len(rows)==len(expected) and set(idx)==expected
+ai={(r[0],r[2],r[3],r[4]):r for r in audits}
+ae={(s,w,b,l) for s in (1,2) for w in arith for b in range(6) for l in ("original","scratch")}
+assert len(audits)==len(ae) and set(ai)==ae
+write("arithmetic-raw.csv",["session","cpu","workload","block","lane","N","ns_op","B_op","allocs_op"],audits)
+def summary(x,y,t,b,a,mid):
+    ratio=[p[t]/q[t] for p,q in zip(x,y)]; m=st.median(ratio)
+    return [st.median(p[t] for p in x),st.median(q[t] for q in y),m,min(ratio),max(ratio),sum(r>1 for r in ratio),len(ratio),st.median(ratio[:mid]),st.median(ratio[mid:]),st.median(p[b] for p in x),st.median(q[b] for q in y),st.median(p[a] for p in x),st.median(q[a] for q in y)]
+hdr=["base_ns","candidate_ns","paired_ratio","min_ratio","max_ratio","wins","pairs","session1","session2","base_B","candidate_B","base_allocs","candidate_allocs"]
+a=[]
+for w in arith:
+    x,y=zip(*[(ai[s,w,b,"original"],ai[s,w,b,"scratch"]) for s in (1,2) for b in range(1,6)])
+    a.append([w,*summary(x,y,6,7,8,5)])
+write("arithmetic-summary.csv",["workload",*hdr],a)
+for w in names+extra:
+    selected=[r for r in rows if r[2]==w]
+    # Split larger per-workload datasets for practical source review.
+    for s in (1,2):
+        write(f"raw-{w}-{s}.csv",["session","cpu","workload","n","outer","inner","budget","steps","block","lane","N","ns_op","B_op","allocs_op"],[r for r in selected if r[0]==s])
+ss=[]
+for w,n in cells:
+    for base,alt in [("canonical-prepared","runic-prepared"),("canonical-prepared","scratch-prepared"),("runic-prepared","scratch-prepared"),("canonical-fresh","runic-fresh"),("canonical-fresh","scratch-fresh"),("runic-fresh","scratch-fresh"),("canonical-fresh","shadow"),("canonical-fresh","scratch-shadow"),("shadow","scratch-shadow")]:
+        x,y=zip(*[(idx[s,w,n,b,base],idx[s,w,n,b,alt]) for s in (1,2) for b in range(1,4)])
+        ss.append([w,n,base,alt,*summary(x,y,11,12,13,3)])
+write("matrix-summary.csv",["workload","n","base","candidate",*hdr],ss)
+print(f"Validated {len(audits)} arithmetic and {len(rows)} matrix rows, {len(cells)} cells.",flush=True)
+
+for w in names:
+    for lane in ("runic-prepared","scratch-prepared"):
+        cp=out/f"{w}-{lane}.cpu.pb.gz"; mp=out/f"{w}-{lane}.mem.pb.gz"
+        log=subprocess.check_output(["taskset","-c",str(cpus[0]),binary,"-test.run=^TestR2D4Profile$","-test.v","-test.count=1","-test.cpuprofile="+str(cp),"-test.memprofile="+str(mp)],text=True,env={**os.environ,"GOMAXPROCS":"1","R2D4_PROFILE":w,"R2D4_PROFILE_LANE":lane})
+        sections=[log]
+        for mode,opt,file in [("cpu-flat",[],cp),("cpu-cumulative",["-cum"],cp),("alloc-space",["-alloc_space"],mp),("alloc-objects",["-alloc_objects"],mp)]:
+            top=subprocess.check_output(["go","tool","pprof","-top","-nodecount=20",*opt,binary,str(file)],text=True,stderr=subprocess.STDOUT)
+            sections.append("=== "+mode+" ===\n"+top)
+        (out/f"{w}-{lane}-profile.txt").write_text("\n".join(sections))
+        print("Profile",w,lane,"complete",flush=True)

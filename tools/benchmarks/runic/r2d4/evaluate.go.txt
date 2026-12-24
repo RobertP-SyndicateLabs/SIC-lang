@@ -1,0 +1,143 @@
+package compiler
+
+import (
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func (p *r1Prepared) executeR2d4(e *canonicalExecutor, frame *canonicalFrame) canonicalResult {
+	var scratch r2d4Scratch
+	slots := make([]r2Slot, p.plan.Slots)
+	if e.r2SlotTrace != nil {
+		defer func() {
+			for i, s := range slots {
+				e.r2SlotTrace("exit-snapshot", i, s.live, s.value.String())
+			}
+		}()
+	}
+	for i, param := range p.work.Parameters {
+		entry, ok, protected := readSigilBinding(frame.sigils, param.Name)
+		if !ok || protected || entry.canonical == nil || entry.canonical.observation != nil {
+			panic("R.1 adapter invariant")
+		}
+		n, ok := entry.canonical.asInteger()
+		if !ok {
+			panic("R.1 adapter domain")
+		}
+		slots[i].bind(n)
+	}
+	stack := make([]sicInteger, 0, 16)
+	pop := func() sicInteger { v := stack[len(stack)-1]; stack = stack[:len(stack)-1]; return v }
+	var condition bool
+	pending := -1
+	var pendingSpan canonical.Span
+	if e.r1Trace != nil {
+		defer func() {
+			if pending >= 0 {
+				e.r1Trace("mutation-aborted:"+slots[pending].read().String(), pendingSpan)
+			}
+		}()
+	}
+
+	for pc := 0; pc < len(p.plan.Code); pc++ {
+		op, span := p.plan.Code[pc], p.plan.Spans[pc]
+		switch op.Op {
+		case r1Charge:
+			e.charge(1, span)
+		case r1Poll:
+			e.checkLifetime(span)
+		case r1History:
+			e.checkObservationPublication(span)
+		case r1Literal:
+			stack = append(stack, p.constants[pc])
+		case r1Load:
+			stack = append(stack, slots[op.Slot].read())
+		case r1Bind:
+			slots[op.Slot].bind(pop())
+			if e.r2SlotTrace != nil {
+				s := slots[op.Slot]
+				e.r2SlotTrace("bind", op.Slot, s.live, s.value.String())
+			}
+		case r2ScopeExit:
+			for i := op.Slot; i < op.Target; i++ {
+				slots[i].invalidate()
+				if e.r2SlotTrace != nil {
+					s := slots[i]
+					e.r2SlotTrace("clear", i, s.live, s.value.String())
+				}
+			}
+		case r2Back:
+			pc = op.Target - 1
+		case r2MutationBegin:
+			slots[op.Slot].read()
+			if e.r1Trace != nil {
+				pending, pendingSpan = op.Slot, span
+				e.r1Trace("mutation-before:"+slots[op.Slot].read().String(), span)
+			}
+		case r2MutationCommit:
+			next := pop()
+			if e.r1Trace != nil {
+				e.r1Trace("mutation-gate:"+slots[op.Slot].read().String(), span)
+			}
+			// Match publishComputedMutation's uncharged lifetime checkpoint.
+			// No assignment occurs on expression error or cancellation here.
+			if err := e.lifetime.err(); err != nil {
+				e.fail("C1-R018", span, err)
+			}
+			slots[op.Slot].replace(next)
+			if e.r1Trace != nil {
+				pending = -1
+				e.r1Trace("mutation-published:"+next.String(), span)
+			}
+		case r1Jump:
+			pc = op.Target - 1
+		case r1JumpFalse:
+			if !condition {
+				pc = op.Target - 1
+			}
+		case r1Return:
+			value := valueFromInteger(pop())
+			e.checkValueObservationPublication(span, value)
+			return typedExecutionReturn(value)
+		case r1Op(canonical.OpNegate):
+			n, err := pop().neg()
+			v := e.integerResult(n, err, span)
+			stack = append(stack, v.i)
+		default:
+			right, left := pop(), pop()
+			var n sicInteger
+			var err error
+			switch op.Op {
+			case r1Op(canonical.OpAdd):
+				n, err = scratch.add(left, right)
+			case r1Op(canonical.OpSubtract):
+				n, err = left.sub(right)
+			case r1Op(canonical.OpMultiply):
+				n, err = left.mul(right)
+			case r1Op(canonical.OpEqual):
+				condition = left.cmp(right) == 0
+				continue
+			case r1Op(canonical.OpNotEqual):
+				condition = left.cmp(right) != 0
+				continue
+			case r1Op(canonical.OpLess):
+				condition = left.cmp(right) < 0
+				continue
+			case r1Op(canonical.OpLessEqual):
+				condition = left.cmp(right) <= 0
+				continue
+			case r1Op(canonical.OpGreater):
+				condition = left.cmp(right) > 0
+				continue
+			case r1Op(canonical.OpGreaterEqual):
+				condition = left.cmp(right) >= 0
+				continue
+			default:
+				panic(fmt.Sprintf("unverified R.1 operation %s", op.Op))
+			}
+			v := e.integerResult(n, err, span)
+			stack = append(stack, v.i)
+		}
+	}
+	return canonicalResult{}
+}

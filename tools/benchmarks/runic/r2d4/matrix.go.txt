@@ -1,0 +1,237 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math"
+	"math/big"
+	"math/rand"
+	"os"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func r2d4Cells() []r2cCell {
+	var cells []r2cCell
+	for _, c := range r2cCells() {
+		if c.n == 0 || c.n == 512 || c.n == 10000 || c.name == "counter" || c.name == "wide" || (c.name == "nested" && (c.n == 25 || c.n == 100)) {
+			cells = append(cells, c)
+		}
+		if c.name == "wide" && (c.n == 100 || c.n == 512) {
+			for _, spec := range []struct {
+				name     string
+				bits     int
+				negative bool
+			}{{"wide128", 128, false}, {"wide4096", 4096, false}, {"wide65536", 65536, false}, {"wide-negative", 1024, true}} {
+				cc := c
+				cc.name = spec.name
+				seed := r2d4Power(spec.bits)
+				if spec.negative {
+					seed.Neg(seed)
+				}
+				cc.args = r1Args(r2d4Int(seed), integerFromInt64(int64(c.n)))
+				N := int64(c.n)
+				cc.want = r2d4Int(new(big.Int).Add(seed, big.NewInt(N*(N+1)/2)))
+				cells = append(cells, cc)
+			}
+		}
+	}
+	return cells
+}
+func r2d4Lane(c r2cCell, r r2cReady, lane string, ctx context.Context) r2cOutcome {
+	switch lane {
+	case "scratch-prepared":
+		return r2d4Invoke(c, r.p.work, r.p, ctx)
+	case "scratch-fresh":
+		p := r2cFull(c.source)
+		return r2d4Invoke(c, p.work, p, ctx)
+	case "scratch-shadow":
+		p, e := r1ShadowPrepare(c.source, "Compute", r.ref)
+		if e != nil {
+			panic(e)
+		}
+		if e = r1Structural(c.source, p.manuscript, p.plan); e != nil {
+			panic(e)
+		}
+		return r2d4Invoke(c, p.work, p, ctx)
+	default:
+		return r2cLane(c, r, lane, ctx)
+	}
+}
+func TestR2D4Matrix(t *testing.T) {
+	if os.Getenv("R2D4_MATRIX") != "1" {
+		t.Skip("explicit timing only")
+	}
+	session, e := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if e != nil || session < 1 {
+		t.Fatal("session")
+	}
+	cells := r2d4Cells()
+	rng := rand.New(rand.NewSource(20261224 + int64(session)))
+	rng.Shuffle(len(cells), func(i, j int) { cells[i], cells[j] = cells[j], cells[i] })
+	lanes := []string{"canonical-prepared", "runic-prepared", "canonical-fresh", "runic-fresh", "shadow", "scratch-prepared", "scratch-fresh", "scratch-shadow"}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	for _, c := range cells {
+		ready := r2cPrepare(c)
+		var span canonical.Span
+		if c.refuse {
+			span = ready.canonical.Body[0].Span
+		}
+		for _, l := range lanes {
+			r2cAssert(c, r2d4Lane(c, ready, l, ctx), span)
+		}
+		for block := 0; block < 4; block++ {
+			for i := range lanes {
+				pos := i
+				if session%2 == 0 {
+					pos = len(lanes) - 1 - i
+				}
+				l := lanes[(pos+block+session)%len(lanes)]
+				x := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						r2cAssert(c, r2d4Lane(c, ready, l, ctx), span)
+					}
+				})
+				fmt.Printf("ROW,%d,%s,%d,%d,%d,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, c.name, c.n, c.outer, c.inner, c.budget, c.steps, block, l, x.N, float64(x.T.Nanoseconds())/float64(x.N), x.AllocedBytesPerOp(), x.AllocsPerOp())
+			}
+		}
+		fmt.Printf("CELL session=%d workload=%s n=%d complete\n", session, c.name, c.n)
+	}
+}
+
+type r2d4Pair struct {
+	name string
+	a, b *big.Int
+}
+
+func r2d4Pairs() []r2d4Pair {
+	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1))
+	return []r2d4Pair{
+		{"small", big.NewInt(2), big.NewInt(3)}, {"promotion", big.NewInt(math.MaxInt64), big.NewInt(1)},
+		{"wide64-demote", r2d4Power(64), big.NewInt(-1)}, {"wide65-mixed", r2d4Power(65), big.NewInt(math.MinInt64)},
+		{"wide128-mixed", r2d4Power(128), big.NewInt(17)}, {"wide1024-mixed", r2d4Power(1024), big.NewInt(17)},
+		{"wide1024-negative", big.NewInt(-17), new(big.Int).Neg(r2d4Power(1024))},
+		{"wide4096-mixed", r2d4Power(4096), big.NewInt(17)}, {"wide65536-mixed", r2d4Power(65536), big.NewInt(17)},
+		{"wide-wide", r2d4Power(1024), r2d4Power(1024)}, {"wide-cancel", r2d4Power(1024), new(big.Int).Neg(r2d4Power(1024))},
+		{"wide-overflow", max, big.NewInt(1)},
+	}
+}
+func TestR2D4ArithmeticTiming(t *testing.T) {
+	if os.Getenv("R2D4_MATRIX") != "1" {
+		t.Skip("explicit arithmetic timing")
+	}
+	session, e := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if e != nil || session < 1 {
+		t.Fatal("session")
+	}
+	for _, c := range r2d4Pairs() {
+		x, y := r2d4Int(c.a), r2d4Int(c.b)
+		z := new(big.Int).Add(c.a, c.b)
+		refuse := z.BitLen() > sicIntegerMaxBits
+		var want sicInteger
+		if !refuse {
+			want = r2d4Int(z)
+		}
+		for block := 0; block < 6; block++ {
+			for k := 0; k < 2; k++ {
+				lane := []string{"original", "scratch"}[(k+block+session)%2]
+				r := testing.Benchmark(func(b *testing.B) {
+					var scratch r2d4Scratch // reused only within this sustained kernel, full route includes initialization.
+					b.ReportAllocs()
+					for b.Loop() {
+						var got sicInteger
+						var err error
+						if lane == "original" {
+							got, err = x.add(y)
+						} else {
+							got, err = scratch.add(x, y)
+						}
+						if refuse {
+							if err != errIntegerLimit {
+								panic("unexpected refusal")
+							}
+						} else if err != nil || got.cmp(want) != 0 {
+							panic("oracle mismatch")
+						}
+					}
+				})
+				fmt.Printf("ARITH,%d,%s,%d,%s,%d,%.3f,%d,%d\n", session, c.name, block, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+	}
+}
+func TestR2D4Profile(t *testing.T) {
+	name := os.Getenv("R2D4_PROFILE")
+	if name == "" {
+		t.Skip("explicit profile")
+	}
+	lane := os.Getenv("R2D4_PROFILE_LANE")
+	for _, c := range r2d4Cells() {
+		if c.name != name || c.n != 10000 {
+			continue
+		}
+		r := r2cPrepare(c)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		var span canonical.Span
+		if c.refuse {
+			span = r.canonical.Body[0].Span
+		}
+		start := time.Now()
+		n := 0
+		for time.Since(start) < 2*time.Second {
+			r2cAssert(c, r2d4Lane(c, r, lane, ctx), span)
+			n++
+		}
+		fmt.Printf("PROFILE %s %s %d verified invocations (%d steps each)\n", name, lane, n, c.steps)
+		return
+	}
+	t.Fatal("unknown profile")
+}
+
+// Selected after primary matrix, reported independently, not pooled.
+func TestR2D4Confirm(t *testing.T) {
+	if os.Getenv("R2D4_MATRIX") != "1" {
+		t.Skip("explicit confirmation")
+	}
+	session, e := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if e != nil || session < 1 {
+		t.Fatal("session")
+	}
+	chosen := map[string]map[int]bool{"counter": {512: true, 10000: true}, "conditional": {10000: true}, "local": {512: true}, "wide": {512: true, 10000: true}, "wide65536": {512: true}, "wide-negative": {512: true}}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	lanes := []string{"runic-prepared", "scratch-prepared", "runic-fresh", "scratch-fresh"}
+	cells := r2d4Cells()
+	sel := cells[:0]
+	for _, c := range cells {
+		if chosen[c.name][c.n] {
+			sel = append(sel, c)
+		}
+	}
+	rng := rand.New(rand.NewSource(20261225 + int64(session)))
+	rng.Shuffle(len(sel), func(i, j int) { sel[i], sel[j] = sel[j], sel[i] })
+	for _, c := range sel {
+		r := r2cPrepare(c)
+		for block := 0; block < 6; block++ {
+			for k := range lanes {
+				pos := k
+				if session%2 == 0 {
+					pos = len(lanes) - 1 - k
+				}
+				lane := lanes[(pos+block+session)%len(lanes)]
+				x := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						r2cAssert(c, r2d4Lane(c, r, lane, ctx), canonical.Span{})
+					}
+				})
+				fmt.Printf("CONFIRM,%d,%s,%d,%d,%s,%d,%.3f,%d,%d\n", session, c.name, c.n, block, lane, x.N, float64(x.T.Nanoseconds())/float64(x.N), x.AllocedBytesPerOp(), x.AllocsPerOp())
+			}
+		}
+	}
+}

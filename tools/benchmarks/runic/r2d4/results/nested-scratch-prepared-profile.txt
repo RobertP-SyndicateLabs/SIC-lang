@@ -1,0 +1,115 @@
+=== RUN   TestR2D4Profile
+PROFILE nested scratch-prepared 98 verified invocations (750012 steps each)
+--- PASS: TestR2D4Profile (2.01s)
+PASS
+
+=== cpu-flat ===
+File: r2d4.test
+Build ID: a5e10da9bcefa13d9b69dd90f2c6da93b42d96ed
+Type: cpu
+Time: 2026-12-23 19:47:57 EST
+Duration: 2s, Total samples = 1.99s (99.40%)
+Showing nodes accounting for 1.99s, 100% of 1.99s total
+Showing top 20 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+     1.49s 74.87% 74.87%      1.98s 99.50%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).executeR2d4
+     0.10s  5.03% 79.90%      0.14s  7.04%  context.(*cancelCtx).Err
+     0.09s  4.52% 84.42%      0.25s 12.56%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+     0.07s  3.52% 87.94%      0.28s 14.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     0.04s  2.01% 89.95%      0.04s  2.01%  sync/atomic.(*Value).Load (inline)
+     0.03s  1.51% 91.46%      0.03s  1.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).executionStepLimit (inline)
+     0.03s  1.51% 92.96%      0.17s  8.54%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executionLifetime.err (inline)
+     0.02s  1.01% 93.97%      0.02s  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult
+     0.02s  1.01% 94.97%      0.02s  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).executeR2d4.func2 (inline)
+     0.02s  1.01% 95.98%      0.02s  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).invalidate (inline)
+     0.02s  1.01% 96.98%      0.02s  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).read (inline)
+     0.01s   0.5% 97.49%      0.01s   0.5%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).bind (inline)
+     0.01s   0.5% 97.99%      0.01s   0.5%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).replace (inline)
+     0.01s   0.5% 98.49%      0.01s   0.5%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2d4Scratch).add
+     0.01s   0.5% 98.99%      0.01s   0.5%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.sub
+     0.01s   0.5% 99.50%      0.01s   0.5%  runtime.(*mcache).refill
+     0.01s   0.5%   100%      0.01s   0.5%  runtime.asyncPreempt
+         0     0%   100%      1.99s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke
+         0     0%   100%      1.99s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%   100%      1.98s 99.50%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+
+=== cpu-cumulative ===
+File: r2d4.test
+Build ID: a5e10da9bcefa13d9b69dd90f2c6da93b42d96ed
+Type: cpu
+Time: 2026-12-23 19:47:57 EST
+Duration: 2s, Total samples = 1990ms (99.40%)
+Showing nodes accounting for 1930ms, 96.98% of 1990ms total
+Showing top 20 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     1990ms   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%     0%     1990ms   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%     0%     1990ms   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.TestR2D4Profile
+         0     0%     0%     1990ms   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Invoke
+         0     0%     0%     1990ms   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Lane
+         0     0%     0%     1990ms   100%  testing.tRunner
+         0     0%     0%     1980ms 99.50%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+    1490ms 74.87% 74.87%     1980ms 99.50%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).executeR2d4
+         0     0% 74.87%     1980ms 99.50%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0% 74.87%     1980ms 99.50%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2d4Invoke.func1
+      70ms  3.52% 78.39%      280ms 14.07%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+      90ms  4.52% 82.91%      250ms 12.56%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+      30ms  1.51% 84.42%      170ms  8.54%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executionLifetime.err (inline)
+     100ms  5.03% 89.45%      140ms  7.04%  context.(*cancelCtx).Err
+      40ms  2.01% 91.46%       40ms  2.01%  sync/atomic.(*Value).Load (inline)
+      30ms  1.51% 92.96%       30ms  1.51%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).executionStepLimit (inline)
+      20ms  1.01% 93.97%       20ms  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult
+      20ms  1.01% 94.97%       20ms  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).executeR2d4.func2 (inline)
+      20ms  1.01% 95.98%       20ms  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).invalidate (inline)
+      20ms  1.01% 96.98%       20ms  1.01%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).read (inline)
+
+=== alloc-space ===
+File: r2d4.test
+Build ID: a5e10da9bcefa13d9b69dd90f2c6da93b42d96ed
+Type: alloc_space
+Time: 2026-12-23 19:47:59 EST
+Showing nodes accounting for 3694.83kB, 100% of 3694.83kB total
+Showing top 20 nodes out of 25
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 32.05% 32.05%  1184.27kB 32.05%  runtime/pprof.StartCPUProfile
+  902.59kB 24.43% 56.48%  1485.59kB 40.21%  compress/flate.NewWriter (inline)
+  583.01kB 15.78% 72.26%   583.01kB 15.78%  compress/flate.newDeflateFast (inline)
+  512.69kB 13.88% 86.14%   512.69kB 13.88%  regexp/syntax.(*compiler).inst (inline)
+  512.28kB 13.86%   100%  1024.97kB 27.74%  testing.runTests
+         0     0%   100%   583.01kB 15.78%  compress/flate.(*compressor).init
+         0     0%   100%  1485.59kB 40.21%  compress/gzip.(*Writer).Write
+         0     0%   100%  2209.24kB 59.79%  main.main
+         0     0%   100%   512.69kB 13.88%  regexp.Compile (inline)
+         0     0%   100%   512.69kB 13.88%  regexp.compile
+         0     0%   100%   512.69kB 13.88%  regexp/syntax.(*compiler).compile
+         0     0%   100%   512.69kB 13.88%  regexp/syntax.(*compiler).empty (inline)
+         0     0%   100%   512.69kB 13.88%  regexp/syntax.Compile
+         0     0%   100%  2209.24kB 59.79%  runtime.main
+         0     0%   100%  1485.59kB 40.21%  runtime/pprof.(*profileBuilder).appendLocsForStack
+         0     0%   100%  1485.59kB 40.21%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%  1485.59kB 40.21%  runtime/pprof.(*profileBuilder).emitLocation
+         0     0%   100%  1485.59kB 40.21%  runtime/pprof.(*profileBuilder).flush
+         0     0%   100%  1485.59kB 40.21%  runtime/pprof.profileWriter
+         0     0%   100%  2209.24kB 59.79%  testing.(*M).Run
+
+=== alloc-objects ===
+File: r2d4.test
+Build ID: a5e10da9bcefa13d9b69dd90f2c6da93b42d96ed
+Type: alloc_objects
+Time: 2026-12-23 19:47:59 EST
+Showing nodes accounting for 1282, 99.53% of 1288 total
+Dropped 12 nodes (cum <= 6)
+      flat  flat%   sum%        cum   cum%
+       910 70.65% 70.65%       1282 99.53%  testing.runTests
+       372 28.88% 99.53%        372 28.88%  regexp/syntax.(*compiler).inst (inline)
+         0     0% 99.53%       1283 99.61%  main.main
+         0     0% 99.53%        372 28.88%  regexp.Compile (inline)
+         0     0% 99.53%        372 28.88%  regexp.compile
+         0     0% 99.53%        372 28.88%  regexp/syntax.(*compiler).compile
+         0     0% 99.53%        372 28.88%  regexp/syntax.(*compiler).empty (inline)
+         0     0% 99.53%        372 28.88%  regexp/syntax.Compile
+         0     0% 99.53%       1283 99.61%  runtime.main
+         0     0% 99.53%       1283 99.61%  testing.(*M).Run
+         0     0% 99.53%        372 28.88%  testing.newMatcher
+         0     0% 99.53%        372 28.88%  testing.simpleMatch.verify
+         0     0% 99.53%        372 28.88%  testing/internal/testdeps.TestDeps.MatchString

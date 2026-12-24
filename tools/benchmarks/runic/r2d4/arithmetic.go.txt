@@ -1,0 +1,22 @@
+package compiler
+
+import "math/big"
+
+// Only the mixed wide/small addition path changes. The small operand's
+// conversion uses one execution-local big.Int; the receiver is always
+// newly allocated and independent. Never use scratch or a retained operand
+// as an arithmetic receiver. No pool, cross-invocation state or mutation of
+// prepared constants. Small/small promotion and wide/wide remain original.
+type r2d4Scratch struct{ small big.Int }
+
+func (s *r2d4Scratch) add(v, w sicInteger) (sicInteger, error) {
+	if v.large != nil && w.large == nil {
+		n := new(big.Int).Add(v.large, s.small.SetInt64(w.small))
+		return retainOwnedIntegerResult(n)
+	}
+	if v.large == nil && w.large != nil {
+		n := new(big.Int).Add(s.small.SetInt64(v.small), w.large)
+		return retainOwnedIntegerResult(n)
+	}
+	return v.add(w)
+}

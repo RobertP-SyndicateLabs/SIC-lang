@@ -1,0 +1,29 @@
+Go 1.26.4 linux/amd64, PGO off
+=== RUN   TestR2D4Arithmetic
+    r2d4_qualification_test.go:91: ARITHMETIC 2425 independent big.Int oracle pairs, 68 ceiling refusals, 140 retained values unchanged
+--- PASS: TestR2D4Arithmetic (1.64s)
+=== RUN   TestR2D4Differential
+    r2d4_qualification_test.go:148: DIFFERENTIAL 6297 exact fingerprints and ordered slot/mutation traces
+--- PASS: TestR2D4Differential (0.85s)
+=== RUN   TestR2D4Concurrent
+    r2d4_qualification_test.go:173: 256 concurrent/repeated invocation comparisons passed; shared wide input unchanged
+--- PASS: TestR2D4Concurrent (0.02s)
+=== RUN   TestR2D4LiteralAndAliasing
+    r2d4_qualification_test.go:201: 64 shared prepared wide-literal/retained-binding invocations passed; literals unchanged
+--- PASS: TestR2D4LiteralAndAliasing (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.521s
+VET_PASS
+Validated 288 arithmetic and 2752 matrix rows, 43 cells.
+Confirmation session 1 complete
+Confirmation session 2 complete
+Validated 384 confirmation rows
+Focused Linux race:
+=== RUN   TestR2D4Concurrent
+    r2d4_qualification_test.go:173: 256 concurrent/repeated invocation comparisons passed; shared wide input unchanged
+--- PASS: TestR2D4Concurrent (0.13s)
+=== RUN   TestR2D4LiteralAndAliasing
+    r2d4_qualification_test.go:201: 64 shared prepared wide-literal/retained-binding invocations passed; literals unchanged
+--- PASS: TestR2D4LiteralAndAliasing (0.01s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.172s
