@@ -1,0 +1,26 @@
+package compiler
+
+import (
+	"math/bits"
+	"sync/atomic"
+	"testing"
+)
+
+var r3b1KindMask atomic.Uint32
+
+func r3b1MarkKind(k uint16) {
+	if k < 1 || k > 23 {
+		panic("invalid kind in coverage overlay")
+	}
+	r3b1KindMask.Or(uint32(1) << (k - 1))
+}
+func TestR3B1Coverage(t *testing.T) {
+	// Exercise all 60 admitted shapes again with the direct three-lane
+	// prefix test while recording executed kind IDs in a trace-only overlay.
+	TestR3B1Fixtures(t)
+	m := r3b1KindMask.Load()
+	if m != (1<<23)-1 {
+		t.Fatalf("missing executed kinds: mask=%x", m)
+	}
+	t.Logf("EXECUTED_NUMERIC_KINDS %d/23 mask=%x", bits.OnesCount32(m), m)
+}

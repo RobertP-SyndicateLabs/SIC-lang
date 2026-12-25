@@ -1,0 +1,144 @@
+package compiler
+
+import (
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math"
+	"math/big"
+	"reflect"
+	"sync"
+	"testing"
+)
+
+func r3b1Check(t testing.TB, p *r1Prepared, q *r3bPrivate, args []canonicalArgument, budget, at int, main bool) r1Fingerprint {
+	t.Helper()
+	var x, y []string
+	tr := func(dst *[]string) func(string, int, bool, string) {
+		return func(k string, s int, l bool, v string) { *dst = append(*dst, fmt.Sprintf("%s/%d/%t/%s", k, s, l, v)) }
+	}
+	// Reference function bypasses replay wrapper in trace build; declared by
+	// historical overlay patch. Canonical-v-reference-v-candidate explicit.
+	a := r2RunSlotsReference(p, args, budget, at, false, main, nil)
+	b := r2RunSlotsReference(p, args, budget, at, true, main, tr(&x))
+	c := r3b1RunSlots(q, args, budget, at, true, main, tr(&y))
+	if a != b || b != c || !reflect.DeepEqual(x, y) {
+		t.Fatalf("three-lane mismatch budget=%d at=%d canonical=%+v original=%+v numeric=%+v", budget, at, a, b, c)
+	}
+	return c
+}
+func TestR3B1Fixtures(t *testing.T) {
+	count := 0
+	for _, v := range r3bFixtures() {
+		p, e := r3bGenericFull(v.source)
+		if e != nil {
+			t.Fatal(e)
+		}
+		q, e := r3bFull(v.source)
+		if e != nil {
+			t.Fatal(e)
+		}
+		main := v.name == "caller"
+		for _, ab := range [][2]int64{{2, 0}, {2, 3}} {
+			args := r1Args(integerFromInt64(ab[0]), integerFromInt64(ab[1]))
+			// Empty true guard is deliberately nonterminating. Bound its baseline
+			// and then exercise each refusal prefix and cancellation prefix.
+			budget := 1000
+			if v.name == "empty" && ab[0] < ab[1] {
+				budget = 64
+			}
+			f := r3b1Check(t, p, q, args, budget, 0, main)
+			for i := 0; i <= f.Steps; i++ {
+				r3b1Check(t, p, q, args, i, 0, main)
+				count++
+			}
+			for i := 1; i <= f.Polls+1; i++ {
+				r3b1Check(t, p, q, args, budget, i, main)
+				r3b1Check(t, p, q, args, 1, i, main)
+				count += 2
+			}
+		}
+	}
+	t.Logf("DIRECT_3_LANE %d additional bounded budget/cancellation comparisons over 60 fixtures", count)
+}
+func TestR3B1Wide(t *testing.T) {
+	source := r1Source("SIGIL x AS INTEGER BE a\nx BECOMES x + b\nx BECOMES x - b\nBESTOW x")
+	p, e := r3bGenericFull(source)
+	if e != nil {
+		t.Fatal(e)
+	}
+	q, e := r3bFull(source)
+	if e != nil {
+		t.Fatal(e)
+	}
+	pairs := [][2]*big.Int{{big.NewInt(math.MaxInt64), big.NewInt(1)}, {big.NewInt(math.MinInt64), big.NewInt(-1)}, {new(big.Int).Lsh(big.NewInt(1), 63), big.NewInt(-1)}, {new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 1024)), big.NewInt(3)}, {new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)), big.NewInt(1)}}
+	count := 0
+	for _, ab := range pairs {
+		a, e := integerFromBig(ab[0])
+		if e != nil {
+			t.Fatal(e)
+		}
+		b, e := integerFromBig(ab[1])
+		if e != nil {
+			t.Fatal(e)
+		}
+		args := r1Args(a, b)
+		f := r3b1Check(t, p, q, args, 1000, 0, false)
+		intermediate := new(big.Int).Add(ab[0], ab[1])
+		if intermediate.BitLen() > 65536 {
+			if !f.IntegerLimit || f.Code != "C1-R001" {
+				t.Fatal("ceiling not preserved")
+			}
+		} else if f.Value != ab[0].String() {
+			t.Fatal("independent wide result")
+		}
+		for i := 0; i <= f.Steps; i++ {
+			r3b1Check(t, p, q, args, i, 0, false)
+			count++
+		}
+		for i := 1; i <= f.Polls+1; i++ {
+			r3b1Check(t, p, q, args, 1000, i, false)
+			r3b1Check(t, p, q, args, 1, i, false)
+			count += 2
+		}
+		if a.String() != ab[0].String() || b.String() != ab[1].String() {
+			t.Fatal("borrowed input changed")
+		}
+	}
+	t.Logf("WIDE %d promotion/demotion/ceiling prefix comparisons", count)
+}
+func TestR3B1PrivateConcurrent(t *testing.T) {
+	src := r1Source("SIGIL x AS INTEGER BE 9223372036854775808\nSIGIL y AS INTEGER BE x\nREPEAT WHILE a < b:\nx BECOMES x + 1\na BECOMES a + 1\nCEASE REPEAT\nBESTOW x-y")
+	_, _, submit := r3bMustEncode(t, src)
+	p, e := r3bGenericFull(src)
+	if e != nil {
+		t.Fatal(e)
+	}
+	q, e := r3bAdmit(src, "Compute", submit)
+	if e != nil {
+		t.Fatal(e)
+	}
+	submit.Code[0].Kind = 0
+	submit.Spans[0] = canonical.Span{}
+	for _, c := range submit.Constants {
+		if c.large != nil {
+			c.large.SetInt64(0)
+		}
+	}
+	var wg sync.WaitGroup
+	for k := 0; k < 64; k++ {
+		wg.Add(1)
+		go func(k int) {
+			defer wg.Done()
+			for z := 0; z < 4; z++ {
+				args := r1Args(integerFromInt64(0), integerFromInt64(int64(k%7)))
+				a := r2RunSlotsReference(p, args, 1000, 0, true, false, nil)
+				b := r3b1RunSlots(q, args, 1000, 0, true, false, nil)
+				if a != b || b.Value != fmt.Sprint(k%7) {
+					t.Errorf("concurrent private mutation drift %d", k)
+				}
+			}
+		}(k)
+	}
+	wg.Wait()
+	t.Log("256 concurrent numeric invocations, submitted payload mutation and independent wide value retention passed")
+}

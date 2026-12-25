@@ -1,0 +1,44 @@
+package compiler
+
+import (
+	"fmt"
+	"reflect"
+	"sync/atomic"
+	"testing"
+)
+
+var r3b1ReplayCount atomic.Uint64
+
+// Only compiled into trace-qualification overlay. The reference test
+// harness holds two independently admitted plans for comparison, but
+// the candidate executor receives only the compact private one.
+func r2RunSlots(p *r1Prepared, args []canonicalArgument, budget, at int, runic, main bool, trace func(string, int, bool, string)) r1Fingerprint {
+	if !runic {
+		return r2RunSlotsReference(p, args, budget, at, false, main, trace)
+	}
+	if p.r3bTracePlan == nil {
+		panic("historical replay missing independently admitted candidate")
+	}
+	var aEvents, bEvents []string
+	a := r2RunSlotsReference(p, args, budget, at, true, main, func(k string, s int, l bool, v string) {
+		aEvents = append(aEvents, fmt.Sprintf("%s/%d/%t/%s", k, s, l, v))
+		if trace != nil {
+			trace(k, s, l, v)
+		}
+	})
+	b := r3b1RunSlots(p.r3bTracePlan, args, budget, at, true, main, func(k string, s int, l bool, v string) {
+		bEvents = append(bEvents, fmt.Sprintf("%s/%d/%t/%s", k, s, l, v))
+	})
+	if a != b || !reflect.DeepEqual(aEvents, bEvents) {
+		panic(fmt.Sprintf("numeric replay mismatch budget=%d poll=%d\nreference=%+v\ncandidate=%+v", budget, at, a, b))
+	}
+	r3b1ReplayCount.Add(1)
+	return a
+}
+func TestR3B1ReplayCount(t *testing.T) {
+	n := r3b1ReplayCount.Load()
+	if n == 0 {
+		t.Fatal("no historical replay")
+	}
+	t.Logf("HISTORICAL_NUMERIC_REPLAY %d exact reference/candidate fingerprints and slot traces", n)
+}

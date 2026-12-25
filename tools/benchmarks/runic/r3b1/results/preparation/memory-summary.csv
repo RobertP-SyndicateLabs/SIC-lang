@@ -1,0 +1,15 @@
+workload,lane,noGC_heap_delta_per_plan_B,postGC_retained_delta_per_plan_B,total_alloc_delta_per_plan_B,retained_rows
+counter,generic,76466.5,8827.875,76466.5,6
+counter,compact,85362.5,6331.875,85362.5,6
+accum,generic,123506.5,12251.875,123506.5,6
+accum,compact,136946.5,8667.875,136946.5,6
+conditional,generic,152626.5,17211.375,152626.5,6
+conditional,compact,170674.5,11579.375,170674.5,6
+local,generic,152306.5,16923.875,152306.5,6
+local,compact,169586.5,11291.875,169586.5,6
+nested,generic,210514.5,25467.875,210514.5,6
+nested,compact,241234.5,19323.875,241234.5,6
+wide,generic,134162.5,12507.875,134162.5,6
+wide,compact,147602.5,8923.875,147602.5,6
+empty,generic,58920.0,5657.375,58920.0,6
+empty,compact,63976.0,3673.375,63976.0,6

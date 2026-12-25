@@ -1,0 +1,143 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/rand"
+	"os"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type r3b1Ready struct {
+	old     r2cReady
+	compact *r3bPrivate
+}
+
+func r3b1ReadyFor(c r2cCell) r3b1Ready {
+	q, e := r3bFull(c.source)
+	if e != nil {
+		panic(e)
+	}
+	return r3b1Ready{r2cPrepare(c), q}
+}
+func r3b1Lane(c r2cCell, r r3b1Ready, l int, fresh bool, ctx context.Context) r2cOutcome {
+	if l == 2 {
+		p := r.compact
+		if fresh {
+			var e error
+			p, e = r3bFull(c.source)
+			if e != nil {
+				panic(e)
+			}
+		}
+		return r3b1Invoke(c, p.work, p, ctx)
+	}
+	lane := "canonical-prepared"
+	if l == 1 {
+		lane = "runic-prepared"
+	}
+	if fresh {
+		lane = "canonical-fresh"
+		if l == 1 {
+			lane = "runic-fresh"
+		}
+	}
+	return r2cLane(c, r.old, lane, ctx)
+}
+func TestR3B1Timing(t *testing.T) {
+	stage := os.Getenv("R3B1_STAGE")
+	if stage == "" {
+		t.Skip("explicit timing")
+	}
+	session, e := strconv.Atoi(os.Getenv("R2C_SESSION"))
+	if e != nil || session < 1 {
+		t.Fatal("session")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var chosen []r2cCell
+	for _, c := range r2cCells() {
+		add := false
+		switch stage {
+		case "noise":
+			add = (c.name == "counter" || c.name == "wide") && (c.n == 512 || c.n == 10000)
+		case "matrix":
+			add = c.n == 0 || c.n == 512 || c.n == 10000 || ((c.name == "counter" || c.name == "nested") && (c.n == 25 || c.n == 100 || c.n == 200 || c.n == 300))
+		case "focus":
+			add = (c.name == "counter" || c.name == "nested" || c.name == "wide") && (c.n == 512 || c.n == 10000)
+		default:
+			t.Fatal("stage")
+		}
+		if add {
+			chosen = append(chosen, c)
+		}
+	}
+	rng := rand.New(rand.NewSource(20261225 + int64(session)))
+	rng.Shuffle(len(chosen), func(i, j int) { chosen[i], chosen[j] = chosen[j], chosen[i] })
+	for _, c := range chosen {
+		r := r3b1ReadyFor(c)
+		var span canonical.Span
+		if c.refuse {
+			span = r.old.canonical.Body[0].Span
+		}
+		for _, fresh := range []bool{false, true} {
+			for l := 0; l < 3; l++ {
+				r2cAssert(c, r3b1Lane(c, r, l, fresh, ctx), span)
+			}
+			for block := 0; block < 7; block++ {
+				order := r3bOrders[(max(block, 1)-1)%6]
+				if session%2 == 0 {
+					order = r3bOrders[5-(max(block, 1)-1)%6]
+				}
+				for pos, l := range order {
+					actual := l
+					if stage == "noise" {
+						actual = 1
+					}
+					v := testing.Benchmark(func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							r2cAssert(c, r3b1Lane(c, r, actual, fresh, ctx), span)
+						}
+					})
+					fmt.Printf("ROW,%s,%d,%s,%d,%t,%d,%d,%d,%d,%.3f,%d,%d,%d,%d\n", stage, session, c.name, c.n, fresh, block, pos, l, v.N, float64(v.T.Nanoseconds())/float64(v.N), v.AllocedBytesPerOp(), v.AllocsPerOp(), c.steps, c.inner)
+				}
+			}
+		}
+		fmt.Printf("CELL %s %d %s %d\n", stage, session, c.name, c.n)
+	}
+}
+func TestR3B1Profile(t *testing.T) {
+	name := os.Getenv("R3B1_PROFILE")
+	if name == "" {
+		t.Skip("explicit profile")
+	}
+	lane, e := strconv.Atoi(os.Getenv("R3B1_LANE"))
+	if e != nil || lane < 1 || lane > 2 {
+		t.Fatal("lane")
+	}
+	for _, c := range r2cCells() {
+		if c.name != name || c.n != 10000 {
+			continue
+		}
+		r := r3b1ReadyFor(c)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		var span canonical.Span
+		if c.refuse {
+			span = r.old.canonical.Body[0].Span
+		}
+		start := time.Now()
+		n := 0
+		for time.Since(start) < 1500*time.Millisecond {
+			r2cAssert(c, r3b1Lane(c, r, lane, false, ctx), span)
+			n++
+		}
+		fmt.Printf("PROFILE %s %d %d verified calls, %d steps/call\n", name, lane, n, c.steps)
+		return
+	}
+	t.Fatal("workload")
+}

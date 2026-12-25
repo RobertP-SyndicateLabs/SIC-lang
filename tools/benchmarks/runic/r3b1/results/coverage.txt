@@ -1,0 +1,6 @@
+=== RUN   TestR3B1Coverage
+    r3b1_qualification_test.go:61: DIRECT_3_LANE 22720 additional bounded budget/cancellation comparisons over 60 fixtures
+    r3b1_coverage_test.go:25: EXECUTED_NUMERIC_KINDS 23/23 mask=7fffff
+--- PASS: TestR3B1Coverage (7.69s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	7.694s

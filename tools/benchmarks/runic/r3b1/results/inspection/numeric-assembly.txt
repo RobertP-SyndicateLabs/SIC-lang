@@ -1,0 +1,221 @@
+  r3b1_evaluate_test.go:68	0x8bd8f0		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8bd900		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:56	0x8bd918		0f8351150000			JAE 0x8bee6f
+  r3b1_evaluate_test.go:56	0x8bd92a		48c1e604			SHLQ $0x4, SI
+  r3b1_evaluate_test.go:56	0x8bd92e		4901f7				ADDQ SI, R15
+  r3b1_evaluate_test.go:56	0x8bd931		410f1007			MOVUPS 0(R15), X0
+  r3b1_evaluate_test.go:56	0x8bd935		0f118424b0000000		MOVUPS X0, 0xb0(SP)
+  r3b1_evaluate_test.go:57	0x8bd93d		4c8b7860			MOVQ 0x60(AX), R15
+  r3b1_evaluate_test.go:57	0x8bd941		448ba424bc000000		MOVL 0xbc(SP), R12
+  r3b1_evaluate_test.go:57	0x8bd949		4d39e7				CMPQ R15, R12
+  r3b1_evaluate_test.go:57	0x8bd94c		0f8618150000			JBE 0x8bee6a
+  r3b1_evaluate_test.go:57	0x8bd972		4c8b7858			MOVQ 0x58(AX), R15
+  r3b1_evaluate_test.go:57	0x8bd976		4f8d2464			LEAQ 0(R12)(R12*2), R12
+  r3b1_evaluate_test.go:57	0x8bd97a		49c1e404			SHLQ $0x4, R12
+  r3b1_evaluate_test.go:57	0x8bd97e		4d01fc				ADDQ R15, R12
+  r3b1_evaluate_test.go:57	0x8bd981		4c8dbc24d0000000		LEAQ 0xd0(SP), R15
+  r3b1_evaluate_test.go:57	0x8bd989		450f103424			MOVUPS 0(R12), X14
+  r3b1_evaluate_test.go:57	0x8bd98e		450f1137			MOVUPS X14, 0(R15)
+  r3b1_evaluate_test.go:57	0x8bd992		450f10742410			MOVUPS 0x10(R12), X14
+  r3b1_evaluate_test.go:57	0x8bd998		450f117710			MOVUPS X14, 0x10(R15)
+  r3b1_evaluate_test.go:57	0x8bd99d		450f10742420			MOVUPS 0x20(R12), X14
+  r3b1_evaluate_test.go:57	0x8bd9a3		450f117720			MOVUPS X14, 0x20(R15)
+  r3b1_evaluate_test.go:58	0x8bd9a8		440fb7a424b0000000		MOVZX 0xb0(SP), R12
+  r3b1_evaluate_test.go:58	0x8bd9b1		4d8d6c24ff			LEAQ -0x1(R12), R13
+  r3b1_evaluate_test.go:58	0x8bd9b6		660f1f840000000000		NOPW 0(AX)(AX*1)
+  r3b1_evaluate_test.go:58	0x8bd9bf		90				NOPL
+  r3b1_evaluate_test.go:58	0x8bd9c0		4983fd0d			CMPQ R13, $0xd
+  r3b1_evaluate_test.go:58	0x8bd9c4		0f870e0c0000			JA 0x8be5d8
+  r3b1_evaluate_test.go:58	0x8bd9d2		4c8d25a7782200			LEAQ 0x2278a7(IP), R12
+  r3b1_evaluate_test.go:58	0x8bd9d9		43ff24ec			JMP 0(R12)(R13*8)
+  r3b1_evaluate_test.go:60	0x8bd9dd		488b8c24d0000000		MOVQ 0xd0(SP), CX
+  r3b1_evaluate_test.go:60	0x8bd9e5		488bbc24d8000000		MOVQ 0xd8(SP), DI
+  r3b1_evaluate_test.go:60	0x8bd9ed		488bb424e0000000		MOVQ 0xe0(SP), SI
+  r3b1_evaluate_test.go:60	0x8bd9f5		4c8b8424e8000000		MOVQ 0xe8(SP), R8
+  r3b1_evaluate_test.go:60	0x8bd9fd		4c8b8c24f0000000		MOVQ 0xf0(SP), R9
+  r3b1_evaluate_test.go:60	0x8bda05		4c8b9424f8000000		MOVQ 0xf8(SP), R10
+  r3b1_evaluate_test.go:60	0x8bda0d		4889d8				MOVQ BX, AX
+  r3b1_evaluate_test.go:60	0x8bda10		bb01000000			MOVL $0x1, BX
+  r3b1_evaluate_test.go:60	0x8bda15		e8467de6ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge(SB)
+  r3b1_evaluate_test.go:68	0x8bda22		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8bda32		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:60	0x8bda6b		e9ad110000			JMP 0x8bec1d
+  r3b1_evaluate_test.go:62	0x8bda70		488b9424d0000000		MOVQ 0xd0(SP), DX
+  r3b1_evaluate_test.go:62	0x8bda78		488b8c24d8000000		MOVQ 0xd8(SP), CX
+  r3b1_evaluate_test.go:62	0x8bda80		488bbc24e0000000		MOVQ 0xe0(SP), DI
+  r3b1_evaluate_test.go:62	0x8bda88		488bb424e8000000		MOVQ 0xe8(SP), SI
+  r3b1_evaluate_test.go:62	0x8bda90		4c8b8424f0000000		MOVQ 0xf0(SP), R8
+  r3b1_evaluate_test.go:62	0x8bda98		4c8b8c24f8000000		MOVQ 0xf8(SP), R9
+  r3b1_evaluate_test.go:62	0x8bdaa0		4889d8				MOVQ BX, AX
+  r3b1_evaluate_test.go:62	0x8bdaa3		4889d3				MOVQ DX, BX
+  r3b1_evaluate_test.go:62	0x8bdaa6		e895a4e6ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime(SB)
+  r3b1_evaluate_test.go:68	0x8bdab3		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8bdac3		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:62	0x8bdb00		e918110000			JMP 0x8bec1d
+  r3b1_evaluate_test.go:64	0x8bdb05		488b9424d0000000		MOVQ 0xd0(SP), DX
+  r3b1_evaluate_test.go:64	0x8bdb0d		488b8c24d8000000		MOVQ 0xd8(SP), CX
+  r3b1_evaluate_test.go:64	0x8bdb15		488bbc24e0000000		MOVQ 0xe0(SP), DI
+  r3b1_evaluate_test.go:64	0x8bdb1d		488bb424e8000000		MOVQ 0xe8(SP), SI
+  r3b1_evaluate_test.go:64	0x8bdb25		4c8b8424f0000000		MOVQ 0xf0(SP), R8
+  r3b1_evaluate_test.go:64	0x8bdb2d		4c8b8c24f8000000		MOVQ 0xf8(SP), R9
+  r3b1_evaluate_test.go:64	0x8bdb35		4889d8				MOVQ BX, AX
+  r3b1_evaluate_test.go:64	0x8bdb38		4889d3				MOVQ DX, BX
+  r3b1_evaluate_test.go:64	0x8bdb3b		0f1f440000			NOPL 0(AX)(AX*1)
+  r3b1_evaluate_test.go:64	0x8bdb40		e81b55e9ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkObservationPublication(SB)
+  r3b1_evaluate_test.go:68	0x8bdb4d		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8bdb5d		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:64	0x8bdb96		e982100000			JMP 0x8bec1d
+  r3b1_evaluate_test.go:66	0x8bdb9b		4c8b6078			MOVQ 0x78(AX), R12
+  r3b1_evaluate_test.go:66	0x8bdb9f		4c8bac2440010000		MOVQ 0x140(SP), R13
+  r3b1_evaluate_test.go:66	0x8bdba7		4d39e5				CMPQ R13, R12
+  r3b1_evaluate_test.go:66	0x8bdbaa		0f83b5120000			JAE 0x8bee65
+  r3b1_evaluate_test.go:66	0x8bdbb0		4d8d6201			LEAQ 0x1(R10), R12
+  r3b1_evaluate_test.go:66	0x8bdbb4		4c8b7870			MOVQ 0x70(AX), R15
+  r3b1_evaluate_test.go:66	0x8bdbb8		498b5c3708			MOVQ 0x8(R15)(SI*1), BX
+  r3b1_evaluate_test.go:66	0x8bdbbd		4d8b3c37			MOVQ 0(R15)(SI*1), R15
+  r3b1_evaluate_test.go:66	0x8bdbc1		4d39e3				CMPQ R11, R12
+  r3b1_evaluate_test.go:66	0x8bdbc4		0f83a8000000			JAE 0x8bdc72
+  r3b1_evaluate_test.go:66	0x8bdbca		48899c2498020000		MOVQ BX, 0x298(SP)
+  r3b1_evaluate_test.go:66	0x8bdbd2		4c89bc2458010000		MOVQ R15, 0x158(SP)
+  r3b1_evaluate_test.go:66	0x8bdbda		660f1f440000			NOPW 0(AX)(AX*1)
+  r3b1_evaluate_test.go:66	0x8bdbe0		4983fc02			CMPQ R12, $0x2
+  r3b1_evaluate_test.go:66	0x8bdbe4		7f28				JG 0x8bdc0e
+  r3b1_evaluate_test.go:66	0x8bdbe9		7523				JNE 0x8bdc0e
+  r3b1_evaluate_test.go:66	0x8bdbeb		4d85d2				TESTQ R10, R10
+  r3b1_evaluate_test.go:66	0x8bdbee		751e				JNE 0x8bdc0e
+  r3b1_evaluate_test.go:66	0x8bdbf0		4c8d8c24a8020000		LEAQ 0x2a8(SP), R9
+  r3b1_evaluate_test.go:66	0x8bdbf8		450f1139			MOVUPS X15, 0(R9)
+  r3b1_evaluate_test.go:66	0x8bdbfc		450f117910			MOVUPS X15, 0x10(R9)
+  r3b1_evaluate_test.go:66	0x8bdc01		41bb02000000			MOVL $0x2, R11
+  r3b1_evaluate_test.go:66	0x8bdc07		bf01000000			MOVL $0x1, DI
+  r3b1_evaluate_test.go:66	0x8bdc0c		eb64				JMP 0x8bdc72
+  r3b1_evaluate_test.go:66	0x8bdc0e		4c89c8				MOVQ R9, AX
+  r3b1_evaluate_test.go:66	0x8bdc11		4c89e3				MOVQ R12, BX
+  r3b1_evaluate_test.go:66	0x8bdc14		4c89d9				MOVQ R11, CX
+  r3b1_evaluate_test.go:66	0x8bdc17		bf01000000			MOVL $0x1, DI
+  r3b1_evaluate_test.go:66	0x8bdc1c		488d359d081800			LEAQ 0x18089d(IP), SI
+  r3b1_evaluate_test.go:66	0x8bdc23		e818fabcff			CALL runtime.growslice(SB)
+  r3b1_evaluate_test.go:66	0x8bdc41		4c8bbc2458010000		MOVQ 0x158(SP), R15
+  r3b1_evaluate_test.go:66	0x8bdc49		4989c1				MOVQ AX, R9
+  r3b1_evaluate_test.go:66	0x8bdc4c		4989dc				MOVQ BX, R12
+  r3b1_evaluate_test.go:66	0x8bdc4f		4989cb				MOVQ CX, R11
+  r3b1_evaluate_test.go:66	0x8bdc52		0fb6bc24ad000000		MOVZX 0xad(SP), DI
+  r3b1_evaluate_test.go:68	0x8bdc62		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:66	0x8bdc6a		488b9c2498020000		MOVQ 0x298(SP), BX
+  r3b1_evaluate_test.go:66	0x8bdc72		498d7424ff			LEAQ -0x1(R12), SI
+  r3b1_evaluate_test.go:66	0x8bdc77		48c1e604			SHLQ $0x4, SI
+  r3b1_evaluate_test.go:66	0x8bdc7b		4d893c31			MOVQ R15, 0(R9)(SI*1)
+  r3b1_evaluate_test.go:66	0x8bdc7f		833d6af7680000			CMPL runtime.writeBarrier(SB), $0x0
+  r3b1_evaluate_test.go:66	0x8bdc86		7417				JE 0x8bdc9f
+  r3b1_evaluate_test.go:66	0x8bdc88		4e8b7c0e08			MOVQ 0x8(SI)(R9*1), R15
+  r3b1_evaluate_test.go:66	0x8bdc8d		4d89da				MOVQ R11, R10
+  r3b1_evaluate_test.go:66	0x8bdc90		e88b4ebdff			CALL runtime.gcWriteBarrier2(SB)
+  r3b1_evaluate_test.go:66	0x8bdc95		49891b				MOVQ BX, 0(R11)
+  r3b1_evaluate_test.go:66	0x8bdc98		4d897b08			MOVQ R15, 0x8(R11)
+  r3b1_evaluate_test.go:66	0x8bdc9c		4d89d3				MOVQ R10, R11
+  r3b1_evaluate_test.go:66	0x8bdc9f		49895c3108			MOVQ BX, 0x8(R9)(SI*1)
+  r3b1_evaluate_test.go:60	0x8bdca4		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:60	0x8bdcac		4d89e2				MOVQ R12, R10
+  r3b1_evaluate_test.go:60	0x8bdcaf		4c89ee				MOVQ R13, SI
+  r3b1_evaluate_test.go:66	0x8bdcb2		e9660f0000			JMP 0x8bec1d
+  r3b1_evaluate_test.go:68	0x8bdcb7		448ba424b4000000		MOVL 0xb4(SP), R12
+  r3b1_evaluate_test.go:68	0x8bdcbf		90				NOPL
+  r3b1_evaluate_test.go:68	0x8bdcc0		4c39e1				CMPQ CX, R12
+  r3b1_evaluate_test.go:68	0x8bdcc3		0f8694110000			JBE 0x8bee5d
+  r3b1_evaluate_test.go:68	0x8bdcc9		4f8d2464			LEAQ 0(R12)(R12*2), R12
+  r3b1_evaluate_test.go:68	0x8bdce6		4d8d6a01			LEAQ 0x1(R10), R13
+  r3b1_evaluate_test.go:68	0x8bdcf3		4d39eb				CMPQ R11, R13
+  r3b1_evaluate_test.go:68	0x8bdcf6		7377				JAE 0x8bdd6f
+  r3b1_evaluate_test.go:68	0x8bdd08		4c89c8				MOVQ R9, AX
+  r3b1_evaluate_test.go:68	0x8bdd0b		4c89eb				MOVQ R13, BX
+  r3b1_evaluate_test.go:68	0x8bdd0e		4c89d9				MOVQ R11, CX
+  r3b1_evaluate_test.go:68	0x8bdd11		bf01000000			MOVL $0x1, DI
+  r3b1_evaluate_test.go:68	0x8bdd16		488d35a3071800			LEAQ 0x1807a3(IP), SI
+  r3b1_evaluate_test.go:68	0x8bdd1d		0f1f00				NOPL 0(AX)
+  r3b1_evaluate_test.go:68	0x8bdd20		e81bf9bcff			CALL runtime.growslice(SB)
+  r3b1_evaluate_test.go:68	0x8bdd3e		4c8ba42498020000		MOVQ 0x298(SP), R12
+  r3b1_evaluate_test.go:68	0x8bdd46		4c8bbc2458010000		MOVQ 0x158(SP), R15
+  r3b1_evaluate_test.go:68	0x8bdd4e		4989c1				MOVQ AX, R9
+  r3b1_evaluate_test.go:68	0x8bdd51		4989dd				MOVQ BX, R13
+  r3b1_evaluate_test.go:68	0x8bdd54		4989cb				MOVQ CX, R11
+  r3b1_evaluate_test.go:68	0x8bdd5f		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8bdd67		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:68	0x8bdd6f		498d75ff			LEAQ -0x1(R13), SI
+  r3b1_evaluate_test.go:68	0x8bdd73		48c1e604			SHLQ $0x4, SI
+  r3b1_evaluate_test.go:68	0x8bdd77		4d893c31			MOVQ R15, 0(R9)(SI*1)
+  r3b1_evaluate_test.go:68	0x8bdd7b		833d6ef6680000			CMPL runtime.writeBarrier(SB), $0x0
+  r3b1_evaluate_test.go:68	0x8bdd82		7417				JE 0x8bdd9b
+  r3b1_evaluate_test.go:68	0x8bdd84		4e8b7c0e08			MOVQ 0x8(SI)(R9*1), R15
+  r3b1_evaluate_test.go:68	0x8bdd89		4d89da				MOVQ R11, R10
+  r3b1_evaluate_test.go:68	0x8bdd8c		e88f4dbdff			CALL runtime.gcWriteBarrier2(SB)
+  r3b1_evaluate_test.go:68	0x8bdd91		4d8923				MOVQ R12, 0(R11)
+  r3b1_evaluate_test.go:68	0x8bdd94		4d897b08			MOVQ R15, 0x8(R11)
+  r3b1_evaluate_test.go:68	0x8bdd98		4d89d3				MOVQ R10, R11
+  r3b1_evaluate_test.go:68	0x8bdd9b		4d89643108			MOVQ R12, 0x8(R9)(SI*1)
+  r3b1_evaluate_test.go:68	0x8bdda0		4d89ea				MOVQ R13, R10
+  r3b1_evaluate_test.go:68	0x8bdda3		488bb42440010000		MOVQ 0x140(SP), SI
+  r3b1_evaluate_test.go:68	0x8bddab		e96d0e0000			JMP 0x8bec1d
+  r3b1_evaluate_test.go:70	0x8bddbd		448bac24b4000000		MOVL 0xb4(SP), R13
+  r3b1_evaluate_test.go:70	0x8bddd5		4c39e9				CMPQ CX, R13
+  r3b1_evaluate_test.go:70	0x8bddd8		0f865f100000			JBE 0x8bee3d
+  r3b1_evaluate_test.go:70	0x8bddde		4f8d6c6d00			LEAQ 0(R13)(R13*2), R13
+  r3b1_evaluate_test.go:71	0x8bde24		48837b1000			CMPQ 0x10(BX), $0x0
+  r3b1_evaluate_test.go:71	0x8bde29		0f84c1000000			JE 0x8bdef0
+  r3b1_evaluate_test.go:72	0x8bde2f		8bb424b4000000			MOVL 0xb4(SP), SI
+  r3b1_evaluate_test.go:72	0x8bde36		4839f1				CMPQ CX, SI
+  r3b1_evaluate_test.go:72	0x8bde39		0f86e60f0000			JBE 0x8bee25
+  r3b1_evaluate_test.go:72	0x8bde47		488d0c76			LEAQ 0(SI)(SI*2), CX
+  r3b1_evaluate_test.go:72	0x8bde4b		488b04ca			MOVQ 0(DX)(CX*8), AX
+  r3b1_evaluate_test.go:72	0x8bde4f		488b5cca08			MOVQ 0x8(DX)(CX*8), BX
+  r3b1_evaluate_test.go:72	0x8bde54		488d0cca			LEAQ 0(DX)(CX*8), CX
+  r3b1_evaluate_test.go:72	0x8bde58		488d4910			LEAQ 0x10(CX), CX
+  r3b1_evaluate_test.go:72	0x8bde5c		0fb609				MOVZX 0(CX), CX
+  r3b1_evaluate_test.go:72	0x8bde5f		888c24ac000000			MOVB CL, 0xac(SP)
+  r3b1_evaluate_test.go:73	0x8bde66		e81565e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.String(SB)
+  r3b1_evaluate_test.go:68	0x8bdeaf		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8bdebf		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:60	0x8bdec7		0fb6bc24ad000000		MOVZX 0xad(SP), DI
+  r3b1_evaluate_test.go:71	0x8bdf00		e9180d0000			JMP 0x8bec1d
+  r3b1_evaluate_test.go:89	0x8bdf95		e8e663e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.String(SB)
+  r3b1_evaluate_test.go:68	0x8be00f		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8be01f		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:60	0x8be027		0fb6bc24ad000000		MOVZX 0xad(SP), DI
+  r3b1_evaluate_test.go:94	0x8be0cf		e8ac62e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.String(SB)
+  r3b1_evaluate_test.go:104	0x8be338		e84360e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.String(SB)
+  r3b1_evaluate_test.go:68	0x8be3b2		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8be3c2		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:60	0x8be3ca		0fb6bc24ad000000		MOVZX 0xad(SP), DI
+  r3b1_evaluate_test.go:117	0x8be476		e84569e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.neg(SB)
+  r3b1_evaluate_test.go:118	0x8be4b6		e8c511e7ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult(SB)
+  r3b1_evaluate_test.go:68	0x8be591		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8be5cb		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:124	0x8be611		4983c4f1			ADDQ $-0xf, R12
+  r3b1_evaluate_test.go:124	0x8be622		4983fc08			CMPQ R12, $0x8
+  r3b1_evaluate_test.go:124	0x8be626		0f8704060000			JA 0x8bec30
+  r3b1_evaluate_test.go:124	0x8be634		4c8d2da5472200			LEAQ 0x2247a5(IP), R13
+  r3b1_evaluate_test.go:124	0x8be63b		0f1f440000			NOPL 0(AX)(AX*1)
+  r3b1_evaluate_test.go:124	0x8be640		43ff64e500			JMP 0(R13)(R12*8)
+  r3b1_evaluate_test.go:126	0x8be651		e82a62e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.add(SB)
+  r3b1_evaluate_test.go:128	0x8be664		e89763e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.sub(SB)
+  r3b1_evaluate_test.go:130	0x8be677		e80465e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.mul(SB)
+  r3b1_evaluate_test.go:152	0x8be6b7		e8c40fe7ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult(SB)
+  r3b1_evaluate_test.go:68	0x8be7c3		488b8c2400010000		MOVQ 0x100(SP), CX
+  r3b1_evaluate_test.go:60	0x8be7cb		488b9c24a0040000		MOVQ 0x4a0(SP), BX
+  r3b1_evaluate_test.go:132	0x8be7e4		e8775fe8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.cmp(SB)
+  r3b1_evaluate_test.go:135	0x8be829		e8325fe8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.cmp(SB)
+  r3b1_evaluate_test.go:138	0x8be871		e8ea5ee8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.cmp(SB)
+  r3b1_evaluate_test.go:141	0x8be8b6		e8a55ee8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.cmp(SB)
+  r3b1_evaluate_test.go:144	0x8be900		e85b5ee8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.cmp(SB)
+  r3b1_evaluate_test.go:147	0x8be945		e8165ee8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.cmp(SB)
+  r3b1_evaluate_test.go:114	0x8bea34		e88739e9ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkValueObservationPublication(SB)
+  r3b1_evaluate_test.go:80	0x8bed19		e86256e8ff			CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.sicInteger.String(SB)
+  r3b1_evaluate_test.go:72	0x8bee25		e89640bdff			CALL runtime.panicBounds(SB)
+  r3b1_evaluate_test.go:70	0x8bee3d		0f1f00				NOPL 0(AX)
+  r3b1_evaluate_test.go:70	0x8bee40		e87b40bdff			CALL runtime.panicBounds(SB)
+  r3b1_evaluate_test.go:68	0x8bee5d		0f1f00				NOPL 0(AX)
+  r3b1_evaluate_test.go:68	0x8bee60		e85b40bdff			CALL runtime.panicBounds(SB)
+  r3b1_evaluate_test.go:66	0x8bee65		e85640bdff			CALL runtime.panicBounds(SB)
+  r3b1_evaluate_test.go:57	0x8bee6a		e85140bdff			CALL runtime.panicBounds(SB)
+  r3b1_evaluate_test.go:56	0x8bee6f		e84c40bdff			CALL runtime.panicBounds(SB)
+
+Full function lines: 1240
