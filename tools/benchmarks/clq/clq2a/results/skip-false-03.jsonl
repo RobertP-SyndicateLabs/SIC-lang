@@ -1,0 +1,4 @@
+{"At":23,"Budget":17,"Name":"loop-one","changed":{"Steps":14}}
+{"At":24,"Budget":17,"Name":"loop-one","changed":{"Span":[214,222]}}
+{"At":25,"Budget":17,"Name":"loop-one","changed":{"Cause":"","Code":"","Polls":24,"Span":[0,0],"Steps":15,"Value":"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"}}
+{"At":26,"Budget":17,"Name":"loop-one","changed":{"Polls":24,"Steps":15}}

@@ -1,0 +1,43 @@
+Raw 280 retained 224
+
+ two-limit 10 0
+ns median: pc 3070.9, pc-placebo 3533.7, python 6898.2, python-fast 6264.3
+pc-placebo/PC latency median 1.154 (session 1.122/1.154); PC wins 5/8
+python/PC latency median 2.266 (session 2.167/2.296); PC wins 8/8
+python-fast/PC latency median 2.027 (session 1.953/2.094); PC wins 8/8
+
+ two-limit 10 7
+ns median: pc 3159.8, pc-placebo 3340.2, python 4079.3, python-fast 3719.7
+pc-placebo/PC latency median 1.053 (session 0.946/1.198); PC wins 4/8
+python/PC latency median 1.374 (session 1.198/1.433); PC wins 8/8
+python-fast/PC latency median 1.273 (session 1.279/1.273); PC wins 7/8
+
+ two-ok 12 0
+ns median: pc 1520.1, pc-placebo 1426.7, python 3731.0, python-fast 3108.7
+pc-placebo/PC latency median 1.061 (session 1.138/0.943); PC wins 4/8
+python/PC latency median 2.578 (session 2.578/2.599); PC wins 7/8
+python-fast/PC latency median 2.011 (session 2.167/2.011); PC wins 7/8
+
+ loop-one 17 0
+ns median: pc 1518.9, pc-placebo 1599.6, python 4701.3, python-fast 4085.9
+pc-placebo/PC latency median 1.023 (session 1.132/1.009); PC wins 5/8
+python/PC latency median 3.035 (session 3.236/2.927); PC wins 8/8
+python-fast/PC latency median 2.699 (session 2.809/2.654); PC wins 8/8
+
+ loop-one 10 0
+ns median: pc 1678.9, pc-placebo 1715.8, python 3691.0, python-fast 3158.0
+pc-placebo/PC latency median 0.988 (session 0.988/1.016); PC wins 4/8
+python/PC latency median 2.178 (session 2.218/1.923); PC wins 8/8
+python-fast/PC latency median 1.913 (session 1.862/1.913); PC wins 8/8
+
+ loop-one 10 15
+ns median: pc 1552.0, pc-placebo 1606.5, python 3319.6, python-fast 3188.8
+pc-placebo/PC latency median 1.044 (session 1.049/1.013); PC wins 5/8
+python/PC latency median 2.151 (session 2.381/1.984); PC wins 8/8
+python-fast/PC latency median 2.096 (session 2.179/1.916); PC wins 8/8
+
+ init 8 6
+ns median: pc 1533.4, pc-placebo 1712.2, python 2250.5, python-fast 1843.1
+pc-placebo/PC latency median 1.151 (session 1.151/1.210); PC wins 6/8
+python/PC latency median 1.450 (session 1.498/1.429); PC wins 8/8
+python-fast/PC latency median 1.294 (session 1.224/1.327); PC wins 6/8

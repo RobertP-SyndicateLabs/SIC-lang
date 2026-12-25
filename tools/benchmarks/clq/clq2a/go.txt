@@ -1,0 +1,192 @@
+package main
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"strings"
+)
+
+type Spec struct {
+	Name         string
+	Roles        map[string][2]int
+	Steps, Polls int
+}
+type Row struct {
+	Name                            string
+	Budget, At, Steps, Polls, Calls int
+	Code, Cause                     string
+	Span                            [2]int
+	Last, Value, Init               string
+}
+
+func digest(v *big.Int) string {
+	if v == nil {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(v.String())))
+}
+
+type engine struct {
+	s              Spec
+	r              Row
+	a, b, x, value *big.Int
+	mode           string
+}
+
+func (e *engine) fail(k, c, d string) bool {
+	e.r.Code = c
+	e.r.Cause = d
+	e.r.Span = e.s.Roles[k]
+	return false
+}
+func (e *engine) poll(k string) bool {
+	e.r.Polls++
+	if e.r.At > 0 && e.r.Polls >= e.r.At {
+		return e.fail(k, "C1-R018", "context canceled")
+	}
+	return true
+}
+func (e *engine) charge(k string) bool {
+	if !e.poll(k) {
+		return false
+	}
+	if e.r.Steps >= e.r.Budget {
+		return e.fail(k, "C1-R001", "execution step limit exceeded")
+	}
+	e.r.Steps++
+	return true
+}
+func (e *engine) root(k string, binary bool) bool {
+	return e.poll(k) && e.charge(k) && (!binary || (e.charge(k+"L") && e.charge(k+"R")))
+}
+func (e *engine) number(k string, v *big.Int) bool {
+	if v.BitLen() > 65536 {
+		return e.fail(k, "C1-R001", "INTEGER resource ceiling exceeded")
+	}
+	return true
+}
+func (e *engine) mutate(k string, mul bool) bool {
+	if !e.charge(k) || !e.root(k+"e", true) {
+		return false
+	}
+	z := new(big.Int)
+	if mul {
+		z.Mul(e.a, e.b)
+	} else {
+		z.Add(e.a, big.NewInt(1))
+	}
+	if !e.number(k+"e", z) {
+		return false
+	}
+	if e.mode != "skip-mutation" && !e.poll(k) {
+		return false
+	}
+	e.a = z
+	return true
+}
+func (e *engine) body() {
+	k := "s1"
+	switch e.s.Name {
+	case "two-limit", "two-ok":
+		if !e.mutate("s0", false) || !e.mutate("s1", true) {
+			return
+		}
+		k = "s2"
+	case "loop-zero", "loop-one":
+		if !e.charge("s0") {
+			return
+		}
+		for {
+			if !(e.mode == "skip-false" && e.a.Cmp(e.b) >= 0) && !e.charge("s0") {
+				return
+			}
+			if !e.poll("s0") || !e.root("s0e", true) {
+				return
+			}
+			if e.a.Cmp(e.b) >= 0 {
+				break
+			}
+			if !e.mutate("s0b0", false) {
+				return
+			}
+		}
+	case "init":
+		if !e.charge("s0") || !e.root("s0e", true) {
+			return
+		}
+		v := new(big.Int).Add(e.a, e.b)
+		if !e.number("s0e", v) {
+			return
+		}
+		e.x = v
+	}
+	if e.charge(k) && e.poll(k) && e.root(k+"e", false) && e.poll(k) {
+		if e.s.Name == "init" {
+			e.value = e.x
+		} else {
+			e.value = e.a
+		}
+	}
+}
+func inputs(s Spec) (*big.Int, *big.Int) {
+	a, b := big.NewInt(2), big.NewInt(3)
+	if s.Name == "two-limit" {
+		a.Sub(new(big.Int).Lsh(big.NewInt(1), 65535), big.NewInt(1))
+		b.SetInt64(2)
+	} else if strings.HasPrefix(s.Name, "loop") {
+		a.SetInt64(0)
+		b.SetInt64(0)
+		if s.Name == "loop-one" {
+			b.SetInt64(1)
+		}
+	}
+	return a, b
+}
+func runRaw(s Spec, budget, at int, mode string, a, b *big.Int) *engine {
+	e := &engine{s: s, r: Row{Name: s.Name, Budget: budget, At: at}, a: a, b: b, mode: mode}
+	if e.charge("work") {
+		func() { e.r.Calls++; defer func() { e.r.Calls-- }(); e.body() }()
+	}
+	return e
+}
+func run(s Spec, budget, at int, mode string) Row {
+	a, b := inputs(s)
+	e := runRaw(s, budget, at, mode, a, b)
+	e.r.Last = digest(e.a)
+	e.r.Value = digest(e.value)
+	e.r.Init = digest(e.x)
+	return e.r
+}
+func main() {
+	f, err := os.Open(os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	mode := ""
+	if len(os.Args) > 2 {
+		mode = os.Args[2]
+	}
+	sc := bufio.NewScanner(f)
+	enc := json.NewEncoder(os.Stdout)
+	for sc.Scan() {
+		var s Spec
+		if err = json.Unmarshal(sc.Bytes(), &s); err != nil {
+			panic(err)
+		}
+		for b := 0; b <= s.Steps+1; b++ {
+			for a := 0; a <= s.Polls+1; a++ {
+				if err = enc.Encode(run(s, b, a, mode)); err != nil {
+					panic(err)
+				}
+			}
+		}
+	}
+	if sc.Err() != nil {
+		panic(sc.Err())
+	}
+}

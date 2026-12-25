@@ -1,0 +1,10 @@
+{"At":15,"Budget":17,"Name":"loop-one","changed":{"Steps":11}}
+{"At":16,"Budget":17,"Name":"loop-one","changed":{"Span":[178,183]}}
+{"At":18,"Budget":17,"Name":"loop-one","changed":{"Span":[178,179],"Steps":12}}
+{"At":19,"Budget":17,"Name":"loop-one","changed":{"Span":[182,183],"Steps":13}}
+{"At":20,"Budget":17,"Name":"loop-one","changed":{"Span":[214,222],"Steps":14}}
+{"At":21,"Budget":17,"Name":"loop-one","changed":{"Steps":15}}
+{"At":22,"Budget":17,"Name":"loop-one","changed":{"Span":[221,222]}}
+{"At":24,"Budget":17,"Name":"loop-one","changed":{"Span":[214,222],"Steps":16}}
+{"At":25,"Budget":17,"Name":"loop-one","changed":{"Cause":"","Code":"","Polls":24,"Span":[0,0],"Value":"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"}}
+{"At":26,"Budget":17,"Name":"loop-one","changed":{"Polls":24}}

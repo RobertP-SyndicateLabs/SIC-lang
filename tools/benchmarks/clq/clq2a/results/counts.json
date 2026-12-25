@@ -1,0 +1,56 @@
+{
+  "init": {
+    "rows": 117,
+    "codes": {
+      "C1-R001": 56,
+      "C1-R018": 57,
+      "OK": 4
+    },
+    "resource_no_injection": 9,
+    "cancellation_full_budget": 12,
+    "combined_other": 96
+  },
+  "loop-one": {
+    "rows": 486,
+    "codes": {
+      "C1-R001": 243,
+      "C1-R018": 239,
+      "OK": 4
+    },
+    "resource_no_injection": 18,
+    "cancellation_full_budget": 26,
+    "combined_other": 442
+  },
+  "loop-zero": {
+    "rows": 150,
+    "codes": {
+      "C1-R001": 72,
+      "C1-R018": 74,
+      "OK": 4
+    },
+    "resource_no_injection": 10,
+    "cancellation_full_budget": 14,
+    "combined_other": 126
+  },
+  "two-limit": {
+    "rows": 154,
+    "codes": {
+      "C1-R001": 71,
+      "C1-R018": 83
+    },
+    "resource_no_injection": 11,
+    "cancellation_full_budget": 13,
+    "combined_other": 130
+  },
+  "two-ok": {
+    "rows": 260,
+    "codes": {
+      "C1-R001": 130,
+      "C1-R018": 126,
+      "OK": 4
+    },
+    "resource_no_injection": 13,
+    "cancellation_full_budget": 19,
+    "combined_other": 228
+  }
+}

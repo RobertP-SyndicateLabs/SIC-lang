@@ -1,0 +1,138 @@
+package compiler
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/big"
+	"os"
+	"strings"
+	"testing"
+)
+
+type CQSpec struct {
+	Name         string
+	Roles        map[string][2]int
+	Steps, Polls int
+}
+type CQRow struct {
+	Name                            string
+	Budget, At, Steps, Polls, Calls int
+	Code, Cause                     string
+	Span                            [2]int
+	Last, Value, Init               string
+}
+
+func cqHash(s string) string {
+	if s == "" {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(s)))
+}
+func cqSpan(s canonical.Span) [2]int { return [2]int{s.Start.Offset, s.End.Offset} }
+func TestCLQ2(t *testing.T) {
+	out, e := os.Create(os.Getenv("CLQ_EXPECT"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer out.Close()
+	enc := json.NewEncoder(out)
+	sf, e := os.Create(os.Getenv("CLQ_SPEC"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer sf.Close()
+	se := json.NewEncoder(sf)
+	bodies := map[string]string{"two-limit": "a BECOMES a + 1\na BECOMES a * b\nBESTOW a", "two-ok": "a BECOMES a + 1\na BECOMES a * b\nBESTOW a", "loop-zero": "REPEAT WHILE a < b:\na BECOMES a + 1\nCEASE REPEAT\nBESTOW a", "loop-one": "REPEAT WHILE a < b:\na BECOMES a + 1\nCEASE REPEAT\nBESTOW a", "init": "SIGIL x AS INTEGER BE a + b\nBESTOW x"}
+	for _, name := range []string{"two-limit", "two-ok", "loop-zero", "loop-one", "init"} {
+		src := r1Source(bodies[name])
+		p, e := r3bGenericFull(src)
+		if e != nil {
+			t.Fatal(e)
+		}
+		q, e := r3bFull(src)
+		if e != nil {
+			t.Fatal(e)
+		}
+		a, b := big.NewInt(2), big.NewInt(3)
+		switch name {
+		case "two-limit":
+			a.Sub(a.Lsh(big.NewInt(1), 65535), big.NewInt(1))
+			b.SetInt64(2)
+		case "loop-zero":
+			a.SetInt64(0)
+			b.SetInt64(0)
+		case "loop-one":
+			a.SetInt64(0)
+			b.SetInt64(1)
+		}
+		ai, e := integerFromBig(a)
+		if e != nil {
+			t.Fatal(e)
+		}
+		bi, e := integerFromBig(b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		args := r1Args(ai, bi)
+		role := map[string][2]int{"work": cqSpan(p.work.Span)}
+		var exp func(string, *canonical.Expression)
+		exp = func(label string, x *canonical.Expression) {
+			if x == nil {
+				return
+			}
+			role[label] = cqSpan(x.Span)
+			exp(label+"L", x.Left)
+			exp(label+"R", x.Right)
+		}
+		var body func(string, []canonical.Instruction)
+		body = func(label string, ins []canonical.Instruction) {
+			for i, x := range ins {
+				k := fmt.Sprintf("%s%d", label, i)
+				role[k] = cqSpan(x.Span)
+				exp(k+"e", x.Expression)
+				body(k+"b", x.Body)
+			}
+		}
+		body("s", p.work.Body)
+		get := func(budget, at int) CQRow {
+			var bind [3]string
+			cb := func(i int) func(string, int, bool, string) {
+				return func(k string, s int, live bool, v string) {
+					if k == "bind" && s == 2 && live {
+						bind[i] = cqHash(v)
+					}
+				}
+			}
+			f := r2RunSlotsReference(p, args, budget, at, false, false, cb(0))
+			g := r2RunSlotsReference(p, args, budget, at, true, false, cb(1))
+			h := r3b1aRunSlots(q, args, budget, at, true, false, cb(2))
+			if f != g || g != h || bind[0] != bind[1] || bind[1] != bind[2] || f.Calls != 0 {
+				t.Fatalf("%s budget=%d at=%d full mismatch %s %s %s binds %v", name, budget, at, f.Code, g.Code, h.Code, bind)
+			}
+			last := a.String()
+			for _, v := range strings.Split(f.Trace, ";") {
+				if strings.HasPrefix(v, "mutation-published:") {
+					last = strings.Split(v, ":")[1]
+				}
+				if strings.HasPrefix(v, "mutation-aborted:") && strings.Split(v, ":")[1] != last {
+					t.Fatal("old commit", name, budget, at)
+				}
+			}
+			if ai.String() != a.String() || bi.String() != b.String() {
+				t.Fatal("input changed")
+			}
+			return CQRow{name, budget, at, f.Steps, f.Polls, f.Calls, f.Code, f.Cause, cqSpan(f.Span), cqHash(last), cqHash(f.Value), bind[0]}
+		}
+		base := get(1000, 0)
+		se.Encode(CQSpec{name, role, base.Steps, base.Polls})
+		for budget := 0; budget <= base.Steps+1; budget++ {
+			for poll := 0; poll <= base.Polls+1; poll++ {
+				if e := enc.Encode(get(budget, poll)); e != nil {
+					t.Fatal(e)
+				}
+			}
+		}
+	}
+}

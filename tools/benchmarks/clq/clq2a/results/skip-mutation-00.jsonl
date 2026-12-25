@@ -1,0 +1,60 @@
+{"At":0,"Budget":5,"Name":"two-limit","changed":{"Polls":7}}
+{"At":7,"Budget":5,"Name":"two-limit","changed":{"Last":"c91b06026cda34a6e95265910ae1e7f4a96e708cced86327171f157591798e1f","Span":[181,196]}}
+{"At":8,"Budget":5,"Name":"two-limit","changed":{"Cause":"execution step limit exceeded","Code":"C1-R001","Polls":7}}
+{"At":9,"Budget":5,"Name":"two-limit","changed":{"Polls":7}}
+{"At":10,"Budget":5,"Name":"two-limit","changed":{"Polls":7}}
+{"At":11,"Budget":5,"Name":"two-limit","changed":{"Polls":7}}
+{"At":12,"Budget":5,"Name":"two-limit","changed":{"Polls":7}}
+{"At":13,"Budget":5,"Name":"two-limit","changed":{"Polls":7}}
+{"At":0,"Budget":6,"Name":"two-limit","changed":{"Polls":9}}
+{"At":7,"Budget":6,"Name":"two-limit","changed":{"Last":"c91b06026cda34a6e95265910ae1e7f4a96e708cced86327171f157591798e1f","Span":[181,196]}}
+{"At":8,"Budget":6,"Name":"two-limit","changed":{"Span":[191,196],"Steps":6}}
+{"At":10,"Budget":6,"Name":"two-limit","changed":{"Cause":"execution step limit exceeded","Code":"C1-R001","Polls":9}}
+{"At":11,"Budget":6,"Name":"two-limit","changed":{"Polls":9}}
+{"At":12,"Budget":6,"Name":"two-limit","changed":{"Polls":9}}
+{"At":13,"Budget":6,"Name":"two-limit","changed":{"Polls":9}}
+{"At":0,"Budget":7,"Name":"two-limit","changed":{"Polls":10}}
+{"At":7,"Budget":7,"Name":"two-limit","changed":{"Last":"c91b06026cda34a6e95265910ae1e7f4a96e708cced86327171f157591798e1f","Span":[181,196]}}
+{"At":8,"Budget":7,"Name":"two-limit","changed":{"Span":[191,196],"Steps":6}}
+{"At":10,"Budget":7,"Name":"two-limit","changed":{"Span":[191,192],"Steps":7}}
+{"At":11,"Budget":7,"Name":"two-limit","changed":{"Cause":"execution step limit exceeded","Code":"C1-R001","Polls":10}}
+{"At":12,"Budget":7,"Name":"two-limit","changed":{"Polls":10}}
+{"At":13,"Budget":7,"Name":"two-limit","changed":{"Polls":10}}
+{"At":0,"Budget":8,"Name":"two-limit","changed":{"Polls":11}}
+{"At":7,"Budget":8,"Name":"two-limit","changed":{"Last":"c91b06026cda34a6e95265910ae1e7f4a96e708cced86327171f157591798e1f","Span":[181,196]}}
+{"At":8,"Budget":8,"Name":"two-limit","changed":{"Span":[191,196],"Steps":6}}
+{"At":10,"Budget":8,"Name":"two-limit","changed":{"Span":[191,192],"Steps":7}}
+{"At":11,"Budget":8,"Name":"two-limit","changed":{"Span":[195,196],"Steps":8}}
+{"At":12,"Budget":8,"Name":"two-limit","changed":{"Cause":"execution step limit exceeded","Code":"C1-R001","Polls":11}}
+{"At":13,"Budget":8,"Name":"two-limit","changed":{"Polls":11}}
+{"At":0,"Budget":9,"Name":"two-limit","changed":{"Polls":11}}
+{"At":7,"Budget":9,"Name":"two-limit","changed":{"Last":"c91b06026cda34a6e95265910ae1e7f4a96e708cced86327171f157591798e1f","Span":[181,196]}}
+{"At":8,"Budget":9,"Name":"two-limit","changed":{"Span":[191,196],"Steps":6}}
+{"At":10,"Budget":9,"Name":"two-limit","changed":{"Span":[191,192],"Steps":7}}
+{"At":11,"Budget":9,"Name":"two-limit","changed":{"Span":[195,196],"Steps":8}}
+{"At":12,"Budget":9,"Name":"two-limit","changed":{"Cause":"INTEGER resource ceiling exceeded","Code":"C1-R001","Polls":11,"Span":[191,196],"Steps":9}}
+{"At":13,"Budget":9,"Name":"two-limit","changed":{"Polls":11}}
+{"At":0,"Budget":10,"Name":"two-limit","changed":{"Polls":11}}
+{"At":7,"Budget":10,"Name":"two-limit","changed":{"Last":"c91b06026cda34a6e95265910ae1e7f4a96e708cced86327171f157591798e1f","Span":[181,196]}}
+{"At":8,"Budget":10,"Name":"two-limit","changed":{"Span":[191,196],"Steps":6}}
+{"At":10,"Budget":10,"Name":"two-limit","changed":{"Span":[191,192],"Steps":7}}
+{"At":11,"Budget":10,"Name":"two-limit","changed":{"Span":[195,196],"Steps":8}}
+{"At":12,"Budget":10,"Name":"two-limit","changed":{"Cause":"INTEGER resource ceiling exceeded","Code":"C1-R001","Polls":11,"Span":[191,196],"Steps":9}}
+{"At":13,"Budget":10,"Name":"two-limit","changed":{"Polls":11}}
+{"At":0,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":7,"Budget":5,"Name":"two-ok","changed":{"Last":"4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce","Span":[181,196]}}
+{"At":8,"Budget":5,"Name":"two-ok","changed":{"Cause":"execution step limit exceeded","Code":"C1-R001","Polls":7}}
+{"At":9,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":10,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":11,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":12,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":13,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":14,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":15,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":16,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":17,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":18,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":19,"Budget":5,"Name":"two-ok","changed":{"Polls":7}}
+{"At":0,"Budget":6,"Name":"two-ok","changed":{"Polls":9}}
+{"At":7,"Budget":6,"Name":"two-ok","changed":{"Last":"4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce","Span":[181,196]}}
+{"At":8,"Budget":6,"Name":"two-ok","changed":{"Span":[191,196],"Steps":6}}

@@ -1,0 +1,76 @@
+// Compiled alongside go.txt after renaming its main to qualifyMain.
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"time"
+)
+
+func main() {
+	var x Row
+	f, err := os.Open(os.Args[2])
+	if err != nil {
+		panic(err)
+	}
+	if err = json.NewDecoder(f).Decode(&x); err != nil {
+		panic(err)
+	}
+	f.Close()
+	f, err = os.Open(os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	var spec Spec
+	for sc.Scan() {
+		if err = json.Unmarshal(sc.Bytes(), &spec); err != nil {
+			panic(err)
+		}
+		if spec.Name == x.Name {
+			break
+		}
+	}
+	if spec.Name != x.Name {
+		panic("spec")
+	}
+	a, b := inputs(spec)
+	call := func() *engine { return runRaw(spec, x.Budget, x.At, "", a, b) }
+	ref := call()
+	if digest(ref.a) != x.Last || digest(ref.value) != x.Value || digest(ref.x) != x.Init {
+		panic("oracle")
+	}
+	same := func(a, b *big.Int) bool {
+		if a == nil || b == nil {
+			return a == nil && b == nil
+		}
+		return a.Cmp(b) == 0
+	}
+	check := func(e *engine) {
+		r := e.r
+		if r.Steps != x.Steps || r.Polls != x.Polls || r.Calls != x.Calls || r.Code != x.Code || r.Cause != x.Cause || r.Span != x.Span || !same(ref.value, e.value) {
+			panic("timed outcome")
+		}
+	}
+	check(ref)
+	n := 1
+	for {
+		st := time.Now()
+		for i := 0; i < n; i++ {
+			check(call())
+		}
+		if time.Since(st) >= 25*time.Millisecond {
+			break
+		}
+		n *= 2
+	}
+	st := time.Now()
+	for i := 0; i < n; i++ {
+		check(call())
+	}
+	fmt.Printf("CLQ2_RESULT %d %d\n", n, time.Since(st).Nanoseconds())
+}

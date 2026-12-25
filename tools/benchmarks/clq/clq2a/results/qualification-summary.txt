@@ -1,0 +1,15 @@
+=== RUN   TestCLQ2
+--- PASS: TestCLQ2 (1.60s)
+PASS
+ok github.com/RobertP-SyndicateLabs/SIC-lang/compiler 1.608s
+canonical rows 1167 codes {'C1-R001': 572, 'C1-R018': 579, '': 16}
+/tmp/clq2-evidence/python.jsonl 1167 matched
+/tmp/clq2-evidence/go.jsonl 1167 matched
+/tmp/clq2-evidence/python-fast.jsonl 1167 matched
+/tmp/clq2-evidence/python-skip-mutation.jsonl 250 rejected negative controls
+/tmp/clq2-evidence/python-skip-false.jsonl 184 rejected negative controls
+/tmp/clq2-evidence/go-skip-mutation.jsonl 250 rejected negative controls
+/tmp/clq2-evidence/go-skip-false.jsonl 184 rejected negative controls
+/tmp/clq2-evidence/python-fast-skip-mutation.jsonl 250 rejected negative controls
+/tmp/clq2-evidence/python-fast-skip-false.jsonl 184 rejected negative controls
+CLQ2A_REPRODUCTION_PASS: final scratch replay matched all archived qualification hashes and evidence files.

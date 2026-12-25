@@ -1,0 +1,100 @@
+package compiler
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type cqTimedRow struct {
+	Name                            string
+	Budget, At, Steps, Polls, Calls int
+	Code, Cause                     string
+	Span                            [2]int
+	Last, Value, Init               string
+}
+
+func TestCLQ2Timing(t *testing.T) {
+	var x cqTimedRow
+	f, e := os.Open(os.Getenv("CLQ_CASE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	if e = json.NewDecoder(f).Decode(&x); e != nil {
+		t.Fatal(e)
+	}
+	bodies := map[string]string{"two-limit": "a BECOMES a + 1\na BECOMES a * b\nBESTOW a", "two-ok": "a BECOMES a + 1\na BECOMES a * b\nBESTOW a", "loop-zero": "REPEAT WHILE a < b:\na BECOMES a + 1\nCEASE REPEAT\nBESTOW a", "loop-one": "REPEAT WHILE a < b:\na BECOMES a + 1\nCEASE REPEAT\nBESTOW a", "init": "SIGIL x AS INTEGER BE a + b\nBESTOW x"}
+	a, b := big.NewInt(2), big.NewInt(3)
+	switch x.Name {
+	case "two-limit":
+		a.Sub(a.Lsh(big.NewInt(1), 65535), big.NewInt(1))
+		b.SetInt64(2)
+	case "loop-zero":
+		a.SetInt64(0)
+		b.SetInt64(0)
+	case "loop-one":
+		a.SetInt64(0)
+		b.SetInt64(1)
+	}
+	ai, e := integerFromBig(a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	bi, e := integerFromBig(b)
+	if e != nil {
+		t.Fatal(e)
+	}
+	c := r2cCell{source: r1Source(bodies[x.Name]), args: r1Args(ai, bi), budget: x.Budget}
+	r := r3b1ReadyFor(c)
+	lane, e := strconv.Atoi(os.Getenv("CLQ_LANE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	ctx := r1Cancellation{Context: context.Background(), at: x.At}
+	var want sicInteger
+	switch x.Name {
+	case "two-ok":
+		want = integerFromInt64(9)
+	case "loop-one":
+		want = integerFromInt64(1)
+	case "init":
+		want = integerFromInt64(5)
+	}
+	call := func() r2cOutcome { ctx.n = 0; return r3b1aLane(c, r, lane, false, &ctx) }
+	check := func(v r2cOutcome) {
+		if v.code != x.Code || v.cause != x.Cause || v.steps != x.Steps || v.calls != 0 || ctx.n != x.Polls || [2]int{v.span.Start.Offset, v.span.End.Offset} != x.Span || v.returned != (x.Code == "") {
+			panic(fmt.Sprintf("outcome mismatch: %s/%s steps %d polls %d", v.code, v.cause, v.steps, ctx.n))
+		}
+		if v.returned && v.value.cmp(want) != 0 {
+			panic("wrong result")
+		}
+	}
+	v := call()
+	check(v)
+	if v.returned && fmt.Sprintf("%x", sha256.Sum256([]byte(v.value.String()))) != x.Value {
+		t.Fatal("result hash")
+	}
+	n := 1
+	for {
+		st := time.Now()
+		for i := 0; i < n; i++ {
+			check(call())
+		}
+		if time.Since(st) >= 25*time.Millisecond {
+			break
+		}
+		n *= 2
+	}
+	st := time.Now()
+	for i := 0; i < n; i++ {
+		check(call())
+	}
+	fmt.Printf("CLQ2_RESULT %d %d\n", n, time.Since(st).Nanoseconds())
+}
