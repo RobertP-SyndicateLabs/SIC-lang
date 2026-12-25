@@ -1,0 +1,7 @@
+workload,lane,allocated_bytes,live_gc_bytes
+counter,0,85361.25,6334.0625
+counter,1,85361.25,6334.0625
+counter,2,80257.25,8638.0625
+nested,0,241233.25,19326.0625
+nested,1,241233.25,19326.0625
+nested,2,213601.25,19582.0625

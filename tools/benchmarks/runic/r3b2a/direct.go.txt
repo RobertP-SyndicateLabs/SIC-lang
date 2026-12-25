@@ -1,0 +1,285 @@
+package compiler
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+type r3b2Builder struct {
+	q     r3bStream
+	slots int
+	err   error
+}
+
+func (b *r3b2Builder) emit(op r1Op, span canonical.Span, slot int, literal sicInteger) int {
+	if b.err != nil {
+		return -1
+	}
+	i := len(b.q.Code)
+	k, ok := r3bEncodeKind(op)
+	if !ok || i >= r3bMaxPC || slot < 0 || slot > r3bMaxSlots {
+		b.err = r3bBad("direct operation width")
+		return -1
+	}
+	b.q.Code = append(b.q.Code, r3bRecord{Kind: k, A: uint32(slot), Span: uint32(i)})
+	b.q.Spans = append(b.q.Spans, span)
+	b.q.Constants = append(b.q.Constants, literal)
+	return i
+}
+func (b *r3b2Builder) patch(i, target int) {
+	if b.err != nil {
+		return
+	}
+	if i < 0 || i >= len(b.q.Code) || target < 0 || target > r3bMaxPC {
+		b.err = r3bBad("direct target width")
+		return
+	}
+	b.q.Code[i].B = uint32(target)
+}
+func (b *r3b2Builder) expr(x *canonical.Expression, env map[string]int) (string, error) {
+	if x == nil {
+		return "", r1Unsupported{"missing expression"}
+	}
+	b.emit(r1Charge, x.Span, 0, sicInteger{})
+	switch x.Kind {
+	case canonical.IntegerExpression:
+		n, err := parseInteger(x.Value)
+		if err != nil {
+			return "", err
+		}
+		b.emit(r1Literal, x.Span, 0, n)
+		return "INTEGER", nil
+	case canonical.ReferenceExpression:
+		id, ok := env[x.Value]
+		if !ok {
+			return "", r1Unsupported{"nonlocal reference"}
+		}
+		b.emit(r1Load, x.Span, id, sicInteger{})
+		return "INTEGER", nil
+	case canonical.UnaryExpression:
+		if x.Operator != canonical.OpNegate {
+			break
+		}
+		domain, err := b.expr(x.Right, env)
+		if err != nil {
+			return "", err
+		}
+		if domain != "INTEGER" {
+			break
+		}
+		b.emit(r1Op(x.Operator), x.Span, 0, sicInteger{})
+		return "INTEGER", nil
+	case canonical.BinaryExpression:
+		domain := "INTEGER"
+		switch x.Operator {
+		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply:
+		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual:
+			domain = "BOOLEAN"
+		default:
+			return "", r1Unsupported{"operator " + x.Operator}
+		}
+		left, err := b.expr(x.Left, env)
+		if err != nil {
+			return "", err
+		}
+		right, err := b.expr(x.Right, env)
+		if err != nil {
+			return "", err
+		}
+		if left != "INTEGER" || right != "INTEGER" {
+			break
+		}
+		b.emit(r1Op(x.Operator), x.Span, 0, sicInteger{})
+		return domain, nil
+	}
+	return "", r1Unsupported{"expression " + string(x.Kind) + "/" + x.Operator}
+}
+func (b *r3b2Builder) rooted(x *canonical.Expression, env map[string]int, want string) error {
+	b.emit(r1Poll, x.Span, 0, sicInteger{})
+	got, err := b.expr(x, env)
+	if err != nil {
+		return err
+	}
+	if got != want {
+		return r1Unsupported{"expression domain " + got}
+	}
+	return nil
+}
+func (b *r3b2Builder) body(body []canonical.Instruction, env map[string]int) error {
+	for _, in := range body {
+		if b.err != nil {
+			return b.err
+		}
+		b.emit(r1Charge, in.Span, 0, sicInteger{})
+		switch in.Kind {
+		case canonical.Establishment:
+			if in.Invisible || in.Ephemeral || (in.Type != "" && in.Type != "INTEGER") {
+				return r1Unsupported{"binding kind"}
+			}
+			if err := b.rooted(in.Expression, env, "INTEGER"); err != nil {
+				return err
+			}
+			slot := b.slots
+			if b.slots >= r3bMaxSlots {
+				return r3bBad("slot width")
+			}
+			b.slots++
+			env[in.Name] = slot
+			b.emit(r1Bind, in.Span, slot, sicInteger{})
+		case canonical.Mutation:
+			slot, ok := env[in.Name]
+			if !ok {
+				return r1Unsupported{"nonlocal mutation"}
+			}
+			b.emit(r2MutationBegin, in.Span, slot, sicInteger{})
+			if err := b.rooted(in.Expression, env, "INTEGER"); err != nil {
+				return err
+			}
+			b.emit(r2MutationCommit, in.Span, slot, sicInteger{})
+		case canonical.Return:
+			b.emit(r1History, in.Span, 0, sicInteger{})
+			if err := b.rooted(in.Expression, env, "INTEGER"); err != nil {
+				return err
+			}
+			b.emit(r1Return, in.Span, 0, sicInteger{})
+		case canonical.Iteration:
+			// Instruction entry was charged above; the back edge excludes it.
+			guard := b.emit(r1Charge, in.Span, 0, sicInteger{})
+			b.emit(r1Poll, in.Span, 0, sicInteger{})
+			if err := b.rooted(in.Expression, env, "BOOLEAN"); err != nil {
+				return err
+			}
+			skip := b.emit(r1JumpFalse, in.Span, 0, sicInteger{})
+			first := b.slots
+			child := make(map[string]int, len(env))
+			for k, v := range env {
+				child[k] = v
+			}
+			if err := b.body(in.Body, child); err != nil {
+				return err
+			}
+			// Include every declaration in the body, including nested scopes.
+			exit := b.emit(r2ScopeExit, in.Span, first, sicInteger{})
+			b.patch(exit, b.slots)
+			back := b.emit(r2Back, in.Span, 0, sicInteger{})
+			b.patch(back, guard)
+			b.patch(skip, len(b.q.Code))
+		case canonical.Conditional:
+			// Ordinary canonical control preflights ALL nonempty guards.
+			for _, branch := range in.Branches {
+				if branch.Condition != nil {
+					b.emit(r1Poll, branch.Span, 0, sicInteger{})
+				}
+			}
+			var exits []int
+			for _, branch := range in.Branches {
+				next := -1
+				if branch.Condition != nil {
+					b.emit(r1Poll, branch.Span, 0, sicInteger{})
+					if err := b.rooted(branch.Condition, env, "BOOLEAN"); err != nil {
+						return err
+					}
+					next = b.emit(r1JumpFalse, branch.Span, 0, sicInteger{})
+				}
+				child := make(map[string]int, len(env))
+				for k, v := range env {
+					child[k] = v
+				}
+				first := b.slots
+				if err := b.body(branch.Body, child); err != nil {
+					return err
+				}
+				if first != b.slots {
+					exit := b.emit(r2ScopeExit, branch.Span, first, sicInteger{})
+					b.patch(exit, b.slots)
+				}
+				exits = append(exits, b.emit(r1Jump, branch.Span, 0, sicInteger{}))
+				if next >= 0 {
+					b.patch(next, len(b.q.Code))
+				}
+			}
+			for _, i := range exits {
+				b.patch(i, len(b.q.Code))
+			}
+		default:
+			return r1Unsupported{"instruction " + string(in.Kind)}
+		}
+	}
+	return nil
+}
+func r3b2Lower(source, name string) (*canonical.Manuscript, r3bStream, error) {
+	m, err := canonical.Check(source, "r1.sic")
+	if err != nil {
+		return nil, r3bStream{}, err
+	}
+	return r3b2LowerChecked(source, name, m)
+}
+
+// This is called only with private source-checked trees in R.1c research.
+func r3b2LowerChecked(source, name string, m *canonical.Manuscript) (*canonical.Manuscript, r3bStream, error) {
+	var work *canonical.Undertaking
+	for i := range m.Works {
+		if m.Works[i].Name == name {
+			work = &m.Works[i]
+		}
+	}
+	if work == nil || name == "MAIN" || work.ReturnType != "INTEGER" || work.Sealed || work.BroadContext || len(work.Context) != 0 || len(work.RequiredContext) != 0 {
+		return nil, r3bStream{}, r1Unsupported{"WORK signature"}
+	}
+	if len(work.Parameters) > r3bMaxSlots {
+		return nil, r3bStream{}, r3bBad("parameter width")
+	}
+	b := r3b2Builder{slots: len(work.Parameters), q: r3bStream{Version: r3bVersion, Source: sha256.Sum256([]byte(source)), Work: name, Parameters: uint32(len(work.Parameters))}}
+	env := map[string]int{}
+	for i, p := range work.Parameters {
+		if p.Type != "INTEGER" || p.ToAlter {
+			return nil, r3bStream{}, r1Unsupported{"parameter kind"}
+		}
+		env[p.Name] = i
+	}
+	if err := b.body(work.Body, env); err != nil {
+		return nil, r3bStream{}, err
+	}
+	if b.err != nil {
+		return nil, r3bStream{}, b.err
+	}
+	b.q.Slots = uint32(b.slots)
+	return m, b.q, nil
+}
+
+// Verifier consumes no ownership and returns only privately checked source.
+// The source-only constructor below alone can transfer its fresh slices.
+func r3b2VerifyOwnedDirect(source, name string, q r3bStream) (*canonical.Manuscript, *canonical.Undertaking, error) {
+	actual, err := r3bDecode(q)
+	if err != nil {
+		return nil, nil, err
+	}
+	m, _, err := r1VerifyOwned(source, name, actual)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err = r1Fidelity(source, name, m, actual); err != nil {
+		return nil, nil, err
+	}
+	if err = r1Structural(source, m, actual); err != nil {
+		return nil, nil, err
+	}
+	for i := range m.Works {
+		if m.Works[i].Name == name {
+			return m, &m.Works[i], nil
+		}
+	}
+	return nil, nil, fmt.Errorf("R.1 unsupported: WORK signature")
+}
+func r3b2Full(source string) (*r3bPrivate, error) {
+	_, q, err := r3b2Lower(source, "Compute")
+	if err != nil {
+		return nil, err
+	}
+	m, w, err := r3b2VerifyOwnedDirect(source, "Compute", q)
+	if err != nil {
+		return nil, err
+	}
+	return &r3bPrivate{stream: q, manuscript: m, work: w}, nil
+}
