@@ -1,0 +1,63 @@
+package compiler
+
+import (
+	"fmt"
+	"reflect"
+	"sync/atomic"
+	"testing"
+)
+
+var r3b1aCount atomic.Uint64
+var r3b1aKinds atomic.Uint32
+
+func r3b1aMarkKind(k uint16) {
+	if k < 1 || k > 23 {
+		panic("unknown kind")
+	}
+	r3b1aKinds.Or(uint32(1) << (k - 1))
+}
+
+// Trace-only comparison hook: existing R.3b.1 replay remains intact,
+// and on each numeric call compare identical candidate state/trace.
+func r3b1RunSlots(p *r3bPrivate, args []canonicalArgument, budget, at int, runic, main bool, trace func(string, int, bool, string)) r1Fingerprint {
+	var a, b []string
+	x := r3b1RunSlotsOriginal(p, args, budget, at, runic, main, func(k string, s int, l bool, v string) {
+		a = append(a, fmt.Sprintf("%s/%d/%t/%s", k, s, l, v))
+		if trace != nil {
+			trace(k, s, l, v)
+		}
+	})
+	y := r3b1aRunSlots(p, args, budget, at, runic, main, func(k string, s int, l bool, v string) { b = append(b, fmt.Sprintf("%s/%d/%t/%s", k, s, l, v)) })
+	if x != y || !reflect.DeepEqual(a, b) {
+		panic(fmt.Sprintf("direct provenance drift budget=%d at=%d prior=%+v candidate=%+v", budget, at, x, y))
+	}
+	r3b1aCount.Add(1)
+	return x
+}
+func TestR3B1aCoverageCount(t *testing.T) {
+	n, m := r3b1aCount.Load(), r3b1aKinds.Load()
+	if n == 0 || m != (1<<23)-1 {
+		t.Fatalf("incomplete candidate replay %d %x", n, m)
+	}
+	t.Logf("PC_PROVENANCE_REPLAY %d exact numeric/PC comparisons, EXECUTED_KINDS 23/23 mask=%x", n, m)
+}
+func TestR3B1aInvariant(t *testing.T) {
+	src := r1Source(r2Nested)
+	_, _, q := r3bMustEncode(t, src)
+	n := 0
+	for i := range q.Code {
+		altered := r3bClone(q)
+		altered.Code[i].Span = uint32((i + 1) % len(q.Code))
+		if p, e := r3bAdmit(src, "Compute", altered); e == nil || p != nil {
+			t.Fatal("in-bounds non-PC provenance admitted", i)
+		}
+		n++
+		altered = r3bClone(q)
+		altered.Spans[i].Start.Column++
+		if p, e := r3bAdmit(src, "Compute", altered); e == nil || p != nil {
+			t.Fatal("changed exact span admitted", i)
+		}
+		n++
+	}
+	t.Logf("INVARIANT %d non-PC identity and altered exact span controls rejected", n)
+}

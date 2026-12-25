@@ -1,0 +1,195 @@
+=== profile ===
+=== RUN   TestR3B1aProfile
+PROFILE nested 0 55 verified calls, 750012 steps/call
+--- PASS: TestR3B1aProfile (1.20s)
+PASS
+
+=== -top -nodecount=15 ===
+File: r3b1a.test
+Build ID: d9846b16a26e2996940bb5443315aa6ad484f5bf
+Type: cpu
+Time: 2026-12-24 21:08:43 EST
+Duration: 1.19s, Total samples = 1.19s (100.34%)
+Showing nodes accounting for 1.19s, 100% of 1.19s total
+Showing top 15 nodes out of 20
+      flat  flat%   sum%        cum   cum%
+     0.92s 77.31% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).execute
+     0.08s  6.72% 84.03%      0.09s  7.56%  context.(*cancelCtx).Err
+     0.06s  5.04% 89.08%      0.19s 15.97%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     0.03s  2.52% 91.60%      0.13s 10.92%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+     0.03s  2.52% 94.12%      0.03s  2.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult
+     0.03s  2.52% 96.64%      0.03s  2.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r2Slot).read (inline)
+     0.02s  1.68% 98.32%      0.02s  1.68%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).executionStepLimit (inline)
+     0.01s  0.84% 99.16%      0.10s  8.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executionLifetime.err (inline)
+     0.01s  0.84%   100%      0.01s  0.84%  sync/atomic.(*Value).Load (inline)
+         0     0%   100%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%   100%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%   100%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+         0     0%   100%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.TestR3B1aProfile
+         0     0%   100%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0%   100%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2cInvoke
+
+=== -top -cum -nodecount=15 ===
+File: r3b1a.test
+Build ID: d9846b16a26e2996940bb5443315aa6ad484f5bf
+Type: cpu
+Time: 2026-12-24 21:08:43 EST
+Duration: 1.19s, Total samples = 1.19s (100.34%)
+Showing nodes accounting for 1.02s, 85.71% of 1.19s total
+Showing top 15 nodes out of 20
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invoke (inline)
+         0     0%     0%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext
+         0     0%     0%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2
+     0.92s 77.31% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).execute
+         0     0% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.TestR3B1aProfile
+         0     0% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork
+         0     0% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2cInvoke
+         0     0% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2cInvoke.func1
+         0     0% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r2cLane
+         0     0% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3b1Lane
+         0     0% 77.31%      1.19s   100%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3b1aLane
+         0     0% 77.31%      1.19s   100%  testing.tRunner
+     0.06s  5.04% 82.35%      0.19s 15.97%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge
+     0.03s  2.52% 84.87%      0.13s 10.92%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime
+     0.01s  0.84% 85.71%      0.10s  8.40%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executionLifetime.err (inline)
+
+=== -list compiler\.\(\*r1Prepared\)\.execute$ ===
+Total: 1.19s
+ROUTINE ======================== github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Prepared).execute in /tmp/r3b1a-time/compiler/r1_evaluate_test.go
+     920ms      1.19s (flat, cum)   100% of Total
+         .          .     94:func (p *r1Prepared) execute(e *canonicalExecutor, frame *canonicalFrame) canonicalResult {
+         .          .     95:	slots := make([]r2Slot, p.plan.Slots)
+         .          .     96:	if e.r2SlotTrace != nil {
+         .          .     97:		defer func() {
+         .          .     98:			for i, s := range slots {
+         .          .     99:				e.r2SlotTrace("exit-snapshot", i, s.live, s.value.String())
+         .          .    100:			}
+         .          .    101:		}()
+         .          .    102:	}
+         .          .    103:	for i, param := range p.work.Parameters {
+         .          .    104:		entry, ok, protected := readSigilBinding(frame.sigils, param.Name)
+         .          .    105:		if !ok || protected || entry.canonical == nil || entry.canonical.observation != nil {
+         .          .    106:			panic("R.1 adapter invariant")
+         .          .    107:		}
+         .          .    108:		n, ok := entry.canonical.asInteger()
+         .          .    109:		if !ok {
+         .          .    110:			panic("R.1 adapter domain")
+         .          .    111:		}
+         .          .    112:		slots[i].bind(n)
+         .          .    113:	}
+         .          .    114:	stack := make([]sicInteger, 0, 16)
+         .          .    115:	pop := func() sicInteger { v := stack[len(stack)-1]; stack = stack[:len(stack)-1]; return v }
+         .          .    116:	var condition bool
+         .          .    117:	pending := -1
+         .          .    118:	var pendingSpan canonical.Span
+         .          .    119:	if e.r1Trace != nil {
+         .          .    120:		defer func() {
+         .          .    121:			if pending >= 0 {
+         .          .    122:				e.r1Trace("mutation-aborted:"+slots[pending].read().String(), pendingSpan)
+         .          .    123:			}
+         .          .    124:		}()
+         .          .    125:	}
+         .          .    126:
+      70ms       70ms    127:	for pc := 0; pc < len(p.plan.Code); pc++ {
+     310ms      310ms    128:		op, span := p.plan.Code[pc], p.plan.Spans[pc]
+      80ms       80ms    129:		switch op.Op {
+         .          .    130:		case r1Charge:
+      30ms      220ms    131:			e.charge(1, span)
+         .          .    132:		case r1Poll:
+         .       20ms    133:			e.checkLifetime(span)
+         .          .    134:		case r1History:
+         .          .    135:			e.checkObservationPublication(span)
+      10ms       10ms    136:		case r1Literal:
+         .          .    137:			stack = append(stack, p.constants[pc])
+      10ms       10ms    138:		case r1Load:
+      10ms       40ms    139:			stack = append(stack, slots[op.Slot].read())
+         .          .    140:		case r1Bind:
+         .          .    141:			slots[op.Slot].bind(pop())
+         .          .    142:			if e.r2SlotTrace != nil {
+         .          .    143:				s := slots[op.Slot]
+         .          .    144:				e.r2SlotTrace("bind", op.Slot, s.live, s.value.String())
+         .          .    145:			}
+         .          .    146:		case r2ScopeExit:
+         .          .    147:			for i := op.Slot; i < op.Target; i++ {
+         .          .    148:				slots[i].invalidate()
+         .          .    149:				if e.r2SlotTrace != nil {
+         .          .    150:					s := slots[i]
+         .          .    151:					e.r2SlotTrace("clear", i, s.live, s.value.String())
+         .          .    152:				}
+         .          .    153:			}
+         .          .    154:		case r2Back:
+         .          .    155:			pc = op.Target - 1
+      10ms       10ms    156:		case r2MutationBegin:
+      10ms       10ms    157:			slots[op.Slot].read()
+         .          .    158:			if e.r1Trace != nil {
+         .          .    159:				pending, pendingSpan = op.Slot, span
+         .          .    160:				e.r1Trace("mutation-before:"+slots[op.Slot].read().String(), span)
+         .          .    161:			}
+         .          .    162:		case r2MutationCommit:
+         .          .    163:			next := pop()
+         .          .    164:			if e.r1Trace != nil {
+         .          .    165:				e.r1Trace("mutation-gate:"+slots[op.Slot].read().String(), span)
+         .          .    166:			}
+         .          .    167:			// Match publishComputedMutation's uncharged lifetime checkpoint.
+         .          .    168:			// No assignment occurs on expression error or cancellation here.
+         .          .    169:			if err := e.lifetime.err(); err != nil {
+         .          .    170:				e.fail("C1-R018", span, err)
+         .          .    171:			}
+         .          .    172:			slots[op.Slot].replace(next)
+      20ms       20ms    173:			if e.r1Trace != nil {
+         .          .    174:				pending = -1
+         .          .    175:				e.r1Trace("mutation-published:"+next.String(), span)
+         .          .    176:			}
+         .          .    177:		case r1Jump:
+         .          .    178:			pc = op.Target - 1
+      60ms       60ms    179:		case r1JumpFalse:
+      10ms       10ms    180:			if !condition {
+         .          .    181:				pc = op.Target - 1
+         .          .    182:			}
+      20ms       20ms    183:		case r1Return:
+         .          .    184:			value := valueFromInteger(pop())
+         .          .    185:			e.checkValueObservationPublication(span, value)
+         .          .    186:			return typedExecutionReturn(value)
+     130ms      130ms    187:		case r1Op(canonical.OpNegate):
+         .          .    188:			n, err := pop().neg()
+         .          .    189:			v := e.integerResult(n, err, span)
+         .          .    190:			stack = append(stack, v.i)
+         .          .    191:		default:
+         .          .    192:			right, left := pop(), pop()
+         .          .    193:			var n sicInteger
+         .          .    194:			var err error
+         .          .    195:			switch op.Op {
+         .          .    196:			case r1Op(canonical.OpAdd):
+      10ms       10ms    197:				n, err = left.add(right)
+         .          .    198:			case r1Op(canonical.OpSubtract):
+         .          .    199:				n, err = left.sub(right)
+         .          .    200:			case r1Op(canonical.OpMultiply):
+         .          .    201:				n, err = left.mul(right)
+         .          .    202:			case r1Op(canonical.OpEqual):
+         .          .    203:				condition = left.cmp(right) == 0
+         .          .    204:				continue
+         .          .    205:			case r1Op(canonical.OpNotEqual):
+         .          .    206:				condition = left.cmp(right) != 0
+         .          .    207:				continue
+         .          .    208:			case r1Op(canonical.OpLess):
+      20ms       20ms    209:				condition = left.cmp(right) < 0
+         .          .    210:				continue
+         .          .    211:			case r1Op(canonical.OpLessEqual):
+         .          .    212:				condition = left.cmp(right) <= 0
+         .          .    213:				continue
+         .          .    214:			case r1Op(canonical.OpGreater):
+         .          .    215:				condition = left.cmp(right) > 0
+         .          .    216:				continue
+         .          .    217:			case r1Op(canonical.OpGreaterEqual):
+         .          .    218:				condition = left.cmp(right) >= 0
+         .          .    219:				continue
+         .          .    220:			default:
+         .          .    221:				panic(fmt.Sprintf("unverified R.1 operation %s", op.Op))
+         .          .    222:			}
+      80ms      110ms    223:			v := e.integerResult(n, err, span)
+      20ms       20ms    224:			stack = append(stack, v.i)
+         .          .    225:		}
+         .          .    226:	}
+      10ms       10ms    227:	return canonicalResult{}
+         .          .    228:}

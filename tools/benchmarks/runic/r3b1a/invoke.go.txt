@@ -1,0 +1,44 @@
+package compiler
+
+import (
+	"context"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"io"
+)
+
+func r3b1aInvoke(c r2cCell, work *canonical.Undertaking, p *r3bPrivate, ctx context.Context) (out r2cOutcome) {
+	e := &canonicalExecutor{ownsCheckedTree: true, name: "r1.sic", output: io.Discard, lifetime: newExecutionLifetime(ctx), boundedSteps: true, stepAllowance: c.budget}
+	// No trace callbacks, no string formatting of intermediate values.
+	if p != nil {
+		if !p.ordinaryNumeric(c.args) {
+			panic("ineligible parameter vector")
+		}
+		e.r1Body = func(e *canonicalExecutor, w *canonical.Undertaking, f *canonicalFrame) canonicalResult {
+			if w != p.work {
+				panic("unexpected invocation")
+			}
+			return p.executePC(e, f)
+		}
+	}
+	defer func() {
+		if v := recover(); v != nil {
+			if abort, ok := v.(canonicalAbort); ok {
+				out.code = abort.err.Code
+				out.span = abort.err.Span
+				out.cause = abort.err.Cause.Error()
+			} else {
+				panic(v)
+			}
+		}
+		out.steps = e.steps
+		out.calls = e.calls
+	}()
+	result := e.invoke(work, c.args, work.Span)
+	out.returned = result.returned
+	var ok bool
+	out.value, ok = result.typedValue().asInteger()
+	if !ok {
+		panic("unexpected result domain")
+	}
+	return
+}
