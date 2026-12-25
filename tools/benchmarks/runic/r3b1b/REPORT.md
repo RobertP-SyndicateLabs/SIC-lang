@@ -1,0 +1,88 @@
+# R.3b.1b — Lazy exact provenance
+
+**Disposition: correctness-qualified experimental candidate, measurable
+prepared gains but mixed full-route results; retain R.3b.1a as the preferred
+numeric reference pending independent review.** No production integration.
+
+Pinned R.3b.1a 3fab5584f4cf554949fe0a6bb6cc66700261d123; compact record,
+exact PC span identity, constants, source, ownership and verification all
+unchanged. Only the evaluator's span access changes. See README.md for
+the exact operation mapping. Arithmetic success uses the unchanged pure
+valueFromInteger branch of integerResult; any arithmetic failure calls
+the original helper with exact span. Charge, lifetime/poll and publication
+operations continue to receive exact spans even on success. No unsafe
+indexing, pooling, reordering, charge elision, speculative fallback or
+authority changes.
+
+## Qualification
+
+- 33,197 exact PC/lazy fingerprint and ordered slot-trace comparisons
+  alongside the retained canonical/original/numeric comparisons.
+- All 23 operation kinds dynamically exercised. Trace-only span counter
+  saw 3,138,714 operation executions and 2,025,108 span fetches, 35.48%
+  fewer than one fetch per executed PC. This is a trace count, not a
+  trace-free CPU or memory-access measurement. Commit trace paths may
+  fetch twice; ordinary arithmetic and comparison fetches are avoided.
+- Mandatory charge/poll/history/return fetches match execution counts.
+  Arithmetic ADD and MUL failures fetched exact spans (4 and 5
+  occurrences); successful arithmetic avoided span retrieval. All
+  comparison, literal, load, bind, scope-exit and jump fetches were zero.
+- Historical and new corruption controls, existing 240 non-PC identity
+  and span alterations, exact numerical limit, lifetime and previous
+  mutation state, private parallel execution, focused Linux race, clean
+  canonical repository tests and vet passed. No change to the independent
+  admission checks or the original 16-byte record.
+- Trace build has extra instrumentation; timing build has no added
+  callbacks. All timing lanes use independent result/charge and
+  restoration oracles.
+
+## Timings
+
+Same host Linux AMD64 EPYC 9V74, Go 1.26.4, PGO disabled, CPU 0/8,
+sequential, GOMAXPROCS=1. All six orders per session for three lanes,
+discarded block zero, 25ms primary, 50ms focus/noise. Crossover includes
+four lanes and balanced orders with eight retained pairs per session.
+Preserved 336 noise + 2436 matrix + 840 focus + 1008 crossover = 4620
+raw observations, plus 21 separate CPU profiles. Allocated bytes and
+allocation counts retained in the raw CSV; PC/lazy use identical admission
+and retained representation; no new memory footprint claim.
+
+Against unchanged PC: primary prepared 1.078x median cell, 251/348
+wins, 21/29 cells favorable in both sessions; focus 1.062x, 85/120,
+6/10 both. Complete fresh 1.041x primary (211/348; 14/29 both), 1.034x
+focus (73/120; 5/10 both). Identical-code fresh placebo reaches 1.074x
+in one cell; small apparent differences need replication. Original-to-lazy
+prepared median 1.213x, but this combines previously established direct-PC
+improvement with the new hypothesis.
+
+Counter 10k prepared 1.119x primary and 1.104x focus; fresh 1.049x and
+1.079x with both session medians favorable; separate crossover 1.126x,
+16/16 pairs, confirms a repeatable benefit on that specific workload.
+Nested 10k prepared 1.180x primary and 1.057x focus, latter session
+2 below parity. Full fresh nested 10k primary 0.939x, focus 1.030x,
+crossover 1.149x (13/16 pairs). These disagree in magnitude and
+direction; no universal nested incremental adoption claim. The
+crossover's fresh nested10k lazy/canonical speedup is 6.537x, all
+16/16 pairs, and 1.337x versus original Runic (15/16). This is the
+same tested workload and includes complete admission, not a whole
+language or external-runtime speedup. Counter 200 does not establish
+a new universal crossover: 13/16 wins, at 512 all 16. Nested100 all
+16, nested25 12/16.
+
+The profiler and disassembly retain exact source locations for reviewer
+inspection; source line samples move from unconditional span fetch to
+individual mandatory consumers. Source-line attribution is not isolated
+latency, no reliable hardware cache counters. Preparation is unmodified.
+The controlled fetch reduction and measured repeatable prepared wins
+support the architectural hypothesis; however, not uniformly favorable
+fresh-route results or proof that trace fetch count predicts speed.
+
+The next architectural investigation (separate authorization/review)
+could reduce duplicate admission work through directly verified compact
+lowering, without weakening exact regeneration or independent fidelity.
+Full verified specialization, fusion, native code and Fold remain separate.
+
+Reproduction: bash reproduce.sh OUT [cpu0,cpu1], exact Go 1.26.4. The
+reference clean-suite pass in results was separately executed against
+an archive of ef70e8d. Full summary generated by summarize.py from
+the preserved data. No main or maintained runtime changes.

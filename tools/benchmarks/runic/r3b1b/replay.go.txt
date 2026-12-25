@@ -1,0 +1,76 @@
+package compiler
+
+import (
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"reflect"
+	"sync/atomic"
+	"testing"
+)
+
+var r3b1bCount atomic.Uint64
+var r3b1bKinds atomic.Uint32
+var r3b1bLoaded [24]atomic.Uint64
+var r3b1bExecuted [24]atomic.Uint64
+
+func r3b1bMarkKind(k uint16) {
+	if k < 1 || k > 23 {
+		panic("unknown kind")
+	}
+	r3b1bKinds.Or(uint32(1) << (k - 1))
+	r3b1bExecuted[k].Add(1)
+}
+func r3b1bSpan(p *r3bPrivate, pc int) canonical.Span {
+	k := p.stream.Code[pc].Kind
+	switch k {
+	case 1, 2, 3, 7, 8, 13, 14, 15, 16, 17:
+	default:
+		panic("unnecessary provenance load")
+	}
+	r3b1bLoaded[k].Add(1)
+	return p.stream.Spans[pc]
+}
+func r3b1aRunSlots(p *r3bPrivate, args []canonicalArgument, budget, at int, runic, main bool, trace func(string, int, bool, string)) r1Fingerprint {
+	var a, b []string
+	x := r3b1aRunSlotsOriginal(p, args, budget, at, runic, main, func(k string, s int, l bool, v string) {
+		a = append(a, fmt.Sprintf("%s/%d/%t/%s", k, s, l, v))
+		if trace != nil {
+			trace(k, s, l, v)
+		}
+	})
+	y := r3b1bRunSlots(p, args, budget, at, runic, main, func(k string, s int, l bool, v string) { b = append(b, fmt.Sprintf("%s/%d/%t/%s", k, s, l, v)) })
+	if x != y || !reflect.DeepEqual(a, b) {
+		panic(fmt.Sprintf("lazy span drift budget=%d at=%d prior=%+v candidate=%+v", budget, at, x, y))
+	}
+	r3b1bCount.Add(1)
+	return x
+}
+func TestR3B1bCoverage(t *testing.T) {
+	n, m := r3b1bCount.Load(), r3b1bKinds.Load()
+	if n == 0 || m != (1<<23)-1 {
+		t.Fatalf("incomplete replay %d %x", n, m)
+	}
+	t.Logf("LAZY_PROVENANCE_REPLAY %d exact PC/lazy comparisons, EXECUTED_KINDS 23/23 mask=%x", n, m)
+	for k := 1; k <= 23; k++ {
+		exec, loaded := r3b1bExecuted[k].Load(), r3b1bLoaded[k].Load()
+		if exec == 0 {
+			t.Fatal("missing operation", k)
+		}
+		switch k {
+		case 1, 2, 3, 13:
+			if loaded != exec {
+				t.Fatal("mandatory load omitted", k, exec, loaded)
+			}
+		case 14, 15, 16, 17:
+			if loaded >= exec {
+				t.Fatal("success path did not skip fetch", k, exec, loaded)
+			}
+		case 7, 8: // trace and exceptional paths may load more than once
+		default:
+			if loaded != 0 {
+				t.Fatal("unnecessary load", k)
+			}
+		}
+		t.Logf("KIND %d executions=%d actual_span_fetches=%d", k, exec, loaded)
+	}
+}

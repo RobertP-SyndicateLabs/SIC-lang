@@ -1,0 +1,78 @@
+=== RUN   TestRunicR1IndependentPreparedInvocations
+=== RUN   TestRunicR1IndependentPreparedInvocations/0
+=== PAUSE TestRunicR1IndependentPreparedInvocations/0
+=== RUN   TestRunicR1IndependentPreparedInvocations/1
+=== PAUSE TestRunicR1IndependentPreparedInvocations/1
+=== RUN   TestRunicR1IndependentPreparedInvocations/2
+=== PAUSE TestRunicR1IndependentPreparedInvocations/2
+=== RUN   TestRunicR1IndependentPreparedInvocations/3
+=== PAUSE TestRunicR1IndependentPreparedInvocations/3
+=== RUN   TestRunicR1IndependentPreparedInvocations/4
+=== PAUSE TestRunicR1IndependentPreparedInvocations/4
+=== RUN   TestRunicR1IndependentPreparedInvocations/5
+=== PAUSE TestRunicR1IndependentPreparedInvocations/5
+=== RUN   TestRunicR1IndependentPreparedInvocations/6
+=== PAUSE TestRunicR1IndependentPreparedInvocations/6
+=== RUN   TestRunicR1IndependentPreparedInvocations/7
+=== PAUSE TestRunicR1IndependentPreparedInvocations/7
+=== RUN   TestRunicR1IndependentPreparedInvocations/8
+=== PAUSE TestRunicR1IndependentPreparedInvocations/8
+=== RUN   TestRunicR1IndependentPreparedInvocations/9
+=== PAUSE TestRunicR1IndependentPreparedInvocations/9
+=== RUN   TestRunicR1IndependentPreparedInvocations/10
+=== PAUSE TestRunicR1IndependentPreparedInvocations/10
+=== RUN   TestRunicR1IndependentPreparedInvocations/11
+=== PAUSE TestRunicR1IndependentPreparedInvocations/11
+=== RUN   TestRunicR1IndependentPreparedInvocations/12
+=== PAUSE TestRunicR1IndependentPreparedInvocations/12
+=== RUN   TestRunicR1IndependentPreparedInvocations/13
+=== PAUSE TestRunicR1IndependentPreparedInvocations/13
+=== RUN   TestRunicR1IndependentPreparedInvocations/14
+=== PAUSE TestRunicR1IndependentPreparedInvocations/14
+=== RUN   TestRunicR1IndependentPreparedInvocations/15
+=== PAUSE TestRunicR1IndependentPreparedInvocations/15
+=== CONT  TestRunicR1IndependentPreparedInvocations/1
+=== CONT  TestRunicR1IndependentPreparedInvocations/7
+=== CONT  TestRunicR1IndependentPreparedInvocations/3
+=== CONT  TestRunicR1IndependentPreparedInvocations/2
+=== CONT  TestRunicR1IndependentPreparedInvocations/5
+=== CONT  TestRunicR1IndependentPreparedInvocations/6
+=== CONT  TestRunicR1IndependentPreparedInvocations/4
+=== CONT  TestRunicR1IndependentPreparedInvocations/8
+=== CONT  TestRunicR1IndependentPreparedInvocations/0
+=== CONT  TestRunicR1IndependentPreparedInvocations/14
+=== CONT  TestRunicR1IndependentPreparedInvocations/15
+=== CONT  TestRunicR1IndependentPreparedInvocations/13
+=== CONT  TestRunicR1IndependentPreparedInvocations/11
+=== CONT  TestRunicR1IndependentPreparedInvocations/10
+=== CONT  TestRunicR1IndependentPreparedInvocations/9
+=== CONT  TestRunicR1IndependentPreparedInvocations/12
+--- PASS: TestRunicR1IndependentPreparedInvocations (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/3 (0.11s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/4 (0.14s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/7 (0.19s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/5 (0.20s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/1 (0.22s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/6 (0.21s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/2 (0.24s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/15 (0.06s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/10 (0.03s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/11 (0.05s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/0 (0.24s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/9 (0.06s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/8 (0.27s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/13 (0.10s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/12 (0.07s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/14 (0.12s)
+=== RUN   TestRunicR1R2bConcurrentLoops
+--- PASS: TestRunicR1R2bConcurrentLoops (0.70s)
+=== RUN   TestRunicR1R2aConcurrentIsolation
+--- PASS: TestRunicR1R2aConcurrentIsolation (0.17s)
+=== RUN   TestR3B1PrivateConcurrent
+    r3b1_qualification_test.go:143: 256 concurrent numeric invocations, submitted payload mutation and independent wide value retention passed
+--- PASS: TestR3B1PrivateConcurrent (0.76s)
+=== RUN   TestR3BOwnership
+    r3b_qualification_test.go:351: OWNERSHIP submitted mutation isolated; 256 concurrent private decodes and admissions
+--- PASS: TestR3BOwnership (0.07s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.126s
