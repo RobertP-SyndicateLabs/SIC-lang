@@ -1,0 +1,49 @@
+package compiler
+
+import (
+ "context"
+ "fmt"
+ "os"
+ "strconv"
+ "testing"
+ "time"
+ "math/big"
+ "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func clqCell(name string,n int) r2cCell {
+ var c r2cCell
+ for _, x := range r2cCells() {
+  if x.name == name && x.n == 0 { c=x;break }
+ }
+ if c.source=="" || n<0 || n>10001 {panic("cell")}
+ N:=int64(n); a:=integerFromInt64(2); b:=integerFromInt64(N)
+ var w *big.Int
+ switch name {
+ case "counter":w=big.NewInt(N);c.steps=10+8*n
+ case "accum":w=big.NewInt(2+N*(N-1)/2);c.steps=12+12*n
+ case "conditional":h:=N/2;a=integerFromInt64(h);w=big.NewInt(h*(h-1)-N*(N-1)/2);c.steps=12+16*n
+ case "local":w=big.NewInt(2+3*N+N*(N-1)/2);c.steps=12+20*n
+ case "nested":w=big.NewInt(2+N);c.steps=12+75*n;c.inner=3*n
+ case "wide":seed:=new(big.Int).Lsh(big.NewInt(1),1024);a,_=integerFromBig(seed);w=new(big.Int).Add(seed,big.NewInt(N*(N+1)/2));c.steps=12+14*n
+ default:panic("unsupported")
+ }
+ c.n=n;c.outer=n;c.args=r1Args(a,b);c.want,_=integerFromBig(w)
+ return c
+}
+func TestCLQ(t *testing.T) {
+ name:=os.Getenv("CLQ_NAME");if name==""{t.Skip("benchmark only")}
+ n,e:=strconv.Atoi(os.Getenv("CLQ_N"));if e!=nil{t.Fatal(e)}
+ l,e:=strconv.Atoi(os.Getenv("CLQ_LANE"));if e!=nil{t.Fatal(e)}
+ fresh:=os.Getenv("CLQ_FRESH")=="1"
+ ctx,cancel:=context.WithCancel(context.Background());defer cancel()
+ c:=[2]r2cCell{clqCell(name,n),clqCell(name,n+1)}
+ r:=r3b1ReadyFor(c[0])
+ call:=func(i int){r2cAssert(c[i&1],r3b1aLane(c[i&1],r,l,fresh,ctx),canonical.Span{})}
+ call(0);call(1)
+ if os.Getenv("CLQ_ONCE")=="1"{fmt.Println("CLQ_OK");return}
+ k:=1
+ for {st:=time.Now();for i:=0;i<k;i++{call(i)};if time.Since(st)>=8*time.Millisecond{break};k*=2}
+ st:=time.Now();for i:=0;i<k;i++{call(i)};ns:=time.Since(st).Nanoseconds()
+ fmt.Printf("CLQ_RESULT %d %d\n",k,ns)
+}

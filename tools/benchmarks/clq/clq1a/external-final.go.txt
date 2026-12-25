@@ -1,0 +1,25 @@
+package main
+import("fmt";"os";"strconv";"time";"math/big")
+//go:noinline
+func counter(n int64) int64 { i:=int64(0);for i<n{i++};return i }
+//go:noinline
+func accum(n int64) int64 {i,x:=int64(0),int64(2);for i<n{x+=i;i++};return x}
+//go:noinline
+func conditional(n int64) int64 {i,x,h:=int64(0),int64(0),n/2;for i<n{if i<h{x+=i}else{x-=i};i++};return x}
+//go:noinline
+func local(n int64) int64 {i,x:=int64(0),int64(2);for i<n{y:=i+2;y++;x+=y;i++};return x}
+//go:noinline
+func nested(n int64) int64 {i,x:=int64(0),int64(2);for i<n{for j:=int64(0);j<3;j++{if j<2{x+=i+j}else{x-=i*j}};i++};return x}
+//go:noinline
+func wide(n int64,seed *big.Int,ceiling bool)*big.Int {
+ x:=new(big.Int).Set(seed);var i big.Int;one:=big.NewInt(1)
+ for j:=int64(0);j<n;j++{i.SetInt64(j);x.Add(x,&i);if ceiling&&x.BitLen()>65536{panic("ceiling")};x.Add(x,one);if ceiling&&x.BitLen()>65536{panic("ceiling")}}
+ return x
+}
+func main(){
+ name,mode:=os.Args[1],os.Args[3];n,e:=strconv.ParseInt(os.Args[2],10,64);if e!=nil||n<0||n>10000{panic("input")}
+ seed:=new(big.Int).Lsh(big.NewInt(1),1024);var wants [2]int64;var w [2]*big.Int
+ for j:=int64(0);j<2;j++{m:=n+j;h:=m/2;switch name{case"counter":wants[j]=m;case"accum":wants[j]=2+m*(m-1)/2;case"conditional":wants[j]=h*(h-1)-m*(m-1)/2;case"local":wants[j]=2+3*m+m*(m-1)/2;case"nested":wants[j]=2+m;case"wide":w[j]=new(big.Int).Add(seed,big.NewInt(m*(m+1)/2));default:panic(name)}}
+ work:=map[string]func(int64)int64{"counter":counter,"accum":accum,"conditional":conditional,"local":local,"nested":nested}[name];batch:=func(k int)int64{st:=time.Now();for i:=0;i<k;i++{j:=i&1;if name=="wide"{if wide(n+int64(j),seed,mode=="ceiling").Cmp(w[j])!=0{panic("result")}}else if work(n+int64(j))!=wants[j]{panic("result")}};return time.Since(st).Nanoseconds()}
+ batch(2);if mode=="once"{fmt.Println("CLQ_OK");return};k:=1;for batch(k)<8000000{k*=2};fmt.Println("CLQ_RESULT",k,batch(k))
+}

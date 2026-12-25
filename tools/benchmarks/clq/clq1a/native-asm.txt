@@ -1,0 +1,16 @@
+0000000000001560 <counter>:
+    1560:	31 c0                	xor    %eax,%eax
+    1562:	48 85 ff             	test   %rdi,%rdi
+    1565:	48 0f 49 c7          	cmovns %rdi,%rax
+    1569:	c3                   	ret
+    156a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+0000000000001780 <nested>:
+    1780:	48 8d 47 02          	lea    0x2(%rdi),%rax
+    1784:	48 85 ff             	test   %rdi,%rdi
+    1787:	ba 02 00 00 00       	mov    $0x2,%edx
+    178c:	48 0f 4e c2          	cmovle %rdx,%rax
+    1790:	c3                   	ret
+    1791:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+    1798:	00 00 00 00
+    179c:	0f 1f 40 00          	nopl   0x0(%rax)
