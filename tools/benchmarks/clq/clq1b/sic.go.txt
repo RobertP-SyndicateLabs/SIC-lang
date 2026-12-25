@@ -1,0 +1,37 @@
+package compiler
+import("bufio";"fmt";"math/big";"os";"strings";"testing")
+func TestCLQ1BNumeric(t *testing.T){
+ input,e:=os.Open(os.Getenv("CLQ_FIXTURES"));if e!=nil{t.Fatal(e)};defer input.Close()
+ out,e:=os.Create(os.Getenv("CLQ_SIC_OUTPUT"));if e!=nil{t.Fatal(e)};defer out.Close()
+ scan:=bufio.NewScanner(input);scan.Buffer(make([]byte,65536),1<<20)
+ expr:=map[string]string{"add":"x + b","sub":"x - b","mul":"x * b","neg":"-x","addsub":"(x + b) - b","mulsub":"(x * b) - x","two":"x + b\nx BECOMES x * b"}
+ var last string;var p *r1Prepared;var q *r3bPrivate
+ count:=0
+ for scan.Scan(){
+  f:=strings.Split(scan.Text(),"\t");if len(f)!=6{t.Fatal("fixture")}
+  id,op:=f[0],f[1]
+  if op!=last{
+   src:=r1Source("SIGIL x AS INTEGER BE a\nx BECOMES "+expr[op]+"\nBESTOW x")
+   p,e=r3bGenericFull(src);if e!=nil{t.Fatal(e)}
+   q,e=r3bFull(src);if e!=nil{t.Fatal(e)}
+   last=op
+  }
+  parse:=func(s string)sicInteger{v,ok:=new(big.Int).SetString(s,10);if !ok{t.Fatal("parse")};x,e:=integerFromBig(v);if e!=nil{t.Fatal(e)};return x}
+  a,b:=parse(f[2]),parse(f[3]);args:=r1Args(a,b)
+  ca:=r2RunSlotsReference(p,args,1000,0,false,false,nil)
+  re:=r2RunSlotsReference(p,args,1000,0,true,false,nil)
+  pc:=r3b1aRunSlots(q,args,1000,0,true,false,nil)
+  if ca!=re||re!=pc{t.Fatalf("%s three-lane fingerprint mismatch codes %s %s %s",id,ca.Code,re.Code,pc.Code)}
+  got,state:=ca.Value,"ok"
+  if ca.IntegerLimit {
+   state="limit";if ca.Code!="C1-R001"||ca.Value!=""{t.Fatal(id,"refusal")}
+   mark:="mutation-aborted:";i:=strings.LastIndex(ca.Trace,mark)
+   if i<0{t.Fatal(id,"no observation of previous value")}
+   got=strings.SplitN(ca.Trace[i+len(mark):],":",2)[0]
+  }else if ca.Error!=""{t.Fatal(id,ca.Error)}
+  if state!=f[4]||got!=f[5]||ca.Calls!=0||a.String()!=f[2]||b.String()!=f[3]{t.Fatal(id,"oracle/restoration/ownership mismatch")}
+  fmt.Fprintf(out,"%s\t%s\t%s\n",id,state,got);count++
+ }
+ if e:=scan.Err();e!=nil{t.Fatal(e)}
+ t.Logf("CLQ1B: %d canonical/reference/PC cases, exact fingerprint, previous mutation state and immutable inputs",count)
+}

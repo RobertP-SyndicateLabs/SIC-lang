@@ -1,0 +1,25 @@
+package main
+import("bufio";"fmt";"math/big";"os";"strings")
+func num(s string)*big.Int{v,ok:=new(big.Int).SetString(s,10);if !ok{panic("input")};return v}
+func run(op string,a,b *big.Int)(string,*big.Int){
+ x:=new(big.Int).Set(a)
+ // Scratch candidate is never committed until the complete RHS is checked.
+ z:=new(big.Int)
+ commit:=func(v *big.Int)bool{if v.BitLen()>65536{return false};x.Set(v);return true}
+ switch op{
+ case "neg":if !commit(z.Neg(x)){return "limit",x}
+ case "add":if !commit(z.Add(x,b)){return "limit",x}
+ case "sub":if !commit(z.Sub(x,b)){return "limit",x}
+ case "mul":if !commit(z.Mul(x,b)){return "limit",x}
+ case "addsub":z.Add(x,b);if z.BitLen()>65536||!commit(z.Sub(z,b)){return "limit",x}
+ case "mulsub":z.Mul(x,b);if z.BitLen()>65536||!commit(z.Sub(z,x)){return "limit",x}
+ case "two":if !commit(z.Add(x,b))||!commit(z.Mul(x,b)){return "limit",x}
+ default:panic(op)
+ }
+ return "ok",x
+}
+func main(){
+ s:=bufio.NewScanner(os.Stdin);s.Buffer(make([]byte,65536),1<<20)
+ for s.Scan(){f:=strings.Split(s.Text(),"\t");state,x:=run(f[1],num(f[2]),num(f[3]));fmt.Printf("%s\t%s\t%s\n",f[0],state,x)}
+ if e:=s.Err();e!=nil{panic(e)}
+}

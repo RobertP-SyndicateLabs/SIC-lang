@@ -1,0 +1,7 @@
+Linux c6be943255d2 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+Python 3.12.16
+v24.24.0
+gcc (Debian 14.2.0-19) 14.2.0
+g++ (Debian 14.2.0-19) 14.2.0
+6.3.0

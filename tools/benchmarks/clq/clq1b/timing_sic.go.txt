@@ -1,0 +1,25 @@
+package compiler
+import("bufio";"context";"fmt";"math/big";"os";"strconv";"strings";"testing";"time")
+func TestCLQ1BTiming(t *testing.T){
+ in,e:=os.Open(os.Getenv("CLQ_FIXTURES"));if e!=nil{t.Fatal(e)};defer in.Close()
+ scan:=bufio.NewScanner(in);scan.Buffer(make([]byte,65536),1<<20)
+ source:=r1Source("SIGIL x AS INTEGER BE a\nx BECOMES (x + b) - b\nBESTOW x")
+ type item struct{c r2cCell; refuse bool}
+ var items []item
+ for scan.Scan(){
+ f:=strings.Split(scan.Text(),"\t")
+ if f[1]!="addsub"{t.Fatal("op")}
+ parse:=func(s string)sicInteger{b,ok:=new(big.Int).SetString(s,10);if !ok{panic("parse")};v,e:=integerFromBig(b);if e!=nil{panic(e)};return v}
+ a,b:=parse(f[2]),parse(f[3])
+ items=append(items,item{r2cCell{source:source,args:r1Args(a,b),budget:1000,want:parse(f[5])},f[4]=="limit"})
+ }
+ if scan.Err()!=nil||len(items)==0{t.Fatal("input")}
+ ready:=r3b1ReadyFor(items[0].c);lane,e:=strconv.Atoi(os.Getenv("CLQ_LANE"));if e!=nil{t.Fatal(e)}
+ ctx:=context.Background()
+ call:=func(i int){v:=items[i%len(items)];r:=r3b1aLane(v.c,ready,lane,false,ctx)
+ if r.calls!=0{panic("restoration")}
+ if v.refuse{if r.code!="C1-R001"||r.cause!=errIntegerLimit.Error()||r.returned{panic("refusal")}}else if r.code!=""||!r.returned||r.value.cmp(v.c.want)!=0{panic("result")}}
+ k:=len(items)
+ for{start:=time.Now();for i:=0;i<k;i++{call(i)};if time.Since(start)>=20*time.Millisecond{break};k*=2}
+ st:=time.Now();for i:=0;i<k;i++{call(i)};fmt.Printf("CLQ1B_RESULT %d %d\n",k,time.Since(st).Nanoseconds())
+}
