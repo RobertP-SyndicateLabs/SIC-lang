@@ -1,0 +1,33 @@
+FCA_EQUAL,268
+--- PASS: TestR3C0aExactEquality (0.14s)
+=== RUN   TestR3C0aInvalidSharing
+FCA_REJECTIONS,36
+--- PASS: TestR3C0aInvalidSharing (0.00s)
+=== RUN   TestR3C0aDynamic
+FCA_DYNAMIC,counter,10,false,242,10,0
+FCA_DYNAMIC,counter,10,true,242,10,10
+FCA_DYNAMIC,accum,10,false,347,20,0
+FCA_DYNAMIC,accum,10,true,347,20,10
+FCA_DYNAMIC,conditional,10,false,467,20,0
+FCA_DYNAMIC,conditional,10,true,467,20,10
+FCA_DYNAMIC,local,10,false,537,40,0
+FCA_DYNAMIC,local,10,true,537,40,30
+FCA_DYNAMIC,nested,10,false,2027,100,30
+FCA_DYNAMIC,nested,10,true,2027,100,70
+FCA_DYNAMIC,wide,10,false,387,30,0
+FCA_DYNAMIC,wide,10,true,387,30,10
+FCA_DYNAMIC,counter,512,false,11286,512,0
+FCA_DYNAMIC,counter,512,true,11286,512,512
+FCA_DYNAMIC,accum,512,false,16411,1024,0
+FCA_DYNAMIC,accum,512,true,16411,1024,512
+FCA_DYNAMIC,conditional,512,false,22555,1024,0
+FCA_DYNAMIC,conditional,512,true,22555,1024,512
+FCA_DYNAMIC,local,512,false,26139,2048,0
+FCA_DYNAMIC,local,512,true,26139,2048,1536
+FCA_DYNAMIC,nested,512,false,102427,5120,1536
+FCA_DYNAMIC,nested,512,true,102427,5120,3584
+FCA_DYNAMIC,wide,512,false,18459,1536,0
+FCA_DYNAMIC,wide,512,true,18459,1536,512
+--- PASS: TestR3C0aDynamic (0.05s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	49.572s

@@ -1,0 +1,4 @@
+=== RUN   TestR3C0aConcurrentProofs
+--- PASS: TestR3C0aConcurrentProofs (0.32s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.382s

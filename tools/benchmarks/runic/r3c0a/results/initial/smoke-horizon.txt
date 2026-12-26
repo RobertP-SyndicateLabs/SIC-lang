@@ -1,0 +1,1 @@
+FCA_EQUAL 268 passed; FCA_REJECTIONS 36 passed; dynamic nested-512 exceeded previous 100,000 observation horizon; raised concrete test-only horizon to 500,000, no supplier change.

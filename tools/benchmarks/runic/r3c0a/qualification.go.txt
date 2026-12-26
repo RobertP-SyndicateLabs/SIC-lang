@@ -1,0 +1,325 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+	"os"
+	"reflect"
+	"sync"
+	"testing"
+)
+
+func fcaSelectedSupply(p *r3bPrivate, dom []fcRange) (fcCert, error) {
+	if os.Getenv("R3C0A_MODE") == "shared" {
+		return fcaSupplyShared(p, dom)
+	}
+	return fcaSupply(p, dom)
+}
+func TestR3C0aExactEquality(t *testing.T) {
+	count := 0
+	check := func(src string, dom []fcRange) {
+		p, e := r3bFull(src)
+		if e != nil {
+			t.Fatal(e)
+		}
+		old, e := fcSupply(p, dom)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, f := range []func(*r3bPrivate, []fcRange) (fcCert, error){fcaSupply, fcaSupplyShared} {
+			c, e := f(p, dom)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = fcVerify(p, dom, c); e != nil {
+				t.Fatal(e)
+			}
+			if !reflect.DeepEqual(old, c) {
+				t.Fatal("changed proof state or convergence", old.Visits, c.Visits)
+			}
+			count++
+		}
+	}
+	for _, c := range r2cCells() {
+		if c.n == 10 {
+			for _, bound := range []bool{false, true} {
+				check(c.source, fcDomain(bound))
+			}
+		}
+	}
+	for _, c := range r3bFixtures() {
+		for _, bound := range []bool{false, true} {
+			check(c.source, fcDomain(bound))
+		}
+	}
+	fmt.Printf("FCA_EQUAL,%d\n", count)
+}
+func TestR3C0aInvalidSharing(t *testing.T) {
+	p, c := fcWork(t, r1Source(r2Counter), fcDomain(true))
+	n := 0
+	for pc, s := range c.At {
+		if s == nil || pc == 0 {
+			continue
+		}
+		// Every missing nonempty predecessor target must be rejected.
+		q := fcCopy(c)
+		q.At[pc] = nil
+		if fcVerify(p, fcDomain(true), q) == nil {
+			t.Fatal("omitted state", pc)
+		}
+		n++
+	}
+	// Deliberately share a vector from after establishment with the entry.
+	q := fcCopy(c)
+	present := -1
+	for i, s := range q.At {
+		if s != nil && s.Slots[2].Live == 2 {
+			present = i
+			break
+		}
+	}
+	if present < 0 {
+		t.Fatal("missing live slot")
+	}
+	q.At[0].Slots = q.At[present].Slots
+	if fcVerify(p, fcDomain(true), q) == nil {
+		t.Fatal("incorrect vector sharing admitted")
+	}
+	n++
+	// Mutate truly shared vector: checker still refuses stronger false range.
+	sh, e := fcaSupplyShared(p, fcDomain(true))
+	if e != nil {
+		t.Fatal(e)
+	}
+	if len(sh.At[0].Slots) == 0 || &sh.At[0].Slots[0] != &sh.At[1].Slots[0] {
+		t.Fatal("fixture lacks sharing")
+	}
+	sh.At[1].Slots[0].R = fcPoint(999999)
+	if fcVerify(p, fcDomain(true), sh) == nil {
+		t.Fatal("mutated shared vector admitted")
+	}
+	n++
+	// A plausible finite accumulator bound is not a relational proof.
+	p, c = fcWork(t, r1Source(r2cAccum), fcDomain(true))
+	for _, op := range p.stream.Code {
+		if op.Kind == 9 {
+			q := fcCopy(c)
+			s := q.At[op.B]
+			if s.Slots[3].R.finite() {
+				t.Fatal("unexpected accumulator proof")
+			}
+			s.Slots[3].R = fcRange{Lo: -100000, Hi: 100000000}
+			if fcVerify(p, fcDomain(true), q) == nil {
+				t.Fatal("unjustified recurrence admitted")
+			}
+			n++
+		}
+	}
+	fmt.Printf("FCA_REJECTIONS,%d\n", n)
+}
+func fcaConcrete(t testing.TB, p *r3bPrivate, c fcCert, a, b *big.Int) (*big.Int, int, int, int) {
+	t.Helper()
+	slots := make([]*big.Int, p.stream.Slots)
+	slots[0], slots[1] = new(big.Int).Set(a), new(big.Int).Set(b)
+	var stack []*big.Int
+	cond := false
+	visits, arithmetic, proved := 0, 0, 0
+	proven := make([]bool, len(p.stream.Code))
+	for pc, s := range c.At {
+		if s == nil || pc >= len(proven) {
+			continue
+		}
+		kind := p.stream.Code[pc].Kind
+		if kind < 14 || kind > 17 {
+			continue
+		}
+		n := 2
+		if kind == 14 {
+			n = 1
+		}
+		ok := true
+		for _, x := range s.Stack[len(s.Stack)-n:] {
+			ok = ok && x.R.finite()
+		}
+		edges, e := fcCheckTransfer(p, pc, s)
+		if e != nil {
+			t.Fatal(e)
+		}
+		end := edges[0].State.Stack
+		proven[pc] = ok && end[len(end)-1].R.finite()
+	}
+	pop := func() *big.Int { v := stack[len(stack)-1]; stack = stack[:len(stack)-1]; return v }
+	for pc := 0; pc < len(p.stream.Code); pc++ {
+		visits++
+		if k := p.stream.Code[pc].Kind; k >= 14 && k <= 17 {
+			arithmetic++
+			if proven[pc] {
+				proved++
+			}
+		}
+		if visits > 500000 {
+			t.Fatal("oracle horizon")
+		}
+		s := c.At[pc]
+		if s == nil || len(s.Stack) != len(stack) {
+			t.Fatalf("missing concrete state PC %d", pc)
+		}
+		for i, x := range slots {
+			r := s.Slots[i]
+			if x == nil {
+				if r.Live&1 == 0 {
+					t.Fatal("oracle stale binding")
+				}
+			} else if r.Live&2 == 0 || !fcIncludesInt(r.R, x) {
+				t.Fatalf("oracle slot %d at PC %d: %v outside %+v", i, pc, x, r)
+			}
+		}
+		for i, v := range stack {
+			f := s.Stack[i]
+			if !fcIncludesInt(f.R, v) || f.Origin >= 0 && (slots[f.Origin] == nil || v.Cmp(slots[f.Origin]) != 0) {
+				t.Fatalf("oracle stack PC %d", pc)
+			}
+		}
+		q := p.stream.Code[pc]
+		switch q.Kind {
+		case 1, 2, 3, 7:
+		case 4:
+			v, ok := new(big.Int).SetString(p.stream.Constants[pc].String(), 10)
+			if !ok {
+				t.Fatal("literal")
+			}
+			stack = append(stack, v)
+		case 5:
+			stack = append(stack, new(big.Int).Set(slots[q.A]))
+		case 6, 8:
+			slots[q.A] = pop()
+		case 9, 12:
+			pc = int(q.B) - 1
+		case 10:
+			for j := q.A; j < q.B; j++ {
+				slots[j] = nil
+			}
+		case 11:
+			if !cond {
+				pc = int(q.B) - 1
+			}
+		case 13:
+			return pop(), visits, arithmetic, proved
+		case 14:
+			v := pop()
+			stack = append(stack, new(big.Int).Neg(v))
+		case 15, 16, 17:
+			y, x := pop(), pop()
+			v := new(big.Int)
+			switch q.Kind {
+			case 15:
+				v.Add(x, y)
+			case 16:
+				v.Sub(x, y)
+			case 17:
+				v.Mul(x, y)
+			}
+			stack = append(stack, v)
+		case 18, 19, 20, 21, 22, 23:
+			y, x := pop(), pop()
+			cmp := x.Cmp(y)
+			switch q.Kind {
+			case 18:
+				cond = cmp == 0
+			case 19:
+				cond = cmp != 0
+			case 20:
+				cond = cmp < 0
+			case 21:
+				cond = cmp <= 0
+			case 22:
+				cond = cmp > 0
+			case 23:
+				cond = cmp >= 0
+			}
+		default:
+			t.Fatal("oracle opcode")
+		}
+	}
+	t.Fatal("oracle fallthrough")
+	return nil, 0, 0, 0
+}
+
+func TestR3C0aDynamic(t *testing.T) {
+	for _, cell := range r2cCells() {
+		if cell.refuse || cell.n != 10 && cell.n != 512 {
+			continue
+		}
+		for _, bound := range []bool{false, true} {
+			dom := fcDomain(bound)
+			p, c := fcWork(t, cell.source, dom)
+			ai, bi := big.NewInt(2), big.NewInt(int64(cell.n))
+			if cell.name == "conditional" {
+				ai = big.NewInt(int64(cell.n / 2))
+			}
+			if cell.name == "wide" && !bound {
+				ai = new(big.Int).Lsh(big.NewInt(1), 1024)
+			}
+			v, visits, all, proved := fcaConcrete(t, p, c, ai, bi)
+			a, e := integerFromBig(ai)
+			if e != nil {
+				t.Fatal(e)
+			}
+			b, e := integerFromBig(bi)
+			if e != nil {
+				t.Fatal(e)
+			}
+			x := cell
+			x.args = r1Args(a, b)
+			x.budget = canonicalMaxSteps
+			got := r3b1aInvoke(x, p.work, p, context.Background())
+			if got.code != "" || !got.returned || got.value.String() != v.String() {
+				t.Fatal("concrete/runtime discrepancy", cell.name, got, v)
+			}
+			fmt.Printf("FCA_DYNAMIC,%s,%d,%t,%d,%d,%d\n", cell.name, cell.n, bound, visits, all, proved)
+		}
+	}
+}
+
+func TestR3C0aConcurrentProofs(t *testing.T) {
+	dom := fcDomain(true)
+	p, e := r3bFull(r1Source(r2Nested))
+	if e != nil {
+		t.Fatal(e)
+	}
+	want, e := fcSupply(p, dom)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			for j := 0; j < 8; j++ {
+				fn := fcaSupply
+				if i%2 == 0 {
+					fn = fcaSupplyShared
+				}
+				got, e := fn(p, dom)
+				if e != nil {
+					t.Error(e)
+					return
+				}
+				if e = fcVerify(p, dom, got); e != nil || !reflect.DeepEqual(want, got) {
+					t.Error("concurrent proof drift", e)
+					return
+				}
+				// Mutate research data only after checking; it must not affect other
+				// invocations or the already-admitted source/plan.
+				got.At[0].Slots[0].R = fcPoint(999999)
+			}
+		}(i)
+	}
+	wg.Wait()
+	got, e := fcaSupply(p, dom)
+	if e != nil || !reflect.DeepEqual(want, got) {
+		t.Fatal("cross-invocation alias", e)
+	}
+}

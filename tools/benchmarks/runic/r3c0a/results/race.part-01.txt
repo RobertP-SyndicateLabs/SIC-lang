@@ -1,0 +1,217 @@
+=== RUN   TestRunicR1IndependentPreparedInvocations
+=== RUN   TestRunicR1IndependentPreparedInvocations/0
+=== PAUSE TestRunicR1IndependentPreparedInvocations/0
+=== RUN   TestRunicR1IndependentPreparedInvocations/1
+=== PAUSE TestRunicR1IndependentPreparedInvocations/1
+=== RUN   TestRunicR1IndependentPreparedInvocations/2
+=== PAUSE TestRunicR1IndependentPreparedInvocations/2
+=== RUN   TestRunicR1IndependentPreparedInvocations/3
+=== PAUSE TestRunicR1IndependentPreparedInvocations/3
+=== RUN   TestRunicR1IndependentPreparedInvocations/4
+=== PAUSE TestRunicR1IndependentPreparedInvocations/4
+=== RUN   TestRunicR1IndependentPreparedInvocations/5
+=== PAUSE TestRunicR1IndependentPreparedInvocations/5
+=== RUN   TestRunicR1IndependentPreparedInvocations/6
+=== PAUSE TestRunicR1IndependentPreparedInvocations/6
+=== RUN   TestRunicR1IndependentPreparedInvocations/7
+=== PAUSE TestRunicR1IndependentPreparedInvocations/7
+=== RUN   TestRunicR1IndependentPreparedInvocations/8
+=== PAUSE TestRunicR1IndependentPreparedInvocations/8
+=== RUN   TestRunicR1IndependentPreparedInvocations/9
+=== PAUSE TestRunicR1IndependentPreparedInvocations/9
+=== RUN   TestRunicR1IndependentPreparedInvocations/10
+=== PAUSE TestRunicR1IndependentPreparedInvocations/10
+=== RUN   TestRunicR1IndependentPreparedInvocations/11
+=== PAUSE TestRunicR1IndependentPreparedInvocations/11
+=== RUN   TestRunicR1IndependentPreparedInvocations/12
+=== PAUSE TestRunicR1IndependentPreparedInvocations/12
+=== RUN   TestRunicR1IndependentPreparedInvocations/13
+=== PAUSE TestRunicR1IndependentPreparedInvocations/13
+=== RUN   TestRunicR1IndependentPreparedInvocations/14
+=== PAUSE TestRunicR1IndependentPreparedInvocations/14
+=== RUN   TestRunicR1IndependentPreparedInvocations/15
+=== PAUSE TestRunicR1IndependentPreparedInvocations/15
+=== CONT  TestRunicR1IndependentPreparedInvocations/1
+=== CONT  TestRunicR1IndependentPreparedInvocations/7
+=== CONT  TestRunicR1IndependentPreparedInvocations/6
+=== CONT  TestRunicR1IndependentPreparedInvocations/3
+=== CONT  TestRunicR1IndependentPreparedInvocations/4
+=== CONT  TestRunicR1IndependentPreparedInvocations/5
+=== CONT  TestRunicR1IndependentPreparedInvocations/2
+=== CONT  TestRunicR1IndependentPreparedInvocations/0
+=== CONT  TestRunicR1IndependentPreparedInvocations/12
+=== CONT  TestRunicR1IndependentPreparedInvocations/14
+=== CONT  TestRunicR1IndependentPreparedInvocations/13
+=== CONT  TestRunicR1IndependentPreparedInvocations/15
+=== CONT  TestRunicR1IndependentPreparedInvocations/11
+=== CONT  TestRunicR1IndependentPreparedInvocations/10
+=== CONT  TestRunicR1IndependentPreparedInvocations/9
+=== CONT  TestRunicR1IndependentPreparedInvocations/8
+--- PASS: TestRunicR1IndependentPreparedInvocations (0.00s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/1 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/6 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/7 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/3 (0.02s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/4 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/2 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/5 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/0 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/14 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/12 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/15 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/13 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/11 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/9 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/8 (0.01s)
+    --- PASS: TestRunicR1IndependentPreparedInvocations/10 (0.02s)
+=== RUN   TestRunicR1R2bConcurrentLoops
+--- PASS: TestRunicR1R2bConcurrentLoops (0.16s)
+=== RUN   TestRunicR1R2aConcurrentIsolation
+--- PASS: TestRunicR1R2aConcurrentIsolation (0.06s)
+=== RUN   TestR3B1PrivateConcurrent
+    r3b1_qualification_test.go:143: 256 concurrent numeric invocations, submitted payload mutation and independent wide value retention passed
+--- PASS: TestR3B1PrivateConcurrent (0.35s)
+=== RUN   TestR3BOwnership
+    r3b_qualification_test.go:351: OWNERSHIP submitted mutation isolated; 256 concurrent private decodes and admissions
+--- PASS: TestR3BOwnership (0.04s)
+=== RUN   TestR3C0Coverage
+FACT,counter,false,34,34,34,11,2,97,1,1,0,146
+FACT,counter,true,34,34,34,11,11,97,97,1,1,144
+FACT,accum,false,49,49,49,17,2,181,6,2,0,201
+FACT,accum,true,49,49,49,17,12,181,143,2,1,199
+FACT,conditional,false,72,72,73,26,3,273,7,3,0,316
+FACT,conditional,true,72,72,73,26,17,273,212,3,1,363
+FACT,local,false,68,68,68,27,3,288,6,4,0,296
+FACT,local,true,68,68,68,27,22,288,231,4,3,294
+FACT,nested,false,120,120,122,46,18,574,93,6,1,902
+FACT,nested,true,120,120,122,46,37,574,465,6,4,965
+FACT,wide,false,53,53,53,21,3,197,6,3,0,221
+FACT,wide,true,53,53,53,21,13,197,155,3,1,219
+FACT,empty-refusal,false,19,19,19,5,0,38,0,0,0,19
+FACT,empty-refusal,true,19,19,19,5,5,38,38,0,0,19
+--- PASS: TestR3C0Coverage (0.02s)
+=== RUN   TestR3C0Reject
+FACT_REJECTIONS,48
+--- PASS: TestR3C0Reject (0.00s)
+=== RUN   TestR3C0Concrete
+FACT_CONCRETE,491,115377
+--- PASS: TestR3C0Concrete (0.16s)
+=== RUN   TestR3C0TransitionClaims
+FACT_TRANSITION_REJECTIONS,3
+--- PASS: TestR3C0TransitionClaims (0.00s)
+=== RUN   TestR3C0NumericalBoundaries
+FACT_BOUNDARY,constant-promotion-demotion,9223372036854775807,31,2,0
+FACT_BOUNDARY,min-negation,9223372036854775808,8,1,0
+--- PASS: TestR3C0NumericalBoundaries (0.00s)
+=== RUN   TestR3C0Evidence
+CERT counter-unknown [{0 0 true true} {0 0 true true}]
+PC 0 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 1/-inf:+inf stack
+PC 1 op=2 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 1/-inf:+inf stack
+PC 2 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 1/-inf:+inf stack
+PC 3 op=4 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 1/-inf:+inf stack
+PC 4 op=6 a=2 b=0 slots 2/-inf:+inf 2/-inf:+inf 1/-inf:+inf stack 0:0@-1
+PC 5 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/0:0 stack
+PC 6 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack
+PC 7 op=2 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack
+PC 8 op=2 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack
+PC 9 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack
+PC 10 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack
+PC 11 op=5 a=2 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack
+PC 12 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack -inf:+inf@2
+PC 13 op=5 a=1 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack -inf:+inf@2
+PC 14 op=20 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack -inf:+inf@2 -inf:+inf@1
+PC 15 op=11 a=0 b=28 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 16 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 17 op=7 a=2 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 18 op=2 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 19 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 20 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 21 op=5 a=2 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 22 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack -inf:+inf@2 cond 20 -inf:+inf@2 -inf:+inf@1
+PC 23 op=4 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack -inf:+inf@2 cond 20 -inf:+inf@2 -inf:+inf@1
+PC 24 op=15 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack -inf:+inf@2 1:1@-1 cond 20 -inf:+inf@2 -inf:+inf@1
+PC 25 op=8 a=2 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack -inf:+inf@-1 cond 20 -inf:+inf@2 -inf:+inf@1
+PC 26 op=10 a=3 b=3 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack
+PC 27 op=9 a=0 b=6 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack
+PC 28 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 29 op=3 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 30 op=2 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 31 op=1 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 32 op=5 a=2 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack cond 20 -inf:+inf@2 -inf:+inf@1
+PC 33 op=13 a=0 b=0 slots 2/-inf:+inf 2/-inf:+inf 2/-inf:+inf stack -inf:+inf@2 cond 20 -inf:+inf@2 -inf:+inf@1
+PC 34 absent
+CERT counter-conditional [{-10 10000 false false} {0 10000 false false}]
+PC 0 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf stack
+PC 1 op=2 a=0 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf stack
+PC 2 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf stack
+PC 3 op=4 a=0 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf stack
+PC 4 op=6 a=2 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf stack 0:0@-1
+PC 5 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:0 stack
+PC 6 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack
+PC 7 op=2 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack
+PC 8 op=2 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack
+PC 9 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack
+PC 10 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack
+PC 11 op=5 a=2 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack
+PC 12 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack 0:10000@2
+PC 13 op=5 a=1 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack 0:10000@2
+PC 14 op=20 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack 0:10000@2 0:10000@1
+PC 15 op=11 a=0 b=28 slots 2/-10:10000 2/0:10000 2/0:10000 stack cond 20 0:10000@2 0:10000@1
+PC 16 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack cond 20 0:10000@2 0:10000@1
+PC 17 op=7 a=2 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack cond 20 0:10000@2 0:10000@1
+PC 18 op=2 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack cond 20 0:10000@2 0:10000@1
+PC 19 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack cond 20 0:10000@2 0:10000@1
+PC 20 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack cond 20 0:10000@2 0:10000@1
+PC 21 op=5 a=2 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack cond 20 0:10000@2 0:10000@1
+PC 22 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack 0:9999@2 cond 20 0:10000@2 0:10000@1
+PC 23 op=4 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack 0:9999@2 cond 20 0:10000@2 0:10000@1
+PC 24 op=15 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack 0:9999@2 1:1@-1 cond 20 0:10000@2 0:10000@1
+PC 25 op=8 a=2 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 stack 1:10000@-1 cond 20 0:10000@2 0:10000@1
+PC 26 op=10 a=3 b=3 slots 2/-10:10000 2/1:10000 2/1:10000 stack
+PC 27 op=9 a=0 b=6 slots 2/-10:10000 2/1:10000 2/1:10000 stack
+PC 28 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack cond 20 0:10000@2 0:10000@1
+PC 29 op=3 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack cond 20 0:10000@2 0:10000@1
+PC 30 op=2 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack cond 20 0:10000@2 0:10000@1
+PC 31 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack cond 20 0:10000@2 0:10000@1
+PC 32 op=5 a=2 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack cond 20 0:10000@2 0:10000@1
+PC 33 op=13 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 stack 0:10000@2 cond 20 0:10000@2 0:10000@1
+PC 34 absent
+CERT nested-conditional [{-10 10000 false false} {0 10000 false false}]
+PC 0 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 1 op=2 a=0 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 2 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 3 op=4 a=0 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 4 op=6 a=2 b=0 slots 2/-10:10000 2/0:10000 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack 0:0@-1
+PC 5 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:0 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 6 op=2 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:0 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 7 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:0 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 8 op=5 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:0 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 9 op=6 a=3 b=0 slots 2/-10:10000 2/0:10000 2/0:0 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack -10:10000@0
+PC 10 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:0 2/-10:10000 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 11 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 12 op=2 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 13 op=2 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 14 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 15 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 16 op=5 a=2 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack
+PC 17 op=1 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack 0:10000@2
+PC 18 op=5 a=1 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack 0:10000@2
+PC 19 op=20 a=0 b=0 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack 0:10000@2 0:10000@1
+PC 20 op=11 a=0 b=114 slots 2/-10:10000 2/0:10000 2/0:10000 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack cond 20 0:10000@2 0:10000@1
+PC 21 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack cond 20 0:10000@2 0:10000@1
+PC 22 op=2 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack cond 20 0:10000@2 0:10000@1
+PC 23 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack cond 20 0:10000@2 0:10000@1
+PC 24 op=4 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack cond 20 0:10000@2 0:10000@1
+PC 25 op=6 a=4 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 1/-inf:+inf 1/-inf:+inf 1/-inf:+inf stack 0:0@-1 cond 20 0:10000@2 0:10000@1
+PC 26 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:0 1/-inf:+inf 1/-inf:+inf stack cond 20 0:10000@2 0:10000@1
+PC 27 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack
+PC 28 op=2 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack
+PC 29 op=2 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack
+PC 30 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack
+PC 31 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack
+PC 32 op=5 a=4 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack
+PC 33 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack 0:3@4
+PC 34 op=4 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack 0:3@4
+PC 35 op=20 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack 0:3@4 3:3@-1
+PC 36 op=11 a=0 b=102 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:3 1/-inf:+inf 1/-inf:+inf stack cond 20 0:3@4 3:3@-1
+PC 37 op=1 a=0 b=0 slots 2/-10:10000 2/1:10000 2/0:9999 2/-inf:+inf 2/0:2 1/-inf:+inf 1/-inf:+inf stack cond 20 0:3@4 3:3@-1

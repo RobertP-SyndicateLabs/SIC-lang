@@ -1,0 +1,139 @@
+package compiler
+
+import (
+	"fmt"
+	"math/rand"
+	"os"
+	"strconv"
+	"testing"
+	"unsafe"
+)
+
+// Count distinct backing arrays by their first address. No subslices
+// with shifted start are produced by either candidate.
+func fcaMetadata(c fcCert) (logical, unique uintptr, slotArrays, stackArrays int) {
+	logical = unsafe.Sizeof(c) + uintptr(cap(c.At))*unsafe.Sizeof((*fcState)(nil))
+	unique = logical
+	slots := map[*fcSlot]bool{}
+	stack := map[*fcVal]bool{}
+	for _, s := range c.At {
+		if s == nil {
+			continue
+		}
+		fixed := unsafe.Sizeof(*s)
+		logical += fixed
+		unique += fixed
+		if len(s.Slots) > 0 {
+			n := uintptr(cap(s.Slots)) * unsafe.Sizeof(fcSlot{})
+			logical += n
+			p := &s.Slots[0]
+			if !slots[p] {
+				slots[p] = true
+				unique += n
+				slotArrays++
+			}
+		}
+		if len(s.Stack) > 0 {
+			n := uintptr(cap(s.Stack)) * unsafe.Sizeof(fcVal{})
+			logical += n
+			p := &s.Stack[0]
+			if !stack[p] {
+				stack[p] = true
+				unique += n
+				stackArrays++
+			}
+		}
+	}
+	return
+}
+func TestR3C0aMeasure(t *testing.T) {
+	session, _ := strconv.Atoi(os.Getenv("R3C0A_SESSION"))
+	if session < 1 {
+		t.Skip("explicit timing")
+	}
+	rng := rand.New(rand.NewSource(202612300 + int64(session)))
+	cells := r2cCells()
+	rng.Shuffle(len(cells), func(i, j int) { cells[i], cells[j] = cells[j], cells[i] })
+	for _, cell := range cells {
+		if cell.n != 10 {
+			continue
+		}
+		for _, bound := range []bool{false, true} {
+			dom := fcDomain(bound)
+			p, e := r3bFull(cell.source)
+			if e != nil {
+				t.Fatal(e)
+			}
+			suppliers := []func(*r3bPrivate, []fcRange) (fcCert, error){fcSupply, fcaSupply, fcaSupplyShared}
+			var checked fcCert
+			for lane, supply := range suppliers {
+				c, e := supply(p, dom)
+				if e != nil {
+					t.Fatal(e)
+				}
+				if e = fcVerify(p, dom, c); e != nil {
+					t.Fatal(e)
+				}
+				l, u, slots, stack := fcaMetadata(c)
+				fmt.Printf("META,%d,%s,%t,%d,%d,%d,%d,%d,%d\n", session, cell.name, bound, lane, l, u, slots, stack, c.Visits)
+				if lane == 0 {
+					checked = c
+				}
+			}
+			for phase := 0; phase < 3; phase++ {
+				if phase == 2 && cell.name != "counter" && cell.name != "nested" {
+					continue
+				}
+				for block := 0; block < 9; block++ {
+					k := (max(block, 1) - 1) % 8
+					if session%2 == 0 {
+						k = 7 - k
+					}
+					var order [4]int
+					for i := range order {
+						if k < 4 {
+							order[i] = (k + i) % 4
+						} else {
+							order[i] = (k + 4 - i) % 4
+						}
+					}
+					for pos, lane := range order {
+						actual := lane
+						if phase == 2 {
+							actual = 0
+						}
+						v := testing.Benchmark(func(b *testing.B) {
+							b.ReportAllocs()
+							for b.Loop() {
+								if phase == 1 {
+									q, e := r3bFull(cell.source)
+									if e != nil {
+										panic(e)
+									}
+									if actual < 3 {
+										c, e := suppliers[actual](q, dom)
+										if e != nil {
+											panic(e)
+										}
+										if e = fcVerify(q, dom, c); e != nil {
+											panic(e)
+										}
+									}
+									continue
+								}
+								if actual == 3 {
+									if e := fcVerify(p, dom, checked); e != nil {
+										panic(e)
+									}
+								} else if _, e := suppliers[actual](p, dom); e != nil {
+									panic(e)
+								}
+							}
+						})
+						fmt.Printf("ROW,%d,%s,%t,%d,%d,%d,%d,%d,%.3f,%d,%d\n", session, cell.name, bound, phase, block, pos, lane, v.N, float64(v.T.Nanoseconds())/float64(v.N), v.AllocedBytesPerOp(), v.AllocsPerOp())
+					}
+				}
+			}
+		}
+	}
+}
