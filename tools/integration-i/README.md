@@ -1,6 +1,8 @@
 # Integration Qualification I — review packet
 
-No merge or release is authorized by this packet. Original main
+**Historical review packet.** For the superseding decision, completed physical
+qualification and Creator authorization, see the [final disposition](FINAL_DISPOSITION.md).
+The original review packet itself did not authorize a merge or release. Original main
 258b2ece72dbdc6ca756b3f6dc3ae6adbf56ab9e and research head
 1226de72ac4e476bb70347d746a0c4420374cc4b remain separate.
 
