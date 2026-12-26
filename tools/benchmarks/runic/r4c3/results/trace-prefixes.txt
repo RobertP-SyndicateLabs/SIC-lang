@@ -1,0 +1,5 @@
+=== RUN   TestR4C3TracePrefixes
+    r4c3_trace_test.go:150: ACTUAL_SLOT_TRACE 23226 ordered bind/read-before/commit/clear/snapshot comparisons; dispatched tag mask=fffffe
+--- PASS: TestR4C3TracePrefixes (1.14s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.149s

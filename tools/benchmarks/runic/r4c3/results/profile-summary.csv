@@ -1,0 +1,13 @@
+session,shape,lane,invocations,sampled_cpu_ms,evaluator_flat_ms,sampled_cpu_ms_per_invocation,evaluator_flat_ms_per_invocation
+1,counter,candidate,400,850.0,680.0,2.125,1.7
+1,counter,noise,400,880.0,650.0,2.2,1.625
+1,counter,reference,400,850.0,560.0,2.125,1.4
+1,nested,candidate,120,2390.0,1660.0,19.916666666666668,13.833333333333334
+1,nested,noise,120,2260.0,1640.0,18.833333333333332,13.666666666666666
+1,nested,reference,120,2510.0,1620.0,20.916666666666668,13.5
+2,counter,candidate,400,750.0,580.0,1.875,1.45
+2,counter,noise,400,850.0,590.0,2.125,1.475
+2,counter,reference,400,830.0,570.0,2.075,1.425
+2,nested,candidate,120,2110.0,1550.0,17.583333333333332,12.916666666666666
+2,nested,noise,120,2320.0,1640.0,19.333333333333332,13.666666666666666
+2,nested,reference,120,2250.0,1560.0,18.75,13.0

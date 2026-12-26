@@ -1,0 +1,30 @@
+package compiler
+
+import (
+ "context"
+ "fmt"
+ "os"
+ "runtime/pprof"
+ "testing"
+)
+
+func TestR4C3Profile(t *testing.T) {
+ lane, shape:=os.Getenv("SIC_R4C3_PROFILE_LANE"),os.Getenv("SIC_R4C3_PROFILE_SHAPE")
+ path:=os.Getenv("SIC_R4C3_PROFILE_OUT")
+ if path==""{t.Skip("profile opt-in")}
+ var src string
+ var reps int
+ switch shape {case "counter":src=r1Source(r2Counter);reps=400
+ case "nested":src=r1Source(r2Nested);reps=120
+ default:t.Fatal("profile shape")}
+ a,b:=r4c3Pair(t,src)
+ args:=[]string{"20","10000"}
+ expected,err:=a.invoke(context.Background(),args,canonicalMaxSteps);if err!=nil{t.Fatal(err)}
+ p:=a;if lane=="candidate"{p=b}else if lane!="reference"&&lane!="noise"{t.Fatal("profile lane")}
+ f,err:=os.Create(path);if err!=nil{t.Fatal(err)}
+ if err=pprof.StartCPUProfile(f);err!=nil{t.Fatal(err)}
+ for i:=0;i<reps;i++{v,e:=p.invoke(context.Background(),args,canonicalMaxSteps);if e!=nil||v!=expected{t.Fatal("profile oracle",v,e)}}
+ pprof.StopCPUProfile()
+ if err=f.Close();err!=nil{t.Fatal(err)}
+ fmt.Printf("PROFILE,%s,%s,%d,%s\n",shape,lane,reps,expected)
+}

@@ -1,0 +1,24 @@
+=== RUN   TestR4C3Profile
+PROFILE,counter,noise,400,10000
+--- PASS: TestR4C3Profile (0.89s)
+PASS
+=== RUN   TestR4C3Profile
+PROFILE,counter,candidate,400,10000
+--- PASS: TestR4C3Profile (0.78s)
+PASS
+=== RUN   TestR4C3Profile
+PROFILE,counter,reference,400,10000
+--- PASS: TestR4C3Profile (0.88s)
+PASS
+=== RUN   TestR4C3Profile
+PROFILE,nested,noise,120,10020
+--- PASS: TestR4C3Profile (2.39s)
+PASS
+=== RUN   TestR4C3Profile
+PROFILE,nested,candidate,120,10020
+--- PASS: TestR4C3Profile (2.17s)
+PASS
+=== RUN   TestR4C3Profile
+PROFILE,nested,reference,120,10020
+--- PASS: TestR4C3Profile (2.33s)
+PASS

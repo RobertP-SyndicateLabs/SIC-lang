@@ -1,0 +1,55 @@
+package compiler
+
+import (
+ "testing"
+ "slices"
+ "reflect"
+)
+
+func TestR4C3Projection(t *testing.T){
+ var sites, fixtures, rejects, headers, snapshots, alternate int
+ for _,f:=range r3bFixtures(){
+   p,err:=r4c1Prepare(f.source,previewFile,"Compute");if err!=nil{t.Fatal(err)}
+   q:=r4c3Build(p.plan)
+   v,err:=r4c3Install(p.plan,p.plan.stream.Source,p.plan.stream.Work,q)
+   if err!=nil||!reflect.DeepEqual(q,v.r4cCode){t.Fatal(f.name,err)}
+   n:=0
+   for _,r:=range q{if r.Kind==r4c3Skip{n++}}
+   sites+=n;if n>0{fixtures++}
+   check:=func(x []r4cRecord){if reflect.DeepEqual(x,q){return};if _,err:=r4c3Install(p.plan,p.plan.stream.Source,p.plan.stream.Work,x);err==nil {
+      // The independently verified exact original or other proven
+      // subset is admissible; these mutations change one record only
+      // and cannot both restore a skip and restore its consumer.
+      t.Fatalf("%s accepted altered record",f.name)
+   };rejects++}
+   for i,r:=range q {
+      for field:=0;field<4;field++{
+        for _,value:=range []uint16{0,1,2,24,0x8000,0xffff}{
+          z:=slices.Clone(q);switch field{case 0:z[i].Kind=value;case 1:z[i].X=value;case 2:z[i].Y=value;case 3:z[i].Z=value}
+          if z[i]!=r {check(z)}
+        }
+      }
+      z:=slices.Clone(q);z[i]=p.plan.r4cCode[i];check(z)
+   }
+   old:=v.r4cCode[0]
+   q[0].Kind=0
+   if v.r4cCode[0]!=old||p.plan.r4cCode[0].Kind==0{t.Fatal("snapshot ownership")}
+   snapshots++
+   source:=p.plan.stream.Source;source[0]^=1
+   if _,e:=r4c3Install(p.plan,source,p.plan.stream.Work,p.plan.r4cCode);e==nil{t.Fatal("stale digest")};headers++
+   if _,e:=r4c3Install(p.plan,p.plan.stream.Source,"other",p.plan.r4cCode);e==nil{t.Fatal("stale WORK")};headers++
+   if _,e:=r4c3Install(p.plan,p.plan.stream.Source,p.plan.stream.Work,p.plan.r4cCode[:len(q)-1]);e==nil{t.Fatal("truncated")};headers++
+   // Explicit independent alternate-entry negative, on a detached
+   // malformed prior record (never execute) to test this gate specifically.
+   fresh:=r4c3Build(p.plan)
+   for i,r:=range fresh{if r.Kind<15||r.Kind>23||r.Y&r4c3Literal==0{continue}
+     for j,b:=range p.plan.r4cCode{if b.Kind!=9&&b.Kind!=11&&b.Kind!=12{continue}
+       x:=*p.plan;x.r4cCode=slices.Clone(p.plan.r4cCode);x.r4cCode[j].X=uint16(i)
+       z:=slices.Clone(fresh);z[j].X=uint16(i)
+       if r4c3Verify(&x,z)==nil {t.Fatal("branch alternate entry")};alternate++;break
+     };break
+   }
+ }
+ if sites==0||fixtures==0||alternate==0{t.Fatal("coverage missing")}
+ t.Logf("PROJECTION sites=%d fixtures=%d rejects=%d header=%d snapshots=%d alternate=%d",sites,fixtures,rejects,headers,snapshots,alternate)
+}

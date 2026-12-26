@@ -1,0 +1,21 @@
+=== RUN   TestR4C3Projection
+    r4c3_projection_test.go:114: PROJECTION sites=226 fixtures=53 rejects=125659 header=180 snapshots=60 alternate=53
+--- PASS: TestR4C3Projection (23.95s)
+=== RUN   TestR4C3Qualification
+    r4c3_qualification_test.go:90: PREFIXES 23226 full canonical/generic/slot fingerprints plus 2 API lanes
+--- PASS: TestR4C3Qualification (7.08s)
+=== RUN   TestR4C3WideAndAPI
+    r4c3_qualification_test.go:128: WIDE 283 comparisons; invalid API and unsupported classifications unchanged
+--- PASS: TestR4C3WideAndAPI (0.53s)
+=== RUN   TestR4C3Concurrent
+    r4c3_qualification_test.go:155: CONCURRENT 128 calls, 32 independent preparations
+--- PASS: TestR4C3Concurrent (0.10s)
+=== RUN   TestR4C3DeepAndOwnership
+    r4c3_qualification_test.go:185: DEEP 418 prefixes; 32 temps, disjoint candidate arrays
+--- PASS: TestR4C3DeepAndOwnership (0.06s)
+=== RUN   TestR4C3LiveCancellation
+    r4c3_qualification_test.go:210: LIVE_CONTEXT source refusals=12/12 explicit=true
+    r4c3_qualification_test.go:210: LIVE_CONTEXT source refusals=12/12 explicit=true
+--- PASS: TestR4C3LiveCancellation (0.03s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	32.776s

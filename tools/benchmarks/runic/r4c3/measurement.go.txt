@@ -1,0 +1,207 @@
+package compiler
+
+// Trace-free timing only; explicit session switch. Canonical fresh includes
+// independent canonical CHECK, generic and slots both include complete
+// original admission; slots additionally build, copy and verify the explicit-slot stream.
+import (
+	"context"
+	"fmt"
+	"io"
+	"math/big"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func r4c3Canonical(ctx context.Context, w *canonical.Undertaking, args []string, budget int) (out string, err error) {
+	life := newExecutionLifetime(ctx)
+	if err = life.err(); err != nil {
+		return
+	}
+	typed := make([]canonicalArgument, len(args))
+	for i, a := range args {
+		v, e := parseInteger(a)
+		if e != nil {
+			return "", e
+		}
+		typed[i] = canonicalArgument{value: valueFromInteger(v)}
+	}
+	e := &canonicalExecutor{ownsCheckedTree: true, name: previewFile, output: io.Discard, lifetime: life, boundedSteps: true, stepAllowance: budget}
+	defer func() {
+		if x := recover(); x != nil {
+			if a, ok := x.(canonicalAbort); ok {
+				out = ""
+				err = a.err
+				return
+			}
+			panic(x)
+		}
+	}()
+	r := e.invoke(w, typed, w.Span)
+	n, ok := r.typedValue().asInteger()
+	if !r.returned || !ok {
+		panic("unexpected result")
+	}
+	e.checkLifetime(w.Span)
+	return n.String(), nil
+}
+
+var r4c3Shapes = []struct{ name, body string }{
+	{"counter", r2Counter}, {"accum", r2cAccum}, {"conditional", r2cConditional}, {"local", r2Local}, {"nested", r2Nested}, {"wide", r2cWide}, {"empty", r2Empty},
+}
+
+func TestR4C3Timing(t *testing.T) {
+	session, e := strconv.Atoi(os.Getenv("SIC_R4C3_SESSION"))
+	if e != nil || session < 1 || session > 2 {
+		t.Skip("timing opt-in")
+	}
+	focus := os.Getenv("SIC_R4C3_FOCUS") == "1"
+	for _, shape := range r4c3Shapes {
+		src := r1Source(shape.body)
+		base, slots := r4c3Pair(t, src)
+		w := previewReference(t, src)
+		fmt.Printf("STATIC,%d,%s,%d,%d,%d\n", session, shape.name, len(base.plan.r4cCode), slots.plan.r4cTemps, 8*cap(slots.plan.r4cCode))
+		for _, n := range []int{0, 512, 10000} {
+			if focus && !(shape.name == "nested" || shape.name == "counter" || shape.name == "local" && n != 0 || shape.name == "wide" && n == 512) {
+				continue
+			}
+			args := []string{"20", strconv.Itoa(n)}
+			if shape.name == "wide" {
+				args[0] = new(big.Int).Lsh(big.NewInt(1), 1024).String()
+			}
+			budget := canonicalMaxSteps
+			if shape.name == "empty" {
+				args = []string{"0", "1"}
+				budget = max(n, 1)
+			}
+			f := r4c3Compare(t, base, slots, w, args, budget, 0)
+			expected, expectedErr := f.value, f.err
+			var want *big.Int
+			v := int64(n)
+			switch shape.name {
+			case "counter":
+				want = big.NewInt(v)
+			case "accum":
+				want = big.NewInt(20 + v*(v-1)/2)
+			case "conditional":
+				k := int64(min(n, 20))
+				want = big.NewInt(k*(k-1) - v*(v-1)/2)
+			case "local":
+				want = big.NewInt(20 + 21*v + v*(v-1)/2)
+			case "nested":
+				want = big.NewInt(20 + v)
+			case "wide":
+				want = new(big.Int).Add(new(big.Int).Lsh(big.NewInt(1), 1024), big.NewInt(v*(v+1)/2))
+			case "empty":
+				if f.steps != budget || f.code != "C1-R001" || f.value != "" {
+					t.Fatal("exact refusal", f)
+				}
+			}
+			if want != nil && (expectedErr != "" || expected != want.String()) {
+				t.Fatal("mathematical oracle", shape.name, n, f, want)
+			}
+			phases := []string{"prepared", "fresh"}
+			if n == 0 {
+				phases = append(phases, "prepare")
+			}
+			for _, phase := range phases {
+				lanes := []string{"generic", "slots", "noise", "canonical"}
+				rounds := 5 // one warmup + complete 4-lane rotation
+				if focus {
+					rounds = 9
+				} // two full rotations
+				for block := 0; block < rounds; block++ {
+					for pos := range lanes {
+						k := (pos + block + session) % len(lanes)
+						if session == 2 {
+							k = len(lanes) - 1 - k
+						}
+						lane := lanes[k]
+						r := testing.Benchmark(func(b *testing.B) {
+							b.ReportAllocs()
+							for b.Loop() {
+								var value string
+								var err error
+								if lane == "canonical" {
+									q := w
+									if phase != "prepared" {
+										q, err = previewMeasureCheck(src)
+									}
+									if err == nil && phase != "prepare" {
+										value, err = r4c3Canonical(context.Background(), q, args, budget)
+									}
+								} else {
+									q := base
+									if lane == "slots" {
+										q = slots
+									}
+									if phase != "prepared" {
+										if lane == "slots" {
+											q, err = r4c3Prepare(src, previewFile, "Compute")
+										} else {
+											q, err = r4c1Prepare(src, previewFile, "Compute")
+										}
+									}
+									if err == nil && phase != "prepare" {
+										value, err = q.invoke(context.Background(), args, budget)
+									}
+								}
+								if phase == "prepare" {
+									if err != nil {
+										panic(err)
+									}
+									continue
+								}
+								msg := ""
+								if err != nil {
+									msg = err.Error()
+								}
+								if value != expected || msg != expectedErr {
+									panic(fmt.Sprintf("timing oracle %s n=%d %s %s %q %v expected %q %q", shape.name, n, phase, lane, value, err, expected, expectedErr))
+								}
+							}
+						})
+						fmt.Printf("ROW,%d,%s,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, phase, shape.name, n, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestR4C3Retention(t *testing.T) {
+	if os.Getenv("SIC_R4C3_MEMORY") != "1" {
+		t.Skip("forced-GC retention opt-in")
+	}
+	const count = 128
+	for _, shape := range r4c3Shapes {
+		src := r1Source(shape.body)
+		for trial := 0; trial < 3; trial++ {
+			for pos := 0; pos < 2; pos++ {
+				lane := (pos + trial) % 2
+				holds := make([]*RunicPreview, count)
+				runtime.GC()
+				var before, after runtime.MemStats
+				runtime.ReadMemStats(&before)
+				for i := range holds {
+					var err error
+					if lane == 0 {
+						holds[i], err = r4c1Prepare(src, previewFile, "Compute")
+					} else {
+						holds[i], err = r4c3Prepare(src, previewFile, "Compute")
+					}
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				runtime.GC()
+				runtime.ReadMemStats(&after)
+				fmt.Printf("MEM,%s,%d,%d,%d,%d,%d\n", shape.name, trial, lane, int64(after.HeapAlloc)-int64(before.HeapAlloc), int64(after.HeapObjects)-int64(before.HeapObjects), 8*cap(holds[0].plan.r4cCode))
+				runtime.KeepAlive(holds)
+			}
+		}
+	}
+}

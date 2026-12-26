@@ -1,0 +1,228 @@
+package compiler
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+	"math/big"
+	"reflect"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func r4c3Pair(t testing.TB, src string) (*RunicPreview, *RunicPreview) {
+	t.Helper()
+	x, e := r4c1Prepare(src, previewFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	y, e := r4c3Prepare(src, previewFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	projectedMeta := y.plan.stream
+	if projectedMeta.Code != nil || x.plan.stream.Code != nil || len(y.plan.r4cCode) != len(x.plan.r4cCode) {
+		t.Fatal("wrong retained record ownership")
+	}
+		if !reflect.DeepEqual(x.plan.stream, projectedMeta) || r4c3Verify(x.plan,y.plan.r4cCode)!=nil {
+		t.Fatal("original stream drift")
+	}
+	return x, y
+}
+func r4c3Compare(t testing.TB, x, y *RunicPreview, w *canonical.Undertaking, args []string, budget, at int) previewFingerprint {
+	t.Helper()
+	a := previewRun(x.plan, w, args, budget, at, false)
+	b := previewRun(x.plan, x.plan.work, args, budget, at, true)
+	c := previewRun(y.plan, y.plan.work, args, budget, at, true)
+	if a != b || b != c {
+		t.Fatalf("slot differential budget=%d at=%d canonical=%+v generic=%+v slot=%+v", budget, at, a, b, c)
+	}
+	for _, p := range []*RunicPreview{x, y} {
+		ctx := &previewPoll{Context: context.Background(), at: at}
+		v, e := p.invoke(ctx, args, budget)
+		msg := ""
+		if e != nil {
+			msg = e.Error()
+		}
+		if v != c.value || msg != c.err || ctx.n != c.polls || c.output != "" {
+			t.Fatalf("slot API drift value=%q err=%q polls=%d oracle=%+v", v, msg, ctx.n, c)
+		}
+	}
+	return c
+}
+func r4c3Prefixes(t testing.TB, src string, inputs [][]string, budget int) int {
+	t.Helper()
+	x, y := r4c3Pair(t, src)
+	w := previewReference(t, src)
+	total := 0
+	for _, args := range inputs {
+		f := r4c3Compare(t, x, y, w, args, budget, 0)
+		total++
+		for i := 0; i <= f.steps; i++ {
+			r4c3Compare(t, x, y, w, args, i, 0)
+			total++
+		}
+		for i := 1; i <= f.polls+1; i++ {
+			r4c3Compare(t, x, y, w, args, budget, i)
+			r4c3Compare(t, x, y, w, args, 1, i)
+			total += 2
+		}
+	}
+	return total
+}
+
+func TestR4C3Qualification(t *testing.T) {
+	if len(r3bFixtures()) != 60 {
+		t.Fatal("fixture inventory")
+	}
+	count := 0
+	for _, f := range r3bFixtures() {
+		b := 1000
+		if f.name == "empty" {
+			b = 64
+		}
+		count += r4c3Prefixes(t, f.source, [][]string{{"2", "0"}, {"2", "3"}}, b)
+	}
+	t.Logf("PREFIXES %d full canonical/generic/slot fingerprints plus 2 API lanes", count)
+}
+func TestR4C3WideAndAPI(t *testing.T) {
+	inputs := [][2]*big.Int{
+		{big.NewInt(math.MaxInt64), big.NewInt(1)},
+		{big.NewInt(math.MinInt64), big.NewInt(-1)},
+		{new(big.Int).Lsh(big.NewInt(1), 63), big.NewInt(-1)},
+		{new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 1024)), big.NewInt(3)},
+		{new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)), big.NewInt(1)},
+	}
+	var args [][]string
+	for _, v := range inputs {
+		args = append(args, []string{v[0].String(), v[1].String()})
+	}
+	src := r1Source("SIGIL x AS INTEGER BE a\nx BECOMES x + b\nx BECOMES x - b\nBESTOW x")
+	n := r4c3Prefixes(t, src, args, 1000)
+	p, q := r4c3Pair(t, src)
+	for _, bad := range [][]string{nil, {"1"}, {"1", "2", "3"}, {"x", "2"}, {"1.0", "2"}, {" 1", "2"}, {new(big.Int).Lsh(big.NewInt(1), 65536).String(), "1"}} {
+		a, e := p.Invoke(context.Background(), bad)
+		b, f := q.Invoke(context.Background(), bad)
+		if e == nil || f == nil || a != b || e.Error() != f.Error() {
+			t.Fatal("invalid argument drift", bad)
+		}
+	}
+	for _, bad := range [][2]string{{"not SIC", "Compute"}, {r1CaptureSource, "MAIN"}, {r1CaptureSource, "missing"}} {
+		a, e := PrepareRunicPreview(bad[0], previewFile, bad[1])
+		b, f := r4c3Prepare(bad[0], previewFile, bad[1])
+		if a != nil || b != nil || e == nil || f == nil || e.Error() != f.Error() {
+			t.Fatal("unsupported classification drift", bad)
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	a, e := p.Invoke(ctx, []string{"1", "1"})
+	b, f := q.Invoke(ctx, []string{"1", "1"})
+	if a != b || e == nil || f == nil || e.Error() != f.Error() {
+		t.Fatal("initial cancellation")
+	}
+	t.Logf("WIDE %d comparisons; invalid API and unsupported classifications unchanged", n)
+}
+
+func TestR4C3Concurrent(t *testing.T) {
+	src := r1Source(r2Nested)
+	_, p := r4c3Pair(t, src)
+	var wg sync.WaitGroup
+	for i := 0; i < 128; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			q := p
+			if i%4 == 0 {
+				var e error
+				q, e = r4c3Prepare(src, previewFile, "Compute")
+				if e != nil {
+					t.Error(e)
+					return
+				}
+			}
+			v, e := q.Invoke(context.Background(), []string{"7", fmt.Sprint(i)})
+			if e != nil || v != fmt.Sprint(7+i) {
+				t.Errorf("concurrent %d %q %v", i, v, e)
+			}
+		}(i)
+	}
+	wg.Wait()
+	t.Log("CONCURRENT 128 calls, 32 independent preparations")
+}
+
+func TestR4C3DeepAndOwnership(t *testing.T) {
+	// right nesting exercises verified scratch > initial local backing size.
+	expr := "a"
+	for i := 0; i < 31; i++ {
+		expr = "(1 + " + expr + ")"
+	}
+	src := r1Source("BESTOW " + expr)
+	x, y := r4c3Pair(t, src)
+	if y.plan.r4cTemps != 32 {
+		t.Fatal("deep scratch depth", y.plan.r4cTemps)
+	}
+	if f := r4c3Compare(t, x, y, previewReference(t, src), []string{"2", "0"}, 1000, 0); f.value != "33" {
+		t.Fatal(f)
+	}
+	n := r4c3Prefixes(t, src, [][]string{{"2", "0"}, {"-4", "1"}}, 1000)
+	// Independent fresh admissions own independent projected arrays.
+	z, e := r4c3Prepare(src, previewFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if &z.plan.r4cCode[0] == &y.plan.r4cCode[0] {
+		t.Fatal("alias")
+	}
+	z.plan.r4cCode[0].Kind = 0 // test-owned detached plan, never execute
+	if y.plan.r4cCode[0].Kind == 0 || x.plan.r4cCode[0].Kind == 0 {
+		t.Fatal("admitted alias")
+	}
+	t.Logf("DEEP %d prefixes; 32 temps, disjoint candidate arrays", n)
+}
+func TestR4C3LiveCancellation(t *testing.T) {
+	// A real asynchronous context, not a numbered Err cutoff. Require a
+	// sourced refusal (not just pre-invocation cancellation) and no result.
+	x, y := r4c3Pair(t, r1Source(r2Empty))
+	for _, p := range []*RunicPreview{x, y} {
+		observed := 0
+		for i := 0; i < 12; i++ {
+			ctx, cancel := context.WithCancel(context.Background())
+			done := make(chan struct{})
+			go func() { time.Sleep(time.Millisecond); cancel(); close(done) }()
+			v, e := p.Invoke(ctx, []string{"0", "1"})
+			<-done
+			var runtimeErr *CanonicalRuntimeError
+			if v != "" || !errors.Is(e, context.Canceled) {
+				t.Fatalf("live cancellation %q %v", v, e)
+			}
+			if errors.As(e, &runtimeErr) && runtimeErr.Code == "C1-R018" {
+				observed++
+			}
+		}
+		if observed == 0 {
+			t.Fatal("only pre-invocation cancellation observed")
+		}
+		t.Logf("LIVE_CONTEXT source refusals=%d/12 explicit=%t", observed, p.plan.r4cCode != nil)
+	}
+}
+
+func TestR4C3DirectLiteralWide(t *testing.T) {
+  huge:=new(big.Int).Lsh(big.NewInt(1),1024)
+  maxv:=new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1),65536),big.NewInt(1))
+  inputs:=[][]string{{"9223372036854775807","0"},{"-9223372036854775809","0"},{huge.String(),"0"},{maxv.String(),"0"}}
+  count:=0
+  for _,expr:=range []string{"a + 1","a - 1","a * 2","a + "+huge.String()}{
+    src:=r1Source("BESTOW "+expr)
+    _,p:=r4c3Pair(t,src)
+    found:=false
+    for _,op:=range p.plan.r4cCode {if op.Kind==r4c3Skip {found=true}}
+    if !found{t.Fatal("missing actual direct literal",expr)}
+    count+=r4c3Prefixes(t,src,inputs,1000)
+  }
+  t.Logf("DIRECT_LITERAL_WIDE %d comparisons across exact promotion/demotion, wide constant and ceiling refusals",count)
+}

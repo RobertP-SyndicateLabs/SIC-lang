@@ -1,0 +1,5 @@
+=== RUN   TestR4C3DirectLiteralWide
+    r4c3_qualification_test.go:233: DIRECT_LITERAL_WIDE 452 comparisons across exact promotion/demotion, wide constant and ceiling refusals
+--- PASS: TestR4C3DirectLiteralWide (1.05s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.082s

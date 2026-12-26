@@ -1,0 +1,2 @@
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c1(SB) 850
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c3(SB) 877

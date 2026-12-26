@@ -1,0 +1,48 @@
+=== RUN   TestR4C3MovementAfter
+MOVE,counter,0,22,4,4,3,1,1,1,0,6,3,2,0,10,18
+MOVE,counter,512,11286,2052,2052,2051,513,1,1025,512,4102,3,2,0,4106,6162
+MOVE,counter,10000,220022,40004,40004,40003,10001,1,20001,10000,80006,3,2,0,80010,120018
+MOVE,accum,0,27,5,5,4,2,1,1,0,7,3,2,0,12,21
+MOVE,accum,512,16411,3589,3589,3588,1026,1,1537,512,6663,3,2,0,6156,9237
+MOVE,accum,10000,320027,70005,70005,70004,20002,1,30001,10000,130007,3,2,0,120012,180021
+MOVE,conditional,0,27,5,5,3,2,2,1,0,7,3,2,0,12,21
+MOVE,conditional,512,22555,4613,4613,4611,1026,2,2049,512,8711,3,2,0,8204,12821
+MOVE,conditional,10000,440027,90005,90005,90003,20002,2,40001,10000,170007,3,2,0,160012,250021
+MOVE,local,0,27,5,5,4,2,1,1,0,7,3,2,0,12,21
+MOVE,local,512,26139,6149,6149,5636,2562,1,2561,1024,11271,3,2,0,10252,14869
+MOVE,local,10000,510027,120005,120005,110004,50002,1,50001,20000,220007,3,2,0,200012,290021
+MOVE,nested,0,27,5,5,4,2,1,1,0,7,3,2,0,12,21
+MOVE,nested,512,102427,18437,18437,16388,11778,513,9217,5632,36871,3,2,0,38412,57365
+MOVE,nested,10000,2000027,360005,360005,320004,230002,10001,180001,110000,720007,3,2,0,750012,1120021
+MOVE,wide,0,27,5,5,4,2,1,1,0,7,3,2,0,12,21
+MOVE,wide,512,18459,4101,4101,3588,1026,1,2049,1024,8199,3,2,0,7180,10261
+MOVE,wide,10000,360027,80005,80005,70004,20002,1,40001,20000,160007,3,2,0,140012,200021
+MOVE,empty,0,1,0,0,0,0,0,0,0,0,0,0,0,1,3
+MOVE,empty,512,1530,254,254,254,0,0,127,0,508,3,2,0,512,770
+MOVE,empty,10000,29994,4998,4998,4998,0,0,2499,0,9996,3,2,0,10000,15002
+--- PASS: TestR4C3MovementAfter (0.10s)
+=== RUN   TestR4C3CLQ
+    r4c3_trace_test.go:217: CLQ_ARCHIVE 6157 matches against pinned oracle for each generic and explicit lane
+--- PASS: TestR4C3CLQ (7.89s)
+=== RUN   TestR4C3Dynamic
+    r4c3_trace_test.go:234: DISPATCH counter 0 originalPC=22 explicitPC=22 reduction=0.000000 kindMask=10287e tagMask=10287e steps=10 polls=18
+    r4c3_trace_test.go:234: DISPATCH counter 512 originalPC=11286 explicitPC=11286 reduction=0.000000 kindMask=10affe tagMask=10affe steps=4106 polls=6162
+    r4c3_trace_test.go:234: DISPATCH counter 10000 originalPC=220022 explicitPC=220022 reduction=0.000000 kindMask=10affe tagMask=10affe steps=80010 polls=120018
+    r4c3_trace_test.go:234: DISPATCH accum 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c3_trace_test.go:234: DISPATCH accum 512 originalPC=16411 explicitPC=16411 reduction=0.000000 kindMask=10affe tagMask=10affe steps=6156 polls=9237
+    r4c3_trace_test.go:234: DISPATCH accum 10000 originalPC=320027 explicitPC=320027 reduction=0.000000 kindMask=10affe tagMask=10affe steps=120012 polls=180021
+    r4c3_trace_test.go:234: DISPATCH conditional 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c3_trace_test.go:234: DISPATCH conditional 512 originalPC=22555 explicitPC=22555 reduction=0.000000 kindMask=11bffe tagMask=11bffe steps=8204 polls=12821
+    r4c3_trace_test.go:234: DISPATCH conditional 10000 originalPC=440027 explicitPC=440027 reduction=0.000000 kindMask=11bffe tagMask=11bffe steps=160012 polls=250021
+    r4c3_trace_test.go:234: DISPATCH local 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c3_trace_test.go:234: DISPATCH local 512 originalPC=26139 explicitPC=26139 reduction=0.000000 kindMask=10affe tagMask=10affe steps=10252 polls=14869
+    r4c3_trace_test.go:234: DISPATCH local 10000 originalPC=510027 explicitPC=510027 reduction=0.000000 kindMask=10affe tagMask=10affe steps=200012 polls=290021
+    r4c3_trace_test.go:234: DISPATCH nested 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c3_trace_test.go:234: DISPATCH nested 512 originalPC=102427 explicitPC=102427 reduction=0.000000 kindMask=13bffe tagMask=13bffe steps=38412 polls=57365
+    r4c3_trace_test.go:234: DISPATCH nested 10000 originalPC=2000027 explicitPC=2000027 reduction=0.000000 kindMask=13bffe tagMask=13bffe steps=750012 polls=1120021
+    r4c3_trace_test.go:234: DISPATCH wide 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c3_trace_test.go:234: DISPATCH wide 512 originalPC=18459 explicitPC=18459 reduction=0.000000 kindMask=10affe tagMask=10affe steps=7180 polls=10261
+    r4c3_trace_test.go:234: DISPATCH wide 10000 originalPC=360027 explicitPC=360027 reduction=0.000000 kindMask=10affe tagMask=10affe steps=140012 polls=200021
+--- PASS: TestR4C3Dynamic (0.15s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	8.145s

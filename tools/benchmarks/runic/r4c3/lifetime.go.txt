@@ -1,0 +1,89 @@
+package compiler
+
+import (
+ "fmt"
+ "slices"
+)
+
+const r4c3Literal uint16 = 0x8000
+const r4c3Skip uint16 = 24 // still visits exact original literal PC
+
+// Only a verified R4c1 plan from independent full source admission enters
+// the private projection. No source text, span or constant is rewritten.
+func r4c3Build(p *r3bPrivate) []r4cRecord {
+ base:=p.r4cCode
+ out:=slices.Clone(base)
+ targets:=make([]bool,len(base)+1)
+ for _,r:=range base {if r.Kind==9||r.Kind==11||r.Kind==12 {targets[r.X]=true}}
+ for i,r:=range base {
+    if r.Kind!=4 {continue}
+    j:=i+1
+    for j<len(base)&&!targets[j]&&(base[j].Kind==1||base[j].Kind==2) {j++}
+    if j==len(base)||targets[j] {continue}
+    use:=base[j]
+    if use.Kind<15||use.Kind>23||use.Y!=r.Z {continue}
+    out[i]=r4cRecord{Kind:r4c3Skip}
+    out[j].Y=r4c3Literal|uint16(i)
+ }
+ return out
+}
+
+// Independent verifier checks submitted records, never calls producer and
+// doesn't rely on its choice algorithm. It accepts an exact subset of
+// proven substitutions. Every unchanged record must match frozen admitted
+// R4c1. Every changed consumer must match all fields except Y, whose new
+// encoding denotes the exact single-use original literal PC. No transfer
+// can enter after that original literal. Every skipped literal has exactly
+// one paired consumption. Original R4c0's exact liveness and alias proof
+// remains binding: original right scratch temporary is born by this
+// literal and consumed here; only 1/2 (no data effects) may intervene.
+func r4c3Verify(p *r3bPrivate, actual []r4cRecord) error {
+ bad:=func(pc int, why string) error {return fmt.Errorf("R4c3 %d: %s",pc,why)}
+ if p==nil || p.r4cCode==nil || p.stream.Code!=nil || p.r4c3Optimized || len(actual)!=len(p.r4cCode)||len(actual)>4096 {return bad(-1,"admission shape")}
+ original:=p.r4cCode
+ pairs:=make([]bool,len(original))
+ for pc,r:=range actual {
+    want:=original[pc]
+    if r==want {continue}
+    if want.Kind==4 {
+      if r!=(r4cRecord{Kind:r4c3Skip}) {return bad(pc,"literal no-op fields")}
+      continue
+    }
+    if want.Kind<15||want.Kind>23||r.Y&r4c3Literal==0 {return bad(pc,"unexpected changed record")}
+    literal:=int(r.Y&^r4c3Literal)
+    if literal>=pc {return bad(pc,"literal origin ordering")}
+    l:=original[literal]
+    if l.Kind!=4||l.Z!=want.Y||want.X==want.Y||actual[literal]!=(r4cRecord{Kind:r4c3Skip}) {return bad(pc,"exact right literal and scratch identity")}
+    r.Y=want.Y
+    if r!=want {return bad(pc,"consumer other fields changed")}
+    if pairs[literal] {return bad(pc,"duplicate literal use")}
+    // Source identity is the exact constant at literal PC in original
+    // privately owned admission, not a submitted independent value.
+    if literal>=len(p.stream.Constants) {return bad(pc,"constant bounds")}
+    for k:=literal+1;k<pc;k++ {if original[k].Kind!=1&&original[k].Kind!=2 {return bad(pc,"intervening operation")}}
+    for _,transfer:=range original {
+      switch transfer.Kind {
+      case 9,11,12: if int(transfer.X)>literal&&int(transfer.X)<=pc {return bad(pc,"alternate entry")}
+      }
+    }
+    pairs[literal]=true
+ }
+ for pc,r:=range actual {if r.Kind==r4c3Skip&&!pairs[pc] {return bad(pc,"skipped literal without consumer")}}
+ return nil
+}
+
+func r4c3Install(p *r3bPrivate, source [32]byte, work string, submitted []r4cRecord)(*r3bPrivate,error){
+ if p==nil||source!=p.stream.Source||work!=p.stream.Work||len(submitted)!=len(p.r4cCode)||len(submitted)>4096{return nil,fmt.Errorf("R4c3 source/work or length mismatch")}
+ copied:=slices.Clone(submitted)
+ if err:=r4c3Verify(p,copied);err!=nil {return nil,err}
+ clone:=*p;clone.r4cCode=copied;clone.r4c3Optimized=true
+ return &clone,nil
+}
+
+func r4c3Prepare(src,file,work string)(*RunicPreview,error){
+ p,err:=r4c1Prepare(src,file,work)
+ if err!=nil{return nil,err}
+ q,err:=r4c3Install(p.plan,p.plan.stream.Source,p.plan.stream.Work,r4c3Build(p.plan))
+ if err!=nil{return nil,err}
+ return &RunicPreview{plan:q,name:file},nil
+}

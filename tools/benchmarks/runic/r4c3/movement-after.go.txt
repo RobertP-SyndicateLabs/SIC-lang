@@ -1,0 +1,64 @@
+package compiler
+
+import (
+ "fmt"
+ "math/big"
+ "strconv"
+ "testing"
+)
+
+type r4c3MoveCount struct {
+  PCs, TempReads, TempWrites, BindingReads, BindingWrites, LitWrites, Pairs, EligiblePairs, Lifetime, LastMax, Peak, Live int
+  Born [4096]int
+  Origin [4096]int
+}
+func (m *r4c3MoveCount) visit(pc int, op r4cRecord, code []r4cRecord) {
+ m.PCs++
+ read:=func(i uint16) {
+   n:=int(i); if n==0 || m.Born[n]==0 {panic("movement uninitialized read")}
+   m.TempReads++; d:=m.PCs-m.Born[n]; m.Lifetime+=d; m.LastMax=max(m.LastMax,d); m.Born[n]=0; m.Live--
+ }
+ write:=func(i uint16) {
+   n:=int(i); if n==0||m.Born[n]!=0 {panic("movement live overwrite")}
+   m.TempWrites++;m.Born[n]=m.PCs;m.Origin[n]=pc;m.Live++;m.Peak=max(m.Peak,m.Live)
+ }
+ switch op.Kind {
+ case r4c3Skip: // no scratch transfer
+ case 4: m.LitWrites++;write(op.Z)
+ case 5: m.BindingReads++;write(op.Z)
+ case 6,8: read(op.Y);m.BindingWrites++
+ case 7: m.BindingReads++
+ case 10: m.BindingWrites+=int(op.Y-op.X) // invalidations
+ case 13: read(op.X)
+ case 14: read(op.X);write(op.Z)
+ case 15,16,17,18,19,20,21,22,23:
+   m.Pairs++
+   if op.Y&r4c3Literal!=0 {m.EligiblePairs++;read(op.X);if op.Kind<=17 {write(op.Z)};return};o:=m.Origin[op.Y]
+   // Single-use literal candidate. All intermediate records must be
+   // governance-only and no transfer can enter the interval after literal.
+   if code[o].Kind==4 {
+      ok:=true
+      for j:=o+1;j<pc;j++ {if code[j].Kind!=1&&code[j].Kind!=2 {ok=false;break}}
+      if ok {m.EligiblePairs++}
+   }
+   read(op.Y);read(op.X);if op.Kind<=17 {write(op.Z)}
+ }
+}
+
+func TestR4C3MovementAfter(t *testing.T){
+ for _, sh:=range r4c3Shapes {
+   x,p:=r4c3Pair(t,r1Source(sh.body))
+   _=x
+   for _,n:=range []int{0,512,10000} {
+     a:="20";if sh.name=="wide" {a=new(big.Int).Lsh(big.NewInt(1),1024).String()}
+     args:=[]string{a,strconv.Itoa(n)}; budget:=canonicalMaxSteps
+     if sh.name=="empty" {args=[]string{"0","1"};budget=max(n,1)}
+     var m r4c3MoveCount
+     r4c3Observe=func(pc int,k uint8){if uint16(k)!=p.plan.r4cCode[pc].Kind && p.plan.r4cCode[pc].Kind!=r4c3Skip {panic("unexpected kind")};m.visit(pc,p.plan.r4cCode[pc],p.plan.r4cCode)}
+     g,_,gv,_:=r4c3TraceRun(p.plan,args,budget,0,true,false)
+     r4c3Observe=nil
+     if m.PCs!=gv || (g.Code=="" && m.Live!=0){t.Fatal("movement disagreement",sh.name,n,m.PCs,gv,m.Live)}
+     fmt.Printf("MOVE,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",sh.name,n,m.PCs,m.TempReads,m.TempWrites,m.BindingReads,m.BindingWrites,m.LitWrites,m.Pairs,m.EligiblePairs,m.Lifetime,m.LastMax,m.Peak,m.Live,g.Steps,g.Polls)
+   }
+ }
+}

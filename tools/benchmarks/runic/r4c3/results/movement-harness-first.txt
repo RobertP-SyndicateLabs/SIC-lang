@@ -1,0 +1,2 @@
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler [build failed]
+FAIL
