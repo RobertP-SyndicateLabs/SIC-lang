@@ -1,0 +1,61 @@
+Measurements 520
+
+counter
+fullExact                111.939 us; sessions 118.570/94.164 us; 72915 B/op; 271 alloc/op
+fullPreferred            106.488 us; sessions 119.762/102.645 us; 85364 B/op; 287 alloc/op
+check                     23.120 us; sessions 21.983/23.647 us; 21040 B/op; 56 alloc/op
+count                      0.065 us; sessions 0.064/0.065 us; 0 B/op; 0 alloc/op
+countAndFill               2.987 us; sessions 3.245/2.716 us; 3488 B/op; 6 alloc/op
+genericLowerOnly           5.965 us; sessions 3.990/6.894 us; 10048 B/op; 16 alloc/op
+decode                     1.899 us; sessions 1.988/1.789 us; 3584 B/op; 2 alloc/op
+independentRegenerate     33.218 us; sessions 26.218/38.066 us; 31088 B/op; 72 alloc/op
+compare                    7.940 us; sessions 7.216/8.440 us; 224 B/op; 2 alloc/op
+fidelity                   2.208 us; sessions 1.940/2.374 us; 536 B/op; 9 alloc/op
+structural                17.538 us; sessions 17.808/17.269 us; 12792 B/op; 123 alloc/op
+construct                  0.081 us; sessions 0.091/0.075 us; 160 B/op; 1 alloc/op
+verifyWhole               63.628 us; sessions 63.262/80.096 us; 48226 B/op; 208 alloc/op
+
+conditional
+fullExact                164.196 us; sessions 148.869/171.099 us; 145047 B/op; 480 alloc/op
+fullPreferred            160.635 us; sessions 152.528/168.012 us; 170680 B/op; 498 alloc/op
+check                     37.203 us; sessions 37.179/37.228 us; 40400 B/op; 94 alloc/op
+count                      0.142 us; sessions 0.145/0.128 us; 0 B/op; 0 alloc/op
+countAndFill               5.141 us; sessions 5.260/5.097 us; 7072 B/op; 10 alloc/op
+genericLowerOnly           9.960 us; sessions 9.740/10.181 us; 20928 B/op; 22 alloc/op
+decode                     3.006 us; sessions 3.182/2.929 us; 7552 B/op; 2 alloc/op
+independentRegenerate     48.983 us; sessions 49.280/48.686 us; 61328 B/op; 116 alloc/op
+compare                   15.703 us; sessions 16.602/14.998 us; 224 B/op; 2 alloc/op
+fidelity                   3.003 us; sessions 2.751/3.276 us; 696 B/op; 11 alloc/op
+structural                33.396 us; sessions 34.239/31.893 us; 27608 B/op; 244 alloc/op
+construct                  0.081 us; sessions 0.081/0.076 us; 160 B/op; 1 alloc/op
+verifyWhole              118.099 us; sessions 127.957/107.976 us; 97413 B/op; 375 alloc/op
+
+nested
+fullExact                249.649 us; sessions 254.969/244.329 us; 203066 B/op; 743 alloc/op
+fullPreferred            305.037 us; sessions 250.518/325.496 us; 241244 B/op; 762 alloc/op
+check                     56.339 us; sessions 53.343/59.917 us; 46456 B/op; 143 alloc/op
+count                      0.268 us; sessions 0.260/0.277 us; 0 B/op; 0 alloc/op
+countAndFill               8.930 us; sessions 8.027/9.772 us; 11840 B/op; 12 alloc/op
+genericLowerOnly          17.624 us; sessions 16.569/19.616 us; 29536 B/op; 25 alloc/op
+decode                     6.442 us; sessions 6.176/7.113 us; 12288 B/op; 2 alloc/op
+independentRegenerate     91.082 us; sessions 86.851/99.655 us; 75992 B/op; 168 alloc/op
+compare                   27.402 us; sessions 26.752/30.518 us; 224 B/op; 2 alloc/op
+fidelity                   6.056 us; sessions 5.550/6.456 us; 1192 B/op; 21 alloc/op
+structural                61.094 us; sessions 66.761/57.661 us; 54904 B/op; 394 alloc/op
+construct                  0.093 us; sessions 0.102/0.084 us; 160 B/op; 1 alloc/op
+verifyWhole              191.118 us; sessions 192.038/172.373 us; 144607 B/op; 587 alloc/op
+
+wide
+fullExact                140.249 us; sessions 148.359/109.956 us; 129526 B/op; 376 alloc/op
+fullPreferred            147.135 us; sessions 143.895/150.375 us; 147607 B/op; 393 alloc/op
+check                     32.133 us; sessions 32.270/30.175 us; 38888 B/op; 76 alloc/op
+count                      0.094 us; sessions 0.094/0.094 us; 0 B/op; 0 alloc/op
+countAndFill               3.768 us; sessions 3.779/3.156 us; 5088 B/op; 6 alloc/op
+genericLowerOnly           7.093 us; sessions 6.054/8.051 us; 14208 B/op; 17 alloc/op
+decode                     2.655 us; sessions 2.725/2.356 us; 5376 B/op; 2 alloc/op
+independentRegenerate     41.972 us; sessions 37.552/46.851 us; 53096 B/op; 93 alloc/op
+compare                   11.700 us; sessions 11.979/10.887 us; 224 B/op; 2 alloc/op
+fidelity                   3.014 us; sessions 3.199/2.923 us; 648 B/op; 12 alloc/op
+structural                30.759 us; sessions 31.034/27.859 us; 26040 B/op; 184 alloc/op
+construct                  0.091 us; sessions 0.096/0.089 us; 160 B/op; 1 alloc/op
+verifyWhole               99.447 us; sessions 84.941/101.135 us; 85388 B/op; 293 alloc/op

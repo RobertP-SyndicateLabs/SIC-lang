@@ -1,0 +1,43 @@
+File: r3b2c-admission.test
+Build ID: 7cfa3333663dea04d9d202e990ca5a0fb8fffff1
+Type: cpu
+Time: 2026-12-25 21:08:00 EST
+Duration: 1.62s, Total samples = 1.59s (98.14%)
+Showing nodes accounting for 1.07s, 67.30% of 1.59s total
+Showing top 35 nodes out of 227
+      flat  flat%   sum%        cum   cum%
+     0.09s  5.66%  5.66%      0.09s  5.66%  runtime.memclrNoHeapPointers
+     0.08s  5.03% 10.69%      0.10s  6.29%  reflect.Value.Field
+     0.08s  5.03% 15.72%      0.24s 15.09%  reflect.deepValueEqual
+     0.08s  5.03% 20.75%      0.10s  6.29%  runtime.tryDeferToSpanScan
+     0.04s  2.52% 23.27%      0.04s  2.52%  runtime.memmove
+     0.04s  2.52% 25.79%      0.06s  3.77%  runtime.typePointers.next
+     0.04s  2.52% 28.30%      0.07s  4.40%  strings.ToUpper
+     0.03s  1.89% 30.19%      0.37s 23.27%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit
+     0.03s  1.89% 32.08%      0.04s  2.52%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.validateSource
+     0.03s  1.89% 33.96%      0.03s  1.89%  internal/runtime/maps.ctrlGroup.matchH2
+     0.03s  1.89% 35.85%      0.07s  4.40%  runtime.(*unwinder).resolveInternal
+     0.03s  1.89% 37.74%      0.08s  5.03%  runtime.bulkBarrierPreWrite
+     0.03s  1.89% 39.62%      0.03s  1.89%  runtime.ifaceeq
+     0.03s  1.89% 41.51%      0.10s  6.29%  runtime.scanObject
+     0.03s  1.89% 43.40%      0.05s  3.14%  runtime.scanblock
+     0.03s  1.89% 45.28%      0.03s  1.89%  runtime.step
+     0.02s  1.26% 46.54%      0.02s  1.26%  crypto/internal/fips140/sha256.blockSHANI
+     0.02s  1.26% 47.80%      0.02s  1.26%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).advance
+     0.02s  1.26% 49.06%      0.02s  1.26%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).word
+     0.02s  1.26% 50.31%      0.24s 15.09%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural
+     0.02s  1.26% 51.57%      0.03s  1.89%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural.func6
+     0.02s  1.26% 52.83%      0.02s  1.26%  internal/abi.(*Type).Kind (inline)
+     0.02s  1.26% 54.09%      0.02s  1.26%  runtime.(*lfstack).pop
+     0.02s  1.26% 55.35%      0.02s  1.26%  runtime.(*mspan).base
+     0.02s  1.26% 56.60%      0.02s  1.26%  runtime.(*mspan).refillAllocCache
+     0.02s  1.26% 57.86%      0.05s  3.14%  runtime.(*spanSet).push
+     0.02s  1.26% 59.12%      0.46s 28.93%  runtime.growslice
+     0.02s  1.26% 60.38%      0.02s  1.26%  runtime.heapArenaOf (inline)
+     0.02s  1.26% 61.64%      0.10s  6.29%  runtime.markroot
+     0.02s  1.26% 62.89%      0.02s  1.26%  runtime.pageIndexOf (inline)
+     0.02s  1.26% 64.15%      0.02s  1.26%  runtime.typePointers.nextFast (inline)
+     0.02s  1.26% 65.41%      0.10s  6.29%  runtime.wbBufFlush1
+     0.01s  0.63% 66.04%      0.03s  1.89%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*bindingScope).lookup
+     0.01s  0.63% 66.67%      0.01s  0.63%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).current
+     0.01s  0.63% 67.30%      0.01s  0.63%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*semanticValidator).validateAltarPlacement

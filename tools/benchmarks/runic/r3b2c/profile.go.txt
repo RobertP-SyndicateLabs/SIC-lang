@@ -1,0 +1,78 @@
+package compiler
+
+import (
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"reflect"
+	"testing"
+)
+
+var r3b2cPlan r1Plan
+var r3b2cPrivate *r3bPrivate
+var r3b2cStream r3bStream
+var r3b2cAST *canonical.Manuscript
+var r3b2cCountSink r3b2bCount
+
+func BenchmarkR3B2cAdmission(b *testing.B) {
+	for _, c := range r2cCells() {
+		if c.n != 0 || c.name != "counter" && c.name != "nested" && c.name != "conditional" && c.name != "wide" {
+			continue
+		}
+		b.Run(c.name, func(b *testing.B) {
+			p, e := r3b2bFull(c.source)
+			if e != nil {
+				b.Fatal(e)
+			}
+			decoded, e := r3bDecode(p.stream)
+			if e != nil {
+				b.Fatal(e)
+			}
+			_, want, e := r1Lower(c.source, "Compute")
+			if e != nil || !reflect.DeepEqual(want, decoded) {
+				b.Fatal(e, "full candidate differs from independently regenerated plan")
+			}
+			for _, lane := range []string{"fullExact", "fullPreferred", "check", "count", "countAndFill", "decode", "genericLowerOnly", "independentRegenerate", "compare", "fidelity", "structural", "construct", "verifyWhole"} {
+				b.Run(lane, func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						var err error
+						switch lane {
+						case "fullExact":
+							r3b2cPrivate, err = r3b2bFull(c.source)
+						case "fullPreferred":
+							r3b2cPrivate, err = r3bFull(c.source)
+						case "check":
+							r3b2cAST, err = canonical.Check(c.source, "r1.sic")
+						case "count":
+							n := r3b2bCount{slots: len(p.work.Parameters)}
+							err = n.body(p.work.Body)
+							r3b2cCountSink = n
+						case "countAndFill":
+							_, r3b2cStream, err = r3b2bLowerChecked(c.source, "Compute", p.manuscript)
+						case "decode":
+							r3b2cPlan, err = r3bDecode(p.stream)
+						case "genericLowerOnly":
+							r3b2cAST, r3b2cPlan, err = r1LowerChecked(c.source, "Compute", p.manuscript)
+						case "independentRegenerate":
+							r3b2cAST, r3b2cPlan, err = r1Lower(c.source, "Compute")
+						case "compare":
+							if !reflect.DeepEqual(want, decoded) {
+								b.Fatal("comparison changed")
+							}
+						case "fidelity":
+							err = r1Fidelity(c.source, "Compute", p.manuscript, decoded)
+						case "structural":
+							err = r1Structural(c.source, p.manuscript, decoded)
+						case "construct":
+							r3b2cPrivate = &r3bPrivate{stream: p.stream, manuscript: p.manuscript, work: p.work}
+						case "verifyWhole":
+							_, _, err = r3b2VerifyOwnedDirect(c.source, "Compute", p.stream)
+						}
+						if err != nil {
+							b.Fatal(err)
+						}
+					}
+				})
+			}
+		})
+	}
+}

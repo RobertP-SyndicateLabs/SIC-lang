@@ -1,0 +1,6 @@
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkR3B2cAdmission/conditional/fullExact         	    5713	    393280 ns/op	  145049 B/op	     480 allocs/op
+PASS

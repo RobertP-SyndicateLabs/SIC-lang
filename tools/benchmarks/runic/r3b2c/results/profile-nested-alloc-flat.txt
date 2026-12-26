@@ -1,0 +1,43 @@
+File: r3b2c-admission.test
+Build ID: 7cfa3333663dea04d9d202e990ca5a0fb8fffff1
+Type: alloc_space
+Time: 2026-12-25 21:06:22 EST
+Showing nodes accounting for 1130.46MB, 98.32% of 1149.80MB total
+Dropped 150 nodes (cum <= 5.75MB)
+Showing top 35 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+  361.96MB 31.48% 31.48%   361.96MB 31.48%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit (inline)
+  157.81MB 13.73% 45.21%   157.81MB 13.73%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Builder).emit (inline)
+  148.62MB 12.93% 58.13%   148.62MB 12.93%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural.func2
+  124.58MB 10.83% 68.97%   310.87MB 27.04%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural
+   74.81MB  6.51% 75.47%   124.56MB 10.83%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).passage
+   69.16MB  6.02% 81.49%    69.16MB  6.02%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3bDecode
+   60.59MB  5.27% 86.76%    66.38MB  5.77%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3b2bLowerChecked
+   37.67MB  3.28% 90.03%    37.67MB  3.28%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural.func6
+   31.71MB  2.76% 92.79%    31.71MB  2.76%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).primary
+   13.13MB  1.14% 93.93%    46.34MB  4.03%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).expression
+   12.54MB  1.09% 95.02%    12.54MB  1.09%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*semanticValidator).establish (inline)
+    8.97MB  0.78% 95.80%   137.06MB 11.92%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).manuscript
+    5.78MB   0.5% 96.31%     5.78MB   0.5%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3b2bBuilder).body
+    5.62MB  0.49% 96.80%   163.43MB 14.21%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Builder).body
+    3.34MB  0.29% 97.09%     6.96MB  0.61%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Fidelity
+    3.16MB  0.27% 97.36%   166.59MB 14.49%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1LowerChecked
+    3.07MB  0.27% 97.63%   127.87MB 11.12%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).undertaking
+    2.66MB  0.23% 97.86%    44.98MB  3.91%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).conditional
+    2.51MB  0.22% 98.08%    22.03MB  1.92%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*semanticValidator).manuscript
+    1.31MB  0.11% 98.19%   430.34MB 37.43%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1VerifyOwned
+    0.92MB  0.08% 98.27%  1146.32MB 99.70%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3b2bFull
+    0.53MB 0.046% 98.32%   524.23MB 45.59%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Check
+         0     0% 98.32%    92.77MB  8.07%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).scanInteger
+         0     0% 98.32%    50.77MB  4.42%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).scanSymbol
+         0     0% 98.32%   218.89MB 19.04%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).scanWord
+         0     0% 98.32%    14.75MB  1.28%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*semanticValidator).instruction
+         0     0% 98.32%    14.75MB  1.28%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*semanticValidator).passage
+         0     0% 98.32%    19.52MB  1.70%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*semanticValidator).undertaking
+         0     0% 98.32%   101.48MB  8.83%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).instruction
+         0     0% 98.32%    96.67MB  8.41%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).iteration
+         0     0% 98.32%    33.21MB  2.89%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).prefix
+         0     0% 98.32%   364.61MB 31.71%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Lex
+         0     0% 98.32%   501.66MB 43.63%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Parse
+         0     0% 98.32%   128.77MB 11.20%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Builder).expr
+         0     0% 98.32%   129.85MB 11.29%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Builder).rooted

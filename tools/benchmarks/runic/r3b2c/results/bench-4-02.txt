@@ -1,0 +1,23 @@
+BenchmarkR3B2cAdmission/wide/compare                          	    6037	     11422 ns/op	     224 B/op	       2 allocs/op
+BenchmarkR3B2cAdmission/wide/compare                          	    5697	     12242 ns/op	     224 B/op	       2 allocs/op
+BenchmarkR3B2cAdmission/wide/fidelity                         	   20019	      2967 ns/op	     648 B/op	      12 allocs/op
+BenchmarkR3B2cAdmission/wide/fidelity                         	   17920	      3588 ns/op	     648 B/op	      12 allocs/op
+BenchmarkR3B2cAdmission/wide/fidelity                         	   20514	      3199 ns/op	     648 B/op	      12 allocs/op
+BenchmarkR3B2cAdmission/wide/fidelity                         	   18858	      3374 ns/op	     648 B/op	      12 allocs/op
+BenchmarkR3B2cAdmission/wide/fidelity                         	   21637	      2728 ns/op	     648 B/op	      12 allocs/op
+BenchmarkR3B2cAdmission/wide/structural                       	    2728	     31034 ns/op	   26040 B/op	     184 allocs/op
+BenchmarkR3B2cAdmission/wide/structural                       	    2432	     30484 ns/op	   26040 B/op	     184 allocs/op
+BenchmarkR3B2cAdmission/wide/structural                       	    3118	     31666 ns/op	   26040 B/op	     184 allocs/op
+BenchmarkR3B2cAdmission/wide/structural                       	    2653	     32001 ns/op	   26040 B/op	     184 allocs/op
+BenchmarkR3B2cAdmission/wide/structural                       	    2306	     30053 ns/op	   26040 B/op	     184 allocs/op
+BenchmarkR3B2cAdmission/wide/construct                        	 1000000	        97.58 ns/op	     160 B/op	       1 allocs/op
+BenchmarkR3B2cAdmission/wide/construct                        	 1000000	        95.67 ns/op	     160 B/op	       1 allocs/op
+BenchmarkR3B2cAdmission/wide/construct                        	 1000000	        92.73 ns/op	     160 B/op	       1 allocs/op
+BenchmarkR3B2cAdmission/wide/construct                        	 1000000	        98.83 ns/op	     160 B/op	       1 allocs/op
+BenchmarkR3B2cAdmission/wide/construct                        	 1000000	        89.52 ns/op	     160 B/op	       1 allocs/op
+BenchmarkR3B2cAdmission/wide/verifyWhole                      	     560	     97276 ns/op	   85388 B/op	     293 allocs/op
+BenchmarkR3B2cAdmission/wide/verifyWhole                      	     681	    153959 ns/op	   85388 B/op	     293 allocs/op
+BenchmarkR3B2cAdmission/wide/verifyWhole                      	     759	     84747 ns/op	   85388 B/op	     293 allocs/op
+BenchmarkR3B2cAdmission/wide/verifyWhole                      	     691	     82742 ns/op	   85388 B/op	     293 allocs/op
+BenchmarkR3B2cAdmission/wide/verifyWhole                      	     772	     84941 ns/op	   85388 B/op	     293 allocs/op
+PASS

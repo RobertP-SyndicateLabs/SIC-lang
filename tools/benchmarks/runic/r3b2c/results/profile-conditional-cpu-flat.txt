@@ -1,0 +1,44 @@
+File: r3b2c-admission.test
+Build ID: 7cfa3333663dea04d9d202e990ca5a0fb8fffff1
+Type: cpu
+Time: 2026-12-25 21:06:23 EST
+Duration: 2.25s, Total samples = 2.20s (97.66%)
+Showing nodes accounting for 1.37s, 62.27% of 2.20s total
+Dropped 96 nodes (cum <= 0.01s)
+Showing top 35 nodes out of 171
+      flat  flat%   sum%        cum   cum%
+     0.18s  8.18%  8.18%      0.18s  8.18%  runtime.step
+     0.17s  7.73% 15.91%      0.41s 18.64%  runtime.pcvalue
+     0.11s  5.00% 20.91%      0.22s 10.00%  reflect.deepValueEqual
+     0.06s  2.73% 23.64%      0.43s 19.55%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit
+     0.06s  2.73% 26.36%      0.06s  2.73%  runtime.memclrNoHeapPointers
+     0.05s  2.27% 28.64%      0.10s  4.55%  runtime.scanObject
+     0.05s  2.27% 30.91%      0.09s  4.09%  runtime.tryDeferToSpanScan
+     0.04s  1.82% 32.73%      0.04s  1.82%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).word
+     0.04s  1.82% 34.55%      0.04s  1.82%  runtime.(*moduledata).textAddr
+     0.04s  1.82% 36.36%      0.30s 13.64%  runtime.newInlineUnwinder
+     0.03s  1.36% 37.73%      0.03s  1.36%  memeqbody
+     0.03s  1.36% 39.09%      0.03s  1.36%  reflect.flag.kind (inline)
+     0.03s  1.36% 40.45%      0.17s  7.73%  runtime.(*unwinder).resolveInternal
+     0.03s  1.36% 41.82%      0.03s  1.36%  runtime.findfunc
+     0.03s  1.36% 43.18%      0.03s  1.36%  runtime.heapArenaOf (inline)
+     0.03s  1.36% 44.55%      0.03s  1.36%  runtime.memmove
+     0.03s  1.36% 45.91%      0.03s  1.36%  unicode/utf8.DecodeRuneInString
+     0.02s  0.91% 46.82%      0.02s  0.91%  aeshashbody
+     0.02s  0.91% 47.73%      0.03s  1.36%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).at (inline)
+     0.02s  0.91% 48.64%      0.13s  5.91%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).prefix
+     0.02s  0.91% 49.55%      0.02s  0.91%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).take
+     0.02s  0.91% 50.45%      0.44s 20.00%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural
+     0.02s  0.91% 51.36%      0.02s  0.91%  runtime.(*fixalloc).alloc
+     0.02s  0.91% 52.27%      0.02s  0.91%  runtime.(*mspan).base (inline)
+     0.02s  0.91% 53.18%      0.07s  3.18%  runtime.(*sweepLocked).sweep
+     0.02s  0.91% 54.09%      0.21s  9.55%  runtime.(*unwinder).next
+     0.02s  0.91% 55.00%      0.02s  0.91%  runtime.(*unwinder).symPC
+     0.02s  0.91% 55.91%      0.06s  2.73%  runtime.funcInfo.entry (inline)
+     0.02s  0.91% 56.82%      0.02s  0.91%  runtime.ifaceeq
+     0.02s  0.91% 57.73%      1.18s 53.64%  runtime.mallocgc
+     0.02s  0.91% 58.64%      0.05s  2.27%  runtime.mapassign_faststr
+     0.02s  0.91% 59.55%      0.02s  0.91%  runtime.markrootSpans
+     0.02s  0.91% 60.45%      0.18s  8.18%  runtime.newobject
+     0.02s  0.91% 61.36%      0.02s  0.91%  runtime.nextslicecap
+     0.02s  0.91% 62.27%      0.27s 12.27%  runtime.pcdatavalue1

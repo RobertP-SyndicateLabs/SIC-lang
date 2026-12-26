@@ -1,0 +1,44 @@
+File: r3b2c-admission.test
+Build ID: 7cfa3333663dea04d9d202e990ca5a0fb8fffff1
+Type: cpu
+Time: 2026-12-25 21:06:27 EST
+Duration: 2.41s, Total samples = 2.38s (98.56%)
+Showing nodes accounting for 1.55s, 65.13% of 2.38s total
+Dropped 112 nodes (cum <= 0.01s)
+Showing top 35 nodes out of 182
+      flat  flat%   sum%        cum   cum%
+     0.18s  7.56%  7.56%      0.21s  8.82%  runtime.step
+     0.16s  6.72% 14.29%      0.47s 19.75%  runtime.pcvalue
+     0.10s  4.20% 18.49%      0.10s  4.20%  runtime.typePointers.next
+     0.09s  3.78% 22.27%      0.12s  5.04%  runtime.tryDeferToSpanScan
+     0.07s  2.94% 25.21%      0.08s  3.36%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).word
+     0.07s  2.94% 28.15%      0.21s  8.82%  runtime.(*unwinder).resolveInternal
+     0.07s  2.94% 31.09%      0.07s  2.94%  runtime.memclrNoHeapPointers
+     0.05s  2.10% 33.19%      0.13s  5.46%  reflect.deepValueEqual
+     0.05s  2.10% 35.29%      0.29s 12.18%  runtime.mallocgcSmallScanNoHeader
+     0.05s  2.10% 37.39%      0.05s  2.10%  runtime.memmove
+     0.04s  1.68% 39.08%      0.04s  1.68%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).take
+     0.04s  1.68% 40.76%      0.47s 19.75%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural
+     0.04s  1.68% 42.44%      0.04s  1.68%  runtime.(*moduledata).textAddr
+     0.04s  1.68% 44.12%      0.04s  1.68%  runtime.findfunc
+     0.03s  1.26% 45.38%      0.03s  1.26%  aeshashbody
+     0.03s  1.26% 46.64%      0.03s  1.26%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).contextualTextWord
+     0.03s  1.26% 47.90%      0.03s  1.26%  internal/runtime/atomic.(*Uint8).Load (inline)
+     0.03s  1.26% 49.16%      0.06s  2.52%  reflect.Value.Field
+     0.03s  1.26% 50.42%      1.11s 46.64%  runtime.growslice
+     0.03s  1.26% 51.68%      0.03s  1.26%  runtime.heapArenaOf (inline)
+     0.03s  1.26% 52.94%      0.03s  1.26%  runtime.readvarint (inline)
+     0.03s  1.26% 54.20%      0.61s 25.63%  runtime.tracebackPCs
+     0.02s  0.84% 55.04%      0.05s  2.10%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*semanticValidator).validateExpression
+     0.02s  0.84% 55.88%      0.02s  0.84%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).current (inline)
+     0.02s  0.84% 56.72%      0.21s  8.82%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Builder).emit
+     0.02s  0.84% 57.56%      0.02s  0.84%  internal/abi.Name.IsExported (inline)
+     0.02s  0.84% 58.40%      0.02s  0.84%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+     0.02s  0.84% 59.24%      0.02s  0.84%  runtime.(*mspan).base (inline)
+     0.02s  0.84% 60.08%      0.04s  1.68%  runtime.(*spanSet).push
+     0.02s  0.84% 60.92%      0.02s  0.84%  runtime.(*spanSet).reset
+     0.02s  0.84% 61.76%      0.02s  0.84%  runtime.(*stkframe).getStackMap
+     0.02s  0.84% 62.61%      0.03s  1.26%  runtime.findObject
+     0.02s  0.84% 63.45%      0.06s  2.52%  runtime.funcInfo.entry (inline)
+     0.02s  0.84% 64.29%      0.06s  2.52%  runtime.mapaccess2_faststr
+     0.02s  0.84% 65.13%      0.02s  0.84%  runtime.nextFreeFast (inline)

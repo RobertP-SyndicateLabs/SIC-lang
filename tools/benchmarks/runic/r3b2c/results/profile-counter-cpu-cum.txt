@@ -1,0 +1,44 @@
+File: r3b2c-admission.test
+Build ID: 7cfa3333663dea04d9d202e990ca5a0fb8fffff1
+Type: cpu
+Time: 2026-12-25 21:05:59 EST
+Duration: 2.41s, Total samples = 2.37s (98.48%)
+Showing nodes accounting for 0.52s, 21.94% of 2.37s total
+Dropped 81 nodes (cum <= 0.01s)
+Showing top 35 nodes out of 177
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      2.34s 98.73%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.BenchmarkR3B2cAdmission.func1.1
+         0     0%     0%      2.34s 98.73%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3b2bFull
+         0     0%     0%      2.34s 98.73%  testing.(*B).run1.func1
+         0     0%     0%      2.34s 98.73%  testing.(*B).runN
+         0     0%     0%      1.57s 66.24%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3b2VerifyOwnedDirect
+     0.02s  0.84%  0.84%      1.33s 56.12%  runtime.mallocgc
+         0     0%  0.84%      1.32s 55.70%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Check
+         0     0%  0.84%      1.24s 52.32%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Parse
+         0     0%  0.84%      1.05s 44.30%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1VerifyOwned
+     0.01s  0.42%  1.27%      0.97s 40.93%  runtime.growslice
+         0     0%  1.27%      0.95s 40.08%  runtime.systemstack
+         0     0%  1.27%      0.85s 35.86%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Lower
+     0.02s  0.84%  2.11%      0.78s 32.91%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Lex
+         0     0%  2.11%      0.77s 32.49%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3b2bLower
+     0.01s  0.42%  2.53%      0.75s 31.65%  runtime.profilealloc
+     0.01s  0.42%  2.95%      0.73s 30.80%  runtime.mProf_Malloc
+     0.01s  0.42%  3.38%      0.64s 27.00%  runtime.callers
+         0     0%  3.38%      0.63s 26.58%  runtime.callers.func1
+     0.03s  1.27%  4.64%      0.62s 26.16%  runtime.tracebackPCs
+         0     0%  4.64%      0.61s 25.74%  runtime.mallocgcSmallScanHeader
+     0.03s  1.27%  5.91%      0.59s 24.89%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit (inline)
+     0.25s 10.55% 16.46%      0.50s 21.10%  runtime.pcvalue
+     0.01s  0.42% 16.88%      0.46s 19.41%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).manuscript
+         0     0% 16.88%      0.37s 15.61%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).undertaking
+     0.05s  2.11% 18.99%      0.37s 15.61%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural
+         0     0% 18.99%      0.34s 14.35%  runtime.(*inlineUnwinder).resolveInternal (inline)
+         0     0% 18.99%      0.34s 14.35%  runtime.newInlineUnwinder
+         0     0% 18.99%      0.34s 14.35%  runtime.pcdatavalue1
+     0.01s  0.42% 19.41%      0.29s 12.24%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).scanWord
+         0     0% 19.41%      0.28s 11.81%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).passage
+     0.03s  1.27% 20.68%      0.27s 11.39%  runtime.mallocgcSmallScanNoHeader
+     0.02s  0.84% 21.52%      0.25s 10.55%  runtime.(*unwinder).next
+     0.01s  0.42% 21.94%      0.24s 10.13%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Builder).body
+         0     0% 21.94%      0.24s 10.13%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1LowerChecked
+         0     0% 21.94%      0.23s  9.70%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Builder).emit (inline)

@@ -1,0 +1,43 @@
+File: r3b2c-admission.test
+Build ID: 7cfa3333663dea04d9d202e990ca5a0fb8fffff1
+Type: cpu
+Time: 2026-12-25 21:07:57 EST
+Duration: 1.76s, Total samples = 1720ms (97.91%)
+Showing nodes accounting for 1080ms, 62.79% of 1720ms total
+Showing top 35 nodes out of 258
+      flat  flat%   sum%        cum   cum%
+     100ms  5.81%  5.81%      330ms 19.19%  reflect.deepValueEqual
+      80ms  4.65% 10.47%       80ms  4.65%  runtime.memclrNoHeapPointers
+      50ms  2.91% 13.37%      380ms 22.09%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit (inline)
+      50ms  2.91% 16.28%       50ms  2.91%  internal/abi.Name.IsExported (inline)
+      40ms  2.33% 18.60%      100ms  5.81%  reflect.Value.Field
+      40ms  2.33% 20.93%       50ms  2.91%  runtime.(*mspan).writeHeapBitsSmall
+      40ms  2.33% 23.26%       40ms  2.33%  runtime.heapArenaOf (inline)
+      40ms  2.33% 25.58%       40ms  2.33%  runtime.nextFreeFast (inline)
+      40ms  2.33% 27.91%       90ms  5.23%  runtime.scanObject
+      40ms  2.33% 30.23%       70ms  4.07%  runtime.scanblock
+      30ms  1.74% 31.98%       30ms  1.74%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).done (inline)
+      30ms  1.74% 33.72%       40ms  2.33%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).word (inline)
+      30ms  1.74% 35.47%       30ms  1.74%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+      30ms  1.74% 37.21%       40ms  2.33%  runtime.(*unwinder).resolveInternal
+      30ms  1.74% 38.95%       30ms  1.74%  runtime.asyncPreempt
+      30ms  1.74% 40.70%       50ms  2.91%  runtime.typePointers.next
+      20ms  1.16% 41.86%       20ms  1.16%  aeshashbody
+      20ms  1.16% 43.02%       20ms  1.16%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).contextualTextWord
+      20ms  1.16% 44.19%       20ms  1.16%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).phrase
+      20ms  1.16% 45.35%       50ms  2.91%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).primary
+      20ms  1.16% 46.51%      590ms 34.30%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Lex
+      20ms  1.16% 47.67%       20ms  1.16%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3b2bBuilder).emit
+      20ms  1.16% 48.84%      350ms 20.35%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural
+      20ms  1.16% 50.00%       50ms  2.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3bDecode
+      20ms  1.16% 51.16%       20ms  1.16%  internal/abi.(*Type).Kind (inline)
+      20ms  1.16% 52.33%       20ms  1.16%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      20ms  1.16% 53.49%       20ms  1.16%  internal/runtime/gc/scan.scanSpanPackedAVX512
+      20ms  1.16% 54.65%       20ms  1.16%  internal/runtime/maps.(*Map).putSlotSmallFastStr
+      20ms  1.16% 55.81%       50ms  2.91%  reflect.Value.Index
+      20ms  1.16% 56.98%       20ms  1.16%  reflect.flag.kind (inline)
+      20ms  1.16% 58.14%       20ms  1.16%  reflect.flag.ro (inline)
+      20ms  1.16% 59.30%       20ms  1.16%  runtime.(*mspan).base (inline)
+      20ms  1.16% 60.47%       40ms  2.33%  runtime.mallocgcTiny
+      20ms  1.16% 61.63%       50ms  2.91%  runtime.mapaccess2_faststr
+      20ms  1.16% 62.79%       20ms  1.16%  runtime.memmove

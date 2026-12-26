@@ -1,0 +1,114 @@
+=== RUN   TestR3B1ReplayCount
+    r3b1_replay_test.go:41: no historical replay
+--- FAIL: TestR3B1ReplayCount (0.00s)
+=== RUN   TestR3B2bExactReplay
+=== RUN   TestR3B2bExactReplay/counter
+=== RUN   TestR3B2bExactReplay/accum
+=== RUN   TestR3B2bExactReplay/conditional
+=== RUN   TestR3B2bExactReplay/local
+=== RUN   TestR3B2bExactReplay/nested
+=== RUN   TestR3B2bExactReplay/wide
+=== RUN   TestR3B2bExactReplay/empty-refusal
+=== RUN   TestR3B2bExactReplay/counter#01
+=== RUN   TestR3B2bExactReplay/accum#01
+=== RUN   TestR3B2bExactReplay/conditional#01
+=== RUN   TestR3B2bExactReplay/local#01
+=== RUN   TestR3B2bExactReplay/nested#01
+=== RUN   TestR3B2bExactReplay/wide#01
+=== RUN   TestR3B2bExactReplay/empty-refusal#01
+=== RUN   TestR3B2bExactReplay/counter#02
+=== RUN   TestR3B2bExactReplay/accum#02
+=== RUN   TestR3B2bExactReplay/conditional#02
+=== RUN   TestR3B2bExactReplay/local#02
+=== RUN   TestR3B2bExactReplay/nested#02
+=== RUN   TestR3B2bExactReplay/wide#02
+=== RUN   TestR3B2bExactReplay/empty-refusal#02
+=== RUN   TestR3B2bExactReplay/counter#03
+=== RUN   TestR3B2bExactReplay/accum#03
+=== RUN   TestR3B2bExactReplay/conditional#03
+=== RUN   TestR3B2bExactReplay/local#03
+=== RUN   TestR3B2bExactReplay/nested#03
+=== RUN   TestR3B2bExactReplay/wide#03
+=== RUN   TestR3B2bExactReplay/empty-refusal#03
+=== RUN   TestR3B2bExactReplay/counter#04
+=== RUN   TestR3B2bExactReplay/accum#04
+=== RUN   TestR3B2bExactReplay/conditional#04
+=== RUN   TestR3B2bExactReplay/local#04
+=== RUN   TestR3B2bExactReplay/nested#04
+=== RUN   TestR3B2bExactReplay/wide#04
+=== RUN   TestR3B2bExactReplay/empty-refusal#04
+=== RUN   TestR3B2bExactReplay/counter#05
+=== RUN   TestR3B2bExactReplay/accum#05
+=== RUN   TestR3B2bExactReplay/conditional#05
+=== RUN   TestR3B2bExactReplay/local#05
+=== RUN   TestR3B2bExactReplay/nested#05
+=== RUN   TestR3B2bExactReplay/wide#05
+=== RUN   TestR3B2bExactReplay/empty-refusal#05
+=== RUN   TestR3B2bExactReplay/counter#06
+=== RUN   TestR3B2bExactReplay/accum#06
+=== RUN   TestR3B2bExactReplay/conditional#06
+=== RUN   TestR3B2bExactReplay/local#06
+=== RUN   TestR3B2bExactReplay/nested#06
+=== RUN   TestR3B2bExactReplay/wide#06
+=== RUN   TestR3B2bExactReplay/empty-refusal#06
+--- PASS: TestR3B2bExactReplay (0.19s)
+    --- PASS: TestR3B2bExactReplay/counter (0.00s)
+    --- PASS: TestR3B2bExactReplay/accum (0.00s)
+    --- PASS: TestR3B2bExactReplay/conditional (0.00s)
+    --- PASS: TestR3B2bExactReplay/local (0.00s)
+    --- PASS: TestR3B2bExactReplay/nested (0.00s)
+    --- PASS: TestR3B2bExactReplay/wide (0.00s)
+    --- PASS: TestR3B2bExactReplay/empty-refusal (0.00s)
+    --- PASS: TestR3B2bExactReplay/counter#01 (0.00s)
+    --- PASS: TestR3B2bExactReplay/accum#01 (0.00s)
+    --- PASS: TestR3B2bExactReplay/conditional#01 (0.00s)
+    --- PASS: TestR3B2bExactReplay/local#01 (0.00s)
+    --- PASS: TestR3B2bExactReplay/nested#01 (0.00s)
+    --- PASS: TestR3B2bExactReplay/wide#01 (0.00s)
+    --- PASS: TestR3B2bExactReplay/empty-refusal#01 (0.00s)
+    --- PASS: TestR3B2bExactReplay/counter#02 (0.00s)
+    --- PASS: TestR3B2bExactReplay/accum#02 (0.00s)
+    --- PASS: TestR3B2bExactReplay/conditional#02 (0.00s)
+    --- PASS: TestR3B2bExactReplay/local#02 (0.00s)
+    --- PASS: TestR3B2bExactReplay/nested#02 (0.00s)
+    --- PASS: TestR3B2bExactReplay/wide#02 (0.00s)
+    --- PASS: TestR3B2bExactReplay/empty-refusal#02 (0.00s)
+    --- PASS: TestR3B2bExactReplay/counter#03 (0.00s)
+    --- PASS: TestR3B2bExactReplay/accum#03 (0.00s)
+    --- PASS: TestR3B2bExactReplay/conditional#03 (0.00s)
+    --- PASS: TestR3B2bExactReplay/local#03 (0.00s)
+    --- PASS: TestR3B2bExactReplay/nested#03 (0.00s)
+    --- PASS: TestR3B2bExactReplay/wide#03 (0.00s)
+    --- PASS: TestR3B2bExactReplay/empty-refusal#03 (0.00s)
+    --- PASS: TestR3B2bExactReplay/counter#04 (0.00s)
+    --- PASS: TestR3B2bExactReplay/accum#04 (0.00s)
+    --- PASS: TestR3B2bExactReplay/conditional#04 (0.00s)
+    --- PASS: TestR3B2bExactReplay/local#04 (0.00s)
+    --- PASS: TestR3B2bExactReplay/nested#04 (0.00s)
+    --- PASS: TestR3B2bExactReplay/wide#04 (0.00s)
+    --- PASS: TestR3B2bExactReplay/empty-refusal#04 (0.00s)
+    --- PASS: TestR3B2bExactReplay/counter#05 (0.00s)
+    --- PASS: TestR3B2bExactReplay/accum#05 (0.00s)
+    --- PASS: TestR3B2bExactReplay/conditional#05 (0.00s)
+    --- PASS: TestR3B2bExactReplay/local#05 (0.00s)
+    --- PASS: TestR3B2bExactReplay/nested#05 (0.01s)
+    --- PASS: TestR3B2bExactReplay/wide#05 (0.00s)
+    --- PASS: TestR3B2bExactReplay/empty-refusal#05 (0.00s)
+    --- PASS: TestR3B2bExactReplay/counter#06 (0.01s)
+    --- PASS: TestR3B2bExactReplay/accum#06 (0.01s)
+    --- PASS: TestR3B2bExactReplay/conditional#06 (0.01s)
+    --- PASS: TestR3B2bExactReplay/local#06 (0.02s)
+    --- PASS: TestR3B2bExactReplay/nested#06 (0.06s)
+    --- PASS: TestR3B2bExactReplay/wide#06 (0.02s)
+    --- PASS: TestR3B2bExactReplay/empty-refusal#06 (0.00s)
+=== RUN   TestR3B2bCorruptAndOwnership
+--- PASS: TestR3B2bCorruptAndOwnership (0.00s)
+=== RUN   TestR3B2bConcurrent
+--- PASS: TestR3B2bConcurrent (0.00s)
+=== RUN   TestR3B2bCountBound
+--- PASS: TestR3B2bCountBound (0.00s)
+=== RUN   TestR3B2bUnsupported
+--- PASS: TestR3B2bUnsupported (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.199s
+FAIL

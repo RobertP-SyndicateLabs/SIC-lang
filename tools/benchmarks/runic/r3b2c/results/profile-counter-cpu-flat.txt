@@ -1,0 +1,44 @@
+File: r3b2c-admission.test
+Build ID: 7cfa3333663dea04d9d202e990ca5a0fb8fffff1
+Type: cpu
+Time: 2026-12-25 21:05:59 EST
+Duration: 2.41s, Total samples = 2.37s (98.48%)
+Showing nodes accounting for 1.63s, 68.78% of 2.37s total
+Dropped 81 nodes (cum <= 0.01s)
+Showing top 35 nodes out of 177
+      flat  flat%   sum%        cum   cum%
+     0.25s 10.55% 10.55%      0.50s 21.10%  runtime.pcvalue
+     0.13s  5.49% 16.03%      0.18s  7.59%  runtime.step
+     0.10s  4.22% 20.25%      0.10s  4.22%  runtime.memclrNoHeapPointers
+     0.07s  2.95% 23.21%      0.07s  2.95%  runtime.(*moduledata).textAddr
+     0.06s  2.53% 25.74%      0.20s  8.44%  reflect.deepValueEqual
+     0.06s  2.53% 28.27%      0.06s  2.53%  runtime.memmove
+     0.05s  2.11% 30.38%      0.06s  2.53%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).at
+     0.05s  2.11% 32.49%      0.37s 15.61%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural
+     0.05s  2.11% 34.60%      0.21s  8.86%  runtime.(*unwinder).resolveInternal
+     0.05s  2.11% 36.71%      0.05s  2.11%  runtime.readvarint (inline)
+     0.05s  2.11% 38.82%      0.06s  2.53%  runtime.typePointers.next
+     0.04s  1.69% 40.51%      0.04s  1.69%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).word
+     0.04s  1.69% 42.19%      0.04s  1.69%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.04s  1.69% 43.88%      0.04s  1.69%  runtime.(*mspan).base (inline)
+     0.04s  1.69% 45.57%      0.04s  1.69%  runtime.heapSetTypeSmallHeader (inline)
+     0.04s  1.69% 47.26%      0.04s  1.69%  runtime.scanblock
+     0.04s  1.69% 48.95%      0.05s  2.11%  runtime.stkbucket
+     0.03s  1.27% 50.21%      0.03s  1.27%  aeshashbody
+     0.03s  1.27% 51.48%      0.59s 24.89%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).emit (inline)
+     0.03s  1.27% 52.74%      0.03s  1.27%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).contextualTextWord
+     0.03s  1.27% 54.01%      0.14s  5.91%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r3bDecode
+     0.03s  1.27% 55.27%      0.08s  3.38%  reflect.Value.Field
+     0.03s  1.27% 56.54%      0.03s  1.27%  runtime.asyncPreempt
+     0.03s  1.27% 57.81%      0.04s  1.69%  runtime.findfunc
+     0.03s  1.27% 59.07%      0.27s 11.39%  runtime.mallocgcSmallScanNoHeader
+     0.03s  1.27% 60.34%      0.62s 26.16%  runtime.tracebackPCs
+     0.03s  1.27% 61.60%      0.05s  2.11%  runtime.tryDeferToSpanScan
+     0.03s  1.27% 62.87%      0.09s  3.80%  runtime.wbBufFlush1
+     0.02s  0.84% 63.71%      0.78s 32.91%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.Lex
+     0.02s  0.84% 64.56%      0.03s  1.27%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.validateSource
+     0.02s  0.84% 65.40%      0.02s  0.84%  internal/runtime/atomic.(*Uintptr).Store (inline)
+     0.02s  0.84% 66.24%      0.02s  0.84%  reflect.Value.String (inline)
+     0.02s  0.84% 67.09%      0.02s  0.84%  reflect.flag.kind (inline)
+     0.02s  0.84% 67.93%      0.07s  2.95%  runtime.(*sweepLocked).sweep
+     0.02s  0.84% 68.78%      0.25s 10.55%  runtime.(*unwinder).next

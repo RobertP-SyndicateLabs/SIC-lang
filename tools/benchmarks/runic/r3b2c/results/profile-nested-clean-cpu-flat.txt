@@ -1,0 +1,43 @@
+File: r3b2c-admission.test
+Build ID: 7cfa3333663dea04d9d202e990ca5a0fb8fffff1
+Type: cpu
+Time: 2026-12-25 21:07:55 EST
+Duration: 1.64s, Total samples = 1.59s (97.16%)
+Showing nodes accounting for 1.09s, 68.55% of 1.59s total
+Showing top 35 nodes out of 234
+      flat  flat%   sum%        cum   cum%
+     0.08s  5.03%  5.03%      0.08s  5.03%  runtime.memclrNoHeapPointers
+     0.08s  5.03% 10.06%      0.10s  6.29%  runtime.tryDeferToSpanScan
+     0.07s  4.40% 14.47%      0.16s 10.06%  reflect.deepValueEqual
+     0.04s  2.52% 16.98%      0.04s  2.52%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).at (inline)
+     0.04s  2.52% 19.50%      0.04s  2.52%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).contextualTextWord
+     0.04s  2.52% 22.01%      0.13s  8.18%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r1Builder).emit (inline)
+     0.04s  2.52% 24.53%      0.05s  3.14%  runtime.scanblock
+     0.04s  2.52% 27.04%      0.04s  2.52%  runtime.spanOf (inline)
+     0.04s  2.52% 29.56%      0.05s  3.14%  runtime.typePointers.next
+     0.04s  2.52% 32.08%      0.17s 10.69%  runtime.wbBufFlush1
+     0.03s  1.89% 33.96%      0.03s  1.89%  aeshashbody
+     0.03s  1.89% 35.85%      0.03s  1.89%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).take (inline)
+     0.03s  1.89% 37.74%      0.04s  2.52%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).word
+     0.03s  1.89% 39.62%      0.04s  2.52%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3b2bBuilder).emit
+     0.03s  1.89% 41.51%      0.34s 21.38%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Structural
+     0.03s  1.89% 43.40%      0.03s  1.89%  internal/runtime/atomic.(*Uint32).Add (inline)
+     0.03s  1.89% 45.28%      0.03s  1.89%  memeqbody
+     0.03s  1.89% 47.17%      0.04s  2.52%  runtime.(*unwinder).resolveInternal
+     0.03s  1.89% 49.06%      0.03s  1.89%  runtime.memmove
+     0.02s  1.26% 50.31%      0.02s  1.26%  crypto/internal/fips140/sha256.blockSHANI
+     0.02s  1.26% 51.57%      0.02s  1.26%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*structuralParser).phrase
+     0.02s  1.26% 52.83%      0.58s 36.48%  github.com/RobertP-SyndicateLabs/SIC-lang/compiler.r1Lower
+     0.02s  1.26% 54.09%      0.02s  1.26%  reflect.Value.Field
+     0.02s  1.26% 55.35%      0.03s  1.89%  reflect.Value.Index
+     0.02s  1.26% 56.60%      0.02s  1.26%  runtime.(*spanSet).push
+     0.02s  1.26% 57.86%      0.02s  1.26%  runtime.(*stkframe).getStackMap
+     0.02s  1.26% 59.12%      0.16s 10.06%  runtime.bulkBarrierPreWrite
+     0.02s  1.26% 60.38%      0.05s  3.14%  runtime.findObject
+     0.02s  1.26% 61.64%      0.02s  1.26%  runtime.heapArenaOf (inline)
+     0.02s  1.26% 62.89%      0.02s  1.26%  runtime.ifaceeq
+     0.02s  1.26% 64.15%      0.03s  1.89%  runtime.mallocgcTiny
+     0.02s  1.26% 65.41%      0.04s  2.52%  runtime.pcvalue
+     0.02s  1.26% 66.67%      0.04s  2.52%  runtime.scanObject
+     0.02s  1.26% 67.92%      0.02s  1.26%  strings.ToUpper
+     0.01s  0.63% 68.55%      0.01s  0.63%  github.com/RobertP-SyndicateLabs/SIC-lang/canonical.(*scanner).done (inline)
