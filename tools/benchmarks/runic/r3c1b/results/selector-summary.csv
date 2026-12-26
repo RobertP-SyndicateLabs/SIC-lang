@@ -1,0 +1,10 @@
+shape,decision,arithmetic,ns,bytes,allocations,samples
+accum,false,2,93.241,0.0,0.0,8
+bounded,true,7,104.733,0.0,0.0,8
+conditional,false,3,121.6015,0.0,0.0,8
+counter,false,1,62.4935,0.0,0.0,8
+dense,true,6,200.166,0.0,0.0,8
+empty,false,0,31.893,0.0,0.0,8
+local,false,4,124.5395,0.0,0.0,8
+nested,true,6,209.571,0.0,0.0,8
+wide,false,3,97.90899999999999,0.0,0.0,8

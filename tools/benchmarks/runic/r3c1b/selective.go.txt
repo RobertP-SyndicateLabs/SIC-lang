@@ -1,0 +1,82 @@
+package compiler
+
+// r3c1bStats records the optional decision separately from mathematical
+// authority. A rejected opportunity is not a source-language refusal.
+type r3c1bStats struct {
+	r3c1Stats
+	selected bool
+	visits   int
+}
+
+// Opportunity heuristic, not a range checker: look for a finite literal
+// operation or a comparison involving a finite literal. This O(PC) scan
+// has no allocation, no argument access, no retained state and no claim
+// that these operations are safe. It deliberately omits expensive dataflow
+// through mutable slots, branches and loops. Both false positives and false
+// negatives are permitted: every actual substitution still needs the full
+// independent R.3c.1a proof and projection verifier; declining the optional
+// optimization leaves the already admitted generic private plan untouched.
+func r3c1bSelect(p *r3bPrivate) (total int, selected bool) {
+	var anchor, prev, before bool
+	for pc, op := range p.stream.Code {
+		switch op.Kind {
+		case 1, 2: // charges and polls do not change the expression stack
+			continue
+		case 4:
+			before, prev = prev, p.stream.Constants[pc].large == nil
+		case 5:
+			before, prev = prev, false
+		case 14:
+			total++
+			anchor = anchor || prev
+			before, prev = false, false
+		case 15, 16, 17:
+			total++
+			anchor = anchor || (before && prev)
+			before, prev = false, false
+		case 18, 19, 20, 21, 22, 23:
+			anchor = anchor || before || prev
+			before, prev = false, false
+		default:
+			before, prev = false, false
+		}
+	}
+	return total, total > 0 && anchor
+}
+
+// Shared proof authority and immutable private stream are untouched.
+// The selector's only capability is to request or skip proof supply.
+func r3c1bPrepare(source, file, work string) (*RunicPreview, r3c1bStats, error) {
+	p, e := PrepareRunicPreview(source, file, work)
+	if e != nil {
+		return nil, r3c1bStats{}, e
+	}
+	var s r3c1bStats
+	s.total, s.selected = r3c1bSelect(p.plan)
+	return r3c1bFinish(p, s)
+}
+func r3c1bFinish(p *RunicPreview, s r3c1bStats) (*RunicPreview, r3c1bStats, error) {
+	if !s.selected {
+		return p, s, nil
+	}
+	fact, e := fcaSupply(p.plan, r3c1Unrestricted(p.plan))
+	if e != nil {
+		s.declined = e.Error()
+		return p, s, nil
+	}
+	s.visits = fact.Visits
+	c := r3c1Certificate{p.plan.stream.Source, p.plan.stream.Work, fact}
+	ops, e := r3c1Claim(p.plan, c)
+	if e == nil {
+		s.proved, e = r3c1VerifyProjection(p.plan, c, ops)
+	}
+	if e != nil {
+		s.declined = e.Error()
+		return p, s, nil
+	}
+	if s.proved > 0 {
+		p.plan.stream.Code = ops
+		p.plan.r3c1Specialized = true
+	}
+	return p, s, nil
+}

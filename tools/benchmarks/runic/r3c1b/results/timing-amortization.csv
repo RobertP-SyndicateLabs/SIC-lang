@@ -1,0 +1,26 @@
+shape,n,prep_n,extra_prep_ns,prepared_saved_ns,illustrative_invocations,limitation
+accum,0,0,25003.91199999999,112.52949999999998,223,not a measured repeated-invocation crossover; noise and workload dependent
+accum,512,0,25003.91199999999,-2277.4435000000085,none,not a measured repeated-invocation crossover; noise and workload dependent
+accum,10000,0,25003.91199999999,-606818.3335,none,not a measured repeated-invocation crossover; noise and workload dependent
+bounded,0,0,90866.291,40.75299999999993,2230,not a measured repeated-invocation crossover; noise and workload dependent
+conditional,0,0,-18044.774499999992,35.92399999999998,0,not a measured repeated-invocation crossover; noise and workload dependent
+conditional,512,0,-18044.774499999992,-5163.33550000003,0,not a measured repeated-invocation crossover; noise and workload dependent
+conditional,10000,0,-18044.774499999992,-83320.0,0,not a measured repeated-invocation crossover; noise and workload dependent
+counter,0,0,967.75,26.837499999999977,37,not a measured repeated-invocation crossover; noise and workload dependent
+counter,512,0,967.75,-548.328499999996,none,not a measured repeated-invocation crossover; noise and workload dependent
+counter,10000,0,967.75,121288.63300000015,1,not a measured repeated-invocation crossover; noise and workload dependent
+dense,0,0,185793.458,155.13099999999986,1198,not a measured repeated-invocation crossover; noise and workload dependent
+dense,512,0,185793.458,9895.694500000012,19,not a measured repeated-invocation crossover; noise and workload dependent
+dense,10000,0,185793.458,520630.5,1,not a measured repeated-invocation crossover; noise and workload dependent
+empty,0,0,-5878.082499999993,148.47300000000007,0,not a measured repeated-invocation crossover; noise and workload dependent
+empty,512,0,-5878.082499999993,-260.0639999999994,0,not a measured repeated-invocation crossover; noise and workload dependent
+empty,10000,0,-5878.082499999993,6833.893000000011,0,not a measured repeated-invocation crossover; noise and workload dependent
+local,0,0,28202.656500000005,-76.43149999999991,none,not a measured repeated-invocation crossover; noise and workload dependent
+local,512,0,28202.656500000005,6254.519,5,not a measured repeated-invocation crossover; noise and workload dependent
+local,10000,0,28202.656500000005,220382.91700000037,1,not a measured repeated-invocation crossover; noise and workload dependent
+nested,0,0,207335.13050000003,-111.56049999999993,none,not a measured repeated-invocation crossover; noise and workload dependent
+nested,512,0,207335.13050000003,-21551.017999999982,none,not a measured repeated-invocation crossover; noise and workload dependent
+nested,10000,0,207335.13050000003,-1654723.0,none,not a measured repeated-invocation crossover; noise and workload dependent
+wide,0,0,-7737.614500000003,478.18499999999995,0,not a measured repeated-invocation crossover; noise and workload dependent
+wide,512,0,-7737.614500000003,-7106.991000000009,0,not a measured repeated-invocation crossover; noise and workload dependent
+wide,10000,0,-7737.614500000003,21087.833500000183,0,not a measured repeated-invocation crossover; noise and workload dependent

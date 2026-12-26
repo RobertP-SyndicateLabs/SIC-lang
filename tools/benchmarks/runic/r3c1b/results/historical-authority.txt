@@ -1,0 +1,45 @@
+=== RUN   TestR3C1Historical
+    r3c1_qualification_test.go:100: HISTORICAL fixtures=60 fingerprints+API=23226 static=419 proved=18 plans=18
+--- PASS: TestR3C1Historical (0.86s)
+=== RUN   TestR3C1SourceFacts
+    r3c1_qualification_test.go:142: DENSE static=6 proved=5
+    r3c1_qualification_test.go:159: SOURCE_FACTS fingerprints+API=2494; 4 private kinds; unrestricted signed/wide inputs
+--- PASS: TestR3C1SourceFacts (0.08s)
+=== RUN   TestR3C1RefusalAndInvalidation
+    r3c1_qualification_test.go:193: REFUSAL_INVALIDATION fingerprints+API=1464
+--- PASS: TestR3C1RefusalAndInvalidation (1.44s)
+=== RUN   TestR3C1Adversarial
+    r3c1_qualification_test.go:339: ADVERSARIAL rejected=550; independent candidate ownership; external opcode rejected
+--- PASS: TestR3C1Adversarial (0.02s)
+=== RUN   TestR3C1Concurrent
+    r3c1_qualification_test.go:364: CONCURRENT 128 shared invocations; 32 independent proof preparations
+--- PASS: TestR3C1Concurrent (0.01s)
+=== RUN   TestR3C1Concrete
+    r3c1_qualification_test.go:650: CONCRETE counter n=0 static=0/1 visits=22 arithmetic=0 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE counter n=10 static=0/1 visits=242 arithmetic=10 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE counter n=512 static=0/1 visits=11286 arithmetic=512 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE accum n=0 static=0/2 visits=27 arithmetic=0 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE accum n=10 static=0/2 visits=347 arithmetic=20 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE accum n=512 static=0/2 visits=16411 arithmetic=1024 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE conditional n=0 static=0/3 visits=27 arithmetic=0 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE conditional n=10 static=0/3 visits=467 arithmetic=20 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE conditional n=512 static=0/3 visits=22555 arithmetic=1024 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE local n=0 static=0/4 visits=27 arithmetic=0 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE local n=10 static=0/4 visits=537 arithmetic=40 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE local n=512 static=0/4 visits=26139 arithmetic=2048 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE nested n=0 static=1/6 visits=27 arithmetic=0 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE nested n=10 static=1/6 visits=2027 arithmetic=100 specialized=30
+    r3c1_qualification_test.go:650: CONCRETE nested n=512 static=1/6 visits=102427 arithmetic=5120 specialized=1536
+    r3c1_qualification_test.go:650: CONCRETE wide n=0 static=0/3 visits=27 arithmetic=0 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE wide n=10 static=0/3 visits=387 arithmetic=30 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE wide n=512 static=0/3 visits=18459 arithmetic=1536 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE bounded n=0 static=5/7 visits=44 arithmetic=5 specialized=5
+    r3c1_qualification_test.go:650: CONCRETE bounded n=10 static=5/7 visits=44 arithmetic=5 specialized=5
+    r3c1_qualification_test.go:650: CONCRETE bounded n=512 static=5/7 visits=44 arithmetic=5 specialized=5
+    r3c1_qualification_test.go:650: CONCRETE dense n=0 static=5/6 visits=49 arithmetic=0 specialized=0
+    r3c1_qualification_test.go:650: CONCRETE dense n=10 static=5/6 visits=609 arithmetic=60 specialized=50
+    r3c1_qualification_test.go:650: CONCRETE dense n=512 static=5/6 visits=28721 arithmetic=3072 specialized=2560
+    r3c1_qualification_test.go:653: CONCRETE_TOTAL samples=24 visits=230952 arithmetic=14631 specialized=4191
+--- PASS: TestR3C1Concrete (0.03s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.457s

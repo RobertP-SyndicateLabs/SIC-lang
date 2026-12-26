@@ -1,0 +1,150 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+	"os"
+	"strconv"
+	"testing"
+)
+
+func TestR3C1BTiming(t *testing.T) {
+	session, e := strconv.Atoi(os.Getenv("SIC_R3C1B_SESSION"))
+	if e != nil || session < 1 {
+		t.Skip("timing opt-in")
+	}
+	focus := os.Getenv("SIC_R3C1B_FOCUS") == "1"
+	shapes := []struct{ name, body string }{{"counter", r2Counter}, {"accum", r2cAccum}, {"conditional", r2cConditional}, {"local", r2Local}, {"nested", r2Nested}, {"wide", r2cWide}, {"empty", r2Empty}, {"bounded", r3c1Bounded}, {"dense", r3c1Dense}}
+	for _, shape := range shapes {
+		src := r1Source(shape.body)
+		base := r3c1Base(t, src)
+		spec, s := r3c1Prep(t, src)
+		sel, ss := r3c1bPrep(t, src)
+		fmt.Printf("COVERAGE,%d,%s,%d,%d,%d,%t,%d\n", session, shape.name, s.total, s.proved, ss.proved, ss.selected, ss.visits)
+		for _, n := range []int{0, 512, 10000} {
+			if focus {
+				selected := shape.name == "bounded" && n == 0 || shape.name == "counter" && n == 512 || (shape.name == "nested" || shape.name == "dense") && (n == 512 || n == 10000)
+				if !selected {
+					continue
+				}
+			}
+			if shape.name == "bounded" && n != 0 {
+				continue
+			}
+			args := []string{"20", strconv.Itoa(n)}
+			if shape.name == "wide" {
+				args[0] = new(big.Int).Lsh(big.NewInt(1), 1024).String()
+			}
+			if shape.name == "empty" {
+				args = []string{"0", "1"}
+			}
+			budget := canonicalMaxSteps
+			if shape.name == "empty" {
+				budget = max(n, 1)
+			}
+			exact := previewRun(base.plan, previewReference(t, src), args, budget, 0, false)
+			expected := exact.value
+			expectedErr := exact.err
+			// Separate closed-form mathematical oracle; timing itself is
+			// trace-free. The empty workload must refuse at the exact budget.
+			var want *big.Int
+			switch shape.name {
+			case "counter":
+				want = big.NewInt(int64(n))
+			case "accum":
+				want = big.NewInt(20 + int64(n)*(int64(n)-1)/2)
+			case "conditional":
+				k := int64(min(n, 20))
+				v := int64(n)
+				want = big.NewInt(k*(k-1) - v*(v-1)/2)
+			case "local":
+				want = big.NewInt(20 + 21*int64(n) + int64(n)*(int64(n)-1)/2)
+			case "nested":
+				want = big.NewInt(20 + int64(n))
+			case "wide":
+				want = new(big.Int).Lsh(big.NewInt(1), 1024)
+				want.Add(want, big.NewInt(int64(n)*(int64(n)+1)/2))
+			case "bounded":
+				want = big.NewInt(-51)
+			case "dense":
+				want = big.NewInt(20 + 9*int64(n) - 3*int64(n)*(int64(n)-1)/2)
+			case "empty":
+				if exact.code != "C1-R001" || exact.steps != budget || expected != "" {
+					t.Fatal("empty refusal oracle", exact)
+				}
+			}
+			if want != nil && (expectedErr != "" || expected != want.String()) {
+				t.Fatalf("mathematical oracle %s %d %q %s want %s", shape.name, n, expected, expectedErr, want)
+			}
+
+			phases := []string{"prepared", "fresh"}
+			if (focus && n != 10000) || (!focus && n == 0) {
+				phases = append(phases, "prepare")
+			}
+			blocks := 5
+			if focus {
+				blocks = 9
+			}
+			for _, phase := range phases {
+				lanes := []string{"generic", "specialized", "selective", "noise"}
+				for block := 0; block < blocks; block++ { // 0 warmup
+					for pos := range lanes {
+						k := (pos + block + session) % 4
+						if session == 2 {
+							k = 3 - k
+						}
+						lane := lanes[k]
+						r := testing.Benchmark(func(b *testing.B) {
+							b.ReportAllocs()
+							for b.Loop() {
+								q := base
+								var err error
+								if lane == "specialized" {
+									q = spec
+								} else if lane == "selective" {
+									q = sel
+								}
+								if phase == "fresh" || phase == "prepare" {
+									if lane == "specialized" {
+										var st r3c1Stats
+										q, st, err = r3c1Prepare(src, previewFile, "Compute")
+										if st.declined != "" {
+											panic(st.declined)
+										}
+									} else if lane == "selective" {
+										var st r3c1bStats
+										q, st, err = r3c1bPrepare(src, previewFile, "Compute")
+										if st.declined != "" {
+											panic(st.declined)
+										}
+									} else {
+										q, err = PrepareRunicPreview(src, previewFile, "Compute")
+									}
+								}
+								if err != nil {
+									panic(err)
+								}
+								if phase == "prepare" {
+									if q == nil {
+										panic("nil prepared")
+									}
+									continue
+								}
+								val, err := q.invoke(context.Background(), args, budget)
+								msg := ""
+								if err != nil {
+									msg = err.Error()
+								}
+								if val != expected || msg != expectedErr {
+									panic(fmt.Sprintf("oracle %s %d %s %q %v want %q %s", shape.name, n, lane, val, err, expected, expectedErr))
+								}
+							}
+						})
+						fmt.Printf("ROW,%d,%s,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, phase, shape.name, n, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,236 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+	"slices"
+	"strconv"
+	"sync"
+	"testing"
+)
+
+func r3c1bPrep(t testing.TB, src string) (*RunicPreview, r3c1bStats) {
+	t.Helper()
+	p, s, e := r3c1bPrepare(src, previewFile, "Compute")
+	if e != nil || s.declined != "" {
+		t.Fatalf("selective prep: %v %+v", e, s)
+	}
+	return p, s
+}
+
+func TestR3C1BHistorical(t *testing.T) {
+	count, static, original, proved, selected, declined, lost, falsepos := 0, 0, 0, 0, 0, 0, 0, 0
+	for _, v := range r3bFixtures() {
+		g := r3c1Base(t, v.source)
+		_, a := r3c1Prep(t, v.source)
+		b, s := r3c1bPrep(t, v.source)
+		static += s.total
+		original += a.proved
+		proved += s.proved
+		if s.total != a.total || s.proved > a.proved {
+			t.Fatal(v.name, a, s)
+		}
+		if s.selected {
+			selected++
+			if s.proved != a.proved || s.visits == 0 {
+				t.Fatal("selected proof changed", v.name, a, s)
+			}
+			if s.proved == 0 {
+				falsepos++
+			}
+		} else {
+			declined++
+			lost += a.proved
+			if s.visits != 0 || s.proved != 0 || b.plan.r3c1Specialized || !slices.Equal(g.plan.stream.Code, b.plan.stream.Code) {
+				t.Fatal("skipped path altered generic plan", v.name, s)
+			}
+		}
+		w := previewReference(t, v.source)
+		for _, args := range [][]string{{"2", "0"}, {"2", "3"}} {
+			budget := 1000
+			if v.name == "empty" {
+				budget = 64
+			}
+			n, _ := r3c1Prefixes(t, g, b, w, args, budget)
+			count += n
+		}
+		t.Logf("HIST %s selected=%v visits=%d original=%d selective=%d total=%d", v.name, s.selected, s.visits, a.proved, s.proved, s.total)
+	}
+	t.Logf("HIST_TOTAL fixtures=60 fingerprints+API=%d selected=%d skipped=%d arithmetic=%d unconditional=%d selective=%d lost=%d selected_no_proof=%d", count, selected, declined, static, original, proved, lost, falsepos)
+}
+
+func TestR3C1BSelectorControls(t *testing.T) {
+	// Deliberate false-negative: slot's constant assignment is not dataflow
+	// understood by selector, although the full supplier can establish it.
+	src := r1Source("SIGIL x AS INTEGER BE 2\nBESTOW x + 1")
+	g := r3c1Base(t, src)
+	a, as := r3c1Prep(t, src)
+	b, bs := r3c1bPrep(t, src)
+	if as.proved != 1 || bs.selected || bs.proved != 0 || bs.visits != 0 || !slices.Equal(g.plan.stream.Code, b.plan.stream.Code) {
+		t.Fatal("expected intentional conservative skip", as, bs)
+	}
+	for _, q := range []*RunicPreview{a, b} {
+		v, e := q.Invoke(context.Background(), []string{"0", "0"})
+		if v != "3" || e != nil {
+			t.Fatal(v, e)
+		}
+	}
+	// Literal-fold-looking expression overflows int64: selecting analysis
+	// grants no specialization even when arithmetic operands fit.
+	src = r1Source("BESTOW 9223372036854775807 + 1")
+	g = r3c1Base(t, src)
+	b, bs = r3c1bPrep(t, src)
+	if !bs.selected || bs.proved != 0 || bs.visits == 0 || b.plan.r3c1Specialized || !slices.Equal(g.plan.stream.Code, b.plan.stream.Code) {
+		t.Fatal("false-positive permission leak", bs)
+	}
+	v, e := b.Invoke(context.Background(), []string{"0", "0"})
+	if e != nil || v != "9223372036854775808" {
+		t.Fatal(v, e)
+	}
+	// Force arbitrary selector decisions on independently admitted plans:
+	// an affirmative decision on unrestricted input proves nothing unsafe,
+	// negative decision on a proof-dense source preserves all exact behavior.
+	src = r1Source("BESTOW a + 1")
+	g = r3c1Base(t, src)
+	b, bs, e = r3c1bFinish(r3c1Base(t, src), r3c1bStats{selected: true})
+	if e != nil || bs.proved != 0 || b.plan.r3c1Specialized {
+		t.Fatal("forced selection authorized unproved input", bs, e)
+	}
+	count := 0
+	for _, args := range [][]string{{"9223372036854775807", "1"}, {"-9223372036854775808", "0"}, {"0", "1"}} {
+		n, _ := r3c1Prefixes(t, g, b, previewReference(t, src), args, 1000)
+		count += n
+	}
+	src = r1Source(r3c1Bounded)
+	g = r3c1Base(t, src)
+	b, bs, e = r3c1bFinish(r3c1Base(t, src), r3c1bStats{selected: false})
+	if e != nil || bs.proved != 0 || b.plan.r3c1Specialized {
+		t.Fatal("forced decline altered plan", bs, e)
+	}
+	for _, arg := range []string{"-101", "-100", "-1", "0", "100", "101", "9223372036854775808"} {
+		n, _ := r3c1Prefixes(t, g, b, previewReference(t, src), []string{arg, "1"}, 1000)
+		count += n
+	}
+	t.Logf("SELECTOR_CONTROLS intentional false-negative and overflow false-positive; forced true/false fingerprints+API=%d", count)
+}
+
+func TestR3C1BBoundaries(t *testing.T) {
+	count := 0
+	bodies := []string{r3c1Bounded, r3c1Dense, r3c1Invalidation, r3c1Ceiling, "BESTOW a + 1", "BESTOW -a", "BESTOW a * b", "BESTOW -9223372036854775808 - 1", "BESTOW -(-9223372036854775808)", "BESTOW 9223372036854775807 * 2"}
+	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
+	for _, body := range bodies {
+		src := r1Source(body)
+		g := r3c1Base(t, src)
+		b, s := r3c1bPrep(t, src)
+		for _, args := range [][]string{{"0", "3"}, {"9223372036854775807", "1"}, {"-9223372036854775808", "-1"}, {"9223372036854775808", "0"}, {max, "1"}, {"-101", "2"}, {"100", "10"}} {
+			n, _ := r3c1Prefixes(t, g, b, previewReference(t, src), args, 1000)
+			count += n
+		}
+		// No ownership or mutable selector state retained. Separate proof graph,
+		// including discarded candidate projection, can be destroyed harmlessly.
+		if s.selected {
+			fact, e := fcaSupply(g.plan, r3c1Unrestricted(g.plan))
+			if e != nil {
+				t.Fatal(e)
+			}
+			c := r3c1Certificate{g.plan.stream.Source, g.plan.stream.Work, fact}
+			ops, e := r3c1Claim(g.plan, c)
+			if e != nil {
+				t.Fatal(e)
+			}
+			gcopy := append([]r3bRecord(nil), b.plan.stream.Code...)
+			for i := range ops {
+				ops[i].Kind = 0
+			}
+			fact.At[0] = nil
+			if !slices.Equal(gcopy, b.plan.stream.Code) {
+				t.Fatal("ownership leak")
+			}
+		}
+	}
+	t.Logf("BOUNDARIES fingerprints+API=%d including max-width/refusal/invalidation", count)
+}
+
+func TestR3C1BConcrete(t *testing.T) {
+	shapes := []struct{ name, body string }{{"counter", r2Counter}, {"accum", r2cAccum}, {"conditional", r2cConditional}, {"local", r2Local}, {"nested", r2Nested}, {"wide", r2cWide}, {"bounded", r3c1Bounded}, {"dense", r3c1Dense}, {"constant-slot", "SIGIL x AS INTEGER BE 2\nBESTOW x + 1"}}
+	visits, arith, original, proven := 0, 0, 0, 0
+	for _, shape := range shapes {
+		src := r1Source(shape.body)
+		g := r3c1Base(t, src)
+		a, as := r3c1Prep(t, src)
+		b, bs := r3c1bPrep(t, src)
+		fact, e := fcaSupply(g.plan, r3c1Unrestricted(g.plan))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = fcVerify(g.plan, r3c1Unrestricted(g.plan), fact); e != nil {
+			t.Fatal(e)
+		}
+		for _, n := range []int64{0, 10, 512} {
+			x := big.NewInt(20)
+			if shape.name == "wide" {
+				x.Lsh(big.NewInt(1), 1024)
+			}
+			y := big.NewInt(n)
+			va, _, _, k := r3c1Concrete(t, g.plan, fact, x, y, a.plan.stream.Code)
+			vb, v, c, l := r3c1Concrete(t, g.plan, fact, x, y, b.plan.stream.Code)
+			want, e := b.Invoke(context.Background(), []string{x.String(), y.String()})
+			if e != nil || va.Cmp(vb) != 0 || vb.String() != want || l > k {
+				t.Fatal("concrete", shape.name, n, va, vb, want, e)
+			}
+			visits += v
+			arith += c
+			original += k
+			proven += l
+			t.Logf("COVERAGE %s n=%d selected=%v supplier_visits=%d static=%d/%d/%d arithmetic=%d old=%d new=%d", shape.name, n, bs.selected, bs.visits, as.proved, bs.proved, bs.total, c, k, l)
+		}
+	}
+	t.Logf("CONCRETE_TOTAL samples=27 visits=%d arithmetic=%d unconditional=%d selective=%d", visits, arith, original, proven)
+}
+func TestR3C1BConcurrency(t *testing.T) {
+	src := r1Source(r3c1Bounded)
+	p, s := r3c1bPrep(t, src)
+	if !s.selected || s.proved != 5 {
+		t.Fatal(s)
+	}
+	var wg sync.WaitGroup
+	for i := 0; i < 128; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			a := int64(i - 64)
+			args := []string{strconv.FormatInt(a, 10), "1"}
+			want := strconv.FormatInt(9-3*a, 10)
+			got, e := p.Invoke(context.Background(), args)
+			if e != nil || got != want {
+				t.Error("shared invocation", got, e)
+			}
+			if i < 32 {
+				q, s, e := r3c1bPrepare(src, previewFile, "Compute")
+				if e != nil || q == nil || s.proved != 5 {
+					t.Error("prepare", s, e)
+				}
+				q, s, e = r3c1bPrepare(r1Source(r2Counter), previewFile, "Compute")
+				if e != nil || q == nil || s.selected || s.visits != 0 {
+					t.Error("decline", s, e)
+				}
+			}
+		}(i)
+	}
+	wg.Wait()
+	t.Log("CONCURRENT 128 shared invocations, 64 independent prepares")
+}
+
+func TestR3C1BPreparationParity(t *testing.T) {
+	// Both invalid and unsupported sources go through the full original admission
+	// route, before the selector is ever considered.
+	for _, src := range []string{"", "not a manuscript", r1Source("BESTOW a / b"), r1Source("BESTOW a +")} {
+		g, e := PrepareRunicPreview(src, previewFile, "Compute")
+		q, s, f := r3c1bPrepare(src, previewFile, "Compute")
+		if e == nil || f == nil || g != nil || q != nil || fmt.Sprint(e) != fmt.Sprint(f) || s.selected || s.visits != 0 {
+			t.Fatal("admission mismatch", e, f, s)
+		}
+	}
+	t.Log("PREPARATION_PARITY invalid/unsupported refusal diagnostics unchanged")
+}

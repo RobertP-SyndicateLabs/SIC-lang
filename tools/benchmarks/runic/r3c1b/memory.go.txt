@@ -1,0 +1,70 @@
+package compiler
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"testing"
+)
+
+var r3c1bSelectorTotal int
+var r3c1bSelectorDecision bool
+
+func TestR3C1BSelectorTiming(t *testing.T) {
+	session, e := strconv.Atoi(os.Getenv("SIC_R3C1B_SESSION"))
+	if e != nil || session < 1 {
+		t.Skip("timing opt-in")
+	}
+	for _, shape := range []struct{ name, body string }{{"counter", r2Counter}, {"accum", r2cAccum}, {"conditional", r2cConditional}, {"local", r2Local}, {"nested", r2Nested}, {"wide", r2cWide}, {"empty", r2Empty}, {"bounded", r3c1Bounded}, {"dense", r3c1Dense}} {
+		q := r3c1Base(t, r1Source(shape.body))
+		for block := 0; block < 5; block++ {
+			r := testing.Benchmark(func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					r3c1bSelectorTotal, r3c1bSelectorDecision = r3c1bSelect(q.plan)
+				}
+			})
+			fmt.Printf("SELECTOR,%d,%s,%d,%d,%t,%d,%.3f,%d,%d\n", session, shape.name, block, r3c1bSelectorTotal, r3c1bSelectorDecision, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+		}
+	}
+}
+
+func TestR3C1BRetained(t *testing.T) {
+	session, e := strconv.Atoi(os.Getenv("SIC_R3C1B_SESSION"))
+	if e != nil || session < 1 {
+		t.Skip("memory opt-in")
+	}
+	const batch = 128
+	for _, shape := range []struct{ name, body string }{{"counter", r2Counter}, {"nested", r2Nested}, {"bounded", r3c1Bounded}, {"dense", r3c1Dense}} {
+		src := r1Source(shape.body)
+		lanes := []string{"generic", "specialized", "selective", "noise"}
+		for pos := range lanes {
+			k := (pos + session) % 4
+			if session == 2 {
+				k = 3 - k
+			}
+			lane := lanes[k]
+			plans := make([]*RunicPreview, batch)
+			runtime.GC()
+			runtime.GC()
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for i := range plans {
+				switch lane {
+				case "specialized":
+					plans[i], _ = r3c1Prep(t, src)
+				case "selective":
+					plans[i], _ = r3c1bPrep(t, src)
+				default:
+					plans[i] = r3c1Base(t, src)
+				}
+			}
+			runtime.GC()
+			runtime.GC()
+			runtime.ReadMemStats(&after)
+			runtime.KeepAlive(plans)
+			fmt.Printf("RETAINED,%d,%s,%s,%d,%d,%d,%d,%d,%.2f\n", session, shape.name, lane, batch, before.HeapAlloc, after.HeapAlloc, before.HeapObjects, after.HeapObjects, float64(int64(after.HeapAlloc)-int64(before.HeapAlloc))/batch)
+		}
+	}
+}

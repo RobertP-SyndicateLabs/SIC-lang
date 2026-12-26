@@ -1,0 +1,107 @@
+=== RUN   TestR3C1BHistorical
+    r3c1b_qualification_test.go:58: HIST counter selected=false visits=0 original=0 selective=0 total=1
+    r3c1b_qualification_test.go:58: HIST accum selected=false visits=0 original=0 selective=0 total=2
+    r3c1b_qualification_test.go:58: HIST conditional selected=false visits=0 original=0 selective=0 total=3
+    r3c1b_qualification_test.go:58: HIST local selected=false visits=0 original=0 selective=0 total=4
+    r3c1b_qualification_test.go:58: HIST nested selected=true visits=902 original=1 selective=1 total=6
+    r3c1b_qualification_test.go:58: HIST wide selected=false visits=0 original=0 selective=0 total=3
+    r3c1b_qualification_test.go:58: HIST empty selected=false visits=0 original=0 selective=0 total=0
+    r3c1b_qualification_test.go:58: HIST early selected=true visits=241 original=1 selective=1 total=2
+    r3c1b_qualification_test.go:58: HIST unary selected=false visits=0 original=0 selective=0 total=1
+    r3c1b_qualification_test.go:58: HIST unicode selected=false visits=0 original=0 selective=0 total=1
+    r3c1b_qualification_test.go:58: HIST large-literal selected=false visits=0 original=0 selective=0 total=1
+    r3c1b_qualification_test.go:58: HIST zero-literal selected=false visits=0 original=0 selective=0 total=0
+    r3c1b_qualification_test.go:58: HIST multiply-ceiling selected=false visits=0 original=0 selective=0 total=2
+    r3c1b_qualification_test.go:58: HIST compare-0 selected=false visits=0 original=0 selective=0 total=4
+    r3c1b_qualification_test.go:58: HIST compare-1 selected=false visits=0 original=0 selective=0 total=4
+    r3c1b_qualification_test.go:58: HIST compare-2 selected=false visits=0 original=0 selective=0 total=4
+    r3c1b_qualification_test.go:58: HIST compare-3 selected=false visits=0 original=0 selective=0 total=4
+    r3c1b_qualification_test.go:58: HIST compare-4 selected=false visits=0 original=0 selective=0 total=4
+    r3c1b_qualification_test.go:58: HIST compare-5 selected=false visits=0 original=0 selective=0 total=4
+    r3c1b_qualification_test.go:58: HIST mutation-1 selected=false visits=0 original=0 selective=0 total=10
+    r3c1b_qualification_test.go:58: HIST mutation-2 selected=false visits=0 original=0 selective=0 total=14
+    r3c1b_qualification_test.go:58: HIST mutation-3 selected=false visits=0 original=0 selective=0 total=18
+    r3c1b_qualification_test.go:58: HIST mutation-4 selected=false visits=0 original=0 selective=0 total=6
+    r3c1b_qualification_test.go:58: HIST mutation-5 selected=false visits=0 original=0 selective=0 total=10
+    r3c1b_qualification_test.go:58: HIST mutation-6 selected=false visits=0 original=0 selective=0 total=14
+    r3c1b_qualification_test.go:58: HIST mutation-7 selected=false visits=0 original=0 selective=0 total=18
+    r3c1b_qualification_test.go:58: HIST mutation-8 selected=false visits=0 original=0 selective=0 total=6
+    r3c1b_qualification_test.go:58: HIST mutation-9 selected=false visits=0 original=0 selective=0 total=10
+    r3c1b_qualification_test.go:58: HIST mutation-10 selected=false visits=0 original=0 selective=0 total=14
+    r3c1b_qualification_test.go:58: HIST mutation-11 selected=false visits=0 original=0 selective=0 total=18
+    r3c1b_qualification_test.go:58: HIST mutation-12 selected=false visits=0 original=0 selective=0 total=6
+    r3c1b_qualification_test.go:58: HIST mutation-13 selected=false visits=0 original=0 selective=0 total=10
+    r3c1b_qualification_test.go:58: HIST mutation-14 selected=false visits=0 original=0 selective=0 total=14
+    r3c1b_qualification_test.go:58: HIST mutation-15 selected=false visits=0 original=0 selective=0 total=18
+    r3c1b_qualification_test.go:58: HIST mutation-16 selected=false visits=0 original=0 selective=0 total=6
+    r3c1b_qualification_test.go:58: HIST mutation-17 selected=false visits=0 original=0 selective=0 total=10
+    r3c1b_qualification_test.go:58: HIST mutation-18 selected=false visits=0 original=0 selective=0 total=14
+    r3c1b_qualification_test.go:58: HIST mutation-19 selected=false visits=0 original=0 selective=0 total=18
+    r3c1b_qualification_test.go:58: HIST mutation-20 selected=false visits=0 original=0 selective=0 total=6
+    r3c1b_qualification_test.go:58: HIST mutation-21 selected=false visits=0 original=0 selective=0 total=10
+    r3c1b_qualification_test.go:58: HIST mutation-22 selected=false visits=0 original=0 selective=0 total=14
+    r3c1b_qualification_test.go:58: HIST mutation-23 selected=false visits=0 original=0 selective=0 total=18
+    r3c1b_qualification_test.go:58: HIST mutation-24 selected=false visits=0 original=0 selective=0 total=6
+    r3c1b_qualification_test.go:58: HIST loop-1 selected=true visits=573 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-2 selected=true visits=697 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-3 selected=true visits=607 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-4 selected=true visits=731 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-5 selected=true visits=855 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-6 selected=true visits=686 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-7 selected=true visits=810 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-8 selected=true visits=934 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-9 selected=true visits=686 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-10 selected=true visits=810 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-11 selected=true visits=934 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-12 selected=true visits=686 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-13 selected=true visits=810 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-14 selected=true visits=934 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-15 selected=true visits=686 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST loop-16 selected=true visits=810 original=1 selective=1 total=5
+    r3c1b_qualification_test.go:58: HIST caller selected=false visits=0 original=0 selective=0 total=1
+    r3c1b_qualification_test.go:60: HIST_TOTAL fixtures=60 fingerprints+API=23226 selected=18 skipped=42 arithmetic=419 unconditional=18 selective=18 lost=0 selected_no_proof=0
+--- PASS: TestR3C1BHistorical (0.56s)
+=== RUN   TestR3C1BSelectorControls
+    r3c1b_qualification_test.go:115: SELECTOR_CONTROLS intentional false-negative and overflow false-positive; forced true/false fingerprints+API=605
+--- PASS: TestR3C1BSelectorControls (0.03s)
+=== RUN   TestR3C1BBoundaries
+    r3c1b_qualification_test.go:152: BOUNDARIES fingerprints+API=4484 including max-width/refusal/invalidation
+--- PASS: TestR3C1BBoundaries (2.19s)
+=== RUN   TestR3C1BConcrete
+    r3c1b_qualification_test.go:186: COVERAGE counter n=0 selected=false supplier_visits=0 static=0/0/1 arithmetic=0 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE counter n=10 selected=false supplier_visits=0 static=0/0/1 arithmetic=10 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE counter n=512 selected=false supplier_visits=0 static=0/0/1 arithmetic=512 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE accum n=0 selected=false supplier_visits=0 static=0/0/2 arithmetic=0 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE accum n=10 selected=false supplier_visits=0 static=0/0/2 arithmetic=20 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE accum n=512 selected=false supplier_visits=0 static=0/0/2 arithmetic=1024 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE conditional n=0 selected=false supplier_visits=0 static=0/0/3 arithmetic=0 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE conditional n=10 selected=false supplier_visits=0 static=0/0/3 arithmetic=20 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE conditional n=512 selected=false supplier_visits=0 static=0/0/3 arithmetic=1024 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE local n=0 selected=false supplier_visits=0 static=0/0/4 arithmetic=0 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE local n=10 selected=false supplier_visits=0 static=0/0/4 arithmetic=40 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE local n=512 selected=false supplier_visits=0 static=0/0/4 arithmetic=2048 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE nested n=0 selected=true supplier_visits=902 static=1/1/6 arithmetic=0 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE nested n=10 selected=true supplier_visits=902 static=1/1/6 arithmetic=100 old=30 new=30
+    r3c1b_qualification_test.go:186: COVERAGE nested n=512 selected=true supplier_visits=902 static=1/1/6 arithmetic=5120 old=1536 new=1536
+    r3c1b_qualification_test.go:186: COVERAGE wide n=0 selected=false supplier_visits=0 static=0/0/3 arithmetic=0 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE wide n=10 selected=false supplier_visits=0 static=0/0/3 arithmetic=30 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE wide n=512 selected=false supplier_visits=0 static=0/0/3 arithmetic=1536 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE bounded n=0 selected=true supplier_visits=64 static=5/5/7 arithmetic=5 old=5 new=5
+    r3c1b_qualification_test.go:186: COVERAGE bounded n=10 selected=true supplier_visits=64 static=5/5/7 arithmetic=5 old=5 new=5
+    r3c1b_qualification_test.go:186: COVERAGE bounded n=512 selected=true supplier_visits=64 static=5/5/7 arithmetic=5 old=5 new=5
+    r3c1b_qualification_test.go:186: COVERAGE dense n=0 selected=true supplier_visits=663 static=5/5/6 arithmetic=0 old=0 new=0
+    r3c1b_qualification_test.go:186: COVERAGE dense n=10 selected=true supplier_visits=663 static=5/5/6 arithmetic=60 old=50 new=50
+    r3c1b_qualification_test.go:186: COVERAGE dense n=512 selected=true supplier_visits=663 static=5/5/6 arithmetic=3072 old=2560 new=2560
+    r3c1b_qualification_test.go:186: COVERAGE constant-slot n=0 selected=false supplier_visits=0 static=1/0/1 arithmetic=1 old=1 new=0
+    r3c1b_qualification_test.go:186: COVERAGE constant-slot n=10 selected=false supplier_visits=0 static=1/0/1 arithmetic=1 old=1 new=0
+    r3c1b_qualification_test.go:186: COVERAGE constant-slot n=512 selected=false supplier_visits=0 static=1/0/1 arithmetic=1 old=1 new=0
+    r3c1b_qualification_test.go:189: CONCRETE_TOTAL samples=27 visits=230997 arithmetic=14634 unconditional=4194 selective=4191
+--- PASS: TestR3C1BConcrete (0.05s)
+=== RUN   TestR3C1BConcurrency
+    r3c1b_qualification_test.go:222: CONCURRENT 128 shared invocations, 64 independent prepares
+--- PASS: TestR3C1BConcurrency (0.01s)
+=== RUN   TestR3C1BPreparationParity
+    r3c1b_qualification_test.go:235: PREPARATION_PARITY invalid/unsupported refusal diagnostics unchanged
+--- PASS: TestR3C1BPreparationParity (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.850s

@@ -1,0 +1,7 @@
+shape,n,prep_n,extra_prep_ns,prepared_saved_ns,illustrative_invocations,limitation
+bounded,0,0,55138.871499999994,-38.0034999999998,none,not a measured repeated-invocation crossover; noise and workload dependent
+counter,512,512,4964.541499999999,2213.7914999999994,3,not a measured repeated-invocation crossover; noise and workload dependent
+dense,512,512,201124.07650000002,-10606.051000000036,none,not a measured repeated-invocation crossover; noise and workload dependent
+dense,10000,512,201124.07650000002,186344.875,2,not a measured repeated-invocation crossover; noise and workload dependent
+nested,512,512,215584.91,-1188.0114999999641,none,not a measured repeated-invocation crossover; noise and workload dependent
+nested,10000,512,215584.91,225922.83300000057,1,not a measured repeated-invocation crossover; noise and workload dependent

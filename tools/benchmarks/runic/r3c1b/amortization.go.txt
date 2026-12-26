@@ -1,0 +1,79 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+	"os"
+	"strconv"
+	"testing"
+)
+
+// One operation in this benchmark is a complete new admission followed
+// by exactly repeats invocations on that immutable admitted plan. This
+// separates observed amortization from modelled preparation differences.
+func TestR3C1BAmortizationTiming(t *testing.T) {
+	session, e := strconv.Atoi(os.Getenv("SIC_R3C1B_SESSION"))
+	if e != nil || session < 1 {
+		t.Skip("timing opt-in")
+	}
+	n := 512
+	for _, shape := range []struct{ name, body string }{{"counter", r2Counter}, {"nested", r2Nested}, {"dense", r3c1Dense}} {
+		src := r1Source(shape.body)
+		args := []string{"20", strconv.Itoa(n)}
+		var want string
+		switch shape.name {
+		case "counter":
+			want = strconv.Itoa(n)
+		case "nested":
+			want = strconv.Itoa(20 + n)
+		case "dense":
+			want = big.NewInt(20 + 9*int64(n) - 3*int64(n)*(int64(n)-1)/2).String()
+		}
+		for _, repeat := range []int{1, 4, 8, 16, 32} {
+			lanes := []string{"generic", "specialized", "selective", "noise"}
+			for block := 0; block < 5; block++ {
+				for pos := range lanes {
+					k := (pos + block + session) % 4
+					if session == 2 {
+						k = 3 - k
+					}
+					lane := lanes[k]
+					r := testing.Benchmark(func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							var p *RunicPreview
+							var err error
+							switch lane {
+							case "specialized":
+								var s r3c1Stats
+								p, s, err = r3c1Prepare(src, previewFile, "Compute")
+								if s.declined != "" {
+									panic(s.declined)
+								}
+							case "selective":
+								var s r3c1bStats
+								p, s, err = r3c1bPrepare(src, previewFile, "Compute")
+								if s.declined != "" {
+									panic(s.declined)
+								}
+							default:
+								p, err = PrepareRunicPreview(src, previewFile, "Compute")
+							}
+							if err != nil {
+								panic(err)
+							}
+							for i := 0; i < repeat; i++ {
+								got, err := p.Invoke(context.Background(), args)
+								if err != nil || got != want {
+									panic(fmt.Sprintf("amort oracle %s %d %s %q %v want %q", shape.name, repeat, lane, got, err, want))
+								}
+							}
+						}
+					})
+					fmt.Printf("AMORT,%d,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, shape.name, repeat, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+				}
+			}
+		}
+	}
+}
