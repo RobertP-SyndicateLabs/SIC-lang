@@ -1,0 +1,96 @@
+=== RUN   TestR4C1Timing
+    r4c_measurement_test.go:59: timing opt-in
+--- SKIP: TestR4C1Timing (0.00s)
+=== RUN   TestR4C1Retention
+    r4c_measurement_test.go:177: forced-GC retention opt-in
+--- SKIP: TestR4C1Retention (0.00s)
+=== RUN   TestR4C1Qualification
+    r4c_qualification_test.go:91: PREFIXES 23226 full canonical/generic/slot fingerprints plus 2 API lanes
+--- PASS: TestR4C1Qualification (5.95s)
+=== RUN   TestR4C1WideAndAPI
+    r4c_qualification_test.go:129: WIDE 283 comparisons; invalid API and unsupported classifications unchanged
+--- PASS: TestR4C1WideAndAPI (0.53s)
+=== RUN   TestR4C1Concurrent
+    r4c_qualification_test.go:156: CONCURRENT 128 calls, 32 independent preparations
+--- PASS: TestR4C1Concurrent (0.07s)
+=== RUN   TestR4C1DeepAndOwnership
+    r4c_qualification_test.go:186: DEEP 418 prefixes; 32 temps, disjoint candidate arrays
+--- PASS: TestR4C1DeepAndOwnership (0.07s)
+=== RUN   TestR4C1LiveCancellation
+    r4c_qualification_test.go:211: LIVE_CONTEXT source refusals=12/12 explicit=false
+    r4c_qualification_test.go:211: LIVE_CONTEXT source refusals=12/12 explicit=true
+--- PASS: TestR4C1LiveCancellation (0.03s)
+=== RUN   TestR4C0Historical
+    r4c_repr_test.go:142: shape counter pc=34 reachable=34 edges=34 scratch=2
+    r4c_repr_test.go:142: shape accum pc=49 reachable=49 edges=49 scratch=2
+    r4c_repr_test.go:142: shape conditional pc=72 reachable=72 edges=73 scratch=2
+    r4c_repr_test.go:142: shape local pc=68 reachable=68 edges=68 scratch=2
+    r4c_repr_test.go:142: shape nested pc=120 reachable=120 edges=122 scratch=2
+    r4c_repr_test.go:142: shape wide pc=53 reachable=53 edges=53 scratch=2
+    r4c_repr_test.go:142: shape empty pc=19 reachable=19 edges=19 scratch=2
+    r4c_repr_test.go:142: shape early pc=54 reachable=53 edges=53 scratch=2
+    r4c_repr_test.go:142: shape unary pc=8 reachable=8 edges=7 scratch=1
+    r4c_repr_test.go:142: shape unicode pc=15 reachable=15 edges=14 scratch=2
+    r4c_repr_test.go:142: shape large-literal pc=15 reachable=15 edges=14 scratch=2
+    r4c_repr_test.go:142: shape zero-literal pc=6 reachable=6 edges=5 scratch=1
+    r4c_repr_test.go:142: shape multiply-ceiling pc=19 reachable=19 edges=18 scratch=2
+    r4c_repr_test.go:142: shape compare-0 pc=51 reachable=47 edges=46 scratch=2
+    r4c_repr_test.go:142: shape compare-1 pc=51 reachable=47 edges=46 scratch=2
+    r4c_repr_test.go:142: shape compare-2 pc=51 reachable=47 edges=46 scratch=2
+    r4c_repr_test.go:142: shape compare-3 pc=51 reachable=47 edges=46 scratch=2
+    r4c_repr_test.go:142: shape compare-4 pc=51 reachable=47 edges=46 scratch=2
+    r4c_repr_test.go:142: shape compare-5 pc=51 reachable=47 edges=46 scratch=2
+    r4c_repr_test.go:142: shape mutation-1 pc=130 reachable=130 edges=131 scratch=2
+    r4c_repr_test.go:142: shape mutation-2 pc=183 reachable=183 edges=185 scratch=2
+    r4c_repr_test.go:142: shape mutation-3 pc=236 reachable=236 edges=239 scratch=2
+    r4c_repr_test.go:142: shape mutation-4 pc=77 reachable=77 edges=77 scratch=2
+    r4c_repr_test.go:142: shape mutation-5 pc=130 reachable=130 edges=131 scratch=2
+    r4c_repr_test.go:142: shape mutation-6 pc=183 reachable=183 edges=185 scratch=2
+    r4c_repr_test.go:142: shape mutation-7 pc=236 reachable=236 edges=239 scratch=2
+    r4c_repr_test.go:142: shape mutation-8 pc=77 reachable=77 edges=77 scratch=2
+    r4c_repr_test.go:142: shape mutation-9 pc=130 reachable=130 edges=131 scratch=2
+    r4c_repr_test.go:142: shape mutation-10 pc=183 reachable=183 edges=185 scratch=2
+    r4c_repr_test.go:142: shape mutation-11 pc=236 reachable=236 edges=239 scratch=2
+    r4c_repr_test.go:142: shape mutation-12 pc=77 reachable=77 edges=77 scratch=2
+    r4c_repr_test.go:142: shape mutation-13 pc=130 reachable=130 edges=131 scratch=2
+    r4c_repr_test.go:142: shape mutation-14 pc=183 reachable=183 edges=185 scratch=2
+    r4c_repr_test.go:142: shape mutation-15 pc=236 reachable=236 edges=239 scratch=2
+    r4c_repr_test.go:142: shape mutation-16 pc=77 reachable=77 edges=77 scratch=2
+    r4c_repr_test.go:142: shape mutation-17 pc=130 reachable=130 edges=131 scratch=2
+    r4c_repr_test.go:142: shape mutation-18 pc=183 reachable=183 edges=185 scratch=2
+    r4c_repr_test.go:142: shape mutation-19 pc=236 reachable=236 edges=239 scratch=2
+    r4c_repr_test.go:142: shape mutation-20 pc=77 reachable=77 edges=77 scratch=2
+    r4c_repr_test.go:142: shape mutation-21 pc=130 reachable=130 edges=131 scratch=2
+    r4c_repr_test.go:142: shape mutation-22 pc=183 reachable=183 edges=185 scratch=2
+    r4c_repr_test.go:142: shape mutation-23 pc=236 reachable=236 edges=239 scratch=2
+    r4c_repr_test.go:142: shape mutation-24 pc=77 reachable=77 edges=77 scratch=2
+    r4c_repr_test.go:142: shape loop-1 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-2 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-3 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-4 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-5 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-6 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-7 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-8 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-9 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-10 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-11 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-12 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-13 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-14 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-15 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape loop-16 pc=90 reachable=90 edges=91 scratch=2
+    r4c_repr_test.go:142: shape caller pc=10 reachable=10 edges=9 scratch=2
+    r4c_repr_test.go:147: R4C0 HISTORICAL 60 fixtures; 6044 PCs, 6019 reachable, 25 unreachable, 6062 graph edges, all 23 kinds, max scratch 2, 420 header and 102212 record rejects (468 unreachable)
+--- PASS: TestR4C0Historical (22.05s)
+=== RUN   TestR4C0IndependentFlowControls
+    r4c_repr_test.go:223: R4C0 DIRECT FLOW 6 deliberately meaning-altering in-range edge/lifetime/initialization/history controls rejected independently
+--- PASS: TestR4C0IndependentFlowControls (0.01s)
+=== RUN   TestR4C0Ownership
+    r4c_repr_test.go:289: R4C0 OWNERSHIP post-admission record/span/wide-integer mutations isolated; independent snapshots and 128 shared-source plus 128 independent-source concurrent admissions
+--- PASS: TestR4C0Ownership (0.03s)
+=== RUN   TestR4C0BoundsAndSource
+    r4c_repr_test.go:392: R4C0 BOUNDS 10 binding boundaries, 3 PC boundaries, 32 scratch locations, 5 exact literal shapes, 4 pre-admission diagnostic parity, 1 cross-source stale control
+--- PASS: TestR4C0BoundsAndSource (0.77s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	30.558s

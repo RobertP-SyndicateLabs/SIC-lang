@@ -1,0 +1,382 @@
+package compiler
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Disposable in-memory research record, NOT RuneCode. PC, logical operation,
+// exact source obligations and source order never change. Scratch indices are
+// 1-based; binding indices remain the original independent 0-based namespace.
+// X/Y/Z are exact, including fields that must be zero.
+type r4cRecord struct {
+	Kind, X, Y, Z uint16
+}
+
+type r4cProjection struct {
+	Source [32]byte
+	Work   string
+	Temps  uint16
+	Code   []r4cRecord
+}
+
+// The already sealed generic source admission owns spans, constants, work,
+// manuscript, bindings, and source identity. Projection owns only copied
+// explicit operand records. No effect or invocation is implemented here.
+type r4cPrepared struct {
+	source *r3bPrivate
+	temps  uint16
+	code   []r4cRecord
+}
+
+func r4cBad(pc int, why string) error {
+	return fmt.Errorf("R.4c slot projection (%d): %s", pc, why)
+}
+
+// Producer: lexical evaluation order gives fixed scratch depth in this
+// admitted subset. All statement and transfer boundaries have empty scratch;
+// unreachable lexical tails are also lowered, never replaced with placeholders.
+func r4cBuild(p *r3bPrivate) (r4cProjection, error) {
+	if p == nil || r3bShape(p.stream) != nil {
+		return r4cProjection{}, r4cBad(-1, "source admission bounds")
+	}
+	q := p.stream
+	out := r4cProjection{Source: q.Source, Work: q.Work, Code: make([]r4cRecord, len(q.Code))}
+	depth, peak := 0, 0
+	for pc, o := range q.Code {
+		if o.A > q.Slots || o.B > max(q.Slots, uint32(len(q.Code))) || o.Span != uint32(pc) || o.Reserved != 0 {
+			return r4cProjection{}, r4cBad(pc, "original-width operand bounds")
+		}
+		r := r4cRecord{Kind: o.Kind}
+		switch o.Kind {
+		case 1, 2, 3:
+		case 4, 5:
+			depth++
+			if depth > r3bMaxPC {
+				return r4cProjection{}, r4cBad(pc, "scratch capacity")
+			}
+			r.Z = uint16(depth)
+			if o.Kind == 5 {
+				r.X = uint16(o.A)
+			}
+		case 6, 8:
+			if depth != 1 {
+				return r4cProjection{}, r4cBad(pc, "publication temporary")
+			}
+			r.X, r.Y = uint16(o.A), uint16(depth)
+			depth--
+		case 7:
+			r.X = uint16(o.A)
+		case 9, 12:
+			r.X = uint16(o.B)
+		case 10:
+			r.X, r.Y = uint16(o.A), uint16(o.B)
+		case 11:
+			r.X, r.Y = uint16(o.B), 1
+		case 13:
+			if depth != 1 {
+				return r4cProjection{}, r4cBad(pc, "return temporary")
+			}
+			r.X = uint16(depth)
+			depth--
+		case 14:
+			if depth < 1 {
+				return r4cProjection{}, r4cBad(pc, "unary input")
+			}
+			r.X, r.Z = uint16(depth), uint16(depth)
+		case 15, 16, 17:
+			if depth < 2 {
+				return r4cProjection{}, r4cBad(pc, "binary inputs")
+			}
+			r.X, r.Y, r.Z = uint16(depth-1), uint16(depth), uint16(depth-1)
+			depth--
+		case 18, 19, 20, 21, 22, 23:
+			if depth != 2 {
+				return r4cProjection{}, r4cBad(pc, "comparison inputs")
+			}
+			r.X, r.Y, r.Z = 1, 2, 1 // Z denotes the separate BOOL register.
+			depth = 0
+		default:
+			return r4cProjection{}, r4cBad(pc, "unknown original kind")
+		}
+		peak = max(peak, depth)
+		out.Code[pc] = r
+	}
+	if depth != 0 {
+		return r4cProjection{}, r4cBad(-1, "unfinished lexical expression")
+	}
+	out.Temps = uint16(peak)
+	return out, nil
+}
+
+// Verifier uses submitted operands directly; producer never called. All PCs,
+// even when unreachable from entry, are examined in source order. A live
+// ordered temporary list specifies the only legal operand identities and
+// overwritten destination. No field is silently ignored. This pass checks
+// every original A/B/Span/Reserved field, not just projected opcode shape.
+func r4cVerifyRecords(p *r3bPrivate, v r4cProjection) error {
+	if p == nil || r3bShape(p.stream) != nil {
+		return r4cBad(-1, "source admission bounds")
+	}
+	q := p.stream
+	if v.Source != q.Source || v.Work != q.Work || len(v.Code) != len(q.Code) || int(v.Temps) > len(q.Code) {
+		return r4cBad(-1, "identity or shape")
+	}
+	live := make([]uint16, 0, int(v.Temps))
+	peak := 0
+	for pc, r := range v.Code {
+		o := q.Code[pc]
+		if o.Span != uint32(pc) || o.Reserved != 0 || r.Kind != o.Kind {
+			return r4cBad(pc, "PC/op identity")
+		}
+		a, b := uint32(r.X), uint32(r.Y)
+		n := len(live)
+		empty := r.X == 0 && r.Y == 0 && r.Z == 0
+		ok := false
+		switch r.Kind {
+		case 1, 2, 3:
+			ok = empty && o.A == 0 && o.B == 0
+		case 4, 5:
+			// Unique new live temporary, never an overwrite.
+			ok = r.Y == 0 && int(r.Z) == n+1 && r.Z <= v.Temps && o.B == 0
+			if r.Kind == 4 {
+				ok = ok && r.X == 0 && o.A == 0
+			} else {
+				ok = ok && a == o.A && a < q.Slots
+			}
+			if ok {
+				live = append(live, r.Z)
+			}
+		case 6, 8:
+			ok = n == 1 && r.Y == live[0] && r.Z == 0 && a == o.A && a < q.Slots && o.B == 0
+			if ok {
+				live = live[:0]
+			}
+		case 7:
+			ok = n == 0 && r.Y == 0 && r.Z == 0 && a == o.A && a < q.Slots && o.B == 0
+		case 9, 12:
+			ok = n == 0 && r.Y == 0 && r.Z == 0 && o.A == 0 && a == o.B
+			if r.Kind == 9 {
+				ok = ok && a < uint32(pc)
+			} else {
+				ok = ok && a > uint32(pc) && a <= uint32(len(q.Code))
+			}
+		case 10:
+			ok = n == 0 && r.Z == 0 && a == o.A && b == o.B && a >= q.Parameters && a <= b && b <= q.Slots
+		case 11:
+			ok = n == 0 && r.Y == 1 && r.Z == 0 && o.A == 0 && a == o.B && a > uint32(pc) && a <= uint32(len(q.Code))
+		case 13:
+			ok = n == 1 && r.X == live[0] && r.Y == 0 && r.Z == 0 && o.A == 0 && o.B == 0
+			if ok {
+				live = live[:0]
+			}
+		case 14:
+			ok = n >= 1 && r.X == live[n-1] && r.Y == 0 && r.Z == r.X && o.A == 0 && o.B == 0
+		case 15, 16, 17:
+			ok = n >= 2 && r.X == live[n-2] && r.Y == live[n-1] && r.Z == r.X && r.X != r.Y && o.A == 0 && o.B == 0
+			if ok {
+				live = live[:n-1]
+			}
+		case 18, 19, 20, 21, 22, 23:
+			ok = n == 2 && r.X == live[0] && r.Y == live[1] && r.Z == 1 && r.X != r.Y && o.A == 0 && o.B == 0
+			if ok {
+				live = live[:0]
+			}
+		}
+		if !ok {
+			return r4cBad(pc, "explicit operand, original field, liveness or alias")
+		}
+		peak = max(peak, len(live))
+	}
+	if len(live) != 0 || peak != int(v.Temps) {
+		return r4cBad(-1, "nonexact scratch capacity")
+	}
+	return nil
+}
+
+// Reachable-flow checking is independent of producer and lexical pass. State
+// is exact at every join: bit inventory of initialized bindings (parameters
+// born at entry), dense scratch prefix, BOOL availability, history, and
+// pending mutation. A separate edge queue traverses both branch successors,
+// rejecting any contradictory loop-carried state, missing return or
+// fallthrough. No inference from a weaker union/intersection.
+type r4cFlowState struct {
+	Init               [8]uint64 // 512 original binding slots
+	Depth              uint16
+	Mutation           uint16 // zero = none; otherwise original binding index+1
+	Condition, History bool
+}
+
+func (s *r4cFlowState) has(i uint16) bool { return s.Init[i/64]&(uint64(1)<<(i%64)) != 0 }
+func (s *r4cFlowState) set(i uint16, on bool) {
+	if on {
+		s.Init[i/64] |= uint64(1) << (i % 64)
+	} else {
+		s.Init[i/64] &^= uint64(1) << (i % 64)
+	}
+}
+
+func r4cVerifyFlow(p *r3bPrivate, v r4cProjection) (int, int, error) {
+	n := len(v.Code)
+	states := make([]r4cFlowState, n)
+	seen := make([]bool, n)
+	queue := make([]int, 0, n)
+	var initial r4cFlowState
+	for i := uint16(0); i < uint32To16(p.stream.Parameters); i++ {
+		initial.set(i, true)
+	}
+	edges := 0
+	merge := func(i int, s r4cFlowState) error {
+		edges++
+		if i < 0 || i >= n {
+			return r4cBad(i, "reachable fallthrough")
+		}
+		if seen[i] {
+			if states[i] != s {
+				return r4cBad(i, "path or back-edge state mismatch")
+			}
+			return nil
+		}
+		seen[i] = true
+		states[i] = s
+		queue = append(queue, i)
+		return nil
+	}
+	if err := merge(0, initial); err != nil {
+		return 0, 0, err
+	}
+	returns := 0
+	for head := 0; head < len(queue); head++ {
+		pc := queue[head]
+		r := v.Code[pc]
+		s := states[pc]
+		if s.Condition && r.Kind != 11 {
+			return 0, 0, r4cBad(pc, "unconsumed BOOL")
+		}
+		if s.Mutation != 0 {
+			switch r.Kind {
+			case 3, 6, 7, 9, 10, 11, 12, 13:
+				return 0, 0, r4cBad(pc, "interrupted mutation")
+			}
+		}
+		active := func(i uint16) bool { return i > 0 && i <= s.Depth }
+		bad := func(why string) (int, int, error) { return 0, 0, r4cBad(pc, why) }
+		switch r.Kind {
+		case 1, 2:
+		case 3:
+			if s.History {
+				return bad("duplicated history")
+			}
+			s.History = true
+		case 4, 5:
+			if r.Kind == 5 && !s.has(r.X) {
+				return bad("uninitialized binding load")
+			}
+			if r.Z != s.Depth+1 || r.Z > v.Temps {
+				return bad("scratch destination not new")
+			}
+			s.Depth = r.Z
+		case 6:
+			if s.has(r.X) || s.Depth != 1 || !active(r.Y) || s.History {
+				return bad("binding establishment")
+			}
+			s.set(r.X, true)
+			s.Depth = 0
+		case 7:
+			if !s.has(r.X) || s.Depth != 0 || s.History || s.Mutation != 0 {
+				return bad("mutation begin")
+			}
+			s.Mutation = r.X + 1
+		case 8:
+			if !s.has(r.X) || s.Depth != 1 || !active(r.Y) || s.History || s.Mutation != r.X+1 {
+				return bad("mutation commit")
+			}
+			s.Mutation = 0
+			s.Depth = 0
+		case 9, 12:
+			if s.Depth != 0 || s.History || s.Mutation != 0 {
+				return bad("transfer state")
+			}
+			if err := merge(int(r.X), s); err != nil {
+				return 0, 0, err
+			}
+			continue
+		case 10:
+			if s.Depth != 0 || s.History || s.Mutation != 0 {
+				return bad("scope exit state")
+			}
+			for i := r.X; i < r.Y; i++ {
+				s.set(i, false)
+			}
+		case 11:
+			if !s.Condition || s.Depth != 0 || s.History {
+				return bad("conditional branch")
+			}
+			s.Condition = false
+			if err := merge(int(r.X), s); err != nil {
+				return 0, 0, err
+			}
+		case 13:
+			if !s.History || s.Depth != 1 || !active(r.X) || s.Mutation != 0 {
+				return bad("return state")
+			}
+			returns++
+			continue
+		case 14:
+			if !active(r.X) || r.X != s.Depth || r.Z != r.X {
+				return bad("unary live operand")
+			}
+		case 15, 16, 17:
+			if !active(r.X) || !active(r.Y) || r.Y != s.Depth || r.X+1 != r.Y || r.Z != r.X {
+				return bad("binary live operands")
+			}
+			s.Depth = r.Z
+		case 18, 19, 20, 21, 22, 23:
+			if s.Depth != 2 || !active(r.X) || !active(r.Y) || r.X != 1 || r.Y != 2 || r.Z != 1 {
+				return bad("comparison live operands")
+			}
+			s.Depth = 0
+			s.Condition = true
+		default:
+			return bad("unsupported operation")
+		}
+		if err := merge(pc+1, s); err != nil {
+			return 0, 0, err
+		}
+	}
+	if returns == 0 {
+		return 0, 0, r4cBad(-1, "no reachable return")
+	}
+	return len(queue), edges, nil
+}
+func uint32To16(x uint32) uint16 { return uint16(x) }
+
+// Admission assumes the source pointer is owned by original full admission,
+// never a caller stream. All projection data copied before independent
+// verification. Neither record array nor projection caller is retained.
+// No interpreter implementation or routing is introduced at this stage.
+func r4cInstall(p *r3bPrivate, submitted r4cProjection) (*r4cPrepared, error) {
+	if p == nil || len(submitted.Code) != len(p.stream.Code) || len(submitted.Code) > r3bMaxPC || int(submitted.Temps) > len(submitted.Code) {
+		return nil, r4cBad(-1, "admission bounds")
+	}
+	v := submitted
+	v.Code = slices.Clone(submitted.Code)
+	if err := r4cVerifyRecords(p, v); err != nil {
+		return nil, err
+	}
+	if _, _, err := r4cVerifyFlow(p, v); err != nil {
+		return nil, err
+	}
+	return &r4cPrepared{source: p, temps: v.Temps, code: v.Code}, nil
+}
+func r4cPrepare(src, file, name string) (*r4cPrepared, error) {
+	p, err := PrepareRunicPreview(src, file, name)
+	if err != nil {
+		return nil, err
+	}
+	v, err := r4cBuild(p.plan)
+	if err != nil {
+		return nil, err
+	}
+	return r4cInstall(p.plan, v)
+}

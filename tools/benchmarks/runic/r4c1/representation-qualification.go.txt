@@ -1,0 +1,393 @@
+package compiler
+
+import (
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math"
+	"math/big"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+	"unsafe"
+)
+
+func r4cMust(t *testing.T, src string) (*r3bPrivate, r4cProjection) {
+	t.Helper()
+	p, e := PrepareRunicPreview(src, previewFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	q, e := r4cBuild(p.plan)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return p.plan, q
+}
+func r4cCopy(q r4cProjection) r4cProjection { q.Code = append([]r4cRecord(nil), q.Code...); return q }
+func r4cReach(code []r4cRecord) map[int]bool {
+	seen := map[int]bool{}
+	pending := []int{0}
+	for len(pending) > 0 {
+		pc := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		if seen[pc] {
+			continue
+		}
+		seen[pc] = true
+		switch r := code[pc]; r.Kind {
+		case 9, 12:
+			pending = append(pending, int(r.X))
+		case 11:
+			pending = append(pending, pc+1, int(r.X))
+		case 13:
+		default:
+			pending = append(pending, pc+1)
+		}
+	}
+	return seen
+}
+func TestR4C0Historical(t *testing.T) {
+	if unsafe.Sizeof(r4cRecord{}) != 8 || unsafe.Alignof(r4cRecord{}) != 2 {
+		t.Fatal("record layout")
+	}
+	var pcs, reachable, edges, unreachable, peak, headers, rejects, deadRejects int
+	kinds := map[uint16]int{}
+	for _, f := range r3bFixtures() {
+		p, q := r4cMust(t, f.source)
+		c, e := r4cPrepare(f.source, previewFile, "Compute")
+		if e != nil || c == nil || !reflect.DeepEqual(c.code, q.Code) || c.temps != q.Temps || !reflect.DeepEqual(c.source.stream, p.stream) {
+			t.Fatal(f.name, e)
+		}
+		if unsafe.Sizeof(c.code[0]) != 8 {
+			t.Fatal("layout")
+		}
+		got, links, e := r4cVerifyFlow(p, q)
+		if e != nil {
+			t.Fatal(f.name, e)
+		}
+		reach := r4cReach(q.Code)
+		if len(reach) != got {
+			t.Fatal("reachability mismatch")
+		}
+		pcs += len(q.Code)
+		reachable += got
+		edges += links
+		unreachable += len(q.Code) - got
+		peak = max(peak, int(q.Temps))
+		// Each submitted mutation is passed through actual snapshot+installation.
+		// Class counts include one test per changed field/value; unchanged records skipped.
+		reject := func(where string, i int, mutate func(*r4cProjection)) {
+			t.Helper()
+			x := r4cCopy(q)
+			mutate(&x)
+			if reflect.DeepEqual(q, x) {
+				return
+			}
+			got, e := r4cInstall(p, x)
+			if got != nil || e == nil {
+				t.Fatalf("%s accepted %s pc=%d", f.name, where, i)
+			}
+			if i < 0 {
+				headers++
+			} else {
+				rejects++
+				if !reach[i] {
+					deadRejects++
+				}
+			}
+		}
+		reject("stale source", -1, func(x *r4cProjection) { x.Source[0] ^= 1 })
+		reject("other WORK", -1, func(x *r4cProjection) { x.Work = "OTHER" })
+		reject("truncated", -1, func(x *r4cProjection) { x.Code = x.Code[:len(x.Code)-1] })
+		reject("appended", -1, func(x *r4cProjection) { x.Code = append(x.Code, r4cRecord{}) })
+		reject("capacity too small", -1, func(x *r4cProjection) { x.Temps-- })
+		reject("capacity excessive", -1, func(x *r4cProjection) { x.Temps++ })
+		reject("capacity max", -1, func(x *r4cProjection) { x.Temps = math.MaxUint16 })
+		for pc, r := range q.Code {
+			kinds[r.Kind]++
+			reject("unknown", pc, func(x *r4cProjection) { x.Code[pc].Kind = math.MaxUint16 })
+			reject("changed kind", pc, func(x *r4cProjection) { x.Code[pc].Kind = r.Kind%23 + 1 })
+			reject("omitted op", pc, func(x *r4cProjection) { x.Code[pc] = r4cRecord{} })
+			for f := 0; f < 3; f++ {
+				for _, target := range []uint16{0, 1, 2, math.MaxUint16} {
+					reject(fmt.Sprintf("field%d=%d", f, target), pc, func(x *r4cProjection) {
+						z := &x.Code[pc]
+						switch f {
+						case 0:
+							z.X = target
+						case 1:
+							z.Y = target
+						case 2:
+							z.Z = target
+						}
+					})
+				}
+				reject(fmt.Sprintf("field%d adjacent", f), pc, func(x *r4cProjection) {
+					z := &x.Code[pc]
+					switch f {
+					case 0:
+						z.X++
+					case 1:
+						z.Y++
+					case 2:
+						z.Z++
+					}
+				})
+			}
+			reject("reversed inputs", pc, func(x *r4cProjection) { x.Code[pc].X, x.Code[pc].Y = r.Y, r.X })
+			reject("wrong destination alias", pc, func(x *r4cProjection) { x.Code[pc].Z = r.Y })
+			reject("neighbor record", pc, func(x *r4cProjection) { x.Code[pc] = q.Code[(pc+1)%len(q.Code)] })
+		}
+		t.Logf("shape %s pc=%d reachable=%d edges=%d scratch=%d", f.name, len(q.Code), got, links-1, q.Temps)
+	}
+	if len(kinds) != 23 || unreachable == 0 || deadRejects == 0 {
+		t.Fatal("coverage", len(kinds), unreachable, deadRejects)
+	}
+	t.Logf("R4C0 HISTORICAL 60 fixtures; %d PCs, %d reachable, %d unreachable, %d graph edges, all %d kinds, max scratch %d, %d header and %d record rejects (%d unreachable)", pcs, reachable, unreachable, edges-60, len(kinds), peak, headers, rejects, deadRejects)
+}
+
+func TestR4C0IndependentFlowControls(t *testing.T) {
+	p, q := r4cMust(t, r1Source(r2Nested))
+	if _, _, e := r4cVerifyFlow(p, q); e != nil {
+		t.Fatal(e)
+	}
+	controls := 0
+	check := func(name string, mutate func(*r4cProjection)) {
+		x := r4cCopy(q)
+		mutate(&x)
+		if reflect.DeepEqual(q, x) {
+			t.Fatal("unchanged", name)
+		}
+		if _, _, e := r4cVerifyFlow(p, x); e == nil {
+			t.Fatal("flow accepted", name)
+		}
+		controls++
+	}
+	// These are deliberately checked at the reachable-flow layer directly,
+	// after bypassing the ordinary exact-record gate, with only in-range fields.
+	// Their rejection tests lifetime, joins, and initialization separately.
+	for pc, r := range q.Code {
+		if r.Kind == 5 && r.X == 0 {
+			check("uninitialized lexical local", func(x *r4cProjection) { x.Code[pc].X = uint16(p.stream.Slots - 1) })
+			break
+		}
+	}
+	for pc, r := range q.Code {
+		if r.Kind == 10 && r.Y > r.X && r.Y == uint16(p.stream.Slots) {
+			check("escaped local at cycle", func(x *r4cProjection) { x.Code[pc].Y = r.X })
+			break
+		}
+	}
+	for pc, r := range q.Code {
+		if r.Kind == 9 {
+			check("back-edge into live expression", func(x *r4cProjection) {
+				for i, z := range q.Code {
+					if i < pc && z.Kind == 15 {
+						x.Code[pc].X = uint16(i)
+						return
+					}
+				}
+			})
+			break
+		}
+	}
+	for pc, r := range q.Code {
+		if r.Kind == 11 {
+			check("branch into missing operands", func(x *r4cProjection) {
+				for i, z := range q.Code {
+					if i > pc && z.Kind == 15 {
+						x.Code[pc].X = uint16(i)
+						return
+					}
+				}
+			})
+			break
+		}
+	}
+	for pc, r := range q.Code {
+		if r.Kind == 8 && r.X >= uint16(p.stream.Parameters) {
+			check("wrong mutation publication", func(x *r4cProjection) { x.Code[pc].X = 0 })
+			break
+		}
+	}
+	for pc, r := range q.Code {
+		if r.Kind == 3 {
+			check("no history", func(x *r4cProjection) { x.Code[pc].Kind = 2 })
+			break
+		}
+	}
+	if controls != 6 {
+		t.Fatal("controls", controls)
+	}
+	t.Logf("R4C0 DIRECT FLOW %d deliberately meaning-altering in-range edge/lifetime/initialization/history controls rejected independently", controls)
+}
+
+func TestR4C0Ownership(t *testing.T) {
+	src := r1Source("SIGIL x AS INTEGER BE 9223372036854775808\nBESTOW x+a")
+	_, orig, raw := r3bMustEncode(t, src)
+	p, e := r3bAdmit(src, previewFile, "Compute", raw)
+	if e != nil {
+		t.Fatal(e)
+	}
+	submitted, e := r4cBuild(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	want := r4cCopy(submitted)
+	private, e := r4cInstall(p, submitted)
+	if e != nil {
+		t.Fatal(e)
+	}
+	// Original private source handles have never been shared with caller data.
+	for pc, c := range raw.Constants {
+		raw.Code[pc].A = math.MaxUint32
+		raw.Spans[pc] = canonical.Span{}
+		if c.large != nil {
+			c.large.SetInt64(0)
+		}
+	}
+	raw.Source[0] ^= 1
+	for i := range submitted.Code {
+		submitted.Code[i] = r4cRecord{}
+	}
+	submitted.Source[0] ^= 1
+	submitted.Temps = 0
+	if !r3bSame(private.source.stream, orig) || !reflect.DeepEqual(private.code, want.Code) || private.temps != want.Temps {
+		t.Fatal("caller storage alias")
+	}
+	other, e := r4cPrepare(src, previewFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if &other.code[0] == &private.code[0] || &other.source.stream.Spans[0] == &private.source.stream.Spans[0] || &other.source.stream.Constants[0] == &private.source.stream.Constants[0] {
+		t.Fatal("independent admission array alias")
+	}
+	for i, c := range other.source.stream.Constants {
+		if c.large != nil && c.large == private.source.stream.Constants[i].large {
+			t.Fatal("wide constant backing alias")
+		}
+	}
+	var wg sync.WaitGroup
+	for w := 0; w < 32; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; i < 4; i++ {
+				q, e := r4cInstall(private.source, want)
+				if e != nil || !reflect.DeepEqual(q.code, private.code) || &q.code[0] == &private.code[0] {
+					t.Error("shared immutable admission mismatch", e)
+				}
+				v, e := r4cPrepare(src, previewFile, "Compute")
+				if e != nil || !reflect.DeepEqual(v.code, private.code) {
+					t.Error("independent source admission mismatch", e)
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	t.Log("R4C0 OWNERSHIP post-admission record/span/wide-integer mutations isolated; independent snapshots and 128 shared-source plus 128 independent-source concurrent admissions")
+}
+
+func TestR4C0BoundsAndSource(t *testing.T) {
+	for _, n := range []int{0, 1, 63, 64, 65, 255, 256, 511, 512, 513} {
+		head := canonicalTestHeader + "WORK Compute MUST YIELD INTEGER:\n"
+		var body strings.Builder
+		for i := 0; i < n; i++ {
+			fmt.Fprintf(&body, "SIGIL v%d AS INTEGER BE %d\n", i, i)
+		}
+		src := head + body.String() + "BESTOW 1\n" + r1Main
+		_, ref := PrepareRunicPreview(src, previewFile, "Compute")
+		q, e := r4cPrepare(src, previewFile, "Compute")
+		if n <= 512 {
+			if ref != nil || e != nil || q == nil || q.source.stream.Slots != uint32(n) {
+				t.Fatal("valid slots", n, ref, e)
+			}
+		} else if ref == nil || e == nil || q != nil || ref.Error() != e.Error() {
+			t.Fatal("slot refusal", n, ref, e)
+		}
+	}
+	for _, want := range []int{4095, 4096, 4097} {
+		var src string
+		for _, prefix := range []string{"", "REPEAT WHILE a < b:\na BECOMES a\nCEASE REPEAT\n", "DISCERN a < b:\na BECOMES a\nCEASE DISCERN\n"} {
+			_, p, e := r1Lower(r1Source(prefix+"BESTOW a"), previewFile, "Compute")
+			if e != nil {
+				t.Fatal(e)
+			}
+			_, p6, e := r1Lower(r1Source(prefix+"a BECOMES a\nBESTOW a"), previewFile, "Compute")
+			if e != nil {
+				t.Fatal(e)
+			}
+			_, p10, e := r1Lower(r1Source(prefix+"a BECOMES a+1\nBESTOW a"), previewFile, "Compute")
+			if e != nil {
+				t.Fatal(e)
+			}
+			x, y := len(p6.Code)-len(p.Code), len(p10.Code)-len(p.Code)
+			for j := 0; j < 10; j++ {
+				rem := want - len(p.Code) - j*y
+				if rem >= 0 && rem%x == 0 {
+					src = r1Source(prefix + strings.Repeat("a BECOMES a\n", rem/x) + strings.Repeat("a BECOMES a+1\n", j) + "BESTOW a")
+					break
+				}
+			}
+			if src != "" {
+				break
+			}
+		}
+		if src == "" {
+			t.Fatal("PC fixture", want)
+		}
+		_, ref := PrepareRunicPreview(src, previewFile, "Compute")
+		q, e := r4cPrepare(src, previewFile, "Compute")
+		if want <= 4096 {
+			if ref != nil || e != nil || q == nil || len(q.code) != want {
+				t.Fatal("valid PC edge", want, ref, e)
+			}
+		} else if ref == nil || e == nil || q != nil || ref.Error() != e.Error() {
+			t.Fatal("PC refusal", want, ref, e)
+		}
+	}
+	// Deep right-nested expression forces scratch depth > the original
+	// interpreter's initial allocation of 16 values, with exact bound.
+	expr := "a"
+	for i := 0; i < 31; i++ {
+		expr = "a + (" + expr + ")"
+	}
+	q, e := r4cPrepare(r1Source("BESTOW "+expr), previewFile, "Compute")
+	if e != nil || q.temps != 32 {
+		t.Fatal("deep expression", e)
+	}
+	limit := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
+	for _, v := range []string{limit, "-" + limit, "9223372036854775808", "-9223372036854775808", "0"} {
+		p, e := r4cPrepare(r1Source("BESTOW "+v), previewFile, "Compute")
+		if e != nil || p == nil {
+			t.Fatal("literal shape", e)
+		}
+	}
+	for _, src := range []string{
+		r1Source("SAY: a\nBESTOW a"),
+		r1Source("BESTOW a / b"),
+		r1Source("BESTOW missing"),
+		r1Source("BESTOW a") + "WORK Invalid MUST YIELD INTEGER:\nBESTOW undefined\nCEASE WORK.\n",
+	} {
+		_, ref := PrepareRunicPreview(src, previewFile, "Compute")
+		q, e := r4cPrepare(src, previewFile, "Compute")
+		if q != nil || e == nil || ref == nil || ref.Error() != e.Error() {
+			t.Fatal("diagnostic drift", ref, e)
+		}
+	}
+	// A projection from a valid but distinct source (same logical shape) must
+	// fail even on an independently admitted source with identical PC count.
+	p, old := r4cMust(t, r1Source("BESTOW a+b"))
+	p2, e := PrepareRunicPreview("// shifted α\n"+r1Source("BESTOW a+b"), previewFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if len(p.stream.Code) != len(p2.plan.stream.Code) {
+		t.Fatal("stale fixture")
+	}
+	if got, e := r4cInstall(p2.plan, old); got != nil || e == nil {
+		t.Fatal("stale correspondence")
+	}
+	t.Log("R4C0 BOUNDS 10 binding boundaries, 3 PC boundaries, 32 scratch locations, 5 exact literal shapes, 4 pre-admission diagnostic parity, 1 cross-source stale control")
+}

@@ -1,0 +1,26 @@
+--- baseline/compiler/canonical_bridge.go	2026-12-26 11:05:36.000000000 -0500
++++ overlay/compiler/canonical_bridge.go	2026-12-26 16:11:15.321230983 -0500
+@@ -554,7 +554,11 @@
+ 			if work != e.runicPreview.work {
+ 				panic("Runic preview unexpected WORK")
+ 			}
+-			result = e.runicPreview.executePC(e, frame)
++			if e.runicPreview.r4cCode != nil {
++				result = e.runicPreview.executeR4c1(e, frame)
++			} else {
++				result = e.runicPreview.executePC(e, frame)
++			}
+ 		} else {
+ 			result = e.passage(work.Body, frame)
+ 		}
+--- baseline/compiler/runic_preview_codec.go	2026-12-26 11:05:36.000000000 -0500
++++ overlay/compiler/runic_preview_codec.go	2026-12-26 16:11:15.317231035 -0500
+@@ -25,6 +25,8 @@
+ // Ownership root for eventual research execution. No original/decoded plan
+ // or submitted slices retained. There are no exported field/view APIs.
+ type r3bPrivate struct {
++	r4cCode    []r4cRecord // verified private explicit-slot stream
++	r4cTemps   uint16
+ 	stream     r3bStream
+ 	manuscript *canonical.Manuscript
+ 	work       *canonical.Undertaking

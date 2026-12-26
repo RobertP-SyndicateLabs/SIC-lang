@@ -1,0 +1,33 @@
+omit-mutation-checkpoint status 1
+=== RUN   TestR4C1CLQ
+    r4c_trace_test.go:201: CLQ row 480
+        reference {Name:ledger N:1 Budget:10 At:0 Steps:10 Polls:15 Calls:0 Code:C1-R001 Cause:execution step limit exceeded Span:[201 216] LastA:4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce LastB:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b Value: Init: Binds:0 Clears:0}
+        slots {Name:ledger N:1 Budget:10 At:0 Steps:10 Polls:14 Calls:0 Code:C1-R001 Cause:execution step limit exceeded Span:[201 216] LastA:4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce LastB:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b Value: Init: Binds:0 Clears:0}
+        archive {Name:ledger N:1 Budget:10 At:0 Steps:10 Polls:15 Calls:0 Code:C1-R001 Cause:execution step limit exceeded Span:[201 216] LastA:4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce LastB:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b Value: Init: Binds:0 Clears:0}
+--- FAIL: TestR4C1CLQ (0.01s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.012s
+FAIL
+
+omit-charge status 1
+=== RUN   TestR4C1CLQ
+    r4c_trace_test.go:201: CLQ row 15
+        reference {Name:ledger N:0 Budget:1 At:0 Steps:1 Polls:2 Calls:0 Code:C1-R001 Cause:execution step limit exceeded Span:[165 229] LastA:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 LastB:5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 Value: Init: Binds:0 Clears:0}
+        slots {Name:ledger N:0 Budget:1 At:0 Steps:1 Polls:6 Calls:0 Code: Cause: Span:[0 0] LastA:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 LastB:5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 Value:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 Init: Binds:0 Clears:0}
+        archive {Name:ledger N:0 Budget:1 At:0 Steps:1 Polls:2 Calls:0 Code:C1-R001 Cause:execution step limit exceeded Span:[165 229] LastA:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 LastB:5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 Value: Init: Binds:0 Clears:0}
+--- FAIL: TestR4C1CLQ (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.009s
+FAIL
+
+invert-branch status 1
+=== RUN   TestR4C1CLQ
+    r4c_trace_test.go:201: CLQ row 90
+        reference {Name:ledger N:0 Budget:6 At:0 Steps:6 Polls:9 Calls:0 Code:C1-R001 Cause:execution step limit exceeded Span:[230 238] LastA:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 LastB:5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 Value: Init: Binds:0 Clears:0}
+        slots {Name:ledger N:0 Budget:6 At:0 Steps:6 Polls:9 Calls:0 Code:C1-R001 Cause:execution step limit exceeded Span:[185 200] LastA:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 LastB:5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 Value: Init: Binds:0 Clears:0}
+        archive {Name:ledger N:0 Budget:6 At:0 Steps:6 Polls:9 Calls:0 Code:C1-R001 Cause:execution step limit exceeded Span:[230 238] LastA:d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35 LastB:5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9 Value: Init: Binds:0 Clears:0}
+--- FAIL: TestR4C1CLQ (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.009s
+FAIL
+

@@ -1,0 +1,17 @@
+package compiler
+
+// The only new route through admission. Run the frozen independent exact
+// projection and flow verifiers before creating an executable research plan.
+func r4c1Prepare(src, file, work string) (*RunicPreview, error) {
+	verified, err := r4cPrepare(src, file, work)
+	if err != nil {
+		return nil, err
+	}
+	// The original source plan was privately admitted by this invocation.
+	// Retain only its immutable metadata; no redundant generic stream.
+	p := *verified.source
+	p.stream.Code = nil
+	p.r4cCode = verified.code
+	p.r4cTemps = verified.temps
+	return &RunicPreview{plan: &p, name: file}, nil
+}
