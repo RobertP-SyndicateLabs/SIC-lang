@@ -14,16 +14,15 @@ coordination, failure, authority, and observable consequences.
 
 | Layer | Standing |
 |---|---|
-| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Gate H integrated |
+| Maintained runtime (`main`) | R4 / C1 canonical developer preview, canonical optimization integration candidate |
 | Canonical language | Implemented bounded subset, selected explicitly with `GRAMMAR CANONICAL` |
-| Optimized canonical runtime | Separately qualified research reference on `dot/optimizations` |
-| Runic | Experimental, independently verified execution representation for a bounded INTEGER subset |
+| Optimized canonical runtime | Pinned maintained canonical consolidation candidate |
+| Runic | Explicit opt-in named INTEGER WORK preview (integration candidate) |
 | RuneCode, native backends and cross-language distillation | Research/design objectives; not released |
 | Broad public release | Pending Creator-defined gates |
 
 The maintained runtime is built in Go and still executes SIC manuscripts
-through its Go execution engine. The Runic research adapters are not enabled
-by ordinary CLI builds. See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
+through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
 for pinned checkpoints, reproduction instructions and limitations.
 
 ## Run a canonical manuscript
@@ -167,7 +166,7 @@ As of the December 25, 2026 research checkpoint:
   introduce specialized execution or authorize unguarded input assumptions.
 
 These are **experimental results**, not a language-wide ranking or a claim
-that production SIC uses Runic, native machine code, or complete verified
+that default SIC execution uses Runic, native machine code, or complete verified
 cross-language distillation. Full external source-admission equivalence,
 realistic application comparison and physical-device Runic reproduction
 remain open. The current comparisons include bounded deterministic

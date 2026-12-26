@@ -168,6 +168,7 @@ func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
 type canonicalResult = executionOutcome
 
 type canonicalExecutor struct {
+	runicPreview            *r3bPrivate // non-nil only for explicit named-WORK preview
 	ownsCheckedTree         bool
 	altarOwner              *CanonicalAltarService
 	lifetime                executionLifetime
@@ -548,7 +549,15 @@ func (e *canonicalExecutor) invokeWithContext(
 			e.realizeInvocationContext(frame, caller, work, selections, span)
 		}
 
-		result := e.passage(work.Body, frame)
+		var result canonicalResult
+		if e.runicPreview != nil {
+			if work != e.runicPreview.work {
+				panic("Runic preview unexpected WORK")
+			}
+			result = e.runicPreview.executePC(e, frame)
+		} else {
+			result = e.passage(work.Body, frame)
+		}
 
 		if work.ReturnType != "" {
 			if !result.returned {
