@@ -1,0 +1,161 @@
+package compiler
+
+import (
+	"context"
+	"reflect"
+	"sync"
+	"testing"
+)
+
+func TestR3B2bExactReplay(t *testing.T) {
+	for _, c := range r2cCells() {
+		t.Run(c.name, func(t *testing.T) {
+			a, err := r3bFull(c.source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, err := r3b2bFull(c.source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cap(b.stream.Code) != len(b.stream.Code) || cap(b.stream.Spans) != len(b.stream.Spans) || cap(b.stream.Constants) != len(b.stream.Constants) {
+				t.Fatal("not exact capacity")
+			}
+			if !reflect.DeepEqual(a.stream, b.stream) {
+				t.Fatalf("different stream n=%d", c.n)
+			}
+			x := r3b1aInvoke(c, a.work, a, context.Background())
+			y := r3b1aInvoke(c, b.work, b, context.Background())
+			if !reflect.DeepEqual(x, y) {
+				t.Fatalf("different outcomes n=%d", c.n)
+			}
+		})
+	}
+}
+func TestR3B2bCorruptAndOwnership(t *testing.T) {
+	var src string
+	for _, c := range r2cCells() {
+		if c.name == "nested" && c.n == 512 {
+			src = c.source
+			break
+		}
+	}
+	if src == "" {
+		t.Fatal("missing fixture")
+	}
+	for _, mode := range []string{"kind", "reserved", "index", "span", "branch", "constant", "header"} {
+		_, q, err := r3b2bLower(src, "Compute")
+		if err != nil {
+			t.Fatal(err)
+		}
+		switch mode {
+		case "kind":
+			q.Code[0].Kind = 65535
+		case "reserved":
+			q.Code[0].Reserved = 1
+		case "index":
+			q.Code[0].Span = 1
+		case "span":
+			q.Spans[0].Start.Line++
+		case "branch":
+			found := false
+			for i := range q.Code {
+				if q.Code[i].Kind == 11 {
+					q.Code[i].B = uint32(i + 1)
+					found = true
+					break
+				}
+			}
+			if !found {
+				t.Fatal("branch missing")
+			}
+		case "constant":
+			found := false
+			for i := range q.Code {
+				if q.Code[i].Kind == 4 {
+					q.Constants[i] = integerFromInt64(923)
+					found = true
+					break
+				}
+			}
+			if !found {
+				t.Fatal("literal missing")
+			}
+		case "header":
+			q.Slots = r3bMaxSlots + 1
+		}
+		if _, _, err := r3b2VerifyOwnedDirect(src, "Compute", q); err == nil {
+			t.Fatal("accepted corrupt", mode)
+		}
+	}
+	a, err := r3b2bFull(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, q, err := r3b2bLower(src, "Compute")
+	if err != nil {
+		t.Fatal(err)
+	}
+	q.Code[0].Kind = 0
+	q.Spans[0].Start.Line++
+	q.Constants[0] = integerFromInt64(923)
+	b, err := r3b2bFull(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(a.stream, b.stream) {
+		t.Fatal("producer state escaped")
+	}
+}
+func TestR3B2bConcurrent(t *testing.T) {
+	for _, c := range r2cCells() {
+		if c.name != "nested" || c.n != 10 {
+			continue
+		}
+		a, err := r3b2bFull(c.source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := r3b1aInvoke(c, a.work, a, context.Background())
+		var group sync.WaitGroup
+		for i := 0; i < 8; i++ {
+			group.Add(1)
+			go func() {
+				defer group.Done()
+				for j := 0; j < 8; j++ {
+					got := r3b1aInvoke(c, a.work, a, context.Background())
+					if !reflect.DeepEqual(want, got) {
+						t.Error("shared prepared plan changed")
+					}
+				}
+			}()
+		}
+		group.Wait()
+		return
+	}
+	t.Fatal("missing fixture")
+}
+
+func TestR3B2bCountBound(t *testing.T) {
+	c := r3b2bCount{}
+	if err := c.add(r3bMaxPC); err != nil {
+		t.Fatal(err)
+	}
+	if c.add(1) == nil {
+		t.Fatal("overflow accepted")
+	}
+	if c.add(-1) == nil {
+		t.Fatal("negative accepted")
+	}
+}
+
+func TestR3B2bUnsupported(t *testing.T) {
+	for _, body := range []string{"BESTOW a / b", "BESTOW a % b", "SAY: a\nBESTOW a"} {
+		src := r1Source(body)
+		_, ref := r3b2Full(src)
+		_, got := r3b2bFull(src)
+		if ref == nil || got == nil || ref.Error() != got.Error() {
+			t.Fatal("classification drift", body, ref, got)
+		}
+	}
+}

@@ -1,0 +1,196 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/rand"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"strconv"
+	"testing"
+)
+
+func TestR3B2bMeasure(t *testing.T) {
+	session, _ := strconv.Atoi(os.Getenv("R3B2B_SESSION"))
+	if session < 1 {
+		t.Skip("explicit timing")
+	}
+	rng := rand.New(rand.NewSource(202612263 + int64(session)))
+	ctx := context.Background()
+	cells := r2cCells()
+	rng.Shuffle(len(cells), func(i, j int) { cells[i], cells[j] = cells[j], cells[i] })
+	for _, c := range cells {
+		key := c.name == "counter" || c.name == "nested"
+		if !(c.n == 0 || c.n == 512 || c.n == 10000 || key && (c.n == 25 || c.n == 100 || c.n == 200 || c.n == 300)) {
+			continue
+		}
+		r := r3b1ReadyFor(c)
+		direct, err := r3b2Full(c.source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		exact, err := r3b2bFull(c.source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, p := range []*r3bPrivate{r.compact, direct, exact} {
+			fmt.Printf("CAP,%d,%s,%d,%d,%d,%d,%d,%d\n", session, c.name, c.n, i+1, len(p.stream.Code), cap(p.stream.Code), cap(p.stream.Spans), cap(p.stream.Constants))
+		}
+		var span canonical.Span
+		if c.refuse {
+			span = r.old.canonical.Body[0].Span
+		}
+		m, prev, err := r1Lower(c.source, "Compute")
+		if err != nil {
+			t.Fatal(err)
+		}
+		q, err := r3bEncode(prev)
+		if err != nil {
+			t.Fatal(err)
+		}
+		call := func(phase string, lane int) {
+			if phase == "noise" {
+				lane = 1
+			}
+			switch phase {
+			case "prepared", "fresh", "noise":
+				if lane == 0 {
+					r2cAssert(c, r3b1aLane(c, r, 3, phase != "prepared", ctx), span)
+					return
+				}
+				p := r.compact
+				if lane == 2 {
+					p = direct
+				} else if lane == 3 {
+					p = exact
+				}
+				if phase != "prepared" {
+					var e error
+					if lane == 2 {
+						p, e = r3b2Full(c.source)
+					} else if lane == 3 {
+						p, e = r3b2bFull(c.source)
+					} else {
+						p, e = r3bFull(c.source)
+					}
+					if e != nil {
+						panic(e)
+					}
+				}
+				r2cAssert(c, r3b1aInvoke(c, p.work, p, ctx), span)
+			case "producer":
+				switch lane {
+				case 0:
+					var w *canonical.Undertaking
+					for i := range m.Works {
+						if m.Works[i].Name == "Compute" {
+							w = &m.Works[i]
+						}
+					}
+					if w == nil {
+						panic("missing WORK")
+					}
+					n := r3b2bCount{slots: len(w.Parameters)}
+					e := n.body(w.Body)
+					if e != nil {
+						panic(e)
+					}
+				case 1:
+					_, g, e := r1LowerChecked(c.source, "Compute", m)
+					if e == nil {
+						_, e = r3bEncode(g)
+					}
+					if e != nil {
+						panic(e)
+					}
+				case 2:
+					_, _, e := r3b2LowerChecked(c.source, "Compute", m)
+					if e != nil {
+						panic(e)
+					}
+				case 3:
+					_, _, e := r3b2bLowerChecked(c.source, "Compute", m)
+					if e != nil {
+						panic(e)
+					}
+				}
+			case "verify":
+				var e error
+				switch lane {
+				case 0:
+					_, _, e = r1VerifyOwned(c.source, "Compute", prev)
+				case 1:
+					_, e = r3bAdmit(c.source, "Compute", q)
+				case 2:
+					_, _, e = r3b2VerifyOwnedDirect(c.source, "Compute", direct.stream)
+				case 3:
+					_, _, e = r3b2VerifyOwnedDirect(c.source, "Compute", exact.stream)
+				}
+				if e != nil {
+					panic(e)
+				}
+			}
+		}
+		phases := []string{"fresh", "prepared"}
+		if key && (c.n == 0 || c.n == 512) {
+			phases = append(phases, "producer", "verify", "noise")
+		}
+		if key && c.n == 0 {
+			phases = append(phases, "memory")
+		}
+		for _, phase := range phases {
+			for block := 0; block < 9; block++ {
+				k := (max(block, 1) - 1) % 8
+				if session%2 == 0 {
+					k = 7 - k
+				}
+				var order [4]int
+				for i := range order {
+					if k < 4 {
+						order[i] = (k + i) % 4
+					} else {
+						order[i] = (k + 4 - i) % 4
+					}
+				}
+				for pos, lane := range order {
+					if phase == "memory" {
+						roots := make([]*r3bPrivate, 128)
+						old := debug.SetGCPercent(-1)
+						runtime.GC()
+						var a, b, z runtime.MemStats
+						runtime.ReadMemStats(&a)
+						for i := range roots {
+							var e error
+							if lane == 2 {
+								roots[i], e = r3b2Full(c.source)
+							} else if lane == 3 {
+								roots[i], e = r3b2bFull(c.source)
+							} else {
+								roots[i], e = r3bFull(c.source)
+							}
+							if e != nil {
+								t.Fatal(e)
+							}
+						}
+						runtime.ReadMemStats(&b)
+						runtime.GC()
+						runtime.ReadMemStats(&z)
+						runtime.KeepAlive(roots)
+						debug.SetGCPercent(old)
+						fmt.Printf("MEM,%d,%s,%d,%d,%d,%d,%d,%d\n", session, c.name, c.n, block, pos, lane, b.TotalAlloc-a.TotalAlloc, int64(z.HeapAlloc)-int64(a.HeapAlloc))
+						continue
+					}
+					v := testing.Benchmark(func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							call(phase, lane)
+						}
+					})
+					fmt.Printf("ROW,%d,%s,%d,%s,%d,%d,%d,%d,%.3f,%d,%d\n", session, c.name, c.n, phase, block, pos, lane, v.N, float64(v.T.Nanoseconds())/float64(v.N), v.AllocedBytesPerOp(), v.AllocsPerOp())
+				}
+			}
+		}
+	}
+}

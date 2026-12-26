@@ -1,0 +1,6 @@
+ROW,1,wide,0,prepared,8,0,3,13023,1440.844,720,8
+ROW,1,wide,0,prepared,8,1,2,12925,1397.214,720,8
+ROW,1,wide,0,prepared,8,2,1,14254,1271.568,720,8
+ROW,1,wide,0,prepared,8,3,0,8802,2460.151,1232,10
+--- PASS: TestR3B2bMeasure (54.06s)
+PASS
