@@ -92,6 +92,8 @@ performance, not universal fresh noninferiority. This integration uses
 that exact operation set, checks and direct-PC paths, without later
 preparation/verifier candidates, lazy provenance, proof consumption,
 specialized arithmetic, native compilation, serialization or PGO.
-The integration qualification packet records the new source and test
-boundaries. Physical Android ARM64 reproduction is required before
-Creator-approved integration; Linux checks are not Fold qualification.
+The [final Integration I disposition](../tools/integration-i/FINAL_DISPOSITION.md)
+records the exact integrated source, Linux and physical Galaxy Fold Android
+ARM64 correctness qualification, performance evidence, and Creator authorization.
+Linux race qualification passed; physical Android race detection was not run.
+The preview is opt-in and experimental; it is not a broad release.
