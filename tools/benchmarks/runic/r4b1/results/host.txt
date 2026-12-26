@@ -1,0 +1,37 @@
+Sat Dec 26 21:08:22 UTC 2026
+Linux ac92209426d9 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+PGO off; GOMAXPROCS=1
+pid 5's current affinity list: 0-8
+model name	: AMD EPYC 9V74 80-Core Processor
+processor	: 0
+physical id	: 0
+core id		: 0
+processor	: 1
+physical id	: 0
+core id		: 1
+processor	: 2
+physical id	: 0
+core id		: 2
+processor	: 3
+physical id	: 0
+core id		: 3
+processor	: 4
+physical id	: 0
+core id		: 4
+processor	: 5
+physical id	: 0
+core id		: 5
+processor	: 6
+physical id	: 0
+core id		: 6
+processor	: 7
+physical id	: 0
+core id		: 7
+processor	: 8
+physical id	: 0
+core id		: 8
+hardware-counter availability:
+perf executable unavailable
+2
+CPUs: 0 1

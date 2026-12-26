@@ -1,0 +1,50 @@
+
+/tmp/r4b1/bench:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000075d0c0 <github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executePC>:
+  75d0c0:	4c 8d a4 24 40 fd ff 	lea    -0x2c0(%rsp),%r12
+  75d0c7:	ff 
+  75d0c8:	4d 3b 66 10          	cmp    0x10(%r14),%r12
+  75d0cc:	0f 86 79 13 00 00    	jbe    75e44b <github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executePC+0x138b>
+  75d0d2:	55                   	push   %rbp
+  75d0d3:	48 89 e5             	mov    %rsp,%rbp
+  75d0d6:	48 81 ec 38 03 00 00 	sub    $0x338,%rsp
+  75d0dd:	48 89 84 24 c0 03 00 	mov    %rax,0x3c0(%rsp)
+  75d0e4:	00 
+  75d0e5:	48 89 9c 24 c8 03 00 	mov    %rbx,0x3c8(%rsp)
+  75d0ec:	00 
+  75d0ed:	48 89 8c 24 d0 03 00 	mov    %rcx,0x3d0(%rsp)
+  75d0f4:	00 
+  75d0f5:	48 8d 94 24 48 03 00 	lea    0x348(%rsp),%rdx
+  75d0fc:	00 
+  75d0fd:	44                   	rex.R
+  75d0fe:	0f                   	.byte 0xf
+  75d0ff:	11                   	.byte 0x11
+
+/tmp/r4b1/bench:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000007570e0 <github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4b>:
+  7570e0:	4c 8d a4 24 48 fd ff 	lea    -0x2b8(%rsp),%r12
+  7570e7:	ff 
+  7570e8:	4d 3b 66 10          	cmp    0x10(%r14),%r12
+  7570ec:	0f 86 46 25 00 00    	jbe    759638 <github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4b+0x2558>
+  7570f2:	55                   	push   %rbp
+  7570f3:	48 89 e5             	mov    %rsp,%rbp
+  7570f6:	48 81 ec 30 03 00 00 	sub    $0x330,%rsp
+  7570fd:	48 89 84 24 b8 03 00 	mov    %rax,0x3b8(%rsp)
+  757104:	00 
+  757105:	48 89 9c 24 c0 03 00 	mov    %rbx,0x3c0(%rsp)
+  75710c:	00 
+  75710d:	48 89 8c 24 c8 03 00 	mov    %rcx,0x3c8(%rsp)
+  757114:	00 
+  757115:	48 8d 94 24 40 03 00 	lea    0x340(%rsp),%rdx
+  75711c:	00 
+  75711d:	44                   	rex.R
+  75711e:	0f                   	.byte 0xf
+  75711f:	11                   	.byte 0x11

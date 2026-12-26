@@ -1,0 +1,220 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type r4b1Case struct {
+	shape, phase        string
+	n, profileN, timedN int
+}
+
+var r4b1Cases = []r4b1Case{
+	{"counter", "prepared", 10000, 700, 20},
+	{"nested", "prepared", 10000, 95, 4},
+	{"local", "prepared", 10000, 260, 8},
+	{"wide", "prepared", 10000, 190, 8},
+	{"counter", "fresh", 0, 11000, 300},
+	{"nested", "fresh", 0, 3700, 100},
+}
+
+func r4b1Singleton(p *RunicPreview) (*RunicPreview, error) {
+	s := p.plan.stream
+	h := make([]uint8, len(s.Code))
+	for i, op := range s.Code {
+		h[i] = uint8(op.Kind)
+	}
+	q, err := r4bInstall(p.plan, r4bProjection{Source: s.Source, Work: s.Work, Heads: h})
+	if err != nil {
+		return nil, err
+	}
+	return &RunicPreview{plan: q, name: p.name}, nil
+}
+
+type r4b1Work struct {
+	c                       r4b1Case
+	source                  string
+	args                    []string
+	generic, blocks, single *RunicPreview
+	expected, expectedErr   string
+	budget                  int
+}
+
+func r4b1Fixture(t *testing.T, c r4b1Case) r4b1Work {
+	var src string
+	for _, s := range r4bShapes {
+		if s.name == c.shape {
+			src = r1Source(s.body)
+		}
+	}
+	if src == "" {
+		t.Fatal(c.shape)
+	}
+	x, y := r4bPair(t, src)
+	z, err := r4b1Singleton(x)
+	if err != nil {
+		t.Fatal(err)
+	}
+	args := []string{"20", strconv.Itoa(c.n)}
+	if c.shape == "wide" {
+		args[0] = new(big.Int).Lsh(big.NewInt(1), 1024).String()
+	}
+	budget := canonicalMaxSteps
+	ref := previewReference(t, src)
+	f := r4bCompare(t, x, y, ref, args, budget, 0)
+	g := r4bCompare(t, x, z, ref, args, budget, 0)
+	if f != g {
+		t.Fatal(f, g)
+	}
+	v := int64(c.n)
+	var want *big.Int
+	switch c.shape {
+	case "counter":
+		want = big.NewInt(v)
+	case "nested":
+		want = big.NewInt(20 + v)
+	case "local":
+		want = big.NewInt(20 + 21*v + v*(v-1)/2)
+	case "wide":
+		want = new(big.Int).Add(new(big.Int).Lsh(big.NewInt(1), 1024), big.NewInt(v*(v+1)/2))
+	}
+	if f.err != "" || f.value != want.String() {
+		t.Fatal(f, want)
+	}
+	fmt.Printf("ORACLE,%s,%s,%d,%d,%d,%s\n", c.shape, c.phase, c.n, f.steps, f.polls, want)
+	return r4b1Work{c, src, args, x, y, z, f.value, f.err, budget}
+}
+
+func (w r4b1Work) invoke(lane string) {
+	p := w.generic
+	if lane == "blocks" {
+		p = w.blocks
+	} else if lane == "singleton" {
+		p = w.single
+	}
+	if w.c.phase == "fresh" {
+		var err error
+		if lane == "blocks" {
+			p, err = r4bPrepare(w.source, previewFile, "Compute")
+		} else {
+			p, err = PrepareRunicPreview(w.source, previewFile, "Compute")
+			if err == nil && lane == "singleton" {
+				p, err = r4b1Singleton(p)
+			}
+		}
+		if err != nil {
+			panic(err)
+		}
+	}
+	v, e := p.invoke(context.Background(), w.args, w.budget)
+	msg := ""
+	if e != nil {
+		msg = e.Error()
+	}
+	if v != w.expected || msg != w.expectedErr {
+		panic(fmt.Sprintf("oracle drift %s %q %v", lane, v, e))
+	}
+}
+
+func TestR4B1Precheck(t *testing.T) {
+	for _, c := range r4b1Cases {
+		w := r4b1Fixture(t, c)
+		for _, lane := range []string{"generic", "noise", "blocks", "singleton"} {
+			w.invoke(lane)
+		}
+		ref := previewReference(t, w.source)
+		args := append([]string(nil), w.args...)
+		args[1] = "2"
+		f := r4bCompare(t, w.generic, w.single, ref, args, w.budget, 0)
+		for i := 0; i <= f.steps; i++ {
+			r4bCompare(t, w.generic, w.single, ref, args, i, 0)
+		}
+		for i := 1; i <= f.polls+1; i++ {
+			r4bCompare(t, w.generic, w.single, ref, args, w.budget, i)
+		}
+	}
+}
+
+func TestR4B1Timing(t *testing.T) {
+	sess, err := strconv.Atoi(os.Getenv("R4B1_SESSION"))
+	if err != nil || sess < 1 || sess > 2 {
+		t.Skip("opt-in")
+	}
+	lanes := []string{"generic", "blocks", "singleton", "noise"}
+	for _, c := range r4b1Cases {
+		w := r4b1Fixture(t, c)
+		for round := 0; round < 9; round++ {
+			for pos := range lanes {
+				k := (pos + round + sess) % len(lanes)
+				if sess == 2 {
+					k = len(lanes) - 1 - k
+				}
+				lane := lanes[k]
+				runtime.GC()
+				var before, after runtime.MemStats
+				runtime.ReadMemStats(&before)
+				start := time.Now()
+				for i := 0; i < c.timedN; i++ {
+					w.invoke(lane)
+				}
+				elapsed := time.Since(start)
+				runtime.ReadMemStats(&after)
+				fmt.Printf("TIMING,%d,%s,%s,%d,%d,%d,%s,%d,%d,%d,%d\n", sess, c.shape, c.phase, c.n, round, pos, lane, c.timedN, elapsed.Nanoseconds(), after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
+			}
+		}
+	}
+}
+
+func TestR4B1Profile(t *testing.T) {
+	sess, err := strconv.Atoi(os.Getenv("R4B1_SESSION"))
+	if err != nil || sess < 1 || sess > 2 {
+		t.Skip("opt-in")
+	}
+	out := os.Getenv("R4B1_PROFILE_DIR")
+	if out == "" {
+		t.Skip("opt-in")
+	}
+	shape := os.Getenv("R4B1_SHAPE")
+	phase := os.Getenv("R4B1_PHASE")
+	lane := os.Getenv("R4B1_LANE")
+	for _, c := range r4b1Cases {
+		if c.shape != shape || c.phase != phase {
+			continue
+		}
+		w := r4b1Fixture(t, c)
+		if lane != "generic" && lane != "blocks" && lane != "singleton" && lane != "noise" {
+			t.Fatal(lane)
+		}
+		// Warm a completed invocation outside CPU sampling.
+		w.invoke(lane)
+		runtime.GC()
+		fn := fmt.Sprintf("%s/%d-%s-%s-%s.pprof", out, sess, shape, phase, lane)
+		f, e := os.Create(fn)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = pprof.StartCPUProfile(f); e != nil {
+			t.Fatal(e)
+		}
+		start := time.Now()
+		for i := 0; i < c.profileN; i++ {
+			w.invoke(lane)
+		}
+		elapsed := time.Since(start)
+		pprof.StopCPUProfile()
+		if e = f.Close(); e != nil {
+			t.Fatal(e)
+		}
+		fmt.Printf("PROFILE,%d,%s,%s,%d,%s,%d,%d\n", sess, shape, phase, c.n, lane, c.profileN, elapsed.Nanoseconds())
+		return
+	}
+	t.Fatal(shape, phase, lane)
+}

@@ -1,0 +1,14 @@
+=== RUN   TestR4B1Precheck
+ORACLE,counter,prepared,10000,80010,120018,10000
+ORACLE,nested,prepared,10000,750012,1120021,10020
+ORACLE,local,prepared,10000,200012,290021,50205020
+ORACLE,wide,prepared,10000,140012,200021,179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624274142216
+ORACLE,counter,fresh,0,10,18,0
+ORACLE,nested,fresh,0,12,21,20
+--- PASS: TestR4B1Precheck (0.71s)
+=== RUN   TestR4BQualification
+    r4b_qualification_test.go:160: PREFIXES 23226 full canonical/generic/blocks fingerprints plus 2 API lanes over 60 historical fixtures; TAGS map[0:true 1:true 6:true 8:true 9:true 10:true 11:true 12:true 13:true 14:true 15:true 16:true 17:true 18:true 19:true 20:true 21:true 22:true 23:true 24:true 25:true 27:true 28:true 29:true 30:true 31:true 32:true 33:true 34:true] static singleton=1509 grouped=2159 interior=2376
+    r4b_qualification_test.go:161: NEGATIVE_MAP 75444 mutations/stale/bounds; TARGET_INTERIOR 2346 independently checked and source-rejected
+--- PASS: TestR4BQualification (0.86s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.583s
