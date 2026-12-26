@@ -1,0 +1,2 @@
+RUNIC_CLI_LIVE_BUDGET_REFUSAL_PASS
+RUNIC_CLI_LIVE_CANCEL_PASS 130 [SIC] Runic preview: /tmp/tmpn0sazyns/preview-cancel.sic:8:1: C1-R018: context canceled

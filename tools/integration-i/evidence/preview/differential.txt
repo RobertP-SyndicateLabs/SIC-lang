@@ -1,0 +1,11 @@
+=== RUN   TestRunicPreviewDifferential
+    runic_preview_differential_test.go:174: MAINTAINED_DIRECT 23106 cutoff/cancellation comparisons over 60 fixtures with all 23 kinds; each also exercised API
+--- PASS: TestRunicPreviewDifferential (0.44s)
+=== RUN   TestRunicPreviewWide
+    runic_preview_differential_test.go:205: MAINTAINED_WIDE 278 prefix comparisons
+--- PASS: TestRunicPreviewWide (0.22s)
+=== RUN   TestRunicPreviewAPI
+    runic_preview_differential_test.go:257: 256 concurrent public API calls; input and canonical capture analog qualified
+--- PASS: TestRunicPreviewAPI (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.701s

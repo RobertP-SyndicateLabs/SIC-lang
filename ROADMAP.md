@@ -1,5 +1,16 @@
 # Sacred Index Code — Development Roadmap
 
+## Integration Qualification I — candidate review
+
+Two separately reviewable source checkpoints consolidate the maintained
+canonical runtime and introduce explicit named-WORK Runic preview access.
+See the [qualification packet](tools/integration-i/README.md) and
+[preview scope](docs/RUNIC_PREVIEW.md). Physical Android ARM64 qualification,
+independent review and Creator merge authorization are required. Further
+proof-consuming specialization, block/register-oriented execution,
+native translation and comparable practical application benchmarks remain
+separate future research stages; none is activated here.
+
 ## Current research direction — December 25, 2026
 
 Gate H is integrated on the maintained runtime reference. Work on optimized canonical execution, independently verified Runic representations, comparative qualification and computational fact checking is progressing on the isolated research branch. See the [research progress index](docs/RESEARCH_PROGRESS.md) for evidence and dispositions. Native execution, RuneCode serialization and cross-language distillation remain research/design objectives. No production adoption or broad release follows from experimental qualification.

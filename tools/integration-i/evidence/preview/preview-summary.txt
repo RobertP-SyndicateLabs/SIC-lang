@@ -1,0 +1,25 @@
+recorded 576 retained 432
+prepared counter 0 base->runic ns/B/alloc [[2080.888, 1312.0, 10.0], [1154.0535, 848.0, 8.0]] paired 1.717 wins 6 / 6 sessions [1.642, 2.221] noise 1.009
+prepared counter 512 base->runic ns/B/alloc [[351202.3855, 42275.0, 523.0], [89151.9345, 851.0, 9.0]] paired 3.865 wins 6 / 6 sessions [3.826, 4.148] noise 0.931
+prepared counter 10000 base->runic ns/B/alloc [[7405212.1665, 801317.0, 10011.0], [1988654.7855, 853.5, 9.0]] paired 3.689 wins 6 / 6 sessions [3.545, 3.833] noise 0.97
+prepared nested 0 base->runic ns/B/alloc [[2407.3705, 1392.0, 11.0], [1372.683, 944.0, 8.0]] paired 1.791 wins 5 / 6 sessions [1.655, 1.833] noise 1.012
+prepared nested 512 base->runic ns/B/alloc [[5328564.125, 1803644.0, 16908.0], [862843.4625, 947.0, 9.0]] paired 6.153 wins 6 / 6 sessions [6.132, 6.175] noise 0.837
+prepared nested 10000 base->runic ns/B/alloc [[103544390.5, 35201408.0, 330012.0], [15300353.75, 952.0, 9.0]] paired 6.714 wins 6 / 6 sessions [6.5, 7.134] noise 1.059
+prepared conditional 0 base->runic ns/B/alloc [[2713.051, 1392.0, 11.0], [1358.775, 864.0, 8.0]] paired 1.953 wins 5 / 6 sessions [2.014, 1.893] noise 1.009
+prepared conditional 512 base->runic ns/B/alloc [[1090490.094, 198008.0, 3084.0], [177996.5255, 872.0, 9.0]] paired 6.235 wins 6 / 6 sessions [6.276, 6.194] noise 1.032
+prepared conditional 10000 base->runic ns/B/alloc [[21132243.0, 3841408.0, 60012.0], [3392608.0, 880.0, 9.0]] paired 6.115 wins 6 / 6 sessions [6.1, 6.131] noise 1.101
+prepared wide 0 base->runic ns/B/alloc [[8129.1675, 3448.0, 25.0], [8286.01, 2920.0, 22.0]] paired 1.079 wins 4 / 6 sessions [1.011, 1.157] noise 0.985
+prepared wide 512 base->runic ns/B/alloc [[886823.8435, 306560.5, 4120.0], [336152.1505, 224107.0, 3093.0]] paired 2.615 wins 6 / 6 sessions [2.671, 2.576] noise 0.968
+prepared wide 10000 base->runic ns/B/alloc [[16178847.75, 5923828.0, 80029.0], [6489640.75, 4323199.0, 60024.5]] paired 2.499 wins 6 / 6 sessions [2.572, 2.412] noise 0.968
+fresh counter 0 base->runic ns/B/alloc [[23598.6825, 22352.0, 66.0], [85498.55249999999, 86236.0, 296.0]] paired 0.287 wins 0 / 6 sessions [0.31, 0.242] noise 0.903
+fresh counter 512 base->runic ns/B/alloc [[404472.8935, 63320.0, 579.0], [181332.064, 86245.0, 297.0]] paired 2.21 wins 6 / 6 sessions [2.061, 2.326] noise 1.01
+fresh counter 10000 base->runic ns/B/alloc [[6830793.8335, 822361.0, 10067.0], [1919421.5065, 86252.0, 297.0]] paired 3.585 wins 6 / 6 sessions [3.342, 3.827] noise 1.017
+fresh nested 0 base->runic ns/B/alloc [[57632.069, 47848.0, 154.0], [232130.83000000002, 242213.0, 771.0]] paired 0.229 wins 1 / 6 sessions [0.234, 0.225] noise 1.247
+fresh nested 512 base->runic ns/B/alloc [[5254379.0, 1850100.0, 17051.0], [1243314.5474999999, 242224.0, 772.0]] paired 4.35 wins 6 / 6 sessions [4.524, 3.59] noise 0.868
+fresh nested 10000 base->runic ns/B/alloc [[105748215.0, 35247872.0, 330155.0], [17695044.75, 242288.0, 773.0]] paired 6.256 wins 6 / 6 sessions [6.223, 6.289] noise 0.892
+fresh conditional 0 base->runic ns/B/alloc [[32609.077, 41792.0, 105.0], [147482.888, 171568.0, 507.0]] paired 0.23 wins 0 / 6 sessions [0.194, 0.237] noise 1.042
+fresh conditional 512 base->runic ns/B/alloc [[1051176.674, 238408.0, 3178.0], [368419.335, 171577.5, 508.0]] paired 2.928 wins 6 / 6 sessions [3.005, 2.851] noise 0.994
+fresh conditional 10000 base->runic ns/B/alloc [[21009734.5, 3881808.0, 60106.0], [3975938.333, 171602.0, 508.0]] paired 5.186 wins 6 / 6 sessions [5.212, 5.137] noise 0.97
+fresh wide 0 base->runic ns/B/alloc [[37766.369999999995, 42338.0, 101.0], [132453.9655, 150551.0, 416.0]] paired 0.291 wins 0 / 6 sessions [0.297, 0.285] noise 1.062
+fresh wide 512 base->runic ns/B/alloc [[880945.875, 345451.0, 4196.0], [491870.819, 371739.5, 3487.0]] paired 1.952 wins 6 / 6 sessions [1.917, 1.987] noise 0.967
+fresh wide 10000 base->runic ns/B/alloc [[14688356.75, 5962716.0, 80105.0], [6055690.875, 4470838.0, 60419.0]] paired 2.393 wins 6 / 6 sessions [2.417, 2.369] noise 1.0

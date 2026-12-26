@@ -16,6 +16,18 @@ assuming the moving branch is identical to a recorded experiment.
 The maintained runtime and all qualified historical references remain
 separate from the experimental research routes.
 
+## Integration I candidate and latest research
+
+The [integration packet](../tools/integration-i/README.md) separates the
+canonical consolidation and explicitly selected Runic preview from the
+maintained main reference; the research branch remains unchanged.
+Additional independently preserved experimental work includes
+[R.3c.0a efficient fact generation](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/d2c44d792c9914f315bab4cd4b0d9aa40588d1b1/tools/benchmarks/runic/r3c0a/REPORT.md),
+[R.3c.0b invocation domain classification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/62fa17edc5d3dc92f45d337e705cda1410f7b991/tools/benchmarks/runic/r3c0b/REPORT.md),
+[R.3b.2d typed equality and adaptive structural verification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/1226de72ac4e476bb70347d746a0c4420374cc4b/tools/benchmarks/runic/r3b2d/REPORT.md)
+and [R.4a native execution design](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/693979888207af54635741f94a1405ca23384c01/tools/benchmarks/runic/r4a/REPORT.md).
+These are research-only, not admitted preview optimizations.
+
 ## Progress at a glance
 
 | Research boundary | Evidence |
