@@ -195,7 +195,7 @@ As of the December 25, 2026 research checkpoint:
 
 These are **experimental results**, not a language-wide ranking or a claim
 that default SIC execution uses Runic, native machine code, or complete verified
-cross-language distillation. Full external source-admission equivalence,
+cross-language distillation. Full external source-admission equivalence
 and realistic application comparisons remain open. Physical-device qualification
 of the selected Integration I preview is now recorded separately above. The current comparisons include bounded deterministic
 cancellation and resource/commitment obligations, not every SIC capability.
