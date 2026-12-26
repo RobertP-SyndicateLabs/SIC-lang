@@ -1,0 +1,9 @@
+80 observations (two sessions, five repeats per lane)
+ordinary median ns 11.375 session medians 12.14 10.52 B/op 0.0 allocs/op 0.0
+inside median ns 45.82 session medians 45.45 46.19 B/op 0.0 allocs/op 0.0
+inside-noise median ns 47.37 session medians 47.76 46.18 B/op 0.0 allocs/op 0.0
+outside median ns 30.755 session medians 27.49 32.83 B/op 0.0 allocs/op 0.0
+equal-source-copy median ns 48.59 session medians 50.19 47.55 B/op 0.0 allocs/op 0.0
+admit median ns 38045.0 session medians 41817.0 36404.0 B/op 26896.0 allocs/op 100.0
+prepare median ns 41118.0 session medians 48494.0 40203.0 B/op 32416.0 allocs/op 196.0
+prepare-noise median ns 44829.5 session medians 42636.0 46593.0 B/op 32416.0 allocs/op 196.0

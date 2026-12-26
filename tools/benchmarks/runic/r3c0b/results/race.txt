@@ -1,0 +1,17 @@
+=== RUN   TestR3C0bDomain
+    r3c0b_guard_test.go:178: 21 typed/domain classification vectors, 5 outside-domain exact results, stale plan/proof/ownership controls
+--- PASS: TestR3C0bDomain (0.00s)
+=== RUN   TestR3C0bEndpoints
+--- PASS: TestR3C0bEndpoints (0.00s)
+=== RUN   TestR3C0bUnsupported
+--- PASS: TestR3C0bUnsupported (0.00s)
+=== RUN   TestR3C0bZeroParams
+--- PASS: TestR3C0bZeroParams (0.00s)
+=== RUN   TestR3C0bRuntimeGates
+    r3c0b_guard_test.go:256: 40 runtime resource/cancellation outcomes matched; guard cannot authorize either execution route
+--- PASS: TestR3C0bRuntimeGates (0.01s)
+=== RUN   TestR3C0bSourceDerived
+    r3c0b_guard_test.go:322: 1/1 arithmetic PC proved under unrestricted inputs via existing nested source predicates; 5 exact generic executions unchanged
+--- PASS: TestR3C0bSourceDerived (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.048s

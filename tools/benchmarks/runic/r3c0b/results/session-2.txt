@@ -1,0 +1,45 @@
+goos: linux
+goarch: amd64
+pkg: github.com/RobertP-SyndicateLabs/SIC-lang/compiler
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkR3C0bGuard/prepare-noise         	     620	     84490 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare-noise         	    1120	     47987 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare-noise         	    2018	     46153 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare-noise         	    1242	     46593 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare-noise         	    1410	     40641 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare               	    1981	     35368 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare               	    2241	     42026 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare               	    1537	     38529 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare               	    1621	     40529 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/prepare               	    1659	     40203 ns/op	   32416 B/op	     196 allocs/op
+BenchmarkR3C0bGuard/admit                 	    1646	     35470 ns/op	   26896 B/op	     100 allocs/op
+BenchmarkR3C0bGuard/admit                 	    2460	     36404 ns/op	   26896 B/op	     100 allocs/op
+BenchmarkR3C0bGuard/admit                 	    2413	     31686 ns/op	   26896 B/op	     100 allocs/op
+BenchmarkR3C0bGuard/admit                 	    2623	     39673 ns/op	   26896 B/op	     100 allocs/op
+BenchmarkR3C0bGuard/admit                 	    1921	     36585 ns/op	   26896 B/op	     100 allocs/op
+BenchmarkR3C0bGuard/equal-source-copy     	 1296895	        49.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/equal-source-copy     	 1242494	        47.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/equal-source-copy     	 1000000	        51.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/equal-source-copy     	 1409942	        42.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/equal-source-copy     	 1382024	        42.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/outside               	 2178498	        35.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/outside               	 1490690	        36.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/outside               	 1894024	        32.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/outside               	 1686158	        32.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/outside               	 2114026	        32.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside-noise          	  989683	        56.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside-noise          	 1271913	        47.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside-noise          	 1433902	        42.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside-noise          	 1363304	        42.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside-noise          	 1283592	        46.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside                	 1320092	        48.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside                	 1356274	        42.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside                	 1331652	        46.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside                	 1066630	        49.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/inside                	 1688146	        37.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/ordinary              	 6848329	        10.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/ordinary              	 5683756	         9.757 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/ordinary              	 5509242	        12.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/ordinary              	 5503346	         9.397 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3C0bGuard/ordinary              	 4874938	        11.07 ns/op	       0 B/op	       0 allocs/op
+PASS

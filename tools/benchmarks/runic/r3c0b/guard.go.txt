@@ -1,0 +1,345 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"os"
+	"strings"
+	"testing"
+)
+
+type r3c0bBundle struct {
+	source string
+	plan   *r3bPrivate
+	domain []fcRange
+	proven []bool
+}
+
+func r3c0bNew(source string, submitted r3bStream, domain []fcRange, cert fcCert) (*r3c0bBundle, error) {
+	p, e := r3bAdmit(source, "Compute", submitted)
+	if e != nil {
+		return nil, e
+	}
+	if len(domain) != int(p.stream.Parameters) || len(cert.At) != len(p.stream.Code)+1 {
+		return nil, fmt.Errorf("guard dimensions")
+	}
+	for _, s := range cert.At {
+		if !fcValid(s, int(p.stream.Slots)) {
+			return nil, fmt.Errorf("guard invalid certificate state")
+		}
+	}
+	d := append([]fcRange(nil), domain...)
+	c := fcCopy(cert)
+	if e = fcVerify(p, d, c); e != nil {
+		return nil, e
+	}
+	q := &r3c0bBundle{source: source, plan: p, domain: d, proven: make([]bool, len(p.stream.Code))}
+	for pc, op := range p.stream.Code {
+		s := c.At[pc]
+		if s == nil || op.Kind < 14 || op.Kind > 17 {
+			continue
+		}
+		need := 2
+		if op.Kind == 14 {
+			need = 1
+		}
+		if len(s.Stack) < need {
+			continue
+		}
+		yes := true
+		for _, v := range s.Stack[len(s.Stack)-need:] {
+			yes = yes && v.R.finite()
+		}
+		edges, e := fcCheckTransfer(p, pc, s)
+		if e != nil {
+			return nil, e
+		}
+		if len(edges) != 1 || len(edges[0].State.Stack) == 0 {
+			return nil, fmt.Errorf("unexpected arithmetic edges")
+		}
+		q.proven[pc] = yes && edges[0].State.Stack[len(edges[0].State.Stack)-1].R.finite()
+	}
+	return q, nil
+}
+func (q *r3c0bBundle) classify(source string, args []canonicalArgument) string {
+	if q == nil || source != q.source {
+		return "stale-or-unadmitted"
+	}
+	if len(args) != len(q.domain) {
+		return "original-arity"
+	}
+	for _, a := range args {
+		if a.tainted || a.value.observation != nil {
+			return "original-governance"
+		}
+		if a.value.kind != valueInteger {
+			return "original-type"
+		}
+	}
+	if !q.plan.ordinaryNumeric(args) {
+		return "original-ineligible"
+	}
+	for i, a := range args {
+		v, _ := a.value.asInteger()
+		d := q.domain[i]
+		if !d.finite() {
+			return "generic-unbounded"
+		}
+		if v.cmp(integerFromInt64(d.Lo)) < 0 || v.cmp(integerFromInt64(d.Hi)) > 0 {
+			return "generic-outside"
+		}
+	}
+	for _, yes := range q.proven {
+		if yes {
+			return "conditional-facts-only"
+		}
+	}
+	return "generic-unproved"
+}
+func r3c0bMake(t testing.TB, src string, d []fcRange) (*r3c0bBundle, *r3bPrivate, fcCert) {
+	t.Helper()
+	p, c := fcWork(t, src, d)
+	q, e := r3c0bNew(src, p.stream, d, c)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return q, p, c
+}
+func TestR3C0bDomain(t *testing.T) {
+	src := r1Source("BESTOW a + b")
+	d := []fcRange{{Lo: -10, Hi: 10}, {Lo: 0, Hi: 10}}
+	q, p, c := r3c0bMake(t, src, d)
+	args := func(a, b int64) []canonicalArgument { return r1Args(integerFromInt64(a), integerFromInt64(b)) }
+	check := func(a []canonicalArgument, w string) {
+		t.Helper()
+		if got := q.classify(src, a); got != w {
+			t.Fatalf("%s != %s", got, w)
+		}
+	}
+	for _, a := range []int64{-10, 0, 10} {
+		for _, b := range []int64{0, 10} {
+			check(args(a, b), "conditional-facts-only")
+		}
+	}
+	for _, a := range []int64{-11, 11, math.MinInt64, math.MaxInt64} {
+		check(args(a, 0), "generic-outside")
+	}
+	check(args(0, -1), "generic-outside")
+	check(args(0, 11), "generic-outside")
+	check(nil, "original-arity")
+	a := args(0, 0)
+	a[0].value = valueFromText("0")
+	check(a, "original-type")
+	a = args(0, 0)
+	a[0].tainted = true
+	check(a, "original-governance")
+	a = args(0, 0)
+	a[0].value.observation = &observationMetadata{}
+	check(a, "original-governance")
+	if q.classify(r1Source("BESTOW a - b"), args(0, 0)) != "stale-or-unadmitted" {
+		t.Fatal("stale source")
+	}
+	if _, e := r3c0bNew(r1Source("BESTOW a - b"), p.stream, d, c); e == nil {
+		t.Fatal("stale plan accepted")
+	}
+	if _, e := r3c0bNew(src, p.stream, []fcRange{fcTop(), fcTop()}, c); e == nil {
+		t.Fatal("conditional proof accepted unguarded")
+	}
+	if _, e := r3c0bNew(src, p.stream, []fcRange{{Lo: 1, Hi: 0}, fcPoint(0)}, c); e == nil {
+		t.Fatal("empty interval accepted")
+	}
+	p.stream.Code[0].Reserved = 1
+	if _, e := r3c0bNew(src, p.stream, d, c); e == nil {
+		t.Fatal("mutated external plan accepted")
+	}
+	d[0] = fcPoint(77)
+	c.At[0].Slots[0].R = fcPoint(99)
+	check(args(0, 0), "conditional-facts-only")
+	for _, tt := range []struct {
+		a, b   string
+		expect string
+	}{{"9223372036854775807", "1", "9223372036854775808"}, {"-9223372036854775808", "-1", "-9223372036854775809"}, {"9223372036854775808", "-1", "9223372036854775807"}, {"-9223372036854775809", "1", "-9223372036854775808"}, {"11", "0", "11"}} {
+		x, e := parseInteger(tt.a)
+		if e != nil {
+			t.Fatal(e)
+		}
+		y, e := parseInteger(tt.b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		ar := r1Args(x, y)
+		check(ar, "generic-outside")
+		cell := r2cCell{source: src, args: ar, budget: canonicalMaxSteps}
+		got := r3b1aInvoke(cell, q.plan.work, q.plan, context.Background())
+		ref := r3b1aInvoke(cell, r2cChecked(src), nil, context.Background())
+		if got.code != "" || !got.returned || got.value.String() != tt.expect || got.value.cmp(ref.value) != 0 || got.steps != ref.steps || got.calls != ref.calls || got.code != ref.code || got.span != ref.span || got.cause != ref.cause {
+			t.Fatalf("generic path mismatch %+v / %+v", got, ref)
+		}
+	}
+	t.Log("21 typed/domain classification vectors, 5 outside-domain exact results, stale plan/proof/ownership controls")
+}
+func TestR3C0bEndpoints(t *testing.T) {
+	src := r1Source("BESTOW a + b")
+	d := []fcRange{fcPoint(math.MaxInt64), fcPoint(0)}
+	q, _, _ := r3c0bMake(t, src, d)
+	if q.classify(src, r1Args(integerFromInt64(math.MaxInt64), integerFromInt64(0))) != "conditional-facts-only" {
+		t.Fatal("exact upper endpoint")
+	}
+	d = []fcRange{fcPoint(math.MinInt64), fcPoint(0)}
+	q, _, _ = r3c0bMake(t, src, d)
+	if q.classify(src, r1Args(integerFromInt64(math.MinInt64), integerFromInt64(0))) != "conditional-facts-only" {
+		t.Fatal("exact lower endpoint")
+	}
+	d = []fcRange{fcPoint(math.MinInt64), fcPoint(-1)}
+	q, _, _ = r3c0bMake(t, src, d)
+	if q.classify(src, r1Args(integerFromInt64(math.MinInt64), integerFromInt64(-1))) != "generic-unproved" {
+		t.Fatal("native arithmetic overflow proved")
+	}
+	q, _, _ = r3c0bMake(t, src, []fcRange{fcTop(), fcTop()})
+	if q.classify(src, r1Args(integerFromInt64(0), integerFromInt64(0))) != "generic-unbounded" {
+		t.Fatal("unguarded promotion")
+	}
+}
+func TestR3C0bUnsupported(t *testing.T) {
+	src := r1Source("BESTOW a + b")
+	d := []fcRange{{Lo: -10, Hi: 10}, {Lo: 0, Hi: 10}}
+	_, p, c := r3c0bMake(t, src, d)
+	bad := r1Source("SAY: a\nBESTOW b")
+	if _, e := r3bFull(bad); e == nil {
+		t.Fatal("unsupported plan")
+	}
+	if q, e := r3c0bNew(bad, p.stream, d, c); e == nil || q != nil {
+		t.Fatal("unsupported admitted")
+	}
+	var nilBundle *r3c0bBundle
+	if nilBundle.classify(src, nil) != "stale-or-unadmitted" {
+		t.Fatal("nil plan")
+	}
+}
+func TestR3C0bZeroParams(t *testing.T) {
+	src := canonicalTestHeader + "WORK Compute MUST YIELD INTEGER:\nBESTOW 1 + 2\n" + r1Main
+	q, _, _ := r3c0bMake(t, src, nil)
+	if got := q.classify(src, nil); got != "conditional-facts-only" {
+		t.Fatal(got)
+	}
+	if q.classify(src, r1Args(integerFromInt64(0), integerFromInt64(0))) != "original-arity" {
+		t.Fatal("zero arity mismatch")
+	}
+}
+func TestR3C0bRuntimeGates(t *testing.T) {
+	src := r1Source("BESTOW a + b")
+	d := []fcRange{{Lo: -10, Hi: 10}, {Lo: 0, Hi: 10}}
+	q, _, _ := r3c0bMake(t, src, d)
+	// A positive domain classification grants NO execution permission. Every
+	// call here executes the original generic route exactly once.
+	for _, x := range []int64{0, 11} {
+		for budget := 0; budget < 10; budget++ {
+			for _, cancelled := range []bool{false, true} {
+				ar := r1Args(integerFromInt64(x), integerFromInt64(1))
+				cell := r2cCell{source: src, args: ar, budget: budget}
+				ctx, cancel := context.WithCancel(context.Background())
+				if cancelled {
+					cancel()
+				}
+				class := q.classify(src, ar)
+				if class != "conditional-facts-only" && class != "generic-outside" {
+					t.Fatal(class)
+				}
+				got := r3b1aInvoke(cell, q.plan.work, q.plan, ctx)
+				ref := r3b1aInvoke(cell, r2cChecked(src), nil, ctx)
+				cancel()
+				if got.code != ref.code || got.cause != ref.cause || got.span != ref.span || got.steps != ref.steps || got.calls != ref.calls || got.returned != ref.returned || got.returned && got.value.cmp(ref.value) != 0 {
+					t.Fatal("runtime gate mismatch", x, budget, cancelled, got, ref)
+				}
+			}
+		}
+	}
+	t.Log("40 runtime resource/cancellation outcomes matched; guard cannot authorize either execution route")
+}
+
+var r3c0bClass string
+var r3c0bSink *r3c0bBundle
+
+var r3c0bBoolSink bool
+var r3c0bPlanSink *r3bPrivate
+
+func BenchmarkR3C0bGuard(b *testing.B) {
+	src := r1Source("BESTOW a + b")
+	d := []fcRange{{Lo: -10, Hi: 10}, {Lo: 0, Hi: 10}}
+	q, p, c := r3c0bMake(b, src, d)
+	inside := r1Args(integerFromInt64(0), integerFromInt64(10))
+	outside := r1Args(integerFromInt64(11), integerFromInt64(10))
+	copied := strings.Clone(src)
+	lanes := []string{"ordinary", "inside", "inside-noise", "outside", "equal-source-copy", "admit", "prepare", "prepare-noise"}
+	if os.Getenv("R3C0B_SESSION") == "2" {
+		for i, j := 0, len(lanes)-1; i < j; i, j = i+1, j-1 {
+			lanes[i], lanes[j] = lanes[j], lanes[i]
+		}
+	}
+	for _, l := range lanes {
+		b.Run(l, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				switch l {
+				case "ordinary":
+					r3c0bBoolSink = q.plan.ordinaryNumeric(inside)
+				case "inside", "inside-noise":
+					r3c0bClass = q.classify(src, inside)
+				case "outside":
+					r3c0bClass = q.classify(src, outside)
+				case "equal-source-copy":
+					r3c0bClass = q.classify(copied, inside)
+				case "admit":
+					var e error
+					r3c0bPlanSink, e = r3bAdmit(src, "Compute", p.stream)
+					if e != nil {
+						b.Fatal(e)
+					}
+				default:
+					var e error
+					r3c0bSink, e = r3c0bNew(src, p.stream, d, c)
+					if e != nil {
+						b.Fatal(e)
+					}
+				}
+			}
+		})
+	}
+}
+
+// Source predicates can establish a local fact without assuming a narrower
+// invocation domain. This is a proof demonstration only, never dispatch.
+func TestR3C0bSourceDerived(t *testing.T) {
+	src := r1Source("DISCERN a >= 0:\nDISCERN a <= 10:\nBESTOW a + 1\nOTHERWISE:\nBESTOW a\nCEASE DISCERN\nOTHERWISE:\nBESTOW a\nCEASE DISCERN")
+	q, _, _ := r3c0bMake(t, src, []fcRange{fcTop(), fcTop()})
+	proven, total := 0, 0
+	for pc, op := range q.plan.stream.Code {
+		if op.Kind >= 14 && op.Kind <= 17 {
+			total++
+			if q.proven[pc] {
+				proven++
+			}
+		}
+	}
+	if proven != 1 || total != 1 {
+		t.Fatalf("source-derived range proof %d/%d", proven, total)
+	}
+	for _, x := range []string{"-1", "0", "10", "11", "9223372036854775808"} {
+		a, e := parseInteger(x)
+		if e != nil {
+			t.Fatal(e)
+		}
+		ar := r1Args(a, integerFromInt64(0))
+		if q.classify(src, ar) != "generic-unbounded" {
+			t.Fatal("unconditional proof was treated as dispatch permission")
+		}
+		c := r2cCell{source: src, args: ar, budget: canonicalMaxSteps}
+		got := r3b1aInvoke(c, q.plan.work, q.plan, context.Background())
+		want := r3b1aInvoke(c, r2cChecked(src), nil, context.Background())
+		if got.code != want.code || got.steps != want.steps || got.calls != want.calls || !got.returned || got.value.cmp(want.value) != 0 {
+			t.Fatal("source-derived reference mismatch")
+		}
+	}
+	t.Log("1/1 arithmetic PC proved under unrestricted inputs via existing nested source predicates; 5 exact generic executions unchanged")
+}
