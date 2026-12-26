@@ -1,0 +1,287 @@
+package compiler
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+	"math/big"
+	"reflect"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func r4bPair(t testing.TB, src string) (*RunicPreview, *RunicPreview) {
+	t.Helper()
+	x, e := PrepareRunicPreview(src, previewFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	y, e := r4bPrepare(src, previewFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if !reflect.DeepEqual(x.plan.stream, y.plan.stream) {
+		t.Fatal("original stream drift")
+	}
+	return x, y
+}
+func r4bCompare(t testing.TB, x, y *RunicPreview, w *canonical.Undertaking, args []string, budget, at int) previewFingerprint {
+	t.Helper()
+	a := previewRun(x.plan, w, args, budget, at, false)
+	b := previewRun(x.plan, x.plan.work, args, budget, at, true)
+	c := previewRun(y.plan, y.plan.work, args, budget, at, true)
+	if a != b || b != c {
+		t.Fatalf("block differential budget=%d at=%d canonical=%+v generic=%+v block=%+v", budget, at, a, b, c)
+	}
+	for _, p := range []*RunicPreview{x, y} {
+		ctx := &previewPoll{Context: context.Background(), at: at}
+		v, e := p.invoke(ctx, args, budget)
+		msg := ""
+		if e != nil {
+			msg = e.Error()
+		}
+		if v != c.value || msg != c.err || ctx.n != c.polls || c.output != "" {
+			t.Fatalf("block API drift value=%q err=%q polls=%d oracle=%+v", v, msg, ctx.n, c)
+		}
+	}
+	return c
+}
+func r4bPrefixes(t testing.TB, src string, inputs [][]string, budget int) int {
+	t.Helper()
+	x, y := r4bPair(t, src)
+	w := previewReference(t, src)
+	total := 0
+	for _, args := range inputs {
+		f := r4bCompare(t, x, y, w, args, budget, 0)
+		total++
+		for i := 0; i <= f.steps; i++ {
+			r4bCompare(t, x, y, w, args, i, 0)
+			total++
+		}
+		for i := 1; i <= f.polls+1; i++ {
+			r4bCompare(t, x, y, w, args, budget, i)
+			r4bCompare(t, x, y, w, args, 1, i)
+			total += 2
+		}
+	}
+	return total
+}
+
+func TestR4BQualification(t *testing.T) {
+	fixtures := r3bFixtures()
+	if len(fixtures) != 60 {
+		t.Fatal(len(fixtures))
+	}
+	prefixes, invalid, singles, groups, interior, targetControls := 0, 0, 0, 0, 0, 0
+	tags := map[uint8]bool{}
+	for _, f := range fixtures {
+		b := 1000
+		if f.name == "empty" {
+			b = 64
+		}
+		prefixes += r4bPrefixes(t, f.source, [][]string{{"2", "0"}, {"2", "3"}}, b)
+		x, y := r4bPair(t, f.source)
+		claimed := r4bBuild(x.plan)
+		for i, k := range y.plan.r4bHeads {
+			tags[k] = true
+			if k == 0 {
+				interior++
+			} else if k <= 23 {
+				singles++
+			} else {
+				groups++
+			}
+			bad := claimed
+			bad.Heads = append([]uint8(nil), claimed.Heads...)
+			for _, badTag := range []uint8{0, 1, 2, 5, 9, 13, 24, 27, 30, 33, 34, 35, 255} {
+				if badTag == k {
+					continue
+				}
+				bad.Heads[i] = badTag
+				v, e := r4bInstall(x.plan, bad)
+				if e == nil || v != nil {
+					t.Fatal("altered block map admitted", f.name, i, k, badTag)
+				}
+				invalid++
+			}
+			if k != 0 {
+				continue
+			}
+			// Negative control for a structurally illicit transfer into the middle
+			// of a block, applied after an original admission only to test this
+			// layer's own target validation (never installed/executed).
+			for j, op := range x.plan.stream.Code {
+				if op.Kind != 9 && op.Kind != 11 && op.Kind != 12 {
+					continue
+				}
+				p := *x.plan
+				p.stream = x.plan.stream
+				p.stream.Code = append([]r3bRecord(nil), x.plan.stream.Code...)
+				p.stream.Code[j].B = uint32(i)
+				if r4bVerify(&p, claimed) == nil {
+					t.Fatal("interior target accepted", f.name, j, i)
+				}
+				// Original source checker separately rejects the altered numeric stream.
+				if v, e := r3bAdmit(f.source, previewFile, "Compute", p.stream); e == nil || v != nil {
+					t.Fatal("altered source target admitted", f.name)
+				}
+				targetControls++
+				break
+			}
+		}
+		for _, change := range []func(*r4bProjection){
+			func(p *r4bProjection) { p.Source[0] ^= 1 }, func(p *r4bProjection) { p.Work = "Stale" },
+			func(p *r4bProjection) { p.Heads = p.Heads[:len(p.Heads)-1] }, func(p *r4bProjection) { p.Heads = append(p.Heads, 1) },
+		} {
+			bad := r4bBuild(x.plan)
+			change(&bad)
+			if v, e := r4bInstall(x.plan, bad); e == nil || v != nil {
+				t.Fatal("stale/malformed projection admitted", f.name)
+			}
+			invalid++
+		}
+		// Caller mutation after admission cannot alter admitted dispatch.
+		original := append([]uint8(nil), claimed.Heads...)
+		private, e := r4bInstall(x.plan, claimed)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for i := range claimed.Heads {
+			claimed.Heads[i] = 255
+		}
+		if !reflect.DeepEqual(original, private.r4bHeads) {
+			t.Fatal("projection alias", f.name)
+		}
+	}
+	t.Logf("PREFIXES %d full canonical/generic/blocks fingerprints plus 2 API lanes over 60 historical fixtures; TAGS %v static singleton=%d grouped=%d interior=%d", prefixes, tags, singles, groups, interior)
+	t.Logf("NEGATIVE_MAP %d mutations/stale/bounds; TARGET_INTERIOR %d independently checked and source-rejected", invalid, targetControls)
+}
+
+func TestR4BWideAndAPI(t *testing.T) {
+	inputs := [][2]*big.Int{
+		{big.NewInt(math.MaxInt64), big.NewInt(1)},
+		{big.NewInt(math.MinInt64), big.NewInt(-1)},
+		{new(big.Int).Lsh(big.NewInt(1), 63), big.NewInt(-1)},
+		{new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 1024)), big.NewInt(3)},
+		{new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)), big.NewInt(1)},
+	}
+	var args [][]string
+	for _, v := range inputs {
+		args = append(args, []string{v[0].String(), v[1].String()})
+	}
+	src := r1Source("SIGIL x AS INTEGER BE a\nx BECOMES x + b\nx BECOMES x - b\nBESTOW x")
+	n := r4bPrefixes(t, src, args, 1000)
+	p, q := r4bPair(t, src)
+	for _, bad := range [][]string{nil, {"1"}, {"1", "2", "3"}, {"x", "2"}, {"1.0", "2"}, {" 1", "2"}, {new(big.Int).Lsh(big.NewInt(1), 65536).String(), "1"}} {
+		a, e := p.Invoke(context.Background(), bad)
+		b, f := q.Invoke(context.Background(), bad)
+		if e == nil || f == nil || a != b || e.Error() != f.Error() {
+			t.Fatal("invalid argument drift", bad)
+		}
+	}
+	for _, bad := range [][2]string{{"not SIC", "Compute"}, {r1CaptureSource, "MAIN"}, {r1CaptureSource, "missing"}} {
+		a, e := PrepareRunicPreview(bad[0], previewFile, bad[1])
+		b, f := r4bPrepare(bad[0], previewFile, bad[1])
+		if a != nil || b != nil || e == nil || f == nil || e.Error() != f.Error() {
+			t.Fatal("unsupported classification drift", bad)
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	a, e := p.Invoke(ctx, []string{"1", "1"})
+	b, f := q.Invoke(ctx, []string{"1", "1"})
+	if a != b || e == nil || f == nil || e.Error() != f.Error() {
+		t.Fatal("initial cancellation")
+	}
+	t.Logf("WIDE %d comparisons; invalid API and unsupported classifications unchanged", n)
+}
+
+func TestR4BConcurrent(t *testing.T) {
+	src := r1Source(r2Nested)
+	_, p := r4bPair(t, src)
+	var wg sync.WaitGroup
+	for i := 0; i < 128; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			q := p
+			if i%4 == 0 {
+				var e error
+				q, e = r4bPrepare(src, previewFile, "Compute")
+				if e != nil {
+					t.Error(e)
+					return
+				}
+			}
+			v, e := q.Invoke(context.Background(), []string{"7", fmt.Sprint(i)})
+			if e != nil || v != fmt.Sprint(7+i) {
+				t.Errorf("concurrent %d %q %v", i, v, e)
+			}
+		}(i)
+	}
+	wg.Wait()
+	t.Log("CONCURRENT 128 calls, 32 independent preparations")
+}
+
+func TestR4BAdditionalPatterns(t *testing.T) {
+	// Nested left literal forces charge/charge/literal; no arithmetic
+	// specialization, all standard exact helpers.
+	src := r1Source("BESTOW (1 + 2) * a")
+	x, y := r4bPair(t, src)
+	tag26 := false
+	for _, k := range y.plan.r4bHeads {
+		if k == 26 {
+			tag26 = true
+		}
+	}
+	if !tag26 {
+		t.Fatal("unexercised tag26", y.plan.r4bHeads)
+	}
+	n := r4bPrefixes(t, src, [][]string{{"2", "0"}, {"-4", "1"}}, 100)
+	w := previewReference(t, src)
+	f := r4bCompare(t, x, y, w, []string{"-4", "1"}, 100, 0)
+	if f.value != "-12" {
+		t.Fatal("independent nested arithmetic result", f)
+	}
+	singleton := r4bBuild(x.plan)
+	for i, op := range x.plan.stream.Code {
+		singleton.Heads[i] = uint8(op.Kind)
+	}
+	q, e := r4bInstall(x.plan, singleton)
+	if e != nil {
+		t.Fatal(e)
+	}
+	r4bCompare(t, x, &RunicPreview{plan: q, name: x.name}, w, []string{"-4", "1"}, 100, 0)
+	t.Logf("ADDITIONAL_PATTERN %d prefixes; nested charge/charge/literal tag26 and exact singleton alternative", n)
+}
+
+func TestR4BLiveCancellation(t *testing.T) {
+	// A real asynchronous context, not a numbered Err cutoff. Require a
+	// sourced refusal (not just pre-invocation cancellation) and no result.
+	x, y := r4bPair(t, r1Source(r2Empty))
+	for _, p := range []*RunicPreview{x, y} {
+		observed := 0
+		for i := 0; i < 12; i++ {
+			ctx, cancel := context.WithCancel(context.Background())
+			done := make(chan struct{})
+			go func() { time.Sleep(time.Millisecond); cancel(); close(done) }()
+			v, e := p.Invoke(ctx, []string{"0", "1"})
+			<-done
+			var runtimeErr *CanonicalRuntimeError
+			if v != "" || !errors.Is(e, context.Canceled) {
+				t.Fatalf("live cancellation %q %v", v, e)
+			}
+			if errors.As(e, &runtimeErr) && runtimeErr.Code == "C1-R018" {
+				observed++
+			}
+		}
+		if observed == 0 {
+			t.Fatal("only pre-invocation cancellation observed")
+		}
+		t.Logf("LIVE_CONTEXT source refusals=%d/12 blocked=%t", observed, p.plan.r4bHeads != nil)
+	}
+}

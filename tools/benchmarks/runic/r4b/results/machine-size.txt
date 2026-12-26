@@ -1,0 +1,16 @@
+  75d0c0       5061 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executePC
+  7570e0       9618 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4b
+=== pc.asm
+assembly listing lines 950
+      1 CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge(SB)					
+      1 CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime(SB)				
+  runic_preview_evaluator.go:56		0x75d4aa		42ff24ea		JMP 0(DX)(R13*8)													
+  runic_preview_evaluator.go:103	0x75dd5b		ff24d6			JMP 0(SI)(DX*8)														
+  runic_preview_evaluator.go:36		0x75e480		e93becffff		JMP github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executePC(SB)					
+=== block.asm
+assembly listing lines 1729
+     13 CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).charge(SB)					
+      7 CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).checkLifetime(SB)				
+  r4b_evaluator.go:25		0x7574e0		41ff64d500		JMP 0(R13)(DX*8)													
+  r4b_evaluator.go:120		0x758eb7		42ff24c6		JMP 0(SI)(R8*8)														
+  r4b_evaluator.go:5		0x75966d		e96edaffff		JMP github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4b(SB)					

@@ -1,0 +1,5 @@
+=== RUN   TestR4BAllTags
+    r4b_trace_test.go:255: ALL_TAGS original 23/23, block group tags 11/11; original=fffffe blocks=7ffffff42
+--- PASS: TestR4BAllTags (0.05s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.056s

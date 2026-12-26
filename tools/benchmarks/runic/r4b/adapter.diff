@@ -1,0 +1,25 @@
+--- compiler/canonical_bridge.go
++++ compiler/canonical_bridge.go
+@@ -554,7 +554,11 @@
+ 			if work != e.runicPreview.work {
+ 				panic("Runic preview unexpected WORK")
+ 			}
+-			result = e.runicPreview.executePC(e, frame)
++			if e.runicPreview.r4bHeads != nil {
++				result = e.runicPreview.executeR4b(e, frame)
++			} else {
++				result = e.runicPreview.executePC(e, frame)
++			}
+ 		} else {
+ 			result = e.passage(work.Body, frame)
+ 		}
+--- compiler/runic_preview_codec.go
++++ compiler/runic_preview_codec.go
+@@ -25,6 +25,7 @@
+ // Ownership root for eventual research execution. No original/decoded plan
+ // or submitted slices retained. There are no exported field/view APIs.
+ type r3bPrivate struct {
++	r4bHeads   []uint8 // research-only verified private block map
+ 	stream     r3bStream
+ 	manuscript *canonical.Manuscript
+ 	work       *canonical.Undertaking

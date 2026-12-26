@@ -1,0 +1,6 @@
+=== RUN   TestR4BLiveCancellation
+    r4b_qualification_test.go:285: LIVE_CONTEXT source refusals=12/12 blocked=false
+    r4b_qualification_test.go:285: LIVE_CONTEXT source refusals=12/12 blocked=true
+--- PASS: TestR4BLiveCancellation (0.08s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.107s

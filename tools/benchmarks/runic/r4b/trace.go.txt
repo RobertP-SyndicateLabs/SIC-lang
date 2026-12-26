@@ -1,0 +1,256 @@
+package compiler
+
+import (
+	"bufio"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/big"
+	"os"
+	"reflect"
+	"strconv"
+	"testing"
+)
+
+type r4bRow struct {
+	Name                               string
+	N, Budget, At, Steps, Polls, Calls int
+	Code, Cause                        string
+	Span                               [2]int
+	LastA, LastB, Value, Init          string
+	Binds, Clears                      int
+}
+type r4bEvent struct {
+	Kind  string
+	Slot  int
+	Live  bool
+	Value string
+}
+
+func r4bHash(s string) string {
+	if s == "" {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(s)))
+}
+func r4bTraceRun(p *r3bPrivate, args []string, budget, at int, api, events bool) (row r4bRow, ordered []r4bEvent, visits int, kinds uint64) {
+	ctx := &previewPoll{Context: context.Background(), at: at}
+	life := newExecutionLifetime(ctx)
+	e := &canonicalExecutor{ownsCheckedTree: true, name: previewFile, output: io.Discard, lifetime: life, boundedSteps: true, stepAllowance: budget, runicPreview: p}
+	row.Budget, row.At = budget, at
+	row.LastA, row.LastB = r4bHash(args[0]), r4bHash(args[1])
+	e.r4bVisit = func(_ int, k uint8) { visits++; kinds |= uint64(1) << k }
+	e.r4bTrace = func(k string, i int, live bool, x sicInteger) {
+		if events {
+			ordered = append(ordered, r4bEvent{k, i, live, x.String()})
+		}
+		if k == "exit" && live {
+			if i == 0 {
+				row.LastA = r4bHash(x.String())
+			}
+			if i == 1 {
+				row.LastB = r4bHash(x.String())
+			}
+		}
+		if i == 2 {
+			if k == "bind" && live {
+				row.Init = r4bHash(x.String())
+				row.Binds++
+			}
+			if k == "clear" && !live {
+				row.Clears++
+			}
+		}
+	}
+	defer func() {
+		if x := recover(); x != nil {
+			a, ok := x.(canonicalAbort)
+			if !ok {
+				panic(x)
+			}
+			row.Code, row.Cause = a.err.Code, fmt.Sprint(a.err.Cause)
+			row.Span = [2]int{a.err.Span.Start.Offset, a.err.Span.End.Offset}
+			row.Value = ""
+		}
+		row.Steps, row.Polls, row.Calls = e.steps, ctx.n, e.calls
+	}()
+	if api {
+		if err := life.err(); err != nil {
+			// Pre-invocation host cancellation is not a source diagnostic.
+			row.Cause = err.Error()
+			return
+		}
+	}
+	typed := make([]canonicalArgument, len(args))
+	for i, a := range args {
+		v, err := parseInteger(a)
+		if err != nil {
+			panic(err)
+		}
+		typed[i] = canonicalArgument{value: valueFromInteger(v)}
+	}
+	result := e.invoke(p.work, typed, p.work.Span)
+	n, ok := result.typedValue().asInteger()
+	if !ok || !result.returned {
+		panic("trace result invariant")
+	}
+	if api {
+		e.checkLifetime(p.work.Span)
+	}
+	row.Value = r4bHash(n.String())
+	return
+}
+func TestR4BTracePrefixes(t *testing.T) {
+	count := 0
+	var mask uint64
+	for _, f := range r3bFixtures() {
+		x, y := r4bPair(t, f.source)
+		budget := 1000
+		if f.name == "empty" {
+			budget = 64
+		}
+		for _, args := range [][]string{{"2", "0"}, {"2", "3"}} {
+			compare := func(b, at int) r4bRow {
+				a, ae, _, _ := r4bTraceRun(x.plan, args, b, at, true, true)
+				c, ce, _, k := r4bTraceRun(y.plan, args, b, at, true, true)
+				if a != c || !reflect.DeepEqual(ae, ce) {
+					t.Fatalf("actual slot state/ordered trace drift %s budget=%d at=%d\n%+v\n%+v\n%+v\n%+v", f.name, b, at, a, c, ae, ce)
+				}
+				mask |= k
+				count++
+				return c
+			}
+			base := compare(budget, 0)
+			for b := 0; b <= base.Steps; b++ {
+				compare(b, 0)
+			}
+			for p := 1; p <= base.Polls+1; p++ {
+				compare(budget, p)
+				compare(1, p)
+			}
+		}
+	}
+	t.Logf("ACTUAL_SLOT_TRACE %d ordered bind/read-before/commit/clear/snapshot comparisons; dispatched tag mask=%x", count, mask)
+}
+
+var r4bCLQBodies = map[string]string{
+	"ledger":    "REPEAT WHILE b > 0:\na BECOMES a + b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"threshold": "REPEAT WHILE b > 0:\nSIGIL x AS INTEGER BE b + 1\nDISCERN x > 50:\nDISCERN x > 500:\na BECOMES a + x\nOTHERWISE:\na BECOMES a - x\nCEASE DISCERN\nOTHERWISE:\na BECOMES a + 1\nCEASE DISCERN\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"promotion": "REPEAT WHILE b > 0:\na BECOMES a + b\na BECOMES a - b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"wide":      "REPEAT WHILE b > 0:\na BECOMES a + b\na BECOMES a - b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"ceiling":   "REPEAT WHILE b > 0:\nb BECOMES b - 1\nCEASE REPEAT\na BECOMES a + 1\na BECOMES a * 2\nBESTOW a",
+}
+
+func r4bCLQArgs(name string, n int) []string {
+	a := big.NewInt(2)
+	bits := 0
+	switch name {
+	case "promotion":
+		bits = 63
+	case "wide":
+		bits = 1024
+	case "ceiling":
+		bits = 65535
+	}
+	if bits > 0 {
+		a.Sub(new(big.Int).Lsh(big.NewInt(1), uint(bits)), big.NewInt(1))
+	}
+	return []string{a.String(), strconv.Itoa(n)}
+}
+
+// Exact archived CLQ2b 6,157 outcome rows: including actual last committed
+// parameters and historical fresh-local binding/expiry. Oracle is immutable
+// external research evidence, not produced by this candidate.
+func TestR4BCLQ(t *testing.T) {
+	f, e := os.Open(os.Getenv("R4B_CLQ_ORACLE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	type pair struct{ x, y *RunicPreview }
+	plans := map[string]pair{}
+	for name, body := range r4bCLQBodies {
+		x, y := r4bPair(t, r1Source(body))
+		plans[name] = pair{x, y}
+	}
+	scanner := bufio.NewScanner(f)
+	count := 0
+	for scanner.Scan() {
+		var want r4bRow
+		if err := json.Unmarshal(scanner.Bytes(), &want); err != nil {
+			t.Fatal(err)
+		}
+		p := plans[want.Name]
+		args := r4bCLQArgs(want.Name, want.N)
+		x, _, _, _ := r4bTraceRun(p.x.plan, args, want.Budget, want.At, false, false)
+		y, _, _, _ := r4bTraceRun(p.y.plan, args, want.Budget, want.At, false, false)
+		x.Name, x.N = want.Name, want.N
+		y.Name, y.N = want.Name, want.N
+		if x != want || y != want {
+			t.Fatalf("CLQ row %d\nreference %+v\nblocks %+v\narchive %+v", count, x, y, want)
+		}
+		count++
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if count != 6157 {
+		t.Fatal("missing oracle rows", count)
+	}
+	t.Logf("CLQ_ARCHIVE %d matches against pinned oracle for each generic and block lane", count)
+}
+
+func TestR4BDynamic(t *testing.T) {
+	for _, shape := range []struct{ name, body string }{{"counter", r2Counter}, {"accum", r2cAccum}, {"conditional", r2cConditional}, {"local", r2Local}, {"nested", r2Nested}, {"wide", r2cWide}} {
+		x, y := r4bPair(t, r1Source(shape.body))
+		for _, n := range []int{0, 512, 10000} {
+			a := "20"
+			if shape.name == "wide" {
+				a = new(big.Int).Lsh(big.NewInt(1), 1024).String()
+			}
+			args := []string{a, strconv.Itoa(n)}
+			g, _, gv, gm := r4bTraceRun(x.plan, args, canonicalMaxSteps, 0, true, false)
+			c, _, cv, cm := r4bTraceRun(y.plan, args, canonicalMaxSteps, 0, true, false)
+			if g != c || c.Code != "" || cv > gv {
+				t.Fatal("dynamic dispatch oracle", shape.name, n, g, c)
+			}
+			t.Logf("DISPATCH %s %d originalPC=%d blockHeads=%d reduction=%.6f kindMask=%x tagMask=%x steps=%d polls=%d", shape.name, n, gv, cv, 1-float64(cv)/float64(gv), gm, cm, c.Steps, c.Polls)
+		}
+	}
+}
+
+func TestR4BAllTags(t *testing.T) {
+	var original, block uint64
+	fixtures := append(r3bFixtures(), r3bFixture{"nested-literal", r1Source("BESTOW (1 + 2) * a")})
+	for _, f := range fixtures {
+		x, y := r4bPair(t, f.source)
+		singleton := r4bBuild(x.plan)
+		for i, op := range x.plan.stream.Code {
+			singleton.Heads[i] = uint8(op.Kind)
+		}
+		p, e := r4bInstall(x.plan, singleton)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, args := range [][]string{{"2", "0"}, {"2", "3"}} {
+			budget := 1000
+			if f.name == "empty" {
+				budget = 64
+			}
+			a, ae, _, am := r4bTraceRun(x.plan, args, budget, 0, true, true)
+			b, be, _, bm := r4bTraceRun(y.plan, args, budget, 0, true, true)
+			c, ce, _, cm := r4bTraceRun(p, args, budget, 0, true, true)
+			if a != b || a != c || !reflect.DeepEqual(ae, be) || !reflect.DeepEqual(ae, ce) || am != cm {
+				t.Fatal("singleton/group coverage drift", f.name)
+			}
+			original |= am
+			block |= bm
+		}
+	}
+	if original != ((uint64(1)<<24)-2) || block&(((uint64(1)<<35)-1)^((uint64(1)<<24)-1)) != (((uint64(1)<<35)-1)^((uint64(1)<<24)-1)) {
+		t.Fatalf("missing opcode/tag original=%x blocks=%x", original, block)
+	}
+	t.Logf("ALL_TAGS original 23/23, block group tags 11/11; original=%x blocks=%x", original, block)
+}

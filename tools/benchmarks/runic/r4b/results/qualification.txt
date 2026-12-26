@@ -1,0 +1,13 @@
+error acquiring upload token: creating token file: open /home/agent/.config/go/telemetry/local/upload.token: read-only file system
+=== RUN   TestR4BQualification
+    r4b_qualification_test.go:158: PREFIXES 23226 full canonical/generic/blocks fingerprints plus 2 API lanes over 60 historical fixtures; TAGS map[0:true 1:true 6:true 8:true 9:true 10:true 11:true 12:true 13:true 14:true 15:true 16:true 17:true 18:true 19:true 20:true 21:true 22:true 23:true 24:true 25:true 27:true 28:true 29:true 30:true 31:true 32:true 33:true 34:true] static singleton=1509 grouped=2159 interior=2376
+    r4b_qualification_test.go:159: NEGATIVE_MAP 75444 mutations/stale/bounds; TARGET_INTERIOR 2346 independently checked and source-rejected
+--- PASS: TestR4BQualification (1.37s)
+=== RUN   TestR4BWideAndAPI
+    r4b_qualification_test.go:198: WIDE 283 comparisons; invalid API and unsupported classifications unchanged
+--- PASS: TestR4BWideAndAPI (0.33s)
+=== RUN   TestR4BConcurrent
+    r4b_qualification_test.go:225: CONCURRENT 128 calls, 32 independent preparations
+--- PASS: TestR4BConcurrent (0.02s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.733s

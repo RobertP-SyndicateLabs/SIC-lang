@@ -1,0 +1,5 @@
+error acquiring upload token: creating token file: open /home/agent/.config/go/telemetry/local/upload.token: read-only file system
+# github.com/RobertP-SyndicateLabs/SIC-lang/compiler [github.com/RobertP-SyndicateLabs/SIC-lang/compiler.test]
+compiler/canonical_bridge.go:558:29: e.runicPreview.executeR4b undefined (type *r3bPrivate has no field or method executeR4b)
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler [build failed]
+FAIL
