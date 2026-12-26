@@ -1,0 +1,32 @@
+package compiler
+
+// This is private research state. It is populated only after independent
+// proof and projection verification, never by the source or caller.
+// Its bounds are an exact copy of the checked finite premise.
+type r3c2Bound struct{ lo, hi int64 }
+type r3c2Variant struct {
+	bounds []r3c2Bound
+	plan   *r3bPrivate
+}
+
+// Exact eligibility over the invocation's already parsed, immutable values.
+// No parsing, integer arithmetic, charge, poll, or effect is introduced.
+// Normalized INTEGERs with a large payload cannot lie within finite int64
+// bounds. Unsupported internal values never authorize specialization.
+func (v *r3c2Variant) eligible(args []canonicalArgument) bool {
+	if v == nil || v.plan == nil || len(args) != len(v.bounds) {
+		return false
+	}
+	for i := range args {
+		a := &args[i]
+		if a.tainted || a.value.observation != nil || a.value.kind != valueInteger {
+			return false
+		}
+		n := a.value.i
+		r := v.bounds[i]
+		if n.large != nil || n.small < r.lo || n.small > r.hi {
+			return false
+		}
+	}
+	return true
+}

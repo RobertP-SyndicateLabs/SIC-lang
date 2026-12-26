@@ -1,0 +1,6 @@
+=== RUN   TestR3C2Boundaries
+    r3c2_qualification_test.go:110: budget=1000 poll=0 canonical={value:-27670116110564327413 err: code: cause: causeType: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:10 polls:15 calls:0 returned:true cancelled:false limit:false observation:false} generic={value:-27670116110564327413 err: code: cause: causeType: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:10 polls:15 calls:0 returned:true cancelled:false limit:false observation:false} specialized={value:-9223372036854775797 err: code: cause: causeType: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:10 polls:15 calls:0 returned:true cancelled:false limit:false observation:false}
+--- FAIL: TestR3C2Boundaries (0.01s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.016s
+FAIL

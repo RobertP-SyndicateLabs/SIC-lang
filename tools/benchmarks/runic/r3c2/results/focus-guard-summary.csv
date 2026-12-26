@@ -1,0 +1,5 @@
+lane,observations,ns,bytes,allocs
+inside,12,4.699999999999999,0.0,0.0
+noise,12,4.7865,0.0,0.0
+outside,12,3.9055,0.0,0.0
+wide,12,2.912,0.0,0.0

@@ -1,0 +1,42 @@
+error acquiring upload token: creating token file: open /home/agent/.config/go/telemetry/local/upload.token: read-only file system
+=== RUN   TestR3C2Historical
+    r3c2_qualification_test.go:55: HISTORICAL fixtures=60 prefix/API cases=28945 static=419 proved=394 variants=57
+--- PASS: TestR3C2Historical (0.70s)
+=== RUN   TestR3C2Boundaries
+    r3c2_qualification_test.go:119: BOUNDARIES prefix/API cases=4096; eligible=12 generic=25; exact signed endpoints/promotion/demotion/65536-bit ceiling
+--- PASS: TestR3C2Boundaries (0.39s)
+=== RUN   TestR3C2Adversarial
+    r3c2_qualification_test.go:303: ADVERSARIAL rejected=171; domain/certificate/representation private ownership; 5 unsupported-typed eligibility controls; 18 invalid/cancel API comparisons
+--- PASS: TestR3C2Adversarial (0.01s)
+=== RUN   TestR3C2Concrete
+    r3c2_qualification_test.go:335: CONCRETE counter n=0 static=1/1 PCs=22 arithmetic=0 specialized=0
+    r3c2_qualification_test.go:335: CONCRETE counter n=10 static=1/1 PCs=242 arithmetic=10 specialized=10
+    r3c2_qualification_test.go:335: CONCRETE counter n=512 static=1/1 PCs=11286 arithmetic=512 specialized=512
+    r3c2_qualification_test.go:335: CONCRETE accum n=0 static=1/2 PCs=27 arithmetic=0 specialized=0
+    r3c2_qualification_test.go:335: CONCRETE accum n=10 static=1/2 PCs=347 arithmetic=20 specialized=10
+    r3c2_qualification_test.go:335: CONCRETE accum n=512 static=1/2 PCs=16411 arithmetic=1024 specialized=512
+    r3c2_qualification_test.go:335: CONCRETE conditional n=0 static=1/3 PCs=27 arithmetic=0 specialized=0
+    r3c2_qualification_test.go:335: CONCRETE conditional n=10 static=1/3 PCs=467 arithmetic=20 specialized=10
+    r3c2_qualification_test.go:335: CONCRETE conditional n=512 static=1/3 PCs=22555 arithmetic=1024 specialized=512
+    r3c2_qualification_test.go:335: CONCRETE local n=0 static=3/4 PCs=27 arithmetic=0 specialized=0
+    r3c2_qualification_test.go:335: CONCRETE local n=10 static=3/4 PCs=537 arithmetic=40 specialized=30
+    r3c2_qualification_test.go:335: CONCRETE local n=512 static=3/4 PCs=26139 arithmetic=2048 specialized=1536
+    r3c2_qualification_test.go:335: CONCRETE nested n=0 static=4/6 PCs=27 arithmetic=0 specialized=0
+    r3c2_qualification_test.go:335: CONCRETE nested n=10 static=4/6 PCs=2027 arithmetic=100 specialized=70
+    r3c2_qualification_test.go:335: CONCRETE nested n=512 static=4/6 PCs=102427 arithmetic=5120 specialized=3584
+    r3c2_qualification_test.go:335: CONCRETE wide n=0 static=1/3 PCs=27 arithmetic=0 specialized=0
+    r3c2_qualification_test.go:335: CONCRETE wide n=10 static=1/3 PCs=387 arithmetic=30 specialized=10
+    r3c2_qualification_test.go:335: CONCRETE wide n=512 static=1/3 PCs=18459 arithmetic=1536 specialized=512
+    r3c2_qualification_test.go:335: CONCRETE bounded n=0 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r3c2_qualification_test.go:335: CONCRETE bounded n=10 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r3c2_qualification_test.go:335: CONCRETE bounded n=512 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r3c2_qualification_test.go:335: CONCRETE dense n=0 static=5/6 PCs=49 arithmetic=0 specialized=0
+    r3c2_qualification_test.go:335: CONCRETE dense n=10 static=5/6 PCs=609 arithmetic=60 specialized=50
+    r3c2_qualification_test.go:335: CONCRETE dense n=512 static=5/6 PCs=28721 arithmetic=3072 specialized=2560
+    r3c2_qualification_test.go:338: CONCRETE_TOTAL cases=24 visits=230952 arithmetic=14631 specialized=9933
+--- PASS: TestR3C2Concrete (0.03s)
+=== RUN   TestR3C2Concurrent
+    r3c2_qualification_test.go:368: CONCURRENT shared mixed invocation=128 independent prepare=32
+--- PASS: TestR3C2Concurrent (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.139s

@@ -1,0 +1,13 @@
+shape,lane,ns,bytes,allocs
+counter,unconditional-supply,16470.678,9528.0,92.0
+counter,conditional-supply,19501.14,9800.0,92.0
+counter,conditional-supply-noise,17934.750500000002,9800.0,92.0
+counter,conditional-install,10745.0515,10472.0,151.0
+nested,unconditional-supply,116480.2255,47400.0,293.0
+nested,conditional-supply,128278.342,47352.0,292.0
+nested,conditional-supply-noise,122340.7675,47352.0,292.0
+nested,conditional-install,45035.817,52296.0,529.0
+dense,unconditional-supply,80530.106,39208.0,264.0
+dense,conditional-supply,80163.581,35256.0,237.0
+dense,conditional-supply-noise,79779.48800000001,35256.0,237.0
+dense,conditional-install,35433.217000000004,39608.0,457.0

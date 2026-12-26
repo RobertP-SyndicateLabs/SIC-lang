@@ -1,0 +1,356 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+	"os"
+	"reflect"
+	"runtime"
+	"strconv"
+	"testing"
+)
+
+var r3c2GuardSink bool
+var r3c2PreviewSink *RunicPreview
+
+func TestR3C2Timing(t *testing.T) {
+	session, e := strconv.Atoi(os.Getenv("SIC_R3C2_SESSION"))
+	if e != nil || session < 1 {
+		t.Skip("explicit timing opt-in")
+	}
+	focus := os.Getenv("SIC_R3C2_FOCUS") == "1"
+	shapes := []struct{ name, body string }{{"counter", r2Counter}, {"accum", r2cAccum}, {"conditional", r2cConditional}, {"local", r2Local}, {"nested", r2Nested}, {"wide-out", r2cWide}, {"empty", r2Empty}, {"bounded", r3c1Bounded}, {"dense", r3c1Dense}, {"counter-out", r2Counter}}
+	for _, shape := range shapes {
+		src := r1Source(shape.body)
+		base := r3c1Base(t, src)
+		u, us := r3c1Prep(t, src)
+		c, cs := r3c2Prep(t, src, r3c2Domain())
+		fmt.Printf("COVERAGE,%d,%s,%d,%d,%d\n", session, shape.name, cs.total, us.proved, cs.proved)
+		for _, n := range []int{0, 512, 10000} {
+			if shape.name == "bounded" && n != 0 {
+				continue
+			}
+			if focus && !(shape.name == "bounded" && n == 0 || (shape.name == "counter" || shape.name == "counter-out" || shape.name == "nested" || shape.name == "dense") && (n == 512 || n == 10000)) {
+				continue
+			}
+			args := []string{"20", strconv.Itoa(n)}
+			if shape.name == "wide-out" {
+				args[0] = new(big.Int).Lsh(big.NewInt(1), 1024).String()
+			}
+			if shape.name == "counter-out" {
+				args[0] = "10001"
+			}
+			if shape.name == "empty" {
+				args = []string{"0", "1"}
+			}
+			budget := canonicalMaxSteps
+			if shape.name == "empty" {
+				budget = max(n, 1)
+			}
+			exact := previewRun(base.plan, previewReference(t, src), args, budget, 0, false)
+			expected, expectedErr := exact.value, exact.err
+			var want *big.Int
+			switch shape.name {
+			case "counter", "counter-out":
+				want = big.NewInt(int64(n))
+			case "accum":
+				want = big.NewInt(20 + int64(n)*(int64(n)-1)/2)
+			case "conditional":
+				k := int64(min(n, 20))
+				v := int64(n)
+				want = big.NewInt(k*(k-1) - v*(v-1)/2)
+			case "local":
+				want = big.NewInt(20 + 21*int64(n) + int64(n)*(int64(n)-1)/2)
+			case "nested":
+				want = big.NewInt(20 + int64(n))
+			case "wide-out":
+				want = new(big.Int).Lsh(big.NewInt(1), 1024)
+				want.Add(want, big.NewInt(int64(n)*(int64(n)+1)/2))
+			case "bounded":
+				want = big.NewInt(-51)
+			case "dense":
+				want = big.NewInt(20 + 9*int64(n) - 3*int64(n)*(int64(n)-1)/2)
+			case "empty":
+				if exact.code != "C1-R001" || exact.steps != budget || expected != "" {
+					t.Fatal("empty refusal oracle", exact)
+				}
+			}
+			if want != nil && (expectedErr != "" || expected != want.String()) {
+				t.Fatalf("oracle %s %d %v", shape.name, n, exact)
+			}
+			typed := r3c2Typed(t, args)
+			fmt.Printf("ELIGIBILITY,%d,%s,%d,%t\n", session, shape.name, n, c.plan.r3c2Conditional.eligible(typed))
+			// Fingerprints outside timing. The actual prepared API and fresh API
+			// check equal results/refusals inside every timed invocation.
+			for _, q := range []*RunicPreview{u, c} {
+				r3c1Fingerprint(t, base, q, previewReference(t, src), args, budget, 0)
+			}
+			phases := []string{"prepared", "fresh"}
+			if (focus && n != 10000) || (!focus && n == 0) {
+				phases = append(phases, "prepare")
+			}
+			blocks := 5
+			if focus {
+				blocks = 7
+			}
+			for _, phase := range phases {
+				lanes := []string{"generic", "unconditional", "conditional", "noise"}
+				for block := 0; block < blocks; block++ {
+					for pos := range lanes {
+						k := (pos + block + session) % 4
+						if session == 2 {
+							k = 3 - k
+						}
+						lane := lanes[k]
+						r := testing.Benchmark(func(b *testing.B) {
+							b.ReportAllocs()
+							for b.Loop() {
+								p := base
+								if lane == "unconditional" {
+									p = u
+								} else if lane == "conditional" {
+									p = c
+								}
+								var err error
+								if phase != "prepared" {
+									switch lane {
+									case "unconditional":
+										var s r3c1Stats
+										p, s, err = r3c1Prepare(src, previewFile, "Compute")
+										if s.declined != "" {
+											panic(s.declined)
+										}
+									case "conditional":
+										var s r3c1Stats
+										p, s, err = r3c2Prepare(src, previewFile, "Compute", r3c2Domain())
+										if s.declined != "" {
+											panic(s.declined)
+										}
+									default:
+										p, err = PrepareRunicPreview(src, previewFile, "Compute")
+									}
+								}
+								if err != nil {
+									panic(err)
+								}
+								if phase == "prepare" {
+									r3c2PreviewSink = p
+									continue
+								}
+								val, err := p.invoke(context.Background(), args, budget)
+								msg := ""
+								if err != nil {
+									msg = err.Error()
+								}
+								if val != expected || msg != expectedErr {
+									panic(fmt.Sprintf("oracle %s/%d/%s %q %v", shape.name, n, lane, val, err))
+								}
+							}
+						})
+						fmt.Printf("ROW,%d,%s,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, phase, shape.name, n, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+					}
+				}
+			}
+		}
+	}
+	// Independent guard-only cost. Input strings/typed args built outside timed
+	// section. Same exact guarded method invoked by real body dispatch.
+	q, _ := r3c2Prep(t, r1Source(r2Counter), r3c2Domain())
+	v := q.plan.r3c2Conditional
+	if v == nil {
+		t.Fatal("missing counter guard")
+	}
+	inputs := [][]canonicalArgument{r3c2Typed(t, []string{"20", "512"}), r3c2Typed(t, []string{"20", "512"}), r3c2Typed(t, []string{"20", "10001"}), r3c2Typed(t, []string{"9223372036854775808", "512"})}
+	lanes := []string{"inside", "noise", "outside", "wide"}
+	blocks := 5
+	if focus {
+		blocks = 7
+	}
+	for block := 0; block < blocks; block++ {
+		for pos := range lanes {
+			k := (pos + block + session) % 4
+			if session == 2 {
+				k = 3 - k
+			}
+			ar := inputs[k]
+			r := testing.Benchmark(func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					r3c2GuardSink = v.eligible(ar)
+				}
+			})
+			if r3c2GuardSink != (k < 2) {
+				t.Fatal("guard oracle")
+			}
+			fmt.Printf("GUARD,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, block, pos, lanes[k], r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+		}
+	}
+	runtime.KeepAlive(r3c2PreviewSink)
+}
+
+// Retained heap is directly observed, not inferred from allocated bytes.
+// Force collection before/after retaining 128 disjoint privately admitted plans;
+// HeapAlloc deltas are noisy estimates, unlike exact representation sizes.
+func TestR3C2Retained(t *testing.T) {
+	if os.Getenv("SIC_R3C2_MEMORY") != "1" {
+		t.Skip("explicit memory opt-in")
+	}
+	for _, shape := range []struct{ name, body string }{{"counter", r2Counter}, {"nested", r2Nested}, {"dense", r3c1Dense}} {
+		src := r1Source(shape.body)
+		for _, lane := range []string{"generic", "unconditional", "conditional"} {
+			for trial := 0; trial < 3; trial++ {
+				plans := make([]*RunicPreview, 128)
+				runtime.GC()
+				var before, after runtime.MemStats
+				runtime.ReadMemStats(&before)
+				for i := range plans {
+					switch lane {
+					case "generic":
+						plans[i] = r3c1Base(t, src)
+					case "unconditional":
+						plans[i], _ = r3c1Prep(t, src)
+					case "conditional":
+						plans[i], _ = r3c2Prep(t, src, r3c2Domain())
+					}
+				}
+				runtime.GC()
+				runtime.ReadMemStats(&after)
+				q := plans[0].plan
+				recBytes := cap(q.stream.Code) * int(reflect.TypeOf(r3bRecord{}).Size())
+				boundsBytes := 0
+				if q.r3c2Conditional != nil {
+					recBytes += cap(q.r3c2Conditional.plan.stream.Code) * int(reflect.TypeOf(r3bRecord{}).Size())
+					boundsBytes = cap(q.r3c2Conditional.bounds) * int(reflect.TypeOf(r3c2Bound{}).Size())
+				}
+				fmt.Printf("MEMORY,%s,%s,%d,%d,%.3f,%d,%d\n", shape.name, lane, trial, 128, float64(int64(after.HeapAlloc)-int64(before.HeapAlloc))/128, recBytes, boundsBytes)
+				runtime.KeepAlive(plans)
+			}
+		}
+	}
+}
+
+// Batch includes actual full proof admission once and the requested number
+// of independently invoked WORKs; this measures amortization, not an estimate.
+func TestR3C2Batch(t *testing.T) {
+	session, e := strconv.Atoi(os.Getenv("SIC_R3C2_SESSION"))
+	if e != nil || session < 1 {
+		t.Skip("explicit timing opt-in")
+	}
+	for _, shape := range []struct{ name, body, expected string }{
+		{"counter", r2Counter, "512"},
+		{"nested", r2Nested, "532"},
+		{"dense", r3c1Dense, strconv.FormatInt(20+9*512-3*512*511/2, 10)},
+	} {
+		src := r1Source(shape.body)
+		args := []string{"20", "512"}
+		for _, number := range []int{1, 4, 16, 64} {
+			lanes := []string{"generic", "unconditional", "conditional", "noise"}
+			for block := 0; block < 5; block++ {
+				for pos := range lanes {
+					k := (pos + block + session) % 4
+					if session == 2 {
+						k = 3 - k
+					}
+					lane := lanes[k]
+					r := testing.Benchmark(func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							var p *RunicPreview
+							var err error
+							switch lane {
+							case "unconditional":
+								var s r3c1Stats
+								p, s, err = r3c1Prepare(src, previewFile, "Compute")
+								if s.declined != "" {
+									panic(s.declined)
+								}
+							case "conditional":
+								var s r3c1Stats
+								p, s, err = r3c2Prepare(src, previewFile, "Compute", r3c2Domain())
+								if s.declined != "" {
+									panic(s.declined)
+								}
+							default:
+								p, err = PrepareRunicPreview(src, previewFile, "Compute")
+							}
+							if err != nil {
+								panic(err)
+							}
+							for j := 0; j < number; j++ {
+								val, err := p.Invoke(context.Background(), args)
+								if err != nil || val != shape.expected {
+									panic(fmt.Sprintf("batch oracle %s %s %v", shape.name, val, err))
+								}
+							}
+						}
+					})
+					fmt.Printf("BATCH,%d,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, shape.name, number, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+				}
+			}
+		}
+	}
+}
+
+var r3c2ProofSink fcCert
+var r3c2VariantSink *r3c2Variant
+
+// Separately time proof supply (no original admission) and projection install
+// (certificate/projection constructed before timing). Component costs overlap
+// with complete preparation and must not simply be added to fresh timings.
+func TestR3C2Components(t *testing.T) {
+	session, e := strconv.Atoi(os.Getenv("SIC_R3C2_SESSION"))
+	if e != nil || session < 1 {
+		t.Skip("explicit timing opt-in")
+	}
+	for _, shape := range []struct{ name, body string }{{"counter", r2Counter}, {"nested", r2Nested}, {"dense", r3c1Dense}} {
+		base := r3c1Base(t, r1Source(shape.body))
+		p := base.plan
+		domain := r3c2Domain()
+		fact, e := fcaSupply(p, domain)
+		if e != nil {
+			t.Fatal(e)
+		}
+		cert := r3c1Certificate{p.stream.Source, p.stream.Work, fact}
+		ops, e := r3c1Claim(p, cert)
+		if e != nil {
+			t.Fatal(e)
+		}
+		lanes := []string{"unconditional-supply", "conditional-supply", "conditional-supply-noise", "conditional-install"}
+		for block := 0; block < 5; block++ {
+			for pos := range lanes {
+				k := (pos + block + session) % 4
+				if session == 2 {
+					k = 3 - k
+				}
+				lane := lanes[k]
+				r := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						switch lane {
+						case "unconditional-supply":
+							var e error
+							r3c2ProofSink, e = fcaSupply(p, r3c1Unrestricted(p))
+							if e != nil {
+								panic(e)
+							}
+						case "conditional-supply", "conditional-supply-noise":
+							var e error
+							r3c2ProofSink, e = fcaSupply(p, domain)
+							if e != nil {
+								panic(e)
+							}
+						case "conditional-install":
+							var e error
+							r3c2VariantSink, _, e = r3c2Install(p, domain, cert, ops)
+							if r3c2VariantSink == nil || e != nil {
+								panic("variant install")
+							}
+						}
+					}
+				})
+				fmt.Printf("COMPONENT,%d,%s,%d,%d,%s,%d,%.3f,%d,%d\n", session, shape.name, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+	}
+}

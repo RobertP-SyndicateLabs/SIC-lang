@@ -1,0 +1,369 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"math/big"
+	"strconv"
+	"sync"
+	"testing"
+)
+
+func r3c2Domain() []fcRange { return []fcRange{{Lo: -10, Hi: 10000}, {Lo: 0, Hi: 10000}} }
+
+func r3c2Prep(t testing.TB, src string, d []fcRange) (*RunicPreview, r3c1Stats) {
+	t.Helper()
+	p, s, e := r3c2Prepare(src, previewFile, "Compute", d)
+	if e != nil || s.declined != "" || p == nil {
+		t.Fatalf("prepare: %v %+v", e, s)
+	}
+	return p, s
+}
+func r3c2Typed(t testing.TB, ar []string) []canonicalArgument {
+	t.Helper()
+	args := make([]canonicalArgument, len(ar))
+	for i, s := range ar {
+		v, e := parseInteger(s)
+		if e != nil {
+			t.Fatal(e)
+		}
+		args[i] = canonicalArgument{value: valueFromInteger(v)}
+	}
+	return args
+}
+func TestR3C2Historical(t *testing.T) {
+	count, total, proven, plans := 0, 0, 0, 0
+	for _, v := range r3bFixtures() {
+		base := r3c1Base(t, v.source)
+		spec, s := r3c2Prep(t, v.source, r3c2Domain())
+		total += s.total
+		proven += s.proved
+		if spec.plan.r3c2Conditional != nil {
+			plans++
+		}
+		w := previewReference(t, v.source)
+		for _, args := range [][]string{{"2", "0"}, {"2", "3"}, {"10001", "0"}} {
+			budget := 1000
+			if v.name == "empty" {
+				budget = 64
+			}
+			n, _ := r3c1Prefixes(t, base, spec, w, args, budget)
+			count += n
+		}
+	}
+	t.Logf("HISTORICAL fixtures=60 prefix/API cases=%d static=%d proved=%d variants=%d", count, total, proven, plans)
+}
+
+func TestR3C2Boundaries(t *testing.T) {
+	count, inside, outside := 0, 0, 0
+	masks := map[uint16]bool{}
+	cases := []struct {
+		body string
+		d    []fcRange
+		args [][]string
+	}{
+		{"BESTOW -(a * 3 - 7) + b", r3c2Domain(), [][]string{{"-10", "0"}, {"10000", "10000"}, {"-11", "0"}, {"10001", "1"}, {"2", "-1"}, {"2", "10001"}, {"9223372036854775807", "1"}, {"-9223372036854775808", "1"}, {"9223372036854775808", "0"}, {"-9223372036854775809", "0"}}},
+		{"BESTOW a + b", []fcRange{fcPoint(math.MaxInt64), fcPoint(0)}, [][]string{{"9223372036854775807", "0"}, {"9223372036854775807", "1"}, {"9223372036854775808", "0"}, {"9223372036854775806", "0"}}},
+		{"BESTOW a - b", []fcRange{fcPoint(math.MinInt64), fcPoint(0)}, [][]string{{"-9223372036854775808", "0"}, {"-9223372036854775808", "1"}, {"-9223372036854775809", "0"}, {"-9223372036854775807", "0"}}},
+		{"BESTOW a + b", []fcRange{fcPoint(math.MaxInt64), fcPoint(1)}, [][]string{{"9223372036854775807", "1"}}},
+		{"BESTOW -a", []fcRange{fcPoint(math.MinInt64), fcPoint(0)}, [][]string{{"-9223372036854775808", "0"}}},
+		{r3c1Invalidation, r3c2Domain(), [][]string{{"0", "0"}, {"10", "10000"}, {"10", "9223372036854775808"}, {"10", "9223372036854775807"}}},
+		{r3c1Ceiling, r3c2Domain(), [][]string{{"-10", "0"}, {"10000", "10000"}, {"9223372036854775807", "1"}, {"9223372036854775808", "1"}}},
+		{r2Counter, r3c2Domain(), [][]string{{"2", "0"}, {"2", "5"}, {"2", "-1"}, {"10001", "3"}}},
+		{r2Nested, r3c2Domain(), [][]string{{"2", "1"}, {"2", "3"}, {"10001", "3"}}},
+	}
+	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
+	cases[6].args = append(cases[6].args, []string{max, "1"}, []string{"-" + max, "1"})
+	for _, c := range cases {
+		src := r1Source(c.body)
+		base := r3c1Base(t, src)
+		spec, s := r3c2Prep(t, src, c.d)
+		q := spec.plan.r3c2Conditional
+		if q != nil {
+			for _, op := range q.plan.stream.Code {
+				masks[op.Kind] = true
+			}
+		}
+		if (c.body == "BESTOW a + b" && c.d[1] == fcPoint(1) || c.body == "BESTOW -a") && s.proved != 0 {
+			t.Fatal("overflow specialized", s)
+		}
+		w := previewReference(t, src)
+		for _, args := range c.args {
+			ar := r3c2Typed(t, args)
+			expect := q != nil
+			for i, a := range args {
+				z, ok := new(big.Int).SetString(a, 10)
+				if !ok {
+					t.Fatal(a)
+				}
+				expect = expect && r3c1Includes(c.d[i], z)
+			}
+			if q.eligible(ar) != expect {
+				t.Fatal("eligibility", args, c.d, expect, s)
+			}
+			if expect {
+				inside++
+			} else {
+				outside++
+			}
+			n, _ := r3c1Prefixes(t, base, spec, w, args, 1000)
+			count += n
+		}
+	}
+	for k := uint16(24); k <= 27; k++ {
+		if !masks[k] {
+			t.Fatal("missing specialized opcode", k)
+		}
+	}
+	t.Logf("BOUNDARIES prefix/API cases=%d; eligible=%d generic=%d; exact signed endpoints/promotion/demotion/65536-bit ceiling", count, inside, outside)
+}
+
+func TestR3C2Adversarial(t *testing.T) {
+	src := r1Source("BESTOW -(a * 3 - 7) + b")
+	base := r3c1Base(t, src)
+	p := base.plan
+	d := r3c2Domain()
+	fresh := func() (r3c1Certificate, []r3bRecord) {
+		f, e := fcaSupply(p, d)
+		if e != nil {
+			t.Fatal(e)
+		}
+		c := r3c1Certificate{p.stream.Source, p.stream.Work, f}
+		ops, e := r3c1Claim(p, c)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return c, ops
+	}
+	c, ops := fresh()
+	v, n, e := r3c2Install(p, d, c, ops)
+	if v == nil || n != 4 || e != nil {
+		t.Fatal(n, e)
+	}
+	count := 0
+	reject := func(proposed []fcRange, c r3c1Certificate, ops []r3bRecord) {
+		t.Helper()
+		if q, _, e := r3c2Install(p, proposed, c, ops); e == nil || q != nil {
+			t.Fatal("accepted adversary", e)
+		}
+		count++
+	}
+	for i := range ops {
+		for k := uint16(24); k <= 27; k++ {
+			if k == ops[i].Kind {
+				continue
+			}
+			x := append([]r3bRecord(nil), ops...)
+			x[i].Kind = k
+			reject(d, c, x)
+		}
+		for _, field := range []int{0, 1, 2, 3} {
+			x := append([]r3bRecord(nil), ops...)
+			switch field {
+			case 0:
+				x[i].Reserved ^= 1
+			case 1:
+				x[i].A ^= 1
+			case 2:
+				x[i].B ^= 1
+			case 3:
+				x[i].Span ^= 1
+			}
+			reject(d, c, x)
+		}
+	}
+	reject(d, c, ops[:len(ops)-1])
+	reject([]fcRange{{Lo: -11, Hi: 10000}, d[1]}, c, ops)
+	reject([]fcRange{d[0], {Lo: 0, Hi: 10001}}, c, ops)
+	reject([]fcRange{fcTop(), d[1]}, c, ops)
+	reject([]fcRange{{Lo: 1, Hi: 0}, d[1]}, c, ops)
+	reject(d[:1], c, ops)
+	c.source[0] ^= 1
+	reject(d, c, ops)
+	c, ops = fresh()
+	c.work = "Stale"
+	reject(d, c, ops)
+	c, ops = fresh()
+	c.fact.At[0] = nil
+	reject(d, c, ops)
+	c, ops = fresh()
+	// Conditional premise cannot authorize the same projection unguarded.
+	if _, e = r3c1VerifyProjection(p, c, ops); e == nil {
+		t.Fatal("unconditional checker accepted narrower entry")
+	}
+	count++
+	for i, o := range ops {
+		if o.Kind == 25 {
+			c.fact.At[i] = nil
+			break
+		}
+	}
+	reject(d, c, ops)
+	c, ops = fresh()
+	for i, o := range ops {
+		if o.Kind == 25 {
+			c.fact.At[i].Stack[0].Origin = 999
+			break
+		}
+	}
+	reject(d, c, ops)
+	c, ops = fresh()
+	for i, o := range ops {
+		if o.Kind == 25 {
+			c.fact.At[i].Stack[0].R = fcPoint(math.MaxInt64)
+			break
+		}
+	}
+	reject(d, c, ops)
+	c, ops = fresh()
+	// Missing loop predecessor must fail independent proof admission.
+	loop := r3c1Base(t, r1Source(r2Nested)).plan
+	fact, e := fcaSupply(loop, d)
+	if e != nil {
+		t.Fatal(e)
+	}
+	lc := r3c1Certificate{loop.stream.Source, loop.stream.Work, fact}
+	lo, e := r3c1Claim(loop, lc)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i, o := range loop.stream.Code {
+		if o.Kind == 9 {
+			lc.fact.At[i] = nil
+			break
+		}
+	}
+	if v, _, e := r3c2Install(loop, d, lc, lo); e == nil || v != nil {
+		t.Fatal("missing backedge accepted")
+	}
+	count++
+	// External original decoder cannot load specialized record stream.
+	submitted := p.stream
+	submitted.Code = ops
+	if _, e = r3bAdmit(src, previewFile, "Compute", submitted); e == nil {
+		t.Fatal("external specialized code")
+	}
+	count++
+	// Post-admission mutation of supplier's domain, certificate or projection
+	// cannot change the installed immutable private guard or executable code.
+	v, n, e = r3c2Install(p, d, c, ops)
+	if e != nil || n != 4 {
+		t.Fatal(e, n)
+	}
+	p.r3c2Conditional = v
+	d[0] = fcPoint(999)
+	c.fact.At[0] = nil
+	for i := range ops {
+		ops[i].Kind = 0
+	}
+	if got, e := base.Invoke(context.Background(), []string{"3", "1"}); got != "-1" || e != nil {
+		t.Fatal("ownership", got, e)
+	}
+	if !v.eligible(r3c2Typed(t, []string{"3", "1"})) || v.eligible(r3c2Typed(t, []string{"10001", "1"})) {
+		t.Fatal("guard ownership")
+	}
+	// Argument taint, observation, invalid type, arity: no specialized authority.
+	ar := r3c2Typed(t, []string{"0", "0"})
+	ar[0].tainted = true
+	if v.eligible(ar) {
+		t.Fatal("taint")
+	}
+	ar = r3c2Typed(t, []string{"0", "0"})
+	ar[0].value.observation = &observationMetadata{}
+	if v.eligible(ar) {
+		t.Fatal("observation")
+	}
+	ar = r3c2Typed(t, []string{"0", "0"})
+	ar[0].value = valueFromText("0")
+	if v.eligible(ar) {
+		t.Fatal("type")
+	}
+	if v.eligible(nil) || v.eligible(ar[:1]) {
+		t.Fatal("arity")
+	}
+	// Public invalid inputs and canceled invalid inputs must report same error.
+	ref := r3c1Base(t, src)
+	for _, a := range [][]string{nil, {"2"}, {"1", "bad"}, {"1.0", "2"}, {"1", "1", "1"}, {new(big.Int).Lsh(big.NewInt(1), 65536).String(), "0"}} {
+		for _, cut := range []int{0, 1, 2} {
+			x, y := &previewPoll{Context: context.Background(), at: cut}, &previewPoll{Context: context.Background(), at: cut}
+			r, re := ref.invoke(x, a, 1000)
+			s, se := base.invoke(y, a, 1000)
+			if r != s || fmt.Sprint(re) != fmt.Sprint(se) || x.n != y.n {
+				t.Fatal("invalid API behavior", a, cut, re, se)
+			}
+		}
+	}
+	// Unknown premise must decline speculation without invalidating any input.
+	fallback, stats, err := r3c2Prepare(src, previewFile, "Compute", []fcRange{fcTop(), fcTop()})
+	if err != nil || stats.declined == "" || fallback.plan.r3c2Conditional != nil {
+		t.Fatal("unknown premise declined incorrectly", err, stats)
+	}
+	r3c1Prefixes(t, ref, fallback, previewReference(t, src), []string{"9223372036854775808", "1"}, 1000)
+	t.Logf("ADVERSARIAL rejected=%d; domain/certificate/representation private ownership; 5 unsupported-typed eligibility controls; 18 invalid/cancel API comparisons", count)
+}
+
+func TestR3C2Concrete(t *testing.T) {
+	shapes := []struct{ name, body string }{{"counter", r2Counter}, {"accum", r2cAccum}, {"conditional", r2cConditional}, {"local", r2Local}, {"nested", r2Nested}, {"wide", r2cWide}, {"bounded", r3c1Bounded}, {"dense", r3c1Dense}}
+	count, visits, arith, proven := 0, 0, 0, 0
+	for _, shape := range shapes {
+		src := r1Source(shape.body)
+		base := r3c1Base(t, src)
+		spec, s := r3c2Prep(t, src, r3c2Domain())
+		projection := base.plan.stream.Code
+		if spec.plan.r3c2Conditional != nil {
+			projection = spec.plan.r3c2Conditional.plan.stream.Code
+		}
+		f, e := fcaSupply(base.plan, r3c2Domain())
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = fcVerify(base.plan, r3c2Domain(), f); e != nil {
+			t.Fatal(e)
+		}
+		for _, n := range []int64{0, 10, 512} {
+			a, b := big.NewInt(20), big.NewInt(n)
+			val, v, ar, sp := r3c1Concrete(t, base.plan, f, a, b, projection)
+			expected, e := spec.Invoke(context.Background(), []string{a.String(), b.String()})
+			if e != nil || expected != val.String() {
+				t.Fatal("oracle", shape.name, n, e, expected, val)
+			}
+			count++
+			visits += v
+			arith += ar
+			proven += sp
+			t.Logf("CONCRETE %s n=%d static=%d/%d PCs=%d arithmetic=%d specialized=%d", shape.name, n, s.proved, s.total, v, ar, sp)
+		}
+	}
+	t.Logf("CONCRETE_TOTAL cases=%d visits=%d arithmetic=%d specialized=%d", count, visits, arith, proven)
+}
+
+func TestR3C2Concurrent(t *testing.T) {
+	src := r1Source("BESTOW -(a * 3 - 7) + b")
+	p, _ := r3c2Prep(t, src, r3c2Domain())
+	var wg sync.WaitGroup
+	for i := 0; i < 128; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			a := int64(i - 32)
+			if i%2 == 0 {
+				a += 10001
+			}
+			args := []string{strconv.FormatInt(a, 10), "1"}
+			got, e := p.Invoke(context.Background(), args)
+			want := strconv.FormatInt(8-3*a, 10)
+			if got != want || e != nil {
+				t.Errorf("shared invocation %d %q %v want %s", i, got, e, want)
+			}
+			if i < 32 {
+				q, s, e := r3c2Prepare(src, previewFile, "Compute", r3c2Domain())
+				if q == nil || s.proved != 4 || e != nil {
+					t.Errorf("concurrent prepare %+v %v", s, e)
+				}
+			}
+		}(i)
+	}
+	wg.Wait()
+	t.Log("CONCURRENT shared mixed invocation=128 independent prepare=32")
+}

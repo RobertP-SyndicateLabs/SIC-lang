@@ -1,0 +1,141 @@
+package compiler
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Independently check the actual numeric stream against the ordinary private
+// admitted source-bound plan and a finite invocation premise. No claims from
+// the supplier authorize execution unless checked for the same premise which
+// will be enforced at the invocation boundary.
+func r3c2VerifyProjection(p *r3bPrivate, domain []fcRange, c r3c1Certificate, ops []r3bRecord) (int, error) {
+	if p == nil || c.source != p.stream.Source || c.work != p.stream.Work {
+		return 0, fmt.Errorf("proof source/WORK identity")
+	}
+	if len(ops) != len(p.stream.Code) {
+		return 0, fmt.Errorf("projection length")
+	}
+	if err := fcVerify(p, domain, c.fact); err != nil {
+		return 0, err
+	}
+	count := 0
+	for pc, actual := range ops {
+		original := p.stream.Code[pc]
+		if actual == original {
+			continue
+		}
+		// Independently specify each authorized substitution.
+		var required uint16
+		switch actual.Kind {
+		case 24:
+			required = 14
+		case 25:
+			required = 15
+		case 26:
+			required = 16
+		case 27:
+			required = 17
+		default:
+			return 0, fmt.Errorf("projection opcode at %d", pc)
+		}
+		restored := actual
+		restored.Kind = required
+		if restored != original {
+			return 0, fmt.Errorf("projection exact fields at %d", pc)
+		}
+		state := c.fact.At[pc]
+		if state == nil {
+			return 0, fmt.Errorf("no reachable proof at %d", pc)
+		}
+		var x, y fcRange
+		n := len(state.Stack)
+		if required == 14 {
+			if n < 1 {
+				return 0, fmt.Errorf("missing unary operand at %d", pc)
+			}
+			x, y = state.Stack[n-1].R, fcPoint(0)
+		} else {
+			if n < 2 {
+				return 0, fmt.Errorf("missing binary operand at %d", pc)
+			}
+			x, y = state.Stack[n-2].R, state.Stack[n-1].R
+		}
+		if !x.finite() || !y.finite() || !fcMath(required, x, y).finite() {
+			return 0, fmt.Errorf("unproved exact operand/result at %d", pc)
+		}
+		count++
+	}
+	return count, nil
+}
+
+// The finite domain is a proposed private optimization hypothesis, not a
+// public input contract. If it cannot be checked, retain ordinary execution.
+func r3c2Install(p *r3bPrivate, proposed []fcRange, c r3c1Certificate, submitted []r3bRecord) (*r3c2Variant, int, error) {
+	if p == nil || p.r3c1Specialized || p.r3c2Conditional != nil || len(proposed) != int(p.stream.Parameters) {
+		return nil, 0, fmt.Errorf("conditional admission identity/arity")
+	}
+	domain := slices.Clone(proposed)
+	bounds := make([]r3c2Bound, len(domain))
+	for i, d := range domain {
+		if !d.valid() || !d.finite() {
+			return nil, 0, fmt.Errorf("conditional premise requires exact finite intervals")
+		}
+		bounds[i] = r3c2Bound{d.Lo, d.Hi}
+	}
+	// Copy the submitted representation before checking it; a mutable result
+	// owned by the producer can never become admitted execution storage.
+	ops := slices.Clone(submitted)
+	if n, err := r3c2VerifyProjection(p, domain, c, ops); err != nil || n == 0 {
+		return nil, n, err
+	} else {
+		// All other private metadata is the same independently verified
+		// immutable ordinary plan. Original operation records are retained
+		// for an unrestricted exact generic fallback.
+		specialized := *p
+		specialized.stream.Code = ops
+		specialized.r3c1Specialized = true
+		return &r3c2Variant{bounds, &specialized}, n, nil
+	}
+}
+
+func r3c2Prepare(source, file, work string, domain []fcRange) (*RunicPreview, r3c1Stats, error) {
+	p, err := PrepareRunicPreview(source, file, work)
+	if err != nil {
+		return nil, r3c1Stats{}, err
+	}
+	var s r3c1Stats
+	for _, op := range p.plan.stream.Code {
+		if op.Kind >= 14 && op.Kind <= 17 {
+			s.total++
+		}
+	}
+	// Private, caller-supplied research domain is copied. Not inferred from
+	// actual invocation data or any public SIC input constraint.
+	d := slices.Clone(domain)
+	for _, r := range d {
+		if !r.valid() || !r.finite() {
+			s.declined = "unknown/invalid finite premise"
+			return p, s, nil
+		}
+	}
+	fact, err := fcaSupply(p.plan, d)
+	if err != nil {
+		s.declined = err.Error()
+		return p, s, nil
+	}
+	c := r3c1Certificate{p.plan.stream.Source, p.plan.stream.Work, fact}
+	ops, err := r3c1Claim(p.plan, c)
+	if err != nil {
+		s.declined = err.Error()
+		return p, s, nil
+	}
+	v, n, err := r3c2Install(p.plan, d, c, ops)
+	if err != nil {
+		s.declined = err.Error()
+		return p, s, nil
+	}
+	s.proved = n
+	p.plan.r3c2Conditional = v
+	return p, s, nil
+}

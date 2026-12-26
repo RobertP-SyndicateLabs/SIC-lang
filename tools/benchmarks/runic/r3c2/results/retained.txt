@@ -1,0 +1,30 @@
+=== RUN   TestR3C2Retained
+MEMORY,counter,generic,0,128,6374.125,544,0
+MEMORY,counter,generic,1,128,6373.938,544,0
+MEMORY,counter,generic,2,128,6373.938,544,0
+MEMORY,counter,unconditional,0,128,6373.938,544,0
+MEMORY,counter,unconditional,1,128,6374.062,544,0
+MEMORY,counter,unconditional,2,128,6373.938,544,0
+MEMORY,counter,conditional,0,128,7190.062,1120,32
+MEMORY,counter,conditional,1,128,7189.938,1120,32
+MEMORY,counter,conditional,2,128,7189.938,1120,32
+MEMORY,nested,generic,0,128,19366.062,1920,0
+MEMORY,nested,generic,1,128,19366.062,1920,0
+MEMORY,nested,generic,2,128,19365.938,1920,0
+MEMORY,nested,unconditional,0,128,19365.938,2048,0
+MEMORY,nested,unconditional,1,128,19365.938,2048,0
+MEMORY,nested,unconditional,2,128,19366.062,2048,0
+MEMORY,nested,conditional,0,128,21654.062,3968,32
+MEMORY,nested,conditional,1,128,21654.062,3968,32
+MEMORY,nested,conditional,2,128,21654.062,3968,32
+MEMORY,dense,generic,0,128,18694.062,1808,0
+MEMORY,dense,generic,1,128,18694.062,1808,0
+MEMORY,dense,generic,2,128,18694.062,1808,0
+MEMORY,dense,unconditional,0,128,18694.062,2048,0
+MEMORY,dense,unconditional,1,128,18693.938,2048,0
+MEMORY,dense,unconditional,2,128,18694.062,2048,0
+MEMORY,dense,conditional,0,128,20982.062,3856,32
+MEMORY,dense,conditional,1,128,20982.062,3856,32
+MEMORY,dense,conditional,2,128,20981.938,3856,32
+--- PASS: TestR3C2Retained (1.18s)
+PASS

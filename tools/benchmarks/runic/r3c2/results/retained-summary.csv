@@ -1,0 +1,10 @@
+shape,lane,retained_heap_bytes,record_capacity_bytes,domain_capacity_bytes
+counter,generic,6373.938,544.0,0.0
+counter,unconditional,6373.938,544.0,0.0
+counter,conditional,7189.938,1120.0,32.0
+nested,generic,19366.062,1920.0,0.0
+nested,unconditional,19365.938,2048.0,0.0
+nested,conditional,21654.062,3968.0,32.0
+dense,generic,18694.062,1808.0,0.0
+dense,unconditional,18694.062,2048.0,0.0
+dense,conditional,20982.062,3856.0,32.0
