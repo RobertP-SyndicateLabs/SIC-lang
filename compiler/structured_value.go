@@ -3,6 +3,7 @@ package compiler
 import (
 	"errors"
 	"sort"
+	"strconv"
 	"unicode/utf8"
 )
 
@@ -41,6 +42,10 @@ func structuredMeasure(value sicValue) (depth, nodes, bytes int, err error) {
 	case valueVoid, valueBoolean:
 		return 1, 1, 0, nil
 	case valueInteger:
+		if value.i.large == nil {
+			var digits [20]byte // sign and all decimal digits of a signed int64
+			return 1, 1, len(strconv.AppendInt(digits[:0], value.i.small, 10)), nil
+		}
 		return 1, 1, len(value.i.String()), nil
 	case valueText:
 		if !utf8.ValidString(value.s) {
@@ -76,8 +81,16 @@ func valueFromCodex(fields []structuredField) (sicValue, error) {
 	if len(fields) >= structuredMaxNodes {
 		return sicValue{}, errStructuredLimit
 	}
+	return takeStructuredCodex(append([]structuredField(nil), fields...))
+}
+
+// takeStructuredCodex consumes an exclusively owned slice. The decoder
+// has never published or retained another alias for the slice it builds.
+func takeStructuredCodex(owned []structuredField) (sicValue, error) {
+	if len(owned) >= structuredMaxNodes {
+		return sicValue{}, errStructuredLimit
+	}
 	s := &structuredValue{depth: 1, nodes: 1}
-	owned := append([]structuredField(nil), fields...)
 	sort.Slice(owned, func(i, j int) bool { return owned[i].name < owned[j].name })
 	for i, field := range owned {
 		if !utf8.ValidString(field.name) || (i > 0 && owned[i-1].name == field.name) {
@@ -95,13 +108,21 @@ func valueFromLitany(items []sicValue) (sicValue, error) {
 	if len(items) >= structuredMaxNodes {
 		return sicValue{}, errStructuredLimit
 	}
+	return takeStructuredLitany(append([]sicValue(nil), items...))
+}
+
+// takeStructuredLitany consumes an exclusively owned slice.
+func takeStructuredLitany(items []sicValue) (sicValue, error) {
+	if len(items) >= structuredMaxNodes {
+		return sicValue{}, errStructuredLimit
+	}
 	s := &structuredValue{depth: 1, nodes: 1}
 	for _, item := range items {
 		if err := s.include(item, 0); err != nil {
 			return sicValue{}, err
 		}
 	}
-	s.items = append([]sicValue(nil), items...)
+	s.items = items
 	return sicValue{kind: valueLitany, structured: s}, nil
 }
 

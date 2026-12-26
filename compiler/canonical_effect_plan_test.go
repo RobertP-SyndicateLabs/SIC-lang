@@ -24,7 +24,7 @@ func TestCanonicalEffectSetPromotion(t *testing.T) {
 			[]canonical.Instruction{protectedProofMutation("b", canonical.IntegerExpression, "40")},
 		)
 		plan, ok := canonicalPlanProtectedConditional(instruction, frame)
-		if !ok || plan.cost != 3 || len(plan.destinations) != 2 {
+		if !ok || plan.cost != 3 || plan.destinationCount() != 2 {
 			t.Fatal("effect union or cost incorrect")
 		}
 		if captureSigilBinding(frame.sigils, "a") != a || captureSigilBinding(outer.sigils, "b") != b {
@@ -113,7 +113,7 @@ func TestCanonicalEffectSetDeduplicated(t *testing.T) {
 	frame, instruction := protectedEffectFixture(120)
 	storeSigilBinding(frame.sigils, "assessment", canonicalEntry(valueFromInt64(0)), false)
 	plan, ok := canonicalPlanProtectedConditional(instruction, frame)
-	if !ok || len(plan.destinations) != 1 || plan.cost != 5 {
+	if !ok || plan.destinationCount() != 1 || plan.cost != 5 {
 		t.Fatal("duplicate destination not consolidated")
 	}
 }
@@ -131,4 +131,43 @@ CEASE DISCERN
 SAY: assessment
 SAY: contingency
 `), sicRedacted+"\n"+sicRedacted+"\n")
+}
+
+func TestCanonicalEffectSetInlineAndOrderedSpill(t *testing.T) {
+	tab := newSigilTable()
+	var plan canonicalProtectedEffectPlan
+	if plan.destinationCount() != 0 || !plan.promote() {
+		t.Fatal("empty plan behavior changed")
+	}
+
+	add := func(name string, value int64) canonicalEffectDestination {
+		storeSigilBinding(tab, name, canonicalEntry(valueFromInt64(value)), false)
+		d := canonicalEffectDestination{tab, name}
+		if !plan.remember(d, captureSigilBinding(tab, name)) {
+			t.Fatal("fresh destination rejected")
+		}
+		return d
+	}
+
+	a := add("a", 1)
+	if plan.destinationCount() != 1 || plan.indices != nil || len(plan.rest) != 0 ||
+		!plan.remember(a, captureSigilBinding(tab, "a")) {
+		t.Fatal("duplicate sole destination must stay inline")
+	}
+	b, c := add("b", 2), add("c", 3)
+	if plan.destinationCount() != 3 || plan.first.destination != a ||
+		plan.rest[0].destination != b || plan.rest[1].destination != c ||
+		!plan.remember(b, captureSigilBinding(tab, "b")) {
+		t.Fatal("spilled plans must retain first-seen order and deduplicate")
+	}
+
+	storeSigilBinding(tab, "c", canonicalEntry(valueFromInt64(4)), false)
+	if plan.remember(c, captureSigilBinding(tab, "c")) || plan.promote() {
+		t.Fatal("stale spilled predecessor was accepted")
+	}
+	for _, name := range []string{"a", "b", "c"} {
+		if captureSigilBinding(tab, name).hadInvisible {
+			t.Fatal("publication occurred before every predecessor was checked")
+		}
+	}
 }

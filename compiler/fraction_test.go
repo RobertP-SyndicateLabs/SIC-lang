@@ -3,6 +3,7 @@ package compiler
 import (
 	"errors"
 	"math/big"
+	"math/rand"
 	"testing"
 )
 
@@ -101,4 +102,61 @@ func TestExactFractionResourceCeiling(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireFraction(t, cancelled, "1/1")
+}
+
+func TestCompactFractionMatchesBigRat(t *testing.T) {
+	const bound = 1<<31 - 1
+	type raw struct{ n, d int64 }
+	edges := []raw{
+		{0, -9}, {1, 1}, {-1, 1}, {1, -1}, {bound, bound - 1},
+		{-bound, bound - 1}, {bound - 2, bound}, {bound - 1, -bound},
+		{bound + 1, bound}, {1, bound + 1}, {-1 << 63, 3},
+		{1, -1 << 63}, {1<<63 - 1, 3}, {-1 << 63, -1},
+	}
+	construct := func(x raw) (*big.Rat, sicFraction) {
+		t.Helper()
+		want := new(big.Rat).SetFrac(big.NewInt(x.n), big.NewInt(x.d))
+		got := fractionFixture(t, x.n, x.d)
+		requireFraction(t, got, want.Num().String()+"/"+want.Denom().String())
+		return want, got
+	}
+	check := func(x, y raw) {
+		t.Helper()
+		a, va := construct(x)
+		b, vb := construct(y)
+		if got, err := va.compare(vb); err != nil || got != a.Cmp(b) {
+			t.Fatalf("compare %v, %v: got %d, %v", x, y, got, err)
+		}
+		for op, compute := range map[fractionOperation]func(*big.Rat, *big.Rat, *big.Rat) *big.Rat{
+			fractionAdd:      (*big.Rat).Add,
+			fractionSubtract: (*big.Rat).Sub,
+			fractionMultiply: (*big.Rat).Mul,
+			fractionDivide:   (*big.Rat).Quo,
+		} {
+			got, err := va.arithmetic(vb, op)
+			if op == fractionDivide && y.n == 0 {
+				if !errors.Is(err, errFractionZeroDivisor) {
+					t.Fatalf("zero divisor: got %v", err)
+				}
+				continue
+			}
+			if err != nil {
+				t.Fatalf("arithmetic %d %v, %v: %v", op, x, y, err)
+			}
+			want := compute(new(big.Rat), a, b)
+			requireFraction(t, got, want.Num().String()+"/"+want.Denom().String())
+		}
+	}
+	for _, x := range edges {
+		for _, y := range edges {
+			check(x, y)
+		}
+	}
+	r := rand.New(rand.NewSource(90417))
+	draw := func() raw {
+		return raw{r.Int63n(2*bound+1) - bound, r.Int63n(bound) + 1}
+	}
+	for i := 0; i < 1000; i++ {
+		check(draw(), draw())
+	}
 }

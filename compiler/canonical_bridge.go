@@ -74,7 +74,7 @@ func newCanonicalFrame(
 ) *canonicalFrame {
 	return &canonicalFrame{
 		parent: parent,
-		sigils: newSigilTable(),
+		sigils: newLazySigilTable(),
 	}
 }
 
@@ -168,6 +168,7 @@ func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
 type canonicalResult = executionOutcome
 
 type canonicalExecutor struct {
+	ownsCheckedTree         bool
 	altarOwner              *CanonicalAltarService
 	lifetime                executionLifetime
 	boundedSteps            bool
@@ -237,11 +238,12 @@ func executeCanonicalWithOwner(
 	}
 
 	executor := &canonicalExecutor{
-		altarOwner: owner,
-		lifetime:   lifetime,
-		name:       name,
-		output:     output,
-		works:      make(map[string]*canonical.Undertaking),
+		ownsCheckedTree: true, // Check above returns a fresh tree, never exposed by this entry point.
+		altarOwner:      owner,
+		lifetime:        lifetime,
+		name:            name,
+		output:          output,
+		works:           make(map[string]*canonical.Undertaking),
 	}
 
 	for i := range manuscript.Works {
@@ -506,7 +508,7 @@ func (e *canonicalExecutor) invokeWithContext(
 
 	incomingControl := e.controlObservation
 	localConvergence := observationWorkConverges(work)
-	frame := newCanonicalFrame(nil)
+	frame := newCanonicalInvocationFrame(work, arguments)
 	if broad {
 		e.realizeBroadDependencies(frame, caller, work.RequiredContext, span)
 	}
@@ -842,8 +844,8 @@ func (e *canonicalExecutor) instruction(
 			}
 		}
 
-		var arguments []canonicalArgument
-
+		var inlineArguments [4]canonicalArgument
+		arguments := inlineArguments[:0]
 		for _, argument := range instruction.Arguments {
 			arguments = append(arguments, e.evaluateOutcome(argument, frame))
 		}
@@ -1106,6 +1108,9 @@ func (e *canonicalExecutor) instruction(
 	case canonical.Iteration:
 		incoming := e.controlObservation
 		converges := observationPassageConverges(instruction.Body)
+		needsFrame := canonicalLoopNeedsFrame(instruction.Body)
+		compactCapture := needsFrame && canonicalCompactCaptureLoop(instruction.Body)
+		privateReads := e.ownsCheckedTree && needsFrame && !compactCapture && privateIterationBody(instruction.Body)
 		for {
 			// Empty bodies cannot bypass the step guard.
 			e.tick(instruction.Span)
@@ -1128,7 +1133,7 @@ func (e *canonicalExecutor) instruction(
 
 			result := e.passage(
 				instruction.Body,
-				newCanonicalFrame(frame),
+				privateIterationStorage(frame, needsFrame, compactCapture, privateReads),
 			)
 
 			if result.returned {
@@ -1473,15 +1478,15 @@ func (e *canonicalExecutor) expressionValueCore(
 
 	case canonical.ReferenceExpression:
 		for current := frame; current != nil; current = current.parent {
-			binding := captureSigilBinding(current.sigils, expression.Value)
-			if !binding.existed {
+			entry, exists, protected := readSigilBinding(current.sigils, expression.Value)
+			if !exists {
 				continue
 			}
-			if binding.entry.canonical == nil {
+			if entry.canonical == nil {
 				break
 			}
-			*tainted = *tainted || binding.hadInvisible
-			return *binding.entry.canonical
+			*tainted = *tainted || protected
+			return *entry.canonical
 		}
 
 		e.fail("C1-R004", expression.Span, fmt.Errorf("unbound or invalid typed SIGIL"))

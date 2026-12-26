@@ -27,13 +27,13 @@ func canonicalProtectedDependency(
 	switch expression.Kind {
 	case canonical.ReferenceExpression:
 		for current := frame; current != nil; current = current.parent {
-			binding := captureSigilBinding(
+			_, exists, protected := readSigilBinding(
 				current.sigils,
 				expression.Value,
 			)
 
-			if binding.existed {
-				return binding.hadInvisible
+			if exists {
+				return protected
 			}
 		}
 

@@ -804,7 +804,13 @@ func (v *semanticValidator) integerLiteral(e *Expression) {
 	}
 }
 
-func (v *semanticValidator) expression(
+func (v *semanticValidator) expression(e *Expression, scope *bindingScope, depth int) string {
+	kind := v.validateExpression(e, scope, depth)
+	annotateConsequenceRoute(e)
+	return kind
+}
+
+func (v *semanticValidator) validateExpression(
 	e *Expression,
 	scope *bindingScope,
 	depth int,
@@ -1016,6 +1022,9 @@ func (v *semanticValidator) expression(
 		case OpAnd, OpOr:
 			v.requireType(left, "BOOLEAN", e.Left.Span)
 			v.requireType(right, "BOOLEAN", e.Right.Span)
+			if depth == 0 {
+				prepareGuardPlan(e)
+			}
 			return "BOOLEAN"
 		}
 	}
