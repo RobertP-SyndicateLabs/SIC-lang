@@ -1,0 +1,47 @@
+=== RUN   TestR3C1SourceFacts
+    r3c1_qualification_test.go:118: expected precisely the four bounded operations: {total:7 proved:5 declined:}
+--- FAIL: TestR3C1SourceFacts (0.00s)
+=== RUN   TestR3C1RefusalAndInvalidation
+    r3c1_qualification_test.go:193: REFUSAL_INVALIDATION fingerprints+API=1464
+--- PASS: TestR3C1RefusalAndInvalidation (0.90s)
+=== RUN   TestR3C1Adversarial
+    r3c1_qualification_test.go:212: valid proof 5 <nil>
+--- FAIL: TestR3C1Adversarial (0.00s)
+=== RUN   TestR3C1Concurrent
+    r3c1_qualification_test.go:358: concurrent prepare 15 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 16 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 3 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 26 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 28 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 5 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 25 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 20 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 21 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 29 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 6 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 30 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 18 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 7 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 9 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 2 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 8 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 17 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 1 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 4 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 19 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 11 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 12 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 10 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 22 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 14 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 23 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 0 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 27 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 13 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 31 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:358: concurrent prepare 24 <nil> {total:7 proved:5 declined:}
+    r3c1_qualification_test.go:364: CONCURRENT 128 shared invocations; 32 independent proof preparations
+--- FAIL: TestR3C1Concurrent (0.01s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.910s
+FAIL

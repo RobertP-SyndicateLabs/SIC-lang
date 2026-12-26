@@ -1,0 +1,2 @@
+SCRATCH_DIAGNOSTIC_RECONCILIATION: 53 identical identities/families; exactly one additional C1-R018 source reference; meanings and recovery rules unchanged
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.100s

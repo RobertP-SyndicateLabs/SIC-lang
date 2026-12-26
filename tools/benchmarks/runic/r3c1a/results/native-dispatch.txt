@@ -1,0 +1,61 @@
+  r3c1_evaluator.go:65		0x756cb4		4989e0			MOVQ SP, R8														
+  r3c1_evaluator.go:65		0x756cb7		450f107500		MOVUPS 0(R13), X14													
+  r3c1_evaluator.go:65		0x756cbc		450f1130		MOVUPS X14, 0(R8)													
+  r3c1_evaluator.go:65		0x756cc0		450f107510		MOVUPS 0x10(R13), X14													
+  r3c1_evaluator.go:65		0x756cc5		450f117010		MOVUPS X14, 0x10(R8)													
+  r3c1_evaluator.go:65		0x756cca		450f107520		MOVUPS 0x20(R13), X14													
+  r3c1_evaluator.go:65		0x756ccf		450f117020		MOVUPS X14, 0x20(R8)													
+  r3c1_evaluator.go:65		0x756cd4		48f7da			NEGQ DX															
+  r3c1_evaluator.go:65		0x756cd7		4889d8			MOVQ BX, AX														
+  r3c1_evaluator.go:65		0x756cda		4889d3			MOVQ DX, BX														
+  r3c1_evaluator.go:65		0x756cdd		31c9			XORL CX, CX														
+  r3c1_evaluator.go:65		0x756cdf		31ff			XORL DI, DI														
+  r3c1_evaluator.go:65		0x756ce1		31f6			XORL SI, SI														
+  r3c1_evaluator.go:65		0x756ce3		e81885fdff		CALL github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).integerResult(SB)				
+  r3c1_evaluator.go:65		0x756ce8		488d942438010000	LEAQ 0x138(SP), DX													
+  r3c1_evaluator.go:65		0x756cf0		4c8d442430		LEAQ 0x30(SP), R8													
+  r3c1_evaluator.go:65		0x756cf5		450f1030		MOVUPS 0(R8), X14													
+  r3c1_evaluator.go:65		0x756cf9		440f1132		MOVUPS X14, 0(DX)													
+  r3c1_evaluator.go:65		0x756cfd		450f107010		MOVUPS 0x10(R8), X14													
+  r3c1_evaluator.go:65		0x756d02		440f117210		MOVUPS X14, 0x10(DX)													
+  r3c1_evaluator.go:65		0x756d07		450f107020		MOVUPS 0x20(R8), X14													
+  r3c1_evaluator.go:65		0x756d0c		440f117220		MOVUPS X14, 0x20(DX)													
+  r3c1_evaluator.go:65		0x756d11		450f107030		MOVUPS 0x30(R8), X14													
+  r3c1_evaluator.go:65		0x756d16		440f117230		MOVUPS X14, 0x30(DX)													
+  r3c1_evaluator.go:65		0x756d1b		450f107040		MOVUPS 0x40(R8), X14													
+  r3c1_evaluator.go:65		0x756d20		440f117240		MOVUPS X14, 0x40(DX)													
+  r3c1_evaluator.go:65		0x756d25		488b942458010000	MOVQ 0x158(SP), DX													
+  r3c1_evaluator.go:65		0x756d2d		4c8b842450010000	MOVQ 0x150(SP), R8													
+  r3c1_evaluator.go:65		0x756d35		488b9c24c0000000	MOVQ 0xc0(SP), BX													
+  r3c1_evaluator.go:65		0x756d3d		488b8c24c8000000	MOVQ 0xc8(SP), CX													
+  r3c1_evaluator.go:65		0x756d45		4839cb			CMPQ BX, CX														
+  r3c1_evaluator.go:65		0x756d48		770a			JA 0x756d54														
+  r3c1_evaluator.go:65		0x756d4a		488b842400020000	MOVQ 0x200(SP), AX													
+  r3c1_evaluator.go:65		0x756d52		eb39			JMP 0x756d8d														
+  r3c1_evaluator.go:65		0x756d54		4889942438020000	MOVQ DX, 0x238(SP)													
+  r3c1_evaluator.go:65		0x756d5c		4c89842420010000	MOVQ R8, 0x120(SP)													
+  r3c1_evaluator.go:65		0x756d64		488b842400020000	MOVQ 0x200(SP), AX													
+  r3c1_evaluator.go:65		0x756d6c		bf01000000		MOVL $0x1, DI														
+  r3c1_evaluator.go:65		0x756d71		488d35a8282d00		LEAQ 0x2d28a8(IP), SI													
+  r3c1_evaluator.go:65		0x756d78		e8a367d3ff		CALL runtime.growslice(SB)												
+  r3c1_evaluator.go:65		0x756d7d		488b942438020000	MOVQ 0x238(SP), DX													
+  r3c1_evaluator.go:65		0x756d85		4c8b842420010000	MOVQ 0x120(SP), R8													
+  r3c1_evaluator.go:65		0x756d8d		4c8d63ff		LEAQ -0x1(BX), R12													
+  r3c1_evaluator.go:65		0x756d91		49c1e404		SHLQ $0x4, R12														
+  r3c1_evaluator.go:65		0x756d95		4e890420		MOVQ R8, 0(AX)(R12*1)													
+  r3c1_evaluator.go:65		0x756d99		833d50b27d0000		CMPL runtime.writeBarrier(SB), $0x0											
+  r3c1_evaluator.go:65		0x756da0		7411			JE 0x756db3														
+  r3c1_evaluator.go:65		0x756da2		4e8b6c2008		MOVQ 0x8(AX)(R12*1), R13												
+  r3c1_evaluator.go:65		0x756da7		e854bcd3ff		CALL runtime.gcWriteBarrier2(SB)											
+  r3c1_evaluator.go:65		0x756dac		498913			MOVQ DX, 0(R11)														
+  r3c1_evaluator.go:65		0x756daf		4d896b08		MOVQ R13, 0x8(R11)													
+  r3c1_evaluator.go:65		0x756db3		4a89542008		MOVQ DX, 0x8(AX)(R12*1)													
+  r3c1_evaluator.go:65		0x756e00		e9c7f4ffff		JMP 0x7562cc														
+  r3c1_evaluator.go:76		0x757171		4a8d0406		LEAQ 0(SI)(R8*1), AX													
+  r3c1_evaluator.go:76		0x757175		31d2			XORL DX, DX														
+  r3c1_evaluator.go:76		0x757177		31f6			XORL SI, SI														
+  r3c1_evaluator.go:76		0x757179		4531c0			XORL R8, R8														
+  r3c1_evaluator.go:76		0x75717c		eb1d			JMP 0x75719b														
+  r3c1_evaluator.go:78		0x75717e		4c29c6			SUBQ R8, SI														
+  r3c1_evaluator.go:78		0x75718b		eb0e			JMP 0x75719b														
+  r3c1_evaluator.go:80		0x75718d		490faff0		IMULQ R8, SI														

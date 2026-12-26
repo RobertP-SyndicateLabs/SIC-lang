@@ -1,0 +1,7 @@
+Sat Dec 26 18:04:32 UTC 2026
+Linux db80d9b60c0b 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+CPUs: 0 1 PGO off
+model name	: AMD EPYC 9V74 80-Core Processor
+e637c68437b4eceffbc8604ea4c337e72722799d0ca79226afb0524150b1cab5  /tmp/r3c1a/research.test
+a1cc578c53dc20912c418e26d2e23f09cc4b46cc07322dd5e414da56d2b2de69  /tmp/r3c1a/focus.test

@@ -1,0 +1,31 @@
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -554,7 +554,11 @@
+ 			if work != e.runicPreview.work {
+ 				panic("Runic preview unexpected WORK")
+ 			}
+-			result = e.runicPreview.executePC(e, frame)
++			if e.runicPreview.r3c1Specialized {
++				result = e.runicPreview.executeR3c1(e, frame)
++			} else {
++				result = e.runicPreview.executePC(e, frame)
++			}
+ 		} else {
+ 			result = e.passage(work.Body, frame)
+ 		}
+--- a/compiler/runic_preview_codec.go
++++ b/compiler/runic_preview_codec.go
+@@ -25,9 +25,10 @@
+ // Ownership root for eventual research execution. No original/decoded plan
+ // or submitted slices retained. There are no exported field/view APIs.
+ type r3bPrivate struct {
+-	stream     r3bStream
+-	manuscript *canonical.Manuscript
+-	work       *canonical.Undertaking
++	r3c1Specialized bool // research-only admitted projection
++	stream          r3bStream
++	manuscript      *canonical.Manuscript
++	work            *canonical.Undertaking
+ }
+ type r3bFormatError struct{ reason string }
+ 

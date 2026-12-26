@@ -1,0 +1,159 @@
+package compiler
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Research-only authority. No range premise is accepted from a caller.
+// All parameters start at mathematical top; only source facts may specialize.
+type r3c1Certificate struct {
+	source [32]byte
+	work   string
+	fact   fcCert
+}
+type r3c1Stats struct {
+	total, proved int
+	declined      string
+}
+
+func r3c1Unrestricted(p *r3bPrivate) []fcRange {
+	domain := make([]fcRange, p.stream.Parameters)
+	for i := range domain {
+		domain[i] = fcTop()
+	}
+	return domain
+}
+func r3c1Claim(p *r3bPrivate, c r3c1Certificate) ([]r3bRecord, error) {
+	if len(c.fact.At) != len(p.stream.Code)+1 {
+		return nil, fmt.Errorf("proof dimensions")
+	}
+	ops := slices.Clone(p.stream.Code)
+	for pc, op := range ops {
+		if op.Kind < 14 || op.Kind > 17 {
+			continue
+		}
+		state := c.fact.At[pc]
+		if state == nil {
+			continue
+		}
+		n := len(state.Stack)
+		if n == 0 {
+			continue
+		}
+		a, b := state.Stack[n-1].R, fcPoint(0)
+		if op.Kind != 14 {
+			if n < 2 {
+				continue
+			}
+			a, b = state.Stack[n-2].R, a
+		}
+		if a.finite() && b.finite() && fcSupplyArithmetic(op.Kind, a, b).finite() {
+			ops[pc].Kind = op.Kind + 10 // 24..27 are private research opcodes only
+		}
+	}
+	return ops, nil
+}
+
+// Independently check the actual executable records, not the supplier's
+// mask. The original private stream was source-verified before projection.
+// The original record and every other field must match. The proof checker
+// re-establishes all successor obligations under an independently imposed
+// unrestricted input domain; the actual rewritten arithmetic recipe is
+// individually justified by exact mathematical endpoint operations.
+func r3c1VerifyProjection(p *r3bPrivate, c r3c1Certificate, ops []r3bRecord) (int, error) {
+	if p == nil || c.source != p.stream.Source || c.work != p.stream.Work {
+		return 0, fmt.Errorf("proof source/WORK identity")
+	}
+	if len(ops) != len(p.stream.Code) {
+		return 0, fmt.Errorf("projection length")
+	}
+	if err := fcVerify(p, r3c1Unrestricted(p), c.fact); err != nil {
+		return 0, err
+	}
+	count := 0
+	for pc, actual := range ops {
+		original := p.stream.Code[pc]
+		if actual == original {
+			continue
+		}
+		// Independently specify each authorized substitution.
+		var required uint16
+		switch actual.Kind {
+		case 24:
+			required = 14
+		case 25:
+			required = 15
+		case 26:
+			required = 16
+		case 27:
+			required = 17
+		default:
+			return 0, fmt.Errorf("projection opcode at %d", pc)
+		}
+		restored := actual
+		restored.Kind = required
+		if restored != original {
+			return 0, fmt.Errorf("projection exact fields at %d", pc)
+		}
+		state := c.fact.At[pc]
+		if state == nil {
+			return 0, fmt.Errorf("no reachable proof at %d", pc)
+		}
+		var x, y fcRange
+		n := len(state.Stack)
+		if required == 14 {
+			if n < 1 {
+				return 0, fmt.Errorf("missing unary operand at %d", pc)
+			}
+			x, y = state.Stack[n-1].R, fcPoint(0)
+		} else {
+			if n < 2 {
+				return 0, fmt.Errorf("missing binary operand at %d", pc)
+			}
+			x, y = state.Stack[n-2].R, state.Stack[n-1].R
+		}
+		if !x.finite() || !y.finite() || !fcMath(required, x, y).finite() {
+			return 0, fmt.Errorf("unproved exact operand/result at %d", pc)
+		}
+		count++
+	}
+	return count, nil
+}
+
+// Caller obtains no certificate or mutable plan. Only this private,
+// pre-effect constructor can install the new numeric stream. No original
+// execution record stream or proof graph is retained by the candidate.
+// A declined proof uses the unchanged ordinary executor; no input refusal
+// or post-effect fallback follows from absent proof.
+func r3c1Prepare(source, file, work string) (*RunicPreview, r3c1Stats, error) {
+	p, err := PrepareRunicPreview(source, file, work)
+	if err != nil {
+		return nil, r3c1Stats{}, err
+	}
+	var s r3c1Stats
+	for _, op := range p.plan.stream.Code {
+		if op.Kind >= 14 && op.Kind <= 17 {
+			s.total++
+		}
+	}
+	fact, err := fcaSupply(p.plan, r3c1Unrestricted(p.plan))
+	if err != nil {
+		s.declined = err.Error()
+		return p, s, nil
+	}
+	c := r3c1Certificate{p.plan.stream.Source, p.plan.stream.Work, fact}
+	ops, err := r3c1Claim(p.plan, c)
+	if err == nil {
+		s.proved, err = r3c1VerifyProjection(p.plan, c, ops)
+	}
+	if err != nil {
+		s.declined = err.Error()
+		return p, s, nil
+	}
+	if s.proved > 0 {
+		p.plan.stream.Code = ops
+		p.plan.r3c1Specialized = true
+	}
+	return p, s, nil
+}
