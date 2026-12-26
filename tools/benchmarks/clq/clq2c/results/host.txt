@@ -1,0 +1,7 @@
+Linux x86_64
+go version go1.26.4 linux/amd64
+Python 3.12.16
+v24.24.0
+gcc (Debian 14.2.0-19) 14.2.0
+g++ (Debian 14.2.0-19) 14.2.0
+model name	: AMD EPYC 9V74 80-Core Processor

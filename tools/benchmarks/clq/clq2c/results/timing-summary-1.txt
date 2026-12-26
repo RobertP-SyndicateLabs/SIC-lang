@@ -1,0 +1,255 @@
+Raw 2736 retained 2432
+
+ ceiling 0 full 15 0
+ns median: canonical 7516.1, pc 5842.1, pc-placebo 6159.9, python-direct 5207.7, go 4085.0, node 3256.8, c 1778.5, cpp 1835.8
+canonical/PC latency median 1.382 (session 1.438/1.206); PC wins 14/16
+pc-placebo/PC latency median 1.038 (session 1.138/0.912); PC wins 8/16
+python-direct/PC latency median 0.932 (session 0.925/0.940); PC wins 4/16
+go/PC latency median 0.766 (session 0.739/0.766); PC wins 1/16
+node/PC latency median 0.580 (session 0.567/0.635); PC wins 1/16
+c/PC latency median 0.317 (session 0.343/0.302); PC wins 0/16
+cpp/PC latency median 0.338 (session 0.340/0.337); PC wins 0/16
+canonical median B/op 10312.0 allocs/op 11.0
+pc median B/op 10296.0 allocs/op 12.0
+pc-placebo median B/op 10296.0 allocs/op 12.0
+go median B/op 19232.0 allocs/op 3.0
+
+ ceiling 512 full 4111 0
+ns median: canonical 397025.9, pc 116890.8, pc-placebo 115228.7, python-direct 249800.9, go 19854.5, node 6029.1, c 2850.5, cpp 3178.6
+canonical/PC latency median 3.417 (session 3.424/3.417); PC wins 15/16
+pc-placebo/PC latency median 0.979 (session 0.970/0.987); PC wins 6/16
+python-direct/PC latency median 2.123 (session 2.123/2.075); PC wins 15/16
+go/PC latency median 0.170 (session 0.167/0.173); PC wins 0/16
+node/PC latency median 0.051 (session 0.051/0.052); PC wins 0/16
+c/PC latency median 0.024 (session 0.024/0.024); PC wins 0/16
+cpp/PC latency median 0.027 (session 0.027/0.027); PC wins 0/16
+canonical median B/op 51272.0 allocs/op 523.0
+pc median B/op 10296.0 allocs/op 12.0
+pc-placebo median B/op 10296.0 allocs/op 12.0
+go median B/op 19232.0 allocs/op 3.0
+
+ ceiling 10000 full 80015 0
+ns median: canonical 6996378.8, pc 2164552.2, pc-placebo 2106351.7, python-direct 6264119.6, go 305627.0, node 57432.7, c 21955.2, cpp 29943.5
+canonical/PC latency median 3.232 (session 2.955/3.252); PC wins 16/16
+pc-placebo/PC latency median 0.970 (session 0.911/0.988); PC wins 7/16
+python-direct/PC latency median 2.717 (session 2.595/2.764); PC wins 16/16
+go/PC latency median 0.133 (session 0.134/0.133); PC wins 0/16
+node/PC latency median 0.026 (session 0.023/0.027); PC wins 0/16
+c/PC latency median 0.010 (session 0.009/0.011); PC wins 0/16
+cpp/PC latency median 0.014 (session 0.013/0.014); PC wins 0/16
+canonical median B/op 810314.0 allocs/op 10011.0
+pc median B/op 10296.0 allocs/op 12.0
+pc-placebo median B/op 10296.0 allocs/op 12.0
+go median B/op 19232.0 allocs/op 3.0
+
+ ledger 0 full 9 0
+ns median: canonical 1907.6, pc 1547.2, pc-placebo 1545.4, python-direct 824.1, go 150.1, node 41.0, c 11.2, cpp 13.5
+canonical/PC latency median 1.192 (session 1.145/1.221); PC wins 14/16
+pc-placebo/PC latency median 0.934 (session 0.884/1.040); PC wins 5/16
+python-direct/PC latency median 0.542 (session 0.538/0.558); PC wins 0/16
+go/PC latency median 0.100 (session 0.080/0.106); PC wins 0/16
+node/PC latency median 0.027 (session 0.029/0.027); PC wins 0/16
+c/PC latency median 0.007 (session 0.006/0.007); PC wins 0/16
+cpp/PC latency median 0.009 (session 0.008/0.010); PC wins 0/16
+canonical median B/op 608.0 allocs/op 6.0
+pc median B/op 672.0 allocs/op 8.0
+pc-placebo median B/op 672.0 allocs/op 8.0
+go median B/op 288.0 allocs/op 1.0
+
+ ledger 512 full 6153 0
+ns median: canonical 768847.3, pc 200251.9, pc-placebo 184343.7, python-direct 503868.3, go 25321.9, node 5077.9, c 1812.0, cpp 2724.8
+canonical/PC latency median 3.800 (session 4.315/3.720); PC wins 16/16
+pc-placebo/PC latency median 1.013 (session 1.134/0.992); PC wins 8/16
+python-direct/PC latency median 2.480 (session 2.335/2.613); PC wins 16/16
+go/PC latency median 0.136 (session 0.128/0.147); PC wins 0/16
+node/PC latency median 0.027 (session 0.028/0.026); PC wins 0/16
+c/PC latency median 0.009 (session 0.009/0.010); PC wins 0/16
+cpp/PC latency median 0.014 (session 0.013/0.015); PC wins 0/16
+canonical median B/op 82528.0 allocs/op 1030.0
+pc median B/op 672.0 allocs/op 8.0
+pc-placebo median B/op 672.0 allocs/op 8.0
+go median B/op 288.0 allocs/op 1.0
+
+ ledger 512 late-cancel 6153 9229
+ns median: canonical 732186.2, pc 195274.6, pc-placebo 186887.3, python-direct 599746.8, go 24614.9, node 9487.7, c 3637.7, cpp 3682.1
+canonical/PC latency median 3.758 (session 4.278/3.308); PC wins 16/16
+pc-placebo/PC latency median 0.995 (session 1.115/0.915); PC wins 8/16
+python-direct/PC latency median 3.097 (session 3.097/3.144); PC wins 16/16
+go/PC latency median 0.133 (session 0.144/0.127); PC wins 0/16
+node/PC latency median 0.052 (session 0.053/0.050); PC wins 0/16
+c/PC latency median 0.019 (session 0.019/0.018); PC wins 0/16
+cpp/PC latency median 0.019 (session 0.019/0.018); PC wins 0/16
+canonical median B/op 82640.0 allocs/op 1031.0
+pc median B/op 784.0 allocs/op 9.0
+pc-placebo median B/op 784.0 allocs/op 9.0
+go median B/op 288.0 allocs/op 1.0
+
+ ledger 512 competing 3076 4615
+ns median: canonical 324436.0, pc 87459.9, pc-placebo 92858.9, python-direct 276911.3, go 13430.3, node 4936.7, c 1656.7, cpp 1623.6
+canonical/PC latency median 3.783 (session 3.603/3.860); PC wins 16/16
+pc-placebo/PC latency median 1.018 (session 1.009/1.018); PC wins 9/16
+python-direct/PC latency median 3.001 (session 2.818/3.219); PC wins 16/16
+go/PC latency median 0.142 (session 0.140/0.142); PC wins 0/16
+node/PC latency median 0.053 (session 0.053/0.056); PC wins 0/16
+c/PC latency median 0.019 (session 0.017/0.019); PC wins 0/16
+cpp/PC latency median 0.018 (session 0.019/0.018); PC wins 0/16
+canonical median B/op 41680.0 allocs/op 519.0
+pc median B/op 784.0 allocs/op 9.0
+pc-placebo median B/op 784.0 allocs/op 9.0
+go median B/op 288.0 allocs/op 1.0
+
+ ledger 10000 full 120009 0
+ns median: canonical 11515659.8, pc 3081474.6, pc-placebo 3195824.4, python-direct 8159974.4, go 427954.0, node 81669.5, c 30496.2, cpp 48154.4
+canonical/PC latency median 3.669 (session 3.773/3.573); PC wins 16/16
+pc-placebo/PC latency median 1.014 (session 1.017/1.014); PC wins 10/16
+python-direct/PC latency median 2.600 (session 2.605/2.600); PC wins 16/16
+go/PC latency median 0.144 (session 0.136/0.148); PC wins 0/16
+node/PC latency median 0.028 (session 0.028/0.029); PC wins 0/16
+c/PC latency median 0.010 (session 0.010/0.011); PC wins 0/16
+cpp/PC latency median 0.016 (session 0.016/0.016); PC wins 0/16
+canonical median B/op 1600608.0 allocs/op 20006.0
+pc median B/op 672.0 allocs/op 8.0
+pc-placebo median B/op 672.0 allocs/op 8.0
+go median B/op 288.0 allocs/op 1.0
+
+ promotion 0 full 9 0
+ns median: canonical 1813.3, pc 1528.7, pc-placebo 1437.8, python-direct 842.0, go 136.2, node 37.2, c 16.5, cpp 15.9
+canonical/PC latency median 1.245 (session 1.240/1.245); PC wins 14/16
+pc-placebo/PC latency median 0.995 (session 1.033/0.932); PC wins 8/16
+python-direct/PC latency median 0.555 (session 0.592/0.495); PC wins 1/16
+go/PC latency median 0.093 (session 0.095/0.090); PC wins 0/16
+node/PC latency median 0.026 (session 0.027/0.025); PC wins 0/16
+c/PC latency median 0.011 (session 0.011/0.010); PC wins 0/16
+cpp/PC latency median 0.010 (session 0.012/0.010); PC wins 0/16
+canonical median B/op 608.0 allocs/op 6.0
+pc median B/op 672.0 allocs/op 8.0
+pc-placebo median B/op 672.0 allocs/op 8.0
+go median B/op 288.0 allocs/op 1.0
+
+ promotion 512 full 8201 0
+ns median: canonical 999137.2, pc 355783.0, pc-placebo 341738.8, python-direct 534855.5, go 47276.8, node 37097.5, c 11185.7, cpp 11614.2
+canonical/PC latency median 2.799 (session 3.022/2.730); PC wins 16/16
+pc-placebo/PC latency median 0.945 (session 0.979/0.926); PC wins 6/16
+python-direct/PC latency median 1.545 (session 1.501/1.582); PC wins 16/16
+go/PC latency median 0.136 (session 0.132/0.138); PC wins 0/16
+node/PC latency median 0.104 (session 0.100/0.107); PC wins 0/16
+c/PC latency median 0.032 (session 0.030/0.034); PC wins 0/16
+cpp/PC latency median 0.033 (session 0.031/0.035); PC wins 0/16
+canonical median B/op 197216.0 allocs/op 5126.0
+pc median B/op 74400.0 allocs/op 3592.0
+pc-placebo median B/op 74400.0 allocs/op 3592.0
+go median B/op 344.0 allocs/op 3.0
+
+ promotion 10000 full 160009 0
+ns median: canonical 17229851.0, pc 6171584.4, pc-placebo 6171999.9, python-direct 11043251.0, go 858655.4, node 732417.0, c 214990.1, cpp 225513.2
+canonical/PC latency median 2.956 (session 2.982/2.860); PC wins 16/16
+pc-placebo/PC latency median 1.026 (session 1.143/0.996); PC wins 11/16
+python-direct/PC latency median 1.886 (session 1.741/1.906); PC wins 16/16
+go/PC latency median 0.148 (session 0.147/0.149); PC wins 0/16
+node/PC latency median 0.119 (session 0.120/0.118); PC wins 0/16
+c/PC latency median 0.037 (session 0.038/0.037); PC wins 0/16
+cpp/PC latency median 0.037 (session 0.038/0.037); PC wins 0/16
+canonical median B/op 3840608.0 allocs/op 100006.0
+pc median B/op 1440672.0 allocs/op 70008.0
+pc-placebo median B/op 1440672.0 allocs/op 70008.0
+go median B/op 344.0 allocs/op 3.0
+
+ threshold 0 full 9 0
+ns median: canonical 2025.4, pc 1452.5, pc-placebo 1483.9, python-direct 729.6, go 109.6, node 33.1, c 9.7, cpp 11.9
+canonical/PC latency median 1.446 (session 1.446/1.446); PC wins 14/16
+pc-placebo/PC latency median 1.017 (session 1.114/0.957); PC wins 9/16
+python-direct/PC latency median 0.562 (session 0.543/0.566); PC wins 0/16
+go/PC latency median 0.079 (session 0.103/0.074); PC wins 0/16
+node/PC latency median 0.024 (session 0.025/0.024); PC wins 0/16
+c/PC latency median 0.007 (session 0.007/0.007); PC wins 0/16
+cpp/PC latency median 0.009 (session 0.009/0.009); PC wins 0/16
+canonical median B/op 608.0 allocs/op 6.0
+pc median B/op 704.0 allocs/op 8.0
+pc-placebo median B/op 704.0 allocs/op 8.0
+go median B/op 288.0 allocs/op 1.0
+
+ threshold 512 full 12101 0
+ns median: canonical 1942212.4, pc 303626.7, pc-placebo 313261.5, python-direct 793878.0, go 41580.9, node 7966.3, c 2812.5, cpp 4228.2
+canonical/PC latency median 6.228 (session 5.848/6.367); PC wins 16/16
+pc-placebo/PC latency median 1.014 (session 1.027/1.005); PC wins 9/16
+python-direct/PC latency median 2.410 (session 2.394/2.620); PC wins 16/16
+go/PC latency median 0.145 (session 0.149/0.145); PC wins 0/16
+node/PC latency median 0.026 (session 0.025/0.027); PC wins 0/16
+c/PC latency median 0.009 (session 0.009/0.009); PC wins 0/16
+cpp/PC latency median 0.014 (session 0.014/0.014); PC wins 0/16
+canonical median B/op 527600.0 allocs/op 5540.0
+pc median B/op 704.0 allocs/op 8.0
+pc-placebo median B/op 704.0 allocs/op 8.0
+go median B/op 288.0 allocs/op 1.0
+
+ threshold 512 late-cancel 12101 18614
+ns median: canonical 1859116.9, pc 314716.2, pc-placebo 307257.2, python-direct 987486.2, go 45261.1, node 17449.2, c 5634.1, cpp 5676.6
+canonical/PC latency median 5.938 (session 5.938/5.837); PC wins 16/16
+pc-placebo/PC latency median 0.997 (session 0.974/1.043); PC wins 8/16
+python-direct/PC latency median 3.100 (session 3.125/3.100); PC wins 16/16
+go/PC latency median 0.146 (session 0.134/0.148); PC wins 0/16
+node/PC latency median 0.055 (session 0.056/0.054); PC wins 0/16
+c/PC latency median 0.018 (session 0.017/0.018); PC wins 0/16
+cpp/PC latency median 0.019 (session 0.020/0.019); PC wins 0/16
+canonical median B/op 527712.0 allocs/op 5541.0
+pc median B/op 816.0 allocs/op 9.0
+pc-placebo median B/op 816.0 allocs/op 9.0
+go median B/op 288.0 allocs/op 1.0
+
+ threshold 512 competing 6050 9307
+ns median: canonical 977188.2, pc 171079.1, pc-placebo 160388.0, python-direct 500968.0, go 24256.6, node 9092.7, c 3248.9, cpp 3095.0
+canonical/PC latency median 5.773 (session 5.953/5.773); PC wins 16/16
+pc-placebo/PC latency median 0.982 (session 0.920/0.986); PC wins 6/16
+python-direct/PC latency median 3.016 (session 2.994/3.035); PC wins 16/16
+go/PC latency median 0.142 (session 0.137/0.142); PC wins 0/16
+node/PC latency median 0.054 (session 0.052/0.055); PC wins 0/16
+c/PC latency median 0.018 (session 0.017/0.020); PC wins 0/16
+cpp/PC latency median 0.018 (session 0.016/0.020); PC wins 0/16
+canonical median B/op 262416.0 allocs/op 2773.0
+pc median B/op 816.0 allocs/op 9.0
+pc-placebo median B/op 816.0 allocs/op 9.0
+go median B/op 288.0 allocs/op 1.0
+
+ threshold 10000 full 239813 0
+ns median: canonical 35146327.0, pc 6178942.4, pc-placebo 6031708.2, python-direct 14242306.5, go 860018.6, node 161785.3, c 54334.3, cpp 82073.6
+canonical/PC latency median 5.758 (session 6.045/5.460); PC wins 16/16
+pc-placebo/PC latency median 1.025 (session 1.045/0.982); PC wins 10/16
+python-direct/PC latency median 2.376 (session 2.318/2.418); PC wins 16/16
+go/PC latency median 0.137 (session 0.142/0.130); PC wins 0/16
+node/PC latency median 0.026 (session 0.026/0.026); PC wins 0/16
+c/PC latency median 0.009 (session 0.009/0.009); PC wins 0/16
+cpp/PC latency median 0.013 (session 0.013/0.014); PC wins 0/16
+canonical median B/op 10395120.0 allocs/op 109908.0
+pc median B/op 704.0 allocs/op 8.0
+pc-placebo median B/op 704.0 allocs/op 8.0
+go median B/op 288.0 allocs/op 1.0
+
+ wide 0 full 9 0
+ns median: canonical 1690.1, pc 1402.5, pc-placebo 1377.3, python-direct 825.1, go 118.5, node 45.6, c 20.7, cpp 22.0
+canonical/PC latency median 1.147 (session 1.150/1.147); PC wins 15/16
+pc-placebo/PC latency median 0.951 (session 0.962/0.897); PC wins 6/16
+python-direct/PC latency median 0.585 (session 0.595/0.567); PC wins 0/16
+go/PC latency median 0.084 (session 0.085/0.083); PC wins 0/16
+node/PC latency median 0.032 (session 0.033/0.032); PC wins 0/16
+c/PC latency median 0.015 (session 0.015/0.014); PC wins 0/16
+cpp/PC latency median 0.016 (session 0.016/0.016); PC wins 0/16
+canonical median B/op 608.0 allocs/op 6.0
+pc median B/op 672.0 allocs/op 8.0
+pc-placebo median B/op 672.0 allocs/op 8.0
+go median B/op 288.0 allocs/op 1.0
+
+ wide 512 full 8201 0
+ns median: canonical 1052511.2, pc 387941.1, pc-placebo 382112.8, python-direct 542772.5, go 53893.8, node 54898.5, c 17420.3, cpp 17682.2
+canonical/PC latency median 2.714 (session 2.449/2.808); PC wins 16/16
+pc-placebo/PC latency median 1.004 (session 1.000/1.004); PC wins 8/16
+python-direct/PC latency median 1.364 (session 1.337/1.519); PC wins 16/16
+go/PC latency median 0.140 (session 0.132/0.156); PC wins 0/16
+node/PC latency median 0.144 (session 0.148/0.143); PC wins 0/16
+c/PC latency median 0.045 (session 0.043/0.048); PC wins 0/16
+cpp/PC latency median 0.045 (session 0.043/0.046); PC wins 0/16
+canonical median B/op 344672.0 allocs/op 4614.0
+pc median B/op 221856.0 allocs/op 3080.0
+pc-placebo median B/op 221856.0 allocs/op 3080.0
+go median B/op 640.0 allocs/op 3.0
+
+ wide 10000 full 160009 0

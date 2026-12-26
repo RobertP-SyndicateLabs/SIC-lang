@@ -1,0 +1,38 @@
+Native timing run symbol (C):
+                 U __gmpz_add_ui
+                 U __gmpz_mul_2exp
+                 U __gmpz_mul_ui
+                 U __gmpz_sizeinbase
+                 U __gmpz_sub_ui
+                 U __gmpz_swap
+00000000000016e0 0000000000002bb2 t run
+Native timing run symbol (C++):
+00000000000016e0 00000000000021ab t run(Workspace*, int, int)
+00000000000011a5 0000000000000005 t run(Workspace*, int, int) [clone .cold]
+                 U __gmpz_add_ui
+                 U __gmpz_mul_2exp
+                 U __gmpz_mul_ui
+                 U __gmpz_sizeinbase
+                 U __gmpz_sub_ui
+                 U __gmpz_swap
+C run call sites:
+00000000000016e0 <run>:
+    1cc9:	e8 d2 f3 ff ff       	call   10a0 <__gmpz_set@plt>
+    1f78:	e8 93 f1 ff ff       	call   1110 <__gmpz_add_ui@plt>
+    1f87:	e8 f4 f1 ff ff       	call   1180 <__gmpz_sizeinbase@plt>
+    1fcf:	e8 ec f0 ff ff       	call   10c0 <__gmpz_swap@plt>
+    206a:	e8 d1 ef ff ff       	call   1040 <__gmpz_sub_ui@plt>
+    2079:	e8 02 f1 ff ff       	call   1180 <__gmpz_sizeinbase@plt>
+    20b7:	e8 04 f0 ff ff       	call   10c0 <__gmpz_swap@plt>
+    224b:	e8 c0 ee ff ff       	call   1110 <__gmpz_add_ui@plt>
+    225a:	e8 21 ef ff ff       	call   1180 <__gmpz_sizeinbase@plt>
+    227f:	e8 3c ee ff ff       	call   10c0 <__gmpz_swap@plt>
+    22d8:	e8 63 ed ff ff       	call   1040 <__gmpz_sub_ui@plt>
+    22e7:	e8 94 ee ff ff       	call   1180 <__gmpz_sizeinbase@plt>
+    2302:	e8 b9 ed ff ff       	call   10c0 <__gmpz_swap@plt>
+    29b6:	e8 55 e7 ff ff       	call   1110 <__gmpz_add_ui@plt>
+    29c3:	e8 b8 e7 ff ff       	call   1180 <__gmpz_sizeinbase@plt>
+    2a18:	e8 a3 e6 ff ff       	call   10c0 <__gmpz_swap@plt>
+    2ae0:	e8 eb e5 ff ff       	call   10d0 <__gmpz_mul_ui@plt>
+    2aed:	e8 8e e6 ff ff       	call   1180 <__gmpz_sizeinbase@plt>
+    2b41:	e8 7a e5 ff ff       	call   10c0 <__gmpz_swap@plt>

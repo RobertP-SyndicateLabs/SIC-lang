@@ -1,0 +1,11 @@
+node 6157 exact rows match
+node-fast 6157 exact rows match
+c 6157 exact rows match
+c-fast 6157 exact rows match
+cpp 6157 exact rows match
+cpp-fast 6157 exact rows match
+skip-mutation 1811 changed rows matched across independent C and JS controls
+skip-false 1415 changed rows matched across independent C and JS controls
+skip-mutation 1811 actual changed projections match CLQ2b predecessor archive
+skip-false 1415 actual changed projections match CLQ2b predecessor archive
+CLQ2C_REPRODUCTION_PASS: hashes and qualification outputs matched archived evidence.

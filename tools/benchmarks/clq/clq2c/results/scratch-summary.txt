@@ -1,0 +1,49 @@
+Raw 240 retained 192
+
+ ceiling 0 full 15 0
+ns median: c 1802.4, c-fresh-scratch 1862.6, pc 4858.8, pc-placebo 4931.4
+c/PC latency median 0.353 (session 0.353/0.361); PC wins 0/8
+c-fresh-scratch/PC latency median 0.401 (session 0.421/0.378); PC wins 0/8
+pc-placebo/PC latency median 0.980 (session 1.208/0.930); PC wins 4/8
+pc median B/op 10296.0 allocs/op 12.0
+pc-placebo median B/op 10296.0 allocs/op 12.0
+
+ ceiling 10000 full 80015 0
+ns median: c 21496.4, c-fresh-scratch 21672.5, pc 2165121.4, pc-placebo 2082644.4
+c/PC latency median 0.010 (session 0.010/0.010); PC wins 0/8
+c-fresh-scratch/PC latency median 0.010 (session 0.010/0.010); PC wins 0/8
+pc-placebo/PC latency median 0.943 (session 0.930/0.943); PC wins 2/8
+pc median B/op 10296.0 allocs/op 12.0
+pc-placebo median B/op 10296.0 allocs/op 12.0
+
+ promotion 0 full 9 0
+ns median: c 15.4, c-fresh-scratch 36.3, pc 1279.6, pc-placebo 1335.9
+c/PC latency median 0.012 (session 0.012/0.011); PC wins 0/8
+c-fresh-scratch/PC latency median 0.028 (session 0.029/0.028); PC wins 0/8
+pc-placebo/PC latency median 1.032 (session 1.040/1.002); PC wins 5/8
+pc median B/op 672.0 allocs/op 8.0
+pc-placebo median B/op 672.0 allocs/op 8.0
+
+ promotion 10000 full 160009 0
+ns median: c 222370.1, c-fresh-scratch 214311.7, pc 6422495.1, pc-placebo 6018701.6
+c/PC latency median 0.034 (session 0.037/0.033); PC wins 0/8
+c-fresh-scratch/PC latency median 0.034 (session 0.035/0.033); PC wins 0/8
+pc-placebo/PC latency median 0.981 (session 0.962/1.019); PC wins 4/8
+pc median B/op 1440672.0 allocs/op 70008.0
+pc-placebo median B/op 1440672.0 allocs/op 70008.0
+
+ wide 0 full 9 0
+ns median: c 21.8, c-fresh-scratch 43.1, pc 1482.4, pc-placebo 1425.7
+c/PC latency median 0.015 (session 0.014/0.015); PC wins 0/8
+c-fresh-scratch/PC latency median 0.030 (session 0.029/0.030); PC wins 0/8
+pc-placebo/PC latency median 1.002 (session 0.911/1.033); PC wins 5/8
+pc median B/op 672.0 allocs/op 8.0
+pc-placebo median B/op 672.0 allocs/op 8.0
+
+ wide 10000 full 160009 0
+ns median: c 405285.4, c-fresh-scratch 373289.5, pc 8049349.5, pc-placebo 8271167.2
+c/PC latency median 0.054 (session 0.048/0.061); PC wins 0/8
+c-fresh-scratch/PC latency median 0.047 (session 0.045/0.048); PC wins 0/8
+pc-placebo/PC latency median 1.014 (session 1.014/1.193); PC wins 4/8
+pc median B/op 4320677.0 allocs/op 60008.0
+pc-placebo median B/op 4320681.0 allocs/op 60008.0
