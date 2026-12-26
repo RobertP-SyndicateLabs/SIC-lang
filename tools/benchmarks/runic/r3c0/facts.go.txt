@@ -1,0 +1,447 @@
+package compiler
+
+import (
+	"fmt"
+	"math"
+	"reflect"
+	"sort"
+)
+
+// A finite endpoint is exact int64. Infinity is a lack of a proof,
+// not a claim that SIC uses infinity, nor a numerical limit.
+type fcRange struct {
+	Lo, Hi     int64
+	LInf, HInf bool
+}
+
+func fcTop() fcRange          { return fcRange{LInf: true, HInf: true} }
+func fcPoint(v int64) fcRange { return fcRange{Lo: v, Hi: v} }
+func (r fcRange) valid() bool {
+	return (r.LInf || r.HInf || r.Lo <= r.Hi) && (!r.LInf || r.Lo == 0) && (!r.HInf || r.Hi == 0)
+}
+func (r fcRange) finite() bool { return !r.LInf && !r.HInf }
+
+type fcVal struct {
+	R      fcRange
+	Origin int
+}
+type fcSlot struct {
+	R    fcRange
+	Live uint8
+} // 1 absent, 2 present, 3 maybe; absent has no range
+type fcCond struct {
+	Kind uint16
+	X, Y fcVal
+}
+type fcState struct {
+	Slots []fcSlot
+	Stack []fcVal
+	Cond  fcCond
+}
+type fcCert struct {
+	At     []*fcState
+	Visits int
+}
+type fcEdge struct {
+	PC    int
+	State *fcState
+}
+
+func fcClone(s *fcState) *fcState {
+	if s == nil {
+		return nil
+	}
+	t := *s
+	t.Slots = append([]fcSlot(nil), s.Slots...)
+	t.Stack = append([]fcVal(nil), s.Stack...)
+	return &t
+}
+func fcInitial(p *r3bPrivate, args []fcRange) (*fcState, error) {
+	if p == nil || len(args) != int(p.stream.Parameters) {
+		return nil, fmt.Errorf("fact domain arity")
+	}
+	s := &fcState{Slots: make([]fcSlot, p.stream.Slots)}
+	for i := range s.Slots {
+		s.Slots[i] = fcSlot{R: fcTop(), Live: 1}
+	}
+	for i, r := range args {
+		if !r.valid() {
+			return nil, fmt.Errorf("fact invalid domain")
+		}
+		s.Slots[i] = fcSlot{r, 2}
+	}
+	return s, nil
+}
+func fcLiteral(v sicInteger) fcRange {
+	if v.large != nil {
+		return fcTop()
+	}
+	return fcPoint(v.small)
+}
+func fcAdd(a, b int64) (int64, bool) {
+	if b > 0 && a > math.MaxInt64-b || b < 0 && a < math.MinInt64-b {
+		return 0, false
+	}
+	return a + b, true
+}
+func fcSub(a, b int64) (int64, bool) {
+	if b > 0 && a < math.MinInt64+b || b < 0 && a > math.MaxInt64+b {
+		return 0, false
+	}
+	return a - b, true
+}
+func fcMul(a, b int64) (int64, bool) {
+	if a == 0 || b == 0 {
+		return 0, true
+	}
+	if a == math.MinInt64 && b == -1 || b == math.MinInt64 && a == -1 {
+		return 0, false
+	}
+	v := a * b
+	return v, v/a == b
+}
+func fcSupplyArithmetic(kind uint16, x, y fcRange) fcRange {
+	if !x.finite() || !y.finite() {
+		return fcTop()
+	}
+	switch kind {
+	case 14:
+		l, o := fcSub(0, x.Hi)
+		h, p := fcSub(0, x.Lo)
+		if o && p {
+			return fcRange{Lo: l, Hi: h}
+		}
+	case 15:
+		l, o := fcAdd(x.Lo, y.Lo)
+		h, p := fcAdd(x.Hi, y.Hi)
+		if o && p {
+			return fcRange{Lo: l, Hi: h}
+		}
+	case 16:
+		l, o := fcSub(x.Lo, y.Hi)
+		h, p := fcSub(x.Hi, y.Lo)
+		if o && p {
+			return fcRange{Lo: l, Hi: h}
+		}
+	case 17:
+		lo, hi := int64(math.MaxInt64), int64(math.MinInt64)
+		for _, a := range []int64{x.Lo, x.Hi} {
+			for _, b := range []int64{y.Lo, y.Hi} {
+				v, ok := fcMul(a, b)
+				if !ok {
+					return fcTop()
+				}
+				lo = min(lo, v)
+				hi = max(hi, v)
+			}
+		}
+		return fcRange{Lo: lo, Hi: hi}
+	}
+	return fcTop()
+}
+func fcForget(s *fcState, slot int) {
+	for i := range s.Stack {
+		if s.Stack[i].Origin == slot {
+			s.Stack[i].Origin = -1
+		}
+	}
+	if s.Cond.Kind != 0 && (s.Cond.X.Origin == slot || s.Cond.Y.Origin == slot) {
+		s.Cond = fcCond{}
+	}
+}
+
+// Supply uses interval intersection with nonstrict bounds; keep the
+// snapshot of comparison operands. A write kills the origin relation.
+func fcSupplyBranch(s *fcState, truth bool) bool {
+	c := s.Cond
+	if c.Kind == 0 {
+		return true
+	}
+	k := c.Kind
+	if !truth {
+		switch k {
+		case 18:
+			k = 19
+		case 19:
+			k = 18
+		case 20:
+			k = 23
+		case 21:
+			k = 22
+		case 22:
+			k = 21
+		case 23:
+			k = 20
+		}
+	}
+	x, y := c.X, c.Y
+	if k == 22 || k == 23 {
+		x, y = y, x
+		if k == 22 {
+			k = 20
+		} else {
+			k = 21
+		}
+	}
+	upper := func(v fcVal, w fcRange, strict bool) bool {
+		if w.HInf {
+			return true
+		}
+		h := w.Hi
+		if strict {
+			if h == math.MinInt64 {
+				return true
+			}
+			h--
+		}
+		if !v.R.LInf && v.R.Lo > h {
+			return false
+		}
+		if v.Origin >= 0 {
+			r := &s.Slots[v.Origin].R
+			if r.HInf || h < r.Hi {
+				r.HInf = false
+				r.Hi = h
+			}
+			if !r.valid() {
+				return false
+			}
+		}
+		return true
+	}
+	lower := func(v fcVal, w fcRange, strict bool) bool {
+		if w.LInf {
+			return true
+		}
+		l := w.Lo
+		if strict {
+			if l == math.MaxInt64 {
+				return true
+			}
+			l++
+		}
+		if !v.R.HInf && v.R.Hi < l {
+			return false
+		}
+		if v.Origin >= 0 {
+			r := &s.Slots[v.Origin].R
+			if r.LInf || l > r.Lo {
+				r.LInf = false
+				r.Lo = l
+			}
+			if !r.valid() {
+				return false
+			}
+		}
+		return true
+	}
+	switch k {
+	case 20:
+		return upper(x, y.R, true) && lower(y, x.R, true)
+	case 21:
+		return upper(x, y.R, false) && lower(y, x.R, false)
+	case 18:
+		return upper(x, y.R, false) && lower(x, y.R, false) && upper(y, x.R, false) && lower(y, x.R, false)
+	case 19:
+		return !(x.R.finite() && y.R.finite() && x.R.Lo == x.R.Hi && x.R == y.R)
+	}
+	return true
+}
+func fcSupplyStep(p *r3bPrivate, pc int, s *fcState) ([]fcEdge, error) {
+	q := p.stream.Code[pc]
+	t := fcClone(s)
+	pop := func() fcVal { n := len(t.Stack) - 1; v := t.Stack[n]; t.Stack = t.Stack[:n]; return v }
+	push := func(r fcRange, o int) { t.Stack = append(t.Stack, fcVal{r, o}) }
+	switch k := q.Kind; k {
+	case 1, 2, 3, 7:
+	case 4:
+		push(fcLiteral(p.stream.Constants[pc]), -1)
+	case 5:
+		a := int(q.A)
+		if t.Slots[a].Live != 2 {
+			return nil, fmt.Errorf("supplier stale slot %d", pc)
+		}
+		push(t.Slots[a].R, a)
+	case 6, 8:
+		a := int(q.A)
+		v := pop()
+		fcForget(t, a)
+		t.Slots[a] = fcSlot{v.R, 2}
+	case 9, 12:
+		return []fcEdge{{int(q.B), t}}, nil
+	case 10:
+		for a := int(q.A); a < int(q.B); a++ {
+			fcForget(t, a)
+			t.Slots[a] = fcSlot{fcTop(), 1}
+		}
+	case 11:
+		u := fcClone(t)
+		var edges []fcEdge
+		if fcSupplyBranch(t, true) {
+			edges = append(edges, fcEdge{pc + 1, t})
+		}
+		if fcSupplyBranch(u, false) {
+			edges = append(edges, fcEdge{int(q.B), u})
+		}
+		return edges, nil
+	case 13:
+		return nil, nil
+	case 14:
+		x := pop()
+		push(fcSupplyArithmetic(k, x.R, fcPoint(0)), -1)
+	case 15, 16, 17:
+		y, x := pop(), pop()
+		push(fcSupplyArithmetic(k, x.R, y.R), -1)
+	case 18, 19, 20, 21, 22, 23:
+		y, x := pop(), pop()
+		t.Cond = fcCond{k, x, y}
+	default:
+		return nil, fmt.Errorf("supply unknown opcode")
+	}
+	return []fcEdge{{pc + 1, t}}, nil
+}
+func fcHull(a, b fcRange) fcRange {
+	r := fcRange{LInf: a.LInf || b.LInf, HInf: a.HInf || b.HInf}
+	if !r.LInf {
+		r.Lo = min(a.Lo, b.Lo)
+	}
+	if !r.HInf {
+		r.Hi = max(a.Hi, b.Hi)
+	}
+	return r
+}
+func fcWiden(old, next fcRange, thresholds []int64) fcRange {
+	r := fcHull(old, next)
+	if !r.LInf && !old.LInf && r.Lo < old.Lo {
+		i := sort.Search(len(thresholds), func(i int) bool { return thresholds[i] > r.Lo })
+		if i == 0 {
+			r.LInf = true
+			r.Lo = 0
+		} else {
+			r.Lo = thresholds[i-1]
+		}
+	}
+	if !r.HInf && !old.HInf && r.Hi > old.Hi {
+		i := sort.Search(len(thresholds), func(i int) bool { return thresholds[i] >= r.Hi })
+		if i == len(thresholds) {
+			r.HInf = true
+			r.Hi = 0
+		} else {
+			r.Hi = thresholds[i]
+		}
+	}
+	return r
+}
+func fcMerge(a, b *fcState, thresholds []int64, widen bool) (*fcState, error) {
+	if a == nil {
+		return fcClone(b), nil
+	}
+	if len(a.Stack) != len(b.Stack) {
+		return nil, fmt.Errorf("stack join mismatch")
+	}
+	t := fcClone(a)
+	combine := func(x, y fcRange) fcRange {
+		if widen {
+			return fcWiden(x, y, thresholds)
+		}
+		return fcHull(x, y)
+	}
+	for i, x := range a.Slots {
+		y := b.Slots[i]
+		t.Slots[i].Live = x.Live | y.Live
+		if x.Live == 1 {
+			t.Slots[i].R = y.R
+		} else if y.Live != 1 {
+			t.Slots[i].R = combine(x.R, y.R)
+		}
+	}
+	for i, x := range a.Stack {
+		y := b.Stack[i]
+		t.Stack[i].R = combine(x.R, y.R)
+		if x.Origin != y.Origin {
+			t.Stack[i].Origin = -1
+		}
+	}
+	if a.Cond.Kind != b.Cond.Kind || a.Cond.Kind == 0 {
+		t.Cond = fcCond{}
+	} else {
+		mergeValue := func(x, y fcVal) fcVal {
+			z := fcVal{R: combine(x.R, y.R), Origin: x.Origin}
+			if x.Origin != y.Origin {
+				z.Origin = -1
+			}
+			return z
+		}
+		t.Cond = fcCond{Kind: a.Cond.Kind, X: mergeValue(a.Cond.X, b.Cond.X), Y: mergeValue(a.Cond.Y, b.Cond.Y)}
+	}
+	return t, nil
+}
+func fcSupply(p *r3bPrivate, domain []fcRange) (fcCert, error) {
+	initial, e := fcInitial(p, domain)
+	if e != nil {
+		return fcCert{}, e
+	}
+	n := len(p.stream.Code)
+	c := fcCert{At: make([]*fcState, n+1)}
+	c.At[0] = initial
+	thresholds := []int64{math.MinInt64, -1, 0, 1, math.MaxInt64}
+	add := func(v int64) {
+		thresholds = append(thresholds, v)
+		if v < math.MaxInt64 {
+			thresholds = append(thresholds, v+1)
+		}
+		if v > math.MinInt64 {
+			thresholds = append(thresholds, v-1)
+		}
+	}
+	for _, r := range domain {
+		if !r.LInf {
+			add(r.Lo)
+		}
+		if !r.HInf {
+			add(r.Hi)
+		}
+	}
+	for pc, op := range p.stream.Code {
+		if op.Kind == 4 {
+			r := fcLiteral(p.stream.Constants[pc])
+			if r.finite() {
+				add(r.Lo)
+			}
+		}
+	}
+	sort.Slice(thresholds, func(i, j int) bool { return thresholds[i] < thresholds[j] })
+	queue := []int{0}
+	queued := make([]bool, n+1)
+	queued[0] = true
+	for len(queue) > 0 {
+		pc := queue[0]
+		queue = queue[1:]
+		queued[pc] = false
+		c.Visits++
+		if c.Visits > 100000 {
+			return fcCert{}, fmt.Errorf("proof work limit")
+		}
+		if pc == n {
+			continue
+		}
+		edges, e := fcSupplyStep(p, pc, c.At[pc])
+		if e != nil {
+			return fcCert{}, e
+		}
+		for _, x := range edges {
+			next, e := fcMerge(c.At[x.PC], x.State, thresholds, x.PC <= pc)
+			if e != nil {
+				return fcCert{}, e
+			}
+			if !reflect.DeepEqual(c.At[x.PC], next) {
+				c.At[x.PC] = next
+				if !queued[x.PC] {
+					queued[x.PC] = true
+					queue = append(queue, x.PC)
+				}
+			}
+		}
+	}
+	return c, nil
+}

@@ -1,0 +1,429 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"math/big"
+	"reflect"
+	"testing"
+)
+
+func fcDomain(bound bool) []fcRange {
+	if bound {
+		return []fcRange{{Lo: -10, Hi: 10000}, {Lo: 0, Hi: 10000}}
+	}
+	return []fcRange{fcTop(), fcTop()}
+}
+func fcWork(t testing.TB, source string, domain []fcRange) (*r3bPrivate, fcCert) {
+	t.Helper()
+	p, e := r3bFull(source)
+	if e != nil {
+		t.Fatal(e)
+	}
+	c, e := fcSupply(p, domain)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = fcVerify(p, domain, c); e != nil {
+		t.Fatal(e)
+	}
+	return p, c
+}
+func fcStats(p *r3bPrivate, c fcCert) (reachable, edge, stackFacts, stackFinite, slotFacts, slotFinite, arithmetic, proved int) {
+	for pc, s := range c.At {
+		if s == nil || pc == len(p.stream.Code) {
+			continue
+		}
+		reachable++
+		for _, v := range s.Stack {
+			stackFacts++
+			if v.R.finite() {
+				stackFinite++
+			}
+		}
+		for _, v := range s.Slots {
+			if v.Live == 2 {
+				slotFacts++
+				if v.R.finite() {
+					slotFinite++
+				}
+			}
+		}
+		edges, e := fcCheckTransfer(p, pc, s)
+		if e != nil {
+			panic(e)
+		}
+		edge += len(edges)
+		k := p.stream.Code[pc].Kind
+		if k >= 14 && k <= 17 {
+			arithmetic++
+			need := 2
+			if k == 14 {
+				need = 1
+			}
+			good := true
+			for _, v := range s.Stack[len(s.Stack)-need:] {
+				good = good && v.R.finite()
+			}
+			if len(edges) != 1 {
+				panic("arithmetic edges")
+			}
+			v := edges[0].State.Stack[len(edges[0].State.Stack)-1]
+			if good && v.R.finite() {
+				proved++
+			}
+		}
+	}
+	return
+}
+func TestR3C0Coverage(t *testing.T) {
+	for _, c := range r2cCells() {
+		if c.n != 10 {
+			continue
+		}
+		for _, bound := range []bool{false, true} {
+			p, cert := fcWork(t, c.source, fcDomain(bound))
+			a, b, d, e, f, g, h, i := fcStats(p, cert)
+			fmt.Printf("FACT,%s,%t,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", c.name, bound, len(p.stream.Code), a, b, d, e, f, g, h, i, cert.Visits)
+			if !bound {
+				r2cAssert(c, r3b1aInvoke(c, p.work, p, context.Background()), p.work.Body[0].Span)
+			}
+		}
+	}
+}
+func fcCopy(c fcCert) fcCert {
+	q := fcCert{At: make([]*fcState, len(c.At))}
+	for i, s := range c.At {
+		q.At[i] = fcClone(s)
+	}
+	return q
+}
+func TestR3C0Reject(t *testing.T) {
+	src := r1Source(r2Counter)
+	dom := fcDomain(true)
+	p, c := fcWork(t, src, dom)
+	if e := fcVerify(p, fcDomain(false), c); e == nil {
+		t.Fatal("unguarded domain accepted")
+	}
+	tests := 0
+	for pc, s := range c.At {
+		if s == nil || pc == 0 {
+			continue
+		}
+		q := fcCopy(c)
+		q.At[pc] = nil
+		if fcVerify(p, dom, q) == nil {
+			t.Fatalf("omitted predecessor target %d", pc)
+		}
+		tests++
+	}
+	// Forge a finite fact or false slot identity on every populated stack.
+	for pc, s := range c.At {
+		if s == nil || len(s.Stack) == 0 {
+			continue
+		}
+		q := fcCopy(c)
+		q.At[pc].Stack[0].R = fcPoint(987654)
+		if fcVerify(p, dom, q) == nil {
+			t.Fatalf("bad stack range accepted %d", pc)
+		}
+		tests++
+		if s.Stack[0].Origin == -1 && s.Slots[0].Live == 2 {
+			q = fcCopy(c)
+			q.At[pc].Stack[0].Origin = 0
+			if fcVerify(p, dom, q) == nil {
+				t.Fatalf("stale origin accepted %d", pc)
+			}
+			tests++
+		}
+	}
+	back := 0
+	for _, op := range p.stream.Code {
+		if op.Kind == 9 {
+			pc := int(op.B)
+			q := fcCopy(c)
+			q.At[pc].Slots[2].R = fcPoint(0)
+			if fcVerify(p, dom, q) == nil {
+				t.Fatal("invalid loop invariant accepted")
+			}
+			back++
+			tests++
+		}
+	}
+	if back == 0 {
+		t.Fatal("fixture lacks back edge")
+	}
+	// A changed stream must first pass existing exact independent admission.
+	altered := p.stream
+	altered.Code = append([]r3bRecord(nil), altered.Code...)
+	altered.Code[0].Span = 1
+	if _, e := r3bAdmit(src, "Compute", altered); e == nil {
+		t.Fatal("unverified changed stream admitted")
+	}
+	if _, e := r3bAdmit(r1Source(r2Local), "Compute", p.stream); e == nil {
+		t.Fatal("stale source admitted")
+	}
+	fmt.Printf("FACT_REJECTIONS,%d\n", tests+3)
+}
+func fcIncludesInt(r fcRange, v *big.Int) bool {
+	return (r.LInf || v.Cmp(big.NewInt(r.Lo)) >= 0) && (r.HInf || v.Cmp(big.NewInt(r.Hi)) <= 0)
+}
+
+// Concrete mathematical oracle for stress on finite small domains. It
+// observes slots/stack at every PC, but is NOT the execution engine and
+// does not implement governance, budgets or diagnostic obligations.
+func fcConcrete(t testing.TB, p *r3bPrivate, c fcCert, a, b *big.Int) (*big.Int, int) {
+	t.Helper()
+	slots := make([]*big.Int, p.stream.Slots)
+	slots[0], slots[1] = new(big.Int).Set(a), new(big.Int).Set(b)
+	var stack []*big.Int
+	cond := false
+	visits := 0
+	pop := func() *big.Int { v := stack[len(stack)-1]; stack = stack[:len(stack)-1]; return v }
+	for pc := 0; pc < len(p.stream.Code); pc++ {
+		visits++
+		if visits > 100000 {
+			t.Fatal("oracle horizon")
+		}
+		s := c.At[pc]
+		if s == nil || len(s.Stack) != len(stack) {
+			t.Fatalf("missing concrete state PC %d", pc)
+		}
+		for i, x := range slots {
+			r := s.Slots[i]
+			if x == nil {
+				if r.Live&1 == 0 {
+					t.Fatal("oracle stale binding")
+				}
+			} else if r.Live&2 == 0 || !fcIncludesInt(r.R, x) {
+				t.Fatalf("oracle slot %d at PC %d: %v outside %+v", i, pc, x, r)
+			}
+		}
+		for i, v := range stack {
+			f := s.Stack[i]
+			if !fcIncludesInt(f.R, v) || f.Origin >= 0 && (slots[f.Origin] == nil || v.Cmp(slots[f.Origin]) != 0) {
+				t.Fatalf("oracle stack PC %d", pc)
+			}
+		}
+		q := p.stream.Code[pc]
+		switch q.Kind {
+		case 1, 2, 3, 7:
+		case 4:
+			v, ok := new(big.Int).SetString(p.stream.Constants[pc].String(), 10)
+			if !ok {
+				t.Fatal("literal")
+			}
+			stack = append(stack, v)
+		case 5:
+			stack = append(stack, new(big.Int).Set(slots[q.A]))
+		case 6, 8:
+			slots[q.A] = pop()
+		case 9, 12:
+			pc = int(q.B) - 1
+		case 10:
+			for j := q.A; j < q.B; j++ {
+				slots[j] = nil
+			}
+		case 11:
+			if !cond {
+				pc = int(q.B) - 1
+			}
+		case 13:
+			return pop(), visits
+		case 14:
+			v := pop()
+			stack = append(stack, new(big.Int).Neg(v))
+		case 15, 16, 17:
+			y, x := pop(), pop()
+			v := new(big.Int)
+			switch q.Kind {
+			case 15:
+				v.Add(x, y)
+			case 16:
+				v.Sub(x, y)
+			case 17:
+				v.Mul(x, y)
+			}
+			stack = append(stack, v)
+		case 18, 19, 20, 21, 22, 23:
+			y, x := pop(), pop()
+			cmp := x.Cmp(y)
+			switch q.Kind {
+			case 18:
+				cond = cmp == 0
+			case 19:
+				cond = cmp != 0
+			case 20:
+				cond = cmp < 0
+			case 21:
+				cond = cmp <= 0
+			case 22:
+				cond = cmp > 0
+			case 23:
+				cond = cmp >= 0
+			}
+		default:
+			t.Fatal("oracle opcode")
+		}
+	}
+	t.Fatal("oracle fallthrough")
+	return nil, 0
+}
+func TestR3C0Concrete(t *testing.T) {
+	visits, cases := 0, 0
+	domains := [][]fcRange{{{Lo: -3, Hi: 3}, {Lo: 0, Hi: 6}}, fcDomain(false)}
+	for _, c := range r2cCells() {
+		if c.n != 10 || c.refuse || c.name == "wide" {
+			continue
+		}
+		for _, dom := range domains {
+			p, cert := fcWork(t, c.source, dom)
+			for a := int64(-3); a <= 3; a++ {
+				for b := int64(0); b <= 6; b++ {
+					v, n := fcConcrete(t, p, cert, big.NewInt(a), big.NewInt(b))
+					visits += n
+					cases++
+					cell := c
+					cell.args = r1Args(integerFromInt64(a), integerFromInt64(b))
+					cell.budget = canonicalMaxSteps
+					got := r3b1aInvoke(cell, p.work, p, context.Background())
+					if got.value.String() != v.String() || !got.returned || got.code != "" {
+						t.Fatal("oracle/runtime mismatch", c.name, v, got)
+					}
+				}
+			}
+		}
+	}
+	src := r1Source("SIGIL x AS INTEGER BE a\nx BECOMES x + 1\nx BECOMES x - 1\nBESTOW x")
+	dom := []fcRange{fcPoint(math.MaxInt64), fcPoint(0)}
+	p, cert := fcWork(t, src, dom)
+	v, n := fcConcrete(t, p, cert, big.NewInt(math.MaxInt64), big.NewInt(0))
+	visits += n
+	cases++
+	if v.Int64() != math.MaxInt64 {
+		t.Fatal("demotion")
+	}
+	_, _, _, _, _, _, arith, proved := fcStats(p, cert)
+	if arith != 2 || proved != 0 {
+		t.Fatal("promotion incorrectly treated as proved", arith, proved)
+	}
+	// A repeated supplier run is deterministic and does not mutate the admitted plan.
+	again, e := fcSupply(p, dom)
+	if e != nil || !reflect.DeepEqual(cert, again) {
+		t.Fatal("nondeterministic proof", e)
+	}
+	fmt.Printf("FACT_CONCRETE,%d,%d\n", cases, visits)
+}
+
+func TestR3C0TransitionClaims(t *testing.T) {
+	src := r1Source("SIGIL x AS INTEGER BE a\nx BECOMES x + 1\nx BECOMES x - 1\nBESTOW x")
+	dom := []fcRange{fcPoint(math.MaxInt64), fcPoint(0)}
+	p, c := fcWork(t, src, dom)
+	n := 0
+	for pc, q := range p.stream.Code {
+		if q.Kind == 15 || q.Kind == 16 {
+			forged := fcCopy(c)
+			s := forged.At[pc+1]
+			s.Stack[len(s.Stack)-1].R = fcPoint(math.MaxInt64)
+			if fcVerify(p, dom, forged) == nil {
+				t.Fatalf("false finite transition claim accepted at %d", pc)
+			}
+			n++
+		}
+	}
+	src = r1Source(r2Counter)
+	p, c = fcWork(t, src, fcDomain(true))
+	for pc, q := range p.stream.Code {
+		if q.Kind == 11 {
+			forged := fcCopy(c)
+			s := forged.At[pc]
+			if s.Cond.Kind == 0 {
+				t.Fatal("expected retained comparison")
+			}
+			s.Cond.Kind = 18 // incorrect equality instead of loop comparison
+			if fcVerify(p, fcDomain(true), forged) == nil {
+				t.Fatal("forged branch predicate accepted")
+			}
+			n++
+		}
+	}
+	if n != 3 {
+		t.Fatal("transition controls", n)
+	}
+	fmt.Printf("FACT_TRANSITION_REJECTIONS,%d\n", n)
+}
+
+func TestR3C0NumericalBoundaries(t *testing.T) {
+	for _, x := range []struct {
+		name, body string
+		a          int64
+		want       string
+		arith      int
+	}{
+		{"constant-promotion-demotion", "SIGIL x AS INTEGER BE 9223372036854775807\nx BECOMES x + 1\nx BECOMES x - 1\nBESTOW x", 0, "9223372036854775807", 2},
+		{"min-negation", "BESTOW -a", math.MinInt64, "9223372036854775808", 1},
+	} {
+		src := r1Source(x.body)
+		dom := []fcRange{fcPoint(x.a), fcPoint(0)}
+		if x.name == "constant-promotion-demotion" {
+			dom = fcDomain(false)
+		}
+		p, c := fcWork(t, src, dom)
+		v, n := fcConcrete(t, p, c, big.NewInt(x.a), big.NewInt(0))
+		_, _, _, _, _, _, arith, proved := fcStats(p, c)
+		cell := r2cCell{source: src, args: r1Args(integerFromInt64(x.a), integerFromInt64(0)), budget: canonicalMaxSteps}
+		got := r3b1aInvoke(cell, p.work, p, context.Background())
+		if v.String() != x.want || got.value.String() != x.want || got.code != "" || !got.returned || arith != x.arith || proved != 0 {
+			t.Fatal(x.name, v, got, arith, proved)
+		}
+		fmt.Printf("FACT_BOUNDARY,%s,%s,%d,%d,%d\n", x.name, x.want, n, arith, proved)
+	}
+}
+
+// Compact sample of the actual submitted inductive facts for independent
+// replay inspection. Full certificates for all fixtures regenerate with
+// TestR3C0Coverage. A range is printed as ±inf when unconstrained.
+func TestR3C0Evidence(t *testing.T) {
+	for _, spec := range []struct {
+		name, body string
+		bound      bool
+	}{{"counter-unknown", r2Counter, false}, {"counter-conditional", r2Counter, true}, {"nested-conditional", r2Nested, true}} {
+		p, c := fcWork(t, r1Source(spec.body), fcDomain(spec.bound))
+		f := func(r fcRange) string {
+			l, h := fmt.Sprint(r.Lo), fmt.Sprint(r.Hi)
+			if r.LInf {
+				l = "-inf"
+			}
+			if r.HInf {
+				h = "+inf"
+			}
+			return l + ":" + h
+		}
+		v := func(x fcVal) string { return fmt.Sprintf("%s@%d", f(x.R), x.Origin) }
+		fmt.Printf("CERT %s %v\n", spec.name, fcDomain(spec.bound))
+		for pc, s := range c.At {
+			if s == nil {
+				fmt.Printf("PC %d absent\n", pc)
+				continue
+			}
+			fmt.Printf("PC %d", pc)
+			if pc < len(p.stream.Code) {
+				op := p.stream.Code[pc]
+				fmt.Printf(" op=%d a=%d b=%d", op.Kind, op.A, op.B)
+			}
+			fmt.Print(" slots")
+			for _, x := range s.Slots {
+				fmt.Printf(" %d/%s", x.Live, f(x.R))
+			}
+			fmt.Print(" stack")
+			for _, x := range s.Stack {
+				fmt.Printf(" %s", v(x))
+			}
+			if s.Cond.Kind != 0 {
+				fmt.Printf(" cond %d %s %s", s.Cond.Kind, v(s.Cond.X), v(s.Cond.Y))
+			}
+			fmt.Println()
+		}
+	}
+}

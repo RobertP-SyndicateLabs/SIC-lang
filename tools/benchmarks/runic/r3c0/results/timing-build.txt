@@ -1,0 +1,1 @@
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.033s

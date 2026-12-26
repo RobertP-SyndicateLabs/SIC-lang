@@ -1,0 +1,313 @@
+package compiler
+
+import (
+	"fmt"
+	"math/big"
+)
+
+// This checker does not use the supplier transfer, join, arithmetic,
+// thresholds, or worklist. It checks the submitted facts as an inductive
+// invariant, reconstructing conservative successors from the actual PCs.
+func fcMath(kind uint16, a, b fcRange) fcRange {
+	if a.LInf || a.HInf || b.LInf || b.HInf {
+		return fcTop()
+	}
+	var lo, hi *big.Int
+	for _, x := range []int64{a.Lo, a.Hi} {
+		for _, y := range []int64{b.Lo, b.Hi} {
+			v, w := big.NewInt(x), big.NewInt(y)
+			switch kind {
+			case 14:
+				v.Neg(v)
+			case 15:
+				v.Add(v, w)
+			case 16:
+				v.Sub(v, w)
+			case 17:
+				v.Mul(v, w)
+			}
+			if lo == nil || v.Cmp(lo) < 0 {
+				lo = new(big.Int).Set(v)
+			}
+			if hi == nil || v.Cmp(hi) > 0 {
+				hi = new(big.Int).Set(v)
+			}
+		}
+	}
+	if !lo.IsInt64() || !hi.IsInt64() {
+		return fcTop()
+	}
+	return fcRange{Lo: lo.Int64(), Hi: hi.Int64()}
+}
+func fcContains(a, b fcRange) bool {
+	return (a.LInf || !b.LInf && a.Lo <= b.Lo) && (a.HInf || !b.HInf && a.Hi >= b.Hi)
+}
+func fcValContains(a, b fcVal) bool {
+	return fcContains(a.R, b.R) && (a.Origin < 0 || a.Origin == b.Origin)
+}
+func fcCovers(claim, required *fcState) bool {
+	if claim == nil || required == nil || len(claim.Slots) != len(required.Slots) || len(claim.Stack) != len(required.Stack) {
+		return false
+	}
+	for i, a := range claim.Slots {
+		b := required.Slots[i]
+		if a.Live&b.Live != b.Live || b.Live&2 != 0 && !fcContains(a.R, b.R) {
+			return false
+		}
+	}
+	for i, a := range claim.Stack {
+		if !fcValContains(a, required.Stack[i]) {
+			return false
+		}
+	}
+	if claim.Cond.Kind != 0 {
+		c, d := claim.Cond, required.Cond
+		if c.Kind != d.Kind || !fcValContains(c.X, d.X) || !fcValContains(c.Y, d.Y) {
+			return false
+		}
+	}
+	return true
+}
+func fcValid(s *fcState, n int) bool {
+	if s == nil {
+		return true
+	}
+	if len(s.Slots) != n || len(s.Stack) > 4096 {
+		return false
+	}
+	for _, v := range s.Slots {
+		if v.Live < 1 || v.Live > 3 || !v.R.valid() {
+			return false
+		}
+	}
+	val := func(v fcVal) bool {
+		return v.R.valid() && v.Origin >= -1 && v.Origin < n && (v.Origin < 0 || s.Slots[v.Origin].Live == 2)
+	}
+	for _, v := range s.Stack {
+		if !val(v) {
+			return false
+		}
+	}
+	return s.Cond.Kind == 0 || s.Cond.Kind >= 18 && s.Cond.Kind <= 23 && val(s.Cond.X) && val(s.Cond.Y)
+}
+
+// Independently derive branch obligations as order relations. Strict
+// endpoints are computed with exact arithmetic; outside representable
+// int64 endpoints are deliberately left unknown.
+func fcCheckBranch(t *fcState, truth bool) bool {
+	c := t.Cond
+	if c.Kind == 0 {
+		return true
+	}
+	// Codes by relation: 18 ==, 19 !=, 20 <, 21 <=, 22 >, 23 >=.
+	// Instead of rewriting code, directly select the required inequality.
+	eq := (c.Kind == 18 && truth) || (c.Kind == 19 && !truth)
+	ne := (c.Kind == 19 && truth) || (c.Kind == 18 && !truth)
+	less := (c.Kind == 20 && truth) || (c.Kind == 23 && !truth)
+	le := (c.Kind == 21 && truth) || (c.Kind == 22 && !truth)
+	greater := (c.Kind == 22 && truth) || (c.Kind == 21 && !truth)
+	ge := (c.Kind == 23 && truth) || (c.Kind == 20 && !truth)
+	if ne {
+		return !(c.X.R.finite() && c.Y.R.finite() && c.X.R.Lo == c.X.R.Hi && c.X.R == c.Y.R)
+	}
+	constrain := func(left, right fcVal, strict bool) bool {
+		if !right.R.HInf {
+			n := big.NewInt(right.R.Hi)
+			if strict {
+				n.Sub(n, big.NewInt(1))
+			}
+			if n.IsInt64() {
+				h := n.Int64()
+				if !left.R.LInf && left.R.Lo > h {
+					return false
+				}
+				if left.Origin != -1 {
+					r := &t.Slots[left.Origin].R
+					if r.HInf || r.Hi > h {
+						r.HInf = false
+						r.Hi = h
+					}
+					if !r.valid() {
+						return false
+					}
+				}
+			}
+		}
+		if !left.R.LInf {
+			n := big.NewInt(left.R.Lo)
+			if strict {
+				n.Add(n, big.NewInt(1))
+			}
+			if n.IsInt64() {
+				l := n.Int64()
+				if !right.R.HInf && right.R.Hi < l {
+					return false
+				}
+				if right.Origin != -1 {
+					r := &t.Slots[right.Origin].R
+					if r.LInf || r.Lo < l {
+						r.LInf = false
+						r.Lo = l
+					}
+					if !r.valid() {
+						return false
+					}
+				}
+			}
+		}
+		return true
+	}
+	if eq {
+		return constrain(c.X, c.Y, false) && constrain(c.Y, c.X, false)
+	}
+	if less || le {
+		return constrain(c.X, c.Y, less)
+	}
+	if greater || ge {
+		return constrain(c.Y, c.X, greater)
+	}
+	return false
+}
+func fcCheckTransfer(p *r3bPrivate, pc int, before *fcState) (edges []fcEdge, err error) {
+	t := fcClone(before)
+	q := p.stream.Code[pc]
+	n := len(p.stream.Code)
+	fail := func() ([]fcEdge, error) { return nil, fmt.Errorf("checker malformed fact at %d", pc) }
+	take := func() fcVal { v := t.Stack[len(t.Stack)-1]; t.Stack = t.Stack[:len(t.Stack)-1]; return v }
+	push := func(v fcVal) { t.Stack = append(t.Stack, v) }
+	kill := func(a int) {
+		for i, x := range t.Stack {
+			if x.Origin == a {
+				t.Stack[i].Origin = -1
+			}
+		}
+		if t.Cond.Kind != 0 && (t.Cond.X.Origin == a || t.Cond.Y.Origin == a) {
+			t.Cond = fcCond{}
+		}
+	}
+	slot := int(q.A)
+	switch q.Kind {
+	case 1, 2, 3:
+	case 7:
+		if slot >= len(t.Slots) || t.Slots[slot].Live != 2 {
+			return fail()
+		}
+	case 4:
+		r := fcTop()
+		v := p.stream.Constants[pc]
+		if v.large == nil {
+			r = fcPoint(v.small)
+		}
+		push(fcVal{r, -1})
+	case 5:
+		if slot >= len(t.Slots) || t.Slots[slot].Live != 2 {
+			return fail()
+		}
+		push(fcVal{t.Slots[slot].R, slot})
+	case 6, 8:
+		if slot >= len(t.Slots) || len(t.Stack) == 0 {
+			return fail()
+		}
+		if q.Kind == 8 && t.Slots[slot].Live != 2 {
+			return fail()
+		}
+		v := take()
+		kill(slot)
+		t.Slots[slot] = fcSlot{v.R, 2}
+	case 9, 12:
+		if q.B > uint32(n) {
+			return fail()
+		}
+		return []fcEdge{{int(q.B), t}}, nil
+	case 10:
+		if q.B > uint32(len(t.Slots)) || q.A > q.B {
+			return fail()
+		}
+		for a := slot; a < int(q.B); a++ {
+			kill(a)
+			t.Slots[a] = fcSlot{fcTop(), 1}
+		}
+	case 11:
+		if q.B > uint32(n) {
+			return fail()
+		}
+		u := fcClone(t)
+		if fcCheckBranch(t, true) {
+			edges = append(edges, fcEdge{pc + 1, t})
+		}
+		if fcCheckBranch(u, false) {
+			edges = append(edges, fcEdge{int(q.B), u})
+		}
+		return edges, nil
+	case 13:
+		if len(t.Stack) != 1 {
+			return fail()
+		}
+		return nil, nil
+	case 14:
+		if len(t.Stack) < 1 {
+			return fail()
+		}
+		a := take()
+		push(fcVal{fcMath(14, a.R, fcPoint(0)), -1})
+	case 15, 16, 17:
+		if len(t.Stack) < 2 {
+			return fail()
+		}
+		b, a := take(), take()
+		push(fcVal{fcMath(q.Kind, a.R, b.R), -1})
+	case 18, 19, 20, 21, 22, 23:
+		if len(t.Stack) < 2 {
+			return fail()
+		}
+		b, a := take(), take()
+		t.Cond = fcCond{q.Kind, a, b}
+	default:
+		return fail()
+	}
+	return []fcEdge{{pc + 1, t}}, nil
+}
+
+// Input domain is supplied by a separate caller, not trusted from facts.
+// This entry consumes only a source-verified private plan. A domain is
+// hypothetical unless externally enforced; no evaluator enforcement added.
+func fcVerify(p *r3bPrivate, domain []fcRange, c fcCert) error {
+	if p == nil || len(c.At) != len(p.stream.Code)+1 || len(domain) != int(p.stream.Parameters) {
+		return fmt.Errorf("checker dimensions")
+	}
+	n := int(p.stream.Slots)
+	entry := &fcState{Slots: make([]fcSlot, n)}
+	for i := range entry.Slots {
+		entry.Slots[i] = fcSlot{fcTop(), 1}
+	}
+	for i, r := range domain {
+		if !r.valid() {
+			return fmt.Errorf("checker invalid domain")
+		}
+		entry.Slots[i] = fcSlot{r, 2}
+	}
+	if !fcCovers(c.At[0], entry) {
+		return fmt.Errorf("checker entry obligation")
+	}
+	for pc, s := range c.At {
+		if s == nil {
+			continue
+		}
+		if !fcValid(s, n) {
+			return fmt.Errorf("checker invalid state %d", pc)
+		}
+		if pc == len(p.stream.Code) {
+			continue
+		}
+		edges, e := fcCheckTransfer(p, pc, s)
+		if e != nil {
+			return e
+		}
+		for _, x := range edges {
+			if x.PC < 0 || x.PC >= len(c.At) || !fcCovers(c.At[x.PC], x.State) {
+				return fmt.Errorf("checker edge %d->%d", pc, x.PC)
+			}
+		}
+	}
+	return nil
+}

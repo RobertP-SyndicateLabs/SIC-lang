@@ -1,0 +1,104 @@
+package compiler
+
+import (
+	"fmt"
+	"math/rand"
+	"os"
+	"strconv"
+	"testing"
+	"unsafe"
+)
+
+// Metadata capacity bytes for the certificate's own objects and backing
+// arrays; excludes allocator rounding, garbage, allocator metadata and
+// the pre-existing admitted plan. No storage shared between proof states.
+func fcMetadata(c fcCert) (logical, capacity uintptr) {
+	logical = unsafe.Sizeof(c) + uintptr(len(c.At))*unsafe.Sizeof((*fcState)(nil))
+	capacity = unsafe.Sizeof(c) + uintptr(cap(c.At))*unsafe.Sizeof((*fcState)(nil))
+	for _, s := range c.At {
+		if s == nil {
+			continue
+		}
+		fixed := unsafe.Sizeof(*s)
+		logical += fixed + uintptr(len(s.Slots))*unsafe.Sizeof(fcSlot{}) + uintptr(len(s.Stack))*unsafe.Sizeof(fcVal{})
+		capacity += fixed + uintptr(cap(s.Slots))*unsafe.Sizeof(fcSlot{}) + uintptr(cap(s.Stack))*unsafe.Sizeof(fcVal{})
+	}
+	return
+}
+func TestR3C0Measure(t *testing.T) {
+	session, _ := strconv.Atoi(os.Getenv("R3C0_SESSION"))
+	if session < 1 {
+		t.Skip("explicit timing")
+	}
+	rng := rand.New(rand.NewSource(202612290 + int64(session)))
+	cells := r2cCells()
+	rng.Shuffle(len(cells), func(i, j int) { cells[i], cells[j] = cells[j], cells[i] })
+	for _, cell := range cells {
+		if cell.n != 10 {
+			continue
+		}
+		for _, bound := range []bool{false, true} {
+			dom := fcDomain(bound)
+			p, c := fcWork(t, cell.source, dom)
+			l, cap := fcMetadata(c)
+			fmt.Printf("META,%d,%s,%t,%d,%d,%d\n", session, cell.name, bound, l, cap, c.Visits)
+			for phase := 0; phase < 2; phase++ { // second phase all lanes identical baseline noise
+				if phase == 1 && cell.name != "counter" && cell.name != "nested" {
+					continue
+				}
+				for block := 0; block < 9; block++ {
+					k := (max(block, 1) - 1) % 8
+					if session%2 == 0 {
+						k = 7 - k
+					}
+					var order [4]int
+					for i := range order {
+						if k < 4 {
+							order[i] = (k + i) % 4
+						} else {
+							order[i] = (k + 4 - i) % 4
+						}
+					}
+					for pos, lane := range order {
+						actual := lane
+						if phase == 1 {
+							actual = 0
+						}
+						v := testing.Benchmark(func(b *testing.B) {
+							b.ReportAllocs()
+							for b.Loop() {
+								switch actual {
+								case 0:
+									if _, e := r3bFull(cell.source); e != nil {
+										panic(e)
+									}
+								case 1:
+									if _, e := fcSupply(p, dom); e != nil {
+										panic(e)
+									}
+								case 2:
+									if e := fcVerify(p, dom, c); e != nil {
+										panic(e)
+									}
+								case 3:
+									q, e := r3bFull(cell.source)
+									if e != nil {
+										panic(e)
+									}
+									proof, e := fcSupply(q, dom)
+									if e != nil {
+										panic(e)
+									}
+									if e = fcVerify(q, dom, proof); e != nil {
+										panic(e)
+									}
+								}
+							}
+						})
+						fmt.Printf("ROW,%d,%s,%t,%d,%d,%d,%d,%d,%.3f,%d,%d\n", session, cell.name, bound, phase, block, pos, lane, v.N, float64(v.T.Nanoseconds())/float64(v.N), v.AllocedBytesPerOp(), v.AllocsPerOp())
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,8 @@
+Linux x86_64
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPU=4,5 GOMAXPROCS=1 benchtime=15ms; block zero warmup; 8 position-balanced blocks
+fact-examples.txt concatenated SHA256 05487ff8fff356df84e9b5c036f531d984ebb982d6cd60139e5a43f34ccba56d
+session-1.txt concatenated SHA256 230e403a1b5865f07697414f137b5bc115ba6dbde1bb9f30ce9deb3a657ad9c0
+session-2.txt concatenated SHA256 c99e51ccc06903dd195a14cac1dccabee00e5820c89cd1eefdf947691a62c35c
+Timed binary SHA256 fadd952c5923c110f0664e8ece99513591abdde4a217e613168933a38459f752
