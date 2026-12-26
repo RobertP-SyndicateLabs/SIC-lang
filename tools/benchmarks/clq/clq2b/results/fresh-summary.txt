@@ -1,0 +1,16 @@
+Raw 600 retained 480
+ledger 0 canonical-fresh 25.274us pc-fresh 126.583us pc-prepared 1.417us pc-fresh-placebo 103.482us
+ledger 512 canonical-fresh 670.752us pc-fresh 295.879us pc-prepared 152.408us pc-fresh-placebo 294.228us
+ledger 10000 canonical-fresh 10091.363us pc-fresh 3161.376us pc-prepared 2814.612us pc-fresh-placebo 2993.398us
+threshold 0 canonical-fresh 44.970us pc-fresh 221.544us pc-prepared 1.400us pc-fresh-placebo 246.546us
+threshold 512 canonical-fresh 1732.427us pc-fresh 579.554us pc-prepared 327.080us pc-fresh-placebo 596.356us
+threshold 10000 canonical-fresh 34614.600us pc-fresh 6086.224us pc-prepared 6330.639us pc-fresh-placebo 6200.920us
+promotion 0 canonical-fresh 27.302us pc-fresh 107.753us pc-prepared 1.373us pc-fresh-placebo 110.880us
+promotion 512 canonical-fresh 1018.322us pc-fresh 459.601us pc-prepared 363.979us pc-fresh-placebo 451.964us
+promotion 10000 canonical-fresh 16831.058us pc-fresh 6230.021us pc-prepared 5821.402us pc-fresh-placebo 6947.725us
+wide 0 canonical-fresh 25.660us pc-fresh 120.287us pc-prepared 1.361us pc-fresh-placebo 124.200us
+wide 512 canonical-fresh 1076.320us pc-fresh 500.638us pc-prepared 374.976us pc-fresh-placebo 509.644us
+wide 10000 canonical-fresh 18024.588us pc-fresh 7152.976us pc-prepared 6727.406us pc-fresh-placebo 6957.203us
+ceiling 0 canonical-fresh 29.223us pc-fresh 120.188us pc-prepared 3.875us pc-fresh-placebo 119.257us
+ceiling 512 canonical-fresh 364.484us pc-fresh 216.315us pc-prepared 111.585us pc-fresh-placebo 243.394us
+ceiling 10000 canonical-fresh 6364.688us pc-fresh 2084.698us pc-prepared 1858.037us pc-fresh-placebo 2066.100us

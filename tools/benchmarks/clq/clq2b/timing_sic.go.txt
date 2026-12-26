@@ -1,0 +1,113 @@
+package compiler
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"strconv"
+	"testing"
+)
+
+var clq2bBodies = map[string]string{
+	"ledger":    "REPEAT WHILE b > 0:\na BECOMES a + b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"threshold": "REPEAT WHILE b > 0:\nSIGIL x AS INTEGER BE b + 1\nDISCERN x > 50:\nDISCERN x > 500:\na BECOMES a + x\nOTHERWISE:\na BECOMES a - x\nCEASE DISCERN\nOTHERWISE:\na BECOMES a + 1\nCEASE DISCERN\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"promotion": "REPEAT WHILE b > 0:\na BECOMES a + b\na BECOMES a - b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"wide":      "REPEAT WHILE b > 0:\na BECOMES a + b\na BECOMES a - b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"ceiling":   "REPEAT WHILE b > 0:\nb BECOMES b - 1\nCEASE REPEAT\na BECOMES a + 1\na BECOMES a * 2\nBESTOW a"}
+
+func clq2bInputs(name string, n int) (*big.Int, *big.Int) {
+	a := big.NewInt(2)
+	if name == "wide" || name == "promotion" || name == "ceiling" {
+		bits := 1024
+		if name == "promotion" {
+			bits = 63
+		}
+		if name == "ceiling" {
+			bits = 65535
+		}
+		a.Sub(new(big.Int).Lsh(big.NewInt(1), uint(bits)), big.NewInt(1))
+	}
+	return a, big.NewInt(int64(n))
+}
+
+type BRow struct {
+	Name                               string
+	N, Budget, At, Steps, Polls, Calls int
+	Code, Cause                        string
+	Span                               [2]int
+	LastA, LastB, Value, Init          string
+	Binds, Clears                      int
+}
+
+func TestCLQ2BTiming(t *testing.T) {
+	var x BRow
+	f, e := os.Open(os.Getenv("CLQ_CASE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	if e = json.NewDecoder(f).Decode(&x); e != nil {
+		t.Fatal(e)
+	}
+	a, b := clq2bInputs(x.Name, x.N)
+	ai, e := integerFromBig(a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	bi, e := integerFromBig(b)
+	if e != nil {
+		t.Fatal(e)
+	}
+	c := r2cCell{source: r1Source(clq2bBodies[x.Name]), args: r1Args(ai, bi), budget: x.Budget}
+	r := r3b1ReadyFor(c)
+	lane, e := strconv.Atoi(os.Getenv("CLQ_LANE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	ctx := r1Cancellation{Context: context.Background(), at: x.At}
+	wantBig := new(big.Int).Set(a)
+	if x.Name == "ledger" {
+		wantBig.Add(wantBig, big.NewInt(int64(x.N)*(int64(x.N)+1)/2))
+	}
+	if x.Name == "threshold" {
+		for k := 1; k <= x.N; k++ {
+			var d int64 = 1
+			if k >= 50 {
+				d = -int64(k + 1)
+			}
+			if k >= 500 {
+				d = int64(k + 1)
+			}
+			wantBig.Add(wantBig, big.NewInt(d))
+		}
+	}
+	want, e := integerFromBig(wantBig)
+	if e != nil {
+		t.Fatal(e)
+	}
+	fresh := os.Getenv("CLQ_FRESH") == "1"
+	call := func() r2cOutcome { ctx.n = 0; return r3b1aLane(c, r, lane, fresh, &ctx) }
+	check := func(v r2cOutcome) {
+		if v.code != x.Code || v.cause != x.Cause || v.steps != x.Steps || v.calls != 0 || ctx.n != x.Polls || [2]int{v.span.Start.Offset, v.span.End.Offset} != x.Span || v.returned != (x.Code == "") {
+			panic(fmt.Sprintf("outcome mismatch: %s/%s steps %d polls %d", v.code, v.cause, v.steps, ctx.n))
+		}
+		if v.returned && v.value.cmp(want) != 0 {
+			panic("wrong result")
+		}
+	}
+	v := call()
+	check(v)
+	if v.returned && fmt.Sprintf("%x", sha256.Sum256([]byte(v.value.String()))) != x.Value {
+		t.Fatal("result hash")
+	}
+	result := testing.Benchmark(func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			check(call())
+		}
+	})
+	fmt.Printf("CLQ2B_RESULT %d %d %d %d\n", result.N, result.T.Nanoseconds(), result.AllocedBytesPerOp(), result.AllocsPerOp())
+}

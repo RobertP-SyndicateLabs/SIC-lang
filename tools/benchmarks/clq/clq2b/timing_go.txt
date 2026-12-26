@@ -1,0 +1,81 @@
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"math/big"
+	"os"
+	"testing"
+)
+
+func main() {
+	var x Row
+	f, err := os.Open(os.Args[2])
+	if err != nil {
+		panic(err)
+	}
+	if err = json.NewDecoder(f).Decode(&x); err != nil {
+		panic(err)
+	}
+	f.Close()
+	f, err = os.Open(os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	var spec Spec
+	for sc.Scan() {
+		if err = json.Unmarshal(sc.Bytes(), &spec); err != nil {
+			panic(err)
+		}
+		if spec.Name == x.Name && spec.N == x.N {
+			break
+		}
+	}
+	if spec.Name != x.Name || spec.N != x.N {
+		panic("spec")
+	}
+	a := seed(spec)
+	ref := run(spec, x.Budget, x.At, a)
+	if row(ref) != x {
+		panic("preflight oracle")
+	}
+	call := func() *Engine { return runTiming(spec, x.Budget, x.At, a) }
+	same := func(a, b *big.Int) bool {
+		if a == nil || b == nil {
+			return a == nil && b == nil
+		}
+		return a.Cmp(b) == 0
+	}
+	check := func(e *Engine) {
+		if e.Steps != x.Steps || e.Polls != x.Polls || e.Calls != x.Calls || e.Code != x.Code || e.Cause != x.Cause || e.Span != x.Span || e.Returned != (x.Code == "") {
+			panic("timed outcome")
+		}
+		if e.Returned && (e.A != ref.A || !same(e.Wide, ref.Wide)) {
+			panic("value")
+		}
+	}
+	// Trace-free variant is separately compared for last committed state once;
+	// measured loop checks only fields observable in all lanes.
+	got := call()
+	check(got)
+	if got.A != ref.A || got.B != ref.B || !same(got.Wide, ref.Wide) {
+		panic("timed variant state")
+	}
+	// Match the SIC testing.Benchmark target using flag initialization.
+	testing.Init()
+	if err := flag.Set("test.benchtime", "20ms"); err != nil {
+		panic(err)
+	}
+	result := testing.Benchmark(func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			check(call())
+		}
+	})
+	fmt.Printf("CLQ2B_RESULT %d %d %d %d\n", result.N, result.T.Nanoseconds(), result.AllocedBytesPerOp(), result.AllocsPerOp())
+
+}

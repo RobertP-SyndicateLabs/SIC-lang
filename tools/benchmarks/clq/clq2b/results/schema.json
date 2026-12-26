@@ -1,0 +1,32 @@
+{
+  "fields": [
+    "Name",
+    "N",
+    "Budget",
+    "At",
+    "Steps",
+    "Polls",
+    "Calls",
+    "Code",
+    "Cause",
+    "Span",
+    "LastA",
+    "LastB",
+    "Value",
+    "Init",
+    "Binds",
+    "Clears"
+  ],
+  "dictionary_fields": [
+    "Cause",
+    "Code",
+    "Init",
+    "LastA",
+    "LastB",
+    "Name",
+    "Span",
+    "Value"
+  ],
+  "negative_control_prefix": "zero-based oracle row index",
+  "spec_files": "concatenate in order"
+}

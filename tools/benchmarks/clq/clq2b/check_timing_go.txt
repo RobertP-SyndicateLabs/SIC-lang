@@ -1,0 +1,59 @@
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"os"
+)
+
+func main() {
+	f, e := os.Open(os.Args[1])
+	if e != nil {
+		panic(e)
+	}
+	defer f.Close()
+	type key struct {
+		Name string
+		N    int
+	}
+	specs := map[key]Spec{}
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		var s Spec
+		if e = json.Unmarshal(sc.Bytes(), &s); e != nil {
+			panic(e)
+		}
+		specs[key{s.Name, s.N}] = s
+	}
+	if sc.Err() != nil {
+		panic(sc.Err())
+	}
+	f2, e := os.Open(os.Args[2])
+	if e != nil {
+		panic(e)
+	}
+	defer f2.Close()
+	sc = bufio.NewScanner(f2)
+	n := 0
+	for sc.Scan() {
+		var want Row
+		if e = json.Unmarshal(sc.Bytes(), &want); e != nil {
+			panic(e)
+		}
+		s := specs[key{want.Name, want.N}]
+		a := seed(s)
+		got := row(runTiming(s, want.Budget, want.At, a))
+		want.Init = ""
+		want.Binds = 0
+		want.Clears = 0
+		if got != want {
+			panic(fmt.Sprintf("timing variant state mismatch: %s n=%d budget=%d at=%d", want.Name, want.N, want.Budget, want.At))
+		}
+		n++
+	}
+	if sc.Err() != nil {
+		panic(sc.Err())
+	}
+	fmt.Printf("Trace-free Go variant: %d exact projected rows matched\n", n)
+}

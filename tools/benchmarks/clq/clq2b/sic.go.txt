@@ -1,0 +1,207 @@
+package compiler
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math/big"
+	"os"
+	"strings"
+	"testing"
+)
+
+var clq2bBodies = map[string]string{
+	"ledger":    "REPEAT WHILE b > 0:\na BECOMES a + b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"threshold": "REPEAT WHILE b > 0:\nSIGIL x AS INTEGER BE b + 1\nDISCERN x > 50:\nDISCERN x > 500:\na BECOMES a + x\nOTHERWISE:\na BECOMES a - x\nCEASE DISCERN\nOTHERWISE:\na BECOMES a + 1\nCEASE DISCERN\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"promotion": "REPEAT WHILE b > 0:\na BECOMES a + b\na BECOMES a - b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"wide":      "REPEAT WHILE b > 0:\na BECOMES a + b\na BECOMES a - b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a",
+	"ceiling":   "REPEAT WHILE b > 0:\nb BECOMES b - 1\nCEASE REPEAT\na BECOMES a + 1\na BECOMES a * 2\nBESTOW a"}
+
+func clq2bInputs(name string, n int) (*big.Int, *big.Int) {
+	a := big.NewInt(2)
+	if name == "wide" || name == "promotion" || name == "ceiling" {
+		bits := 1024
+		if name == "promotion" {
+			bits = 63
+		}
+		if name == "ceiling" {
+			bits = 65535
+		}
+		a.Sub(new(big.Int).Lsh(big.NewInt(1), uint(bits)), big.NewInt(1))
+	}
+	return a, big.NewInt(int64(n))
+}
+
+type BSpec struct {
+	Name         string
+	N            int
+	Roles        map[string][2]int
+	Steps, Polls int
+}
+type BRow struct {
+	Name                               string
+	N, Budget, At, Steps, Polls, Calls int
+	Code, Cause                        string
+	Span                               [2]int
+	LastA, LastB, Value, Init          string
+	Binds, Clears                      int
+}
+
+func bhash(s string) string {
+	if s == "" {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(s)))
+}
+func bspan(s canonical.Span) [2]int { return [2]int{s.Start.Offset, s.End.Offset} }
+func TestCLQ2B(t *testing.T) {
+	out, e := os.Create(os.Getenv("CLQ_EXPECT"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer out.Close()
+	enc := json.NewEncoder(out)
+	sf, e := os.Create(os.Getenv("CLQ_SPEC"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer sf.Close()
+	se := json.NewEncoder(sf)
+	for _, name := range []string{"ledger", "threshold", "promotion", "wide", "ceiling"} {
+		src := r1Source(clq2bBodies[name])
+		p, e := r3bGenericFull(src)
+		if e != nil {
+			t.Fatal(name, e)
+		}
+		q, e := r3bFull(src)
+		if e != nil {
+			t.Fatal(name, e)
+		}
+		roles := map[string][2]int{"work": bspan(p.work.Span)}
+		mut := map[string]string{}
+		var exp func(string, *canonical.Expression)
+		exp = func(k string, x *canonical.Expression) {
+			if x == nil {
+				return
+			}
+			roles[k] = bspan(x.Span)
+			exp(k+"L", x.Left)
+			exp(k+"R", x.Right)
+		}
+		var body func(string, []canonical.Instruction)
+		body = func(k string, ins []canonical.Instruction) {
+			for i, x := range ins {
+				v := fmt.Sprintf("%s%d", k, i)
+				roles[v] = bspan(x.Span)
+				exp(v+"e", x.Expression)
+				if x.Kind == canonical.Mutation {
+					z := bspan(x.Span)
+					mut[fmt.Sprintf("%d:%d", z[0], z[1])] = x.Name
+				}
+				body(v+"b", x.Body)
+				for j, br := range x.Branches {
+					w := fmt.Sprintf("%sc%d", v, j)
+					roles[w] = bspan(br.Span)
+					exp(w+"e", br.Condition)
+					body(w+"b", br.Body)
+				}
+			}
+		}
+		body("s", p.work.Body)
+		for _, n := range []int{0, 1, 10, 100, 512, 1000, 10000} {
+			a, b := clq2bInputs(name, n)
+			ai, e := integerFromBig(a)
+			if e != nil {
+				t.Fatal(e)
+			}
+			bi, e := integerFromBig(b)
+			if e != nil {
+				t.Fatal(e)
+			}
+			args := r1Args(ai, bi)
+			get := func(budget, at int) BRow {
+				var bind [3]string
+				var nb, nc [3]int
+				cb := func(i int) func(string, int, bool, string) {
+					return func(k string, s int, live bool, v string) {
+						if s != 2 {
+							return
+						}
+						if k == "bind" && live {
+							bind[i] = bhash(v)
+							nb[i]++
+						}
+						if k == "clear" && !live {
+							nc[i]++
+						}
+					}
+				}
+				f := r2RunSlotsReference(p, args, budget, at, false, false, cb(0))
+				g := r2RunSlotsReference(p, args, budget, at, true, false, cb(1))
+				h := r3b1aRunSlots(q, args, budget, at, true, false, cb(2))
+				if f != g || g != h || bind[0] != bind[1] || bind[1] != bind[2] || nb[0] != nb[1] || nb[1] != nb[2] || nc[0] != nc[1] || nc[1] != nc[2] || f.Calls != 0 {
+					t.Fatalf("%s %d budget=%d at=%d diff code %s/%s/%s binds %v clears %v", name, n, budget, at, f.Code, g.Code, h.Code, nb, nc)
+				}
+				state := map[string]string{"a": a.String(), "b": b.String()}
+				for _, v := range strings.Split(f.Trace, ";") {
+					if strings.HasPrefix(v, "mutation-published:") || strings.HasPrefix(v, "mutation-aborted:") {
+						parts := strings.Split(v, ":")
+						if len(parts) != 4 {
+							t.Fatal(v)
+						}
+						k := mut[parts[2]+":"+parts[3]]
+						if k == "" {
+							t.Fatal("unknown mutation", v)
+						}
+						if parts[0] == "mutation-published" {
+							state[k] = parts[1]
+						} else if state[k] != parts[1] {
+							t.Fatal("aborted mutation changed actual state", name, n, budget, at)
+						}
+					}
+				}
+				if ai.String() != a.String() || bi.String() != b.String() {
+					t.Fatal("input mutated")
+				}
+				return BRow{name, n, budget, at, f.Steps, f.Polls, f.Calls, f.Code, f.Cause, bspan(f.Span), bhash(state["a"]), bhash(state["b"]), bhash(f.Value), bind[0], nb[0], nc[0]}
+			}
+			base := get(canonicalMaxSteps, 0)
+			if name != "ceiling" && base.Code != "" {
+				t.Fatal("unexpected baseline", name, n, base.Code, base.Cause)
+			}
+			if name == "ceiling" && (base.Code != "C1-R001" || base.Cause != errIntegerLimit.Error()) {
+				t.Fatal("missing ceiling", name, n)
+			}
+			se.Encode(BSpec{name, n, roles, base.Steps, base.Polls})
+			seen := map[[2]int]bool{}
+			emit := func(b, p int) {
+				k := [2]int{b, p}
+				if seen[k] {
+					return
+				}
+				seen[k] = true
+				if e := enc.Encode(get(b, p)); e != nil {
+					t.Fatal(e)
+				}
+			}
+			S, P := base.Steps+1, base.Polls+1
+			if n <= 1 {
+				for b := 0; b <= S; b++ {
+					for p := 0; p <= P; p++ {
+						emit(b, p)
+					}
+				}
+			} else {
+				for _, b := range []int{0, 1, S / 2, S - 2, S - 1, S} {
+					emit(b, 0)
+				}
+				for _, p := range []int{1, P / 2, P - 2, P - 1, P} {
+					emit(S, p)
+				}
+				emit(S/2, P/2)
+				emit(S-2, P-2)
+			}
+		}
+	}
+}

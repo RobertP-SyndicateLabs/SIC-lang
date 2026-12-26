@@ -1,0 +1,11 @@
+TestCLQ2B PASS; 31.89 s trace qualification.
+Canonical rows: 6157 {execution step limit exceeded: 2987, context canceled: 3055, success: 92, INTEGER resource ceiling exceeded: 23}
+Go rows: 6157 matched.
+Python direct rows: 6157 matched.
+Python method rows: 6157 matched.
+Negative controls: skip-mutation 1811 changed outcomes; skip-false 1415 changed outcomes.
+Independent mathematical and committed-state oracle: 35 cutoff-free cells match.
+Trace-free Python variants: 6157 rows each, projected exact outcome verified.
+Trace-free Go variant: 6157 exact projected rows matched.
+Dictionary-coded oracle reconstructed byte-for-byte.
+CLQ2B_REPRODUCTION_PASS: clean scratch replay matched all archived hashes and correctness evidence files.

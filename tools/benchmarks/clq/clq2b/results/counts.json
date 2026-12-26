@@ -1,0 +1,92 @@
+[
+  {
+    "Name": "ceiling",
+    "Code": "C1-R001",
+    "Cause": "INTEGER resource ceiling exceeded",
+    "Rows": 23
+  },
+  {
+    "Name": "ceiling",
+    "Code": "C1-R001",
+    "Cause": "execution step limit exceeded",
+    "Rows": 545
+  },
+  {
+    "Name": "ceiling",
+    "Code": "C1-R018",
+    "Cause": "context canceled",
+    "Rows": 625
+  },
+  {
+    "Name": "ledger",
+    "Code": "",
+    "Cause": "",
+    "Rows": 23
+  },
+  {
+    "Name": "ledger",
+    "Code": "C1-R001",
+    "Cause": "execution step limit exceeded",
+    "Rows": 458
+  },
+  {
+    "Name": "ledger",
+    "Code": "C1-R018",
+    "Cause": "context canceled",
+    "Rows": 460
+  },
+  {
+    "Name": "promotion",
+    "Code": "",
+    "Cause": "",
+    "Rows": 23
+  },
+  {
+    "Name": "promotion",
+    "Code": "C1-R001",
+    "Cause": "execution step limit exceeded",
+    "Rows": 605
+  },
+  {
+    "Name": "promotion",
+    "Code": "C1-R018",
+    "Cause": "context canceled",
+    "Rows": 601
+  },
+  {
+    "Name": "threshold",
+    "Code": "",
+    "Cause": "",
+    "Rows": 23
+  },
+  {
+    "Name": "threshold",
+    "Code": "C1-R001",
+    "Cause": "execution step limit exceeded",
+    "Rows": 774
+  },
+  {
+    "Name": "threshold",
+    "Code": "C1-R018",
+    "Cause": "context canceled",
+    "Rows": 768
+  },
+  {
+    "Name": "wide",
+    "Code": "",
+    "Cause": "",
+    "Rows": 23
+  },
+  {
+    "Name": "wide",
+    "Code": "C1-R001",
+    "Cause": "execution step limit exceeded",
+    "Rows": 605
+  },
+  {
+    "Name": "wide",
+    "Code": "C1-R018",
+    "Cause": "context canceled",
+    "Rows": 601
+  }
+]

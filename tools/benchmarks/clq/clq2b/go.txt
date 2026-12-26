@@ -1,0 +1,272 @@
+package main
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"strconv"
+)
+
+type Spec struct {
+	Name         string
+	N            int
+	Roles        map[string][2]int
+	Steps, Polls int
+}
+type Row struct {
+	Name                               string
+	N, Budget, At, Steps, Polls, Calls int
+	Code, Cause                        string
+	Span                               [2]int
+	LastA, LastB, Value, Init          string
+	Binds, Clears                      int
+}
+type Engine struct {
+	S                               Spec
+	Budget, At, Steps, Polls, Calls int
+	Code, Cause                     string
+	Span                            [2]int
+	A, B, X, Init                   int64
+	Wide                            *big.Int
+	w0, w1                          big.Int
+	Returned                        bool
+	Binds, Clears                   int
+}
+
+func (e *Engine) fail(k, c, d string) bool {
+	e.Code = c
+	e.Cause = d
+	e.Span = e.S.Roles[k]
+	return false
+}
+func (e *Engine) poll(k string) bool {
+	e.Polls++
+	if e.At != 0 && e.Polls >= e.At {
+		return e.fail(k, "C1-R018", "context canceled")
+	}
+	return true
+}
+func (e *Engine) charge(k string) bool {
+	if !e.poll(k) {
+		return false
+	}
+	if e.Steps >= e.Budget {
+		return e.fail(k, "C1-R001", "execution step limit exceeded")
+	}
+	e.Steps++
+	return true
+}
+func (e *Engine) root(k, l, r string) bool {
+	return e.poll(k) && e.charge(k) && (l == "" || (e.charge(l) && e.charge(r)))
+}
+func (e *Engine) mutation(k, expr, left, right string, dest byte, delta int64, multiply bool) bool {
+	if !e.charge(k) || !e.root(expr, left, right) {
+		return false
+	}
+	if dest == 'b' {
+		if !e.poll(k) {
+			return false
+		}
+		e.B += delta
+		return true
+	}
+	if e.Wide == nil {
+		z := e.A + delta
+		if !e.poll(k) {
+			return false
+		}
+		e.A = z
+		return true
+	}
+	z := &e.w0
+	if e.Wide == z {
+		z = &e.w1
+	}
+	if multiply {
+		z.Mul(e.Wide, big.NewInt(delta))
+	} else {
+		z.Add(e.Wide, big.NewInt(delta))
+	}
+	if z.BitLen() > 65536 {
+		return e.fail(expr, "C1-R001", "INTEGER resource ceiling exceeded")
+	}
+	if !e.poll(k) {
+		return false
+	}
+	e.Wide = z
+	return true
+}
+func (e *Engine) branch(k, c, expr, left, right string) bool {
+	return e.charge(k) && e.poll(c) && e.poll(c) && e.root(expr, left, right)
+}
+func (e *Engine) body() {
+	if !e.charge("s0") {
+		return
+	}
+	for {
+		if !e.charge("s0") || !e.poll("s0") || !e.root("s0e", "s0eL", "s0eR") {
+			return
+		}
+		if e.B <= 0 {
+			break
+		}
+		switch e.S.Name {
+		case "ledger":
+			if !e.mutation("s0b0", "s0b0e", "s0b0eL", "s0b0eR", 'a', e.B, false) || !e.mutation("s0b1", "s0b1e", "s0b1eL", "s0b1eR", 'b', -1, false) {
+				return
+			}
+		case "wide", "promotion":
+			if !e.mutation("s0b0", "s0b0e", "s0b0eL", "s0b0eR", 'a', e.B, false) || !e.mutation("s0b1", "s0b1e", "s0b1eL", "s0b1eR", 'a', -e.B, false) || !e.mutation("s0b2", "s0b2e", "s0b2eL", "s0b2eR", 'b', -1, false) {
+				return
+			}
+		case "threshold":
+			if !e.charge("s0b0") || !e.root("s0b0e", "s0b0eL", "s0b0eR") {
+				return
+			}
+			x := e.B + 1
+			e.Init = x
+			e.Binds++
+			if !e.branch("s0b1", "s0b1c0", "s0b1c0e", "s0b1c0eL", "s0b1c0eR") {
+				return
+			}
+			if x > 50 {
+				if !e.branch("s0b1c0b0", "s0b1c0b0c0", "s0b1c0b0c0e", "s0b1c0b0c0eL", "s0b1c0b0c0eR") {
+					return
+				}
+				if x > 500 {
+					if !e.mutation("s0b1c0b0c0b0", "s0b1c0b0c0b0e", "s0b1c0b0c0b0eL", "s0b1c0b0c0b0eR", 'a', x, false) {
+						return
+					}
+				} else if !e.mutation("s0b1c0b0c1b0", "s0b1c0b0c1b0e", "s0b1c0b0c1b0eL", "s0b1c0b0c1b0eR", 'a', -x, false) {
+					return
+				}
+			} else if !e.mutation("s0b1c1b0", "s0b1c1b0e", "s0b1c1b0eL", "s0b1c1b0eR", 'a', 1, false) {
+				return
+			}
+			if !e.mutation("s0b2", "s0b2e", "s0b2eL", "s0b2eR", 'b', -1, false) {
+				return
+			}
+			e.Clears++
+		case "ceiling":
+			if !e.mutation("s0b0", "s0b0e", "s0b0eL", "s0b0eR", 'b', -1, false) {
+				return
+			}
+		default:
+			panic(e.S.Name)
+		}
+	}
+	k, expr := "s1", "s1e"
+	if e.S.Name == "ceiling" {
+		if !e.mutation("s1", "s1e", "s1eL", "s1eR", 'a', 1, false) || !e.mutation("s2", "s2e", "s2eL", "s2eR", 'a', 2, true) {
+			return
+		}
+		k, expr = "s3", "s3e"
+	}
+	e.Returned = e.charge(k) && e.poll(k) && e.root(expr, "", "") && e.poll(k)
+}
+func seed(s Spec) *big.Int {
+	bits := map[string]uint{"wide": 1024, "promotion": 63, "ceiling": 65535}[s.Name]
+	if bits == 0 {
+		return nil
+	}
+	return new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), bits), big.NewInt(1))
+}
+func run(s Spec, budget, at int, prepared ...*big.Int) *Engine {
+	if s.N < 0 || s.N > 10000 {
+		panic("input domain")
+	}
+	e := &Engine{S: s, Budget: budget, At: at, A: 2, B: int64(s.N)}
+	if len(prepared) > 0 {
+		e.Wide = prepared[0]
+	} else {
+		e.Wide = seed(s)
+	}
+	if e.charge("work") {
+		func() { e.Calls++; defer func() { e.Calls-- }(); e.body() }()
+	}
+	return e
+}
+func digest(v string) string {
+	if v == "" {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(v)))
+}
+func row(e *Engine) Row {
+	a := strconv.FormatInt(e.A, 10)
+	if e.Wide != nil {
+		a = e.Wide.String()
+	}
+	b := strconv.FormatInt(e.B, 10)
+	v, i := "", ""
+	if e.Returned {
+		v = digest(a)
+	}
+	if e.Binds > 0 {
+		i = digest(strconv.FormatInt(e.Init, 10))
+	}
+	return Row{e.S.Name, e.S.N, e.Budget, e.At, e.Steps, e.Polls, e.Calls, e.Code, e.Cause, e.Span, digest(a), digest(b), v, i, e.Binds, e.Clears}
+}
+func cases(s Spec) [][2]int {
+	S, P := s.Steps+1, s.Polls+1
+	var out [][2]int
+	seen := map[[2]int]bool{}
+	emit := func(b, p int) {
+		k := [2]int{b, p}
+		if !seen[k] {
+			seen[k] = true
+			out = append(out, k)
+		}
+	}
+	if s.N <= 1 {
+		for b := 0; b <= S; b++ {
+			for p := 0; p <= P; p++ {
+				emit(b, p)
+			}
+		}
+	} else {
+		for _, b := range []int{0, 1, S / 2, S - 2, S - 1, S} {
+			emit(b, 0)
+		}
+		for _, p := range []int{1, P / 2, P - 2, P - 1, P} {
+			emit(S, p)
+		}
+		emit(S/2, P/2)
+		emit(S-2, P-2)
+	}
+	return out
+}
+func main() {
+	f, e := os.Open(os.Args[1])
+	if e != nil {
+		panic(e)
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	enc := json.NewEncoder(os.Stdout)
+	for sc.Scan() {
+		var s Spec
+		if e = json.Unmarshal(sc.Bytes(), &s); e != nil {
+			panic(e)
+		}
+		p := seed(s)
+		var old string
+		if p != nil {
+			old = p.String()
+		}
+		for _, k := range cases(s) {
+			if e = enc.Encode(row(run(s, k[0], k[1], p))); e != nil {
+				panic(e)
+			}
+			if p != nil && p.String() != old {
+				panic("seed mutation")
+			}
+		}
+	}
+	if sc.Err() != nil {
+		panic(sc.Err())
+	}
+}
