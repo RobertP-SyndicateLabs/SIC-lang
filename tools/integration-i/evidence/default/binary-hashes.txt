@@ -1,0 +1,6 @@
+e785007664745dfdbbe7f0dedee547b19d060c1abdb37cdebcd7547049fe6a7d  /tmp/sic-integration-runic/default/baseline-cli
+89453141b9413e3c042aae534bc42ec52da4284739075adbdb8ff2f7cc31de72  /tmp/sic-integration-runic/default/candidate-cli
+8f2685650a74f53ae54224a926e5acc27e6659362947c053420cfbd19d4a3cf2  /tmp/sic-integration-runic/default/baseline-canonical.test
+73f6168cd56ce768bd4129da4e9046e52b5b579822ed44980d7f732e98af9eeb  /tmp/sic-integration-runic/default/baseline-compiler.test
+92997113aa2598764e5684335b582d2af3ac3cf829a0c0c364c0a1b4af851827  /tmp/sic-integration-runic/default/candidate-canonical.test
+81ce0d293a45114aa315700b57569f232157f7d995ebad7b70a8b2f5dd7a7e23  /tmp/sic-integration-runic/default/candidate-compiler.test

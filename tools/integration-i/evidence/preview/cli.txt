@@ -1,0 +1,7 @@
+Full maintained CLI smoke
+The core is stable.
+35
+Explicit Runic named WORK
+35
+Unsupported MAIN
+[SIC] Runic preview: R.1 unsupported: WORK signature

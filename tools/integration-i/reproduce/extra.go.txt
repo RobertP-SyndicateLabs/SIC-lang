@@ -1,0 +1,103 @@
+package compiler
+
+import (
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math"
+	"math/rand"
+	"reflect"
+	"testing"
+)
+
+func TestIntegrationIExtra(t *testing.T) {
+	rt := reflect.TypeOf(r3bRecord{})
+	t.Logf("LAYOUT size=%d align=%d: kind=%d reserved=%d A=%d B=%d span=%d", rt.Size(), rt.Align(), rt.Field(0).Offset, rt.Field(1).Offset, rt.Field(2).Offset, rt.Field(3).Offset, rt.Field(4).Offset)
+	// Source spellings normalize to equal computational structure but not
+	// equal provenance. UTF-8 comment changes exact byte offsets too.
+	a := r1Source("BESTOW 0012")
+	b := r1Source("// αβ rune 🙂\nBESTOW 12")
+	_, pa, qa := r3bMustEncode(t, a)
+	_, pb, qb := r3bMustEncode(t, b)
+	if !r1StructureEqual(pa, pb) || pa.Source == pb.Source || reflect.DeepEqual(pa.Spans, pb.Spans) {
+		t.Fatal("provenance fixture")
+	}
+	for _, pair := range []struct {
+		src string
+		q   r3bStream
+	}{{a, qb}, {b, qa}} {
+		if v, e := r3bAdmit(pair.src, "runic-qualification.sic", "Compute", pair.q); e == nil || v != nil {
+			t.Fatal("equivalent source stale payload admitted")
+		}
+	}
+	// Distinguish valid-but-unsupported semantics from invalid canonical source.
+	for _, x := range []struct {
+		body        string
+		unsupported bool
+	}{
+		{"BESTOW a / b", true}, {"SIGIL x AS INTEGER BE a\nx BECOMES x / b\nBESTOW x", true},
+		{"SAY: a\nBESTOW a", true}, {"BESTOW missing", false}, {"SIGIL a AS INTEGER BE 1\nBESTOW a", false}, {"BESTOW a\nSAY: missing", false},
+	} {
+		src := r1Source(x.body)
+		_, _, ref := r1Lower(src, "runic-qualification.sic", "Compute")
+		_, got := PrepareRunicPreview(src, "runic-qualification.sic", "Compute")
+		_, unsupported := ref.(r1Unsupported)
+		if ref == nil || got == nil || unsupported != x.unsupported || ref.Error() != got.Error() {
+			t.Fatal("invalid/unsupported classification", x.body, ref, got)
+		}
+	}
+	src := r1Source(r2Nested)
+	_, p, q := r3bMustEncode(t, src)
+	// Actual well-shaped records that skip an obligation by deleting it,
+	// appending one, or altering an otherwise valid source-span association.
+	rejects := 0
+	fail := func(x r3bStream) {
+		t.Helper()
+		if v, e := r3bAdmit(src, "runic-qualification.sic", "Compute", x); e == nil || v != nil {
+			t.Fatal("malformed admitted")
+		}
+		rejects++
+	}
+	for i := 0; i < len(q.Code); i++ {
+		x := r3bClone(q)
+		x.Code[i].B = math.MaxUint32
+		fail(x)
+		x = r3bClone(q)
+		x.Code[i].Span = uint32((i + 1) % len(q.Code))
+		fail(x)
+		x = r3bClone(q)
+		x.Spans[i] = canonical.Span{}
+		fail(x)
+	}
+	x := r3bClone(q)
+	x.Code = append(x.Code[:1], x.Code[2:]...)
+	x.Spans = append(x.Spans[:1], x.Spans[2:]...)
+	x.Constants = append(x.Constants[:1], x.Constants[2:]...)
+	for i := range x.Code {
+		x.Code[i].Span = uint32(i)
+	}
+	fail(x)
+	x = r3bClone(q)
+	x.Code = append(x.Code, r3bRecord{Kind: 1, Span: uint32(len(x.Code))})
+	x.Spans = append(x.Spans, q.Spans[0])
+	x.Constants = append(x.Constants, sicInteger{})
+	fail(x)
+	// Reproducible arbitrary record fields: no panic or silent narrowing.
+	rng := rand.New(rand.NewSource(20261224))
+	for i := 0; i < 2048; i++ {
+		x = r3bClone(q)
+		pc := rng.Intn(len(x.Code))
+		r := r3bRecord{Kind: uint16(rng.Uint32()), Reserved: uint16(rng.Uint32()), A: rng.Uint32(), B: rng.Uint32(), Span: rng.Uint32()}
+		if reflect.DeepEqual(r, x.Code[pc]) {
+			t.Fatal("unchanged random mutation")
+		}
+		x.Code[pc] = r
+		fail(x)
+	}
+	if !r3bSame(q, p) {
+		t.Fatal("negative controls mutated original")
+	}
+	t.Logf("EXTRA %d malformed rejections, 2 cross-source stale controls, 6 unsupported/invalid classifications", rejects)
+}
+
+func r1StructureEqual(a, b r1Plan) bool {
+	return a.Parameters == b.Parameters && a.Slots == b.Slots && reflect.DeepEqual(a.Code, b.Code)
+}

@@ -1,0 +1,190 @@
+Integration I — final pre-merge qualification, 2026-12-26
+Creator-authorized reviewed scope; Linux AMD64, Go 1.26.4, CGO=1, PGO off.
+
+Tested full checkout ee4a3865ba1cdf6b7cf1f50f394cf70f49aa00d7
+Tree 12345a09250588663cd54aaf7c0e853afd94b9ed
+Authenticated baseline main 258b2ece72dbdc6ca756b3f6dc3ae6adbf56ab9e
+Authenticated I-A dfb99ecd3c046931f5083b6b81a838176f290dc0
+Authenticated I-B 87d5f3552e0fe3b43e60c30fdefe9b42a0d1eecd
+Authenticated research head 1226de72ac4e476bb70347d746a0c4420374cc4b
+Preserved pre-integration rollback branch dot/pre-integration-i.
+Compared all runtime/source paths against I-B; identical.
+Reviewed evidence checkpoint 5f07ffd463e188da2ca10f84b1d43c9939539ba4.
+Only seven documentation paths differ from that reviewed checkpoint
+before archiving this final evidence. The later ad100abe README update
+corrects documentation wording only. No further runtime changes.
+FINAL_SCOPE_VERIFIED
+
+go version go1.26.4 linux/amd64
+go test -pgo=off -count=1 ./...
+ok github.com/RobertP-SyndicateLabs/SIC-lang/canonical 0.049s
+ok github.com/RobertP-SyndicateLabs/SIC-lang/cli 0.007s
+ok github.com/RobertP-SyndicateLabs/SIC-lang/compiler 34.789s
+ok github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry 0.156s
+go vet ./... (exit 0, no diagnostics)
+go test -pgo=off -race -count=1 ./...
+ok github.com/RobertP-SyndicateLabs/SIC-lang/canonical 1.264s
+ok github.com/RobertP-SyndicateLabs/SIC-lang/cli 1.039s
+ok github.com/RobertP-SyndicateLabs/SIC-lang/compiler 95.884s
+ok github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry 2.204s
+
+go build -pgo=off -buildvcs=false ./cli (exit 0)
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+FirstLight canonical stdout exact: The core is stable.\n35
+FirstLight explicit Runic Calibrate 120 85 stdout exact: 35
+Explicit Runic MAIN refusal nonzero exit, empty stdout.
+RUNIC_CLI_LIVE_BUDGET_REFUSAL_PASS
+RUNIC_CLI_LIVE_CANCEL_PASS 130 C1-R018 context canceled
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals,
+1 with authorized prior output)
+FINAL_POLICY_PARITY 0 row_work_budget
+FINAL_POLICY_PARITY 17 row_work_budget
+FINAL_POLICY_PARITY 128 row_work_budget
+FINAL_POLICY_PARITY 256 row_work_budget
+FINAL_POLICY_PARITY 511 row_work_budget
+FINAL_POLICY_PARITY 512 ok
+FINAL_REGRESSION_AND_CLI_PASS
+
+The final CLI tests compare ordinary default execution against I-A,
+including the independent policy output oracle. The historical full
+qualification and physical Fold evidence are separate; no Android race
+or fresh timing claim is made by these final regression checks.
+
+Final intended changed-file inventory versus pre-integration main
+(M modified, A added; includes this record, 127 paths):
+M	canonical/ast.go
+A	canonical/consequence_route.go
+A	canonical/guard_plan_review_test.go
+A	canonical/guard_plan.go
+M	canonical/validate.go
+M	cli/main.go
+A	cli/runic_preview_test.go
+A	cli/runic_preview.go
+M	compiler/canonical_bridge.go
+A	compiler/canonical_call_allocation_test.go
+A	compiler/canonical_capture_loop_test.go
+M	compiler/canonical_consequence_admission.go
+M	compiler/canonical_control_admission.go
+M	compiler/canonical_effect_lifetime_test.go
+M	compiler/canonical_effect_plan_test.go
+M	compiler/canonical_effect_plan.go
+A	compiler/canonical_invocation_frame.go
+A	compiler/canonical_lazy_storage_test.go
+A	compiler/canonical_loop_frame_test.go
+A	compiler/canonical_loop_frame.go
+A	compiler/canonical_plan_ownership_test.go
+A	compiler/canonical_prepared_guard.go
+A	compiler/canonical_private_iteration.go
+A	compiler/canonical_review_regression_test.go
+A	compiler/fraction_compare_test.go
+A	compiler/fraction_compare.go
+A	compiler/fraction_equal_denominator_test.go
+M	compiler/fraction_test.go
+M	compiler/fraction.go
+A	compiler/integer_decimal_fast_test.go
+A	compiler/integer_wide_add_test.go
+A	compiler/integer_wide_add.go
+M	compiler/integer.go
+A	compiler/runic_preview_codec.go
+A	compiler/runic_preview_differential_test.go
+A	compiler/runic_preview_evaluator.go
+A	compiler/runic_preview_fidelity.go
+A	compiler/runic_preview_lowering.go
+A	compiler/runic_preview_measurement_test.go
+A	compiler/runic_preview_qualification_test.go
+A	compiler/runic_preview_structural.go
+A	compiler/runic_preview.go
+A	compiler/storage_compact_test.go
+A	compiler/storage_compact.go
+A	compiler/storage_marker_free_test.go
+M	compiler/storage.go
+A	compiler/structured_json_h8c_test.go
+A	compiler/structured_json_integer_array_test.go
+A	compiler/structured_json_integer_array.go
+M	compiler/structured_json.go
+M	compiler/structured_value_test.go
+M	compiler/structured_value.go
+A	compiler/value_inline_fraction_test.go
+M	compiler/value.go
+M	docs/development/CURRENT_STATE.md
+M	docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+M	docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+M	docs/RESEARCH_PROGRESS.md
+A	docs/RUNIC_PREVIEW.md
+M	README.md
+M	ROADMAP.md
+A	tools/integration-i/evidence/canonical/baseline-qualification.txt
+A	tools/integration-i/evidence/canonical/binary-hashes.txt
+A	tools/integration-i/evidence/canonical/candidate-qualification.txt
+A	tools/integration-i/evidence/canonical/candidate-race.txt
+A	tools/integration-i/evidence/canonical/cli-fixtures.txt
+A	tools/integration-i/evidence/canonical/eligibility.md
+A	tools/integration-i/evidence/canonical/focus-noninferiority.csv
+A	tools/integration-i/evidence/canonical/focus-session-1.csv
+A	tools/integration-i/evidence/canonical/focus-session-2.csv
+A	tools/integration-i/evidence/canonical/focus.txt
+A	tools/integration-i/evidence/canonical/host.txt
+A	tools/integration-i/evidence/canonical/inventory.txt
+A	tools/integration-i/evidence/canonical/noninferiority.csv
+A	tools/integration-i/evidence/canonical/policy-parity.txt
+A	tools/integration-i/evidence/canonical/provenance.txt
+A	tools/integration-i/evidence/canonical/timing-first-attempt-partial.csv
+A	tools/integration-i/evidence/canonical/timing-first-attempt.txt
+A	tools/integration-i/evidence/canonical/timing-second-attempt-partial.csv
+A	tools/integration-i/evidence/canonical/timing-second-attempt.txt
+A	tools/integration-i/evidence/canonical/timing-session-1.csv
+A	tools/integration-i/evidence/canonical/timing-session-2.csv
+A	tools/integration-i/evidence/canonical/timing.txt
+A	tools/integration-i/evidence/default/binary-hashes.txt
+A	tools/integration-i/evidence/default/focus-noninferiority.csv
+A	tools/integration-i/evidence/default/focus-session-1.csv
+A	tools/integration-i/evidence/default/focus-session-2.csv
+A	tools/integration-i/evidence/default/focus.txt
+A	tools/integration-i/evidence/default/noninferiority.csv
+A	tools/integration-i/evidence/default/timing-session-1.csv
+A	tools/integration-i/evidence/default/timing-session-2.csv
+A	tools/integration-i/evidence/default/timing.txt
+A	tools/integration-i/evidence/FINAL_MERGE_QUALIFICATION.txt
+A	tools/integration-i/evidence/FOLD_NATIVE.md
+A	tools/integration-i/evidence/fold-a-noninferiority.csv
+A	tools/integration-i/evidence/fold-default-noninferiority.csv
+A	tools/integration-i/evidence/preview/admission.txt
+A	tools/integration-i/evidence/preview/cli.txt
+A	tools/integration-i/evidence/preview/default-cli-parity.txt
+A	tools/integration-i/evidence/preview/differential.txt
+A	tools/integration-i/evidence/preview/extra.txt
+A	tools/integration-i/evidence/preview/final-race.txt
+A	tools/integration-i/evidence/preview/final-tests.txt
+A	tools/integration-i/evidence/preview/h7.txt
+A	tools/integration-i/evidence/preview/h71.txt
+A	tools/integration-i/evidence/preview/live-preview.txt
+A	tools/integration-i/evidence/preview/preview-session-1.txt
+A	tools/integration-i/evidence/preview/preview-session-2.txt
+A	tools/integration-i/evidence/preview/preview-summary.txt
+A	tools/integration-i/evidence/preview/qualified-tree.txt
+A	tools/integration-i/evidence/preview/vet.txt
+A	tools/integration-i/evidence/SHA256SUMS
+A	tools/integration-i/FINAL_DISPOSITION.md
+A	tools/integration-i/README.md
+A	tools/integration-i/REPORT.md
+A	tools/integration-i/reproduce/benchmark.py
+A	tools/integration-i/reproduce/default-control.sh
+A	tools/integration-i/reproduce/extra.go.txt
+A	tools/integration-i/reproduce/focus.sh
+A	tools/integration-i/reproduce/fold.sh
+A	tools/integration-i/reproduce/live-preview.py
+A	tools/integration-i/reproduce/qualify-a.sh
+A	tools/integration-i/reproduce/summarize-default.py
+A	tools/integration-i/reproduce/summarize-preview.py
+A	tools/integration-i/reproduce/time.sh
+A	tools/integration-i/SOURCE_INVENTORY.txt
+A	tools/integration-i/SOURCE_MAP.md

@@ -64,6 +64,21 @@ func parseInteger(raw string) (sicInteger, error) {
 		return sicInteger{}, errIntegerSyntax
 	}
 
+	// Unsigned spellings up to 18 digits fit in int64. Validate and
+	// accumulate in one pass rather than scanning and parsing twice.
+	// Signed, larger, and other leading spellings keep the general path.
+	if len(raw) <= 18 && raw[0] >= '0' && raw[0] <= '9' {
+		var n int64
+		for i := 0; i < len(raw); i++ {
+			digit := raw[i] - '0'
+			if digit > 9 {
+				return sicInteger{}, errIntegerSyntax
+			}
+			n = n*10 + int64(digit)
+		}
+		return integerFromInt64(n), nil
+	}
+
 	start := 0
 	negative := false
 
@@ -173,7 +188,8 @@ func (v sicInteger) cmp(w sicInteger) int {
 		}
 	}
 
-	return v.bigCopy().Cmp(w.bigCopy())
+	var a, b big.Int
+	return integerArithmeticOperand(v, &a).Cmp(integerArithmeticOperand(w, &b))
 }
 
 func (v sicInteger) add(w sicInteger) (sicInteger, error) {
@@ -189,9 +205,9 @@ func (v sicInteger) add(w sicInteger) (sicInteger, error) {
 		}
 	}
 
-	n := new(big.Int).Add(v.bigCopy(), w.bigCopy())
-
-	return integerFromBig(n)
+	var a, b big.Int
+	n := new(big.Int).Add(integerArithmeticOperand(v, &a), integerArithmeticOperand(w, &b))
+	return retainOwnedIntegerResult(n)
 }
 
 func (v sicInteger) sub(w sicInteger) (sicInteger, error) {
@@ -207,9 +223,9 @@ func (v sicInteger) sub(w sicInteger) (sicInteger, error) {
 		}
 	}
 
-	n := new(big.Int).Sub(v.bigCopy(), w.bigCopy())
-
-	return integerFromBig(n)
+	var a, b big.Int
+	n := new(big.Int).Sub(integerArithmeticOperand(v, &a), integerArithmeticOperand(w, &b))
+	return retainOwnedIntegerResult(n)
 }
 
 func (v sicInteger) mul(w sicInteger) (sicInteger, error) {

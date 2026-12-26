@@ -19,6 +19,10 @@ func interpretStructuredJSON(raw string, check func()) (sicValue, error) {
 	if err := validateJSONScalarEscapes(raw, check); err != nil {
 		return sicValue{}, err
 	}
+	if start, ok := structuredIntegerArrayStart(raw); ok {
+		budget := structuredMaxNodes
+		return readStructuredIntegerArrayNode(raw, &start, 1, &budget, check)
+	}
 	decoder := json.NewDecoder(strings.NewReader(raw))
 	decoder.UseNumber()
 	budget := structuredMaxNodes
@@ -81,7 +85,7 @@ func readStructuredJSON(decoder *json.Decoder, depth int, budget *int, check fun
 			if end, err := decoder.Token(); err != nil || end != json.Delim('}') {
 				return sicValue{}, errStructuredDomain
 			}
-			return valueFromCodex(fields)
+			return takeStructuredCodex(fields)
 		case '[':
 			items := []sicValue{}
 			for decoder.More() {
@@ -94,7 +98,7 @@ func readStructuredJSON(decoder *json.Decoder, depth int, budget *int, check fun
 			if end, err := decoder.Token(); err != nil || end != json.Delim(']') {
 				return sicValue{}, errStructuredDomain
 			}
-			return valueFromLitany(items)
+			return takeStructuredLitany(items)
 		}
 	}
 	return sicValue{}, errStructuredDomain

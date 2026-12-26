@@ -1,0 +1,15 @@
+/tmp/sic-integration-runic/default/baseline-cli: OK
+/tmp/sic-integration-runic/default/candidate-cli: OK
+/tmp/sic-integration-runic/default/baseline-canonical.test: OK
+/tmp/sic-integration-runic/default/baseline-compiler.test: OK
+/tmp/sic-integration-runic/default/candidate-canonical.test: OK
+/tmp/sic-integration-runic/default/candidate-compiler.test: OK
+I_A_TIMED 1 main cli policy512
+I_A_TIMED 1 main cli exact12k
+I_A_TIMED 1 noise cli exact12k
+I_A_TIMED 1 noise cli policy512
+I_A_TIMED 2 main cli exact12k
+I_A_TIMED 2 main cli policy512
+I_A_TIMED 2 noise cli exact12k
+I_A_TIMED 2 noise cli policy512
+I_A_TIMING_VALIDATED 144 {('main', 'noninferior'): 2, ('noise', 'inconclusive'): 2}

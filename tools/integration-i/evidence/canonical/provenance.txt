@@ -1,0 +1,18 @@
+ef70e8d Cover maintained guard and iteration contracts and pin Fold qualification
+c84fa09 Qualify both overlay modes and prepare maintained SIC optimization candidate
+b95b738 H.8c: qualify JSON integer-array size, lifetime and provenance boundaries
+e3e08e8 Avoid copying immutable operands in expanded integer addition and comparison
+1002bdc Decode bounded validated integer arrays without generic token allocation
+8b0c5d4 Compare expanded exact fractions without renormalizing retained values
+bf87aa2 Keep small-denominator exact fractions inline
+a24184b Use compact fresh scopes for single-capture canonical loops
+4783b7b Avoid empty frames for canonical mutation-only loops
+d41f164 Reuse parser-owned JSON containers and measure integers without allocating strings
+3e49f1e Avoid marker searches in proven marker-free binding tables
+ed72220 Evaluate bounded exact fractions without allocating big rationals
+10d2382 Keep small admitted WORK bindings inline until a map is needed
+c09fa09 Parse short unsigned decimal integers in a single pass
+29a2f73 Keep small evaluated WORK argument lists off the heap
+8917b7f Keep the common protected effect plan inline and record its tradeoffs
+1f2f865 Keep small equal-denominator sums on an exact fixed-width path
+940b313 Avoid empty lexical maps and unnecessary binding snapshot reads

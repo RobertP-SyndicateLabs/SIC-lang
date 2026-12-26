@@ -47,6 +47,8 @@ func main() {
 	switch cmd {
 	case "build":
 		doBuild(args)
+	case "runic":
+		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
 	case "run":
 		doRun(args)
 	case "fmt":

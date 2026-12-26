@@ -1,0 +1,19 @@
+/tmp/sic-integration-canonical/work/baseline-cli: OK
+/tmp/sic-integration-canonical/work/candidate-cli: OK
+/tmp/sic-integration-canonical/work/baseline-canonical.test: OK
+/tmp/sic-integration-canonical/work/baseline-compiler.test: OK
+/tmp/sic-integration-canonical/work/candidate-canonical.test: OK
+/tmp/sic-integration-canonical/work/candidate-compiler.test: OK
+I_A_TIMED 1 main go check
+I_A_TIMED 1 main go lex
+I_A_TIMED 1 main go firstlight
+I_A_TIMED 1 noise go lex
+I_A_TIMED 1 noise go check
+I_A_TIMED 1 noise go firstlight
+I_A_TIMED 2 main go lex
+I_A_TIMED 2 main go firstlight
+I_A_TIMED 2 main go check
+I_A_TIMED 2 noise go lex
+I_A_TIMED 2 noise go check
+I_A_TIMED 2 noise go firstlight
+I_A_TIMING_VALIDATED 216 {('main', 'inconclusive'): 2, ('main', 'noninferior'): 1, ('noise', 'inconclusive'): 2, ('noise', 'noninferior'): 1}

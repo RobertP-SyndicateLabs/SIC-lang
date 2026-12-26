@@ -140,12 +140,14 @@ const (
 )
 
 type Expression struct {
-	Kind     ExpressionKind
-	Value    string
-	Operator string
-	Left     *Expression
-	Right    *Expression
-	Span     Span
+	consequenceRoute uint8
+	comparisonPlan   *guardPlan
+	Kind             ExpressionKind
+	Value            string
+	Operator         string
+	Left             *Expression
+	Right            *Expression
+	Span             Span
 }
 
 // Expression operators identify normalized operations.

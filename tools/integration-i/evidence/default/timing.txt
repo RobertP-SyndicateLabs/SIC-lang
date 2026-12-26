@@ -1,0 +1,47 @@
+/tmp/sic-integration-runic/default/baseline-cli: OK
+/tmp/sic-integration-runic/default/candidate-cli: OK
+/tmp/sic-integration-runic/default/baseline-canonical.test: OK
+/tmp/sic-integration-runic/default/baseline-compiler.test: OK
+/tmp/sic-integration-runic/default/candidate-canonical.test: OK
+/tmp/sic-integration-runic/default/candidate-compiler.test: OK
+I_A_TIMED 1 main cli launch+print
+I_A_TIMED 1 main cli wide4096
+I_A_TIMED 1 main cli policy512
+I_A_TIMED 1 main cli wide1024
+I_A_TIMED 1 main cli wide128
+I_A_TIMED 1 main go convergence
+I_A_TIMED 1 main cli governed-spill
+I_A_TIMED 1 main go parse
+I_A_TIMED 1 main go firstlight
+I_A_TIMED 1 main go harmony
+I_A_TIMED 1 main cli json8k
+I_A_TIMED 1 main cli governed12k
+I_A_TIMED 1 main go typed-outcome
+I_A_TIMED 1 main go check
+I_A_TIMED 1 main cli checksum25k
+I_A_TIMED 1 main go lex
+I_A_TIMED 1 main cli branch+call25k
+I_A_TIMED 1 main cli exact12k
+I_A_TIMED 1 noise go firstlight
+I_A_TIMED 1 noise cli checksum25k
+I_A_TIMED 2 main cli governed12k
+I_A_TIMED 2 main go convergence
+I_A_TIMED 2 main cli launch+print
+I_A_TIMED 2 main go lex
+I_A_TIMED 2 main cli checksum25k
+I_A_TIMED 2 main go firstlight
+I_A_TIMED 2 main cli governed-spill
+I_A_TIMED 2 main cli exact12k
+I_A_TIMED 2 main cli wide4096
+I_A_TIMED 2 main go harmony
+I_A_TIMED 2 main cli json8k
+I_A_TIMED 2 main go typed-outcome
+I_A_TIMED 2 main cli wide1024
+I_A_TIMED 2 main cli wide128
+I_A_TIMED 2 main cli policy512
+I_A_TIMED 2 main cli branch+call25k
+I_A_TIMED 2 main go parse
+I_A_TIMED 2 main go check
+I_A_TIMED 2 noise go firstlight
+I_A_TIMED 2 noise cli checksum25k
+I_A_TIMING_VALIDATED 720 {('main', 'noninferior'): 7, ('main', 'inconclusive'): 11, ('noise', 'noninferior'): 1, ('noise', 'inconclusive'): 1}

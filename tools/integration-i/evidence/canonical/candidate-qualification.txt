@@ -1,0 +1,14 @@
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.029s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.012s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	21.309s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.071s
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
