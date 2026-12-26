@@ -1,0 +1,54 @@
+=== RUN   TestR4C4Historical
+    r4c4_qualification_test.go:45: HISTORICAL fixtures=60 prefix/API cases=28945 static=419 proved=394 variants=57
+--- PASS: TestR4C4Historical (1.48s)
+=== RUN   TestR4C4Boundaries
+    r4c4_qualification_test.go:110: BOUNDARIES prefix/API cases=4096; eligible=12 generic=25; exact signed endpoints/promotion/demotion/65536-bit ceiling
+--- PASS: TestR4C4Boundaries (1.66s)
+=== RUN   TestR4C4Concrete
+    r4c4_qualification_test.go:145: CONCRETE counter n=0 static=1/1 PCs=22 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE counter n=10 static=1/1 PCs=242 arithmetic=10 specialized=10
+    r4c4_qualification_test.go:145: CONCRETE counter n=512 static=1/1 PCs=11286 arithmetic=512 specialized=512
+    r4c4_qualification_test.go:145: CONCRETE accum n=0 static=1/2 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE accum n=10 static=1/2 PCs=347 arithmetic=20 specialized=10
+    r4c4_qualification_test.go:145: CONCRETE accum n=512 static=1/2 PCs=16411 arithmetic=1024 specialized=512
+    r4c4_qualification_test.go:145: CONCRETE conditional n=0 static=1/3 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE conditional n=10 static=1/3 PCs=467 arithmetic=20 specialized=10
+    r4c4_qualification_test.go:145: CONCRETE conditional n=512 static=1/3 PCs=22555 arithmetic=1024 specialized=512
+    r4c4_qualification_test.go:145: CONCRETE local n=0 static=3/4 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE local n=10 static=3/4 PCs=537 arithmetic=40 specialized=30
+    r4c4_qualification_test.go:145: CONCRETE local n=512 static=3/4 PCs=26139 arithmetic=2048 specialized=1536
+    r4c4_qualification_test.go:145: CONCRETE nested n=0 static=4/6 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE nested n=10 static=4/6 PCs=2027 arithmetic=100 specialized=70
+    r4c4_qualification_test.go:145: CONCRETE nested n=512 static=4/6 PCs=102427 arithmetic=5120 specialized=3584
+    r4c4_qualification_test.go:145: CONCRETE wide n=0 static=1/3 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE wide n=10 static=1/3 PCs=387 arithmetic=30 specialized=10
+    r4c4_qualification_test.go:145: CONCRETE wide n=512 static=1/3 PCs=18459 arithmetic=1536 specialized=512
+    r4c4_qualification_test.go:145: CONCRETE bounded n=0 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r4c4_qualification_test.go:145: CONCRETE bounded n=10 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r4c4_qualification_test.go:145: CONCRETE bounded n=512 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r4c4_qualification_test.go:145: CONCRETE dense n=0 static=5/6 PCs=49 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE dense n=10 static=5/6 PCs=609 arithmetic=60 specialized=50
+    r4c4_qualification_test.go:145: CONCRETE dense n=512 static=5/6 PCs=28721 arithmetic=3072 specialized=2560
+    r4c4_qualification_test.go:148: CONCRETE_TOTAL cases=24 visits=230952 arithmetic=14631 specialized=9933
+--- PASS: TestR4C4Concrete (0.05s)
+=== RUN   TestR4C4Concurrent
+    r4c4_qualification_test.go:178: CONCURRENT shared mixed invocation=128 independent prepare=32
+--- PASS: TestR4C4Concurrent (0.01s)
+=== RUN   TestR4C4Adversarial
+    r4c4_qualification_test.go:418: ADVERSARIAL rejected=152; ownership, typed guards, refusal and unknown domain fallback
+--- PASS: TestR4C4Adversarial (0.02s)
+=== RUN   TestR4C4Live
+    r4c4_qualification_test.go:447: LIVE sourced=12/12 eligible=true
+    r4c4_qualification_test.go:447: LIVE sourced=12/12 eligible=false
+--- PASS: TestR4C4Live (0.03s)
+=== RUN   TestR4C4Timing
+    r4c4_timing_test.go:61: explicit opt-in
+--- SKIP: TestR4C4Timing (0.00s)
+=== RUN   TestR4C4Batch
+    r4c4_timing_test.go:184: opt-in
+--- SKIP: TestR4C4Batch (0.00s)
+=== RUN   TestR4C4Memory
+    r4c4_timing_test.go:211: opt-in
+--- SKIP: TestR4C4Memory (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.261s

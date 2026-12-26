@@ -1,0 +1,4 @@
+  75fde0       5061 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executePC
+  756360       5904 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR3c1
+  758f40       4453 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c1
+  757b20       5125 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c4

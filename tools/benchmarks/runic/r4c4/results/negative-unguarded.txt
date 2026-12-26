@@ -1,0 +1,6 @@
+=== RUN   TestR4C4Boundaries
+    r4c4_qualification_test.go:227: route=3 budget=1000 cutoff=0 reference={value:-27670116110564327413 err: code: cause: causeType: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:10 polls:15 calls:0 returned:true cancelled:false limit:false observation:false} specialized={value:-9223372036854775797 err: code: cause: causeType: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:10 polls:15 calls:0 returned:true cancelled:false limit:false observation:false}
+--- FAIL: TestR4C4Boundaries (0.01s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.013s
+FAIL

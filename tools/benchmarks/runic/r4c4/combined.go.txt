@@ -1,0 +1,89 @@
+package compiler
+
+import (
+ "fmt"
+ "slices"
+)
+
+// The verified eight-byte ordinary projection is preserved as fallback. No
+// specialized arithmetic may execute without an independently checked premise.
+func r4c4Claim(p *r3bPrivate, q r4cProjection, c r3c1Certificate) (r4cProjection,error) {
+ out:=q
+ out.Code=slices.Clone(q.Code)
+ ops,err:=r3c1Claim(p,c)
+ if err!=nil{return out,err}
+ for i,op:=range ops {out.Code[i].Kind=op.Kind}
+ return out,nil
+}
+
+// Independent exact checker of the *actual submitted slot records*. A
+// temporary normalized projection establishes every source operand, destination,
+// lifetime and control-flow correspondence (also unreachable records). Its
+// numeric lift uses the exact privately admitted source operands, never a
+// supplier's claimed operands. The established independent conditional checker
+// then proves finite operand/result ranges on every actual substituted PC.
+func r4c4Install(p *r3bPrivate, proposed []fcRange, c r3c1Certificate, submitted r4cProjection) (*r3c2Variant,int,error) {
+ if p==nil || len(proposed)!=int(p.stream.Parameters) || len(submitted.Code)!=len(p.stream.Code) || len(submitted.Code)>r3bMaxPC{return nil,0,fmt.Errorf("conditional slot admission shape")}
+ domain:=slices.Clone(proposed)
+ bounds:=make([]r3c2Bound,len(domain))
+ for i,r:=range domain {
+  if !r.valid() || !r.finite(){return nil,0,fmt.Errorf("conditional slot finite premise")}
+  bounds[i]=r3c2Bound{r.Lo,r.Hi}
+ }
+ actual:=slices.Clone(submitted.Code)
+ norm:=submitted
+ norm.Code=slices.Clone(actual)
+ lift:=slices.Clone(p.stream.Code)
+ for pc,r:=range actual {
+  lift[pc].Kind=r.Kind
+  // Only private, precisely defined specialization opcodes. Unknown kinds
+  // are rejected by independent ordinary record validation below.
+  switch r.Kind {
+  case 24:norm.Code[pc].Kind=14
+  case 25:norm.Code[pc].Kind=15
+  case 26:norm.Code[pc].Kind=16
+  case 27:norm.Code[pc].Kind=17
+  }
+ }
+ if err:=r4cVerifyRecords(p,norm);err!=nil{return nil,0,err}
+ if _,_,err:=r4cVerifyFlow(p,norm);err!=nil{return nil,0,err}
+ n,err:=r3c2VerifyProjection(p,domain,c,lift)
+ if err!=nil || n==0{return nil,n,err}
+ // No transient original generic stream, proof, lift, or normalized
+ // projection remains in either execution lane. Metadata remains private.
+ q:=*p
+ q.stream.Code=nil
+ q.r4cCode=actual
+ q.r4cTemps=submitted.Temps
+ return &r3c2Variant{bounds,&q},n,nil
+}
+
+func r4c4Prepare(src,file,work string,domain []fcRange)(*RunicPreview,r3c1Stats,error){
+ ordinary,err:=PrepareRunicPreview(src,file,work)
+ if err!=nil{return nil,r3c1Stats{},err}
+ p:=ordinary.plan
+ proj,err:=r4cBuild(p)
+ if err!=nil{return nil,r3c1Stats{},err}
+ exact,err:=r4cInstall(p,proj)
+ if err!=nil{return nil,r3c1Stats{},err}
+ q:=*exact.source
+ q.stream.Code=nil
+ q.r4cCode=exact.code
+ q.r4cTemps=exact.temps
+ fallback:=&RunicPreview{plan:&q,name:file}
+ var s r3c1Stats
+ for _,op:=range p.stream.Code {if op.Kind>=14 && op.Kind<=17{s.total++}}
+ d:=slices.Clone(domain)
+ if len(d)!=int(p.stream.Parameters){s.declined="unknown premise arity";return fallback,s,nil}
+ for _,r:=range d{if !r.valid() || !r.finite(){s.declined="unknown/invalid finite premise";return fallback,s,nil}}
+ fact,err:=fcaSupply(p,d)
+ if err!=nil{s.declined=err.Error();return fallback,s,nil}
+ cert:=r3c1Certificate{p.stream.Source,p.stream.Work,fact}
+ actual,err:=r4c4Claim(p,proj,cert)
+ if err!=nil{s.declined=err.Error();return fallback,s,nil}
+ variant,n,err:=r4c4Install(p,d,cert,actual)
+ if err!=nil{s.declined=err.Error();return fallback,s,nil}
+ fallback.plan.r3c2Conditional=variant
+ s.proved=n
+ return fallback,s,nil
+}

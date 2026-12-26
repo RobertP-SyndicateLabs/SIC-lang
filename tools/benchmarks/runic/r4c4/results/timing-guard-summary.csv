@@ -1,0 +1,5 @@
+lane,pairs,ns,bytes,allocs
+inside,8,5.550000000000001,0.0,0.0
+inside-noise,8,5.224,0.0,0.0
+outside,8,3.9125,0.0,0.0
+wide,8,4.074,0.0,0.0
