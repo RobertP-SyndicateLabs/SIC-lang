@@ -1,14 +1,14 @@
 # SIC-Lang research progress and evidence index
 
-**Snapshot: December 25, 2026.** This is a reader-facing index, not a
+**Snapshot: December 26, 2026.** This is a reader-facing index, not a
 normative specification, production integration decision, or release.
 
 The stable reference for the integrated canonical Gate H runtime is
 [`391e294`](https://github.com/RobertP-SyndicateLabs/SIC-lang/commit/391e294fb69601335d55c3451f3d49e74247a17c).
 It was integrated following exact-revision qualification, including physical
-Android ARM64 execution. The current public README describes the
-capabilities of that maintained runtime. Documentation-only changes do
-not adopt later research candidates.
+Android ARM64 execution. The Integration I consolidation and opt-in preview build on that reference;
+see the [final disposition](../tools/integration-i/FINAL_DISPOSITION.md).
+Other research candidates remain excluded from maintained execution.
 
 Research takes place on [`dot/optimizations`](https://github.com/RobertP-SyndicateLabs/SIC-lang/tree/dot/optimizations).
 For reproducibility, use the full commit URLs in the index rather than
@@ -16,11 +16,14 @@ assuming the moving branch is identical to a recorded experiment.
 The maintained runtime and all qualified historical references remain
 separate from the experimental research routes.
 
-## Integration I candidate and latest research
+## Integration I and latest research
 
-The [integration packet](../tools/integration-i/README.md) separates the
-canonical consolidation and explicitly selected Runic preview from the
-maintained main reference; the research branch remains unchanged.
+The [final disposition](../tools/integration-i/FINAL_DISPOSITION.md) records
+the exact qualified I-A and I-B trees, physical Galaxy Fold correctness,
+independent review, Creator authorization, timing uncertainty and rollback.
+The explicit `sic runic` preview is separate from ordinary `sic run`.
+Physical Fold fresh nested 10k measured 5.09x versus optimized canonical;
+Linux measured 6.26x. The research branch remains unchanged.
 Additional independently preserved experimental work includes
 [R.3c.0a efficient fact generation](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/d2c44d792c9914f315bab4cd4b0d9aa40588d1b1/tools/benchmarks/runic/r3c0a/REPORT.md),
 [R.3c.0b invocation domain classification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/62fa17edc5d3dc92f45d337e705cda1410f7b991/tools/benchmarks/runic/r3c0b/REPORT.md),
@@ -106,15 +109,16 @@ hosts can report real variability.
 
 ## What remains to be demonstrated
 
-The compact representation is real in research; production adoption,
-native execution, RuneCode serialization and external-language distillation
-are not established. The initial range checker proves 1 of 19 arithmetic
+The compact representation is now available in a bounded experimental
+opt-in preview. Broad production adoption, native execution, RuneCode
+serialization and external-language distillation are not established. The initial range checker proves 1 of 19 arithmetic
 positions unconditionally and 11 of 19 under a **hypothetical** bounded
 domain. Such domain assumptions do not authorize specialized execution.
 Complete proof supply was expensive; further proof economy and authority,
 verification efficiency, native architectural design, live asynchronous
-cancellation comparisons, realistic multi-domain workloads and physical
-Android Runic reproduction are separate research gates.
+cancellation comparisons and realistic multi-domain workloads remain separate
+research gates. Physical Android qualification of this specific preview is
+recorded in the final disposition; later candidates require their own evidence.
 
 For the underlying vision, consult [Runic architecture](language-design/RUNIC_ARCHITECTURE.md)
 and [distillation fidelity](language-design/checkpoint-II/DISTILLATION_FIDELITY.md).
