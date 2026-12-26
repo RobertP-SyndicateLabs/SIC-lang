@@ -32,7 +32,9 @@ The complete canonical I-A vs pinned main screen records 720 rows and no adverse
 | I-A vs main | 18/18 | 0 | 0 | 2/2 noninferior |
 | I-B vs I-A, ordinary default execution | 17/18 | 1 | 0 | 2/2 noninferior |
 
-The I-B default-path campaign also records 720 rows, with no adverse primary focus cells. The one unresolved cell was not identified by name in this transcript; the runner's noninferiority CSVs are required to identify it and verify the actual intervals. No universal zero-overhead assertion follows.
+The I-B default-path campaign also records 720 rows, with no adverse primary focus cells. The owner subsequently supplied the two complete per-cell CSV summaries, preserved as [I-A native noninferiority](fold-a-noninferiority.csv) and [I-B default-path native noninferiority](fold-default-noninferiority.csv). These are printed aggregate measurements, not raw paired samples. The one unresolved cell is `launch+print`: I-B/I-A paired median 0.978524 (2.15% less elapsed time), exploratory interval [0.898416, 1.140195], session medians 0.978524/0.972316. Startup noise precludes noninferiority, despite both session medians favoring I-B. All 17 substantive default cells clear the 5% criterion; paired point estimates range from 0.993390 to 1.013868 and all seven Go benchmark allocation counts are unchanged. No universal zero-overhead assertion follows.
+
+I-A's native paired elapsed-time reductions include branch/WORK 32.56%, checksum 31.23%, exact fractions 53.08%, governed spill 20.43%, governed 12k 27.34%, JSON 10.04%, policy512 25.35%, wide128 51.69%, wide1024 54.18%, and wide4096 53.24%. Launch/print is effectively unchanged (+0.23%). These are matched workload results, not whole-language performance claims. All eighteen I-A main cells and both noise controls satisfy the specified 5% screen. The later supplied CSVs resolve the identity and bounds of the sole inconclusive cell without removing or reclassifying it.
 
 ## Integrated named-WORK timings
 
@@ -58,6 +60,6 @@ Fresh paired session medians 5.069x and 5.119x; prepared 5.212x and 5.150x, 6/6 
 
 ## Disposition
 
-Physical correctness qualification completed on both exact source trees. The recorded native screening supports canonical noninferiority across all tested main cells and strong sustained preview gains, with one default-path cell still inconclusive. The two raw 720-row timing datasets, 576 preview records, per-cell noninferiority CSVs and original full log remain on the device; figures here are transcribed from the submitted summary. Request the two noninferiority CSV summaries before final performance disposition and preserve raw evidence separately when supplied.
+Physical correctness qualification completed on both exact source trees. The recorded native screening supports canonical noninferiority across all tested main cells and strong sustained preview gains, with one default-path cell still inconclusive. The two raw 720-row timing datasets, 576 preview records and original full log remain on the device; the two per-cell noninferiority summaries are now preserved alongside this report. The reported native medians and intervals have not been independently recomputed from raw samples. The remaining startup cell is inconclusive, not a detected regression; no further focused cell was selected under the predeclared rule. Recommend proceeding to independent exact-diff review of the two pinned source candidates, with the startup uncertainty explicitly retained.
 
 Main remains unchanged and no merge, release, default Runic dispatch, broader language support, specialized execution, or production adoption is authorized by this report. Independent exact-diff review and Creator authorization remain required.
