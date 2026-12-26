@@ -14,16 +14,18 @@ coordination, failure, authority, and observable consequences.
 
 | Layer | Standing |
 |---|---|
-| Maintained runtime (`main`) | R4 / C1 canonical developer preview, canonical optimization integration candidate |
+| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration I consolidation |
 | Canonical language | Implemented bounded subset, selected explicitly with `GRAMMAR CANONICAL` |
-| Optimized canonical runtime | Pinned maintained canonical consolidation candidate |
-| Runic | Explicit opt-in named INTEGER WORK preview (integration candidate) |
+| Optimized canonical runtime | Qualified canonical consolidation (I-A) |
+| Runic | Qualified experimental opt-in named INTEGER WORK preview (I-B) |
 | RuneCode, native backends and cross-language distillation | Research/design objectives; not released |
 | Broad public release | Pending Creator-defined gates |
 
 The maintained runtime is built in Go and still executes SIC manuscripts
 through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
-for pinned checkpoints, reproduction instructions and limitations.
+for pinned checkpoints, reproduction instructions and limitations. See the
+[Integration I final disposition](tools/integration-i/FINAL_DISPOSITION.md)
+for completed physical Android ARM64 qualification and integration boundaries.
 
 ## Run a canonical manuscript
 
@@ -91,6 +93,18 @@ successful consequence.
 [Convergence](conformance/canonical/valid/Convergence.sic) ·
 [Harmony](conformance/canonical/valid/Harmony.sic)
 
+## Try the opt-in Runic preview
+
+```sh
+./sic runic conformance/canonical/valid/FirstLight.sic Calibrate 120 85
+# 35
+```
+
+This executes only the named INTEGER WORK after complete verified admission;
+it does not execute MAIN or its policy. Unsupported inputs are refused before
+execution, without automatic canonical fallback. Ordinary `sic run` remains
+the default route. See [the preview guide](docs/RUNIC_PREVIEW.md).
+
 ## What the language is designed to express
 
 - **Intention:** WORKs declare their computational responsibilities;
@@ -139,6 +153,20 @@ on the host. The historical qualification includes physical Android ARM64
 execution on a Galaxy Fold; this is not a guarantee of every host or
 sensor. See the [examples index](examples/README.md).
 
+## Integration I: qualified execution
+
+The exact canonical consolidation and opt-in Runic source were qualified on
+Linux AMD64 and a physical Galaxy Fold (Android ARM64) using Go 1.26.4.
+On the Fold, all 18 canonical timing cells met the prespecified 5% noninferiority
+margin, and ten substantive CLI workloads improved by 10.0–54.2% in paired
+elapsed time. Adding Runic cleared 17 of 18 default-path cells; process startup
+is inconclusive. The 10,000-iteration nested named WORK achieved 5.09x fresh
+Runic speedup on the Fold (6.26x on Linux) with full admission included.
+Small fresh invocations may favor canonical. Android race detection was not
+run; Linux race checks passed, but some Linux timing cells remain inconclusive.
+These are scoped results, not whole-language performance claims.
+See [qualification evidence and limitations](tools/integration-i/FINAL_DISPOSITION.md).
+
 ## Research: Runic and computational economy
 
 SIC expresses the intention. Semantic authority establishes its meaning.
@@ -168,8 +196,8 @@ As of the December 25, 2026 research checkpoint:
 These are **experimental results**, not a language-wide ranking or a claim
 that default SIC execution uses Runic, native machine code, or complete verified
 cross-language distillation. Full external source-admission equivalence,
-realistic application comparison and physical-device Runic reproduction
-remain open. The current comparisons include bounded deterministic
+and realistic application comparisons remain open. Physical-device qualification
+of the selected Integration I preview is now recorded separately above. The current comparisons include bounded deterministic
 cancellation and resource/commitment obligations, not every SIC capability.
 
 Read [the pinned comparative qualification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/2126f6c5acfdb59ac977d2e05368ef9a7f154c32/tools/benchmarks/clq/clq2c/REPORT.md)
