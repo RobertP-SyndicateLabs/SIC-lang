@@ -1,12 +1,13 @@
 # Sacred Index Code — Development Roadmap
 
-## Integration Qualification I — candidate review
+## Integration Qualification I — qualified consolidation and preview
 
-Two separately reviewable source checkpoints consolidate the maintained
-canonical runtime and introduce explicit named-WORK Runic preview access.
-See the [qualification packet](tools/integration-i/README.md) and
-[preview scope](docs/RUNIC_PREVIEW.md). Physical Android ARM64 qualification,
-independent review and Creator merge authorization are required. Further
+The two pinned source checkpoints consolidate the maintained canonical
+runtime and introduce explicit named-WORK Runic preview access. Physical
+Android ARM64 correctness, independent integration review and Creator
+authorization are recorded in the [final disposition](tools/integration-i/FINAL_DISPOSITION.md).
+See the [historical qualification packet](tools/integration-i/README.md) and
+[preview scope](docs/RUNIC_PREVIEW.md). Canonical stays default. Further
 proof-consuming specialization, block/register-oriented execution,
 native translation and comparable practical application benchmarks remain
 separate future research stages; none is activated here.
