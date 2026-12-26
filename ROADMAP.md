@@ -1,6 +1,12 @@
 # Sacred Index Code — Development Roadmap
 
-## Current authoritative milestone - CLI1 experimental manuscript admission
+## Current research direction — December 25, 2026
+
+Gate H is integrated on the maintained runtime reference. Work on optimized canonical execution, independently verified Runic representations, comparative qualification and computational fact checking is progressing on the isolated research branch. See the [research progress index](docs/RESEARCH_PROGRESS.md) for evidence and dispositions. Native execution, RuneCode serialization and cross-language distillation remain research/design objectives. No production adoption or broad release follows from experimental qualification.
+
+The historical milestone records below remain useful for provenance.
+
+## Historical milestone - CLI1 experimental manuscript admission
 
 CLI1.1 through CLI1.3c completed source investigation,
 manuscript admission implementation, structural refinement

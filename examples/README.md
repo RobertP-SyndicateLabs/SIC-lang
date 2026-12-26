@@ -1,5 +1,17 @@
 # SIC Examples Index
 
+## Start here: canonical C1
+
+The maintained runtime supports explicit canonical manuscripts. Build with the command below and run [FirstLight](../conformance/canonical/valid/FirstLight.sic):
+
+```sh
+CGO_ENABLED=0 go build -o sic ./cli
+./sic analyze --canonical conformance/canonical/valid/FirstLight.sic
+./sic run conformance/canonical/valid/FirstLight.sic
+```
+
+For a live, opt-in loopback observation service, see [Core Observatory Live](CoreObservatoryLive.sic) and the [root README](../README.md). The historical R4 examples indexed below continue to exercise the legacy-compatible route. Do not mix their spellings with canonical C1 unintentionally.
+
 Examples for Sacred Index Code (SIC), a Ritual Orchestration Language.
 
 These scrolls demonstrate the current Go runtime during semantic

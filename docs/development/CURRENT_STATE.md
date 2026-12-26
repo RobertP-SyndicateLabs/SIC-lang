@@ -1,6 +1,10 @@
 # SIC — Current Development State
 
-## Latest authoritative qualification - CLI1 experimental manuscript admission
+## Current reading guide — December 25, 2026
+
+The integrated Gate H runtime reference is [391e294](https://github.com/RobertP-SyndicateLabs/SIC-lang/commit/391e294fb69601335d55c3451f3d49e74247a17c). It contains the experimental C1 canonical engine alongside historical execution. The subsequent optimized canonical and Runic research routes remain isolated from maintained runtime dispatch. See the [research progress and pinned evidence index](../RESEARCH_PROGRESS.md), which distinguishes qualified experiments from future work. The records below preserve the earlier CLI admission history; they are not a current release declaration.
+
+## Historical qualification - CLI1 experimental manuscript admission
 
 CLI1.1 through CLI1.3c completed source investigation,
 manuscript admission implementation, structural refinement
