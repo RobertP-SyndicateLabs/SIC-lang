@@ -1,0 +1,8 @@
+=== RUN   TestR3B2dReplayOwnership
+    r3b2d_qualification_test.go:159: 140 exact replay comparisons, isolation controls and 256 concurrent fresh route checks
+--- PASS: TestR3B2dReplayOwnership (2.12s)
+=== RUN   TestR2D2QualificationConcurrent
+    r3b2d_structural_qualification_test.go:234: 4096 concurrent verifier calls matched expected outcomes
+--- PASS: TestR2D2QualificationConcurrent (0.65s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.812s

@@ -1,0 +1,7 @@
+=== RUN   TestR3B1Fixtures
+    r3b1_qualification_test.go:62: DIRECT_3_LANE 22720 additional bounded budget/cancellation comparisons over 60 fixtures
+--- PASS: TestR3B1Fixtures (11.17s)
+=== RUN   TestR3B1Wide
+    r3b1_qualification_test.go:108: WIDE 260 promotion/demotion/ceiling prefix comparisons
+--- PASS: TestR3B1Wide (0.17s)
+PASS

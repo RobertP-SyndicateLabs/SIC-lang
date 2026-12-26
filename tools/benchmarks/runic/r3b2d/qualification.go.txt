@@ -1,0 +1,195 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+)
+
+func TestR3B2dTypedEquality(t *testing.T) {
+	n := 0
+	check := func(a, b r1Plan) {
+		t.Helper()
+		if r3b2dPlanEqual(a, b) != reflect.DeepEqual(a, b) {
+			t.Fatalf("exact comparator mismatch at %d", n)
+		}
+		n++
+	}
+	for _, c := range []r1Plan{{}, {Code: []r1Node{}}, {Spans: []canonical.Span{}}, {Code: []r1Node{}, Spans: []canonical.Span{}}, {Code: make([]r1Node, 0, 8), Spans: make([]canonical.Span, 0, 8)}} {
+		for _, d := range []r1Plan{{}, {Code: []r1Node{}}, {Spans: []canonical.Span{}}, {Code: []r1Node{}, Spans: []canonical.Span{}}} {
+			check(c, d)
+		}
+	}
+	for _, f := range r3bFixtures() {
+		_, p, e := r1Lower(f.source, "Compute")
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, other, e := r1Lower(f.source, "Compute")
+		if e != nil {
+			t.Fatal(e)
+		}
+		check(p, other)
+		check(p, p)
+		ch := func(mut func(*r1Plan)) { q := r2d2Clone(p); mut(&q); check(p, q); check(q, p); check(q, q) }
+		ch(func(q *r1Plan) { q.Parameters++ })
+		ch(func(q *r1Plan) { q.Slots++ })
+		ch(func(q *r1Plan) { q.Work += "X" })
+		for i := range p.Source {
+			ch(func(q *r1Plan) { q.Source[i] ^= 1 })
+		}
+		ch(func(q *r1Plan) { q.Code = nil })
+		ch(func(q *r1Plan) { q.Spans = nil })
+		ch(func(q *r1Plan) { q.Code = append(q.Code, r1Node{}) })
+		ch(func(q *r1Plan) { q.Spans = append(q.Spans, canonical.Span{}) })
+		for i := range p.Code {
+			ch(func(q *r1Plan) { q.Code[i].Op += "X" })
+			ch(func(q *r1Plan) { q.Code[i].Slot++ })
+			ch(func(q *r1Plan) { q.Code[i].Target++ })
+			ch(func(q *r1Plan) { q.Code[i].Literal += "X" })
+			ch(func(q *r1Plan) { q.Spans[i].Start.Offset++ })
+			ch(func(q *r1Plan) { q.Spans[i].Start.Line++ })
+			ch(func(q *r1Plan) { q.Spans[i].Start.Column++ })
+			ch(func(q *r1Plan) { q.Spans[i].End.Offset++ })
+			ch(func(q *r1Plan) { q.Spans[i].End.Line++ })
+			ch(func(q *r1Plan) { q.Spans[i].End.Column++ })
+		}
+	}
+	t.Logf("typed exact equality %d DeepEqual oracle pairs, all fields and nil/empty/capacity", n)
+}
+func TestR3B2dMalformedAdmission(t *testing.T) {
+	count := 0
+	for _, f := range r3bFixtures() {
+		_, q, e := r3b2bLower(f.source, "Compute")
+		if e != nil {
+			t.Fatal(e)
+		}
+		check := func(src string, x r3bStream) {
+			t.Helper()
+			_, _, a := r3b2VerifyOwnedDirect(src, "Compute", x)
+			_, _, b := r3b2dVerifyTyped(src, "Compute", x)
+			_, _, c := r3b2dVerifyWidth(src, "Compute", x)
+			if r3bError(a) != r3bError(b) || r3bError(a) != r3bError(c) || reflect.TypeOf(a) != reflect.TypeOf(b) || reflect.TypeOf(a) != reflect.TypeOf(c) {
+				t.Fatalf("first diagnostic changed %s %v/%v/%v", f.name, a, b, c)
+			}
+			count++
+		}
+		check(f.source, q)
+		check("// stale α\n"+f.source, q)
+		mut := func(fn func(*r3bStream)) { x := r3bClone(q); fn(&x); check(f.source, x) }
+		mut(func(x *r3bStream) { x.Version++ })
+		mut(func(x *r3bStream) { x.Work = "OTHER" })
+		mut(func(x *r3bStream) { x.Source[0] ^= 1 })
+		mut(func(x *r3bStream) { x.Slots = r3bMaxSlots + 1 })
+		mut(func(x *r3bStream) { x.Spans = nil })
+		mut(func(x *r3bStream) { x.Code = x.Code[:len(x.Code)-1] })
+		mut(func(x *r3bStream) { x.Constants = nil })
+		for i, n := range q.Code {
+			mut(func(x *r3bStream) { x.Code[i].Kind = 65535 })
+			mut(func(x *r3bStream) { x.Code[i].Reserved = 1 })
+			mut(func(x *r3bStream) { x.Code[i].Span = uint32((i + 1) % len(x.Code)) })
+			mut(func(x *r3bStream) { x.Spans[i].Start.Line++ })
+			mut(func(x *r3bStream) { x.Code[i].A++ })
+			mut(func(x *r3bStream) { x.Code[i].B++ })
+			if n.Kind == 4 {
+				mut(func(x *r3bStream) { x.Constants[i] = integerFromInt64(-17) })
+			} else {
+				mut(func(x *r3bStream) { x.Code[i].Kind = 14 })
+			}
+		}
+	}
+	t.Logf("%d admission outcome/first diagnostic comparisons across 3 independent routes", count)
+}
+func TestR3B2dReplayOwnership(t *testing.T) {
+	count := 0
+	for _, c := range r2cCells() {
+		a, e := r3b2bFull(c.source)
+		if e != nil {
+			t.Fatal(e)
+		}
+		want := r3b1aInvoke(c, a.work, a, context.Background())
+		for _, full := range []func(string) (*r3bPrivate, error){r3b2dFullTyped, r3b2dFullWidth} {
+			p, e := full(c.source)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if !reflect.DeepEqual(a.stream, p.stream) || !reflect.DeepEqual(want, r3b1aInvoke(c, p.work, p, context.Background())) {
+				t.Fatal("replay")
+			}
+			count++
+		}
+	}
+	c := r2cCells()[0]
+	for _, full := range []func(string) (*r3bPrivate, error){r3b2dFullTyped, r3b2dFullWidth} {
+		p, e := full(c.source)
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, q, e := r3b2bLower(c.source, "Compute")
+		if e != nil {
+			t.Fatal(e)
+		}
+		q.Code[0].Kind = 0
+		q.Spans[0].Start.Line++
+		q.Constants[0] = integerFromInt64(923)
+		other, e := full(c.source)
+		if e != nil || !reflect.DeepEqual(p.stream, other.stream) {
+			t.Fatal("external mutation changed private state")
+		}
+		var wg sync.WaitGroup
+		for i := 0; i < 32; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for j := 0; j < 4; j++ {
+					x, e := full(c.source)
+					if e != nil || !reflect.DeepEqual(x.stream, p.stream) || !reflect.DeepEqual(r3b1aInvoke(c, x.work, x, context.Background()), r3b1aInvoke(c, p.work, p, context.Background())) {
+						t.Error(fmt.Sprint("concurrent admission", e))
+						return
+					}
+				}
+			}()
+		}
+		wg.Wait()
+	}
+	t.Logf("%d exact replay comparisons, isolation controls and 256 concurrent fresh route checks", count)
+}
+func TestR3B2dWidthBoundaries(t *testing.T) {
+	for _, slots := range []int{2, 3, 63, 64, 65, 127, 128, 129, 191, 192, 193, 255, 256, 257, 319, 320, 321, 383, 384, 385, 447, 448, 449, 511, 512, 513} {
+		var body strings.Builder
+		body.WriteString("REPEAT WHILE a < b:\n")
+		for i := 0; i < slots-2; i++ {
+			fmt.Fprintf(&body, "SIGIL v%d AS INTEGER BE %d\n", i, i)
+		}
+		if slots == 2 {
+			body.WriteString("a BECOMES a + 1\nCEASE REPEAT\nBESTOW a")
+		} else {
+			fmt.Fprintf(&body, "a BECOMES v%d + 1\nCEASE REPEAT\nBESTOW a", slots-3)
+		}
+		src := r1Source(body.String())
+		m, p, e := r1Lower(src, "Compute")
+		if e != nil {
+			t.Fatal(slots, e)
+		}
+		a, b, c := r1Structural(src, m, p), r2dCompactStructural(src, m, p), r3b2dWidthStructural(src, m, p)
+		if r2d2Error(a) != r2d2Error(b) || r2d2Error(a) != r2d2Error(c) || slots <= 512 && a != nil || slots == 513 && a == nil {
+			t.Fatal(slots, a, b, c)
+		}
+	}
+	src := canonicalTestHeader + "WORK Compute MUST YIELD INTEGER:\nBESTOW 0\n" + r1Main
+	m, p, e := r1Lower(src, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if p.Slots != 0 {
+		t.Fatal("expected zero slots")
+	}
+	if e = r3b2dWidthStructural(src, m, p); e != nil {
+		t.Fatal(e)
+	}
+	t.Log("27 true zero/word-boundary cases, 513 rejected")
+}

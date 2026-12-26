@@ -1,0 +1,171 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"os"
+	"reflect"
+	"runtime"
+	"runtime/debug"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func TestR3B2dMeasure(t *testing.T) {
+	session, _ := strconv.Atoi(os.Getenv("R3B2D_SESSION"))
+	if session < 1 {
+		t.Skip("explicit measurement")
+	}
+	ctx := context.Background()
+	run := func(phase, name string, n, slots int, lanes []string, call func(string)) {
+		t.Helper()
+		for block := 0; block <= len(lanes); block++ {
+			for pos := range lanes {
+				k := (pos + max(block, 1) - 1 + session) % len(lanes)
+				if session%2 == 0 {
+					k = len(lanes) - 1 - k
+				}
+				lane := lanes[k]
+				r := testing.Benchmark(func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						call(lane)
+					}
+				})
+				fmt.Printf("ROW,%d,%s,%s,%d,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, phase, name, n, slots, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+			}
+		}
+	}
+	iso := func(name, src string) {
+		m, p, e := r1Lower(src, "Compute")
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, q, e := r1Lower(src, "Compute")
+		if e != nil {
+			t.Fatal(e)
+		}
+		if !reflect.DeepEqual(p, q) {
+			t.Fatal("regeneration")
+		}
+		run("compare", name, 0, p.Slots, []string{"reflect", "typed", "reflect-noise"}, func(l string) {
+			ok := false
+			if l == "typed" {
+				ok = r3b2dPlanEqual(p, q)
+			} else {
+				ok = reflect.DeepEqual(p, q)
+			}
+			if !ok {
+				panic("compare")
+			}
+		})
+		run("structural", name, 0, p.Slots, []string{"original", "fixed", "adaptive", "original-noise"}, func(l string) {
+			var e error
+			switch l {
+			case "fixed":
+				e = r2dCompactStructural(src, m, p)
+			case "adaptive":
+				e = r3b2dWidthStructural(src, m, p)
+			default:
+				e = r1Structural(src, m, p)
+			}
+			if e != nil {
+				panic(e)
+			}
+		})
+	}
+	for _, c := range r2cCells() {
+		if c.n == 0 {
+			iso(c.name, c.source)
+		}
+	}
+	for _, slots := range []int{63, 65, 129, 257, 512} {
+		var body strings.Builder
+		body.WriteString("REPEAT WHILE a < b:\n")
+		for i := 0; i < slots-2; i++ {
+			fmt.Fprintf(&body, "SIGIL v%d AS INTEGER BE %d\n", i, i)
+		}
+		fmt.Fprintf(&body, "a BECOMES v%d + 1\nCEASE REPEAT\nBESTOW a", slots-3)
+		iso(fmt.Sprintf("slots-%d", slots), r1Source(body.String()))
+	}
+	for _, c := range r2cCells() {
+		key := c.name == "counter" || c.name == "nested"
+		if c.n != 0 && c.n != 512 && c.n != 10000 && !(key && (c.n == 25 || c.n == 100 || c.n == 200 || c.n == 300)) {
+			continue
+		}
+		ready := r3b1ReadyFor(c)
+		var span canonical.Span
+		if c.refuse {
+			span = ready.old.canonical.Body[0].Span
+		}
+		_, plan, e := r1Lower(c.source, "Compute")
+		if e != nil {
+			t.Fatal(e)
+		}
+		run("fresh", c.name, c.n, plan.Slots, []string{"exact", "typed", "adaptive", "fixed", "preferred", "canonical", "exact-noise"}, func(l string) {
+			if l == "canonical" {
+				r2cAssert(c, r3b1aLane(c, ready, 3, true, ctx), span)
+				return
+			}
+			var p *r3bPrivate
+			var e error
+			switch l {
+			case "typed":
+				p, e = r3b2dFullTyped(c.source)
+			case "adaptive":
+				p, e = r3b2dFullWidth(c.source)
+			case "fixed":
+				p, e = r3b2dFullCompact(c.source)
+			case "preferred":
+				p, e = r3bFull(c.source)
+			default:
+				p, e = r3b2bFull(c.source)
+			}
+			if e != nil {
+				panic(e)
+			}
+			r2cAssert(c, r3b1aInvoke(c, p.work, p, ctx), span)
+		})
+	}
+}
+func TestR3B2dRetained(t *testing.T) {
+	session, _ := strconv.Atoi(os.Getenv("R3B2D_SESSION"))
+	if session < 1 {
+		t.Skip("explicit memory measurement")
+	}
+	for _, c := range r2cCells() {
+		if c.n != 0 || c.name != "counter" && c.name != "nested" {
+			continue
+		}
+		fs := []func(string) (*r3bPrivate, error){r3b2bFull, r3b2dFullTyped, r3b2dFullWidth, r3b2bFull}
+		labels := []string{"exact", "typed", "adaptive", "exact-noise"}
+		for block := 0; block < 5; block++ {
+			for pos := 0; pos < 4; pos++ {
+				k := (pos + max(block, 1) - 1 + session) % 4
+				if session%2 == 0 {
+					k = 3 - k
+				}
+				roots := make([]*r3bPrivate, 128)
+				old := debug.SetGCPercent(-1)
+				runtime.GC()
+				var a, b, z runtime.MemStats
+				runtime.ReadMemStats(&a)
+				for i := range roots {
+					var e error
+					roots[i], e = fs[k](c.source)
+					if e != nil {
+						t.Fatal(e)
+					}
+				}
+				runtime.ReadMemStats(&b)
+				runtime.GC()
+				runtime.ReadMemStats(&z)
+				runtime.KeepAlive(roots)
+				debug.SetGCPercent(old)
+				fmt.Printf("MEM,%d,%s,%d,%d,%s,%d,%d\n", session, c.name, block, pos, labels[k], b.TotalAlloc-a.TotalAlloc, int64(z.HeapAlloc)-int64(a.HeapAlloc))
+			}
+		}
+	}
+}

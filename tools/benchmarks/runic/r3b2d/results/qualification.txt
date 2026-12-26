@@ -1,0 +1,20 @@
+=== RUN   TestR3B2dTypedEquality
+    r3b2d_qualification_test.go:62: typed exact equality 188480 DeepEqual oracle pairs, all fields and nil/empty/capacity
+--- PASS: TestR3B2dTypedEquality (2.87s)
+=== RUN   TestR3B2dMalformedAdmission
+    r3b2d_qualification_test.go:105: 42848 admission outcome/first diagnostic comparisons across 3 independent routes
+--- PASS: TestR3B2dMalformedAdmission (5.29s)
+=== RUN   TestR3B2dReplayOwnership
+    r3b2d_qualification_test.go:159: 140 exact replay comparisons, isolation controls and 256 concurrent fresh route checks
+--- PASS: TestR3B2dReplayOwnership (0.26s)
+=== RUN   TestR3B2dWidthBoundaries
+    r3b2d_qualification_test.go:194: 27 true zero/word-boundary cases, 513 rejected
+--- PASS: TestR3B2dWidthBoundaries (0.08s)
+=== RUN   TestR2D2Qualification
+    r3b2d_structural_qualification_test.go:198: EXACT VERIFIER OUTCOME PARITY: 82148 comparisons, 36023 accepts, 46125 rejects, 28 distinct first rejection messages
+--- PASS: TestR2D2Qualification (8.54s)
+=== RUN   TestR2D2QualificationConcurrent
+    r3b2d_structural_qualification_test.go:234: 4096 concurrent verifier calls matched expected outcomes
+--- PASS: TestR2D2QualificationConcurrent (0.12s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	17.174s
