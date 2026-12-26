@@ -1,0 +1,28 @@
+=== RUN   TestR4C1TracePrefixes
+    r4c_trace_test.go:144: ACTUAL_SLOT_TRACE 23226 ordered bind/read-before/commit/clear/snapshot comparisons; dispatched tag mask=fffffe
+--- PASS: TestR4C1TracePrefixes (1.25s)
+=== RUN   TestR4C1CLQ
+    r4c_trace_test.go:211: CLQ_ARCHIVE 6157 matches against pinned oracle for each generic and explicit lane
+--- PASS: TestR4C1CLQ (7.10s)
+=== RUN   TestR4C1Dynamic
+    r4c_trace_test.go:228: DISPATCH counter 0 originalPC=22 explicitPC=22 reduction=0.000000 kindMask=10287e tagMask=10287e steps=10 polls=18
+    r4c_trace_test.go:228: DISPATCH counter 512 originalPC=11286 explicitPC=11286 reduction=0.000000 kindMask=10affe tagMask=10affe steps=4106 polls=6162
+    r4c_trace_test.go:228: DISPATCH counter 10000 originalPC=220022 explicitPC=220022 reduction=0.000000 kindMask=10affe tagMask=10affe steps=80010 polls=120018
+    r4c_trace_test.go:228: DISPATCH accum 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c_trace_test.go:228: DISPATCH accum 512 originalPC=16411 explicitPC=16411 reduction=0.000000 kindMask=10affe tagMask=10affe steps=6156 polls=9237
+    r4c_trace_test.go:228: DISPATCH accum 10000 originalPC=320027 explicitPC=320027 reduction=0.000000 kindMask=10affe tagMask=10affe steps=120012 polls=180021
+    r4c_trace_test.go:228: DISPATCH conditional 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c_trace_test.go:228: DISPATCH conditional 512 originalPC=22555 explicitPC=22555 reduction=0.000000 kindMask=11bffe tagMask=11bffe steps=8204 polls=12821
+    r4c_trace_test.go:228: DISPATCH conditional 10000 originalPC=440027 explicitPC=440027 reduction=0.000000 kindMask=11bffe tagMask=11bffe steps=160012 polls=250021
+    r4c_trace_test.go:228: DISPATCH local 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c_trace_test.go:228: DISPATCH local 512 originalPC=26139 explicitPC=26139 reduction=0.000000 kindMask=10affe tagMask=10affe steps=10252 polls=14869
+    r4c_trace_test.go:228: DISPATCH local 10000 originalPC=510027 explicitPC=510027 reduction=0.000000 kindMask=10affe tagMask=10affe steps=200012 polls=290021
+    r4c_trace_test.go:228: DISPATCH nested 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c_trace_test.go:228: DISPATCH nested 512 originalPC=102427 explicitPC=102427 reduction=0.000000 kindMask=13bffe tagMask=13bffe steps=38412 polls=57365
+    r4c_trace_test.go:228: DISPATCH nested 10000 originalPC=2000027 explicitPC=2000027 reduction=0.000000 kindMask=13bffe tagMask=13bffe steps=750012 polls=1120021
+    r4c_trace_test.go:228: DISPATCH wide 0 originalPC=27 explicitPC=27 reduction=0.000000 kindMask=10287e tagMask=10287e steps=12 polls=21
+    r4c_trace_test.go:228: DISPATCH wide 512 originalPC=18459 explicitPC=18459 reduction=0.000000 kindMask=10affe tagMask=10affe steps=7180 polls=10261
+    r4c_trace_test.go:228: DISPATCH wide 10000 originalPC=360027 explicitPC=360027 reduction=0.000000 kindMask=10affe tagMask=10affe steps=140012 polls=200021
+--- PASS: TestR4C1Dynamic (0.15s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	8.512s

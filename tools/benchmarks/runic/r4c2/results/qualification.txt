@@ -1,0 +1,35 @@
+=== RUN   TestR4C2Timing
+    r4c2_measurement_test.go:59: timing opt-in
+--- SKIP: TestR4C2Timing (0.00s)
+=== RUN   TestR4C2Retention
+    r4c2_measurement_test.go:181: forced-GC retention opt-in
+--- SKIP: TestR4C2Retention (0.00s)
+=== RUN   TestR4C2Producer
+    r4c2_measurement_test.go:218: producer timing opt-in
+--- SKIP: TestR4C2Producer (0.00s)
+=== RUN   TestR4C2Qualification
+    r4c2_qualification_test.go:96: PREFIXES 23226 full canonical/generic/slot fingerprints plus 2 API lanes
+--- PASS: TestR4C2Qualification (0.84s)
+=== RUN   TestR4C2WideAndAPI
+    r4c2_qualification_test.go:134: WIDE 283 comparisons; invalid API and unsupported classifications unchanged
+--- PASS: TestR4C2WideAndAPI (0.18s)
+=== RUN   TestR4C2Concurrent
+    r4c2_qualification_test.go:161: CONCURRENT 128 calls, 32 independent preparations
+--- PASS: TestR4C2Concurrent (0.01s)
+=== RUN   TestR4C2DeepAndOwnership
+    r4c2_qualification_test.go:191: DEEP 418 prefixes; 32 temps, disjoint candidate arrays
+--- PASS: TestR4C2DeepAndOwnership (0.01s)
+=== RUN   TestR4C2LiveCancellation
+    r4c2_qualification_test.go:216: LIVE_CONTEXT source refusals=12/12 explicit=false
+    r4c2_qualification_test.go:216: LIVE_CONTEXT source refusals=12/12 explicit=true
+--- PASS: TestR4C2LiveCancellation (0.04s)
+=== RUN   TestR4C2Submitted
+    r4c2_qualification_test.go:314: SUBMITTED 36984 direct route corruptions rejected
+--- PASS: TestR4C2Submitted (6.37s)
+=== RUN   TestR4C2WideConstantOwnership
+--- PASS: TestR4C2WideConstantOwnership (0.00s)
+=== RUN   TestR4C2BoundsAndSource
+    r4c2_qualification_test.go:441: R4C2 BOUNDS 10 bindings, 3 PC, deep scratch, 5 exact literals, 4 diagnostic parity, cross-source stale
+--- PASS: TestR4C2BoundsAndSource (0.28s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	7.743s
