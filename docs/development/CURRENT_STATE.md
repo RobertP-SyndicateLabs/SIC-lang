@@ -1,19 +1,18 @@
 # SIC — Current Development State
 
-## Integration Qualification I — isolated review candidate
+## Integration Qualification I — qualified canonical and Runic preview
 
-This integration branch contains the maintained canonical consolidation and
-the explicit opt-in named INTEGER WORK Runic developer preview. The
-[qualification packet](../../tools/integration-i/README.md) records the two
-pinned source checkpoints, test evidence and physical Fold procedure.
-The [preview instructions](../RUNIC_PREVIEW.md) explain supported scope and
-refusal behavior. Main remains at its separately qualified reference
-until Creator authorization; normal CLI execution has no Runic dispatch.
+Integration I contains the maintained canonical consolidation and explicit
+opt-in named INTEGER WORK Runic developer preview. The [final disposition](../../tools/integration-i/FINAL_DISPOSITION.md)
+records the pinned source checkpoints, physical Fold correctness and timing,
+independent review, Creator authorization and rollback boundaries. The
+[preview instructions](../RUNIC_PREVIEW.md) explain supported scope and refusal
+behavior. Ordinary CLI execution has no automatic Runic dispatch.
 All other Runic candidates and native architecture remain research.
 
-## Current reading guide — December 25, 2026
+## Current reading guide — December 26, 2026
 
-The integrated Gate H runtime reference is [391e294](https://github.com/RobertP-SyndicateLabs/SIC-lang/commit/391e294fb69601335d55c3451f3d49e74247a17c). It contains the experimental C1 canonical engine alongside historical execution. The subsequent optimized canonical and Runic research routes remain isolated from maintained runtime dispatch. See the [research progress and pinned evidence index](../RESEARCH_PROGRESS.md), which distinguishes qualified experiments from future work. The records below preserve the earlier CLI admission history; they are not a current release declaration.
+The integrated Gate H runtime reference is [391e294](https://github.com/RobertP-SyndicateLabs/SIC-lang/commit/391e294fb69601335d55c3451f3d49e74247a17c). It contains the experimental C1 canonical engine alongside historical execution. Integration I incorporates the qualified canonical consolidation and explicit opt-in preview; later experimental routes remain isolated from maintained runtime dispatch. See the [research progress and pinned evidence index](../RESEARCH_PROGRESS.md), which distinguishes qualified experiments from future work. The records below preserve the earlier CLI admission history; they are not a current release declaration.
 
 ## Historical qualification - CLI1 experimental manuscript admission
 
