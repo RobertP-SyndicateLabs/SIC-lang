@@ -1,0 +1,41 @@
+Linux-AMD64: raw/retained by stage (including guard) = {'timing': (6172, 5288), 'focus': (1720, 1472), 'batch': (1008, 864)}
+timing prepared 31 cells median cell C/D 1.056078 C-noise/D 1.065917
+timing fresh 31 cells median cell C/D 0.891167 C-noise/D 0.885763
+timing prepare 11 cells median cell C/D 0.731232 C-noise/D 0.683725
+timing guard incl inside 5.550000 ns; zero alloc
+focus prepared 8 cells median cell C/D 1.128495 C-noise/D 1.146142
+focus fresh 8 cells median cell C/D 0.943274 C-noise/D 0.957108
+focus prepare 4 cells median cell C/D 0.663463 C-noise/D 0.680430
+focus guard incl inside 4.911500 ns; zero alloc
+counter actual batches C/D: 1:0.943347 4:0.977931 16:1.013993 64:1.118830
+dense actual batches C/D: 1:0.922283 4:0.937053 16:1.148878 64:1.109130
+nested actual batches C/D: 1:1.065096 4:1.099033 16:1.136671 64:1.177257
+held-out other-session batch cells: 24, observed median both win 14
+median additive model: proposed 17, heldout median both win 13, heldout all six pairs both win 0
+observed extrema envelope: proposed 3, heldout median both win 3, heldout all six pairs both win 0
+counterexample median additive model counter N=4 train s2 test s1 heldout C/D 0.819064, noise/D 0.827573
+counterexample median additive model counter N=16 train s2 test s1 heldout C/D 1.018744, noise/D 0.987948
+counterexample median additive model dense N=4 train s1 test s2 heldout C/D 0.957039, noise/D 1.103979
+counterexample median additive model dense N=64 train s2 test s1 heldout C/D 1.004225, noise/D 0.988000
+counterexample observed extrema envelope (all-pair test) counter N=64 train s2 test s1 wins 6/6, noise wins 4/6
+counterexample observed extrema envelope (all-pair test) dense N=64 train s1 test s2 wins 4/6, noise wins 6/6
+counterexample observed extrema envelope (all-pair test) nested N=64 train s2 test s1 wins 6/6, noise wins 4/6
+Fold-ARM64: raw/retained by stage (including guard) = {'timing': (6172, 5288), 'focus': (1720, 1472), 'batch': (1008, 864)}
+timing prepared 31 cells median cell C/D 1.006523 C-noise/D 1.002170
+timing fresh 31 cells median cell C/D 0.886880 C-noise/D 0.891634
+timing prepare 11 cells median cell C/D 0.734102 C-noise/D 0.729899
+timing guard incl inside 5.808500 ns; zero alloc
+focus prepared 8 cells median cell C/D 1.064053 C-noise/D 1.062540
+focus fresh 8 cells median cell C/D 0.964149 C-noise/D 0.965701
+focus prepare 4 cells median cell C/D 0.675160 C-noise/D 0.675079
+focus guard incl inside 5.808500 ns; zero alloc
+counter actual batches C/D: 1:0.884252 4:0.962264 16:1.034654 64:1.043852
+dense actual batches C/D: 1:0.855854 4:0.971489 16:1.058675 64:1.077283
+nested actual batches C/D: 1:0.918851 4:1.038719 16:1.065748 64:1.071013
+held-out other-session batch cells: 24, observed median both win 14
+median additive model: proposed 14, heldout median both win 14, heldout all six pairs both win 13
+observed extrema envelope: proposed 11, heldout median both win 11, heldout all six pairs both win 11
+Cross-host exact MEMORY record equality: 48/48
+Raw memory log PASS lines: --- PASS: TestR4C4Memory (2.08s) | --- PASS: TestR4C4Memory (0.90s)
+Memory CSV digest Linux/Fold equal = True
+Identical observations do not establish independent variation; need separately tagged repetition.
