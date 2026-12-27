@@ -1,0 +1,33 @@
+{
+  "benchmark_sha256": "63febbf2b81c38ca82e5680181334205b8a97bfa85f6fbacca5ac780e69caecc",
+  "campaign_id": "2a4c0fbefb1b55575895dfd9",
+  "clock_date_utc": "2026-12-27",
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "go_os_arch": [
+    "linux",
+    "amd64"
+  ],
+  "gomaxprocs": 1,
+  "host_label": "linux-independent-amd64",
+  "kernel_family": "6.18.64",
+  "machine": "x86_64",
+  "peak_rss_unit": "KiB on Linux/Android; absolute child process, not per-plan",
+  "pgo": "off",
+  "python": "3.12.16",
+  "rss_measurement": "os.wait4 when available; proc VmRSS/VmHWM inside child",
+  "runtime_env": "GOMEMLIMIT/GOGC/GODEBUG defaults; automatic GC disabled in holding interval",
+  "seed": 6102774656983483454,
+  "source_manifest_sha256": "ecfc29ad3b8d2a59e4feb88ac208704ce01dc177326e3916639557e06e4fc334",
+  "source_pin": "53ad8c6da465849d6908f65bc61ec2f9c1a097a0",
+  "toolchain": "go version go1.26.4 linux/amd64"
+}

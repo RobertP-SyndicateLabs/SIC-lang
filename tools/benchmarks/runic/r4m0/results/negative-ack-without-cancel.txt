@@ -1,0 +1,4 @@
+=== RUN   TestR4M0HandshakeSingle
+    r4m0_cancel_test.go:100: R4M0_HANDSHAKE_MISMATCH budget=1000000 cutoff=9 actual="23" "" polls=357 hit=true realCancel=false expected={value: err:runic-differential-α.sic:9:1: C1-R018: context canceled code:C1-R018 cause:context canceled causeType:*errors.errorString source:runic-differential-α.sic output: span:{Start:{Offset:215 Line:9 Column:1} End:{Offset:488 Line:22 Column:13}} steps:5 polls:9 calls:0 returned:false cancelled:true limit:false observation:false}
+--- FAIL: TestR4M0HandshakeSingle (0.00s)
+FAIL

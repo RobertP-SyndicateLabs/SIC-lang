@@ -1,0 +1,13 @@
+shape,contrast,code_class_difference,metadata_difference,model_retained_slope_difference,measured_retained_slope_difference,model_error_bytes
+counter,D-A,0,272,272,272.0,0.0
+counter,D-E,288,208,496,496.0,0.0
+counter,E-C,0,64,64,64.0,0.0
+dense,D-A,0,272,272,272.0,0.0
+dense,D-E,1024,208,1232,1232.0,0.0
+dense,E-C,0,64,64,64.0,0.0
+nested,D-A,0,272,272,272.0,0.0
+nested,D-E,1024,208,1232,1232.0,0.0
+nested,E-C,0,64,64,64.0,0.0
+wide,D-A,0,272,272,272.0,0.0
+wide,D-E,448,208,656,656.0,0.0
+wide,E-C,0,64,64,64.0,0.0

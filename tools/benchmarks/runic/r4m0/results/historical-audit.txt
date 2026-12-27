@@ -1,0 +1,23 @@
+R4c4 Linux 48 raw MEMORY rows sha256 a4218397e0ed0d1f181e1716c259bd93c3bfa1c4a4f5c37b018013f2d74b0764 summary sha256 50766b60101f12480cba1ecb7521ea5251cc82f268c829c6795432cfc160af11
+R4c4a Fold owner-reported 48 raw MEMORY rows sha256 a4218397e0ed0d1f181e1716c259bd93c3bfa1c4a4f5c37b018013f2d74b0764 summary sha256 50766b60101f12480cba1ecb7521ea5251cc82f268c829c6795432cfc160af11
+R4c6 separate Linux 48 raw MEMORY rows sha256 a3689893260eb7b1abc934977bf1abc34ae5611c1109e7e95043d8fd47952b02 summary sha256 4a69b42bb34090bca7d854065ef2ac597defaa489d9f77e36ea64d6c3d38720b
+R4c4/R4c4a exact raw equality: 48 48 True
+R4c4/R4c4a exact summary equality: True
+Numerical equality alone neither proves independent variation nor proves nonindependent execution.
+counter A old reported retained 6405.938 new 128 retained 6405.875 new slope 6408.0 old noGC hold 85433.25 new 128 hold 85434.75
+counter B old reported retained 7253.938 new 128 retained 7253.875 new slope 7256.0 old noGC hold 106361.25 new 128 hold 106362.75
+counter C old reported retained 6117.938 new 128 retained 6117.875 new slope 6120.0 old noGC hold 89313.25 new 128 hold 89314.75
+counter D old reported retained 6677.938 new 128 retained 6677.875 new slope 6680.0 old noGC hold 114129.25 new 128 hold 114130.75
+dense A old reported retained 18725.938 new 128 retained 18725.875 new slope 18728.0 old noGC hold 217721.25 new 128 hold 217722.75
+dense B old reported retained 21045.938 new 128 retained 21045.875 new slope 21048.0 old noGC hold 294705.25 new 128 hold 294706.75
+dense C old reported retained 17701.938 new 128 retained 17701.875 new slope 17704.0 old noGC hold 229393.25 new 128 hold 229394.75
+dense D old reported retained 18997.938 new 128 retained 18997.875 new slope 19000.0 old noGC hold 318793.25 new 128 hold 318794.75
+nested A old reported retained 19397.938 new 128 retained 19397.875 new slope 19400.0 old noGC hold 241305.25 new 128 hold 241306.75
+nested B old reported retained 21717.938 new 128 retained 21717.875 new slope 21720.0 old noGC hold 343081.25 new 128 hold 343082.75
+nested C old reported retained 18373.938 new 128 retained 18373.875 new slope 18376.0 old noGC hold 254257.25 new 128 hold 254258.75
+nested D old reported retained 19669.938 new 128 retained 19669.875 new slope 19672.0 old noGC hold 369729.25 new 128 hold 369730.75
+wide A old reported retained 8997.938 new 128 retained 8997.875 new slope 9000.0 old noGC hold 147673.25 new 128 hold 147674.75
+wide B old reported retained 10165.938 new 128 retained 10165.875 new slope 10168.0 old noGC hold 182745.25 new 128 hold 182746.75
+wide C old reported retained 8549.938 new 128 retained 8549.875 new slope 8552.0 old noGC hold 153457.25 new 128 hold 153458.75
+wide D old reported retained 9269.938 new 128 retained 9269.875 new slope 9272.0 old noGC hold 194481.25 new 128 hold 194482.75
+No new physical Fold measurements are established by this desktop audit.

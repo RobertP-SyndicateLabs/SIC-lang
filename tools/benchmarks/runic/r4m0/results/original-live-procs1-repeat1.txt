@@ -1,0 +1,7 @@
+=== RUN   TestR4C4Live
+    r4c4_qualification_test.go:449: no sourced live cancellation [0 10000]
+--- FAIL: TestR4C4Live (0.04s)
+=== RUN   TestR4C6Live
+    r4c6_qualification_test.go:243: no sourced live cancellation [0 10000]
+--- FAIL: TestR4C6Live (0.03s)
+FAIL

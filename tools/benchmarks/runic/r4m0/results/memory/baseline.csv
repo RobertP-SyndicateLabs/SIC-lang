@@ -1,0 +1,4 @@
+host_label,campaign_id,order,trial,shape,lane,plans,before_heap_bytes,noGC_hold_delta_bytes,retained_heap_delta_bytes,allocated_bytes,allocated_objects,code_length_bytes_per_plan,code_capacity_bytes_per_plan,code_rounded_class_bytes_per_plan,domain_capacity_bytes_per_plan,private_objects_per_plan,private_size_bytes,variant_size_bytes,bound_size_bytes,private_class_bytes,variant_class_bytes,bound_class_bytes_per_plan,before_gc,hold_gc,after_gc,proc_rss_kib,proc_hwm_kib,wait4_peak_rss_kib
+linux-independent-amd64,2a4c0fbefb1b55575895dfd9,36,1,baseline,baseline,0,156488,0,-624,0,0,0,0,0,0,0,200,32,16,208,32,0,1,1,2,9396,9396,28928
+linux-independent-amd64,2a4c0fbefb1b55575895dfd9,127,2,baseline,baseline,0,156328,0,-624,0,0,0,0,0,0,0,200,32,16,208,32,0,1,1,2,9440,9440,28928
+linux-independent-amd64,2a4c0fbefb1b55575895dfd9,205,3,baseline,baseline,0,156808,0,-624,0,0,0,0,0,0,0,200,32,16,208,32,0,1,1,2,9412,9412,28928

@@ -1,0 +1,22 @@
+=== RUN   TestR4M0HandshakeSingle
+    r4m0_cancel_test.go:104: HANDSHAKE_SINGLE {Cases:0 Routes:1 Hit:1 Sourced:1 Host:0 Resource:0 Other:0 Success:0}
+--- PASS: TestR4M0HandshakeSingle (0.00s)
+=== RUN   TestR4M0Handshake
+    r4m0_cancel_test.go:136: HANDSHAKE shape=counter domain=0 {Cases:147 Routes:735 Hit:285 Sourced:275 Host:10 Resource:435 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=counter domain=1 {Cases:147 Routes:735 Hit:285 Sourced:275 Host:10 Resource:435 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=counter domain=2 {Cases:147 Routes:735 Hit:285 Sourced:275 Host:10 Resource:435 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=dense domain=0 {Cases:350 Routes:1750 Hit:655 Sourced:645 Host:10 Resource:1080 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=dense domain=1 {Cases:350 Routes:1750 Hit:655 Sourced:645 Host:10 Resource:1080 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=dense domain=2 {Cases:350 Routes:1750 Hit:655 Sourced:645 Host:10 Resource:1080 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=nested domain=0 {Cases:956 Routes:4780 Hit:1800 Sourced:1790 Host:10 Resource:2965 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=nested domain=1 {Cases:956 Routes:4780 Hit:1800 Sourced:1790 Host:10 Resource:2965 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=nested domain=2 {Cases:956 Routes:4780 Hit:1800 Sourced:1790 Host:10 Resource:2965 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=wide domain=0 {Cases:221 Routes:1105 Hit:420 Sourced:410 Host:10 Resource:670 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=wide domain=1 {Cases:221 Routes:1105 Hit:420 Sourced:410 Host:10 Resource:670 Other:0 Success:15}
+    r4m0_cancel_test.go:136: HANDSHAKE shape=wide domain=2 {Cases:221 Routes:1105 Hit:420 Sourced:410 Host:10 Resource:670 Other:0 Success:15}
+    r4m0_cancel_test.go:150: HANDSHAKE_TOTAL {Cases:5022 Routes:25110 Hit:9480 Sourced:9360 Host:120 Resource:15450 Other:0 Success:180}
+--- PASS: TestR4M0Handshake (0.40s)
+=== RUN   TestR4M0HandshakeTrace
+    r4m0_cancel_test.go:185: HANDSHAKE_TRACE route comparisons=1420 actual cancellation acknowledgements=720; ordered PC/bind/before/commit/clear/exit state exact
+--- PASS: TestR4M0HandshakeTrace (0.03s)
+PASS

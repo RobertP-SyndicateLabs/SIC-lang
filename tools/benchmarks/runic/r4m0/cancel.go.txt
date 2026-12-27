@@ -1,0 +1,63 @@
+package compiler
+import("context";"errors";"fmt";"os";"reflect";"testing")
+
+// This private hook is called immediately before the original ctx.Err()
+// only in a disposable instrumented test copy. A real cancellation goroutine
+// acknowledges the exact logical poll, not elapsed wall-clock time.
+type r4m0HookContext struct{context.Context;at,n int;entered chan int;ack chan struct{};hit bool}
+func(c *r4m0HookContext)r4m0BeforePoll(){c.n++;if c.at<=0||c.n!=c.at{return};c.entered<-c.n;<-c.ack;c.hit=true}
+func r4m0Hook(at int)(*r4m0HookContext,func()){
+ ctx,cancel:=context.WithCancel(context.Background());c:=&r4m0HookContext{Context:ctx,at:at,entered:make(chan int),ack:make(chan struct{})}
+ stop,joined:=make(chan struct{}),make(chan struct{})
+ go func(){defer close(joined);select{case <-c.entered:if os.Getenv("SIC_R4M0_NEGATIVE")!="omit-cancel"{cancel()};close(c.ack);case <-stop:}}()
+ return c,func(){close(stop);<-joined;cancel()}
+}
+type r4m0Counts struct{Cases,Routes,Hit,Sourced,Host,Resource,Other,Success int}
+func r4m0API(t *testing.T,p *RunicPreview,args []string,budget,at int,ref previewFingerprint,c *r4m0Counts){
+ t.Helper();ctx,stop:=r4m0Hook(at);got,e:=p.invoke(ctx,args,budget);msg:="";if e!=nil{msg=e.Error()}
+ cancelled:=errors.Is(e,context.Canceled);var source *CanonicalRuntimeError;sourced:=errors.As(e,&source)
+ hit:=at>0&&at<=ref.polls;active:=ctx.Err()!=nil;polls:=ctx.n;stop()
+ if got!=ref.value||msg!=ref.err||cancelled!=ref.cancelled||polls!=ref.polls||ctx.hit!=hit||active!=hit{
+  t.Fatalf("R4M0_HANDSHAKE_MISMATCH budget=%d cutoff=%d actual=%q %q polls=%d hit=%v realCancel=%v expected=%+v",budget,at,got,msg,polls,ctx.hit,active,ref)
+ }
+ if sourced{if source.Code!=ref.code||source.Span!=ref.span||source.Source!=ref.source||fmt.Sprint(source.Cause)!=ref.cause||fmt.Sprintf("%T",source.Cause)!=ref.causeType{t.Fatal("sourced identity",source,ref)}}else if ref.code!=""{t.Fatal("lost source",ref)}
+ c.Routes++;if hit{c.Hit++};switch{case cancelled&&sourced:c.Sourced++;case cancelled:c.Host++;case ref.code=="C1-R001":c.Resource++;case e!=nil:c.Other++;default:c.Success++}
+}
+func TestR4M0HandshakeSingle(t *testing.T){
+ src:=r1Source(r2Nested);args:=[]string{"20","3"};p:=r4m0Route(t,src,"E");ref:=previewRun(p.plan,previewReference(t,src),args,canonicalMaxSteps,9,false);var c r4m0Counts
+ r4m0API(t,p,args,canonicalMaxSteps,9,ref,&c);if c.Hit!=1||c.Sourced!=1{t.Fatal("not sourced",c)};t.Logf("HANDSHAKE_SINGLE %+v",c)
+}
+func TestR4M0Handshake(t *testing.T){
+ var total r4m0Counts
+ for _,shape:=range []struct{name,body string}{{"counter",r2Counter},{"dense",r3c1Dense},{"nested",r2Nested},{"wide",r2cWide}}{
+  src:=r1Source(shape.body);w:=previewReference(t,src);var plans []*RunicPreview
+  for _,lane:=range []string{"A","B","C","D","E"}{plans=append(plans,r4m0Route(t,src,lane))}
+  for idx,args:=range [][]string{{"20","3"},{"10001","3"},{"9223372036854775808","3"}}{
+   f:=previewRun(plans[0].plan,w,args,canonicalMaxSteps,0,false);var c r4m0Counts
+   check:=func(budget,at int){
+    want:=previewRun(plans[0].plan,w,args,budget,at,false)
+    for i,p:=range plans{got:=previewRun(p.plan,p.plan.work,args,budget,at,true);if got!=want{t.Fatalf("scripted differential %s domain=%d lane=%d budget=%d at=%d %+v %+v",shape.name,idx,i,budget,at,got,want)};r4m0API(t,p,args,budget,at,want,&c)};c.Cases++
+   }
+   for at:=0;at<=f.polls+1;at++{check(canonicalMaxSteps,at);check(1,at)}
+   for b:=0;b<=f.steps;b++{check(b,0)}
+   t.Logf("HANDSHAKE shape=%s domain=%d %+v",shape.name,idx,c)
+   total.Cases+=c.Cases;total.Routes+=c.Routes;total.Hit+=c.Hit;total.Sourced+=c.Sourced;total.Host+=c.Host;total.Resource+=c.Resource;total.Other+=c.Other;total.Success+=c.Success
+  }
+ };if total.Cases==0||total.Hit==0||total.Sourced==0||total.Host==0||total.Resource==0||total.Success==0{t.Fatal("missing witnesses",total)};t.Logf("HANDSHAKE_TOTAL %+v",total)
+}
+func TestR4M0HandshakeTrace(t *testing.T){
+ src:=r1Source("REPEAT WHILE b > 0:\na BECOMES a + b\nb BECOMES b - 1\nCEASE REPEAT\nBESTOW a")
+ var plans []*RunicPreview;for _,lane:=range []string{"A","B","C","D","E"}{plans=append(plans,r4m0Route(t,src,lane))}
+ count,hits:=0,0
+ for _,args:=range [][]string{{"20","3"},{"9223372036854775808","3"}}{
+  f,_,_,_:=r4c1TraceRun(plans[0].plan,args,canonicalMaxSteps,0,true,true)
+  for at:=0;at<=f.Polls+1;at++{for _,budget:=range []int{canonicalMaxSteps,1}{
+   want,events,vis,mask:=r4c1TraceRun(plans[0].plan,args,budget,at,true,true)
+   for _,p:=range plans{scripted,se,sv,sm:=r4c1TraceRun(p.plan,args,budget,at,true,true);if scripted!=want||!reflect.DeepEqual(events,se)||vis!=sv{t.Fatal("scripted trace drift",want,scripted)}
+    ctx,stop:=r4m0Hook(at);actual,ae,av,am:=r4m0TraceHandshake(p.plan,args,budget,at,true,true,ctx);hit:=at>0&&at<=want.Polls;active:=ctx.Err()!=nil;stop()
+    if actual!=scripted||!reflect.DeepEqual(ae,se)||av!=sv||am!=sm||ctx.hit!=hit||active!=hit{t.Fatalf("R4M0_HANDSHAKE_TRACE_MISMATCH cutoff=%d budget=%d expected=%+v actual=%+v masks=%x/%x baseline=%x",at,budget,scripted,actual,sm,am,mask)}
+    if hit{hits++};count++
+   }
+  }}
+ };t.Logf("HANDSHAKE_TRACE route comparisons=%d actual cancellation acknowledgements=%d; ordered PC/bind/before/commit/clear/exit state exact",count,hits)
+}

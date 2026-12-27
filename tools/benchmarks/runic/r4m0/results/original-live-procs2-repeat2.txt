@@ -1,0 +1,9 @@
+=== RUN   TestR4C4Live
+    r4c4_qualification_test.go:451: LIVE sourced=12/12 eligible=true
+    r4c4_qualification_test.go:451: LIVE sourced=12/12 eligible=false
+--- PASS: TestR4C4Live (0.03s)
+=== RUN   TestR4C6Live
+    r4c6_qualification_test.go:245: LIVE sourced=12/12 eligible=true
+    r4c6_qualification_test.go:245: LIVE sourced=12/12 eligible=false
+--- PASS: TestR4C6Live (0.03s)
+PASS

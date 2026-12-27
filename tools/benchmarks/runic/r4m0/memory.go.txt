@@ -1,0 +1,70 @@
+package compiler
+import ("context";"encoding/json";"fmt";"os";"runtime";"runtime/debug";"strconv";"strings";"testing";"unsafe")
+
+// A fresh test process measures one batch; no interpreter modification.
+type r4m0Memory struct {
+ Trial int; Shape,Lane string; Plans int
+ BeforeHeap,HoldHeap,RetainedHeap uint64
+ AllocatedBytes,AllocatedObjects uint64
+ BeforeGC,HoldGC,AfterGC uint32
+ CodeLen,CodeCapacity,CodeClassBytes,BoundCapacity,PlanObjects int
+ PrivateSize,VariantSize,BoundSize,NumericSize,SlotSize uintptr
+ PrivateClass,VariantClass,BoundClass int
+ ProcRSSKiB,ProcHWMKiB int
+}
+func r4m0ProcStatus()(rss,hwm int){
+ rss,hwm=-1,-1;b,e:=os.ReadFile("/proc/self/status");if e!=nil{return}
+ for _,line:=range strings.Split(string(b),"\n"){
+  key,rest,ok:=strings.Cut(line,":");if !ok||key!="VmRSS"&&key!="VmHWM"{continue}
+  a:=strings.Fields(rest);if len(a)!=2||a[1]!="kB"{continue}
+  n,e:=strconv.Atoi(a[0]);if e!=nil{continue};if key=="VmRSS"{rss=n}else{hwm=n}
+ };return
+}
+func r4m0Route(t testing.TB,src,lane string)*RunicPreview {
+ if lane=="E"{return r4c6Route(t,src,"E")};return r4c4Route(t,src,lane)
+}
+type r4m0Shape struct{codeLen,codeCapacity,codeClass,bounds,plans int}
+func r4m0ArrayClass(bytes int,b *runtime.MemStats)int{
+ if bytes==0{return 0};for _,class:=range b.BySize{if int(class.Size)>=bytes{return int(class.Size)}};return -1
+}
+func r4m0Capacity(p *r3bPrivate,b *runtime.MemStats)r4m0Shape{
+ var s r4m0Shape
+ q:=p;var v *r3bPrivate;if variant:=q.r3c2Conditional;variant!=nil&&variant.plan!=q{v=variant.plan}
+ for _,x:=range []*r3bPrivate{q,v}{
+  if x==nil{continue};s.plans++
+  s.codeLen+=len(x.stream.Code)*int(unsafe.Sizeof(r3bRecord{}))+len(x.r4cCode)*int(unsafe.Sizeof(r4cRecord{}))
+  n:=cap(x.stream.Code)*int(unsafe.Sizeof(r3bRecord{}));m:=cap(x.r4cCode)*int(unsafe.Sizeof(r4cRecord{}));s.codeCapacity+=n+m
+  a,c:=r4m0ArrayClass(n,b),r4m0ArrayClass(m,b);if s.codeClass<0||a<0||c<0{s.codeClass=-1}else{s.codeClass+=a+c}
+ };if v:=q.r3c2Conditional;v!=nil{s.bounds=cap(v.bounds)*int(unsafe.Sizeof(r3c2Bound{}))};return s
+}
+func TestR4M0MemoryBatch(t *testing.T){
+ if os.Getenv("SIC_R4M0_MEMORY")!="1"{t.Skip("explicit memory opt-in")}
+ shape,lane:=os.Getenv("SIC_R4M0_SHAPE"),os.Getenv("SIC_R4M0_LANE")
+ n,e:=strconv.Atoi(os.Getenv("SIC_R4M0_PLANS"));if e!=nil{t.Fatal(e)}
+ trial,e:=strconv.Atoi(os.Getenv("SIC_R4M0_TRIAL"));if e!=nil||trial<1||trial>3{t.Fatal("trial")}
+ switch n{case 0,31,64,127,128,257:default:t.Fatal("plan count")}
+ if (n==0)!=(shape=="baseline"&&lane=="baseline"){t.Fatal("baseline identity")}
+ body:="";switch shape{case "counter":body=r2Counter;case "dense":body=r3c1Dense;case "nested":body=r2Nested;case "wide":body=r2cWide;case "baseline":default:t.Fatal("shape")}
+ switch lane{case "A","B","C","D","E","baseline":default:t.Fatal("lane")}
+ src:=r1Source(body)
+ // Holder before baseline; disable automatic GC in holding interval.
+ plans:=make([]*RunicPreview,n);prior:=debug.SetGCPercent(-1);defer debug.SetGCPercent(prior)
+ runtime.GC();var before,hold,after runtime.MemStats;runtime.ReadMemStats(&before)
+ for i:=range plans{plans[i]=r4m0Route(t,src,lane)}
+ runtime.ReadMemStats(&hold);if hold.NumGC!=before.NumGC{t.Fatal("unexpected holding collection")}
+ runtime.GC();runtime.ReadMemStats(&after);if after.NumGC<=hold.NumGC{t.Fatal("missing forced collection")}
+ rss,hwm:=r4m0ProcStatus();var s r4m0Shape
+ // Layout and actual entrypoint checks AFTER all measured heap snapshots.
+ if n>0{
+  s=r4m0Capacity(plans[0].plan,&after);if s.codeClass<0{t.Fatal("missing size class",s)}
+  for _,p:=range plans{if r4m0Capacity(p.plan,&after)!=s{t.Fatal("nonuniform plan shape")}}
+  if lane=="D"&&s.plans!=2||lane=="E"&&s.plans!=1{t.Fatal("unexpected shared representation",s)}
+  ref:=previewReference(t,src)
+  for _,p:=range []*RunicPreview{plans[0],plans[n-1]}{for _,args:=range [][]string{{"20","9"},{"9223372036854775808","9"}}{
+   want:=previewRun(p.plan,ref,args,canonicalMaxSteps,0,false);got,err:=p.Invoke(context.Background(),args);msg:="";if err!=nil{msg=err.Error()}
+   if got!=want.value||msg!=want.err{t.Fatal("entrypoint correspondence",got,msg,want)}
+  }}
+ }
+ row:=r4m0Memory{trial,shape,lane,n,before.HeapAlloc,hold.HeapAlloc,after.HeapAlloc,hold.TotalAlloc-before.TotalAlloc,hold.Mallocs-before.Mallocs,before.NumGC,hold.NumGC,after.NumGC,s.codeLen,s.codeCapacity,s.codeClass,s.bounds,s.plans,unsafe.Sizeof(r3bPrivate{}),unsafe.Sizeof(r3c2Variant{}),unsafe.Sizeof(r3c2Bound{}),unsafe.Sizeof(r3bRecord{}),unsafe.Sizeof(r4cRecord{}),r4m0ArrayClass(int(unsafe.Sizeof(r3bPrivate{})),&after),r4m0ArrayClass(int(unsafe.Sizeof(r3c2Variant{})),&after),r4m0ArrayClass(s.bounds,&after),rss,hwm}
+ b,err:=json.Marshal(row);if err!=nil{t.Fatal(err)};fmt.Printf("MEMORY_JSON,%s\n",b);runtime.KeepAlive(plans)
+}
