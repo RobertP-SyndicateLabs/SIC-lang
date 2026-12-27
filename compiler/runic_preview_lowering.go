@@ -87,7 +87,7 @@ func (b *r1Builder) expr(x *canonical.Expression, env map[string]int) (string, e
 	case canonical.BinaryExpression:
 		domain := "INTEGER"
 		switch x.Operator {
-		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply:
+		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
 		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual:
 			domain = "BOOLEAN"
 		default:

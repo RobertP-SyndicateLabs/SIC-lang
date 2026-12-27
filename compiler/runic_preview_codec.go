@@ -34,7 +34,9 @@ type r3bFormatError struct{ reason string }
 func (e r3bFormatError) Error() string { return "R.3b format: " + e.reason }
 func r3bBad(s string) error            { return r3bFormatError{s} }
 
-const r3bVersion uint16 = 1
+// COV.1 private numeric format v2; the earlier preview used version 1.
+// 24-27 are deliberately not interpreted (reserved by earlier tagged research).
+const r3bVersion uint16 = 2
 const r3bMaxPC = 4096
 const r3bMaxSlots = 512
 
@@ -87,6 +89,10 @@ func r3bEncodeKind(op r1Op) (uint16, bool) {
 		return 22, true
 	case r1Op(canonical.OpGreaterEqual):
 		return 23, true
+	case r1Op(canonical.OpDivide):
+		return 28, true
+	case r1Op(canonical.OpRemainder):
+		return 29, true
 	default:
 		return 0, false
 	}
@@ -218,6 +224,10 @@ func r3bDecode(q r3bStream) (r1Plan, error) {
 			v.Op = r1Op(canonical.OpGreater)
 		case 23:
 			v.Op = r1Op(canonical.OpGreaterEqual)
+		case 28:
+			v.Op = r1Op(canonical.OpDivide)
+		case 29:
+			v.Op = r1Op(canonical.OpRemainder)
 		default:
 			return r1Plan{}, r3bBad("unknown numeric kind")
 		}

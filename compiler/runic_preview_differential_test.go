@@ -232,7 +232,7 @@ func TestRunicPreviewAPI(t *testing.T) {
 	if got, e = p.Invoke(ctx, []string{"3", "5"}); !errors.Is(e, context.Canceled) || got != "" {
 		t.Fatal("pre-cancel", got, e)
 	}
-	for _, src := range []string{r1Source("SAY: a\nBESTOW a"), r1Source("BESTOW a / b"), r1Source("BESTOW missing"), r1Source("BESTOW a") + "WORK Invalid MUST YIELD INTEGER:\nBESTOW undefined\nCEASE WORK.\n"} {
+	for _, src := range []string{r1Source("SAY: a\nBESTOW a"), r1Source("BESTOW missing"), r1Source("BESTOW a") + "WORK Invalid MUST YIELD INTEGER:\nBESTOW undefined\nCEASE WORK.\n"} {
 		if x, e := PrepareRunicPreview(src, previewFile, "Compute"); e == nil || x != nil {
 			t.Fatal("unsupported/invalid admitted")
 		}

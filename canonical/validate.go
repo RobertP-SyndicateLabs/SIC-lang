@@ -906,11 +906,15 @@ func (v *semanticValidator) validateExpression(
 			depth+1,
 		)
 
-		v.requireType(
-			actual,
-			"INTEGER",
-			e.Span,
-		)
+		// FR.1 adds only explicit exact realization of retained FRACTION.
+		// Keep existing wrong-domain diagnostics for all other operands.
+		if actual != "FRACTION" {
+			v.requireType(
+				actual,
+				"INTEGER",
+				e.Span,
+			)
+		}
 
 		return "TEXT"
 

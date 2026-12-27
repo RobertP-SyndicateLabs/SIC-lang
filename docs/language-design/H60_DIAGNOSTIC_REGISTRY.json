@@ -216,17 +216,17 @@
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1431,
+          "line": 1451,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1475,
+          "line": 1495,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1651,
+          "line": 1671,
           "column": 6
         },
         {
@@ -408,17 +408,27 @@
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1519,
+          "line": 1433,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1440,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1539,
           "column": 13
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1615,
+          "line": 1635,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1627,
+          "line": 1647,
           "column": 5
         },
         {
@@ -474,7 +484,7 @@
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1501,
+          "line": 1521,
           "column": 10
         },
         {
@@ -679,12 +689,12 @@
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1545,
+          "line": 1565,
           "column": 3
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1698,
+          "line": 1718,
           "column": 4
         },
         {
@@ -961,12 +971,17 @@
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1515,
+          "line": 1429,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1535,
           "column": 13
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1605,
+          "line": 1625,
           "column": 11
         },
         {
