@@ -146,7 +146,7 @@ func r1Structural(source string, m *canonical.Manuscript, p r1Plan) error {
 			if n.Target <= pc || n.Target > len(p.Code) {
 				return bad("forward destination")
 			}
-		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpNegate), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
+		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpNegate), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
 		default:
 			return bad("operation domain")
 		}
@@ -238,7 +238,7 @@ func r1Structural(source string, m *canonical.Manuscript, p r1Plan) error {
 			if s.depth < 1 {
 				return bad("negation underflow")
 			}
-		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply):
+		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder):
 			if !pop(2) {
 				return bad("integer underflow")
 			}

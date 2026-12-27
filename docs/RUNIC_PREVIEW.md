@@ -1,6 +1,7 @@
 # Runic experimental developer preview
 
-This is the bounded, explicitly selected R.3b.1a direct-PC numeric executor.
+This is the bounded, explicitly selected R.3b.1a direct-PC numeric executor
+with COV.1 support for exact INTEGER quotient and remainder.
 The canonical and historical execution paths remain unchanged by default.
 Runic is a faithful experimental execution representation of admitted SIC
 meaning, not a new source grammar, a RuneCode format or a general backend.
@@ -46,7 +47,7 @@ their original locations and identities.
 - Canonical `LANGUAGE "SIC 1.0". GRAMMAR CANONICAL.` manuscripts with
   named, unsealed, non-contextual INTEGER-parameter/INTEGER-return WORKs.
 - Ordinary non-protected, non-ephemeral INTEGER local bindings, mutation,
-  exact add/subtract/multiply/negation, six integer comparisons,
+  exact add/subtract/multiply/negation, INTEGER quotient and remainder, six integer comparisons,
   conditional branches, REPEAT WHILE and BESTOW. Branches and loops
   preserve guard and mutation admission/checkpoint order, fresh binding
   lifetimes and logical step charges.
@@ -57,7 +58,9 @@ their original locations and identities.
   The selected WORK has at most 512 slots and 4,096 admitted operation
   records, with existing canonical per-invocation step and depth limits.
 
-Division/remainder, compound logical expressions, non-INTEGER values,
+INTEGER quotient truncates toward zero; remainder follows the dividend sign.
+Zero divisor is C1-R010 at the original expression span. FRACTION arithmetic,
+compound logical expressions, non-INTEGER values,
 other effects, protected or ephemeral bindings, sealed or context-acquiring
 WORKs, nested invocation, parallelism, observation and external interactions
 are unsupported within the selected WORK. Unsupported or invalid inputs
@@ -66,7 +69,7 @@ are refused before any execution effects, with no canonical fallback;
 
 ## Admission and execution
 
-The source is checked and lowered, then the 16-byte numeric stream is
+The source is checked and lowered, then the version-2 private 16-byte numeric stream is
 privately copied and independently decoded. Exact regeneration, independent
 source fidelity and structural/cycle audit apply to the actual private
 stream. No generic executable plan is retained. Numeric direct-PC span
