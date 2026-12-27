@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SIC AIC.1 CHECK response",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "sic-aic/1"
+        },
+        "baseline_commit": {
+          "const": "30230221b2756b8c6f06f5acd48bf062596802d5"
+        },
+        "baseline_tree": {
+          "const": "2f9f266fabee4aeafc204e3889376724c6423269"
+        },
+        "manifest_sha256": {
+          "const": "03a83a83ba3f7eb941864b14e742da34a3fb5893c998ab7022a5fd9634ecee2b"
+        },
+        "status": {
+          "const": "check_passed"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "work_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "baseline_commit",
+        "baseline_tree",
+        "manifest_sha256",
+        "status",
+        "source_sha256",
+        "work_count"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "sic-aic/1"
+        },
+        "baseline_commit": {
+          "const": "30230221b2756b8c6f06f5acd48bf062596802d5"
+        },
+        "baseline_tree": {
+          "const": "2f9f266fabee4aeafc204e3889376724c6423269"
+        },
+        "manifest_sha256": {
+          "const": "03a83a83ba3f7eb941864b14e742da34a3fb5893c998ab7022a5fd9634ecee2b"
+        },
+        "status": {
+          "const": "check_refused"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "diagnostic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "phase",
+            "message",
+            "source",
+            "span"
+          ],
+          "properties": {
+            "code": {
+              "enum": [
+                "C1-L001",
+                "C1-L002",
+                "C1-L003",
+                "C1-L004",
+                "C1-L005",
+                "C1-L006",
+                "C1-L007",
+                "C1-P001",
+                "C1-P002",
+                "C1-P003",
+                "C1-P004",
+                "C1-P005",
+                "C1-P006",
+                "C1-P007",
+                "C1-S001",
+                "C1-S002",
+                "C1-S003",
+                "C1-S004",
+                "C1-S005",
+                "C1-S006",
+                "C1-S007",
+                "C1-S008",
+                "C1-S009",
+                "C1-S010",
+                "C1-S011",
+                "C1-S012",
+                "C1-S013",
+                "C1-S014",
+                "C1-S015",
+                "C1-S016",
+                "C1-S017"
+              ]
+            },
+            "phase": {
+              "enum": [
+                "lexical",
+                "structural",
+                "semantic"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "source": {
+              "const": "manuscript"
+            },
+            "span": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "end"
+              ],
+              "properties": {
+                "start": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "byte_offset",
+                    "line",
+                    "column"
+                  ],
+                  "properties": {
+                    "byte_offset": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4194305
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "column": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "end": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "byte_offset",
+                    "line",
+                    "column"
+                  ],
+                  "properties": {
+                    "byte_offset": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4194305
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "column": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "C1-L001",
+                      "C1-L002",
+                      "C1-L003",
+                      "C1-L004",
+                      "C1-L005",
+                      "C1-L006",
+                      "C1-L007"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "phase": {
+                    "const": "lexical"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "C1-P001",
+                      "C1-P002",
+                      "C1-P003",
+                      "C1-P004",
+                      "C1-P005",
+                      "C1-P006",
+                      "C1-P007"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "phase": {
+                    "const": "structural"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "C1-S001",
+                      "C1-S002",
+                      "C1-S003",
+                      "C1-S004",
+                      "C1-S005",
+                      "C1-S006",
+                      "C1-S007",
+                      "C1-S008",
+                      "C1-S009",
+                      "C1-S010",
+                      "C1-S011",
+                      "C1-S012",
+                      "C1-S013",
+                      "C1-S014",
+                      "C1-S015",
+                      "C1-S016",
+                      "C1-S017"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "phase": {
+                    "const": "semantic"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "baseline_commit",
+        "baseline_tree",
+        "manifest_sha256",
+        "status",
+        "source_sha256",
+        "diagnostic"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "sic-aic/1"
+        },
+        "baseline_commit": {
+          "const": "30230221b2756b8c6f06f5acd48bf062596802d5"
+        },
+        "baseline_tree": {
+          "const": "2f9f266fabee4aeafc204e3889376724c6423269"
+        },
+        "manifest_sha256": {
+          "const": "03a83a83ba3f7eb941864b14e742da34a3fb5893c998ab7022a5fd9634ecee2b"
+        },
+        "status": {
+          "const": "request_error"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "schema_version",
+        "baseline_commit",
+        "baseline_tree",
+        "manifest_sha256",
+        "status",
+        "reason"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "sic-aic/1"
+        },
+        "baseline_commit": {
+          "const": "30230221b2756b8c6f06f5acd48bf062596802d5"
+        },
+        "baseline_tree": {
+          "const": "2f9f266fabee4aeafc204e3889376724c6423269"
+        },
+        "manifest_sha256": {
+          "const": "03a83a83ba3f7eb941864b14e742da34a3fb5893c998ab7022a5fd9634ecee2b"
+        },
+        "status": {
+          "const": "unsupported_request"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "schema_version",
+        "baseline_commit",
+        "baseline_tree",
+        "manifest_sha256",
+        "status",
+        "reason"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "sic-aic/1"
+        },
+        "baseline_commit": {
+          "const": "30230221b2756b8c6f06f5acd48bf062596802d5"
+        },
+        "baseline_tree": {
+          "const": "2f9f266fabee4aeafc204e3889376724c6423269"
+        },
+        "manifest_sha256": {
+          "const": "03a83a83ba3f7eb941864b14e742da34a3fb5893c998ab7022a5fd9634ecee2b"
+        },
+        "status": {
+          "const": "tool_error"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "schema_version",
+        "baseline_commit",
+        "baseline_tree",
+        "manifest_sha256",
+        "status",
+        "reason"
+      ]
+    }
+  ]
+}
