@@ -280,3 +280,40 @@ func TestRunicPreviewExplicitExclusions(t *testing.T) {
 		})
 	}
 }
+
+// Host selection occurs only after the complete source has passed CHECK.
+// An absent host-selected name has no source invocation span and must not
+// masquerade as either an unsupported signature or a source diagnostic.
+func TestRunicWorkSelectionDiagnostics(t *testing.T) {
+	source := r1CaptureSource
+	for _, name := range []string{"Missing", "compute", "", "line\nbreak"} {
+		p, err := PrepareRunicPreview(source, previewFile, name)
+		var unsupported r1Unsupported
+		var diagnostic *canonical.Diagnostic
+		if p != nil || err == nil || err.Error() != fmt.Sprintf("WORK %q not found", name) ||
+			errors.As(err, &unsupported) || errors.As(err, &diagnostic) {
+			t.Fatalf("missing host selection %q: %v %v", name, p, err)
+		}
+	}
+	present := canonicalTestHeader + "WORK Textual MUST YIELD TEXT:\nBESTOW \"value\"\nCEASE WORK.\nWORK MAIN:\nCEASE WORK.\n"
+	for _, name := range []string{"Textual", "MAIN"} {
+		p, err := PrepareRunicPreview(present, previewFile, name)
+		var unsupported r1Unsupported
+		if p != nil || !errors.As(err, &unsupported) || err.Error() != "R.1 unsupported: WORK signature" {
+			t.Fatalf("existing unsupported signature %q: %v %v", name, p, err)
+		}
+	}
+	// A real source SUMMON to an unknown undertaking must keep C1-S006
+	// and its exact source/position, even when the selected host name is absent.
+	invalid := canonicalTestHeader + "WORK MAIN:\nSUMMON WORK Ghost\nCEASE WORK.\n"
+	_, want := canonical.Check(invalid, previewFile)
+	var wantDiagnostic *canonical.Diagnostic
+	if !errors.As(want, &wantDiagnostic) || wantDiagnostic.Code != canonical.UnknownWork {
+		t.Fatalf("fixture CHECK: %v", want)
+	}
+	p, err := PrepareRunicPreview(invalid, previewFile, "Missing")
+	var diagnostic *canonical.Diagnostic
+	if p != nil || !errors.As(err, &diagnostic) || *diagnostic != *wantDiagnostic || err.Error() != want.Error() {
+		t.Fatalf("source CHECK precedence: %v %v want %v", p, err, want)
+	}
+}

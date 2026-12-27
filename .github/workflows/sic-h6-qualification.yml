@@ -1,7 +1,9 @@
 name: SIC H7 integrated qualification
 on:
   push:
-    branches: ['gpt/h6-qualification-*']
+    branches: ['gpt/h6-qualification-*', 'main']
+  pull_request:
+    branches: ['main']
 permissions:
   contents: read
 jobs:
