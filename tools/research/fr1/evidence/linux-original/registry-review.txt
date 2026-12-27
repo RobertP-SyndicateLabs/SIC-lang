@@ -1,0 +1,5 @@
+source canonical/validate.go 180c1c9287afec8a43ac7637b57159370f7d6aa43ef46f82b50f864c22a7bb8e 0b4ff0339c75de8c44e4debe5ec5e6d5848347a368ce748f908c87ab284bbba8
+source compiler/canonical_bridge.go ac5f6c2c78d666f87d7ab5bfe38452d458be297d8a75ecd05382176961530bf8 2f448af114293565a676dd422d2912bbe5a2e9031e36fc6a6c6a1f7103adf564
+reference count C1-R003 33 35
+reference count C1-R021 17 18
+diagnostic identities 53

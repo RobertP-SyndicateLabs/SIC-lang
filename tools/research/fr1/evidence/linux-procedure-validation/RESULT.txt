@@ -1,0 +1,18 @@
+FR.1 public procedure validation on Linux AMD64, Go1.26.4, CGO=1, race=0.
+Validation overlay local commit: 06567206013946be1119cd0101eb73e04e37cfbc
+Reconstructed local commit: 4661bda180e1593c298ff68dc8fa8a235538731f
+Exact parent: e8c118f2e8ffba2c1f664214bd94b00d08883cb2
+Exact candidate tree: a66025898d1e195da421942d13ba2e3e8a475441
+FR1_PUBLIC_REPRODUCTION_PASS platform=linux/amd64 race=0
+All 134 CLI comparisons and example output byte-identical to original evidence.
+FR1_FOLD_WRAPPER_REFUSES_LINUX
+FR1_REPRODUCE_WRONG_PIN_REFUSED
+FR1_REPRODUCE_IN_SOURCE_OUTPUT_REFUSED
+sha256 52f83d7a4d8fc6cecd40e1fbb848483eb6cb57ffb6bdff3ab3131c771461cfc2 FR1.patch
+sha256 91c4e229ad5f40472313227e4370b4f1062becc1fca18d23444e517f3994b5c2 reproduce.sh
+sha256 b1c02f06b8192b1d0e7f6fa3ec74d44efbf20e3d5bd92fd26067f350759c8cc1 fold.sh
+sha256 1fe97d56c795dfb950a54f4240c107a5c5f15e6145460fcbac0f124c6f401ae6 cli-differential.jsonl
+sha256 21357fdf73c20e10056221fb3ceace3da40c445a09fa6575cf1ffcf2dadc7f65 example-output.txt
+sha256 63a66b3b58c583cbe11d9361dcfdf316d7c939b158078fd16e7230aa4f3b6245 sic-base
+sha256 1154d7553a9d499310e7e0bafcbaec6b4cdf83f34272e210b8e800bb8689e487 sic-candidate
+This validation used the final procedure and patch bytes; the evidence and report were added afterwards to the publication manifest. No Android run or new race campaign. Earlier full Linux race evidence is separately retained.
