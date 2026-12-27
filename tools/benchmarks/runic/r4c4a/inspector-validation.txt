@@ -1,0 +1,11 @@
+Independent Linux AMD64 Go 1.26.4 test of the stricter ELF inspector,
+using the pinned R.4c.4 scratch compiler benchmark built PGO off.
+
+SCRATCH_DIAGNOSTIC_RECONCILIATION: 53 identical identities/families; exactly three additional C1-R018 source reference; meanings and recovery rules unchanged
+75fde0 5061 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executePC
+756360 5904 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR3c1
+758f40 4453 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c1
+757b20 5125 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c4
+EXACT ELF/NM AGREEMENT
+Foreign ELF rejected: required ELF and Go symbol sections absent.
+New wrapper bash syntax check PASS. No new physical run.

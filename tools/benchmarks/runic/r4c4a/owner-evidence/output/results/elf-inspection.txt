@@ -1,0 +1,8 @@
+Architecture: EM_AARCH64
+Symbol table: true
+Go PC table: true
+71b1e0 4432 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR3c1
+71c3d0 4096 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c4
+71d3d0 3440 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c1
+722d40 3904 T github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executePC
+EVALUATOR_SYMBOLS_FOUND: 4

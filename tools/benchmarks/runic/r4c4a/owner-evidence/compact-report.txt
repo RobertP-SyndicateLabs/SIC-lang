@@ -1,0 +1,85 @@
+
+=== TIMING ===
+fresh A/D 0.9425 B/D 1.0211 C/D 0.8869 Noise/D 0.8916 Wins 87 / 372
+prepare A/D 0.7138 B/D 0.9716 C/D 0.7341 Noise/D 0.7299 Wins 0 / 132
+prepared A/D 1.148 B/D 1.0573 C/D 1.0065 Noise/D 1.0022 Wins 278 / 372
+
+=== FOCUS ===
+fresh A/D 1.0375 B/D 1.0336 C/D 0.9641 Noise/D 0.9657 Wins 41 / 96
+prepare A/D 0.6623 B/D 0.9703 C/D 0.6752 Noise/D 0.6751 Wins 0 / 48
+prepared A/D 1.2035 B/D 1.0597 C/D 1.0641 Noise/D 1.0625 Wins 87 / 96
+
+phase shape n A/D B/D C/D Noise/D wins S1 S2
+fresh counter 512 0.946 1.007 0.887 0.887 0/12 0.893 0.883
+fresh counter 10000 1.15 1.041 1.017 1.018 12/12 1.028 1.011
+fresh dense 512 0.897 1.003 0.846 0.846 0/12 0.846 0.847
+fresh dense 10000 1.153 1.029 1.024 1.03 12/12 1.014 1.032
+fresh nested 512 1.023 1.036 0.93 0.933 0/12 0.931 0.93
+fresh nested 10000 1.204 1.059 1.067 1.068 12/12 1.074 1.063
+fresh wide-out 512 0.945 1.031 0.911 0.909 0/12 0.913 0.909
+fresh wide-out 10000 1.053 1.061 0.998 0.998 5/12 0.998 1.002
+prepare counter 512 0.725 0.972 0.74 0.741 0/12 0.74 0.738
+prepare dense 512 0.622 0.965 0.635 0.633 0/12 0.633 0.636
+prepare nested 512 0.557 0.974 0.57 0.571 0/12 0.572 0.57
+prepare wide-out 512 0.702 0.969 0.715 0.717 0/12 0.716 0.715
+prepared counter 512 1.195 1.06 1.048 1.051 12/12 1.049 1.048
+prepared counter 10000 1.195 1.06 1.052 1.05 12/12 1.06 1.049
+prepared dense 512 1.211 1.054 1.079 1.08 12/12 1.079 1.079
+prepared dense 10000 1.214 1.055 1.078 1.08 12/12 1.077 1.08
+prepared nested 512 1.216 1.06 1.076 1.074 12/12 1.093 1.073
+prepared nested 10000 1.218 1.061 1.077 1.077 12/12 1.082 1.074
+prepared wide-out 512 1.066 1.062 1.008 1.007 10/12 1.01 1.003
+prepared wide-out 10000 1.06 1.064 0.999 1.002 5/12 1.002 0.999
+
+=== BATCH ===
+batch A/D 1.1736 B/D 1.0508 C/D 1.0367 Noise/D 1.0371 Wins 87 / 144
+
+phase shape n A/D B/D C/D Noise/D wins S1 S2
+batch counter 1 0.944 0.994 0.884 0.884 0/12 0.882 0.888
+batch counter 4 1.076 1.015 0.962 0.965 0/12 0.961 0.97
+batch counter 16 1.174 1.056 1.035 1.037 11/12 1.035 1.039
+batch counter 64 1.191 1.06 1.044 1.046 12/12 1.047 1.043
+batch dense 1 0.895 1.007 0.856 0.854 1/12 0.856 0.857
+batch dense 4 1.075 1.017 0.971 0.984 3/12 0.971 0.976
+batch dense 16 1.188 1.049 1.059 1.058 12/12 1.063 1.057
+batch dense 64 1.209 1.053 1.077 1.078 12/12 1.078 1.074
+batch nested 1 1.029 1.047 0.919 0.92 0/12 0.916 0.919
+batch nested 4 1.174 1.056 1.039 1.038 12/12 1.039 1.035
+batch nested 16 1.209 1.059 1.066 1.065 12/12 1.066 1.066
+batch nested 64 1.215 1.063 1.071 1.071 12/12 1.07 1.072
+
+=== focus-guard-summary.csv ===
+lane,pairs,ns,bytes,allocs
+inside,8,5.8085,0.0,0.0
+inside-noise,8,5.809,0.0,0.0
+outside,8,4.1485,0.0,0.0
+wide,8,3.8805,0.0,0.0
+
+
+=== memory-summary.csv ===
+shape,lane,heap_bytes,noGC_heap_bytes,code_capacity_bytes,domain_bytes
+counter,A,6405.938,85433.25,544,0
+counter,B,7253.938,106361.25,1120,32
+counter,C,6117.938,89313.25,288,0
+counter,D,6677.938,114129.25,576,32
+dense,A,18725.938,217721.25,1808,0
+dense,B,21045.938,294705.25,3856,32
+dense,C,17701.938,229393.25,1024,0
+dense,D,18997.938,318793.25,2048,32
+nested,A,19397.938,241305.25,1920,0
+nested,B,21717.938,343081.25,3968,32
+nested,C,18373.938,254257.25,1024,0
+nested,D,19669.938,369729.25,2048,32
+wide,A,8997.938,147673.25,848,0
+wide,B,10165.938,182745.25,1744,32
+wide,C,8549.938,153457.25,448,0
+wide,D,9269.938,194481.25,896,32
+
+
+=== host.txt ===
+Sun Dec 27 [time redacted] UTC 2026
+Linux <HOST> 6.12.58-android16 [kernel build identifier removed] aarch64 Android
+go version go1.26.4 android/arm64
+CPUs 0 1 PGO off
+
+COMPACT_REPORT_COMPLETE

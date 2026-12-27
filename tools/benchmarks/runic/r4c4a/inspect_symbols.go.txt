@@ -1,0 +1,48 @@
+package main
+
+import (
+	"debug/elf"
+	"fmt"
+	"os"
+)
+
+func run(path string) error {
+	f, err := elf.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if f.Section(".symtab") == nil || f.Section(".gopclntab") == nil {
+		return fmt.Errorf("required ELF and Go symbol sections absent")
+	}
+	syms, err := f.Symbols()
+	if err != nil {
+		return err
+	}
+	prefix := "github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate)."
+	for _, method := range []string{"executePC", "executeR3c1", "executeR4c1", "executeR4c4"} {
+		name := prefix + method
+		var found []elf.Symbol
+		for _, sym := range syms {
+			if sym.Name == name {
+				found = append(found, sym)
+			}
+		}
+		if len(found) != 1 || found[0].Size == 0 || elf.ST_TYPE(found[0].Info) != elf.STT_FUNC {
+			return fmt.Errorf("missing, duplicate or invalid evaluator function: %s", name)
+		}
+		fmt.Printf("%x %d T %s\n", found[0].Value, found[0].Size, name)
+	}
+	return nil
+}
+
+func main() {
+	if len(os.Args) != 2 {
+		fmt.Fprintln(os.Stderr, "usage: inspect_symbols <unstripped Go ELF>")
+		os.Exit(2)
+	}
+	if err := run(os.Args[1]); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}

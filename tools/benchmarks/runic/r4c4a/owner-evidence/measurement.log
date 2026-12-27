@@ -1,0 +1,55 @@
+./README.md: OK
+./REPORT.md: OK
+./combined.go.txt: OK
+./diagnostics.py: OK
+./evaluate.go.txt: OK
+./fold.sh: OK
+./measure.sh: OK
+./overlay.py: OK
+./qualification.go.txt: OK
+./reproduce.sh: OK
+./results/batch-session-1.txt: OK
+./results/batch-session-2.txt: OK
+./results/batch-summary.csv: OK
+./results/diagnostics.txt: OK
+./results/focus-guard-summary.csv: OK
+./results/focus-guard.csv: OK
+./results/focus-session-1.txt: OK
+./results/focus-session-2.txt: OK
+./results/focus-summary.csv: OK
+./results/host.txt: OK
+./results/initial-diagnostic-failure.txt: OK
+./results/machine-size.txt: OK
+./results/memory-summary.csv: OK
+./results/memory.csv: OK
+./results/memory.txt: OK
+./results/negative-unguarded.txt: OK
+./results/qualification.txt: OK
+./results/race.txt: OK
+./results/suite.txt: OK
+./results/timing-guard-summary.csv: OK
+./results/timing-guard.csv: OK
+./results/timing-session-1.txt.part-00: OK
+./results/timing-session-1.txt.part-01: OK
+./results/timing-session-2.txt.part-00: OK
+./results/timing-session-2.txt.part-01: OK
+./results/timing-summary.csv: OK
+./results/trace.txt: OK
+./results/vet.txt: OK
+./setup.sh: OK
+./split-raw.py: OK
+./summarize.py: OK
+./timing.go.txt: OK
+./trace.go.txt: OK
+./trace.py: OK
+PHYSICAL_FOLD_HOST
+Sun Dec 27 [time redacted] UTC 2026
+Linux <HOST> 6.12.58-android16 [kernel build identifier removed] aarch64 Android
+go version go1.26.4 android/arm64
+timing raw 6132 retained 5256 cells 73
+timing guard 40 retained 32
+focus raw 1680 retained 1440 cells 20
+focus guard 40 retained 32
+batch raw 1008 retained 864 cells 12
+memory 48
+PHYSICAL_ARM64_MEASURE_COMPLETE: <FOLD_WORKSPACE>/output

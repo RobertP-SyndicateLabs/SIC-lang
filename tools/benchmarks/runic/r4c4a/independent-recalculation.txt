@@ -1,0 +1,15 @@
+timing raw 6172 retained 5288
+focus raw 1720 retained 1472
+batch raw 1008 retained 864
+Eligible focus prepared 72/72 wins vs C 72/72 wins vs C-noise 72/72 fastest A/B/C/D
+Eligible focus fresh 10k 36/36 wins vs C 35/36 wins vs C-noise 36/36 fastest A/B/C/D
+Eligible focus fresh 512 0/36 wins vs C 0/36 wins vs C-noise 0/36 fastest A/B/C/D
+Actual reuse 16/64 71/72 wins vs C 71/72 wins vs C-noise 71/72 fastest A/B/C/D
+prepare median cell ratio C/D 0.67516
+prepared median cell ratio C/D 1.064053
+fresh median cell ratio C/D 0.964149
+counter D-A retained bytes 272.0
+dense D-A retained bytes 272.0
+nested D-A retained bytes 272.0
+wide D-A retained bytes 272.0
+PASS: public evidence hashes and independent raw-row checks

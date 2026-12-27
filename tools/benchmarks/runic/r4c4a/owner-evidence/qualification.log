@@ -1,0 +1,111 @@
+./README.md: OK
+./REPORT.md: OK
+./combined.go.txt: OK
+./diagnostics.py: OK
+./evaluate.go.txt: OK
+./fold.sh: OK
+./measure.sh: OK
+./overlay.py: OK
+./qualification.go.txt: OK
+./reproduce.sh: OK
+./results/batch-session-1.txt: OK
+./results/batch-session-2.txt: OK
+./results/batch-summary.csv: OK
+./results/diagnostics.txt: OK
+./results/focus-guard-summary.csv: OK
+./results/focus-guard.csv: OK
+./results/focus-session-1.txt: OK
+./results/focus-session-2.txt: OK
+./results/focus-summary.csv: OK
+./results/host.txt: OK
+./results/initial-diagnostic-failure.txt: OK
+./results/machine-size.txt: OK
+./results/memory-summary.csv: OK
+./results/memory.csv: OK
+./results/memory.txt: OK
+./results/negative-unguarded.txt: OK
+./results/qualification.txt: OK
+./results/race.txt: OK
+./results/suite.txt: OK
+./results/timing-guard-summary.csv: OK
+./results/timing-guard.csv: OK
+./results/timing-session-1.txt.part-00: OK
+./results/timing-session-1.txt.part-01: OK
+./results/timing-session-2.txt.part-00: OK
+./results/timing-session-2.txt.part-01: OK
+./results/timing-summary.csv: OK
+./results/trace.txt: OK
+./results/vet.txt: OK
+./setup.sh: OK
+./split-raw.py: OK
+./summarize.py: OK
+./timing.go.txt: OK
+./trace.go.txt: OK
+./trace.py: OK
+PHYSICAL_FOLD_HOST
+Sun Dec 27 [time redacted] UTC 2026
+Linux <HOST> 6.12.58-android16 [kernel build identifier removed] aarch64 Android
+go version go1.26.4 android/arm64
+=== RUN   TestR4C4Historical
+    r4c4_qualification_test.go:45: HISTORICAL fixtures=60 prefix/API cases=28945 static=419 proved=394 variants=57
+--- PASS: TestR4C4Historical (0.97s)
+=== RUN   TestR4C4Boundaries
+    r4c4_qualification_test.go:110: BOUNDARIES prefix/API cases=4096; eligible=12 generic=25; exact signed endpoints/promotion/demotion/65536-bit ceiling
+--- PASS: TestR4C4Boundaries (1.09s)
+=== RUN   TestR4C4Concrete
+    r4c4_qualification_test.go:145: CONCRETE counter n=0 static=1/1 PCs=22 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE counter n=10 static=1/1 PCs=242 arithmetic=10 specialized=10
+    r4c4_qualification_test.go:145: CONCRETE counter n=512 static=1/1 PCs=11286 arithmetic=512 specialized=512
+    r4c4_qualification_test.go:145: CONCRETE accum n=0 static=1/2 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE accum n=10 static=1/2 PCs=347 arithmetic=20 specialized=10
+    r4c4_qualification_test.go:145: CONCRETE accum n=512 static=1/2 PCs=16411 arithmetic=1024 specialized=512
+    r4c4_qualification_test.go:145: CONCRETE conditional n=0 static=1/3 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE conditional n=10 static=1/3 PCs=467 arithmetic=20 specialized=10
+    r4c4_qualification_test.go:145: CONCRETE conditional n=512 static=1/3 PCs=22555 arithmetic=1024 specialized=512
+    r4c4_qualification_test.go:145: CONCRETE local n=0 static=3/4 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE local n=10 static=3/4 PCs=537 arithmetic=40 specialized=30
+    r4c4_qualification_test.go:145: CONCRETE local n=512 static=3/4 PCs=26139 arithmetic=2048 specialized=1536
+    r4c4_qualification_test.go:145: CONCRETE nested n=0 static=4/6 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE nested n=10 static=4/6 PCs=2027 arithmetic=100 specialized=70
+    r4c4_qualification_test.go:145: CONCRETE nested n=512 static=4/6 PCs=102427 arithmetic=5120 specialized=3584
+    r4c4_qualification_test.go:145: CONCRETE wide n=0 static=1/3 PCs=27 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE wide n=10 static=1/3 PCs=387 arithmetic=30 specialized=10
+    r4c4_qualification_test.go:145: CONCRETE wide n=512 static=1/3 PCs=18459 arithmetic=1536 specialized=512
+    r4c4_qualification_test.go:145: CONCRETE bounded n=0 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r4c4_qualification_test.go:145: CONCRETE bounded n=10 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r4c4_qualification_test.go:145: CONCRETE bounded n=512 static=6/7 PCs=44 arithmetic=5 specialized=5
+    r4c4_qualification_test.go:145: CONCRETE dense n=0 static=5/6 PCs=49 arithmetic=0 specialized=0
+    r4c4_qualification_test.go:145: CONCRETE dense n=10 static=5/6 PCs=609 arithmetic=60 specialized=50
+    r4c4_qualification_test.go:145: CONCRETE dense n=512 static=5/6 PCs=28721 arithmetic=3072 specialized=2560
+    r4c4_qualification_test.go:148: CONCRETE_TOTAL cases=24 visits=230952 arithmetic=14631 specialized=9933
+--- PASS: TestR4C4Concrete (0.04s)
+=== RUN   TestR4C4Concurrent
+    r4c4_qualification_test.go:178: CONCURRENT shared mixed invocation=128 independent prepare=32
+--- PASS: TestR4C4Concurrent (0.00s)
+=== RUN   TestR4C4Adversarial
+    r4c4_qualification_test.go:418: ADVERSARIAL rejected=152; ownership, typed guards, refusal and unknown domain fallback
+--- PASS: TestR4C4Adversarial (0.01s)
+=== RUN   TestR4C4Live
+    r4c4_qualification_test.go:447: LIVE sourced=12/12 eligible=true
+    r4c4_qualification_test.go:447: LIVE sourced=12/12 eligible=false
+--- PASS: TestR4C4Live (0.03s)
+=== RUN   TestR4C4Timing
+    r4c4_timing_test.go:61: explicit opt-in
+--- SKIP: TestR4C4Timing (0.00s)
+=== RUN   TestR4C4Batch
+    r4c4_timing_test.go:184: opt-in
+--- SKIP: TestR4C4Batch (0.00s)
+=== RUN   TestR4C4Memory
+    r4c4_timing_test.go:211: opt-in
+--- SKIP: TestR4C4Memory (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.150s
+SCRATCH_DIAGNOSTIC_RECONCILIATION: 53 identical identities/families; exactly three additional C1-R018 source reference; meanings and recovery rules unchanged
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.040s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.014s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	40.942s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.114s
+Android ARM64 race not run; native ordinary regression and trace qualification required
+reading <TERMUX_GO_CACHE>/nm: no symbol section
+reading <TERMUX_GO_CACHE>/nm: no symbols
+open -size: no such file or directory

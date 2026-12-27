@@ -1,0 +1,4 @@
+<FOLD_WORKSPACE>/output/bench:	  722d40 t github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executePC
+<FOLD_WORKSPACE>/output/bench:	  71b1e0 t github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR3c1
+<FOLD_WORKSPACE>/output/bench:	  71d3d0 t github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c1
+<FOLD_WORKSPACE>/output/bench:	  71c3d0 t github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r3bPrivate).executeR4c4
