@@ -1,0 +1,115 @@
+package compiler
+import("context";"github.com/RobertP-SyndicateLabs/SIC-lang/canonical";"fmt";"math/big";"os";"runtime";"runtime/debug";"strconv";"testing";"time")
+var r4c7Lanes=[]string{"D","E","F","G","F-noise"}
+var r4c7Sink *RunicPreview
+var r4c7Bool bool
+func r4c7Route(t testing.TB,src,lane string)*RunicPreview {
+ t.Helper()
+ var p *RunicPreview;var err error;var stats r3c1Stats
+ switch lane {
+ case "D":p,stats,err=r4c4Prepare(src,previewFile,"Compute",r3c2Domain())
+ case "E":p,stats,err=r4c5Prepare(src,previewFile,"Compute",r3c2Domain())
+ case "F","F-noise":p,stats,err=r4c6Prepare(src,previewFile,"Compute",r3c2Domain())
+ case "G":p,stats,err=r4c7Prepare(src,previewFile,"Compute",r3c2Domain())
+ default:panic(lane)
+ }
+ if err!=nil||stats.declined!=""{panic(fmt.Sprintf("prepare %s %v %+v",lane,err,stats))}
+ return p
+}
+func r4c7Position(pos,block,session,n int)int{k:=(pos+block+session)%n;if session==2{k=n-1-k};return k}
+func r4c7InvokeOracle(p *RunicPreview,args []string,budget int,value,msg string){
+ v,e:=p.invoke(context.Background(),args,budget);s:="";if e!=nil{s=e.Error()};if v!=value||s!=msg{panic(fmt.Sprintf("oracle got %q %q want %q %q",v,s,value,msg))}
+}
+func TestR4C7Timing(t *testing.T){
+ session,e:=strconv.Atoi(os.Getenv("SIC_R4C7_SESSION"));if e!=nil||session<1{t.Skip("explicit opt-in")}
+ focus:=os.Getenv("SIC_R4C7_FOCUS")=="1"
+ shapes:=[]struct{name,body string}{{"counter",r2Counter},{"accum",r2cAccum},{"conditional",r2cConditional},{"local",r2Local},{"nested",r2Nested},{"wide-in",r2cWide},{"wide-out",r2cWide},{"empty",r2Empty},{"bounded",r3c1Bounded},{"dense",r3c1Dense},{"counter-out",r2Counter}}
+ for _,s:=range shapes{
+  src:=r1Source(s.body)
+  p:=make([]*RunicPreview,len(r4c7Lanes));for i,l:=range r4c7Lanes{p[i]=r4c7Route(t,src,l)}
+  for _,n:=range []int{0,512,10000}{
+   if s.name=="bounded"&&n!=0{continue}
+   if focus&&!(s.name=="counter"||s.name=="nested"||s.name=="dense"||s.name=="wide-out")||focus&&n==0{continue}
+   args:=[]string{"20",strconv.Itoa(n)};if s.name=="wide-out"{args[0]=new(big.Int).Lsh(big.NewInt(1),1024).String()};if s.name=="counter-out"{args[0]="10001"}
+   budget:=canonicalMaxSteps;if s.name=="empty"{args=[]string{"0","1"};budget=max(n,1)}
+   exact:=previewRun(p[0].plan,previewReference(t,src),args,budget,0,false)
+   v:=int64(n);var want *big.Int
+   switch s.name{
+   case "counter","counter-out":want=big.NewInt(v)
+   case "accum":want=big.NewInt(20+v*(v-1)/2)
+   case "conditional":k:=int64(min(n,20));want=big.NewInt(k*(k-1)-v*(v-1)/2)
+   case "local":want=big.NewInt(20+21*v+v*(v-1)/2)
+   case "nested":want=big.NewInt(20+v)
+   case "wide-in":want=big.NewInt(20+v*(v+1)/2)
+   case "wide-out":want=new(big.Int).Lsh(big.NewInt(1),1024);want.Add(want,big.NewInt(v*(v+1)/2))
+   case "bounded":want=big.NewInt(-51)
+   case "dense":want=big.NewInt(20+9*v-3*v*(v-1)/2)
+   case "empty":if exact.code!="C1-R001"||exact.steps!=budget{t.Fatal(exact)}
+   }
+   if want!=nil&&(exact.err!=""||exact.value!=want.String()){t.Fatal("math oracle",s.name,n,exact,want)}
+   r4c7Fingerprint(t,p,previewReference(t,src),args,budget,0)
+   typed:=r3c2Typed(t,args)
+   fmt.Printf("ELIGIBILITY,%d,%s,%d,%t,%t\n",session,s.name,n,p[2].plan.r3c2Conditional.eligible(typed),p[3].plan.r3c2Conditional.eligible(typed))
+   phases:=[]string{"prepared","fresh"};if (!focus&&n==0)||(focus&&n==512){phases=append(phases,"prepare")}
+   for _,phase:=range phases{
+    blocks:=6
+    // One identical-code control; rotate over five positions.
+    for block:=0;block<blocks;block++{for pos:=range r4c7Lanes{
+     k:=r4c7Position(pos,block,session,len(r4c7Lanes));lane:=r4c7Lanes[k]
+     r:=testing.Benchmark(func(b *testing.B){b.ReportAllocs();for b.Loop(){
+      q:=p[k];if phase!="prepared"{q=r4c7Route(t,src,lane)}
+      if phase=="prepare"{r4c7Sink=q}else{r4c7InvokeOracle(q,args,budget,exact.value,exact.err)}
+     }})
+     fmt.Printf("ROW,%d,%s,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n",session,phase,s.name,n,block,pos,lane,r.N,float64(r.T.Nanoseconds())/float64(r.N),r.AllocedBytesPerOp(),r.AllocsPerOp())
+    }}
+   }
+  }
+ }
+ runtime.KeepAlive(r4c7Sink)
+}
+func TestR4C7Batch(t *testing.T){
+ session,e:=strconv.Atoi(os.Getenv("SIC_R4C7_SESSION"));if e!=nil||session<1{t.Skip("opt-in")}
+ for _,s:=range []struct{name,body,want string}{{"counter",r2Counter,"512"},{"nested",r2Nested,"532"},{"dense",r3c1Dense,strconv.FormatInt(20+9*512-3*512*511/2,10)}}{
+ src:=r1Source(s.body);args:=[]string{"20","512"}
+ for _,n:=range []int{1,4,16,64}{for block:=0;block<6;block++{for pos:=range r4c7Lanes{k:=r4c7Position(pos,block,session,len(r4c7Lanes));lane:=r4c7Lanes[k]
+ r:=testing.Benchmark(func(b *testing.B){b.ReportAllocs();for b.Loop(){p:=r4c7Route(t,src,lane);for j:=0;j<n;j++{r4c7InvokeOracle(p,args,canonicalMaxSteps,s.want,"")}}})
+ fmt.Printf("BATCH,%d,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n",session,s.name,n,block,pos,lane,r.N,float64(r.T.Nanoseconds())/float64(r.N),r.AllocedBytesPerOp(),r.AllocsPerOp())
+ }}}
+ }
+}
+func TestR4C7Memory(t *testing.T){
+ if os.Getenv("SIC_R4C7_MEMORY")!="1"{t.Skip("opt-in")}
+ for _,s:=range []struct{name,body string}{{"counter",r2Counter},{"nested",r2Nested},{"dense",r3c1Dense},{"wide",r2cWide}}{
+ src:=r1Source(s.body)
+ for _,lane:=range r4c7Lanes[:4]{for trial:=0;trial<3;trial++{
+ plans:=make([]*RunicPreview,128);runtime.GC();var before,after runtime.MemStats;runtime.ReadMemStats(&before)
+ // No forced GC during admissions: observe upper bound on Go heap occupancy
+ // at end of batch without reclamation. This is not process RSS/peak.
+ prior:=debug.SetGCPercent(-1)
+ for i:=range plans{plans[i]=r4c7Route(t,src,lane)}
+ runtime.ReadMemStats(&after);transient:=float64(int64(after.HeapAlloc)-int64(before.HeapAlloc))/128
+ debug.SetGCPercent(prior);runtime.GC();runtime.ReadMemStats(&after)
+ q:=plans[0].plan;code:=cap(q.stream.Code)*16+cap(q.r4cCode)*8;bound:=0
+ if v:=q.r3c2Conditional;v!=nil{if v.plan!=q{code+=cap(v.plan.stream.Code)*16+cap(v.plan.r4cCode)*8};bound=cap(v.bounds)*16}
+ fmt.Printf("MEMORY,%s,%s,%d,%d,%.3f,%.3f,%d,%d\n",s.name,lane,trial,len(plans),float64(int64(after.HeapAlloc)-int64(before.HeapAlloc))/128,transient,code,bound)
+ runtime.KeepAlive(plans);time.Sleep(time.Millisecond)
+ }}}
+}
+
+
+func TestR4C7DirectAdmission(t *testing.T){
+ session,e:=strconv.Atoi(os.Getenv("SIC_R4C7_SESSION"));if e!=nil||session<1{t.Skip("opt-in")}
+ for _,s:=range []struct{name,body string}{{"counter",r2Counter},{"nested",r2Nested},{"dense",r3c1Dense},{"wide",r2cWide},{"local",r2Local},{"conditional",r2cConditional},{"accum",r2cAccum}}{
+ src:=r1Source(s.body); m,e:=canonical.Check(src,previewFile);if e!=nil{t.Fatal(e)}
+ labels:=[]string{"E","G","E-noise"};d:=r3c2Domain()
+ for block:=0;block<7;block++{for pos:=range labels{k:=r4c7Position(pos,block,session,len(labels));lane:=labels[k]
+ r:=testing.Benchmark(func(b *testing.B){b.ReportAllocs();for b.Loop(){
+ in,e:=r4c2LowerChecked(src,"Compute",m);if e!=nil{panic(e)}
+ var p *r3bPrivate;var q *RunicPreview;var st r3c1Stats
+ if lane=="G"{p,e=r4c7AdmitOwned(src,previewFile,"Compute",in);if e==nil{q,st,e=r4c7Specialize(p,previewFile,d)}}else{p,e=r4c5Admit(src,previewFile,"Compute",in);if e==nil{q,st,e=r4c5Specialize(p,previewFile,d)}}
+ if e!=nil||st.declined!=""||q==nil{panic(fmt.Sprintf("direct admission: %v %+v",e,st))};runtime.KeepAlive(q)
+ }})
+ fmt.Printf("ROW,%d,direct,%s,0,%d,%d,%s,%d,%.3f,%d,%d\n",session,s.name,block,pos,lane,r.N,float64(r.T.Nanoseconds())/float64(r.N),r.AllocedBytesPerOp(),r.AllocsPerOp())
+ }}
+ }
+}

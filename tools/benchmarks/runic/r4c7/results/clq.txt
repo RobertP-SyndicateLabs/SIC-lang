@@ -1,0 +1,5 @@
+=== RUN   TestR4C7CLQ
+    r4c_trace_test.go:219: CLQ_ARCHIVE 6157 matches against pinned oracle for each of five routes
+--- PASS: TestR4C7CLQ (12.88s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	12.890s

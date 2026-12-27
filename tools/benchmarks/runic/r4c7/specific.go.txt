@@ -1,0 +1,73 @@
+package compiler
+import(
+ "context"
+ "math"
+ "math/big"
+ "reflect"
+ "slices"
+ "testing"
+ "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+func r4c7PreparePreview(src,file,work string)(*RunicPreview,error){p,_,e:=r4c7Prepare(src,file,work,r3c2Domain());return p,e}
+func r4c7AdmitPreview(src,file,work string,in r4c2Submission)(*RunicPreview,error){
+ p,e:=r4c7Admit(src,file,work,in);if e!=nil{return nil,e};q,_,e:=r4c7Specialize(p,file,r3c2Domain());return q,e
+}
+func r4c7NormalizedEqual(a,b []r4cRecord)bool{
+ if len(a)!=len(b){return false};for i,x:=range b{if x.Kind>=24&&x.Kind<=27{x.Kind-=10};if a[i]!=x{return false}};return true
+}
+func r4c7Same(t testing.TB,old,next *RunicPreview){
+ t.Helper();a,b:=old.plan,next.plan
+ if a.stream.Code!=nil||b.stream.Code!=nil||!reflect.DeepEqual(a.stream,b.stream)||a.r4cTemps!=b.r4cTemps||!reflect.DeepEqual(a.r4cCode,b.r4cCode){t.Fatal("shared retained drift")}
+ x,y:=a.r3c2Conditional,b.r3c2Conditional
+ if (x==nil)!=(y==nil){t.Fatal("variant availability")}
+ if x!=nil&&(x.plan!=a||y.plan!=b||!reflect.DeepEqual(x.bounds,y.bounds)||&a.r4cCode[0]==&b.r4cCode[0]){t.Fatal("unified immutable ownership")}
+}
+func TestR4C7Tags(t *testing.T){
+ src:=r1Source("BESTOW -(a * 3 - 7) + b")
+ fresh:=func()(*r3bPrivate,r3c1Certificate,[]fcRange){
+  m,e:=canonical.Check(src,previewFile);if e!=nil{t.Fatal(e)}
+  in,e:=r4c2LowerChecked(src,"Compute",m);if e!=nil{t.Fatal(e)}
+  before:=&in.projection.Code[0]
+  p,e:=r4c7AdmitOwned(src,previewFile,"Compute",in);if e!=nil{t.Fatal(e)}
+  if &p.r4cCode[0]!=before{t.Fatal("owned producer copied executable backing")}
+  d:=r3c2Domain();f,e:=fcaSupply(p,d);if e!=nil{t.Fatal(e)}
+  c:=r3c1Certificate{p.stream.Source,p.stream.Work,f}
+  if _,e=r4c7ClaimTags(p,c);e!=nil{t.Fatal(e)}
+  if &p.r4cCode[0]!=before{t.Fatal("tag claim replaced executable backing")}
+  n,e:=r4c7Check(p,d,c);if e!=nil||n!=4{t.Fatal(n,e)}
+  return p,c,d
+ }
+ p,c,d:=fresh();count:=0
+ reject:=func(p *r3bPrivate,c r3c1Certificate,d []fcRange){t.Helper();if _,e:=r4c7Check(p,d,c);e==nil{t.Fatal("accepted corrupt tagged stream")};count++}
+ for pc,r:=range p.r4cCode{
+  for k:=uint16(24);k<=27;k++{if k==r.Kind{continue};q:=*p;q.r4cCode=slices.Clone(p.r4cCode);q.r4cCode[pc].Kind=k;reject(&q,c,d)}
+  for col:=0;col<3;col++{q:=*p;q.r4cCode=slices.Clone(p.r4cCode);switch col{case 0:q.r4cCode[pc].X^=1;case 1:q.r4cCode[pc].Y^=1;case 2:q.r4cCode[pc].Z^=1};reject(&q,c,d)}
+ }
+ q:=*p;q.r4cTemps++;reject(&q,c,d)
+ q=*p;q.r4cCode=q.r4cCode[:len(q.r4cCode)-1];reject(&q,c,d)
+ bad:=c;bad.source[0]^=1;reject(p,bad,d);bad=c;bad.work="stale";reject(p,bad,d)
+ reject(p,c,[]fcRange{fcTop(),d[1]});reject(p,c,[]fcRange{{Lo:-11,Hi:10000},d[1]});reject(p,c,[]fcRange{d[0],{Lo:0,Hi:10001}});reject(p,c,d[:1])
+ p,c,d=fresh();c.fact.At[0]=nil;reject(p,c,d)
+ p,c,d=fresh();for i,r:=range p.r4cCode{if r.Kind==25{c.fact.At[i].Stack[0].R=fcPoint(math.MaxInt64);break}};reject(p,c,d)
+ p,c,d=fresh();for i,r:=range p.r4cCode{if r.Kind==25{c.fact.At[i].Stack[0].Origin=999;break}};reject(p,c,d)
+ // A proper subset of proven tags is safe, but a partial corruption is not.
+ p,c,d=fresh();for i,r:=range p.r4cCode{if r.Kind>=24&&r.Kind<=27{p.r4cCode[i].Kind-=10;break}}
+ if n,e:=r4c7Check(p,d,c);e!=nil||n!=3{t.Fatal("valid partial proof",n,e)}
+ p.r4cCode[0].Kind=25;reject(p,c,d)
+ if e:=r4c7Restore(p);e!=nil{t.Fatal(e)}
+ for i,r:=range p.r4cCode{if r.Kind!=p.stream.Code[i].Kind{t.Fatal("restore tag")}}
+ p.r4cCode[0].X=1;if e:=r4c7Restore(p);e==nil{t.Fatal("restore ignored malformed operand")}
+ t.Logf("ACTUAL_TAGS %d corrupt proof/record/domain controls rejected; transfer uses exact backing, partial claim checked, malformed restore rejected",count)
+}
+func TestR4C7Guard(t *testing.T){
+ src:=r1Source("BESTOW -(a * 3 - 7) + b")
+ p,s:=r4c7Prep(t,src,r3c2Domain())
+ if s.proved!=4||p.plan.r3c2Conditional.plan!=p.plan||p.plan.stream.Code!=nil{t.Fatal("shared guard defect ownership")}
+ for _,arg:=range []string{"3","10001","9223372036854775808","-9223372036854775809"}{
+  a,_:=new(big.Int).SetString(arg,10);want:=new(big.Int).Sub(big.NewInt(8),new(big.Int).Mul(a,big.NewInt(3))).String()
+  got,e:=p.Invoke(context.Background(),[]string{arg,"1"});if e!=nil||got!=want{t.Fatalf("shared guard defect arg=%s got=%q want=%q %v",arg,got,want,e)}
+ }
+ d:=r3c2Domain();own,_:=r4c7Prep(t,src,d);d[0]=fcPoint(999)
+ if !own.plan.r3c2Conditional.eligible(r3c2Typed(t,[]string{"3","1"}))||own.plan.r3c2Conditional.eligible(r3c2Typed(t,[]string{"10001","1"})){t.Fatal("shared guard defect domain snapshot")}
+ t.Log("GUARD exact eligible, small-outside, wide promotion and negative-wide fallback; private copied premise")
+}

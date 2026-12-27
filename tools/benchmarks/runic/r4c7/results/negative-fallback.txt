@@ -1,0 +1,6 @@
+=== RUN   TestR4C7Guard
+    r4c7_specific_test.go:196: shared guard defect arg=10001 got="-29997" want="-29995" <nil>
+--- FAIL: TestR4C7Guard (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.006s
+FAIL

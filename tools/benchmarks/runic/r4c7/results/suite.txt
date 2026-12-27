@@ -1,0 +1,4 @@
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.041s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.010s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	60.101s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.130s
