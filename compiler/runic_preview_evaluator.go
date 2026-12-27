@@ -107,6 +107,10 @@ func (p *r3bPrivate) executePC(e *canonicalExecutor, frame *canonicalFrame) cano
 				n, err = left.sub(right)
 			case 17: // r1Op(canonical.OpMultiply)
 				n, err = left.mul(right)
+			case 28: // r1Op(canonical.OpDivide); version 2
+				n, err = canonicalIntegerQuotient(left, right)
+			case 29: // r1Op(canonical.OpRemainder); version 2
+				n, err = left.rem(right)
 			case 18: // r1Op(canonical.OpEqual)
 				condition = left.cmp(right) == 0
 				continue

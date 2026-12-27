@@ -73,3 +73,19 @@ and conservative reachability enforcement remain untouched.
 No new source spelling, domain, operator or coercion is authorized.
 The current qualified behavior is the starting point for semantic
 convergence, not a proof of every future distillation target.
+
+
+## FR.1 separate experimental extension
+
+The FR.1 candidate (not adopted) permits explicit `TEXT(fraction)` in
+addition to INTEGER realization, yielding the normalized signed numerator,
+slash, and positive denominator. Zero is `0/1`, a whole fraction retains
+`/1`, and the ceiling is 39,460 ASCII bytes for admitted components.
+The original 48 cases remain unchanged, including historical case ID
+`text-realization-integer-only`, whose specimen is `TEXT(TRUE)` and
+continues to refuse. FR.1 has a distinct oracle and regression suite.
+No implicit conversion, inverse, new grammar, or typed JSON FRACTION
+domain is introduced. Explicit `INSCRIBE TEXT(f) AS JSON` transports
+ordinary TEXT, not rational domain identity. Protected fractional
+dependencies remain excluded before evaluation. This does not establish
+physical timing or full noninterference.
