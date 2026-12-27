@@ -1,0 +1,17 @@
+=== RUN   TestCOV1Oracle
+    runic_preview_cov1_test.go:159: COV1_ORACLE pairs=2409 matrix=361 seeded=2048 zero=202 successful_operator_results=4414 expected_zero_refusals=404 full_fingerprint_and_API=4818
+--- PASS: TestCOV1Oracle (1.79s)
+=== RUN   TestCOV1Prefixes
+    runic_preview_cov1_test.go:218: COV1_PREFIX comparisons=1979 success=28 zero=26 numerical_limit=5 cancellation=1263 budget_refusal=657
+--- PASS: TestCOV1Prefixes (0.19s)
+=== RUN   TestCOV1Admission
+    runic_preview_cov1_test.go:323: COV1_ADMISSION sites=17 malformed_or_semantic=319 independent_fidelity=55 structural_reject=36 wide_ownership=1
+--- PASS: TestCOV1Admission (0.01s)
+=== RUN   TestCOV1Exclusions
+    runic_preview_cov1_test.go:380: COV1_EXCLUSIONS fraction, INVISIBLE, EPHEMERAL, unreachable unsupported operation, nested call; unselected FRACTION; invalid mixed CHECK; oversized input; 256 concurrent calls
+--- PASS: TestCOV1Exclusions (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.998s

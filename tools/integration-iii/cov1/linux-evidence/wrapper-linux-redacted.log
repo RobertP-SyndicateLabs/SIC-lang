@@ -1,0 +1,494 @@
+PUBLICATION=0af5b57b45f2a2d9b19e349f1e1d5fce35c995b8
+BASE=30230221b2756b8c6f06f5acd48bf062596802d5
+BASE_TREE=2f9f266fabee4aeafc204e3889376724c6423269
+CANDIDATE_TREE=4553684569eef609f65f02329392fa81b768e3e7
+MODE=linux
+go version go1.26.4 linux/amd64
+linux
+amd64
+linux
+amd64
+1
+Python 3.12.16
+Cloning into '[LOCAL_PATH]
+done.
+Warning: you are leaving 2 commits behind, not connected to
+any of your branches:
+
+  0af5b57 Local COV.1 procedure replay only
+  493c242 Integration II: preserve redacted physical Android qualification across four gates
+
+If you want to keep them by creating a new branch, this may be a good time
+to do so with:
+
+ git branch <new-branch-name> 0af5b57
+
+HEAD is now at 3023022 Integration II: qualified CI and Runic selection diagnostic consolidation
+[detached HEAD 7082609] COV.1 local candidate reconstruction
+ 13 files changed, 603 insertions(+), 11 deletions(-)
+ create mode 100644 compiler/runic_preview_cov1_test.go
+ create mode 100644 compiler/testdata/cov1/pairs.jsonl.gz
+ create mode 100644 compiler/testdata/cov1/prefix.json
+ create mode 100644 compiler/testdata/cov1/quotient.sic
+ create mode 100644 compiler/testdata/cov1/remainder.sic
+compiler/runic_preview_codec.go: OK
+compiler/runic_preview_cov1_test.go: OK
+compiler/runic_preview_differential_test.go: OK
+compiler/runic_preview_evaluator.go: OK
+compiler/runic_preview_fidelity.go: OK
+compiler/runic_preview_lowering.go: OK
+compiler/runic_preview_structural.go: OK
+compiler/testdata/cov1/pairs.jsonl.gz: OK
+compiler/testdata/cov1/prefix.json: OK
+compiler/testdata/cov1/quotient.sic: OK
+compiler/testdata/cov1/remainder.sic: OK
+docs/RUNIC_PREVIEW.md: OK
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json: OK
+pairs.jsonl.gz: OK
+prefix.json: OK
+quotient.sic: OK
+remainder.sic: OK
+=== RUN   TestCOV1Oracle
+    runic_preview_cov1_test.go:159: COV1_ORACLE pairs=2409 matrix=361 seeded=2048 zero=202 successful_operator_results=4414 expected_zero_refusals=404 full_fingerprint_and_API=4818
+--- PASS: TestCOV1Oracle (1.79s)
+=== RUN   TestCOV1Prefixes
+    runic_preview_cov1_test.go:218: COV1_PREFIX comparisons=1979 success=28 zero=26 numerical_limit=5 cancellation=1263 budget_refusal=657
+--- PASS: TestCOV1Prefixes (0.19s)
+=== RUN   TestCOV1Admission
+    runic_preview_cov1_test.go:323: COV1_ADMISSION sites=17 malformed_or_semantic=319 independent_fidelity=55 structural_reject=36 wide_ownership=1
+--- PASS: TestCOV1Admission (0.01s)
+=== RUN   TestCOV1Exclusions
+    runic_preview_cov1_test.go:380: COV1_EXCLUSIONS fraction, INVISIBLE, EPHEMERAL, unreachable unsupported operation, nested call; unselected FRACTION; invalid mixed CHECK; oversized input; 256 concurrent calls
+--- PASS: TestCOV1Exclusions (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.998s
+H7 commit=7082609e5ab5d6e85c0b2eb4961467171f928c0d tree=4553684569eef609f65f02329392fa81b768e3e7
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.003s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.005s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.007s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.006s [no tests to run]
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+H7_INTEGRATED_PASS cpu=1 tests=14
+H7_INTEGRATED_PASS cpu=4 tests=14
+commit=7082609e5ab5d6e85c0b2eb4961467171f928c0d tree=4553684569eef609f65f02329392fa81b768e3e7
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+H67_UNAUTHORIZED_REMOVAL_DETECTED
+H67_DUPLICATE_DETECTED
+H67_REPLACEMENT_DETECTED
+H67_RETAIN_ALL / H68_CORPUS_INVENTORY_PASS
+H68_NAMED_CONTRACTS_PASS 21 DECOYS_REJECTED
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.025s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.007s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	29.999s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.067s
+H66_PROCESS_CASES_PASS=12
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.094s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.021s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	106.215s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	1.514s
+H68_QUALIFICATION_PASS commit=7082609e5ab5d6e85c0b2eb4961467171f928c0d race=1
+H7_AUTOMATED_PASS revision=7082609e5ab5d6e85c0b2eb4961467171f928c0d race=1 review=pending
+GENERATED_REPLAY_PASS start=0 seeds=256 distinct=256 ceiling_refusals=8 comparisons=3584 nested=150 comparison_coverage=[43, 46, 44, 36, 44, 43]
+GENERATED_REPLAY_PASS start=256 seeds=4096 distinct=4096 ceiling_refusals=185 comparisons=57344 nested=2480 comparison_coverage=[689, 697, 639, 680, 690, 701]
+GENERATED_DISJOINT_SEED_REPLAY_PASS seeds=4352 comparisons=60928
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.010s
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.01s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.01s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.089s
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.040s
+[
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": -1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "4b883e04ed1a2af32c21811a12f2ccc766a1d73040b533ae4bcdfad8aca74293",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "4b883e04ed1a2af32c21811a12f2ccc766a1d73040b533ae4bcdfad8aca74293",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": -1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 0,
+    "a_sign": 0,
+    "b": -1,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 64,
+    "a_sign": -1,
+    "b": -1,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "83acd6ec9b70e1b3d1bf22d3451ebba0ea14c2de3fc46dcc761886521b339147",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 65536,
+    "a_sign": 1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "1312e458e941dedabb2bfe0b3ebb6c0afb9d1efc47c4bda54fb12f49355fb9d2",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 65536,
+    "a_sign": -1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "1312e458e941dedabb2bfe0b3ebb6c0afb9d1efc47c4bda54fb12f49355fb9d2",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": 0,
+    "candidate_status": 1,
+    "baseline_status": 1,
+    "result_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "refusal": "R010: INTEGER division by zero\n"
+  },
+  {
+    "name": "quotient",
+    "a_bits": 0,
+    "a_sign": 0,
+    "b": 0,
+    "candidate_status": 1,
+    "baseline_status": 1,
+    "result_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "refusal": "R010: INTEGER division by zero\n"
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": -1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "ee3aa64bb94a50845d5024cd4bd20202a4567aed5cd5328c0d97e9920775fc28",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": -1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "ee3aa64bb94a50845d5024cd4bd20202a4567aed5cd5328c0d97e9920775fc28",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 0,
+    "a_sign": 0,
+    "b": -1,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 64,
+    "a_sign": -1,
+    "b": -1,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 65536,
+    "a_sign": 1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 65536,
+    "a_sign": -1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": 0,
+    "candidate_status": 1,
+    "baseline_status": 1,
+    "result_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "refusal": "R010: INTEGER division by zero\n"
+  },
+  {
+    "name": "remainder",
+    "a_bits": 0,
+    "a_sign": 0,
+    "b": 0,
+    "candidate_status": 1,
+    "baseline_status": 1,
+    "result_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "refusal": "R010: INTEGER division by zero\n"
+  }
+]
+COV1_CLI_PASS 20 new cases, 20 old subset refusals, canonical workflow parity, live quotient budget refusal, live quotient cancellation
+COV1_POLICY_PARITY 0 row_work_budget
+COV1_POLICY_PARITY 17 row_work_budget
+COV1_POLICY_PARITY 128 row_work_budget
+COV1_POLICY_PARITY 256 row_work_budget
+COV1_POLICY_PARITY 511 row_work_budget
+COV1_POLICY_PARITY 512 ok
+CLI exact status/stdout/stderr parity: 56 (42 successes; 14 refusals, 1 with authorized prior output)
+H62_EXACT_PROCESS_PARITY_PASS=96
+CLI_BASE_CANDIDATE_PROCESS_PARITY_PASS pairs=107 identical=107 intended_changes=0
+RUNIC_CLI_LIVE_BUDGET_REFUSAL_PASS
+RUNIC_CLI_LIVE_CANCEL_PASS 130 [SIC] Runic preview: [LOCAL_PATH]:8:1: C1-R018: context canceled
+clq-oracle.jsonl: OK
+oracle.jsonl: OK
+ordered-traces.jsonl: OK
+prefix.jsonl: OK
+=== RUN   TestCOV1CLQ
+    cov1_clq_trace_test.go:176: CLQ_ARCHIVE 6157 matches against pinned oracle for the COV.1 candidate route
+--- PASS: TestCOV1CLQ (2.76s)
+=== RUN   TestCOV1OrderedTrace
+    cov1_trace_test.go:145: COV1_TRACE 1979 independently equal ordered traces of 116652 events; binds=1589 commits=2773 clears=336
+--- PASS: TestCOV1OrderedTrace (0.36s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.132s
+COV1_DETERMINISTIC_EVIDENCE_MATCH
+COV1_NEGATIVE_DETECTED wrap-min TestCOV1Oracle
+COV1_NEGATIVE_DETECTED floor-negative TestCOV1Oracle
+COV1_NEGATIVE_DETECTED swapped-operands TestCOV1Oracle
+COV1_NEGATIVE_DETECTED zero-suppression TestCOV1Oracle
+COV1_NEGATIVE_DETECTED wrong-span TestCOV1Oracle
+COV1_NEGATIVE_DETECTED omitted-charge TestCOV1Prefixes
+COV1_NEGATIVE_DETECTED omitted-mutation-poll TestCOV1Prefixes
+COV1_NEGATIVE_DETECTED shallow-stream TestCOV1Admission
+COV1_NEGATIVES_PASS 8
+compiler/runic_preview_codec.go: OK
+compiler/runic_preview_cov1_test.go: OK
+compiler/runic_preview_differential_test.go: OK
+compiler/runic_preview_evaluator.go: OK
+compiler/runic_preview_fidelity.go: OK
+compiler/runic_preview_lowering.go: OK
+compiler/runic_preview_structural.go: OK
+compiler/testdata/cov1/pairs.jsonl.gz: OK
+compiler/testdata/cov1/prefix.json: OK
+compiler/testdata/cov1/quotient.sic: OK
+compiler/testdata/cov1/remainder.sic: OK
+docs/RUNIC_PREVIEW.md: OK
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json: OK
+candidate-cli: OK
+baseline-cli: OK
+COV1_INTEGRATION_LINUX_CORRECTNESS_PASS tree=4553684569eef609f65f02329392fa81b768e3e7 (race passed)
