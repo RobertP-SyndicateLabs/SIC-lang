@@ -1,0 +1,1 @@
+Only the ephemeral cloud hostname in results/host.txt has been replaced with a stable research-host label for publication. All raw timing rows, memory rows, qualification results, date/time, CPU affinity, toolchain, kernel and CPU model remain unchanged. Manifest regenerated for the public copy.

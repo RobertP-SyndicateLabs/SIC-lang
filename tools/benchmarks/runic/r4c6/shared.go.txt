@@ -1,0 +1,48 @@
+package compiler
+
+import "fmt"
+
+// Share only after both original admissions have independently accepted the
+// ordinary and specialized executable records and all certificate obligations.
+// The two plans are local to this preparation, not published or caller-owned.
+// Check that normalization of the actual installed specialized stream equals
+// the independently admitted ordinary stream, and that metadata is identical.
+func r4c6Share(p *RunicPreview) error {
+ if p==nil || p.plan==nil{return fmt.Errorf("R.4c.6 missing private plan")}
+ q:=p.plan
+ v:=q.r3c2Conditional
+ if v==nil{return nil} // no proven operations; ordinary path stays untouched
+ d:=v.plan
+ if d==nil||d==q||d.r3c2Conditional!=nil||q.r3c1Specialized||d.r3c1Specialized||
+ q.r4cTemps!=d.r4cTemps||q.manuscript!=d.manuscript||q.work!=d.work||
+ q.stream.Code!=nil||d.stream.Code!=nil||len(q.r4cCode)==0||
+ len(q.r4cCode)!=len(d.r4cCode)||&q.r4cCode[0]==&d.r4cCode[0]||
+ len(v.bounds)!=int(q.stream.Parameters){return fmt.Errorf("R.4c.6 private plan shape/ownership")}
+ a,b:=&q.stream,&d.stream
+ if a.Version!=b.Version||a.Source!=b.Source||a.Work!=b.Work||
+ a.Slots!=b.Slots||a.Parameters!=b.Parameters||
+ len(a.Spans)!=len(q.r4cCode)||len(b.Spans)!=len(a.Spans)||
+ len(a.Constants)!=len(q.r4cCode)||len(b.Constants)!=len(a.Constants)||
+ &a.Spans[0]!=&b.Spans[0]||&a.Constants[0]!=&b.Constants[0]{
+  return fmt.Errorf("R.4c.6 private metadata correspondence")
+ }
+ for pc,r:=range d.r4cCode{
+  switch r.Kind{case 24:r.Kind=14;case 25:r.Kind=15;case 26:r.Kind=16;case 27:r.Kind=17}
+  if r!=q.r4cCode[pc]{return fmt.Errorf("R.4c.6 normalized executable record mismatch (%d)",pc)}
+ }
+ // Transfer ownership, not mutation. The old ordinary backing array and
+ // duplicate private plan become unreachable. The remaining code still has
+ // proof-bearing tags; only the independently checked invocation guard
+ // can choose the specialized evaluator. The distinct exact fallback
+ // interprets those same tags as their original exact arithmetic operations.
+ q.r4cCode=d.r4cCode
+ v.plan=q
+ return nil
+}
+
+func r4c6Prepare(src,file,work string,domain []fcRange)(*RunicPreview,r3c1Stats,error){
+ p,s,err:=r4c4Prepare(src,file,work,domain)
+ if err!=nil{return nil,s,err}
+ if err=r4c6Share(p);err!=nil{return nil,s,err}
+ return p,s,nil
+}

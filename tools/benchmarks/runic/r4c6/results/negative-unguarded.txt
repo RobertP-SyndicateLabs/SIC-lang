@@ -1,0 +1,6 @@
+=== RUN   TestR4C6Guard
+    r4c6_qualification_test.go:185: shared guard defect: got -9223372036854775797 expected -27670116110564327413 err=<nil>
+--- FAIL: TestR4C6Guard (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s
+FAIL

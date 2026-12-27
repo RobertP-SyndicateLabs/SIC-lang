@@ -1,0 +1,12 @@
+ARCHIVED_MEMORY_LINES 48 48 identical True
+LAYOUT {'private': 200, 'variant': 32, 'bound': 16, 'genericRecord': 16, 'slotRecord': 8} rounded private 208 variant 32
+archived_fold shape generic_requested generic_class D_slots_requested D_slots_class fixed_model D_minus_A_model D_minus_A_observed E_minus_D_model E_minus_D_observed E_minus_C_model E_minus_C_observed
+archived_fold counter 544 576 576 576 272 272 272.0
+archived_fold dense 1808 2048 2048 2048 272 272 272.0
+archived_fold nested 1920 2048 2048 2048 272 272 272.0
+archived_fold wide 848 896 896 896 272 272 272.0
+new_linux shape generic_requested generic_class D_slots_requested D_slots_class fixed_model D_minus_A_model D_minus_A_observed E_minus_D_model E_minus_D_observed E_minus_C_model E_minus_C_observed
+new_linux counter 544 576 576 576 272 272 272.0 -496 -496.0 64 64.0
+new_linux dense 1808 2048 2048 2048 272 272 272.0 -1232 -1232.0 64 64.0
+new_linux nested 1920 2048 2048 2048 272 272 272.0 -1232 -1232.0 64 64.0
+new_linux wide 848 896 896 896 272 272 272.0 -656 -656.0 64 64.0
