@@ -1,0 +1,203 @@
+[
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": -1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "4b883e04ed1a2af32c21811a12f2ccc766a1d73040b533ae4bcdfad8aca74293",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "4b883e04ed1a2af32c21811a12f2ccc766a1d73040b533ae4bcdfad8aca74293",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": -1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 0,
+    "a_sign": 0,
+    "b": -1,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 64,
+    "a_sign": -1,
+    "b": -1,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "83acd6ec9b70e1b3d1bf22d3451ebba0ea14c2de3fc46dcc761886521b339147",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 65536,
+    "a_sign": 1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "1312e458e941dedabb2bfe0b3ebb6c0afb9d1efc47c4bda54fb12f49355fb9d2",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 65536,
+    "a_sign": -1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "1312e458e941dedabb2bfe0b3ebb6c0afb9d1efc47c4bda54fb12f49355fb9d2",
+    "refusal": ""
+  },
+  {
+    "name": "quotient",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": 0,
+    "candidate_status": 1,
+    "baseline_status": 1,
+    "result_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "refusal": "R010: INTEGER division by zero\n"
+  },
+  {
+    "name": "quotient",
+    "a_bits": 0,
+    "a_sign": 0,
+    "b": 0,
+    "candidate_status": 1,
+    "baseline_status": 1,
+    "result_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "refusal": "R010: INTEGER division by zero\n"
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": -1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "ee3aa64bb94a50845d5024cd4bd20202a4567aed5cd5328c0d97e9920775fc28",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": -1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "ee3aa64bb94a50845d5024cd4bd20202a4567aed5cd5328c0d97e9920775fc28",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 0,
+    "a_sign": 0,
+    "b": -1,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 64,
+    "a_sign": -1,
+    "b": -1,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 65536,
+    "a_sign": 1,
+    "b": 3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 65536,
+    "a_sign": -1,
+    "b": -3,
+    "candidate_status": 0,
+    "baseline_status": 1,
+    "result_sha": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "refusal": ""
+  },
+  {
+    "name": "remainder",
+    "a_bits": 3,
+    "a_sign": 1,
+    "b": 0,
+    "candidate_status": 1,
+    "baseline_status": 1,
+    "result_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "refusal": "R010: INTEGER division by zero\n"
+  },
+  {
+    "name": "remainder",
+    "a_bits": 0,
+    "a_sign": 0,
+    "b": 0,
+    "candidate_status": 1,
+    "baseline_status": 1,
+    "result_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "refusal": "R010: INTEGER division by zero\n"
+  }
+]
+COV1_CLI_PASS 20 new cases, 20 old subset refusals, canonical workflow parity, live quotient budget refusal, live quotient cancellation

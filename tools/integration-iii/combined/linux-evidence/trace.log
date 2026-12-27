@@ -1,0 +1,8 @@
+=== RUN   TestCOV1CLQ
+    cov1_clq_trace_test.go:176: CLQ_ARCHIVE 6157 matches against pinned oracle for the COV.1 candidate route
+--- PASS: TestCOV1CLQ (2.93s)
+=== RUN   TestCOV1OrderedTrace
+    cov1_trace_test.go:145: COV1_TRACE 1979 independently equal ordered traces of 116652 events; binds=1589 commits=2773 clears=336
+--- PASS: TestCOV1OrderedTrace (0.55s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.494s

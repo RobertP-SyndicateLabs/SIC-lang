@@ -1,0 +1,20 @@
+ canonical/validate.go                              |  14 +-
+ compiler/canonical_bridge.go                       |  30 +-
+ compiler/fraction_text_fr1_test.go                 | 474 +++++++++++++++++++++
+ compiler/runic_preview_codec.go                    |  12 +-
+ compiler/runic_preview_cov1_test.go                | 423 ++++++++++++++++++
+ compiler/runic_preview_differential_test.go        |   2 +-
+ compiler/runic_preview_evaluator.go                |   4 +
+ compiler/runic_preview_fidelity.go                 |   2 +-
+ compiler/runic_preview_lowering.go                 |   2 +-
+ compiler/runic_preview_structural.go               |   4 +-
+ compiler/testdata/cov1/pairs.jsonl.gz              | Bin 0 -> 1696933 bytes
+ compiler/testdata/cov1/prefix.json                 | 132 ++++++
+ compiler/testdata/cov1/quotient.sic                |  10 +
+ compiler/testdata/cov1/remainder.sic               |  10 +
+ docs/RUNIC_PREVIEW.md                              |  11 +-
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  |  37 +-
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |  12 +-
+ docs/language-design/H62_DOMAIN_CONTRACT.json      |   6 +-
+ docs/language-design/H62_DOMAIN_CONTRACT.md        |  16 +
+ 19 files changed, 1162 insertions(+), 39 deletions(-)

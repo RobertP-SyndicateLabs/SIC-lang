@@ -1,0 +1,8 @@
+=== RUN   TestRunicWorkSelectionDiagnostics
+--- PASS: TestRunicWorkSelectionDiagnostics (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.005s
+=== RUN   TestRunicWorkSelectionCLIExact
+--- PASS: TestRunicWorkSelectionCLIExact (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.007s

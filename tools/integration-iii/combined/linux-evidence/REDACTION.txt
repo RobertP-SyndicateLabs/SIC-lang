@@ -1,0 +1,3 @@
+live-preview.log: 1 temporary source path substitution.
+report-linux-redacted.txt: 1 temporary source path and 0 workspace substitutions.
+Full raw process records (hex may encode temporary paths), ordered traces, and eight deliberately failing disposable test logs remain private. Exact deterministic file digests and outcome rows are published instead of duplicating identical historical rows.

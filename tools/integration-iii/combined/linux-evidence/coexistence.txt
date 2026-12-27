@@ -1,0 +1,6 @@
+{"label": "base-check", "status": 1, "stdout": "", "stderr": "combined.sic:13:6: C1-S005: expected INTEGER, received FRACTION\n"}
+{"label": "combined-check", "status": 0, "stdout": "canonical analyze OK works=2\n", "stderr": ""}
+{"label": "canonical-default", "status": 0, "stdout": "-3/4\n-5\n", "stderr": ""}
+{"label": "explicit-runic-work", "status": 0, "stdout": "-5\n", "stderr": ""}
+{"label": "explicit-runic-main-refused", "status": 1, "stdout": "", "stderr": "[SIC] Runic preview: R.1 unsupported: WORK signature\n"}
+COMBINED_COEXISTENCE_PASS 5 exact process witnesses; canonical default and explicit Runic named-work selection
