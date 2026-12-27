@@ -1,0 +1,32 @@
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+=== RUN   TestCOV1LiveCancellation
+    runic_preview_cov1_test.go:407: COV1_REAL_CANCEL 4 synchronized real context cancellations
+--- PASS: TestCOV1LiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s

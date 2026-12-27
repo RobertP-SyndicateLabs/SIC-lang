@@ -1,0 +1,6 @@
+=== RUN   TestCOV1Admission
+    runic_preview_cov1_test.go:266: no-op negative other arithmetic op
+--- FAIL: TestCOV1Admission (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.009s
+FAIL

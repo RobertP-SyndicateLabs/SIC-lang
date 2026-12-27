@@ -1,0 +1,9 @@
+COV1_NEGATIVE_DETECTED wrap-min TestCOV1Oracle
+COV1_NEGATIVE_DETECTED floor-negative TestCOV1Oracle
+COV1_NEGATIVE_DETECTED swapped-operands TestCOV1Oracle
+COV1_NEGATIVE_DETECTED zero-suppression TestCOV1Oracle
+COV1_NEGATIVE_DETECTED wrong-span TestCOV1Oracle
+COV1_NEGATIVE_DETECTED omitted-charge TestCOV1Prefixes
+COV1_NEGATIVE_DETECTED omitted-mutation-poll TestCOV1Prefixes
+COV1_NEGATIVE_DETECTED shallow-stream TestCOV1Admission
+COV1_NEGATIVES_TOTAL_PASS_8

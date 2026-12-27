@@ -1,0 +1,6 @@
+=== RUN   TestCOV1Oracle
+    runic_preview_cov1_test.go:121: differential budget=1000 poll=0 ref={value: err:runic-differential-α.sic:7:8: C1-R010: INTEGER division by zero code:C1-R010 cause:INTEGER division by zero causeType:*errors.errorString source:runic-differential-α.sic output: span:{Start:{Offset:172 Line:7 Column:8} End:{Offset:177 Line:7 Column:13}} steps:5 polls:8 calls:0 returned:false cancelled:false limit:false observation:false} preview={value: err:runic-differential-α.sic:7:12: C1-R010: INTEGER division by zero code:C1-R010 cause:INTEGER division by zero causeType:*errors.errorString source:runic-differential-α.sic output: span:{Start:{Offset:176 Line:7 Column:12} End:{Offset:177 Line:7 Column:13}} steps:5 polls:8 calls:0 returned:false cancelled:false limit:false observation:false}
+--- FAIL: TestCOV1Oracle (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.005s
+FAIL

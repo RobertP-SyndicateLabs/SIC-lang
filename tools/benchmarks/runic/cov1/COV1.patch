@@ -1,0 +1,167 @@
+diff --git a/compiler/runic_preview_codec.go b/compiler/runic_preview_codec.go
+index 9f641d8..d4f75a9 100644
+--- a/compiler/runic_preview_codec.go
++++ b/compiler/runic_preview_codec.go
+@@ -34,7 +34,9 @@ type r3bFormatError struct{ reason string }
+ func (e r3bFormatError) Error() string { return "R.3b format: " + e.reason }
+ func r3bBad(s string) error            { return r3bFormatError{s} }
+ 
+-const r3bVersion uint16 = 1
++// COV.1 research-only format v2; version 1 remains the maintained baseline.
++// 24-27 are deliberately not interpreted (reserved by earlier tagged research).
++const r3bVersion uint16 = 2
+ const r3bMaxPC = 4096
+ const r3bMaxSlots = 512
+ 
+@@ -87,6 +89,10 @@ func r3bEncodeKind(op r1Op) (uint16, bool) {
+ 		return 22, true
+ 	case r1Op(canonical.OpGreaterEqual):
+ 		return 23, true
++	case r1Op(canonical.OpDivide):
++		return 28, true
++	case r1Op(canonical.OpRemainder):
++		return 29, true
+ 	default:
+ 		return 0, false
+ 	}
+@@ -218,6 +224,10 @@ func r3bDecode(q r3bStream) (r1Plan, error) {
+ 			v.Op = r1Op(canonical.OpGreater)
+ 		case 23:
+ 			v.Op = r1Op(canonical.OpGreaterEqual)
++		case 28:
++			v.Op = r1Op(canonical.OpDivide)
++		case 29:
++			v.Op = r1Op(canonical.OpRemainder)
+ 		default:
+ 			return r1Plan{}, r3bBad("unknown numeric kind")
+ 		}
+diff --git a/compiler/runic_preview_differential_test.go b/compiler/runic_preview_differential_test.go
+index 0b7df5b..61e2f50 100644
+--- a/compiler/runic_preview_differential_test.go
++++ b/compiler/runic_preview_differential_test.go
+@@ -232,7 +232,7 @@ func TestRunicPreviewAPI(t *testing.T) {
+ 	if got, e = p.Invoke(ctx, []string{"3", "5"}); !errors.Is(e, context.Canceled) || got != "" {
+ 		t.Fatal("pre-cancel", got, e)
+ 	}
+-	for _, src := range []string{r1Source("SAY: a\nBESTOW a"), r1Source("BESTOW a / b"), r1Source("BESTOW missing"), r1Source("BESTOW a") + "WORK Invalid MUST YIELD INTEGER:\nBESTOW undefined\nCEASE WORK.\n"} {
++	for _, src := range []string{r1Source("SAY: a\nBESTOW a"), r1Source("BESTOW missing"), r1Source("BESTOW a") + "WORK Invalid MUST YIELD INTEGER:\nBESTOW undefined\nCEASE WORK.\n"} {
+ 		if x, e := PrepareRunicPreview(src, previewFile, "Compute"); e == nil || x != nil {
+ 			t.Fatal("unsupported/invalid admitted")
+ 		}
+diff --git a/compiler/runic_preview_evaluator.go b/compiler/runic_preview_evaluator.go
+index 6081f2e..1f17a7c 100644
+--- a/compiler/runic_preview_evaluator.go
++++ b/compiler/runic_preview_evaluator.go
+@@ -107,6 +107,10 @@ func (p *r3bPrivate) executePC(e *canonicalExecutor, frame *canonicalFrame) cano
+ 				n, err = left.sub(right)
+ 			case 17: // r1Op(canonical.OpMultiply)
+ 				n, err = left.mul(right)
++			case 28: // r1Op(canonical.OpDivide); version 2
++				n, err = canonicalIntegerQuotient(left, right)
++			case 29: // r1Op(canonical.OpRemainder); version 2
++				n, err = left.rem(right)
+ 			case 18: // r1Op(canonical.OpEqual)
+ 				condition = left.cmp(right) == 0
+ 				continue
+diff --git a/compiler/runic_preview_fidelity.go b/compiler/runic_preview_fidelity.go
+index 10b1bc6..24c6f1e 100644
+--- a/compiler/runic_preview_fidelity.go
++++ b/compiler/runic_preview_fidelity.go
+@@ -79,7 +79,7 @@ func (v *r1Match) expr(x *canonical.Expression, want string) error {
+ 		return v.simple(r1Op(canonical.OpNegate), x.Span)
+ 	case canonical.BinaryExpression:
+ 		switch x.Operator {
+-		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply:
++		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
+ 			if want != "INTEGER" {
+ 				return v.mismatch("arithmetic domain")
+ 			}
+diff --git a/compiler/runic_preview_lowering.go b/compiler/runic_preview_lowering.go
+index 2966b38..9e36b4d 100644
+--- a/compiler/runic_preview_lowering.go
++++ b/compiler/runic_preview_lowering.go
+@@ -87,7 +87,7 @@ func (b *r1Builder) expr(x *canonical.Expression, env map[string]int) (string, e
+ 	case canonical.BinaryExpression:
+ 		domain := "INTEGER"
+ 		switch x.Operator {
+-		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply:
++		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
+ 		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual:
+ 			domain = "BOOLEAN"
+ 		default:
+diff --git a/compiler/runic_preview_structural.go b/compiler/runic_preview_structural.go
+index 1b914da..177a0df 100644
+--- a/compiler/runic_preview_structural.go
++++ b/compiler/runic_preview_structural.go
+@@ -146,7 +146,7 @@ func r1Structural(source string, m *canonical.Manuscript, p r1Plan) error {
+ 			if n.Target <= pc || n.Target > len(p.Code) {
+ 				return bad("forward destination")
+ 			}
+-		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpNegate), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
++		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpNegate), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
+ 		default:
+ 			return bad("operation domain")
+ 		}
+@@ -238,7 +238,7 @@ func r1Structural(source string, m *canonical.Manuscript, p r1Plan) error {
+ 			if s.depth < 1 {
+ 				return bad("negation underflow")
+ 			}
+-		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply):
++		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder):
+ 			if !pop(2) {
+ 				return bad("integer underflow")
+ 			}
+diff --git a/docs/RUNIC_PREVIEW.md b/docs/RUNIC_PREVIEW.md
+index 5748918..8108e4a 100644
+--- a/docs/RUNIC_PREVIEW.md
++++ b/docs/RUNIC_PREVIEW.md
+@@ -1,6 +1,6 @@
+ # Runic experimental developer preview
+ 
+-This is the bounded, explicitly selected R.3b.1a direct-PC numeric executor.
++This is an isolated COV.1 research candidate derived from the bounded, explicitly selected R.3b.1a direct-PC numeric executor. It is not adopted on maintained main.
+ The canonical and historical execution paths remain unchanged by default.
+ Runic is a faithful experimental execution representation of admitted SIC
+ meaning, not a new source grammar, a RuneCode format or a general backend.
+@@ -40,7 +40,7 @@ workflow or governance obligations.
+ - Canonical `LANGUAGE "SIC 1.0". GRAMMAR CANONICAL.` manuscripts with
+   named, unsealed, non-contextual INTEGER-parameter/INTEGER-return WORKs.
+ - Ordinary non-protected, non-ephemeral INTEGER local bindings, mutation,
+-  exact add/subtract/multiply/negation, six integer comparisons,
++  exact add/subtract/multiply/negation, INTEGER quotient and remainder, six integer comparisons,
+   conditional branches, REPEAT WHILE and BESTOW. Branches and loops
+   preserve guard and mutation admission/checkpoint order, fresh binding
+   lifetimes and logical step charges.
+@@ -51,7 +51,9 @@ workflow or governance obligations.
+   The selected WORK has at most 512 slots and 4,096 admitted operation
+   records, with existing canonical per-invocation step and depth limits.
+ 
+-Division/remainder, compound logical expressions, non-INTEGER values,
++INTEGER quotient truncates toward zero; remainder follows the dividend sign.
++Zero divisor is C1-R010 at the original expression span. FRACTION arithmetic,
++compound logical expressions, non-INTEGER values,
+ other effects, protected or ephemeral bindings, sealed or context-acquiring
+ WORKs, nested invocation, parallelism, observation and external interactions
+ are unsupported within the selected WORK. Unsupported or invalid inputs
+@@ -60,7 +62,7 @@ are refused before any execution effects, with no canonical fallback;
+ 
+ ## Admission and execution
+ 
+-The source is checked and lowered, then the 16-byte numeric stream is
++The source is checked and lowered, then the version-2 private 16-byte numeric stream is
+ privately copied and independently decoded. Exact regeneration, independent
+ source fidelity and structural/cycle audit apply to the actual private
+ stream. No generic executable plan is retained. Numeric direct-PC span
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 6a83ed3..bad11f0 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -31,7 +31,7 @@
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+-    "compiler/runic_preview_evaluator.go": "a2fffe03699674eda92f5b9b4992214a7bfbc3a45e8ceb57db22fc893de9b1b8"
++    "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095"
+   },
+   "identities": [
+     {

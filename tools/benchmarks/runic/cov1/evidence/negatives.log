@@ -1,0 +1,12 @@
+COV1_NEGATIVE_DETECTED wrap-min TestCOV1Oracle
+COV1_NEGATIVE_DETECTED floor-negative TestCOV1Oracle
+COV1_NEGATIVE_DETECTED swapped-operands TestCOV1Oracle
+COV1_NEGATIVE_DETECTED zero-suppression TestCOV1Oracle
+COV1_NEGATIVE_DETECTED wrong-span TestCOV1Oracle
+COV1_NEGATIVE_DETECTED omitted-charge TestCOV1Prefixes
+COV1_NEGATIVE_DETECTED omitted-mutation-poll TestCOV1Prefixes
+Traceback (most recent call last):
+  File "<WORKSPACE>/evidence/negative.py", line 21, in <module>
+    assert p.returncode!=0 and signal in p.stdout and '--- FAIL: '+test in p.stdout,(label,p.returncode,p.stdout[:500])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('shallow-stream', 1, '=== RUN   TestCOV1Admission\n    runic_preview_cov1_test.go:266: no-op negative other arithmetic op\n--- FAIL: TestCOV1Admission (0.00s)\nFAIL\nFAIL\tgithub.com/RobertP-SyndicateLabs/SIC-lang/compiler\t0.009s\nFAIL\n')

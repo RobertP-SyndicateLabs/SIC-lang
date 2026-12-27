@@ -1,0 +1,6 @@
+=== RUN   TestCOV1Prefixes
+    runic_preview_cov1_test.go:183: differential budget=1000 poll=0 ref={value:6 err: code: cause: causeType: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:90 polls:134 calls:0 returned:true cancelled:false limit:false observation:false} preview={value:6 err: code: cause: causeType: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:90 polls:126 calls:0 returned:true cancelled:false limit:false observation:false}
+--- FAIL: TestCOV1Prefixes (0.26s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.281s
+FAIL
