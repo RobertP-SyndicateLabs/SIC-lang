@@ -1,0 +1,1 @@
+2026-12-27T04:49:40Z Coordinator exclusive qualification/timing granted; Go qualifier wrapper GOMAXPROCS=2 GOFLAGS=-p=1, no frozen or protocol bytes changed. Timed process remains GOMAXPROCS=1.

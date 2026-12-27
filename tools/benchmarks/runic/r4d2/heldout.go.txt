@@ -1,0 +1,186 @@
+package compiler
+
+import (
+ "context"
+ "crypto/sha256"
+ "encoding/json"
+ "fmt"
+ "math/big"
+ "os"
+ "strconv"
+ "sync"
+ "testing"
+)
+
+const r4d2CorpusSHA = "fa8ba71061ccded4b872cc1f73185f726be5801d2a915fe0d2af59c036b467f4"
+type r4d2Input struct { Args []string; Expected string; Domain bool }
+type r4d2Source struct { Name, Body string; Prefix []r4d2Input }
+type r4d2Scenario struct { Name, Source string; Invocations []r4d2Input }
+type r4d2Corpus struct { Schema string; Horizons []int; Sources []r4d2Source; Scenarios []r4d2Scenario }
+var r4d2Lanes=[]string{"C","D","C-noise","D-noise"}
+var r4d2Sink *RunicPreview
+
+func r4d2Load(t testing.TB) r4d2Corpus {
+ t.Helper()
+ b,e:=os.ReadFile(os.Getenv("SIC_R4D2_CORPUS"))
+ if e!=nil {t.Fatal(e)}
+ if fmt.Sprintf("%x",sha256.Sum256(b))!=r4d2CorpusSHA {t.Fatal("unfrozen corpus")}
+ var c r4d2Corpus
+ if e=json.Unmarshal(b,&c);e!=nil {t.Fatal(e)}
+ if c.Schema!="r4d2-corpus-1"||len(c.Sources)!=6||len(c.Scenarios)!=7||fmt.Sprint(c.Horizons)!="[1 4 16 64]" {t.Fatal("corpus shape")}
+ return c
+}
+
+func r4d2SourceMap(c r4d2Corpus)map[string]string {
+ out:=map[string]string{}
+ for _,x:=range c.Sources{out[x.Name]=r1Source(x.Body)}
+ return out
+}
+
+func r4d2Route(t testing.TB, src,lane string)(*RunicPreview,r3c1Stats){
+ t.Helper()
+ var q *RunicPreview;var s r3c1Stats;var e error
+ switch lane{
+ case "C","C-noise":q,e=r4c1Prepare(src,previewFile,"Compute")
+ case "D","D-noise":q,s,e=r4c4Prepare(src,previewFile,"Compute",r3c2Domain())
+ default:t.Fatal("unrecognized route")
+ }
+ // Optional fact decline may validly return an exact C fallback; no
+ // rejecting or substituting workload when optional specialization fails.
+ if e!=nil||q==nil||q.plan==nil||q.plan.r4cCode==nil||q.plan.stream.Code!=nil{
+  t.Fatalf("route %s preparation: %v %+v",lane,e,s)
+ }
+ return q,s
+}
+
+func r4d2Plans(t testing.TB,src string)([]*RunicPreview,r3c1Stats){
+ t.Helper()
+ a:=r3c1Base(t,src)
+ c,_:=r4d2Route(t,src,"C")
+ d,s:=r4d2Route(t,src,"D")
+ return []*RunicPreview{a,c,d},s
+}
+
+// Independent exact expected domain membership via big.Int, actual checked
+// representative must exist too. Economic model is absent from this helper.
+func r4d2CheckDomain(t testing.TB,p *RunicPreview,x r4d2Input)bool{
+ t.Helper()
+ if len(x.Args)!=2 {t.Fatal("arity")}
+ a,ok:=new(big.Int).SetString(x.Args[0],10)
+ if !ok {t.Fatal("decimal a")}
+ b,ok:=new(big.Int).SetString(x.Args[1],10)
+ if !ok {t.Fatal("decimal b")}
+ inside:=a.Cmp(big.NewInt(-10))>=0&&a.Cmp(big.NewInt(10000))<=0&&b.Sign()>=0&&b.Cmp(big.NewInt(10000))<=0
+ if inside!=x.Domain {t.Fatal("frozen source-premise annotation drift")}
+ v:=p.plan.r3c2Conditional
+ got:=v.eligible(r3c2Typed(t,x.Args))
+ if got!=(inside&&v!=nil) {t.Fatal("independent guard mismatch",x,got,inside,v!=nil)}
+ return got
+}
+
+func TestR4D2Qualification(t *testing.T){
+ c:=r4d2Load(t);source:=r4d2SourceMap(c)
+ ncases,full,inside,outside,missing,unknown:=0,0,0,0,0,0
+ for _,sh:=range c.Sources {
+  src:=source[sh.Name]
+  routes,s:=r4d2Plans(t,src)
+  d:=routes[2];v:=d.plan.r3c2Conditional
+  if sh.Name=="forced-wide"&&(v!=nil||s.proved!=0) {t.Fatal("source-forced wide arithmetic specialized",s)}
+  w:=previewReference(t,src)
+  t.Logf("PLAN %s proved=%d/%d variant=%t declined=%q",sh.Name,s.proved,s.total,v!=nil,s.declined)
+  for _,x:=range sh.Prefix {
+   actual:=r4d2CheckDomain(t,d,x)
+   if actual{inside++}else if x.Domain{missing++}else{outside++}
+   n,f:=r4c4Prefixes(t,routes,w,x.Args,1000)
+   if f.err!=""||f.value!=x.Expected {t.Fatalf("independent prefix oracle %s args=%v got %+v want=%s",sh.Name,x.Args,f,x.Expected)}
+   ncases+=n
+  }
+  // Explicit unknown premise remains an exact slot fallback and preserves all
+  // source acceptance/outputs. Neither proof decline nor guard disappearance
+  // is grounds for replacing the held-out source.
+  q,s2,e:=r4c4Prepare(src,previewFile,"Compute",[]fcRange{fcTop(),fcTop()})
+  if e!=nil||s2.declined==""||q==nil||q.plan.r3c2Conditional!=nil||q.plan.r4cCode==nil {t.Fatal("unknown premise",sh.Name,e,s2)}
+  x:=sh.Prefix[4]
+  f:=r4c4Fingerprint(t,[]*RunicPreview{routes[0],routes[1],q},w,x.Args,1000,0)
+  if f.value!=x.Expected||f.err!="" {t.Fatal("unknown fallback oracle",sh.Name,f,x)}
+  unknown++
+ }
+ for _,z:=range c.Scenarios{
+  src:=source[z.Source];routes,s:=r4d2Plans(t,src);w:=previewReference(t,src)
+  for i,x:=range z.Invocations{
+   actual:=r4d2CheckDomain(t,routes[2],x)
+   f:=r4c4Fingerprint(t,routes,w,x.Args,canonicalMaxSteps,0)
+   if f.err!=""||f.value!=x.Expected {t.Fatal("full oracle",z.Name,x,f)}
+   full++
+   t.Logf("HELDOUT %s index=%d domain=%t eligible=%t proved=%d/%d result=%s steps=%d polls=%d",z.Name,i,x.Domain,actual,s.proved,s.total,f.value,f.steps,f.polls)
+  }
+ }
+ t.Logf("R4D2_QUALIFICATION prefixes=%d full=%d short_eligible=%d short_outside=%d short_inside_no_variant=%d unknown_fallback=%d",ncases,full,inside,outside,missing,unknown)
+}
+
+func TestR4D2Concurrent(t *testing.T){
+ c:=r4d2Load(t);srcs:=r4d2SourceMap(c)
+ z:=c.Scenarios[len(c.Scenarios)-1]
+ src:=srcs[z.Source]
+ d,_:=r4d2Route(t,src,"D")
+ var wg sync.WaitGroup
+ for i:=0;i<32;i++ {
+  wg.Add(1)
+  go func(i int){
+   defer wg.Done()
+   x:=z.Invocations[i%len(z.Invocations)]
+   got,e:=d.Invoke(context.Background(),x.Args)
+   if e!=nil||got!=x.Expected{t.Errorf("shared mixed invocation %d got %s %v want %s",i,got,e,x.Expected)}
+   if i<8{
+    q,_,e:=r4c4Prepare(src,previewFile,"Compute",r3c2Domain())
+    if e!=nil||q==nil{t.Errorf("independent prepare %d %v",i,e);return}
+    got,e=q.Invoke(context.Background(),x.Args)
+    if e!=nil||got!=x.Expected{t.Errorf("independent invocation %d %v %s",i,e,got)}
+   }
+  }(i)
+ }
+ wg.Wait()
+ t.Log("R4D2_CONCURRENT mixed shared=32 independent=8")
+}
+
+func TestR4D2Timing(t *testing.T){
+ session,e:=strconv.Atoi(os.Getenv("SIC_R4D2_SESSION"))
+ if e!=nil||session<1||session>2{t.Skip("timing explicit opt-in")}
+ c:=r4d2Load(t);source:=r4d2SourceMap(c)
+ for _,z:=range c.Scenarios{
+  src:=source[z.Source]
+  d,ds:=r4d2Route(t,src,"D")
+  for i,x:=range z.Invocations {
+   actual:=r4d2CheckDomain(t,d,x)
+   fmt.Printf("ELIGIBILITY,%d,%s,%d,%t,%t,%d,%d\n",session,z.Name,i,x.Domain,actual,ds.proved,ds.total)
+  }
+  // Candidate and placebo prepared lanes created once independently.
+  prepared:=make([]*RunicPreview,len(r4d2Lanes))
+  for i,lane:=range r4d2Lanes {prepared[i],_=r4d2Route(t,src,lane)}
+  type phaseN struct{phase string;n int}
+  cells:=[]phaseN{{"prepare",0},{"prepared",1}}
+  for _,n:=range c.Horizons{cells=append(cells,phaseN{"batch",n})}
+  for _,cell:=range cells{
+   for block:=0;block<5;block++{
+    for pos:=range r4d2Lanes{
+     k:=(pos+block+session)%len(r4d2Lanes)
+     if session==2{k=len(r4d2Lanes)-1-k}
+     lane:=r4d2Lanes[k]
+     r:=testing.Benchmark(func(b *testing.B){
+      b.ReportAllocs()
+      for b.Loop(){
+       p:=prepared[k]
+       if cell.phase!="prepared" {p,_=r4d2Route(t,src,lane)}
+       if cell.phase=="prepare" {r4d2Sink=p;continue}
+       for j:=0;j<cell.n;j++{
+        x:=z.Invocations[j%len(z.Invocations)]
+        r4c4InvokeOracle(p,x.Args,canonicalMaxSteps,x.Expected,"")
+       }
+      }
+     })
+     fmt.Printf("ROW,%d,%s,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n",session,cell.phase,z.Name,cell.n,block,pos,lane,r.N,float64(r.T.Nanoseconds())/float64(r.N),r.AllocedBytesPerOp(),r.AllocsPerOp())
+    }
+   }
+  }
+ }
+}

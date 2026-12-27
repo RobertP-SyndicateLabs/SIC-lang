@@ -1,0 +1,11 @@
+=== RUN   TestR4C4TracePrefixes
+    r4c_trace_test.go:151: ACTUAL_SLOT_TRACE 28945 ordered bind/read-before/commit/clear/snapshot comparisons; dispatched tag mask=ffffffe
+--- PASS: TestR4C4TracePrefixes (2.39s)
+=== RUN   TestR4C4CLQ
+    r4c_trace_test.go:219: CLQ_ARCHIVE 6157 matches against pinned oracle for each of four routes
+--- PASS: TestR4C4CLQ (13.23s)
+=== RUN   TestR4D2Trace
+    r4d2_trace_test.go:50: R4D2_TRACE 14527 exact ordered PC/slot/last-state comparisons; width promotion commits=21 demotion commits=21
+--- PASS: TestR4D2Trace (1.30s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	16.921s

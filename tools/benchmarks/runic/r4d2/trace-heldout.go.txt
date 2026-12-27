@@ -1,0 +1,33 @@
+package compiler
+
+import ("reflect";"testing")
+
+// Only in the separately instrumented trace checkout, never the timed binary.
+func TestR4D2Trace(t *testing.T){
+ c:=r4d2Load(t);srcs:=r4d2SourceMap(c)
+ count,promote,demote:=0,0,0
+ for _,sh:=range c.Sources{
+  routes,_:=r4d2Plans(t,srcs[sh.Name])
+  for _,x:=range sh.Prefix{
+   compare:=func(budget,at int)r4c1Row{
+    a,ae,_,_:=r4c1TraceRun(routes[0].plan,x.Args,budget,at,true,true)
+    for _,q:=range routes[1:]{
+     b,be,_,_:=r4c1TraceRun(q.plan,x.Args,budget,at,true,true)
+     if a!=b||!reflect.DeepEqual(ae,be){t.Fatalf("heldout trace mismatch %s args=%v budget=%d at=%d",sh.Name,x.Args,budget,at)}
+    }
+    if sh.Name=="boundary-cycle"&&budget==1000&&at==0 {
+     for _,event:=range ae{
+      if event.Kind=="commit"&&event.Value=="9223372036854775808"{promote++}
+      if event.Kind=="commit"&&event.Value=="9223372036854775806"{demote++}
+     }
+    }
+    count++;return a
+   }
+   f:=compare(1000,0)
+   for b:=0;b<=f.Steps;b++ {compare(b,0)}
+   for p:=1;p<=f.Polls+1;p++ {compare(1000,p);compare(1,p)}
+  }
+ }
+ if promote==0||demote==0{t.Fatal("width transition not witnessed")}
+ t.Logf("R4D2_TRACE %d exact ordered PC/slot/last-state comparisons; width promotion commits=%d demotion commits=%d",count,promote,demote)
+}

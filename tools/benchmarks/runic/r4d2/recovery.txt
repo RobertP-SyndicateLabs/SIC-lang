@@ -1,0 +1,1 @@
+2026-12-27T04:29:51Z exact frozen recovery following environment replacement; all four original hashes and manifest matched. Protocol recovery matched original db09900528d58316efefbb23a70f7a101b38edd7545bb38589f9334aa7262860 too. No heldout build/timing before or during recovery.

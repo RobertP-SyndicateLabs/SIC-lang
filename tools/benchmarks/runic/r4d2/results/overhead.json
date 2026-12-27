@@ -1,0 +1,15 @@
+{
+  "excludes_io": true,
+  "matrices_per_repeat": 1000,
+  "matrix_decisions": 28,
+  "median_per_decision_ns": 1719.702857142857,
+  "repeats": 5,
+  "runtime_selector": false,
+  "samples_per_decision_ns": [
+    1879.7086428571429,
+    1719.702857142857,
+    1609.2751071428572,
+    1498.0208214285715,
+    2045.633857142857
+  ]
+}

@@ -1,0 +1,662 @@
+{
+  "domain": [
+    [
+      -10,
+      10000
+    ],
+    [
+      0,
+      10000
+    ]
+  ],
+  "horizons": [
+    1,
+    4,
+    16,
+    64
+  ],
+  "scenarios": [
+    {
+      "invocations": [
+        {
+          "args": [
+            "20",
+            "512"
+          ],
+          "domain": true,
+          "expected": "493"
+        }
+      ],
+      "name": "step-homogeneous",
+      "source": "branch-step"
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "20",
+            "512"
+          ],
+          "domain": true,
+          "expected": "-44733862"
+        }
+      ],
+      "name": "split-homogeneous",
+      "source": "split-square"
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "20",
+            "512"
+          ],
+          "domain": true,
+          "expected": "133043962"
+        }
+      ],
+      "name": "grid-homogeneous",
+      "source": "variable-grid"
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "20",
+            "512"
+          ],
+          "domain": true,
+          "expected": "9223372036854785828"
+        }
+      ],
+      "name": "wide-source",
+      "source": "forced-wide"
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "20",
+            "512"
+          ],
+          "domain": true,
+          "expected": "9223372036854775787"
+        }
+      ],
+      "name": "width-cycle",
+      "source": "boundary-cycle"
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "3",
+            "512"
+          ],
+          "domain": true,
+          "expected": "-3"
+        }
+      ],
+      "name": "early-exit",
+      "source": "event-stop"
+    },
+    {
+      "invocations": [
+        {
+          "args": [
+            "20",
+            "512"
+          ],
+          "domain": true,
+          "expected": "-44733862"
+        },
+        {
+          "args": [
+            "10001",
+            "512"
+          ],
+          "domain": false,
+          "expected": "44619793"
+        },
+        {
+          "args": [
+            "9223372036854775808",
+            "512"
+          ],
+          "domain": false,
+          "expected": "9223372036899385600"
+        },
+        {
+          "args": [
+            "3",
+            "512"
+          ],
+          "domain": true,
+          "expected": "-44739047"
+        }
+      ],
+      "name": "split-mixed",
+      "source": "split-square"
+    }
+  ],
+  "schema": "r4d2-corpus-1",
+  "source_pin": "53ad8c6da465849d6908f65bc61ec2f9c1a097a0",
+  "sources": [
+    {
+      "body": "SIGIL i AS INTEGER BE a\nDISCERN i < 0:\ni BECOMES 0\nOTHERWISE:\ni BECOMES i + 1\nCEASE DISCERN\nREPEAT WHILE i < b:\ni BECOMES i + 2\nCEASE REPEAT\nBESTOW i - a",
+      "body_sha256": "c7bb9d7c63db3370a07be0dab6fedf889916b8f2a6feaec2989966fa36ba1039",
+      "features": {
+        "early_bestow": false,
+        "int64_max_literal": false,
+        "loop_depth": 1,
+        "loop_lexical_arithmetic_ops": 1,
+        "wide_literal": false
+      },
+      "name": "branch-step",
+      "prefix": [
+        {
+          "args": [
+            "20",
+            "0"
+          ],
+          "domain": true,
+          "expected": "1"
+        },
+        {
+          "args": [
+            "20",
+            "3"
+          ],
+          "domain": true,
+          "expected": "1"
+        },
+        {
+          "args": [
+            "-10",
+            "4"
+          ],
+          "domain": true,
+          "expected": "14"
+        },
+        {
+          "args": [
+            "10001",
+            "3"
+          ],
+          "domain": false,
+          "expected": "1"
+        },
+        {
+          "args": [
+            "9223372036854775808",
+            "3"
+          ],
+          "domain": false,
+          "expected": "1"
+        },
+        {
+          "args": [
+            "-9223372036854775809",
+            "3"
+          ],
+          "domain": false,
+          "expected": "9223372036854775813"
+        },
+        {
+          "args": [
+            "9223372036854775807",
+            "3"
+          ],
+          "domain": false,
+          "expected": "1"
+        },
+        {
+          "args": [
+            "2",
+            "-1"
+          ],
+          "domain": false,
+          "expected": "1"
+        },
+        {
+          "args": [
+            "-11",
+            "2"
+          ],
+          "domain": false,
+          "expected": "13"
+        }
+      ]
+    },
+    {
+      "body": "SIGIL i AS INTEGER BE 0\nSIGIL total AS INTEGER BE a\nREPEAT WHILE i < b:\nSIGIL x AS INTEGER BE i * i\nDISCERN i < a:\ntotal BECOMES total + (x + 3)\nOTHERWISE:\ntotal BECOMES total - (x + i)\nCEASE DISCERN\ni BECOMES i + 1\nCEASE REPEAT\nBESTOW total",
+      "body_sha256": "a42e8a1ba2019e81ce571ef2a7a6539544f869ea84f3d763867d0276bfaa5291",
+      "features": {
+        "early_bestow": false,
+        "int64_max_literal": false,
+        "loop_depth": 1,
+        "loop_lexical_arithmetic_ops": 6,
+        "wide_literal": false
+      },
+      "name": "split-square",
+      "prefix": [
+        {
+          "args": [
+            "20",
+            "0"
+          ],
+          "domain": true,
+          "expected": "20"
+        },
+        {
+          "args": [
+            "20",
+            "3"
+          ],
+          "domain": true,
+          "expected": "34"
+        },
+        {
+          "args": [
+            "-10",
+            "4"
+          ],
+          "domain": true,
+          "expected": "-30"
+        },
+        {
+          "args": [
+            "10001",
+            "3"
+          ],
+          "domain": false,
+          "expected": "10015"
+        },
+        {
+          "args": [
+            "9223372036854775808",
+            "3"
+          ],
+          "domain": false,
+          "expected": "9223372036854775822"
+        },
+        {
+          "args": [
+            "-9223372036854775809",
+            "3"
+          ],
+          "domain": false,
+          "expected": "-9223372036854775817"
+        },
+        {
+          "args": [
+            "9223372036854775807",
+            "3"
+          ],
+          "domain": false,
+          "expected": "9223372036854775821"
+        },
+        {
+          "args": [
+            "2",
+            "-1"
+          ],
+          "domain": false,
+          "expected": "2"
+        },
+        {
+          "args": [
+            "-11",
+            "2"
+          ],
+          "domain": false,
+          "expected": "-13"
+        }
+      ]
+    },
+    {
+      "body": "SIGIL i AS INTEGER BE 0\nSIGIL total AS INTEGER BE a\nREPEAT WHILE i < b:\nSIGIL lim AS INTEGER BE 2\nDISCERN i < a:\nlim BECOMES 4\nOTHERWISE:\nlim BECOMES 3\nCEASE DISCERN\nSIGIL j AS INTEGER BE 0\nREPEAT WHILE j < lim:\nSIGIL z AS INTEGER BE i - j\ntotal BECOMES total + z * z\nj BECOMES j + 1\nCEASE REPEAT\ni BECOMES i + 1\nCEASE REPEAT\nBESTOW total",
+      "body_sha256": "9011353d77a3a4b1f428d318534147e3d57d4e6de5dc57a33f365c61bf27a1c1",
+      "features": {
+        "early_bestow": false,
+        "int64_max_literal": false,
+        "loop_depth": 2,
+        "loop_lexical_arithmetic_ops": 5,
+        "wide_literal": false
+      },
+      "name": "variable-grid",
+      "prefix": [
+        {
+          "args": [
+            "20",
+            "0"
+          ],
+          "domain": true,
+          "expected": "20"
+        },
+        {
+          "args": [
+            "20",
+            "3"
+          ],
+          "domain": true,
+          "expected": "46"
+        },
+        {
+          "args": [
+            "-10",
+            "4"
+          ],
+          "domain": true,
+          "expected": "16"
+        },
+        {
+          "args": [
+            "10001",
+            "3"
+          ],
+          "domain": false,
+          "expected": "10027"
+        },
+        {
+          "args": [
+            "9223372036854775808",
+            "3"
+          ],
+          "domain": false,
+          "expected": "9223372036854775834"
+        },
+        {
+          "args": [
+            "-9223372036854775809",
+            "3"
+          ],
+          "domain": false,
+          "expected": "-9223372036854775797"
+        },
+        {
+          "args": [
+            "9223372036854775807",
+            "3"
+          ],
+          "domain": false,
+          "expected": "9223372036854775833"
+        },
+        {
+          "args": [
+            "2",
+            "-1"
+          ],
+          "domain": false,
+          "expected": "2"
+        },
+        {
+          "args": [
+            "-11",
+            "2"
+          ],
+          "domain": false,
+          "expected": "-4"
+        }
+      ]
+    },
+    {
+      "body": "BESTOW 9223372036854785808 + a",
+      "body_sha256": "c1f9880e09bfa7b1cb037ce4d251b7e6520172593e96138f38227c5ab8457efa",
+      "features": {
+        "early_bestow": false,
+        "int64_max_literal": false,
+        "loop_depth": 0,
+        "loop_lexical_arithmetic_ops": 0,
+        "wide_literal": true
+      },
+      "name": "forced-wide",
+      "prefix": [
+        {
+          "args": [
+            "20",
+            "0"
+          ],
+          "domain": true,
+          "expected": "9223372036854785828"
+        },
+        {
+          "args": [
+            "20",
+            "3"
+          ],
+          "domain": true,
+          "expected": "9223372036854785828"
+        },
+        {
+          "args": [
+            "-10",
+            "4"
+          ],
+          "domain": true,
+          "expected": "9223372036854785798"
+        },
+        {
+          "args": [
+            "10001",
+            "3"
+          ],
+          "domain": false,
+          "expected": "9223372036854795809"
+        },
+        {
+          "args": [
+            "9223372036854775808",
+            "3"
+          ],
+          "domain": false,
+          "expected": "18446744073709561616"
+        },
+        {
+          "args": [
+            "-9223372036854775809",
+            "3"
+          ],
+          "domain": false,
+          "expected": "9999"
+        },
+        {
+          "args": [
+            "9223372036854775807",
+            "3"
+          ],
+          "domain": false,
+          "expected": "18446744073709561615"
+        },
+        {
+          "args": [
+            "2",
+            "-1"
+          ],
+          "domain": false,
+          "expected": "9223372036854785810"
+        },
+        {
+          "args": [
+            "-11",
+            "2"
+          ],
+          "domain": false,
+          "expected": "9223372036854785797"
+        }
+      ]
+    },
+    {
+      "body": "SIGIL i AS INTEGER BE 0\nSIGIL x AS INTEGER BE 9223372036854775807\nREPEAT WHILE i < b:\nx BECOMES x + 1\nx BECOMES x - 2\nx BECOMES x + 1\ni BECOMES i + 1\nCEASE REPEAT\nBESTOW x - a",
+      "body_sha256": "84a35d77e94cbff4dad2224f12eac811fb0fcca4e62b85d90f49cb40199f5d82",
+      "features": {
+        "early_bestow": false,
+        "int64_max_literal": true,
+        "loop_depth": 1,
+        "loop_lexical_arithmetic_ops": 4,
+        "wide_literal": false
+      },
+      "name": "boundary-cycle",
+      "prefix": [
+        {
+          "args": [
+            "20",
+            "0"
+          ],
+          "domain": true,
+          "expected": "9223372036854775787"
+        },
+        {
+          "args": [
+            "20",
+            "3"
+          ],
+          "domain": true,
+          "expected": "9223372036854775787"
+        },
+        {
+          "args": [
+            "-10",
+            "4"
+          ],
+          "domain": true,
+          "expected": "9223372036854775817"
+        },
+        {
+          "args": [
+            "10001",
+            "3"
+          ],
+          "domain": false,
+          "expected": "9223372036854765806"
+        },
+        {
+          "args": [
+            "9223372036854775808",
+            "3"
+          ],
+          "domain": false,
+          "expected": "-1"
+        },
+        {
+          "args": [
+            "-9223372036854775809",
+            "3"
+          ],
+          "domain": false,
+          "expected": "18446744073709551616"
+        },
+        {
+          "args": [
+            "9223372036854775807",
+            "3"
+          ],
+          "domain": false,
+          "expected": "0"
+        },
+        {
+          "args": [
+            "2",
+            "-1"
+          ],
+          "domain": false,
+          "expected": "9223372036854775805"
+        },
+        {
+          "args": [
+            "-11",
+            "2"
+          ],
+          "domain": false,
+          "expected": "9223372036854775818"
+        }
+      ]
+    },
+    {
+      "body": "SIGIL i AS INTEGER BE 0\nREPEAT WHILE i < b:\nDISCERN i >= a:\nBESTOW -i\nOTHERWISE:\ni BECOMES i + 1\nCEASE DISCERN\nCEASE REPEAT\nBESTOW i",
+      "body_sha256": "e4a7c0cc685b8526f7f106a26916e5f07e6e91497810a5a5b252b6af5196acf0",
+      "features": {
+        "early_bestow": true,
+        "int64_max_literal": false,
+        "loop_depth": 1,
+        "loop_lexical_arithmetic_ops": 2,
+        "wide_literal": false
+      },
+      "name": "event-stop",
+      "prefix": [
+        {
+          "args": [
+            "20",
+            "0"
+          ],
+          "domain": true,
+          "expected": "0"
+        },
+        {
+          "args": [
+            "20",
+            "3"
+          ],
+          "domain": true,
+          "expected": "3"
+        },
+        {
+          "args": [
+            "-10",
+            "4"
+          ],
+          "domain": true,
+          "expected": "0"
+        },
+        {
+          "args": [
+            "10001",
+            "3"
+          ],
+          "domain": false,
+          "expected": "3"
+        },
+        {
+          "args": [
+            "9223372036854775808",
+            "3"
+          ],
+          "domain": false,
+          "expected": "3"
+        },
+        {
+          "args": [
+            "-9223372036854775809",
+            "3"
+          ],
+          "domain": false,
+          "expected": "0"
+        },
+        {
+          "args": [
+            "9223372036854775807",
+            "3"
+          ],
+          "domain": false,
+          "expected": "3"
+        },
+        {
+          "args": [
+            "2",
+            "-1"
+          ],
+          "domain": false,
+          "expected": "0"
+        },
+        {
+          "args": [
+            "-11",
+            "2"
+          ],
+          "domain": false,
+          "expected": "0"
+        }
+      ]
+    }
+  ]
+}

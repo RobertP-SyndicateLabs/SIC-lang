@@ -1,0 +1,7 @@
+To checkpoint session 1 privately before session 2, execute original
+measure.sh through bash -c, replacing only the outer "for s in 1 2;do"
+with "for s in 1;do" and terminal HELDOUT_TIMING_COMPLETE marker with
+SESSION1_CHECKPOINT_READY. No timing loop, candidate code, inputs,
+benchmark duration, rotation, or score changed. Then execute the
+original measure.sh normally; it verifies and skips the completed
+session 1 and performs session 2. This avoids archiving while timing.

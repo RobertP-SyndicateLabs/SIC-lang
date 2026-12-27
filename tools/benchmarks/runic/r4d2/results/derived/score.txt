@@ -1,0 +1,10 @@
+HELDOUT raw=1680 retained=1344 cells=42 paired_blocks=336
+PRIMARY recommendations=3/28 favorable=0 material_disadvantage=0 inconclusive=3
+Abstained favorable=0
+Eligibility assumption missing actual eligibility (separate from economic miss)=0
+EXTREMA recommendations=0/28
+Offline median per-decision overhead ns=1719.702857
+DISPOSITION inconclusive
+RECOMMENDED grid-homogeneous N=16 C/D=1.082372, C-noise/D=1.155238, inconclusive, eligibility=16/16
+RECOMMENDED grid-homogeneous N=64 C/D=1.126356, C-noise/D=1.077756, inconclusive, eligibility=64/64
+RECOMMENDED step-homogeneous N=64 C/D=0.987444, C-noise/D=1.101389, inconclusive, eligibility=64/64
