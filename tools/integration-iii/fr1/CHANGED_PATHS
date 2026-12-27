@@ -1,0 +1,7 @@
+canonical/validate.go
+compiler/canonical_bridge.go
+compiler/fraction_text_fr1_test.go
+docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+docs/language-design/H62_DOMAIN_CONTRACT.json
+docs/language-design/H62_DOMAIN_CONTRACT.md

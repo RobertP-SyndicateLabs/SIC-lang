@@ -1,0 +1,56 @@
+=== RUN   TestFR1ExactIndependentOracle
+    fraction_text_fr1_test.go:112: FR1_EXACT_ORACLE cases=1308 inline=1117 expanded=191 max39460=2
+--- PASS: TestFR1ExactIndependentOracle (0.11s)
+=== RUN   TestFR1TransportAndRefusal
+=== RUN   TestFR1TransportAndRefusal/identity
+=== RUN   TestFR1TransportAndRefusal/arithmetic
+=== RUN   TestFR1TransportAndRefusal/explicit-wire
+=== RUN   TestFR1TransportAndRefusal/text-not-fraction
+=== RUN   TestFR1TransportAndRefusal/object-not-fraction
+=== RUN   TestFR1TransportAndRefusal/ordinary-refine
+=== RUN   TestFR1TransportAndRefusal/prior-output-zero
+=== RUN   TestFR1TransportAndRefusal/raw-fraction-json
+=== RUN   TestFR1TransportAndRefusal/typed-fraction-json
+=== RUN   TestFR1TransportAndRefusal/typed-fraction-extract
+=== RUN   TestFR1TransportAndRefusal/decimal-json
+=== RUN   TestFR1TransportAndRefusal/exponent-json
+=== RUN   TestFR1TransportAndRefusal/integer-nonwhole
+=== RUN   TestFR1TransportAndRefusal/implicit-concat
+=== RUN   TestFR1TransportAndRefusal/truth
+=== RUN   TestFR1TransportAndRefusal/text
+=== RUN   TestFR1TransportAndRefusal/mixed-number
+=== RUN   TestFR1TransportAndRefusal/duplicate-key
+--- PASS: TestFR1TransportAndRefusal (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/identity (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/arithmetic (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/explicit-wire (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/text-not-fraction (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/object-not-fraction (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/ordinary-refine (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/prior-output-zero (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/raw-fraction-json (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/typed-fraction-json (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/typed-fraction-extract (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/decimal-json (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/exponent-json (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/integer-nonwhole (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/implicit-concat (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/truth (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/text (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/mixed-number (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/duplicate-key (0.00s)
+=== RUN   TestFR1ChargesCancellationAndCommit
+    fraction_text_fr1_test.go:238: FR1_CUTOFF budgets=4 mutation_polls=6 cancellation_prefixes=7
+--- PASS: TestFR1ChargesCancellationAndCommit (0.00s)
+=== RUN   TestFR1ProtectedAndOwnership
+    fraction_text_fr1_test.go:308: FR1_PROTECTION 10 source refusals; stale route and direct runtime negative; two shadow controls; two malformed descriptor refusals
+--- PASS: TestFR1ProtectedAndOwnership (0.00s)
+=== RUN   TestFR1ProvenanceAndCeilings
+--- PASS: TestFR1ProvenanceAndCeilings (0.03s)
+=== RUN   TestFR1CaptureAndConcurrentOwnership
+    fraction_text_fr1_test.go:401: FR1_CONCURRENT independent executions=32 CHOIR captures=64
+--- PASS: TestFR1CaptureAndConcurrentOwnership (0.00s)
+=== RUN   TestFR1ConstructorOwnershipAndCollectiveRefusal
+--- PASS: TestFR1ConstructorOwnershipAndCollectiveRefusal (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.155s

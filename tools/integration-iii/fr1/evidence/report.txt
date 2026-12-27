@@ -1,0 +1,149 @@
+FR1_REVIEW_PIN=cf4af8f74dcc6b3ccedfeea9eec6fd30fc4476a9
+FR1_BASE_COMMIT=30230221b2756b8c6f06f5acd48bf062596802d5
+FR1_BASE_TREE=2f9f266fabee4aeafc204e3889376724c6423269
+FR1_CANDIDATE_TREE=1fa68decff73cd8cb98781de52943d3103348fb7
+go version go1.26.4 linux/amd64
+linux
+amd64
+linux
+amd64
+1
+Python 3.12.16
+canonical/validate.go: OK
+compiler/canonical_bridge.go: OK
+compiler/fraction_text_fr1_test.go: OK
+docs/language-design/H60_DIAGNOSTIC_REGISTRY.json: OK
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json: OK
+docs/language-design/H62_DOMAIN_CONTRACT.json: OK
+docs/language-design/H62_DOMAIN_CONTRACT.md: OK
+.github/workflows/sic-h6-qualification.yml: OK
+cli/runic_preview_test.go: OK
+compiler/runic_preview_differential_test.go: OK
+compiler/runic_preview_generated_test.go: OK
+compiler/runic_preview_lowering.go: OK
+docs/RUNIC_PREVIEW.md: OK
+[detached HEAD 06c4d87] FR.1 integration reproduction
+ 7 files changed, 559 insertions(+), 28 deletions(-)
+ create mode 100644 compiler/fraction_text_fr1_test.go
+FR1_REGISTRY_IDENTITY_PARITY 53
+=== RUN   TestFR1ExactIndependentOracle
+    fraction_text_fr1_test.go:112: FR1_EXACT_ORACLE cases=1308 inline=1117 expanded=191 max39460=2
+--- PASS: TestFR1ExactIndependentOracle (0.11s)
+=== RUN   TestFR1TransportAndRefusal
+=== RUN   TestFR1TransportAndRefusal/identity
+=== RUN   TestFR1TransportAndRefusal/arithmetic
+=== RUN   TestFR1TransportAndRefusal/explicit-wire
+=== RUN   TestFR1TransportAndRefusal/text-not-fraction
+=== RUN   TestFR1TransportAndRefusal/object-not-fraction
+=== RUN   TestFR1TransportAndRefusal/ordinary-refine
+=== RUN   TestFR1TransportAndRefusal/prior-output-zero
+=== RUN   TestFR1TransportAndRefusal/raw-fraction-json
+=== RUN   TestFR1TransportAndRefusal/typed-fraction-json
+=== RUN   TestFR1TransportAndRefusal/typed-fraction-extract
+=== RUN   TestFR1TransportAndRefusal/decimal-json
+=== RUN   TestFR1TransportAndRefusal/exponent-json
+=== RUN   TestFR1TransportAndRefusal/integer-nonwhole
+=== RUN   TestFR1TransportAndRefusal/implicit-concat
+=== RUN   TestFR1TransportAndRefusal/truth
+=== RUN   TestFR1TransportAndRefusal/text
+=== RUN   TestFR1TransportAndRefusal/mixed-number
+=== RUN   TestFR1TransportAndRefusal/duplicate-key
+--- PASS: TestFR1TransportAndRefusal (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/identity (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/arithmetic (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/explicit-wire (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/text-not-fraction (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/object-not-fraction (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/ordinary-refine (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/prior-output-zero (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/raw-fraction-json (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/typed-fraction-json (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/typed-fraction-extract (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/decimal-json (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/exponent-json (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/integer-nonwhole (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/implicit-concat (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/truth (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/text (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/mixed-number (0.00s)
+    --- PASS: TestFR1TransportAndRefusal/duplicate-key (0.00s)
+=== RUN   TestFR1ChargesCancellationAndCommit
+    fraction_text_fr1_test.go:238: FR1_CUTOFF budgets=4 mutation_polls=6 cancellation_prefixes=7
+--- PASS: TestFR1ChargesCancellationAndCommit (0.00s)
+=== RUN   TestFR1ProtectedAndOwnership
+    fraction_text_fr1_test.go:308: FR1_PROTECTION 10 source refusals; stale route and direct runtime negative; two shadow controls; two malformed descriptor refusals
+--- PASS: TestFR1ProtectedAndOwnership (0.00s)
+=== RUN   TestFR1ProvenanceAndCeilings
+--- PASS: TestFR1ProvenanceAndCeilings (0.03s)
+=== RUN   TestFR1CaptureAndConcurrentOwnership
+    fraction_text_fr1_test.go:401: FR1_CONCURRENT independent executions=32 CHOIR captures=64
+--- PASS: TestFR1CaptureAndConcurrentOwnership (0.00s)
+=== RUN   TestFR1ConstructorOwnershipAndCollectiveRefusal
+--- PASS: TestFR1ConstructorOwnershipAndCollectiveRefusal (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.155s
+FR1_CLI_DIFFERENTIAL 134 exact process comparisons: 132 unchanged; 2 intentional TEXT(FRACTION) admissions
+=== RUN   TestRunicWorkSelectionDiagnostics
+--- PASS: TestRunicWorkSelectionDiagnostics (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s
+=== RUN   TestRunicWorkSelectionCLIExact
+--- PASS: TestRunicWorkSelectionCLIExact (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.006s
+GENERATED_REPLAY_PASS start=0 seeds=256 distinct=256 ceiling_refusals=8 comparisons=3584 nested=150 comparison_coverage=[43, 46, 44, 36, 44, 43]
+GENERATED_REPLAY_PASS start=256 seeds=4096 distinct=4096 ceiling_refusals=185 comparisons=57344 nested=2480 comparison_coverage=[689, 697, 639, 680, 690, 701]
+GENERATED_DISJOINT_SEED_REPLAY_PASS seeds=4352 comparisons=60928
+RUNIC_CLI_LIVE_BUDGET_REFUSAL_PASS
+RUNIC_CLI_LIVE_CANCEL_PASS 130 [SIC] Runic preview: [LOCAL_TMP]/preview-cancel.sic:8:1: C1-R018: context canceled
+RUNIC_CLI_LIVE_BUDGET_REFUSAL_PASS
+Qualification race=1
+H7 commit=06c4d87d37a753214cd5e29e342a9a70526c89d2 tree=1fa68decff73cd8cb98781de52943d3103348fb7
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.004s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.004s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.005s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.005s [no tests to run]
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+H7_INTEGRATED_PASS cpu=1 tests=14
+H7_INTEGRATED_PASS cpu=4 tests=14
+commit=06c4d87d37a753214cd5e29e342a9a70526c89d2 tree=1fa68decff73cd8cb98781de52943d3103348fb7
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+H67_UNAUTHORIZED_REMOVAL_DETECTED
+H67_DUPLICATE_DETECTED
+H67_REPLACEMENT_DETECTED
+H67_RETAIN_ALL / H68_CORPUS_INVENTORY_PASS
+H68_NAMED_CONTRACTS_PASS 21 DECOYS_REJECTED
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.029s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.006s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	31.019s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.086s
+H66_PROCESS_CASES_PASS=12
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.088s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.030s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	92.710s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	1.455s
+H68_QUALIFICATION_PASS commit=06c4d87d37a753214cd5e29e342a9a70526c89d2 race=1
+H7_AUTOMATED_PASS revision=06c4d87d37a753214cd5e29e342a9a70526c89d2 race=1 review=pending
+H68_QUALIFICATION_PASS commit=06c4d87d37a753214cd5e29e342a9a70526c89d2 race=1
+H7_AUTOMATED_PASS revision=06c4d87d37a753214cd5e29e342a9a70526c89d2 race=1 review=pending
+sic-base: OK
+sic-candidate: OK
+FR1_INTEGRATION_REPRODUCTION_PASS platform=linux/amd64 race=1

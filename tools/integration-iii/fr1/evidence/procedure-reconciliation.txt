@@ -1,0 +1,1 @@
+Initial focused, parsed CLI statuses and output streams all passed. Strict byte comparison stopped on serialized key order in expected rows 33-36 only; parsed data identical. Derived generator key order corrected to status/stdout/stderr. Initial actual CLI file equals final actual CLI file byte-for-byte. Full replay passed. No candidate source or patch changed.
