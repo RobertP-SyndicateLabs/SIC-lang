@@ -1,0 +1,4 @@
+FV1A_EVIDENCE_MATCH: rows=1008 proof_declarations=26 events=7644
+trace_sha256=7234a427845aa1ff3e24cc44d235be3dff749f91e9bb4c31d1eb0f5c093c1092
+outcomes {'C1-R001-budget': 408, 'host-cancel': 84, 'C1-R018': 456, 'ok': 36, 'C1-R001-ceiling': 24}
+events {'P': 4686, 'F': 972, 'C': 1824, 'M': 72, 'R': 54, 'H': 36}

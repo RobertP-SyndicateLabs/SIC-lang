@@ -1,0 +1,66 @@
+package compiler
+
+import (
+ "context"
+ "fmt"
+ "math/big"
+ "os"
+ "strconv"
+ "strings"
+ "testing"
+ "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func fv1aCleanSpan(s canonical.Span) string {
+ return fmt.Sprintf("%d,%d,%d-%d,%d,%d",s.Start.Offset,s.Start.Line,s.Start.Column,s.End.Offset,s.End.Line,s.End.Column)
+}
+func fv1aCleanStatus(f previewFingerprint) string {
+ if f.err=="" {return "ok"}
+ if f.code=="" && f.cancelled {return "host-cancel"}
+ code:=f.code
+ if code=="C1-R001" {switch f.cause {
+ case "execution step limit exceeded": code+="-budget"
+ case "INTEGER resource ceiling exceeded": code+="-ceiling"
+ default:panic(f.cause)
+ }}
+ return code+"@"+fv1aCleanSpan(f.span)
+}
+
+func TestFV1aCleanCorrespondence(t *testing.T){
+ src,err:=os.ReadFile("../conformance/canonical/valid/FirstLight.sic");if err!=nil{t.Fatal(err)}
+ m,err:=canonical.Check(string(src),previewFile);if err!=nil{t.Fatal(err)}
+ var w *canonical.Undertaking
+ for i:=range m.Works{if m.Works[i].Name=="Calibrate"{w=&m.Works[i]}}
+ if w==nil {t.Fatal("Calibrate not found")}
+ p,err:=PrepareRunicPreview(string(src),previewFile,"Calibrate");if err!=nil{t.Fatal(err)}
+ max:=new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1),65536),big.NewInt(1)).String()
+ cs:=[]struct{name,a,b string}{
+ {"firstlight","120","85"},{"reserve-counterexample","120","115"},{"zero","0","0"},
+ {"negative","-5","9"},{"positive-promote","9223372036854775807","-1"},{"negative-promote","-9223372036854775808","1"},
+ {"wide-positive-boundary",max,"0"},{"wide-negative-boundary","-"+max,"0"},
+ {"wide-positive-refusal",max,"-1"},{"wide-negative-refusal","-"+max,"1"},
+ {"wide-intermediate-demotion",max,max},{"wide-opposite-sign",max,"-"+max},
+ }
+ raw,err:=os.ReadFile(os.Getenv("SIC_FV1A_MODEL"));if err!=nil{t.Fatal(err)}
+ rows:=strings.Split(strings.TrimSuffix(string(raw),"\n"),"\n")
+ count,public:=0,0
+ for _,c:=range cs{for budget:=0;budget<7;budget++{for at:=0;at<12;at++{
+  args:=[]string{c.a,c.b}
+  a:=previewRun(nil,w,args,budget,at,false);b:=previewRun(p.plan,p.plan.work,args,budget,at,true)
+  if a!=b {t.Fatalf("canonical vs Runic %s %d %d",c.name,budget,at)}
+  ctx:=&previewPoll{Context:context.Background(),at:at}
+  v,e:=p.invoke(ctx,args,budget)
+  if v!=a.value || fmt.Sprint(e)!=fmt.Sprint(errText(a.err)) || ctx.n!=a.polls || a.calls!=0 || a.output!="" {t.Fatalf("API/ownership mismatch %s %d %d",c.name,budget,at)}
+  if count>=len(rows){t.Fatal("missing model row")}
+  got:=[]string{c.name,strconv.Itoa(budget),strconv.Itoa(at),fv1aCleanStatus(a),a.value,strconv.Itoa(a.steps),strconv.Itoa(a.polls)}
+  want:=strings.Split(rows[count],"\t")
+  if len(want)!=8 || strings.Join(got,"\t")!=strings.Join(want[:7],"\t"){t.Fatalf("model summary mismatch case=%s budget=%d cancel=%d",c.name,budget,at)}
+  count++
+  if budget==5&&at==0{
+   v,e:=p.Invoke(context.Background(),args);if v!=a.value || fmt.Sprint(e)!=fmt.Sprint(errText(a.err)){t.Fatalf("public Invoke mismatch %s",c.name)}
+   public++
+  }
+ }}}
+ if count!=len(rows){t.Fatal("model extra rows")}
+ t.Logf("FV1A_UNINSTRUMENTED_PASS %d model summaries, canonical/Runic/API fingerprints; %d public Invoke",count,public)
+}

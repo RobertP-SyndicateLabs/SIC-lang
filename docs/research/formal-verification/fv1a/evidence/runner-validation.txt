@@ -1,0 +1,110 @@
+./FV1a.lean: OK
+./FV1aAudit.lean: OK
+./FV1aExprProofs.lean: OK
+./FV1aPrefix.lean: OK
+./FV1aRun.lean: OK
+./FirstLight.sic: OK
+./README.md: OK
+./REPORT.md: OK
+./evidence/checked-ast.txt: OK
+./evidence/cli-smoke.log: OK
+./evidence/go-clean.log: OK
+./evidence/go-observed.tsv.gz: OK
+./evidence/go-trace.log: OK
+./evidence/initial-discrepancy.txt: OK
+./evidence/initial-go-observed.tsv.gz: OK
+./evidence/initial-lean-modeled.tsv.gz: OK
+./evidence/lean-expr-proof.log: OK
+./evidence/lean-kernel.log: OK
+./evidence/lean-modeled.tsv.gz: OK
+./evidence/lean-prefix.log: OK
+./evidence/lean4lean-export.log: OK
+./evidence/lean4lean.log: OK
+./evidence/leanchecker.log: OK
+./evidence/proof-export.ndjson.gz: OK
+./evidence/source-files.sha256: OK
+./evidence/toolchain.txt: OK
+./evidence/validation-disposition.txt: OK
+./evidence/verification.log: OK
+./fv1a_clean_test.go.in: OK
+./fv1a_instrument.py: OK
+./fv1a_trace_test.go.in: OK
+./reproduce.sh: OK
+./verify.py: OK
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+FV1a.lean:222:38: warning: exponent 65536 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+'SIC.FV1a.check_exact' depends on axioms: [propext]
+'SIC.FV1a.check_ceiling' depends on axioms: [propext]
+'SIC.FV1a.cancelled_charge_precedes_budget' depends on axioms: [propext]
+'SIC.FV1a.exhausted_charge_refuses' depends on axioms: [propext]
+'SIC.FV1a.successful_charge_once' depends on axioms: [propext]
+'SIC.FV1a.calibrate_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.calibrate_ceiling_refusal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.sicCeiling_gt_2000' depends on axioms: [propext]
+'SIC.FV1a.concrete_35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.reserve_not_authorized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.positive_boundary_refuses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.negative_boundary_refuses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.positive_boundary_admitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.bounded_subtraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.bounded_signed64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.initial_host_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.simultaneous_root_cancel_and_zero_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.zero_budget_no_cancel' depends on axioms: [propext]
+'SIC.FV1a.right_operand_budget' depends on axioms: [propext]
+'SIC.FV1a.right_operand_cancel_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.cancelled_host_capture_small_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.overflow_before_demotion_small_cap' depends on axioms: [propext]
+'SIC.FV1a.bind_success_inversion' depends on axioms: [propext]
+'SIC.FV1a.checked_success_inversion' depends on axioms: [propext]
+'SIC.FV1a.expression_success_exact_domain' depends on axioms: [propext]
+'SIC.FV1a.calibrate_cancel_during_capture' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying FV1aExprProofs
+replaying FV1aPrefix
+replaying FV1a
+checked 1731 declarations
+conformance/canonical/valid/FirstLight.sic: OK
+canonical/ast.go: OK
+canonical/token.go: OK
+canonical/SEMANTIC_CONTRACT.md: OK
+compiler/canonical_bridge.go: OK
+compiler/canonical_accounting.go: OK
+compiler/canonical_consequence_admission.go: OK
+compiler/observation_scope.go: OK
+compiler/observation_publication.go: OK
+compiler/owned_work_execution.go: OK
+compiler/integer.go: OK
+compiler/runic_preview.go: OK
+compiler/runic_preview_differential_test.go: OK
+conformance/canonical/valid/FirstLight.sic: OK
+canonical/ast.go: OK
+canonical/token.go: OK
+canonical/SEMANTIC_CONTRACT.md: OK
+compiler/canonical_bridge.go: OK
+compiler/canonical_accounting.go: OK
+compiler/canonical_consequence_admission.go: OK
+compiler/observation_scope.go: OK
+compiler/observation_publication.go: OK
+compiler/owned_work_execution.go: OK
+compiler/integer.go: OK
+compiler/runic_preview.go: OK
+compiler/runic_preview_differential_test.go: OK
+=== RUN   TestFV1aCleanCorrespondence
+    fv1a_clean_test.go:110: FV1A_UNINSTRUMENTED_PASS 1008 model summaries, canonical/Runic/API fingerprints; 12 public Invoke
+--- PASS: TestFV1aCleanCorrespondence (1.63s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.634s
+The core is stable.
+35
+35
+5
+=== RUN   TestFV1aActualTrace
+    fv1a_trace_test.go:180: FV1A_ACTUAL_TRACE cases=1008 successful=36 all canonical/Runic/API fingerprint and observer summaries match
+--- PASS: TestFV1aActualTrace (2.30s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.311s
+FV1A_EVIDENCE_MATCH: rows=1008 proof_declarations=26 events=7644
+trace_sha256=7234a427845aa1ff3e24cc44d235be3dff749f91e9bb4c31d1eb0f5c093c1092
+outcomes {'C1-R001-budget': 408, 'host-cancel': 84, 'C1-R018': 456, 'ok': 36, 'C1-R001-ceiling': 24}
+events {'P': 4686, 'F': 972, 'C': 1824, 'M': 72, 'R': 54, 'H': 36}
+FV1A_REPRODUCTION_PASS

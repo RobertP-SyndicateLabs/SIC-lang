@@ -1,0 +1,5 @@
+Initial model omitted canonical_consequence_admission.go::admitCanonicalConsequences root-lifetime poll; observer and actual canonical/Runic/API fingerprints matched. Initial 924 rows: 360 trace/fingerprint mismatches; 180 status discrepancies. First row index 22
+INITIAL MODEL: firstlight	2	0	C1-R001-budget@206,12,12-223,12,29		2	5	P@_;P@86,7,1-236,14,12;C@86,7,1-236,14,12;P@199,12,5-223,12,29;C@199,12,5-223,12,29;P@199,12,5-223,12,29;P@206,12,12-223,12,29;F@C1-R001-budget@206,12,12-223,12,29
+ACTUAL: firstlight	2	0	C1-R001-budget@206,12,12-223,12,29		2	6	P@_;P@86,7,1-236,14,12;C@86,7,1-236,14,12;P@199,12,5-223,12,29;C@199,12,5-223,12,29;P@199,12,5-223,12,29;P@206,12,12-223,12,29;P@206,12,12-223,12,29;F@C1-R001-budget@206,12,12-223,12,29
+Initial Lean rows SHA256 bdbc574a41f848db31478c0f4c8b81aaa71dbd206ccfed43f59b62f0393f2fde
+Initial Go rows SHA256 539e08ad0ca2c1dd2ab8598db069ed88486cb7efbb8833d02cf7bfafb4d56f54

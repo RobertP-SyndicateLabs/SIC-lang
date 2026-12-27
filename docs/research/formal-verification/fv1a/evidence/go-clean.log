@@ -1,0 +1,5 @@
+=== RUN   TestFV1aCleanCorrespondence
+    fv1a_clean_test.go:110: FV1A_UNINSTRUMENTED_PASS 1008 model summaries, canonical/Runic/API fingerprints; 12 public Invoke
+--- PASS: TestFV1aCleanCorrespondence (1.66s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.672s

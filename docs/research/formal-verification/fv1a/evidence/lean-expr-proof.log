@@ -1,0 +1,4 @@
+'SIC.FV1a.bind_success_inversion' depends on axioms: [propext]
+'SIC.FV1a.checked_success_inversion' depends on axioms: [propext]
+'SIC.FV1a.expression_success_exact_domain' depends on axioms: [propext]
+'SIC.FV1a.calibrate_cancel_during_capture' depends on axioms: [propext, Classical.choice, Quot.sound]

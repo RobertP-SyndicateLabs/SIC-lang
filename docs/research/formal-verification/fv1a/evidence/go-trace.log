@@ -1,0 +1,5 @@
+=== RUN   TestFV1aActualTrace
+    fv1a_trace_test.go:180: FV1A_ACTUAL_TRACE cases=1008 successful=36 all canonical/Runic/API fingerprint and observer summaries match
+--- PASS: TestFV1aActualTrace (2.40s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.402s

@@ -1,0 +1,4 @@
+26 selected theorem names plus dependencies; 1731 checked declarations.
+Export SHA256 2c5af5754581ceb40425ffba1b23fcf00ccd8ce8ae6ce63bdc6ffe3a7830260e
+Export byte count 6274119.
+Direct lean4lean .olean header incompatibility preserved in lean4lean.log; supported leanexport and lean4lean --import qualified.

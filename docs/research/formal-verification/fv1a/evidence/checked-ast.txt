@@ -1,0 +1,6 @@
+work={Start:{Offset:86 Line:7 Column:1} End:{Offset:236 Line:14 Column:12}}
+params=[{Name:capacity Type:INTEGER Span:{Start:{Offset:110 Line:8 Column:10} End:{Offset:135 Line:8 Column:35}} ToAlter:false} {Name:demand Type:INTEGER Span:{Start:{Offset:146 Line:9 Column:10} End:{Offset:169 Line:9 Column:33}} ToAlter:false}]
+ret={Start:{Offset:199 Line:12 Column:5} End:{Offset:223 Line:12 Column:29}}
+expr={Start:{Offset:206 Line:12 Column:12} End:{Offset:223 Line:12 Column:29}}
+left={Start:{Offset:206 Line:12 Column:12} End:{Offset:214 Line:12 Column:20}}
+right={Start:{Offset:217 Line:12 Column:23} End:{Offset:223 Line:12 Column:29}}

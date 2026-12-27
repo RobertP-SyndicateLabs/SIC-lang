@@ -1,0 +1,7 @@
+Lean v4.37.0 Linux x86_64 official release
+Toolchain commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d
+Release tarball bytes 661249391
+Release tarball SHA256 7b808df6098591a7f3ce1d473e7a6d55043683fc9fb35242db744ce871f25a43
+Release URL https://github.com/leanprover/lean4/releases/download/v4.37.0/lean-4.37.0-linux.tar.zst
+Official release API https://api.github.com/repos/leanprover/lean4/releases/tags/v4.37.0
+Go 1.26.4 linux/amd64, PGO off

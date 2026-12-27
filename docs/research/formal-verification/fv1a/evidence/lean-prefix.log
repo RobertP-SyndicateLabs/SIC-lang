@@ -1,0 +1,7 @@
+'SIC.FV1a.initial_host_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.simultaneous_root_cancel_and_zero_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.zero_budget_no_cancel' depends on axioms: [propext]
+'SIC.FV1a.right_operand_budget' depends on axioms: [propext]
+'SIC.FV1a.right_operand_cancel_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.cancelled_host_capture_small_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.overflow_before_demotion_small_cap' depends on axioms: [propext]

@@ -1,0 +1,113 @@
+package compiler
+
+import (
+ "bytes"
+ "context"
+ "errors"
+ "fmt"
+ "io"
+ "math/big"
+ "os"
+ "strings"
+ "testing"
+
+ "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func fv1aSpan(s canonical.Span) string {
+ return fmt.Sprintf("%d,%d,%d-%d,%d,%d",s.Start.Offset,s.Start.Line,s.Start.Column,s.End.Offset,s.End.Line,s.End.Column)
+}
+func fv1aRefusal(code, cause string, span canonical.Span) string {
+ if code == "C1-R001" {
+  switch cause {
+  case "execution step limit exceeded": code += "-budget"
+  case "INTEGER resource ceiling exceeded": code += "-ceiling"
+  default: panic("unexpected R001 cause: "+cause)
+  }
+ }
+ if code != "C1-R001-budget" && code != "C1-R001-ceiling" && code != "C1-R018" {panic(code)}
+ return code+"@"+fv1aSpan(span)
+}
+type fv1aRow struct {
+ status,value string
+ steps,polls int
+ trace []string
+}
+func fv1aCanonicalRun(w *canonical.Undertaking, args []string, budget, at int) (row fv1aRow) {
+ ctx:=&previewPoll{Context:context.Background(),at:at}
+ life:=newExecutionLifetime(ctx)
+ e:=&canonicalExecutor{ownsCheckedTree:true,name:previewFile,output:io.Discard,lifetime:life,boundedSteps:true,stepAllowance:budget}
+ fv1aSink=func(kind string,s canonical.Span,v string){
+  if kind=="F" {
+   parts:=strings.SplitN(v,"|",2)
+   row.trace=append(row.trace,"F@"+fv1aRefusal(parts[0],parts[1],s))
+  } else if kind=="P" || kind=="C" { row.trace=append(row.trace,kind+"@"+fv1aSpan(s))
+  } else { row.trace=append(row.trace,kind+"@"+fv1aSpan(s)+"="+v) }
+ }
+ defer func(){
+  fv1aSink=nil
+  if x:=recover();x!=nil{
+   a,ok:=x.(canonicalAbort); if !ok {panic(x)}
+   var d *CanonicalRuntimeError
+   if !errors.As(a.err,&d){panic(a.err)}
+   row.status=fv1aRefusal(d.Code,fmt.Sprint(d.Cause),d.Span)
+   row.value=""
+  }
+  row.steps=e.steps; row.polls=ctx.n
+  if e.calls!=0{panic("unrestored calls")}
+ }()
+ row.trace=append(row.trace,"P@_")
+ if err:=life.err();err!=nil{
+  row.status="host-cancel";row.trace=append(row.trace,"F@host-cancel");return
+ }
+ typed:=make([]canonicalArgument,len(args))
+ for i,a:=range args{v,err:=parseInteger(a); if err!=nil{panic(err)};typed[i]=canonicalArgument{value:valueFromInteger(v)}}
+ r:=e.invoke(w,typed,w.Span)
+ n,ok:=r.typedValue().asInteger()
+ if !r.returned || !ok {panic("result invariant")}
+ e.checkLifetime(w.Span)
+ row.value=n.String();row.status="ok";row.trace=append(row.trace,"H@"+fv1aSpan(w.Span)+"="+row.value)
+ return
+}
+
+func TestFV1aActualTrace(t *testing.T){
+ src,err:=os.ReadFile("../conformance/canonical/valid/FirstLight.sic");if err!=nil{t.Fatal(err)}
+ m,err:=canonical.Check(string(src),previewFile);if err!=nil{t.Fatal(err)}
+ var w *canonical.Undertaking
+ for i:=range m.Works{if m.Works[i].Name=="Calibrate"{w=&m.Works[i]}}
+ if w==nil || len(w.Body)!=1 || len(w.Parameters)!=2 || w.Body[0].Kind!=canonical.Return ||
+ w.Body[0].Expression.Operator!=canonical.OpSubtract ||
+ w.Body[0].Expression.Left.Value!="capacity" || w.Body[0].Expression.Right.Value!="demand"{
+  t.Fatal("typed AST witness mismatch")
+ }
+ x:=w.Body[0].Expression
+ if s:=[]string{fv1aSpan(w.Span),fv1aSpan(w.Body[0].Span),fv1aSpan(x.Span),fv1aSpan(x.Left.Span),fv1aSpan(x.Right.Span)};strings.Join(s,";")!="86,7,1-236,14,12;199,12,5-223,12,29;206,12,12-223,12,29;206,12,12-214,12,20;217,12,23-223,12,29"{t.Fatalf("span mismatch %v",s)}
+ p,err:=PrepareRunicPreview(string(src),previewFile,"Calibrate");if err!=nil{t.Fatal(err)}
+ max:=new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1),65536),big.NewInt(1)).String()
+ cs:=[]struct{name,a,b string}{
+ {"firstlight","120","85"},{"reserve-counterexample","120","115"},{"zero","0","0"},
+ {"negative","-5","9"},{"positive-promote","9223372036854775807","-1"},{"negative-promote","-9223372036854775808","1"},
+ {"wide-positive-boundary",max,"0"},{"wide-negative-boundary","-"+max,"0"},
+ {"wide-positive-refusal",max,"-1"},{"wide-negative-refusal","-"+max,"1"},
+ {"wide-intermediate-demotion",max,max},{"wide-opposite-sign",max,"-"+max},
+ }
+ var buf bytes.Buffer
+ count,successful:=0,0
+ for _,c:=range cs{for budget:=0;budget<7;budget++{for at:=0;at<12;at++{
+  args:=[]string{c.a,c.b}
+  row:=fv1aCanonicalRun(w,args,budget,at)
+  baseline:=previewRun(nil,w,args,budget,at,false)
+  candidate:=previewRun(p.plan,p.plan.work,args,budget,at,true)
+  if baseline!=candidate {t.Fatalf("fingerprint parity %s %d %d",c.name,budget,at)}
+  ctx:=&previewPoll{Context:context.Background(),at:at}
+  v,e:=p.invoke(ctx,args,budget); if v!=baseline.value || fmt.Sprint(e)!=fmt.Sprint(errText(baseline.err)) || ctx.n!=baseline.polls {t.Fatalf("Invoke mismatch %s %d %d",c.name,budget,at)}
+  status:="ok"; if baseline.err!="" {
+   if baseline.code==""&&baseline.cancelled {status="host-cancel"} else {status=fv1aRefusal(baseline.code,baseline.cause,baseline.span)}
+  }
+  if row.status!=status || row.value!=baseline.value || row.steps!=baseline.steps || row.polls!=baseline.polls || baseline.calls!=0 || baseline.output!="" {t.Fatalf("observer summary mismatch %s %d %d",c.name,budget,at)}
+  fmt.Fprintf(&buf,"%s\t%d\t%d\t%s\t%s\t%d\t%d\t%s\n",c.name,budget,at,row.status,row.value,row.steps,row.polls,strings.Join(row.trace,";"))
+  count++;if row.status=="ok"{successful++}
+ }}}
+ if path:=os.Getenv("SIC_FV1A_TRACE");path==""{t.Fatal("missing path")}else if err:=os.WriteFile(path,buf.Bytes(),0600);err!=nil{t.Fatal(err)}
+ t.Logf("FV1A_ACTUAL_TRACE cases=%d successful=%d all canonical/Runic/API fingerprint and observer summaries match",count,successful)
+}
