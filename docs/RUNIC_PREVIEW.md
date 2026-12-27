@@ -31,9 +31,15 @@ workflow or governance obligations.
 ```sh
 ./sic runic conformance/canonical/valid/FirstLight.sic MAIN
 # Refused: unsupported WORK signature; nonzero exit; no stdout.
+./sic runic conformance/canonical/valid/FirstLight.sic Missing
+# Refused: WORK "Missing" not found; nonzero exit; no stdout.
 ./sic runic conformance/canonical/valid/FirstLight.sic Calibrate 120.0 85
 # Refused: invalid INTEGER representation; nonzero exit; no stdout.
 ```
+
+A missing host-selected WORK name is distinct from an existing unsupported
+signature. The complete source CHECK remains first; source diagnostics keep
+their original locations and identities.
 
 ## Supported boundary
 

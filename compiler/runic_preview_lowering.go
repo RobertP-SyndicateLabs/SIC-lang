@@ -232,7 +232,12 @@ func r1LowerChecked(source, name string, m *canonical.Manuscript) (*canonical.Ma
 			work = &m.Works[i]
 		}
 	}
-	if work == nil || name == "MAIN" || work.ReturnType != "INTEGER" || work.Sealed || work.BroadContext || len(work.Context) != 0 || len(work.RequiredContext) != 0 {
+	// A missing host-selected name is not a present but unsupported WORK.
+	// CHECK already succeeded; there is no source invocation span to diagnose.
+	if work == nil {
+		return nil, r1Plan{}, fmt.Errorf("WORK %q not found", name)
+	}
+	if name == "MAIN" || work.ReturnType != "INTEGER" || work.Sealed || work.BroadContext || len(work.Context) != 0 || len(work.RequiredContext) != 0 {
 		return nil, r1Plan{}, r1Unsupported{"WORK signature"}
 	}
 	b := r1Builder{p: r1Plan{Source: sha256.Sum256([]byte(source)), Work: name, Parameters: len(work.Parameters), Slots: len(work.Parameters)}}
