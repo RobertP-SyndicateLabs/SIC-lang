@@ -36,7 +36,8 @@
         "negation",
         "equality",
         "ordering",
-        "explicit exact INTEGER conversion"
+        "explicit exact INTEGER conversion",
+        "FR.1 candidate: explicit normalized TEXT realization"
       ],
       "rendering": "Reduced numerator/denominator, including denominator 1."
     },
@@ -68,7 +69,8 @@
         "trim",
         "Unicode scalar count",
         "case-sensitive substring/prefix/suffix",
-        "explicit INTEGER realization"
+        "explicit INTEGER realization",
+        "FR.1 candidate: explicit exact FRACTION realization"
       ],
       "rendering": "Retained text without implicit quotes."
     },

@@ -1420,11 +1420,31 @@ func (e *canonicalExecutor) expressionValueCore(
 			expression.Right, frame, tainted,
 		)
 
-		integer := e.integer(
-			operand, expression.Span,
-		)
-
-		rendered := integer.String()
+		var rendered string
+		if operand.kind == valueFraction {
+			// The checked consequence route rejects any potential protected
+			// fractional dependency before evaluation. Retain a runtime
+			// taint defense for a manually supplied or malformed expression.
+			if *tainted {
+				e.fail("C1-R021", expression.Span, fmt.Errorf("protected fractional computation requires governed admission"))
+			}
+			fraction, ok := operand.asFraction()
+			if !ok {
+				e.fail("C1-R003", expression.Span, errFractionInvalid)
+			}
+			// Legitimate retained components are normalized and bounded by
+			// private fraction constructors. This is not a raw-pair decoder.
+			var err error
+			rendered, err = fraction.renderExact()
+			if err != nil {
+				e.fail("C1-R003", expression.Span, err)
+			}
+		} else {
+			integer := e.integer(
+				operand, expression.Span,
+			)
+			rendered = integer.String()
+		}
 
 		if len(rendered) > canonicalMaxTextBytes {
 			e.fail(
