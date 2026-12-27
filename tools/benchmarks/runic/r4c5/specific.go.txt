@@ -1,0 +1,21 @@
+package compiler
+import("reflect";"testing")
+func r4c5Same(t testing.TB,old,next *RunicPreview){
+ t.Helper()
+ if old==nil||next==nil{t.Fatal("nil route")}
+ a,b:=old.plan,next.plan
+ if a.stream.Code!=nil||b.stream.Code!=nil||!reflect.DeepEqual(a.stream,b.stream)||!reflect.DeepEqual(a.r4cCode,b.r4cCode)||a.r4cTemps!=b.r4cTemps{t.Fatal("fallback representation drift")}
+ x,y:=a.r3c2Conditional,b.r3c2Conditional
+ if (x==nil)!=(y==nil){t.Fatal("variant availability drift")}
+ if x!=nil {
+  if !reflect.DeepEqual(x.bounds,y.bounds)||!reflect.DeepEqual(x.plan.stream,y.plan.stream)||x.plan.stream.Code!=nil||y.plan.stream.Code!=nil||!reflect.DeepEqual(x.plan.r4cCode,y.plan.r4cCode)||x.plan.r4cTemps!=y.plan.r4cTemps{t.Fatal("specialized representation drift")}
+  if &b.r4cCode[0]==&y.plan.r4cCode[0]||&a.r4cCode[0]==&b.r4cCode[0]{t.Fatal("operation stream alias")}
+ }
+}
+func r4c5PreparePreview(src,file,work string)(*RunicPreview,error){
+ p,_,err:=r4c5Prepare(src,file,work,r3c2Domain());return p,err
+}
+func r4c5AdmitPreview(src,file,work string,in r4c2Submission)(*RunicPreview,error){
+ p,err:=r4c5Admit(src,file,work,in);if err!=nil{return nil,err}
+ out,_,err:=r4c5Specialize(p,file,r3c2Domain());return out,err
+}
