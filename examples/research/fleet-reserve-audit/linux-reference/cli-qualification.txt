@@ -1,0 +1,46 @@
+PASS normal success rows 6 packet_bytes 302
+PASS changed-reserve-30000 success rows 6 packet_bytes 302
+PASS empty success rows 0 packet_bytes 69
+PASS cap-equality success rows 1 packet_bytes 116
+PASS cap-above success rows 1 packet_bytes 108
+PASS cap-above-with-incomplete-evidence success rows 1 packet_bytes 111
+PASS reserve-equality success rows 1 packet_bytes 116
+PASS one-cent-below-reserve success rows 1 packet_bytes 110
+PASS ordered-conflict success rows 2 packet_bytes 154
+PASS ordered-conflict-reversed success rows 2 packet_bytes 154
+PASS upper-bound-exact success rows 2 packet_bytes 165
+PASS zero-budget-reserve success rows 1 packet_bytes 83
+PASS row-budget-exact success rows 2 packet_bytes 141
+PASS row-budget-zero row_work_budget rows 0 packet_bytes 0
+PASS row-budget-one row_work_budget rows 1 packet_bytes 0
+PASS row-budget-n-minus-one row_work_budget rows 5 packet_bytes 0
+PASS late-invalid-zero-amount row_range rows 2 packet_bytes 0
+PASS late-invalid-before-budget row_work_budget rows 1 packet_bytes 0
+PASS negative-amount row_range rows 1 packet_bytes 0
+PASS amount-above-max row_range rows 1 packet_bytes 0
+PASS invalid-amount-deferred-evidence row_range rows 1 packet_bytes 0
+PASS duplicate-id row_id rows 2 packet_bytes 0
+PASS reversed-id row_id rows 1 packet_bytes 0
+PASS reserve-exceeds-budget policy_range rows 0 packet_bytes 0
+PASS negative-budget policy_range rows 0 packet_bytes 0
+PASS nonpositive-cap policy_range rows 0 packet_bytes 0
+PASS row-allowance-too-large policy_range rows 0 packet_bytes 0
+PASS row-allowance-negative policy_range rows 0 packet_bytes 0
+PASS max-128-rows success rows 128 packet_bytes 5090
+PASS 129-rows-embedded row_count_range rows 0 packet_bytes 0
+PASS native-missing-late-evidence missing_member rows 2 packet_bytes 0
+PASS native-wrong-late-amount-type member_domain_mismatch rows 2 packet_bytes 0
+PASS native-budget-before-malformed-late-row row_work_budget rows 1 packet_bytes 0
+APP_ROW_ATTEMPT_WITNESSES 33
+MALFORMED_REFUSED malformed-json
+MALFORMED_REFUSED malformed-source
+NEGATIVE_CAUGHT ignore-evidence
+NEGATIVE_CAUGHT ignore-cap
+NEGATIVE_CAUGHT reserve-equality-refused
+NEGATIVE_CAUGHT ignore-reserve
+NEGATIVE_CAUGHT double-debit
+NEGATIVE_CAUGHT premature-publication
+NEGATIVE_CAUGHT validation-before-budget
+NEGATIVE_CAUGHT reverse-order-ordered-conflict
+NEGATIVE_CAUGHT reverse-order-ordered-conflict-reversed
+QUALIFIED 33 fixtures; 9 deliberate mutations caught; 14 E.1b transport cases not run

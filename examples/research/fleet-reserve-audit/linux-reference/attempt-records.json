@@ -1,0 +1,365 @@
+[
+  {
+    "id": "normal",
+    "expected_attempts": 6,
+    "observed_attempts": 6,
+    "source_sha256": "6a237664babdb232361038f1d4bc66e7d206965f3a401062a99ee1289e2a28bc",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|50000|128|6\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\nROW|2|12000|FALSE|DEFER_EVIDENCE|70000\nROW|3|60000|TRUE|REFUSE_LIMIT|70000\nROW|4|50000|TRUE|SIMULATED_ELIGIBLE|20000\nROW|5|1|TRUE|REFUSE_RESERVE|20000\nROW|6|1|FALSE|DEFER_EVIDENCE|20000\nSUMMARY|6|2|2|1|1|80000|20000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "changed-reserve-30000",
+    "expected_attempts": 6,
+    "observed_attempts": 6,
+    "source_sha256": "c03cbad987415b0f532a3841d8e9854c04588ccbb7bfbd2060d7e37af29525f7",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|30000|50000|128|6\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\nROW|2|12000|FALSE|DEFER_EVIDENCE|70000\nROW|3|60000|TRUE|REFUSE_LIMIT|70000\nROW|4|50000|TRUE|REFUSE_RESERVE|70000\nROW|5|1|TRUE|SIMULATED_ELIGIBLE|69999\nROW|6|1|FALSE|DEFER_EVIDENCE|69999\nSUMMARY|6|2|2|1|1|30001|69999\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "empty",
+    "expected_attempts": 0,
+    "observed_attempts": 0,
+    "source_sha256": "9fb63a618b1b5d8ee9ccc5b831bc044e87ec0655dfad03a70183dc253608ebe2",
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|0|0\nSUMMARY|0|0|0|0|0|0|100000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "cap-equality",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "73909c99e4a459cddfa19780cb4176b3c993b2189b96bb3a5d459e24df0862f5",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|50000|128|1\nROW|1|50000|TRUE|SIMULATED_ELIGIBLE|50000\nSUMMARY|1|1|0|0|0|50000|50000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "cap-above",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "767ce6ff3f1e032b2e290a9387bdfe7fbd4a1ef3149de822bcc7582f0121adf3",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|50000|128|1\nROW|1|50001|TRUE|REFUSE_LIMIT|100000\nSUMMARY|1|0|0|1|0|0|100000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "cap-above-with-incomplete-evidence",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "380a0723f118581c5b0857625e05c64a0ad9a9acc2c4cabb52ccad72d65b1e08",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|50000|128|1\nROW|1|50001|FALSE|DEFER_EVIDENCE|100000\nSUMMARY|1|0|1|0|0|0|100000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "reserve-equality",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "d33c11701ba5223ceaeae75328c3bcc2552168f9a92a699973f751076d4c5f58",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|80000|128|1\nROW|1|80000|TRUE|SIMULATED_ELIGIBLE|20000\nSUMMARY|1|1|0|0|0|80000|20000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "one-cent-below-reserve",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "4c98eace8bfb37a24a6a39be5bafba64e4d602f43dc58255190338e26c67545d",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|80001|128|1\nROW|1|80001|TRUE|REFUSE_RESERVE|100000\nSUMMARY|1|0|0|0|1|0|100000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "ordered-conflict",
+    "expected_attempts": 2,
+    "observed_attempts": 2,
+    "source_sha256": "44438a47b9e31b8e44c7d37fdb5e08f191c54956b37ea9be2980c8d44dc4b122",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|50000|128|2\nROW|1|45000|TRUE|SIMULATED_ELIGIBLE|55000\nROW|2|42000|TRUE|REFUSE_RESERVE|55000\nSUMMARY|2|1|0|0|1|45000|55000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "ordered-conflict-reversed",
+    "expected_attempts": 2,
+    "observed_attempts": 2,
+    "source_sha256": "4d48c8df78e781697ad945389ff764bcf0ce0e5f3b1691cf4c51951e229db417",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|50000|128|2\nROW|1|42000|TRUE|SIMULATED_ELIGIBLE|58000\nROW|2|45000|TRUE|REFUSE_RESERVE|58000\nSUMMARY|2|1|0|0|1|42000|58000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "upper-bound-exact",
+    "expected_attempts": 2,
+    "observed_attempts": 2,
+    "source_sha256": "834a79bc82633bd2bf3d2233eae6b623427f4458e83dfdf33948a74d820d92fb",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nFRA1|SIMULATED|1000000000000|0|1000000000000|128|2\nROW|1|1000000000000|TRUE|SIMULATED_ELIGIBLE|0\nROW|2|1|TRUE|REFUSE_RESERVE|0\nSUMMARY|2|1|0|0|1|1000000000000|0\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "zero-budget-reserve",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "b273b24110e928067524831d832facbaa29cb8e0777f4301b0d48c9924b1007d",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nFRA1|SIMULATED|0|0|1|128|1\nROW|1|1|TRUE|REFUSE_RESERVE|0\nSUMMARY|1|0|0|0|1|0|0\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "row-budget-exact",
+    "expected_attempts": 2,
+    "observed_attempts": 2,
+    "source_sha256": "5adadfeeb4a2236307596f748a841b44c4bef0ecdfb88322b248cab5cd433c6f",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|50000|2|2\nROW|1|1|TRUE|SIMULATED_ELIGIBLE|99999\nROW|2|2|FALSE|DEFER_EVIDENCE|99999\nSUMMARY|2|1|1|0|0|1|99999\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "row-budget-zero",
+    "expected_attempts": 0,
+    "observed_attempts": 0,
+    "source_sha256": "d8bf25ec710bea2afdec0ef67926d2d3fbb90172ca1ff846802cb0602977a06f",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: attempt-row-budget-zero.sic:70:13: C1-R008: OMEN: row_work_budget\n"
+    ]
+  },
+  {
+    "id": "row-budget-one",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "a5e2cd2e903399f6551c5b039a6275c058f3cd4633f34130eceee55bd1bc3bc6",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-row-budget-one.sic:70:13: C1-R008: OMEN: row_work_budget\n"
+    ]
+  },
+  {
+    "id": "row-budget-n-minus-one",
+    "expected_attempts": 5,
+    "observed_attempts": 5,
+    "source_sha256": "b5bb3c6bf5dd57bdc0cddd370648a7f8bc097ccb550b08775883f0154208ac9c",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-row-budget-n-minus-one.sic:70:13: C1-R008: OMEN: row_work_budget\n"
+    ]
+  },
+  {
+    "id": "late-invalid-zero-amount",
+    "expected_attempts": 2,
+    "observed_attempts": 2,
+    "source_sha256": "81568b47f6f4064d5a4572eb6d710bde6aa89dda2dd6f9a94a2f00c58b362b14",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-late-invalid-zero-amount.sic:84:13: C1-R008: OMEN: row_range\n"
+    ]
+  },
+  {
+    "id": "late-invalid-before-budget",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "439d98ebd2bd17e96f9db0d850cf5bee1e84ced5fa1bd5a2065f899bdf407622",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-late-invalid-before-budget.sic:70:13: C1-R008: OMEN: row_work_budget\n"
+    ]
+  },
+  {
+    "id": "negative-amount",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "4e10693970b3e348f15aadf75317c80ea732c66cbcaed286e4a5dc8f40e81431",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-negative-amount.sic:84:13: C1-R008: OMEN: row_range\n"
+    ]
+  },
+  {
+    "id": "amount-above-max",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "bb3eb0b487a9ce9732544488f60126db0a0b8e95bc361871ac4d5a3090ae5382",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-amount-above-max.sic:84:13: C1-R008: OMEN: row_range\n"
+    ]
+  },
+  {
+    "id": "invalid-amount-deferred-evidence",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "e138279f392a10a3e9b8013d8c03a4ce66f0100adcecc21a142884349f0c49f0",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-invalid-amount-deferred-evidence.sic:84:13: C1-R008: OMEN: row_range\n"
+    ]
+  },
+  {
+    "id": "duplicate-id",
+    "expected_attempts": 2,
+    "observed_attempts": 2,
+    "source_sha256": "0aff9748b132d3a7779db4f1a250e09e7d1ab95e4051b0c66187da8668209547",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-duplicate-id.sic:81:13: C1-R008: OMEN: row_id\n"
+    ]
+  },
+  {
+    "id": "reversed-id",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "a7effd2053a0bfac64f966b351fed1bd9ac0a45727329590fd69340c797f2bd4",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-reversed-id.sic:81:13: C1-R008: OMEN: row_id\n"
+    ]
+  },
+  {
+    "id": "reserve-exceeds-budget",
+    "expected_attempts": 0,
+    "observed_attempts": 0,
+    "source_sha256": "90fb6fa9af8923469f83138d280c81572e145d43b918d1d9a29c7f863011efd4",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: attempt-reserve-exceeds-budget.sic:45:9: C1-R008: OMEN: policy_range\n"
+    ]
+  },
+  {
+    "id": "negative-budget",
+    "expected_attempts": 0,
+    "observed_attempts": 0,
+    "source_sha256": "245c1579c7f9d29e1f85af518604ae84d44fb6a46370b6d2745626d9987a2743",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: attempt-negative-budget.sic:42:9: C1-R008: OMEN: policy_range\n"
+    ]
+  },
+  {
+    "id": "nonpositive-cap",
+    "expected_attempts": 0,
+    "observed_attempts": 0,
+    "source_sha256": "6270af4cea917bbdc5d6764729d9e2771c06b35967a2b7cd8bb6e9775660e3c6",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: attempt-nonpositive-cap.sic:48:9: C1-R008: OMEN: policy_range\n"
+    ]
+  },
+  {
+    "id": "row-allowance-too-large",
+    "expected_attempts": 0,
+    "observed_attempts": 0,
+    "source_sha256": "eadc72876c091f02ab6b8bce0deff9648437023149936764a23b77167185d58b",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: attempt-row-allowance-too-large.sic:51:9: C1-R008: OMEN: policy_range\n"
+    ]
+  },
+  {
+    "id": "row-allowance-negative",
+    "expected_attempts": 0,
+    "observed_attempts": 0,
+    "source_sha256": "58d87aeae3d90546e7be1c6ff61dbbf4daad027eb2f7cfeb3bc551a7dc36a71b",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: attempt-row-allowance-negative.sic:51:9: C1-R008: OMEN: policy_range\n"
+    ]
+  },
+  {
+    "id": "max-128-rows",
+    "expected_attempts": 128,
+    "observed_attempts": 128,
+    "source_sha256": "f29a5e4ec013d2970340858f686173d426ff3bd0976861f7d96f53a8d4c890b2",
+    "actual": [
+      0,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\nFRA1|SIMULATED|100000|20000|50000|128|128\nROW|1|1|TRUE|SIMULATED_ELIGIBLE|99999\nROW|2|1|TRUE|SIMULATED_ELIGIBLE|99998\nROW|3|1|TRUE|SIMULATED_ELIGIBLE|99997\nROW|4|1|TRUE|SIMULATED_ELIGIBLE|99996\nROW|5|1|TRUE|SIMULATED_ELIGIBLE|99995\nROW|6|1|TRUE|SIMULATED_ELIGIBLE|99994\nROW|7|1|TRUE|SIMULATED_ELIGIBLE|99993\nROW|8|1|TRUE|SIMULATED_ELIGIBLE|99992\nROW|9|1|TRUE|SIMULATED_ELIGIBLE|99991\nROW|10|1|TRUE|SIMULATED_ELIGIBLE|99990\nROW|11|1|TRUE|SIMULATED_ELIGIBLE|99989\nROW|12|1|TRUE|SIMULATED_ELIGIBLE|99988\nROW|13|1|TRUE|SIMULATED_ELIGIBLE|99987\nROW|14|1|TRUE|SIMULATED_ELIGIBLE|99986\nROW|15|1|TRUE|SIMULATED_ELIGIBLE|99985\nROW|16|1|TRUE|SIMULATED_ELIGIBLE|99984\nROW|17|1|TRUE|SIMULATED_ELIGIBLE|99983\nROW|18|1|TRUE|SIMULATED_ELIGIBLE|99982\nROW|19|1|TRUE|SIMULATED_ELIGIBLE|99981\nROW|20|1|TRUE|SIMULATED_ELIGIBLE|99980\nROW|21|1|TRUE|SIMULATED_ELIGIBLE|99979\nROW|22|1|TRUE|SIMULATED_ELIGIBLE|99978\nROW|23|1|TRUE|SIMULATED_ELIGIBLE|99977\nROW|24|1|TRUE|SIMULATED_ELIGIBLE|99976\nROW|25|1|TRUE|SIMULATED_ELIGIBLE|99975\nROW|26|1|TRUE|SIMULATED_ELIGIBLE|99974\nROW|27|1|TRUE|SIMULATED_ELIGIBLE|99973\nROW|28|1|TRUE|SIMULATED_ELIGIBLE|99972\nROW|29|1|TRUE|SIMULATED_ELIGIBLE|99971\nROW|30|1|TRUE|SIMULATED_ELIGIBLE|99970\nROW|31|1|TRUE|SIMULATED_ELIGIBLE|99969\nROW|32|1|TRUE|SIMULATED_ELIGIBLE|99968\nROW|33|1|TRUE|SIMULATED_ELIGIBLE|99967\nROW|34|1|TRUE|SIMULATED_ELIGIBLE|99966\nROW|35|1|TRUE|SIMULATED_ELIGIBLE|99965\nROW|36|1|TRUE|SIMULATED_ELIGIBLE|99964\nROW|37|1|TRUE|SIMULATED_ELIGIBLE|99963\nROW|38|1|TRUE|SIMULATED_ELIGIBLE|99962\nROW|39|1|TRUE|SIMULATED_ELIGIBLE|99961\nROW|40|1|TRUE|SIMULATED_ELIGIBLE|99960\nROW|41|1|TRUE|SIMULATED_ELIGIBLE|99959\nROW|42|1|TRUE|SIMULATED_ELIGIBLE|99958\nROW|43|1|TRUE|SIMULATED_ELIGIBLE|99957\nROW|44|1|TRUE|SIMULATED_ELIGIBLE|99956\nROW|45|1|TRUE|SIMULATED_ELIGIBLE|99955\nROW|46|1|TRUE|SIMULATED_ELIGIBLE|99954\nROW|47|1|TRUE|SIMULATED_ELIGIBLE|99953\nROW|48|1|TRUE|SIMULATED_ELIGIBLE|99952\nROW|49|1|TRUE|SIMULATED_ELIGIBLE|99951\nROW|50|1|TRUE|SIMULATED_ELIGIBLE|99950\nROW|51|1|TRUE|SIMULATED_ELIGIBLE|99949\nROW|52|1|TRUE|SIMULATED_ELIGIBLE|99948\nROW|53|1|TRUE|SIMULATED_ELIGIBLE|99947\nROW|54|1|TRUE|SIMULATED_ELIGIBLE|99946\nROW|55|1|TRUE|SIMULATED_ELIGIBLE|99945\nROW|56|1|TRUE|SIMULATED_ELIGIBLE|99944\nROW|57|1|TRUE|SIMULATED_ELIGIBLE|99943\nROW|58|1|TRUE|SIMULATED_ELIGIBLE|99942\nROW|59|1|TRUE|SIMULATED_ELIGIBLE|99941\nROW|60|1|TRUE|SIMULATED_ELIGIBLE|99940\nROW|61|1|TRUE|SIMULATED_ELIGIBLE|99939\nROW|62|1|TRUE|SIMULATED_ELIGIBLE|99938\nROW|63|1|TRUE|SIMULATED_ELIGIBLE|99937\nROW|64|1|TRUE|SIMULATED_ELIGIBLE|99936\nROW|65|1|TRUE|SIMULATED_ELIGIBLE|99935\nROW|66|1|TRUE|SIMULATED_ELIGIBLE|99934\nROW|67|1|TRUE|SIMULATED_ELIGIBLE|99933\nROW|68|1|TRUE|SIMULATED_ELIGIBLE|99932\nROW|69|1|TRUE|SIMULATED_ELIGIBLE|99931\nROW|70|1|TRUE|SIMULATED_ELIGIBLE|99930\nROW|71|1|TRUE|SIMULATED_ELIGIBLE|99929\nROW|72|1|TRUE|SIMULATED_ELIGIBLE|99928\nROW|73|1|TRUE|SIMULATED_ELIGIBLE|99927\nROW|74|1|TRUE|SIMULATED_ELIGIBLE|99926\nROW|75|1|TRUE|SIMULATED_ELIGIBLE|99925\nROW|76|1|TRUE|SIMULATED_ELIGIBLE|99924\nROW|77|1|TRUE|SIMULATED_ELIGIBLE|99923\nROW|78|1|TRUE|SIMULATED_ELIGIBLE|99922\nROW|79|1|TRUE|SIMULATED_ELIGIBLE|99921\nROW|80|1|TRUE|SIMULATED_ELIGIBLE|99920\nROW|81|1|TRUE|SIMULATED_ELIGIBLE|99919\nROW|82|1|TRUE|SIMULATED_ELIGIBLE|99918\nROW|83|1|TRUE|SIMULATED_ELIGIBLE|99917\nROW|84|1|TRUE|SIMULATED_ELIGIBLE|99916\nROW|85|1|TRUE|SIMULATED_ELIGIBLE|99915\nROW|86|1|TRUE|SIMULATED_ELIGIBLE|99914\nROW|87|1|TRUE|SIMULATED_ELIGIBLE|99913\nROW|88|1|TRUE|SIMULATED_ELIGIBLE|99912\nROW|89|1|TRUE|SIMULATED_ELIGIBLE|99911\nROW|90|1|TRUE|SIMULATED_ELIGIBLE|99910\nROW|91|1|TRUE|SIMULATED_ELIGIBLE|99909\nROW|92|1|TRUE|SIMULATED_ELIGIBLE|99908\nROW|93|1|TRUE|SIMULATED_ELIGIBLE|99907\nROW|94|1|TRUE|SIMULATED_ELIGIBLE|99906\nROW|95|1|TRUE|SIMULATED_ELIGIBLE|99905\nROW|96|1|TRUE|SIMULATED_ELIGIBLE|99904\nROW|97|1|TRUE|SIMULATED_ELIGIBLE|99903\nROW|98|1|TRUE|SIMULATED_ELIGIBLE|99902\nROW|99|1|TRUE|SIMULATED_ELIGIBLE|99901\nROW|100|1|TRUE|SIMULATED_ELIGIBLE|99900\nROW|101|1|TRUE|SIMULATED_ELIGIBLE|99899\nROW|102|1|TRUE|SIMULATED_ELIGIBLE|99898\nROW|103|1|TRUE|SIMULATED_ELIGIBLE|99897\nROW|104|1|TRUE|SIMULATED_ELIGIBLE|99896\nROW|105|1|TRUE|SIMULATED_ELIGIBLE|99895\nROW|106|1|TRUE|SIMULATED_ELIGIBLE|99894\nROW|107|1|TRUE|SIMULATED_ELIGIBLE|99893\nROW|108|1|TRUE|SIMULATED_ELIGIBLE|99892\nROW|109|1|TRUE|SIMULATED_ELIGIBLE|99891\nROW|110|1|TRUE|SIMULATED_ELIGIBLE|99890\nROW|111|1|TRUE|SIMULATED_ELIGIBLE|99889\nROW|112|1|TRUE|SIMULATED_ELIGIBLE|99888\nROW|113|1|TRUE|SIMULATED_ELIGIBLE|99887\nROW|114|1|TRUE|SIMULATED_ELIGIBLE|99886\nROW|115|1|TRUE|SIMULATED_ELIGIBLE|99885\nROW|116|1|TRUE|SIMULATED_ELIGIBLE|99884\nROW|117|1|TRUE|SIMULATED_ELIGIBLE|99883\nROW|118|1|TRUE|SIMULATED_ELIGIBLE|99882\nROW|119|1|TRUE|SIMULATED_ELIGIBLE|99881\nROW|120|1|TRUE|SIMULATED_ELIGIBLE|99880\nROW|121|1|TRUE|SIMULATED_ELIGIBLE|99879\nROW|122|1|TRUE|SIMULATED_ELIGIBLE|99878\nROW|123|1|TRUE|SIMULATED_ELIGIBLE|99877\nROW|124|1|TRUE|SIMULATED_ELIGIBLE|99876\nROW|125|1|TRUE|SIMULATED_ELIGIBLE|99875\nROW|126|1|TRUE|SIMULATED_ELIGIBLE|99874\nROW|127|1|TRUE|SIMULATED_ELIGIBLE|99873\nROW|128|1|TRUE|SIMULATED_ELIGIBLE|99872\nSUMMARY|128|128|0|0|0|128|99872\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "129-rows-embedded",
+    "expected_attempts": 0,
+    "observed_attempts": 0,
+    "source_sha256": "6b30a45795c2634a0eaac22fd4a0255d2610710de2fe584542ad428ebb6e5433",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: attempt-129-rows-embedded.sic:54:9: C1-R008: OMEN: row_count_range\n"
+    ]
+  },
+  {
+    "id": "native-missing-late-evidence",
+    "expected_attempts": 2,
+    "observed_attempts": 2,
+    "source_sha256": "e9af894f09082fc56d3520c4d770104bc7d5e625360771fae95b58803a4c5a23",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-native-missing-late-evidence.sic:78:35: C1-R008: OMEN: missing_member\n"
+    ]
+  },
+  {
+    "id": "native-wrong-late-amount-type",
+    "expected_attempts": 2,
+    "observed_attempts": 2,
+    "source_sha256": "c68a58db2f192f314cb7a0a2360900f9e2a885ed56c99533857d9b69867a70f9",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\nAPP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-native-wrong-late-amount-type.sic:77:25: C1-R008: OMEN: member_domain_mismatch\n"
+    ]
+  },
+  {
+    "id": "native-budget-before-malformed-late-row",
+    "expected_attempts": 1,
+    "observed_attempts": 1,
+    "source_sha256": "2d6dd54abe95d77b22b289ee1b7f427765fde1b35f45d7328f91fb31a6105cbf",
+    "actual": [
+      1,
+      "APP_ROW_ATTEMPT\n",
+      "[SIC] runtime error: attempt-native-budget-before-malformed-late-row.sic:70:13: C1-R008: OMEN: row_work_budget\n"
+    ]
+  }
+]

@@ -1,0 +1,311 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+type fleetE1aFixture struct {
+	ID       string
+	Expected struct {
+		Outcome string
+		Stdout  string
+		Rows    []struct {
+			Reason           string
+			EvidenceComplete bool `json:"evidence_complete"`
+		}
+	}
+}
+
+func fleetE1aInputs(t *testing.T) ([]fleetE1aFixture, string) {
+	t.Helper()
+	root := os.Getenv("SIC_FLEET_E1A_DIR")
+	if root == "" {
+		t.Fatal("SIC_FLEET_E1A_DIR must identify qualified fixture directory")
+	}
+	raw, err := os.ReadFile(filepath.Join(root, "../deliverable/FIXTURES.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct{ Cases []fleetE1aFixture }
+	if err := json.Unmarshal(raw, &f); err != nil {
+		t.Fatal(err)
+	}
+	return f.Cases, filepath.Join(root, "generated")
+}
+
+func fleetE1aRead(t *testing.T, dir, id string) string {
+	t.Helper()
+	src, err := os.ReadFile(filepath.Join(dir, id+".sic"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(src)
+}
+
+func fleetE1aRun(t *testing.T, source, name string, limit int, ctx context.Context, out io.Writer, onExecutor func(*canonicalExecutor)) (*canonicalExecutor, *CanonicalRuntimeError) {
+	t.Helper()
+	m, err := canonical.Check(source, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := &canonicalExecutor{name: name, lifetime: newExecutionLifetime(ctx), output: out, works: make(map[string]*canonical.Undertaking), boundedSteps: true, stepAllowance: limit, ownsCheckedTree: true}
+	for i := range m.Works {
+		w := &m.Works[i]
+		e.works[w.Name] = w
+	}
+	if onExecutor != nil {
+		onExecutor(e)
+	}
+	main := e.works["MAIN"]
+	failure := h6CostCapture(func() { e.invoke(main, nil, main.Span) })
+	if e.calls != 0 {
+		t.Fatal("WORK frame leaked")
+	}
+	return e, failure
+}
+
+// H63, manually counted from the frozen template, independent of executor data.
+// Startup = MAIN entry (1), MANIFEST (3), row count (2), five EXTRACTs
+// (20), five false domain guards (40), eight initial bindings (16),
+// header expression (25) and REPEAT entry (1).
+// Per row = loop test 4, allowance guard 4, debit of allowance 4,
+// four EXTRACTs 16, ID test 6, range test 8, call setup 7, buffered
+// row expression 25, increment 4, plus classification/counters/evidence.
+// Finish = false loop check 4, two invariant guards 14 each, summary
+// expression 39, LENGTH guard 7, final SAY 2.
+func fleetE1aCost(f fleetE1aFixture) int {
+	n := 108 + 80
+	for _, r := range f.Expected.Rows {
+		n += 78
+		switch r.Reason {
+		case "SIMULATED_ELIGIBLE":
+			n += 15 + 16
+		case "DEFER_EVIDENCE":
+			n += 5 + 12
+		case "REFUSE_LIMIT":
+			n += 9 + 16
+		case "REFUSE_RESERVE":
+			n += 15 + 20
+		default:
+			panic("unrecognized fixture reason")
+		}
+		n += 4
+		if r.EvidenceComplete {
+			n += 2
+		}
+	}
+	return n
+}
+
+func TestFleetE1aBudget(t *testing.T) {
+	cases, dir := fleetE1aInputs(t)
+	total := 0
+	for _, f := range cases {
+		if f.Expected.Outcome != "success" {
+			continue
+		}
+		source := fleetE1aRead(t, dir, f.ID)
+		want := fleetE1aCost(f)
+		name := f.ID + ".sic"
+		var out bytes.Buffer
+		e, err := fleetE1aRun(t, source, name, want, context.Background(), &out, nil)
+		if err != nil || e.steps != want || out.String() != f.Expected.Stdout {
+			t.Fatalf("%s exact cost model=%d actual=%d failure=%v out=%q", f.ID, want, e.steps, err, out.String())
+		}
+		limits := []int{0, 1, want / 2, want - 2, want - 1}
+		if f.ID == "normal" || f.ID == "reserve-equality" {
+			limits = make([]int, want)
+			for k := range limits {
+				limits[k] = k
+			}
+		}
+		for _, limit := range limits {
+			out.Reset()
+			e, err = fleetE1aRun(t, source, name, limit, context.Background(), &out, nil)
+			if err == nil || err.Code != "C1-R001" || err.Source != name || err.Span.Start.Line < 1 || e.steps != limit || out.Len() != 0 {
+				t.Fatalf("%s budget=%d actual=%d failure=%v output=%q", f.ID, limit, e.steps, err, out.String())
+			}
+			total++
+		}
+		t.Logf("FROZEN_COST %s exact=%d rejected_prefixes=%d", f.ID, want, len(limits))
+	}
+	t.Logf("BUDGET_PREFIX_REFUSALS=%d", total)
+}
+
+type fleetE1aWriter struct {
+	bytes.Buffer
+	calls   int
+	failure bool
+}
+
+func (w *fleetE1aWriter) Write(p []byte) (int, error) {
+	w.calls++
+	if w.failure {
+		n, _ := w.Buffer.Write(p[:min(3, len(p))])
+		return n, errors.New("fleet injected writer failure")
+	}
+	return w.Buffer.Write(p)
+}
+func (w *fleetE1aWriter) WriteString(p string) (int, error) { return w.Write([]byte(p)) }
+
+type fleetE1aPollEvent struct {
+	step, writes int
+}
+type fleetE1aPoll struct {
+	context.Context
+	e        *canonicalExecutor
+	writer   *fleetE1aWriter
+	events   []fleetE1aPollEvent
+	cancelAt int
+	cancel   context.CancelFunc
+}
+
+func (c *fleetE1aPoll) Err() error {
+	c.events = append(c.events, fleetE1aPollEvent{c.e.steps, c.writer.calls})
+	if c.cancelAt > 0 && len(c.events) == c.cancelAt {
+		c.cancel()
+	}
+	return c.Context.Err()
+}
+func TestFleetE1aCancellationPrefixes(t *testing.T) {
+	cases, dir := fleetE1aInputs(t)
+	f := cases[0]
+	if f.ID != "normal" {
+		t.Fatal("fixture order changed")
+	}
+	source := fleetE1aRead(t, dir, f.ID)
+	name := f.ID + ".sic"
+	want := fleetE1aCost(f)
+	ctrlW := &fleetE1aWriter{}
+	ctrl := &fleetE1aPoll{Context: context.Background(), writer: ctrlW}
+	e, err := fleetE1aRun(t, source, name, want, ctrl, ctrlW, func(e *canonicalExecutor) { ctrl.e = e })
+	if err != nil || e.steps != want || ctrlW.String() != f.Expected.Stdout || ctrlW.calls != 1 {
+		t.Fatalf("reference failure %v calls=%d", err, ctrlW.calls)
+	}
+	checks, coincident, post := 0, 0, 0
+	for k, event := range ctrl.events {
+		ctx, cancel := context.WithCancel(context.Background())
+		w := &fleetE1aWriter{}
+		hook := &fleetE1aPoll{Context: ctx, writer: w, cancelAt: k + 1, cancel: cancel}
+		e, err = fleetE1aRun(t, source, name, want, hook, w, func(e *canonicalExecutor) { hook.e = e })
+		cancel()
+		if err == nil || err.Code != "C1-R018" || !errors.Is(err, context.Canceled) || err.Source != name || err.Span.Start.Line < 1 || e.steps != event.step || w.calls != event.writes {
+			t.Fatalf("cancel %d prior=%+v actual=%d calls=%d err=%v", k, event, e.steps, w.calls, err)
+		}
+		expected := ""
+		if event.writes > 0 {
+			expected = f.Expected.Stdout
+			post++
+		}
+		if w.String() != expected {
+			t.Fatalf("cancel %d publication %q", k, w.String())
+		}
+		checks++
+		// Each time the next reference poll observes exactly one additional
+		// step, this poll was the genuinely charged boundary. At that step
+		// limit, normal execution must refuse R001, cancellation R018.
+		if k+1 < len(ctrl.events) && ctrl.events[k+1].step == event.step+1 && event.writes == 0 {
+			ctx, cancel := context.WithCancel(context.Background())
+			w := &fleetE1aWriter{}
+			hook := &fleetE1aPoll{Context: ctx, writer: w, cancelAt: k + 1, cancel: cancel}
+			e, err = fleetE1aRun(t, source, name, event.step, hook, w, func(e *canonicalExecutor) { hook.e = e })
+			cancel()
+			if err == nil || err.Code != "C1-R018" || e.steps != event.step || w.Len() != 0 {
+				t.Fatalf("coincident boundary %d failure=%v", k, err)
+			}
+			coincident++
+		}
+	}
+	if coincident != want {
+		t.Fatalf("charge prefix inventory: got %d want %d", coincident, want)
+	}
+	t.Logf("CANCELLATION_PREFIXES=%d COINCIDENT_CHARGE_BOUNDARIES=%d POST_PUBLICATION=%d", checks, coincident, post)
+}
+
+func TestFleetE1aWriterAndConcurrent(t *testing.T) {
+	cases, dir := fleetE1aInputs(t)
+	normal := cases[0]
+	source := fleetE1aRead(t, dir, normal.ID)
+	w := &fleetE1aWriter{failure: true}
+	err := ExecuteCanonical(source, "normal.sic", w)
+	var re *CanonicalRuntimeError
+	if !errors.As(err, &re) || re.Code != "C1-R007" || w.calls != 1 || w.String() != "FRA" || re.Source != "normal.sic" {
+		t.Fatalf("writer failure %v calls=%d bytes=%q", err, w.calls, w.String())
+	}
+	t.Logf("WRITER_FAILURE %v calls=%d partial_bytes=%q", err, w.calls, w.String())
+	var wg sync.WaitGroup
+	failures := make(chan error, 64)
+	// Distinct authored manuscript sources and exact outputs; source identity
+	// is fresh per invocation, not an invented prepared/cached route.
+	for i := 0; i < 64; i++ {
+		f := cases[i%2]
+		src := fleetE1aRead(t, dir, f.ID)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			var out bytes.Buffer
+			if err := ExecuteCanonical(src, f.ID+".sic", &out); err != nil || out.String() != f.Expected.Stdout {
+				failures <- fmt.Errorf("%s: err %v out %q", f.ID, err, out.String())
+			}
+		}()
+	}
+	wg.Wait()
+	close(failures)
+	for err := range failures {
+		t.Error(err)
+	}
+	t.Log("CONCURRENT_INDEPENDENT_INVOCATIONS=64")
+}
+
+type fleetE1aLiveContext struct {
+	context.Context
+	once    sync.Once
+	started chan struct{}
+}
+
+func (c *fleetE1aLiveContext) Err() error {
+	c.once.Do(func() { close(c.started) })
+	return c.Context.Err()
+}
+
+func TestFleetE1aRealCancellation(t *testing.T) {
+	_, dir := fleetE1aInputs(t)
+	src := fleetE1aRead(t, dir, "max-128-rows")
+	// Real context cancellation from a separate goroutine after actual
+	// executor entry. No counting or fixed cancellation poll here.
+	const trials = 8
+	for i := 0; i < trials; i++ {
+		ctx, cancel := context.WithCancel(context.Background())
+		hook := &fleetE1aLiveContext{Context: ctx, started: make(chan struct{})}
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			select {
+			case <-hook.started:
+				cancel()
+			case <-time.After(2 * time.Second):
+				cancel()
+			}
+		}()
+		var out bytes.Buffer
+		_, err := fleetE1aRun(t, src, "max-128-rows.sic", canonicalMaxSteps, hook, &out, nil)
+		<-done
+		cancel()
+		if err == nil || err.Code != "C1-R018" || !errors.Is(err, context.Canceled) || out.Len() != 0 {
+			t.Fatalf("live cancellation %v output=%q", err, out.String())
+		}
+	}
+	t.Logf("REAL_ASYNCHRONOUS_CANCELLATION=%d", trials)
+}

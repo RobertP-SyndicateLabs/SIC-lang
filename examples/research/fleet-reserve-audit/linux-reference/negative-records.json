@@ -1,0 +1,137 @@
+[
+  {
+    "id": "ignore-evidence",
+    "fixture": "normal",
+    "source_sha256": "fa9caeead12f2cbd694f43fa509e0a9f734b3985ba3ae5fedd594c4c43a1e6f5",
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|6\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\nROW|2|12000|FALSE|SIMULATED_ELIGIBLE|58000\nROW|3|60000|TRUE|REFUSE_LIMIT|58000\nROW|4|50000|TRUE|REFUSE_RESERVE|58000\nROW|5|1|TRUE|SIMULATED_ELIGIBLE|57999\nROW|6|1|FALSE|SIMULATED_ELIGIBLE|57998\nSUMMARY|6|4|0|1|1|42002|57998\nEND\n",
+      ""
+    ],
+    "baseline": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|6\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\nROW|2|12000|FALSE|DEFER_EVIDENCE|70000\nROW|3|60000|TRUE|REFUSE_LIMIT|70000\nROW|4|50000|TRUE|SIMULATED_ELIGIBLE|20000\nROW|5|1|TRUE|REFUSE_RESERVE|20000\nROW|6|1|FALSE|DEFER_EVIDENCE|20000\nSUMMARY|6|2|2|1|1|80000|20000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "ignore-cap",
+    "fixture": "cap-above",
+    "source_sha256": "1317a780c71b30363a29df8e45ffc6dd96dae00394c747e71b94e84fc8a4eb1d",
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|1\nROW|1|50001|TRUE|SIMULATED_ELIGIBLE|49999\nSUMMARY|1|1|0|0|0|50001|49999\nEND\n",
+      ""
+    ],
+    "baseline": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|1\nROW|1|50001|TRUE|REFUSE_LIMIT|100000\nSUMMARY|1|0|0|1|0|0|100000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "reserve-equality-refused",
+    "fixture": "reserve-equality",
+    "source_sha256": "8c550340532306136fed83563354464be5cf3f3ed846f0208c5cce47358980dd",
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|20000|80000|128|1\nROW|1|80000|TRUE|REFUSE_RESERVE|100000\nSUMMARY|1|0|0|0|1|0|100000\nEND\n",
+      ""
+    ],
+    "baseline": [
+      0,
+      "FRA1|SIMULATED|100000|20000|80000|128|1\nROW|1|80000|TRUE|SIMULATED_ELIGIBLE|20000\nSUMMARY|1|1|0|0|0|80000|20000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "ignore-reserve",
+    "fixture": "one-cent-below-reserve",
+    "source_sha256": "87fce290798bcf8ae7c5585b0b0d661743c0e0fd915f19988c25dd747dd810bf",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: ignore-reserve.sic:123:9: C1-R008: OMEN: audit_invariant\n"
+    ],
+    "baseline": [
+      0,
+      "FRA1|SIMULATED|100000|20000|80001|128|1\nROW|1|80001|TRUE|REFUSE_RESERVE|100000\nSUMMARY|1|0|0|0|1|0|100000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "double-debit",
+    "fixture": "cap-equality",
+    "source_sha256": "1fe1bccd3a28ce0f31313aa7e04e48bfb8fa1c7ea6705042bf6c50055169e4b2",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: double-debit.sic:123:9: C1-R008: OMEN: audit_invariant\n"
+    ],
+    "baseline": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|1\nROW|1|50000|TRUE|SIMULATED_ELIGIBLE|50000\nSUMMARY|1|1|0|0|0|50000|50000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "premature-publication",
+    "fixture": "late-invalid-zero-amount",
+    "source_sha256": "5f1a4d5f3725599b7d2fa03632e31930a3df821c7d0f32873f5b1cf95786d505",
+    "actual": [
+      1,
+      "FRA1|SIMULATED|100000|20000|50000|128|2\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\n",
+      "[SIC] runtime error: premature-publication.sic:83:13: C1-R008: OMEN: row_range\n"
+    ],
+    "baseline": [
+      1,
+      "",
+      "[SIC] runtime error: late-invalid-zero-amount.sic:83:13: C1-R008: OMEN: row_range\n"
+    ]
+  },
+  {
+    "id": "validation-before-budget",
+    "fixture": "late-invalid-before-budget",
+    "source_sha256": "05ccc017abfb75481909f6e03b236923913b69608eb66478776618c682278006",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: validation-before-budget.sic:84:13: C1-R008: OMEN: row_work_budget\n"
+    ],
+    "baseline": [
+      1,
+      "",
+      "[SIC] runtime error: late-invalid-before-budget.sic:70:13: C1-R008: OMEN: row_work_budget\n"
+    ]
+  },
+  {
+    "id": "reverse-order-ordered-conflict",
+    "fixture": "ordered-conflict",
+    "source_sha256": "e42f839a737f3b27ad3333eb3349f6761d53296ba1ca77dfc26f52db00f6f4a9",
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|2\nROW|2|42000|TRUE|SIMULATED_ELIGIBLE|58000\nROW|1|45000|TRUE|REFUSE_RESERVE|58000\nSUMMARY|2|1|0|0|1|42000|58000\nEND\n",
+      ""
+    ],
+    "baseline": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|2\nROW|1|45000|TRUE|SIMULATED_ELIGIBLE|55000\nROW|2|42000|TRUE|REFUSE_RESERVE|55000\nSUMMARY|2|1|0|0|1|45000|55000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "reverse-order-ordered-conflict-reversed",
+    "fixture": "ordered-conflict-reversed",
+    "source_sha256": "1097dadd097209ea88852cc599daa15e26a876efb20c713fd81eef91733080ea",
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|2\nROW|2|45000|TRUE|SIMULATED_ELIGIBLE|55000\nROW|1|42000|TRUE|REFUSE_RESERVE|55000\nSUMMARY|2|1|0|0|1|45000|55000\nEND\n",
+      ""
+    ],
+    "baseline": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|2\nROW|1|42000|TRUE|SIMULATED_ELIGIBLE|58000\nROW|2|45000|TRUE|REFUSE_RESERVE|58000\nSUMMARY|2|1|0|0|1|42000|58000\nEND\n",
+      ""
+    ]
+  }
+]

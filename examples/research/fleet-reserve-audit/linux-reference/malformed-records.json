@@ -1,0 +1,20 @@
+[
+  {
+    "id": "malformed-json",
+    "source_sha256": "df9160b42e9b0cddbe42c82bfc41ef0dc3e61cfa2b278c9bc9037aac6d6e2276",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: malformed-json.sic:32:29: C1-R008: OMEN: invalid_json\n"
+    ]
+  },
+  {
+    "id": "malformed-source",
+    "source_sha256": "cbc7b1490bd886848eb47bede86943572f9931de80bbfc64e2196200dd69d116",
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: malformed-source.sic:28:6: C1-P004: expected CEASE WORK\n"
+    ]
+  }
+]

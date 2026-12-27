@@ -1,0 +1,19 @@
+=== RUN   TestFleetE1aBudget
+    fleet_e1a_qualification_test.go:142: FROZEN_COST normal exact=844 rejected_prefixes=844
+    fleet_e1a_qualification_test.go:142: FROZEN_COST changed-reserve-30000 exact=844 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST empty exact=188 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST cap-equality exact=303 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST cap-above exact=297 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST cap-above-with-incomplete-evidence exact=287 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST reserve-equality exact=303 rejected_prefixes=303
+    fleet_e1a_qualification_test.go:142: FROZEN_COST one-cent-below-reserve exact=307 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST ordered-conflict exact=422 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST ordered-conflict-reversed exact=422 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST upper-bound-exact exact=422 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST zero-budget-reserve exact=307 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST row-budget-exact exact=402 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST max-128-rows exact=14908 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:144: BUDGET_PREFIX_REFUSALS=1207
+--- PASS: TestFleetE1aBudget (0.44s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.445s

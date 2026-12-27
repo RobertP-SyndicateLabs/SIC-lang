@@ -1,0 +1,5 @@
+go version go1.26.4 linux/amd64
+Linux x86_64
+e8c118f2e8ffba2c1f664214bd94b00d08883cb2
+f78f1296a194f6fb205e61b4d47adcc7d8680825
+?? compiler/fleet_e1a_qualification_test.go

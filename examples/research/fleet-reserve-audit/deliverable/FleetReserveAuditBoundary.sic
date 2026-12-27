@@ -1,0 +1,132 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL FleetReserveAudit.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK ClassifyRequest
+    WITH SIGIL remaining AS INTEGER,
+         SIGIL reserve AS INTEGER,
+         SIGIL cap AS INTEGER,
+         SIGIL amount AS INTEGER,
+         SIGIL evidenceComplete AS TRUTH
+    MUST YIELD TEXT:
+
+    DISCERN NOT evidenceComplete:
+        BESTOW "DEFER_EVIDENCE"
+    CEASE DISCERN
+
+    DISCERN amount IS GREATER THAN cap:
+        BESTOW "REFUSE_LIMIT"
+    CEASE DISCERN
+
+    DISCERN remaining - amount IS LESS THAN reserve:
+        BESTOW "REFUSE_RESERVE"
+    CEASE DISCERN
+
+    BESTOW "SIMULATED_ELIGIBLE"
+CEASE WORK.
+
+WORK MAIN:
+
+    SIGIL input AS CODEX BE MANIFEST "{\"budget_cents\":100000,\"reserve_cents\":20000,\"request_cap_cents\":80000,\"row_allowance\":128,\"requests\":[{\"id\":1,\"amount_cents\":80000,\"evidence_complete\":true}]}" AS JSON TO YIELD CODEX
+    SIGIL rowCount AS INTEGER BE 1
+
+    SIGIL budget BE EXTRACT "budget_cents" FROM input TO YIELD INTEGER
+    SIGIL reserve BE EXTRACT "reserve_cents" FROM input TO YIELD INTEGER
+    SIGIL cap BE EXTRACT "request_cap_cents" FROM input TO YIELD INTEGER
+    SIGIL allowance BE EXTRACT "row_allowance" FROM input TO YIELD INTEGER
+    SIGIL requests BE EXTRACT "requests" FROM input TO YIELD LITANY
+
+    DISCERN budget < 0 OR budget > 1000000000000:
+        RAISE OMEN "policy_range"
+    CEASE DISCERN
+    DISCERN reserve < 0 OR reserve > budget:
+        RAISE OMEN "policy_range"
+    CEASE DISCERN
+    DISCERN cap < 1 OR cap > 1000000000000:
+        RAISE OMEN "policy_range"
+    CEASE DISCERN
+    DISCERN allowance < 0 OR allowance > 128:
+        RAISE OMEN "policy_range"
+    CEASE DISCERN
+    DISCERN rowCount < 0 OR rowCount > 128:
+        RAISE OMEN "row_count_range"
+    CEASE DISCERN
+
+    SIGIL remaining BE budget
+    SIGIL rowsLeft BE allowance
+    SIGIL processed BE 0
+    SIGIL eligible BE 0
+    SIGIL deferred BE 0
+    SIGIL limitRefused BE 0
+    SIGIL reserveRefused BE 0
+    SIGIL totalDebit BE 0
+
+    SIGIL packet BE "FRA1|SIMULATED|" + TEXT(budget) + "|" + TEXT(reserve) + "|" + TEXT(cap) + "|" + TEXT(allowance) + "|" + TEXT(rowCount)
+
+    REPEAT WHILE processed IS LESS THAN rowCount:
+        DISCERN rowsLeft EQUALS 0:
+            RAISE OMEN "row_work_budget"
+        CEASE DISCERN
+
+        rowsLeft BECOMES rowsLeft - 1
+        SIGIL row BE EXTRACT processed FROM requests TO YIELD CODEX
+        SIGIL id BE EXTRACT "id" FROM row TO YIELD INTEGER
+        SIGIL amount BE EXTRACT "amount_cents" FROM row TO YIELD INTEGER
+        SIGIL evidenceComplete BE EXTRACT "evidence_complete" FROM row TO YIELD TRUTH
+
+        DISCERN id DOES NOT EQUAL processed + 1:
+            RAISE OMEN "row_id"
+        CEASE DISCERN
+        DISCERN amount < 1 OR amount > 1000000000000:
+            RAISE OMEN "row_range"
+        CEASE DISCERN
+
+        SUMMON WORK ClassifyRequest
+            WITH SIGIL remaining, SIGIL reserve, SIGIL cap, SIGIL amount, SIGIL evidenceComplete
+            TO YIELD SIGIL reason
+
+        DISCERN reason EQUALS "SIMULATED_ELIGIBLE":
+            remaining BECOMES remaining - amount
+            totalDebit BECOMES totalDebit + amount
+            eligible BECOMES eligible + 1
+        OTHERWISE:
+            DISCERN reason EQUALS "DEFER_EVIDENCE":
+                deferred BECOMES deferred + 1
+            OTHERWISE:
+                DISCERN reason EQUALS "REFUSE_LIMIT":
+                    limitRefused BECOMES limitRefused + 1
+                OTHERWISE:
+                    DISCERN reason EQUALS "REFUSE_RESERVE":
+                        reserveRefused BECOMES reserveRefused + 1
+                    OTHERWISE:
+                        RAISE OMEN "audit_invariant"
+                    CEASE DISCERN
+                CEASE DISCERN
+            CEASE DISCERN
+        CEASE DISCERN
+
+        SIGIL evidenceText BE "FALSE"
+        DISCERN evidenceComplete:
+            evidenceText BECOMES "TRUE"
+        CEASE DISCERN
+
+        packet BECOMES packet + "\nROW|" + TEXT(id) + "|" + TEXT(amount) + "|" + evidenceText + "|" + reason + "|" + TEXT(remaining)
+        processed BECOMES processed + 1
+    CEASE REPEAT
+
+    DISCERN processed DOES NOT EQUAL rowCount OR eligible + deferred + limitRefused + reserveRefused DOES NOT EQUAL processed:
+        RAISE OMEN "audit_invariant"
+    CEASE DISCERN
+    DISCERN totalDebit DOES NOT EQUAL budget - remaining OR remaining < reserve OR remaining > budget:
+        RAISE OMEN "audit_invariant"
+    CEASE DISCERN
+
+    packet BECOMES packet + "\nSUMMARY|" + TEXT(processed) + "|" + TEXT(eligible) + "|" + TEXT(deferred) + "|" + TEXT(limitRefused) + "|" + TEXT(reserveRefused) + "|" + TEXT(totalDebit) + "|" + TEXT(remaining) + "\nEND"
+    DISCERN LENGTH(packet) + 1 IS GREATER THAN 32768:
+        RAISE OMEN "audit_invariant"
+    CEASE DISCERN
+
+    SAY: packet
+CEASE WORK.

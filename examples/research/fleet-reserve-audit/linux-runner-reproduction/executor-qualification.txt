@@ -1,0 +1,29 @@
+=== RUN   TestFleetE1aBudget
+    fleet_e1a_qualification_test.go:142: FROZEN_COST normal exact=844 rejected_prefixes=844
+    fleet_e1a_qualification_test.go:142: FROZEN_COST changed-reserve-30000 exact=844 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST empty exact=188 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST cap-equality exact=303 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST cap-above exact=297 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST cap-above-with-incomplete-evidence exact=287 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST reserve-equality exact=303 rejected_prefixes=303
+    fleet_e1a_qualification_test.go:142: FROZEN_COST one-cent-below-reserve exact=307 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST ordered-conflict exact=422 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST ordered-conflict-reversed exact=422 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST upper-bound-exact exact=422 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST zero-budget-reserve exact=307 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST row-budget-exact exact=402 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:142: FROZEN_COST max-128-rows exact=14908 rejected_prefixes=5
+    fleet_e1a_qualification_test.go:144: BUDGET_PREFIX_REFUSALS=1207
+--- PASS: TestFleetE1aBudget (0.51s)
+=== RUN   TestFleetE1aCancellationPrefixes
+    fleet_e1a_qualification_test.go:234: CANCELLATION_PREFIXES=1720 COINCIDENT_CHARGE_BOUNDARIES=844 POST_PUBLICATION=0
+--- PASS: TestFleetE1aCancellationPrefixes (1.10s)
+=== RUN   TestFleetE1aWriterAndConcurrent
+    fleet_e1a_qualification_test.go:247: WRITER_FAILURE normal.sic:131:5: C1-R007: fleet injected writer failure calls=1 partial_bytes="FRA"
+    fleet_e1a_qualification_test.go:269: CONCURRENT_INDEPENDENT_INVOCATIONS=64
+--- PASS: TestFleetE1aWriterAndConcurrent (0.03s)
+=== RUN   TestFleetE1aRealCancellation
+    fleet_e1a_qualification_test.go:310: REAL_ASYNCHRONOUS_CANCELLATION=8
+--- PASS: TestFleetE1aRealCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.645s

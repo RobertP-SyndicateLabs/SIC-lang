@@ -1,0 +1,58 @@
+[
+  {
+    "id": "normal",
+    "file": "FleetReserveAudit.sic",
+    "expected": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|6\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\nROW|2|12000|FALSE|DEFER_EVIDENCE|70000\nROW|3|60000|TRUE|REFUSE_LIMIT|70000\nROW|4|50000|TRUE|SIMULATED_ELIGIBLE|20000\nROW|5|1|TRUE|REFUSE_RESERVE|20000\nROW|6|1|FALSE|DEFER_EVIDENCE|20000\nSUMMARY|6|2|2|1|1|80000|20000\nEND\n",
+      ""
+    ],
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|20000|50000|128|6\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\nROW|2|12000|FALSE|DEFER_EVIDENCE|70000\nROW|3|60000|TRUE|REFUSE_LIMIT|70000\nROW|4|50000|TRUE|SIMULATED_ELIGIBLE|20000\nROW|5|1|TRUE|REFUSE_RESERVE|20000\nROW|6|1|FALSE|DEFER_EVIDENCE|20000\nSUMMARY|6|2|2|1|1|80000|20000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "reserve-equality",
+    "file": "FleetReserveAuditBoundary.sic",
+    "expected": [
+      0,
+      "FRA1|SIMULATED|100000|20000|80000|128|1\nROW|1|80000|TRUE|SIMULATED_ELIGIBLE|20000\nSUMMARY|1|1|0|0|0|80000|20000\nEND\n",
+      ""
+    ],
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|20000|80000|128|1\nROW|1|80000|TRUE|SIMULATED_ELIGIBLE|20000\nSUMMARY|1|1|0|0|0|80000|20000\nEND\n",
+      ""
+    ]
+  },
+  {
+    "id": "late-invalid-zero-amount",
+    "file": "FleetReserveAuditLateInvalid.sic",
+    "expected": [
+      1,
+      "",
+      "[SIC] runtime error: FleetReserveAuditLateInvalid.sic:83:13: C1-R008: OMEN: row_range\n"
+    ],
+    "actual": [
+      1,
+      "",
+      "[SIC] runtime error: FleetReserveAuditLateInvalid.sic:83:13: C1-R008: OMEN: row_range\n"
+    ]
+  },
+  {
+    "id": "changed-reserve-30000",
+    "file": "direct-reserve-edit.sic",
+    "expected": [
+      0,
+      "FRA1|SIMULATED|100000|30000|50000|128|6\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\nROW|2|12000|FALSE|DEFER_EVIDENCE|70000\nROW|3|60000|TRUE|REFUSE_LIMIT|70000\nROW|4|50000|TRUE|REFUSE_RESERVE|70000\nROW|5|1|TRUE|SIMULATED_ELIGIBLE|69999\nROW|6|1|FALSE|DEFER_EVIDENCE|69999\nSUMMARY|6|2|2|1|1|30001|69999\nEND\n",
+      ""
+    ],
+    "actual": [
+      0,
+      "FRA1|SIMULATED|100000|30000|50000|128|6\nROW|1|30000|TRUE|SIMULATED_ELIGIBLE|70000\nROW|2|12000|FALSE|DEFER_EVIDENCE|70000\nROW|3|60000|TRUE|REFUSE_LIMIT|70000\nROW|4|50000|TRUE|REFUSE_RESERVE|70000\nROW|5|1|TRUE|SIMULATED_ELIGIBLE|69999\nROW|6|1|FALSE|DEFER_EVIDENCE|69999\nSUMMARY|6|2|2|1|1|30001|69999\nEND\n",
+      ""
+    ]
+  }
+]
