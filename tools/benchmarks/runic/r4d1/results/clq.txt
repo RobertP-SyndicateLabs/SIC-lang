@@ -1,0 +1,9 @@
+=== RUN   TestR4C4CLQ
+    r4c_trace_test.go:219: CLQ_ARCHIVE 6157 matches against pinned oracle for each of four routes
+--- PASS: TestR4C4CLQ (10.69s)
+=== RUN   TestR4D1CLQ
+    r4c_trace_test.go:310: REUSE_CLQ_ARCHIVE 6157 matches using pinned registry lease
+--- PASS: TestR4D1CLQ (3.37s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	14.070s
+R4D1_GATE_PASS

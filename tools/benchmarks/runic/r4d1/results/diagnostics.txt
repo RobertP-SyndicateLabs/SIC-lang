@@ -1,0 +1,2 @@
+SCRATCH_DIAGNOSTIC_RECONCILIATION: 53 identical identities/families; exactly three additional C1-R018 source reference; meanings and recovery rules unchanged
+R4D1_GATE_PASS

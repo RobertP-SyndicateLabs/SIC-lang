@@ -1,0 +1,13 @@
+shape,plans,lane,trials,held_delta_bytes,released_delta_bytes,entry_count,key_bytes
+counter,31,lease,3,224024,4184,31,10912
+counter,31,prepared-D,3,207944,-760,0,0
+counter,64,lease,3,462240,8792,64,22528
+counter,64,prepared-D,3,429168,-760,0,0
+dense,31,lease,3,612664,3960,31,17577
+dense,31,prepared-D,3,589864,-984,0,0
+dense,64,lease,3,1264832,8568,64,36288
+dense,64,prepared-D,3,1217648,-984,0,0
+nested,31,lease,3,635416,3896,31,18755
+nested,31,prepared-D,3,610696,-1048,0,0
+nested,64,lease,3,1311856,8504,64,38720
+nested,64,prepared-D,3,1260072,-1048,0,0

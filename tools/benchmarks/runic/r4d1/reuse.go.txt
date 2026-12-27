@@ -1,0 +1,227 @@
+package compiler
+
+import (
+	"context"
+	"crypto/sha256"
+	"errors"
+	"slices"
+	"strings"
+	"sync"
+)
+
+// Scoped explicit research registry; limits are logical owned key bytes,
+// live admissions (including revoked-pinned ones) and active invocations,
+// not a process RSS or peak-heap guarantee. No automatic route selection.
+const (
+	r4d1MaxEntries   = 64
+	r4d1MaxKey       = 1 << 20
+	r4d1MaxTotalKeys = 4 << 20
+	r4d1MaxActive    = 128
+)
+
+var (
+	r4d1ErrScope      = errors.New("R4d1 invalid reuse scope")
+	r4d1ErrCapacity   = errors.New("R4d1 explicit reuse capacity")
+	r4d1ErrIdentity   = errors.New("R4d1 prepared identity mismatch")
+	r4d1ErrDuplicate  = errors.New("R4d1 identity already admitted; use explicit lookup")
+	r4d1ErrMiss       = errors.New("R4d1 no matching prepared identity")
+	r4d1ErrStale      = errors.New("R4d1 stale or foreign handle")
+	r4d1ErrGeneration = errors.New("R4d1 generation exhausted")
+)
+
+type r4d1Identity struct {
+	source, file, work string
+	domain             []fcRange
+}
+type r4d1Entry struct {
+	id            r4d1Identity
+	digest        [32]byte
+	plan          *RunicPreview
+	generation    uint64
+	bytes, active int
+	revoked       bool
+}
+type r4d1Registry struct {
+	mu                                    sync.Mutex
+	self                                  *r4d1Registry
+	entries                               []r4d1Entry
+	bytes, byteLimit, active, activeLimit int
+}
+type r4d1Handle struct {
+	owner      *r4d1Registry
+	slot       int
+	generation uint64
+}
+
+func r4d1New(entries, bytes, active int) (*r4d1Registry, error) {
+	if entries < 1 || entries > r4d1MaxEntries || bytes < 1 || bytes > r4d1MaxTotalKeys || active < 1 || active > r4d1MaxActive {
+		return nil, r4d1ErrCapacity
+	}
+	r := &r4d1Registry{entries: make([]r4d1Entry, entries), byteLimit: bytes, activeLimit: active}
+	r.self = r
+	return r, nil
+}
+func r4d1KeyBytes(id r4d1Identity) (int, error) {
+	if len(id.source) > r4d1MaxKey || len(id.file) > r4d1MaxKey || len(id.work) > r4d1MaxKey || len(id.domain) > r3bMaxSlots {
+		return 0, r4d1ErrCapacity
+	}
+	n := len(id.source) + len(id.file) + len(id.work) + 24*len(id.domain)
+	if n > r4d1MaxKey {
+		return 0, r4d1ErrCapacity
+	}
+	return n, nil
+}
+func (r *r4d1Registry) valid() bool { return r != nil && r.self == r }
+func r4d1Match(e *r4d1Entry, id r4d1Identity, digest [32]byte) bool {
+	// Digest is only a prefilter; check exact source bytes, identity and domain.
+	return e.plan != nil && !e.revoked && e.digest == digest &&
+		e.id.source == id.source && e.id.file == id.file && e.id.work == id.work && slices.Equal(e.id.domain, id.domain)
+}
+func (r *r4d1Registry) lookup(id r4d1Identity) (r4d1Handle, error) {
+	if !r.valid() {
+		return r4d1Handle{}, r4d1ErrScope
+	}
+	if _, e := r4d1KeyBytes(id); e != nil {
+		return r4d1Handle{}, e
+	}
+	d := sha256.Sum256([]byte(id.source))
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i := range r.entries {
+		e := &r.entries[i]
+		if r4d1Match(e, id, d) {
+			return r4d1Handle{r, i, e.generation}, nil
+		}
+	}
+	return r4d1Handle{}, r4d1ErrMiss
+}
+
+// Explicit new admission, duplicate refuses; lookup never admits.
+// Serial preparation visible only after frozen complete R4c4 admission.
+func (r *r4d1Registry) register(id r4d1Identity) (r4d1Handle, error) {
+	if !r.valid() {
+		return r4d1Handle{}, r4d1ErrScope
+	}
+	n, err := r4d1KeyBytes(id)
+	if err != nil {
+		return r4d1Handle{}, err
+	}
+	digest := sha256.Sum256([]byte(id.source))
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	free := -1
+	exhausted := false
+	for i := range r.entries {
+		e := &r.entries[i]
+		if r4d1Match(e, id, digest) {
+			return r4d1Handle{}, r4d1ErrDuplicate
+		}
+		if e.plan == nil {
+			if e.generation == ^uint64(0) {
+				exhausted = true
+			} else if free < 0 {
+				free = i
+			}
+		}
+	}
+	if n > r.byteLimit-r.bytes {
+		return r4d1Handle{}, r4d1ErrCapacity
+	}
+	if free < 0 {
+		if exhausted {
+			return r4d1Handle{}, r4d1ErrGeneration
+		}
+		return r4d1Handle{}, r4d1ErrCapacity
+	}
+	own := r4d1Identity{strings.Clone(id.source), strings.Clone(id.file), strings.Clone(id.work), slices.Clone(id.domain)}
+	p, _, err := r4c4Prepare(own.source, own.file, own.work, own.domain)
+	if err != nil {
+		return r4d1Handle{}, err
+	}
+	if p == nil || p.plan == nil || p.plan.stream.Source != digest || p.plan.stream.Work != own.work || p.name != own.file {
+		return r4d1Handle{}, r4d1ErrIdentity
+	}
+	if v := p.plan.r3c2Conditional; v != nil {
+		if v.plan == nil || v.plan.stream.Source != digest || v.plan.stream.Work != own.work || len(v.bounds) != len(own.domain) {
+			return r4d1Handle{}, r4d1ErrIdentity
+		}
+		for i, d := range own.domain {
+			if !d.valid() || !d.finite() || v.bounds[i].lo != d.Lo || v.bounds[i].hi != d.Hi {
+				return r4d1Handle{}, r4d1ErrIdentity
+			}
+		}
+	}
+	e := &r.entries[free]
+	gen := e.generation + 1
+	*e = r4d1Entry{id: own, digest: digest, plan: p, generation: gen, bytes: n}
+	r.bytes += n
+	return r4d1Handle{r, free, gen}, nil
+}
+
+// Pin is the lease linearization point. Revocation refuses new leases;
+// already pinned invocation may complete or refuse under its own context.
+// Retain occupied slot and byte charge until last release.
+func (r *r4d1Registry) pin(h r4d1Handle) (*RunicPreview, error) {
+	if !r.valid() {
+		return nil, r4d1ErrScope
+	}
+	if h.owner != r || h.slot < 0 || h.slot >= len(r.entries) || h.generation == 0 {
+		return nil, r4d1ErrStale
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	e := &r.entries[h.slot]
+	if e.plan == nil || e.revoked || e.generation != h.generation {
+		return nil, r4d1ErrStale
+	}
+	if r.active >= r.activeLimit {
+		return nil, r4d1ErrCapacity
+	}
+	r.active++
+	e.active++
+	return e.plan, nil
+}
+func (r *r4d1Registry) clear(e *r4d1Entry) {
+	r.bytes -= e.bytes
+	*e = r4d1Entry{generation: e.generation}
+}
+func (r *r4d1Registry) release(h r4d1Handle) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	e := &r.entries[h.slot]
+	if e.generation != h.generation || e.plan == nil || e.active < 1 {
+		panic("R4d1 invalid release")
+	}
+	e.active--
+	r.active--
+	if e.revoked && e.active == 0 {
+		r.clear(e)
+	}
+}
+func (r *r4d1Registry) invalidate(h r4d1Handle) error {
+	if !r.valid() {
+		return r4d1ErrScope
+	}
+	if h.owner != r || h.slot < 0 || h.slot >= len(r.entries) || h.generation == 0 {
+		return r4d1ErrStale
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	e := &r.entries[h.slot]
+	if e.plan == nil || e.revoked || e.generation != h.generation {
+		return r4d1ErrStale
+	}
+	e.revoked = true
+	if e.active == 0 {
+		r.clear(e)
+	}
+	return nil
+}
+func (r *r4d1Registry) invoke(h r4d1Handle, ctx context.Context, args []string, budget int) (string, error) {
+	p, e := r.pin(h)
+	if e != nil {
+		return "", e
+	}
+	defer r.release(h)
+	return p.invoke(ctx, args, budget)
+}

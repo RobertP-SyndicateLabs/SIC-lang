@@ -1,0 +1,7 @@
+=== RUN   TestR4D1Identity
+    r4d1_qualification_test.go:145: identity alias <nil>
+--- FAIL: TestR4D1Identity (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s
+FAIL
+R4D1_NEGATIVE_CAUGHT

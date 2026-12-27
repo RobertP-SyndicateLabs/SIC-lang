@@ -1,0 +1,26 @@
+=== RUN   TestR4D1Identity
+--- FAIL: TestR4D1Identity (0.00s)
+panic: R4d1 invalid release [recovered, repanicked]
+
+goroutine 20 [running]:
+testing.tRunner.func1.2({0x9d58e0, 0xb00eb0})
+	<GO_TOOLCHAIN>/src/testing/testing.go:1974 +0x232
+testing.tRunner.func1()
+	<GO_TOOLCHAIN>/src/testing/testing.go:1977 +0x349
+panic({0x9d58e0?, 0xb00eb0?})
+	<GO_TOOLCHAIN>/src/runtime/panic.go:860 +0x13a
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r4d1Registry).release(0x1f52217d4120?, {0x1f52217d6230?, 0x1f52217d6230?, 0x0?})
+	<R4D1_SCRATCH>/compiler/r4d1_reuse_test.go:193 +0x1a9
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*r4d1Registry).invoke(0x1f52217d6230, {0x1f52217d6230?, 0xf58080?, 0x2?}, {0xb08938, 0x1f522179d020}, {0x1f5221821620, 0x2, 0x2}, 0x3e8)
+	<R4D1_SCRATCH>/compiler/r4d1_reuse_test.go:226 +0x16c
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.TestR4D1Identity.func2(0x1f52217d6230, {0x1f52217d6230?, 0xa96d5d?, 0x19?})
+	<R4D1_SCRATCH>/compiler/r4d1_qualification_test.go:126 +0x136
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.TestR4D1Identity(0x1f52217ce488)
+	<R4D1_SCRATCH>/compiler/r4d1_qualification_test.go:164 +0xc27
+testing.tRunner(0x1f52217ce488, 0xaf7e98)
+	<GO_TOOLCHAIN>/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	<GO_TOOLCHAIN>/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.007s
+FAIL
+R4D1_NEGATIVE_CAUGHT

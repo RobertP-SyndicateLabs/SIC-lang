@@ -1,0 +1,443 @@
+package compiler
+
+import (
+	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+	"math"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+func r4d1TestKey(src string, d []fcRange) r4d1Identity {
+	return r4d1Identity{src, previewFile, "Compute", d}
+}
+func r4d1TestRegistry(t testing.TB, n, b, a int) *r4d1Registry {
+	r, e := r4d1New(n, b, a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return r
+}
+func r4d1TestRegister(t testing.TB, r *r4d1Registry, id r4d1Identity) r4d1Handle {
+	h, e := r.register(id)
+	if e != nil {
+		t.Fatal(e)
+	}
+	q, e := r.lookup(id)
+	if e != nil || q != h {
+		t.Fatal("lookup/register", q, e)
+	}
+	return q
+}
+func r4d1TestPlan(t testing.TB, r *r4d1Registry, h r4d1Handle) *RunicPreview {
+	p, e := r.pin(h)
+	if e != nil {
+		t.Fatal(e)
+	}
+	r.release(h)
+	return p
+}
+func r4d1Corpus(t testing.TB, src string, d []fcRange) (*r4d1Registry, r4d1Handle) {
+	r := r4d1TestRegistry(t, 1, r4d1MaxKey, 4)
+	return r, r4d1TestRegister(t, r, r4d1TestKey(src, d))
+}
+func r4d1Fingerprint(t testing.TB, r *r4d1Registry, h r4d1Handle, base *RunicPreview, w *canonical.Undertaking, args []string, budget, at int) previewFingerprint {
+	t.Helper()
+	ref := previewRun(base.plan, w, args, budget, at, false)
+	p, e := r.pin(h)
+	if e != nil {
+		t.Fatal(e)
+	}
+	actual := previewRun(p.plan, p.plan.work, args, budget, at, true)
+	r.release(h)
+	if actual != ref {
+		t.Fatalf("reuse fingerprint budget=%d cutoff=%d ref=%+v actual=%+v", budget, at, ref, actual)
+	}
+	ctx := &previewPoll{Context: context.Background(), at: at}
+	v, e := r.invoke(h, ctx, args, budget)
+	if v != ref.value || r3bError(e) != ref.err || ctx.n != ref.polls || ref.output != "" {
+		t.Fatalf("reuse API got %q %v polls=%d expected %+v", v, e, ctx.n, ref)
+	}
+	return ref
+}
+func r4d1Prefixes(t testing.TB, r *r4d1Registry, h r4d1Handle, base *RunicPreview, w *canonical.Undertaking, args []string, budget int) (int, previewFingerprint) {
+	f := r4d1Fingerprint(t, r, h, base, w, args, budget, 0)
+	n := 1
+	for i := 0; i <= f.steps; i++ {
+		r4d1Fingerprint(t, r, h, base, w, args, i, 0)
+		n++
+	}
+	for i := 1; i <= f.polls+1; i++ {
+		r4d1Fingerprint(t, r, h, base, w, args, budget, i)
+		r4d1Fingerprint(t, r, h, base, w, args, 1, i)
+		n += 2
+	}
+	return n, f
+}
+func TestR4D1Historical(t *testing.T) {
+	count := 0
+	for _, v := range r3bFixtures() {
+		base := r3c1Base(t, v.source)
+		r, h := r4d1Corpus(t, v.source, r3c2Domain())
+		w := previewReference(t, v.source)
+		for _, args := range [][]string{{"2", "0"}, {"2", "3"}, {"10001", "0"}} {
+			budget := 1000
+			if v.name == "empty" {
+				budget = 64
+			}
+			n, _ := r4d1Prefixes(t, r, h, base, w, args, budget)
+			count += n
+		}
+		if e := r.invalidate(h); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if count != 28945 {
+		t.Fatal(count)
+	}
+	t.Logf("REUSE_HISTORICAL prefix/API=%d", count)
+}
+func TestR4D1Identity(t *testing.T) {
+	ctx := context.Background()
+	src := r1Source("BESTOW -(a * 3 - 7) + b")
+	id := r4d1TestKey(src, r3c2Domain())
+	r := r4d1TestRegistry(t, 4, r4d1MaxKey, 4)
+	h := r4d1TestRegister(t, r, id)
+	if _, e := r.register(id); !errors.Is(e, r4d1ErrDuplicate) {
+		t.Fatal("duplicate", e)
+	}
+	checks := 0
+	miss := func(k r4d1Identity) {
+		t.Helper()
+		if _, e := r.lookup(k); !errors.Is(e, r4d1ErrMiss) {
+			t.Fatal("identity alias", e)
+		}
+		checks++
+	}
+	stale := func(q *r4d1Registry, g r4d1Handle) {
+		t.Helper()
+		c := &previewPoll{Context: ctx, at: 1}
+		if v, e := q.invoke(g, c, []string{"3", "1"}, 1000); v != "" || !errors.Is(e, r4d1ErrStale) || c.n != 0 {
+			t.Fatal("stale invoked", v, e, c.n)
+		}
+		checks++
+	}
+	edited := id
+	edited.source = strings.Replace(id.source, "- 7", "- 8", 1)
+	if edited.source == src {
+		t.Fatal("bad edit")
+	}
+	miss(edited)
+	file := id
+	file.file = "other-α.sic"
+	miss(file)
+	work := id
+	work.work = "Other"
+	miss(work)
+	saved := r.entries[h.slot].digest
+	r.entries[h.slot].digest = sha256.Sum256([]byte(edited.source))
+	miss(edited)
+	r.entries[h.slot].digest = saved
+	altered := id
+	altered.domain = append([]fcRange(nil), id.domain...)
+	altered.domain[0] = fcPoint(999)
+	miss(altered)
+	nilDomain := id
+	nilDomain.domain = nil
+	miss(nilDomain)
+	unknown := id
+	unknown.domain = []fcRange{fcTop(), fcTop()}
+	miss(unknown)
+	foreign := r4d1TestRegistry(t, 1, r4d1MaxKey, 1)
+	other := r4d1TestRegister(t, foreign, id)
+	stale(foreign, h)
+	stale(r, other)
+	stale(r, r4d1Handle{})
+	stale(r, r4d1Handle{r, -1, 1})
+	stale(r, r4d1Handle{r, 999, 1})
+	stale(r, r4d1Handle{r, h.slot, h.generation + 1})
+	id.domain[0] = fcPoint(999)
+	miss(id)
+	original := r4d1TestKey(src, r3c2Domain())
+	if q, e := r.lookup(original); q != h || e != nil {
+		t.Fatal("owner key", q, e)
+	}
+	if v, e := r.invoke(h, ctx, []string{"3", "1"}, 1000); v != "-1" || e != nil {
+		t.Fatal("owner proof", v, e)
+	}
+	if p := r4d1TestPlan(t, r, h); p.plan.r3c2Conditional == nil || !p.plan.r3c2Conditional.eligible(r3c2Typed(t, []string{"3", "1"})) {
+		t.Fatal("owned guard")
+	}
+	u := r4d1TestRegister(t, r, unknown)
+	if p := r4d1TestPlan(t, r, u); p.plan.r3c2Conditional != nil {
+		t.Fatal("unknown authority")
+	}
+	args := []string{"9223372036854775808", "1"}
+	base := r3c1Base(t, src)
+	ref := previewRun(base.plan, previewReference(t, src), args, 1000, 0, false)
+	for _, q := range []r4d1Handle{u, h} {
+		if v, e := r.invoke(q, ctx, args, 1000); v != ref.value || e != nil {
+			t.Fatal("fallback", v, e, ref)
+		}
+	}
+	edit := r4d1TestRegister(t, r, edited)
+	if v, e := r.invoke(edit, ctx, []string{"3", "1"}, 1000); v != "0" || e != nil {
+		t.Fatal("changed source", v, e)
+	}
+	f := r4d1TestRegister(t, r, file)
+	if r4d1TestPlan(t, r, f).name != file.file {
+		t.Fatal("source identity")
+	}
+	v, e := r.invoke(f, ctx, []string{"3", "1"}, 0)
+	var ce *CanonicalRuntimeError
+	if v != "" || !errors.As(e, &ce) || ce.Source != file.file {
+		t.Fatal("file-specific refusal", v, e)
+	}
+	if _, e = r.register(altered); !errors.Is(e, r4d1ErrCapacity) {
+		t.Fatal("full", e)
+	}
+	if e = r.invalidate(h); e != nil {
+		t.Fatal(e)
+	}
+	miss(original)
+	stale(r, h)
+	h2 := r4d1TestRegister(t, r, original)
+	if h2.slot != h.slot || h2.generation <= h.generation {
+		t.Fatal("ABA", h, h2)
+	}
+	stale(r, h)
+	if e = r.invalidate(h); !errors.Is(e, r4d1ErrStale) {
+		t.Fatal("stale invalidation", e)
+	}
+	if v, e = r.invoke(h2, ctx, []string{"3", "1"}, 1000); v != "-1" || e != nil {
+		t.Fatal("new unaffected", v, e)
+	}
+	if e = r.invalidate(h2); e != nil {
+		t.Fatal(e)
+	}
+	r.entries[h2.slot].generation = ^uint64(0)
+	if _, e = r.register(original); !errors.Is(e, r4d1ErrGeneration) {
+		t.Fatal("wrap", e)
+	}
+	limited := r4d1TestRegistry(t, 1, 1, 1)
+	if _, e = limited.register(original); !errors.Is(e, r4d1ErrCapacity) || limited.bytes != 0 {
+		t.Fatal("byte cap", e)
+	}
+	empty := r4d1TestRegistry(t, 1, r4d1MaxKey, 1)
+	bad := r4d1TestKey("not SIC", r3c2Domain())
+	_, _, want := r4c4Prepare(bad.source, bad.file, bad.work, bad.domain)
+	if q, e := empty.register(bad); q.owner != nil || e == nil || want == nil || e.Error() != want.Error() || empty.bytes != 0 || empty.entries[0].generation != 0 {
+		t.Fatal("admission refusal", q, e, want)
+	}
+	for _, badargs := range [][]string{nil, {"1"}, {"1", "bad"}, {"1.0", "2"}, {"1", "1", "1"}} {
+		for _, cut := range []int{0, 1, 2} {
+			c := &previewPoll{Context: ctx, at: cut}
+			want, expected := base.invoke(c, badargs, 1000)
+			x := &previewPoll{Context: ctx, at: cut}
+			got, err := r.invoke(u, x, badargs, 1000)
+			if got != want || fmt.Sprint(err) != fmt.Sprint(expected) || x.n != c.n {
+				t.Fatal("invalid argument parity", badargs, cut, got, err, expected)
+			}
+		}
+	}
+	t.Logf("IDENTITY exact-source/domain/hash-collision/foreign/stale controls=%d; duplicate, capacity, fallback, admission refusal and diagnostic checks", checks)
+}
+func TestR4D1NoProofIdentities(t *testing.T) {
+	src := r1Source("BESTOW a + b")
+	r := r4d1TestRegistry(t, 5, r4d1MaxKey, 4)
+	for i, d := range [][]fcRange{nil, {fcTop(), fcTop()}, {{}, {}}, {fcPoint(math.MaxInt64), fcPoint(1)}, r3c2Domain()} {
+		id := r4d1TestKey(src, d)
+		if _, e := r.lookup(id); !errors.Is(e, r4d1ErrMiss) {
+			t.Fatal("domain alias", i, e)
+		}
+		h := r4d1TestRegister(t, r, id)
+		p := r4d1TestPlan(t, r, h)
+		if (i == 0 || i == 1 || i == 3) && p.plan.r3c2Conditional != nil {
+			t.Fatal("unproved domain authority", i)
+		}
+		if (i == 2 || i == 4) && p.plan.r3c2Conditional == nil {
+			t.Fatal("safe finite domain lost", i)
+		}
+		if v, e := r.invoke(h, context.Background(), []string{"3", "1"}, 1000); v != "4" || e != nil {
+			t.Fatal("fallback", i, v, e)
+		}
+	}
+	t.Log("NO_PROOF_IDENTITY nil, unknown, zero point, overflow and broad finite keys distinguished")
+}
+func TestR4D1Work(t *testing.T) {
+	src := r1Header + "BESTOW a + b\nCEASE WORK.\nWORK Other WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:\nBESTOW a - b\n" + r1Main
+	id := r4d1TestKey(src, r3c2Domain())
+	r := r4d1TestRegistry(t, 2, r4d1MaxKey, 4)
+	h := r4d1TestRegister(t, r, id)
+	other := id
+	other.work = "Other"
+	if _, e := r.lookup(other); !errors.Is(e, r4d1ErrMiss) {
+		t.Fatal("WORK alias", e)
+	}
+	j := r4d1TestRegister(t, r, other)
+	for i, q := range []r4d1Handle{h, j} {
+		want := "4"
+		if i == 1 {
+			want = "2"
+		}
+		if v, e := r.invoke(q, context.Background(), []string{"3", "1"}, 1000); v != want || e != nil {
+			t.Fatal("WORK identity", v, e)
+		}
+	}
+	t.Log("WORK_IDENTITY two admitted WORKs in one exact manuscript")
+}
+
+type r4d1BlockingContext struct {
+	context.Context
+	entered, proceed chan struct{}
+	once             sync.Once
+}
+
+func (c *r4d1BlockingContext) Err() error {
+	c.once.Do(func() { close(c.entered); <-c.proceed })
+	return c.Context.Err()
+}
+func TestR4D1Invalidation(t *testing.T) {
+	id := r4d1TestKey(r1Source("BESTOW -(a * 3 - 7) + b"), r3c2Domain())
+	keyBytes, _ := r4d1KeyBytes(id)
+	r := r4d1TestRegistry(t, 2, keyBytes, 1)
+	h := r4d1TestRegister(t, r, id)
+	c := &r4d1BlockingContext{Context: context.Background(), entered: make(chan struct{}), proceed: make(chan struct{})}
+	done := make(chan error, 1)
+	go func() {
+		v, e := r.invoke(h, c, []string{"3", "1"}, 1000)
+		if e != nil || v != "-1" {
+			done <- fmt.Errorf("pinned refused %q %v", v, e)
+		} else {
+			done <- nil
+		}
+	}()
+	select {
+	case <-c.entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("pin not reached")
+	}
+	defer func() {
+		select {
+		case <-c.proceed:
+		default:
+			close(c.proceed)
+		}
+	}()
+	if _, e := r.invoke(h, context.Background(), []string{"3", "1"}, 1000); !errors.Is(e, r4d1ErrCapacity) {
+		t.Fatal("active cap", e)
+	}
+	if e := r.invalidate(h); e != nil {
+		t.Fatal(e)
+	}
+	if r.bytes != keyBytes || r.entries[h.slot].active != 1 {
+		t.Fatal("pinned charge lost")
+	}
+	if _, e := r.lookup(id); !errors.Is(e, r4d1ErrMiss) {
+		t.Fatal("revoked lookup", e)
+	}
+	if _, e := r.invoke(h, context.Background(), []string{"3", "1"}, 1000); !errors.Is(e, r4d1ErrStale) {
+		t.Fatal("revoked pin", e)
+	}
+	if _, e := r.register(id); !errors.Is(e, r4d1ErrCapacity) {
+		t.Fatal("pinned bytes recycled despite spare slot", e)
+	}
+	close(c.proceed)
+	select {
+	case e := <-done:
+		if e != nil {
+			t.Fatal(e)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("completion")
+	}
+	if r.active != 0 || r.bytes != 0 || r.entries[h.slot].plan != nil {
+		t.Fatal("release")
+	}
+	if h2 := r4d1TestRegister(t, r, id); h2 == h {
+		t.Fatal("ABA")
+	}
+	t.Log("INVALIDATION blocked first API poll; already pinned finishes, new pin/lookup refuse, bytes retained until release despite spare slot")
+}
+func TestR4D1Concurrent(t *testing.T) {
+	r := r4d1TestRegistry(t, 1, r4d1MaxKey, 128)
+	id := r4d1TestKey(r1Source("BESTOW -(a * 3 - 7) + b"), r3c2Domain())
+	h := r4d1TestRegister(t, r, id)
+	var wg sync.WaitGroup
+	for i := 0; i < 128; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			a := int64(i - 32)
+			if i%2 == 0 {
+				a += 10001
+			}
+			k, e := r.lookup(id)
+			if e != nil || k != h {
+				t.Errorf("lookup %v", e)
+				return
+			}
+			v, e := r.invoke(k, context.Background(), []string{strconv.FormatInt(a, 10), "1"}, 1000)
+			if e != nil || v != strconv.FormatInt(8-3*a, 10) {
+				t.Errorf("invoke %s %v", v, e)
+			}
+		}(i)
+	}
+	wg.Wait()
+	for i := 0; i < 16; i++ {
+		start := make(chan struct{})
+		old := h
+		for j := 0; j < 8; j++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				v, e := r.invoke(old, context.Background(), []string{"3", "1"}, 1000)
+				if e == nil && v != "-1" || e != nil && !errors.Is(e, r4d1ErrStale) {
+					t.Errorf("stale race %s %v", v, e)
+				}
+			}()
+		}
+		close(start)
+		if e := r.invalidate(old); e != nil {
+			t.Fatal(e)
+		}
+		wg.Wait()
+		h = r4d1TestRegister(t, r, id)
+	}
+	t.Log("CONCURRENT 128 shared lookup/invoke, 128 old-generation calls across 16 invalidation/replacement cycles")
+}
+func TestR4D1Cancel(t *testing.T) {
+	r, h := r4d1Corpus(t, r1Source(r2Counter), r3c2Domain())
+	for _, a := range [][]string{{"0", "10000"}, {"10001", "10000"}} {
+		found := 0
+		for i := 0; i < 12; i++ {
+			ctx, cancel := context.WithCancel(context.Background())
+			done := make(chan struct{})
+			go func() { time.Sleep(50 * time.Microsecond); cancel(); close(done) }()
+			v, e := r.invoke(h, ctx, a, canonicalMaxSteps)
+			<-done
+			var ce *CanonicalRuntimeError
+			if errors.Is(e, context.Canceled) {
+				if v != "" {
+					t.Fatal("canceled publication")
+				}
+				if errors.As(e, &ce) && ce.Code == "C1-R018" {
+					found++
+				}
+			} else if e != nil || v != "10000" {
+				t.Fatal(v, e)
+			}
+		}
+		if found == 0 {
+			t.Fatal("no sourced live cancellation", a)
+		}
+		t.Logf("REUSE_LIVE sourced=%d/12 input=%s", found, a[0])
+	}
+}

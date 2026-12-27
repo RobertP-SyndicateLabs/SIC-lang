@@ -1,0 +1,21 @@
+=== RUN   TestR4D1InvalidateProbe
+PROBE,2,0,0,invalidate-noise,16,772
+PROBE,2,0,1,invalidate,16,621
+PROBE,2,1,0,invalidate,16,641
+PROBE,2,1,1,invalidate-noise,16,1061
+PROBE,2,2,0,invalidate-noise,16,1031
+PROBE,2,2,1,invalidate,16,661
+PROBE,2,3,0,invalidate,16,741
+PROBE,2,3,1,invalidate-noise,16,1392
+PROBE,2,4,0,invalidate-noise,16,4596
+PROBE,2,4,1,invalidate,16,961
+PROBE,2,5,0,invalidate,16,661
+PROBE,2,5,1,invalidate-noise,16,821
+PROBE,2,6,0,invalidate-noise,16,500
+PROBE,2,6,1,invalidate,16,691
+PROBE,2,7,0,invalidate,16,781
+PROBE,2,7,1,invalidate-noise,16,451
+PROBE,2,8,0,invalidate-noise,16,511
+PROBE,2,8,1,invalidate,16,1051
+--- PASS: TestR4D1InvalidateProbe (0.08s)
+PASS

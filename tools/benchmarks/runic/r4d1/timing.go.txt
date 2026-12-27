@@ -1,0 +1,342 @@
+package compiler
+
+import (
+	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"math/big"
+	"os"
+	"runtime"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+var r4d1SinkH r4d1Handle
+var r4d1SinkP *RunicPreview
+var r4d1SinkErr error
+var r4d1Lanes = []string{"fresh-D", "prepared-D", "prepared-D-noise", "lease", "lease-noise", "lookup-each"}
+
+type r4d1Shape struct{ name, body string }
+
+var r4d1Shapes = []r4d1Shape{{"counter", r2Counter}, {"dense", r3c1Dense}, {"nested", r2Nested}, {"wide-out", r2cWide}}
+
+func r4d1Session(t *testing.T) int {
+	n, e := strconv.Atoi(os.Getenv("SIC_R4D1_SESSION"))
+	if e != nil || n < 1 || n > 2 {
+		t.Skip("explicit opt-in")
+	}
+	return n
+}
+func r4d1Args(s r4d1Shape, n int) []string {
+	a := "20"
+	if s.name == "wide-out" {
+		a = new(big.Int).Lsh(big.NewInt(1), 1024).String()
+	}
+	return []string{a, strconv.Itoa(n)}
+}
+func r4d1Expected(t testing.TB, id r4d1Identity, args []string) (string, string) {
+	base := r3c1Base(t, id.source)
+	f := previewRun(base.plan, previewReference(t, id.source), args, canonicalMaxSteps, 0, false)
+	return f.value, f.err
+}
+func r4d1Direct(id r4d1Identity) *RunicPreview {
+	p, _, e := r4c4Prepare(id.source, id.file, id.work, id.domain)
+	if e != nil || p == nil {
+		panic(fmt.Sprintf("admission %v", e))
+	}
+	return p
+}
+func r4d1InvokeOracle(r *r4d1Registry, h r4d1Handle, args []string, want, msg string) {
+	v, e := r.invoke(h, context.Background(), args, canonicalMaxSteps)
+	if v != want || r3bError(e) != msg {
+		panic(fmt.Sprintf("reuse oracle got %s %v want %s %s", v, e, want, msg))
+	}
+}
+func r4d1Row(session int, phase, shape string, n, block, pos int, lane string, f func(*testing.B)) {
+	b := testing.Benchmark(f)
+	fmt.Printf("ROW,%d,%s,%s,%d,%d,%d,%s,%d,%.3f,%d,%d\n", session, phase, shape, n, block, pos, lane, b.N, float64(b.T.Nanoseconds())/float64(b.N), b.AllocedBytesPerOp(), b.AllocsPerOp())
+}
+func TestR4D1Timing(t *testing.T) {
+	session := r4d1Session(t)
+	lanes := []string{"prepared-D", "prepared-D-noise", "lease", "lease-noise", "lookup-each"}
+	for _, s := range r4d1Shapes {
+		src := r1Source(s.body)
+		id := r4d1TestKey(src, r3c2Domain())
+		p := r4d1Direct(id)
+		r, h := r4d1Corpus(t, src, id.domain)
+		for _, n := range []int{0, 512, 10000} {
+			args := r4d1Args(s, n)
+			want, msg := r4d1Expected(t, id, args)
+			r4d1InvokeOracle(r, h, args, want, msg)
+			for block := 0; block < 6; block++ {
+				for pos := range lanes {
+					lane := lanes[r4c4Position(pos, block, session, len(lanes))]
+					r4d1Row(session, "prepared", s.name, n, block, pos, lane, func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							switch lane {
+							case "prepared-D", "prepared-D-noise":
+								r4c4InvokeOracle(p, args, canonicalMaxSteps, want, msg)
+							case "lease", "lease-noise":
+								r4d1InvokeOracle(r, h, args, want, msg)
+							case "lookup-each":
+								x, e := r.lookup(id)
+								if e != nil {
+									panic(e)
+								}
+								r4d1InvokeOracle(r, x, args, want, msg)
+							}
+						}
+					})
+				}
+			}
+		}
+		if e := r.invalidate(h); e != nil {
+			t.Fatal(e)
+		}
+	}
+}
+func TestR4D1Batch(t *testing.T) {
+	session := r4d1Session(t)
+	for _, s := range r4d1Shapes {
+		id := r4d1TestKey(r1Source(s.body), r3c2Domain())
+		args := r4d1Args(s, 512)
+		want, msg := r4d1Expected(t, id, args)
+		for _, n := range []int{1, 4, 16, 64} {
+			for block := 0; block < 7; block++ {
+				for pos := range r4d1Lanes {
+					lane := r4d1Lanes[r4c4Position(pos, block, session, len(r4d1Lanes))]
+					r4d1Row(session, "batch", s.name, n, block, pos, lane, func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							switch lane {
+							case "fresh-D":
+								for j := 0; j < n; j++ {
+									p := r4d1Direct(id)
+									r4c4InvokeOracle(p, args, canonicalMaxSteps, want, msg)
+								}
+							case "prepared-D", "prepared-D-noise":
+								p := r4d1Direct(id)
+								for j := 0; j < n; j++ {
+									r4c4InvokeOracle(p, args, canonicalMaxSteps, want, msg)
+								}
+							default:
+								r, e := r4d1New(1, r4d1MaxKey, 4)
+								if e != nil {
+									panic(e)
+								}
+								h, e := r.register(id)
+								if e != nil {
+									panic(e)
+								}
+								x, e := r.lookup(id)
+								if e != nil || x != h {
+									panic("lookup")
+								}
+								for j := 0; j < n; j++ {
+									if lane == "lookup-each" {
+										x, e = r.lookup(id)
+										if e != nil {
+											panic(e)
+										}
+									}
+									r4d1InvokeOracle(r, x, args, want, msg)
+								}
+								if e := r.invalidate(h); e != nil {
+									panic(e)
+								}
+							}
+						}
+					})
+				}
+			}
+		}
+	}
+}
+func TestR4D1Lookup(t *testing.T) {
+	session := r4d1Session(t)
+	for _, s := range []r4d1Shape{{"counter", r2Counter}, {"nested", r2Nested}} {
+		id := r4d1TestKey(r1Source(s.body), r3c2Domain())
+		r, h := r4d1Corpus(t, id.source, id.domain)
+		collision := r4d1TestRegistry(t, 1, r4d1MaxKey, 4)
+		j := r4d1TestRegister(t, collision, id)
+		edit := id
+		edit.source = id.source + "// edit\n"
+		collision.entries[j.slot].digest = sha256.Sum256([]byte(edit.source))
+		domain := id
+		domain.domain = []fcRange{fcTop(), fcTop()}
+		clone := id
+		clone.source = strings.Clone(id.source)
+		clone.file = strings.Clone(id.file)
+		clone.work = strings.Clone(id.work)
+		clone.domain = append([]fcRange(nil), id.domain...)
+		stale := h
+		stale.generation++
+		lanes := []string{"hit", "hit-noise", "hit-cloned-key", "source-miss", "domain-miss", "collision-miss", "pin-release", "stale-invoke"}
+		for block := 0; block < 9; block++ {
+			for pos := range lanes {
+				lane := lanes[r4c4Position(pos, block, session, len(lanes))]
+				r4d1Row(session, "lookup", s.name, len(id.source), block, pos, lane, func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						var x r4d1Handle
+						var e error
+						switch lane {
+						case "hit", "hit-noise":
+							x, e = r.lookup(id)
+						case "hit-cloned-key":
+							x, e = r.lookup(clone)
+						case "source-miss":
+							x, e = r.lookup(edit)
+						case "domain-miss":
+							x, e = r.lookup(domain)
+						case "collision-miss":
+							x, e = collision.lookup(edit)
+						case "pin-release":
+							r4d1SinkP, e = r.pin(h)
+							if e == nil {
+								r.release(h)
+							}
+						case "stale-invoke":
+							_, e = r.invoke(stale, context.Background(), nil, 1000)
+						}
+						r4d1SinkH, r4d1SinkErr = x, e
+					}
+				})
+				switch lane {
+				case "hit", "hit-noise", "hit-cloned-key":
+					if r4d1SinkH != h || r4d1SinkErr != nil {
+						t.Fatal("hit")
+					}
+				case "source-miss", "domain-miss", "collision-miss":
+					if !errors.Is(r4d1SinkErr, r4d1ErrMiss) {
+						t.Fatal("miss")
+					}
+				case "pin-release":
+					if r4d1SinkP == nil || r4d1SinkErr != nil {
+						t.Fatal("pin")
+					}
+				case "stale-invoke":
+					if !errors.Is(r4d1SinkErr, r4d1ErrStale) {
+						t.Fatal("stale")
+					}
+				}
+			}
+		}
+		lanes = []string{"prepare-D", "prepare-D-noise", "register-invalidate", "register-invalidate-noise"}
+		for block := 0; block < 5; block++ {
+			for pos := range lanes {
+				lane := lanes[r4c4Position(pos, block, session, len(lanes))]
+				r4d1Row(session, "admission", s.name, len(id.source), block, pos, lane, func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						switch lane {
+						case "prepare-D", "prepare-D-noise":
+							r4d1SinkP = r4d1Direct(id)
+						default:
+							q, e := r4d1New(1, r4d1MaxKey, 4)
+							if e != nil {
+								panic(e)
+							}
+							x, e := q.register(id)
+							if e != nil {
+								panic(e)
+							}
+							if e = q.invalidate(x); e != nil {
+								panic(e)
+							}
+						}
+					}
+				})
+			}
+		}
+	}
+}
+func TestR4D1InvalidateProbe(t *testing.T) {
+	session := r4d1Session(t)
+	id := r4d1TestKey(r1Source(r2Counter), r3c2Domain())
+	lanes := []string{"invalidate", "invalidate-noise"}
+	for block := 0; block < 9; block++ {
+		for pos := range lanes {
+			lane := lanes[r4c4Position(pos, block, session, len(lanes))]
+			r := r4d1TestRegistry(t, 16, r4d1MaxKey, 4)
+			var handles [16]r4d1Handle
+			for i := range handles {
+				k := id
+				k.file = fmt.Sprintf("probe-%d.sic", i)
+				handles[i] = r4d1TestRegister(t, r, k)
+			}
+			start := time.Now()
+			for _, h := range handles {
+				if e := r.invalidate(h); e != nil {
+					panic(e)
+				}
+			}
+			elapsed := time.Since(start)
+			if r.bytes != 0 || r.active != 0 {
+				t.Fatal("retained")
+			}
+			fmt.Printf("PROBE,%d,%d,%d,%s,%d,%d\n", session, block, pos, lane, len(handles), elapsed.Nanoseconds())
+		}
+	}
+}
+func TestR4D1Memory(t *testing.T) {
+	if os.Getenv("SIC_R4D1_MEMORY") != "1" {
+		t.Skip("opt-in")
+	}
+	for _, s := range r4d1Shapes[:3] {
+		for _, n := range []int{31, 64} {
+			for trial := 0; trial < 3; trial++ {
+				for _, lane := range []string{"prepared-D", "lease"} {
+					id := r4d1TestKey(r1Source(s.body), r3c2Domain())
+					runtime.GC()
+					var before, held, after runtime.MemStats
+					runtime.ReadMemStats(&before)
+					var r *r4d1Registry
+					var h []r4d1Handle
+					var p []*RunicPreview
+					if lane == "lease" {
+						r = r4d1TestRegistry(t, n, r4d1MaxTotalKeys, 4)
+						h = make([]r4d1Handle, n)
+					} else {
+						p = make([]*RunicPreview, n)
+					}
+					for i := 0; i < n; i++ {
+						k := id
+						k.file = fmt.Sprintf("memory-%04d.sic", i)
+						if r != nil {
+							h[i] = r4d1TestRegister(t, r, k)
+						} else {
+							p[i] = r4d1Direct(k)
+						}
+					}
+					runtime.GC()
+					runtime.ReadMemStats(&held)
+					count, bytes := 0, 0
+					if r != nil {
+						count = len(r.entries)
+						bytes = r.bytes
+						for _, x := range h {
+							if e := r.invalidate(x); e != nil {
+								t.Fatal(e)
+							}
+						}
+						if r.bytes != 0 {
+							t.Fatal("release")
+						}
+					}
+					runtime.KeepAlive(p)
+					p = nil
+					h = nil
+					runtime.GC()
+					runtime.ReadMemStats(&after)
+					fmt.Printf("MEMORY,%s,%d,%d,%s,%d,%d,%d,%d\n", s.name, n, trial, lane, int64(held.HeapAlloc)-int64(before.HeapAlloc), int64(after.HeapAlloc)-int64(before.HeapAlloc), count, bytes)
+					runtime.KeepAlive(r)
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,63 @@
+stage=timing session=1 cpu=0
+Sun Dec 27 05:12:58 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e
+stage=timing session=2 cpu=1
+Sun Dec 27 05:13:47 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e
+stage=batch session=1 cpu=0
+Sun Dec 27 05:14:31 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e
+stage=batch session=2 cpu=1
+Sun Dec 27 05:15:14 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e
+stage=lookup session=1 cpu=0
+Sun Dec 27 05:16:05 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e
+stage=lookup session=2 cpu=1
+Sun Dec 27 05:16:52 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e
+stage=probe session=1 cpu=0
+Sun Dec 27 05:17:39 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e
+stage=probe session=2 cpu=1
+Sun Dec 27 05:17:56 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e
+stage=memory session=1 cpu=0
+Sun Dec 27 05:18:12 UTC 2026
+Linux <RESEARCH_HOST> 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+go version go1.26.4 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+CPUs 0 1 PGO off
+43030f364c63b9d3005f06e36443d1a7d5927929862ad81a6b3db2023ad1dd5e

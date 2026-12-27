@@ -1,0 +1,6 @@
+prepared raw 720 retained 600 cells 12
+batch raw 1344 retained 1152 cells 16
+lookup raw 288 retained 256 cells 2
+admission raw 80 retained 64 cells 2
+probe raw 36 retained 32 cells 1
+memory 36
