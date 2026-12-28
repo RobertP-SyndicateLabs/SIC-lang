@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "reviewed_candidate_existing_semantics",
-  "source_registry_sha256": "841231de6c2b83757b52c401f0c0901541fd5cc46032c898a9c32770efadab37",
+  "source_registry_sha256": "b3cfc5afa801b641e41b4aa134c35ca1ce2dd872ec432a29c6d675e2c65dd36e",
   "source_sha256": {
     "canonical/ast.go": "0d1bbfacfd8b174f81c490a229001b5f30bada1a1e39c3eed4eac5f89248db6f",
     "canonical/consequence_route.go": "e5fbb93ca217d631dcff0aaa947234ccd7e28be657a42313ef95e23e09dd8fbc",
@@ -18,7 +18,7 @@
     "canonical/validate.go": "0b4ff0339c75de8c44e4debe5ec5e6d5848347a368ce748f908c87ab284bbba8",
     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
-    "compiler/canonical_bridge.go": "2f448af114293565a676dd422d2912bbe5a2e9031e36fc6a6c6a1f7103adf564",
+    "compiler/canonical_bridge.go": "df661841e959597b528009345aa22b0cb85cfe18dcad402b0961f35a8c8a9e17",
     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
     "compiler/canonical_consequence_admission.go": "517b5805a5add5dd8984b532e582114065f21f3e4730412aab16ef28649fb4ea",
     "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
@@ -28,6 +28,7 @@
     "compiler/canonical_network.go": "525899467854fe70082ea1a0ec249170c0c5010187fa5bbc16ba5ecdc50153dc",
     "compiler/canonical_observation.go": "75c819d5829fd130cfe79e49143842723f44d3d09102d2636f6f0ce7001268d3",
     "compiler/canonical_protected_effects.go": "4049778d3d63701f25ca96447a0f68daa6b7e1d4fe6cb04b2a00cb0e79ae65fd",
+    "compiler/cov2c_evaluator.go": "5cdec47735c137ad627ceb60d45522787cf4966e76d6b244ef8ffec922501eb8",
     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
@@ -347,7 +348,7 @@
       "meaning": "Host lifetime failure at execution or governed effect boundary",
       "representation": "CanonicalRuntimeError",
       "declaration_symbols": [],
-      "source_reference_count": 6,
+      "source_reference_count": 7,
       "omen_recovery": "not_eligible"
     },
     {

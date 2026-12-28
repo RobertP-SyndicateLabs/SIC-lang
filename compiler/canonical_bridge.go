@@ -168,6 +168,7 @@ func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
 type canonicalResult = executionOutcome
 
 type canonicalExecutor struct {
+	runicNested             *cov2cPlan  // explicit separately admitted nested route
 	runicPreview            *r3bPrivate // non-nil only for explicit named-WORK preview
 	ownsCheckedTree         bool
 	altarOwner              *CanonicalAltarService
@@ -550,7 +551,9 @@ func (e *canonicalExecutor) invokeWithContext(
 		}
 
 		var result canonicalResult
-		if e.runicPreview != nil {
+		if e.runicNested != nil {
+			result = e.runicNested.execute(e, work, frame)
+		} else if e.runicPreview != nil {
 			if work != e.runicPreview.work {
 				panic("Runic preview unexpected WORK")
 			}
