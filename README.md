@@ -14,15 +14,15 @@ coordination, failure, authority, and observable consequences.
 
 | Layer | Standing |
 |---|---|
-| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration I consolidation |
+| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration IV consolidation |
 | Canonical language | Implemented bounded subset, selected explicitly with `GRAMMAR CANONICAL` |
 | Optimized canonical runtime | Qualified canonical consolidation (I-A) |
-| Runic | Qualified experimental opt-in named INTEGER WORK preview (I-B) |
+| Runic | Qualified experimental opt-in single and acyclic nested INTEGER WORK previews |
 | RuneCode, native backends and cross-language distillation | Research/design objectives; not released |
 | Broad public release | Pending Creator-defined gates |
 
 The maintained runtime is built in Go and still executes SIC manuscripts
-through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
+through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic` or `sic runic-nested`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
 for pinned checkpoints, reproduction instructions and limitations. See the
 [Integration I final disposition](tools/integration-i/FINAL_DISPOSITION.md)
 for completed physical Android ARM64 qualification and integration boundaries.
@@ -104,6 +104,19 @@ This executes only the named INTEGER WORK after complete verified admission;
 it does not execute MAIN or its policy. Unsupported inputs are refused before
 execution, without automatic canonical fallback. Ordinary `sic run` remains
 the default route. See [the preview guide](docs/RUNIC_PREVIEW.md).
+
+```sh
+./sic run examples/runic_nested_demo.sic
+# 11
+./sic runic-nested examples/runic_nested_demo.sic Parent 5
+# 11
+```
+
+The nested preview supports bounded, acyclic ordinary INTEGER WORK calls.
+It is a separate explicit route, not automatic dispatch. Nested division and
+remainder, recursion, protected values and context/effectful operations remain
+unsupported. Fresh preparation can be substantially slower than canonical;
+reusing admitted plans is where the measured execution advantage appears.
 
 ## What the language is designed to express
 

@@ -1,4 +1,4 @@
-// COV.2b research: versioned executable records, NOT connected to evaluator.
+// COV.2b versioned executable records and admission for the opt-in nested preview.
 package compiler
 
 import (
