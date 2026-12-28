@@ -1,0 +1,8 @@
+=== RUN   TestCOV2COrderedTrace
+    cov2c_trace_test.go:52: COV2C_ORDERED_TRACE comparisons=13944 events=1156198
+--- PASS: TestCOV2COrderedTrace (4.09s)
+=== RUN   TestCOV2DValueTrace
+    cov2d_trace_test.go:49: COV2D_VALUE_TRACE comparisons=3136 events=341778 captures=6784
+--- PASS: TestCOV2DValueTrace (1.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	5.116s

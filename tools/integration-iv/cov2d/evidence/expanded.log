@@ -1,0 +1,7 @@
+=== RUN   TestCOV2DShapes
+    cov2d_qualification_test.go:53: COV2D_HETEROGENEOUS 6174
+--- PASS: TestCOV2DShapes (0.16s)
+=== RUN   TestCOV2DAPIBoundary
+--- PASS: TestCOV2DAPIBoundary (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.163s

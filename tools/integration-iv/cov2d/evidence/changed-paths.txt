@@ -1,0 +1,14 @@
+M	cli/main.go
+A	cli/runic_nested.go
+M	compiler/canonical_bridge.go
+A	compiler/cov2_representation_test.go
+A	compiler/cov2_semantics_test.go
+A	compiler/cov2b_qualification_test.go
+A	compiler/cov2b_records.go
+A	compiler/cov2b_source.go
+A	compiler/cov2c_evaluator.go
+A	compiler/cov2c_qualification_test.go
+A	compiler/cov2d_qualification_test.go
+A	compiler/runic_nested.go
+M	docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+M	docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
