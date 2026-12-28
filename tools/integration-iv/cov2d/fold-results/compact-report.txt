@@ -1,0 +1,34 @@
+OBSERVATIONS: 528
+
+SHAPE: 0
+prepare 0.2195 wins 0 / 12 sessions [0.203, 0.235, 0.227]
+prepared 1.5509 wins 12 / 12 sessions [1.69, 1.437, 1.543]
+noise 1.0013 wins 6 / 12 sessions [1.101, 0.895, 0.936]
+fresh 0.25 wins 0 / 12 sessions [0.264, 0.261, 0.218]
+batch16 0.5866 wins 0 / 12 sessions [0.574, 0.597, 0.55]
+batch64 1.0053 wins 6 / 12 sessions [1.035, 0.954, 0.91]
+
+SHAPE: 1
+prepare 0.2414 wins 0 / 12 sessions [0.25, 0.223, 0.204]
+prepared 1.7167 wins 12 / 12 sessions [1.498, 2.011, 1.717]
+noise 1.028 wins 8 / 12 sessions [1.053, 1.046, 1.006]
+fresh 0.2528 wins 0 / 12 sessions [0.226, 0.269, 0.312]
+batch16 0.6969 wins 0 / 12 sessions [0.737, 0.663, 0.642]
+batch64 1.286 wins 10 / 12 sessions [1.322, 1.224, 1.138]
+
+SHAPE: 2
+prepare 0.2312 wins 0 / 12 sessions [0.233, 0.247, 0.231]
+prepared 1.6725 wins 12 / 12 sessions [1.518, 1.79, 1.514]
+noise 1.0091 wins 6 / 12 sessions [0.79, 1.009, 1.069]
+fresh 0.3198 wins 0 / 12 sessions [0.32, 0.378, 0.302]
+batch16 0.7488 wins 0 / 12 sessions [0.781, 0.764, 0.706]
+batch64 1.3888 wins 10 / 12 sessions [1.46, 1.511, 1.184]
+
+SHAPE: 99
+prepare 0.2034 wins 0 / 12 sessions [0.203, 0.25, 0.19]
+prepared 1.9643 wins 12 / 12 sessions [2.046, 1.949, 1.826]
+noise 1.0271 wins 7 / 12 sessions [0.988, 1.074, 0.927]
+fresh 1.0468 wins 8 / 12 sessions [0.928, 1.045, 1.146]
+batch16 1.5241 wins 12 / 12 sessions [1.903, 1.489, 1.323]
+batch64 2.0233 wins 12 / 12 sessions [1.834, 2.028, 2.056]
+COMPACT_REPORT_COMPLETE
