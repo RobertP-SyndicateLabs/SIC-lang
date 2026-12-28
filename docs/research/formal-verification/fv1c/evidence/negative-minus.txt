@@ -1,0 +1,61 @@
+BrokenMinus.lean:112:128: error: Tactic `rfl` failed: The left-hand side
+  match 15, meaning a b y :: meaning a b x :: stack with
+  | 4, x_1 => 0 :: meaning a b y :: meaning a b x :: stack
+  | 5, x_1 => a :: meaning a b y :: meaning a b x :: stack
+  | 14, x :: xs => -x :: xs
+  | 15, y :: x :: xs => (x + y) :: xs
+  | 16, y :: x :: xs => (x - y) :: xs
+  | 17, y :: x :: xs => x * y :: xs
+  | x_1, x_2 => meaning a b y :: meaning a b x :: stack
+is not definitionally equal to the right-hand side
+  (meaning a b x - meaning a b y) :: stack
+
+case binary.sub
+a b : Int
+s : Span
+x y : Expr
+ihx :
+  ∀ (stack : List Int),
+    List.foldl
+        (fun st r =>
+          match r.kind, st with
+          | 4, x => r.value :: st
+          | 5, x => (if r.a = 0 then a else b) :: st
+          | 14, x :: xs => -x :: xs
+          | 15, y :: x :: xs => (x + y) :: xs
+          | 16, y :: x :: xs => (x - y) :: xs
+          | 17, y :: x :: xs => x * y :: xs
+          | x, x_1 => st)
+        stack (emitExpr x) =
+      meaning a b x :: stack
+ihy :
+  ∀ (stack : List Int),
+    List.foldl
+        (fun st r =>
+          match r.kind, st with
+          | 4, x => r.value :: st
+          | 5, x => (if r.a = 0 then a else b) :: st
+          | 14, x :: xs => -x :: xs
+          | 15, y :: x :: xs => (x + y) :: xs
+          | 16, y :: x :: xs => (x - y) :: xs
+          | 17, y :: x :: xs => x * y :: xs
+          | x, x_1 => st)
+        stack (emitExpr y) =
+      meaning a b y :: stack
+stack : List Int
+⊢ (match 15, meaning a b y :: meaning a b x :: stack with
+    | 4, x_1 => 0 :: meaning a b y :: meaning a b x :: stack
+    | 5, x_1 => a :: meaning a b y :: meaning a b x :: stack
+    | 14, x :: xs => -x :: xs
+    | 15, y :: x :: xs => (x + y) :: xs
+    | 16, y :: x :: xs => (x - y) :: xs
+    | 17, y :: x :: xs => x * y :: xs
+    | x_1, x_2 => meaning a b y :: meaning a b x :: stack) =
+    (meaning a b x - meaning a b y) :: stack
+'SIC.FV1c.expression_charge_order' depends on axioms: [propext]
+'SIC.FV1c.certificate_charge_order' depends on axioms: [propext]
+'SIC.FV1c.certificate_sound' does not depend on any axioms
+'SIC.FV1c.certificate_complete' depends on axioms: [propext]
+'SIC.FV1c.expr_stack_correct' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1c.erase_number' does not depend on any axioms
+'SIC.FV1c.certified_stack_meaning' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
