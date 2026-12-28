@@ -47,6 +47,8 @@ func main() {
 	switch cmd {
 	case "build":
 		doBuild(args)
+	case "runic-nested":
+		os.Exit(runicNestedCLI(args, os.Stdout, os.Stderr))
 	case "runic":
 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
 	case "run":
