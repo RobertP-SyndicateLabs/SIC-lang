@@ -1,0 +1,282 @@
+{
+  "schema_version": "sic-aic/1",
+  "research_status": "isolated_read_only_prototype_not_maintained_CLI",
+  "baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25",
+  "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a",
+  "diagnostic_registry": {
+    "path": "docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json",
+    "sha256": "186af773af1897425ec1e205e21d6fd933e0bae924990294e76f23d42c58f7e7",
+    "status": "reviewed_candidate_existing_semantics",
+    "source_registry_sha256": "841231de6c2b83757b52c401f0c0901541fd5cc46032c898a9c32770efadab37",
+    "source_fingerprint_count": 29,
+    "identity_count": 53
+  },
+  "operations": {
+    "capabilities": {
+      "implemented": true,
+      "transport": "one JSON object on stdout, no request"
+    },
+    "check": {
+      "implemented": true,
+      "transport": "one JSON object on stdin, EOF required",
+      "implementation": "canonical.Check(source, fixed synthetic name)",
+      "equivalent_static_entry": "sic analyze --canonical <file.sic>",
+      "required_fields": {
+        "schema_version": "sic-aic/1",
+        "operation": "check",
+        "baseline_commit": "exact pinned commit",
+        "baseline_tree": "exact pinned tree",
+        "manifest_sha256": "lowercase SHA256 of exact capabilities stdout bytes",
+        "source_sha256": "lowercase SHA256 of exact decoded source bytes",
+        "source_b64": "RFC4648 canonical padded standard base64; no whitespace"
+      },
+      "scope": "complete canonical manuscript; first diagnostic only; no execution",
+      "success_meaning": "static CHECK passed; not an execution admission, mathematical proof, safety or authorization certificate"
+    },
+    "run": {
+      "implemented": false
+    },
+    "runic": {
+      "implemented": false
+    },
+    "deploy": {
+      "implemented": false
+    },
+    "translate": {
+      "implemented": false
+    },
+    "format": {
+      "implemented": false
+    }
+  },
+  "limits": {
+    "request_bytes": 6291456,
+    "source_bytes": 4194305,
+    "response_bytes": 65536,
+    "request_fields": 7,
+    "transport": "one bounded ASCII JSON object, exact case, no duplicate or unknown keys; string values only",
+    "service_model": "one local subprocess per request; caller supplies OS-level timeout/memory isolation; no server"
+  },
+  "source_span": {
+    "byte_offset_base": 0,
+    "line_base": 1,
+    "column_base": 1,
+    "column_unit": "Unicode code point",
+    "end": "exclusive",
+    "source_label": "manuscript",
+    "implementation": "exact canonical Diagnostic.Span; no reinterpretation"
+  },
+  "statuses": {
+    "check_passed": 0,
+    "check_refused": 1,
+    "request_error": 2,
+    "unsupported_request": 3,
+    "tool_error": 4
+  },
+  "check_diagnostics": [
+    {
+      "code": "C1-L001",
+      "phase": "lexical",
+      "meaning": "Invalid UTF-8 source encoding"
+    },
+    {
+      "code": "C1-L002",
+      "phase": "lexical",
+      "meaning": "Embedded NUL in source"
+    },
+    {
+      "code": "C1-L003",
+      "phase": "lexical",
+      "meaning": "Illegal lexical character"
+    },
+    {
+      "code": "C1-L004",
+      "phase": "lexical",
+      "meaning": "Unterminated TEXT literal"
+    },
+    {
+      "code": "C1-L005",
+      "phase": "lexical",
+      "meaning": "Invalid TEXT escape"
+    },
+    {
+      "code": "C1-L006",
+      "phase": "lexical",
+      "meaning": "Invalid source newline representation"
+    },
+    {
+      "code": "C1-L007",
+      "phase": "lexical",
+      "meaning": "Disallowed source control character"
+    },
+    {
+      "code": "C1-P001",
+      "phase": "structural",
+      "meaning": "Unexpected token in structural context"
+    },
+    {
+      "code": "C1-P002",
+      "phase": "structural",
+      "meaning": "Required token absent or mismatched"
+    },
+    {
+      "code": "C1-P003",
+      "phase": "structural",
+      "meaning": "Invalid manuscript header"
+    },
+    {
+      "code": "C1-P004",
+      "phase": "structural",
+      "meaning": "Invalid passage closure"
+    },
+    {
+      "code": "C1-P005",
+      "phase": "structural",
+      "meaning": "Invalid structural boundary"
+    },
+    {
+      "code": "C1-P006",
+      "phase": "structural",
+      "meaning": "Invalid expression structure"
+    },
+    {
+      "code": "C1-P007",
+      "phase": "structural",
+      "meaning": "Parser source, token or structural resource limit"
+    },
+    {
+      "code": "C1-S001",
+      "phase": "semantic",
+      "meaning": "Invalid entry point declaration or invocation"
+    },
+    {
+      "code": "C1-S002",
+      "phase": "semantic",
+      "meaning": "Duplicate WORK declaration"
+    },
+    {
+      "code": "C1-S003",
+      "phase": "semantic",
+      "meaning": "Duplicate or conflicting binding declaration"
+    },
+    {
+      "code": "C1-S004",
+      "phase": "semantic",
+      "meaning": "Unbound or inaccessible SIGIL reference"
+    },
+    {
+      "code": "C1-S005",
+      "phase": "semantic",
+      "meaning": "Semantic domain or type mismatch"
+    },
+    {
+      "code": "C1-S006",
+      "phase": "semantic",
+      "meaning": "Unknown WORK"
+    },
+    {
+      "code": "C1-S007",
+      "phase": "semantic",
+      "meaning": "Invalid invocation arity"
+    },
+    {
+      "code": "C1-S008",
+      "phase": "semantic",
+      "meaning": "Invalid return declaration or operation"
+    },
+    {
+      "code": "C1-S009",
+      "phase": "semantic",
+      "meaning": "Required return not established"
+    },
+    {
+      "code": "C1-S010",
+      "phase": "semantic",
+      "meaning": "Invalid result capture"
+    },
+    {
+      "code": "C1-S011",
+      "phase": "semantic",
+      "meaning": "Semantic validation resource limit"
+    },
+    {
+      "code": "C1-S012",
+      "phase": "semantic",
+      "meaning": "Invalid or unsupported semantic node"
+    },
+    {
+      "code": "C1-S013",
+      "phase": "semantic",
+      "meaning": "Invalid lifetime declaration or placement"
+    },
+    {
+      "code": "C1-S014",
+      "phase": "semantic",
+      "meaning": "Invalid seal declaration or application"
+    },
+    {
+      "code": "C1-S015",
+      "phase": "semantic",
+      "meaning": "Invalid ownership operation or placement"
+    },
+    {
+      "code": "C1-S016",
+      "phase": "semantic",
+      "meaning": "Invalid ALTAR declaration or operation"
+    },
+    {
+      "code": "C1-S017",
+      "phase": "semantic",
+      "meaning": "Invalid observation identity or expression"
+    }
+  ],
+  "language_capability_boundary": {
+    "source_dialect": "Canonical SIC, complete LANGUAGE \"SIC 1.0\". GRAMMAR CANONICAL. manuscripts",
+    "authorities": [
+      "canonical/grammar.ebnf",
+      "canonical/SEMANTIC_CONTRACT.md",
+      "canonical/validate.go",
+      "docs/language-design/SEMANTIC_CONTRACT.md",
+      "docs/RUNIC_PREVIEW.md"
+    ],
+    "integer": "canonical exact INTEGER has existing 65536-bit ceiling; no representation conversion in CHECK",
+    "fractions": "Integration III admits explicit TEXT(FRACTION): normalized signed numerator/positive denominator with slash, including zero 0/1 and whole /1; no implicit conversion, typed JSON FRACTION, or automatic decimal approximation. CHECK admits syntax/types only and does not realize fractions or certify protection/refusal.",
+    "governance": "canonical semantics and execution obligations remain authoritative; CHECK is static only",
+    "runic_maintained_preview": "separate opt-in named ordinary INTEGER WORK route, unsealed and noncontextual; supports ordinary nonprotected/non-ephemeral INTEGER locals, mutation, add/subtract/multiply/negation, INTEGER quotient/remainder (quotient truncates toward zero; remainder follows dividend sign; zero divisor refused at runtime), comparisons, branches, REPEAT WHILE, BESTOW. Not available through AIC.1.",
+    "runic_preview_exclusions": [
+      "nested WORK invocation",
+      "FRACTION, TEXT and non-INTEGER values",
+      "protected or EPHEMERAL bindings",
+      "sealed/context-acquiring WORKs",
+      "compound logical expressions",
+      "other effects, observation, parallelism, external interaction"
+    ],
+    "runic_admission": "not assessed by this prototype; CHECK success says nothing about selected Runic WORK eligibility",
+    "experimental_candidates": "not claimed as maintained capability",
+    "cross_language_translation": "not offered",
+    "not_exhaustive": "query actual CHECK and consult pinned grammar and semantics; no invented feature prediction",
+    "runic_preview_limits": "Selected WORK: at most 512 slots, 4096 admitted operation records, existing canonical per-invocation step and depth limits, 65536-bit integer ceiling. Complete manuscript must CHECK, but unsupported operations within the selected WORK are refused before execution; no fallback. Named invocation does not execute MAIN or reproduce caller governance.",
+    "authority_sha256": {
+      "canonical/grammar.ebnf": "7a3ddccde7e780c2e9556fd2f1a6c37ba9a66e8679a037017dddaabff9cf62fd",
+      "canonical/SEMANTIC_CONTRACT.md": "4a5f095cce97fcd21600e7762e110ac0ad715af5248c134e21af22a8aa12e92a",
+      "canonical/validate.go": "0b4ff0339c75de8c44e4debe5ec5e6d5848347a368ce748f908c87ab284bbba8",
+      "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170",
+      "docs/RUNIC_PREVIEW.md": "48ac04eb0a8b42d128d5f23067a56dc51d0390d1c77b25b2eeb386440e87aea9",
+      "docs/language-design/H62_DOMAIN_CONTRACT.md": "0926d80581f41aa2da6ef3dba1ae90eb56998150f9738fb309258a2b6889c4b4",
+      "docs/language-design/H62_DOMAIN_CONTRACT.json": "b177de9be43e6a5bb58fd1486b0920674aa413421b601413c70f98ede38cbdc3",
+      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "841231de6c2b83757b52c401f0c0901541fd5cc46032c898a9c32770efadab37",
+      "compiler/canonical_bridge.go": "2f448af114293565a676dd422d2912bbe5a2e9031e36fc6a6c6a1f7103adf564",
+      "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095",
+      "compiler/runic_preview_lowering.go": "d74003ca8bbd7aae80cc29f5dfb6dbe2ff95cf5b0c317c03fc233db4266cd43f"
+    },
+    "authority_note": "The H62 markdown heading still says FR.1 candidate not adopted; Integration III source and exact merged qualification supersede that historical disposition, without changing the documented scope."
+  },
+  "privacy_and_authority": "Only caller-submitted bytes, not paths, accepted. No files/network/environment reads initiated by requests, no scripts, code execution, model instructions, permissions or dispatch. Exact diagnostic text is data, not guidance; source digest can identify submitted source and should be handled as private if needed.",
+  "schemas": {
+    "check_request": "schemas/check-request.schema.json",
+    "check_response": "schemas/check-response.schema.json",
+    "semantic_constraints": "JSON Schema describes serialized shape; duplicate exact keys, raw byte limits, hash matching and canonical base64 restrictions are enforced by actual process before CHECK."
+  },
+  "diagnostic_privacy": "Exact canonical Diagnostic.Message is retained without redaction; current audited message construction does not include arbitrary source lexemes, literals or file names. Tested sentinels do not leak. Diagnostic code, location, work count, classification and source digest still reveal source-derived information. Do not send sensitive manuscripts to untrusted hosts/models.",
+  "research_revision": "AIC.1b"
+}

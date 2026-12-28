@@ -1,0 +1,40 @@
+FORMAT_PASS sic-authoring
+FORMAT_NEGATIVES_PASS 3
+LINKS_PASS 12
+CAPABILITIES_PASS 368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b registry 53 source hashes 29 authority 11
+{"case": "usage", "status": 1, "stderr": "", "stdout": "usage: sic <command> [args]\n"}
+{"case": "check-reserve", "status": 0, "stderr": "", "stdout": "canonical analyze OK works=2\n"}
+{"case": "aic-reserve", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "schema_version": "sic-aic/1", "source_sha256": "096d560f059899748d0332dfe7303a972ad5e9b0b0554678a1db159103085039", "status": "check_passed", "work_count": 2}, "status": 0}
+{"case": "check-refuse", "status": 0, "stderr": "", "stdout": "canonical analyze OK works=2\n"}
+{"case": "aic-refuse", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "schema_version": "sic-aic/1", "source_sha256": "dc87e895c79e466fea9e7a0c077c9d978cf465ada9b269b48168ffca71ce8cf5", "status": "check_passed", "work_count": 2}, "status": 0}
+{"case": "check-fraction", "status": 0, "stderr": "", "stdout": "canonical analyze OK works=1\n"}
+{"case": "aic-fraction", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "schema_version": "sic-aic/1", "source_sha256": "9274553b58d69c46d52302ffab92a790ccae30b7dae6e85e1571efe857eca51f", "status": "check_passed", "work_count": 1}, "status": 0}
+{"case": "check-nested", "status": 0, "stderr": "", "stdout": "canonical analyze OK works=3\n"}
+{"case": "aic-nested", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "schema_version": "sic-aic/1", "source_sha256": "95ce93770dc5de353dfe5be31b5b9fc94eab9528a7d6b64e30691c8b48520181", "status": "check_passed", "work_count": 3}, "status": 0}
+{"case": "check-quotient", "status": 0, "stderr": "", "stdout": "canonical analyze OK works=2\n"}
+{"case": "aic-quotient", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "schema_version": "sic-aic/1", "source_sha256": "a91236868aafc73a01c3c2386188ac9cfb1cdb6914454ff58f01c7ae951525ab", "status": "check_passed", "work_count": 2}, "status": 0}
+{"case": "check-remainder", "status": 0, "stderr": "", "stdout": "canonical analyze OK works=2\n"}
+{"case": "aic-remainder", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "schema_version": "sic-aic/1", "source_sha256": "c35e5f9e46283da121f928b9b6ca0eeeeba0efb630f5a330ce9d7d8e0cf7313a", "status": "check_passed", "work_count": 2}, "status": 0}
+{"case": "check-unknown", "status": 1, "stderr": "unknown.sic:7:6: C1-S004: reference requires an established SIGIL\n", "stdout": ""}
+{"case": "aic-unknown", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "diagnostic": {"code": "C1-S004", "message": "reference requires an established SIGIL", "phase": "semantic", "source": "manuscript", "span": {"end": {"byte_offset": 118, "column": 21, "line": 7}, "start": {"byte_offset": 103, "column": 6, "line": 7}}}, "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "schema_version": "sic-aic/1", "source_sha256": "f084856a73135aaee317fc8d25e27ee50ef8068a9e24b2785949f48fe7406416", "status": "check_refused"}, "status": 1}
+{"case": "stale", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "reason": "stale_capabilities", "schema_version": "sic-aic/1", "status": "request_error"}, "status": 2}
+{"case": "invalid-hash", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "reason": "source_digest_mismatch", "schema_version": "sic-aic/1", "status": "request_error"}, "status": 2}
+{"case": "unsupported", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "reason": "unsupported_operation", "schema_version": "sic-aic/1", "status": "unsupported_request"}, "status": 3}
+{"case": "malformed", "response": {"baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25", "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a", "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b", "reason": "malformed_request", "schema_version": "sic-aic/1", "status": "request_error"}, "status": 2}
+{"case": "run-reserve", "status": 0, "stderr": "", "stdout": "reserve accepted\n35\n"}
+{"case": "run-fraction", "status": 0, "stderr": "", "stdout": "-3/4\n3/1\n"}
+{"case": "run-nested", "status": 0, "stderr": "", "stdout": "13\n"}
+{"case": "run-refuse", "status": 1, "stderr": "[SIC] runtime error: refuse.sic:17:9: C1-R008: OMEN: insufficient_capacity\n", "stdout": ""}
+{"case": "run-unknown", "status": 1, "stderr": "[SIC] runtime error: unknown.sic:7:6: C1-S004: reference requires an established SIGIL\n", "stdout": ""}
+{"case": "run-quotient", "status": 0, "stderr": "", "stdout": ""}
+{"case": "run-remainder", "status": 0, "stderr": "", "stdout": ""}
+{"case": "runic-reserve-Calibrate-120,85", "status": 0, "stderr": "", "stdout": "35\n"}
+{"case": "runic-reserve-Calibrate-120,115", "status": 0, "stderr": "", "stdout": "5\n"}
+{"case": "runic-quotient-Compute--7,3", "status": 0, "stderr": "", "stdout": "-2\n"}
+{"case": "runic-remainder-Compute--7,3", "status": 0, "stderr": "", "stdout": "-1\n"}
+{"case": "runic-quotient-Compute-1,0", "status": 1, "stderr": "[SIC] Runic preview: quotient.sic:7:8: C1-R010: INTEGER division by zero\n", "stdout": ""}
+{"case": "runic-nested-Outer-10", "status": 1, "stderr": "[SIC] Runic preview: R.1 unsupported: instruction INVOKE\n", "stdout": ""}
+{"case": "runic-reserve-Missing-", "status": 1, "stderr": "[SIC] Runic preview: WORK \"Missing\" not found\n", "stdout": ""}
+{"case": "runic-reserve-MAIN-", "status": 1, "stderr": "[SIC] Runic preview: R.1 unsupported: WORK signature\n", "stdout": ""}
+{"case": "runic-reserve-Calibrate-120.0,85", "status": 1, "stderr": "[SIC] Runic preview: Runic preview argument 1: invalid INTEGER representation\n", "stdout": ""}
+AIC2C_QUALIFICATION_PASS
