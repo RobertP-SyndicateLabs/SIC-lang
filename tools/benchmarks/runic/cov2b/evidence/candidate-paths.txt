@@ -1,0 +1,5 @@
+A	compiler/cov2_representation_test.go
+A	compiler/cov2_semantics_test.go
+A	compiler/cov2b_qualification_test.go
+A	compiler/cov2b_records_test.go
+A	compiler/cov2b_source_test.go
