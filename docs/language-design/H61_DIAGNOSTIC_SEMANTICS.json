@@ -28,7 +28,7 @@
     "compiler/canonical_network.go": "525899467854fe70082ea1a0ec249170c0c5010187fa5bbc16ba5ecdc50153dc",
     "compiler/canonical_observation.go": "75c819d5829fd130cfe79e49143842723f44d3d09102d2636f6f0ce7001268d3",
     "compiler/canonical_protected_effects.go": "4049778d3d63701f25ca96447a0f68daa6b7e1d4fe6cb04b2a00cb0e79ae65fd",
-    "compiler/cov2c_evaluator.go": "5cdec47735c137ad627ceb60d45522787cf4966e76d6b244ef8ffec922501eb8",
+    "compiler/cov2c_evaluator.go": "a22c02ca134dae3a85b27c63e79b14c6a8e608502de8d62dc5f8d9cfced3f7e5",
     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",

@@ -1,6 +1,6 @@
 # Runic experimental developer preview
 
-This is the bounded, explicitly selected R.3b.1a direct-PC numeric executor
+The single-WORK preview is the bounded, explicitly selected R.3b.1a direct-PC numeric executor
 with COV.1 support for exact INTEGER quotient and remainder.
 The canonical and historical execution paths remain unchanged by default.
 Runic is a faithful experimental execution representation of admitted SIC
@@ -42,7 +42,7 @@ A missing host-selected WORK name is distinct from an existing unsupported
 signature. The complete source CHECK remains first; source diagnostics keep
 their original locations and identities.
 
-## Supported boundary
+## Single-WORK supported boundary
 
 - Canonical `LANGUAGE "SIC 1.0". GRAMMAR CANONICAL.` manuscripts with
   named, unsealed, non-contextual INTEGER-parameter/INTEGER-return WORKs.
@@ -67,7 +67,7 @@ are unsupported within the selected WORK. Unsupported or invalid inputs
 are refused before any execution effects, with no canonical fallback;
 `sic run` remains available as its existing separate selection.
 
-## Admission and execution
+## Single-WORK admission and execution
 
 The source is checked and lowered, then the version-2 private 16-byte numeric stream is
 privately copied and independently decoded. Exact regeneration, independent
@@ -92,7 +92,7 @@ owned execution state permits concurrent invocation of an admitted handle.
 The caller remains responsible for selecting the intended WORK; this is
 not a general external service or authorization mechanism.
 
-## Scope and evidence
+## Single-WORK scope and evidence
 
 R.3b.1a is the preferred numeric **research** reference at
 [3fab558](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/3fab5584f4cf554949fe0a6bb6cc66700261d123/tools/benchmarks/runic/r3b1a/REPORT.md).
@@ -106,3 +106,54 @@ records the exact integrated source, Linux and physical Galaxy Fold Android
 ARM64 correctness qualification, performance evidence, and Creator authorization.
 Linux race qualification passed; physical Android race detection was not run.
 The preview is opt-in and experimental; it is not a broad release.
+
+## Nested WORK preview (Integration IV)
+
+```sh
+./sic run examples/runic_nested_demo.sic
+# 11
+./sic runic-nested examples/runic_nested_demo.sic Parent 5
+# 11
+./sic runic examples/runic_nested_demo.sic Parent 5
+# Refused: nested invocation unsupported by the single-WORK preview.
+```
+
+The separately selected nested route accepts a complete canonical manuscript,
+a named ordinary INTEGER WORK and explicit decimal INTEGER inputs. Parent
+invokes Child, captures the return, and adds one. The canonical MAIN happens
+to invoke Parent with the same input, but a named invocation never replaces
+MAIN's authority or workflow.
+
+The reachable call graph must be acyclic, with at most 128 WORKs, 512 slots
+and 4,096 records per WORK, 8,192 aggregate slots and 16,384 aggregate records.
+The existing 65,536-bit INTEGER ceiling and logical execution limits apply.
+Supported operations include ordinary INTEGER bindings, add/subtract/multiply/
+negation, comparisons, branches, loops, named calls and return capture.
+Division and remainder are deliberately excluded from this nested route,
+even though the single-WORK route supports them. Recursion, protected and
+ephemeral values, sealed/contextual WORKs, non-INTEGER values and effects
+remain excluded; unsupported inputs refuse without automatic fallback.
+
+`compiler.PrepareRunicNested(source, file, work)` returns an opaque prepared
+handle. `Invoke(ctx, []string)` returns completed exact decimal text or an
+error. The plan is independently verified against the checked source and
+actual private numeric records. The canonical invocation wrapper handles
+arguments, frames, cleanup and return obligations; the nested evaluator
+preserves qualified charge, cancellation and continuation order. No result
+is exposed when cancellation is observed before the final capture boundary;
+preparation is synchronous. Independently owned invocation state permits
+concurrent use of an admitted handle. The CLI prints only completed results.
+
+### Qualification and performance limits
+
+[Integration IV PR #5](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/5)
+merged the exact COV.2d candidate. The [Linux qualification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/5c7c7219779c5af35b1fdcc595a6e70ba1869913/tools/integration-iv/cov2d/REPORT.md)
+and [physical Android ARM64 evidence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/44e32c3c1595a5f722892b158345a1998de6e943/tools/integration-iv/cov2d/fold-results/REPORT.md)
+cover bounded correctness, ordered traces, captured values, concurrent
+invocation and cancellation. Linux race qualification passed; Android race
+was not run. Prepared nested execution was 1.66–1.79x faster on Linux AMD64
+and 1.55–1.96x on the Fold across four measured shapes. Short fresh invocations
+were substantially slower; sustained fresh results varied by session.
+These are workload-specific comparisons with canonical execution, not general
+speed or native-compilation claims. Keep both Runic routes explicit, with
+canonical as the default.

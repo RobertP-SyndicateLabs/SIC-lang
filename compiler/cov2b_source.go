@@ -1,4 +1,4 @@
-// COV.2b test-only producer and independent consuming matcher, derived from maintained R.1.
+// COV.2b producer and independent consuming matcher for the opt-in nested preview.
 package compiler
 
 import (

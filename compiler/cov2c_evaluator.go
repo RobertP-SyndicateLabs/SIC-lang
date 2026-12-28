@@ -1,4 +1,4 @@
-// COV.2c isolated test-only numeric execution; no maintained dispatch.
+// COV.2c numeric execution for explicitly admitted nested WORK plans.
 package compiler
 
 import (
