@@ -1,0 +1,43 @@
+FV1bSource.lean:141:58: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+FV1bSource.lean:143:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+FV1bSource.lean:192:32: warning: Variable name `w` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _w
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+FV1bSource.lean:202:2: error: No goals to be solved
+FV1bSource.lean:212:37: error: Application type mismatch: The argument
+  h
+has type
+  True
+but is expected to have type
+  w = model s
+in the application
+  ⟨decode_sound src s hd, h⟩
+'SIC.FV1b.atoms_roundtrip' does not depend on any axioms
+'SIC.FV1b.terms_roundtrip' does not depend on any axioms
+'SIC.FV1b.ops_roundtrip' does not depend on any axioms
+'SIC.FV1b.token_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.term_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.op_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.token_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.token_nonempty' depends on axioms: [propext]
+'SIC.FV1b.body_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.bodyPart_roundtrip' depends on axioms: [propext]
+'SIC.FV1b.decode_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.decode_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.render_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.decode_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_unique' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1b.firstlight_model' does not depend on any axioms
+'SIC.FV1b.firstlight_admission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.firstlight_math' depends on axioms: [propext, Classical.choice, Quot.sound]

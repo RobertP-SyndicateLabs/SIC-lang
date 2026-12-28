@@ -1,0 +1,2 @@
+FV1B_INDEPENDENT_RECOUNT_PASS 444 actual byte-coordinate ASTs; 606 outside; {'check-refused': 535, 'projected': 67, 'outside-projection': 4}
+FV1B_INDEPENDENT_EXECUTION_ROWS 9324 {'ok': 2394, 'C1-R001-budget': 2646, 'host-cancel': 1332, 'C1-R018': 2952}

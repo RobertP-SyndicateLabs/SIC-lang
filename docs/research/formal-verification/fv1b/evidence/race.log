@@ -1,0 +1,5 @@
+=== RUN   TestFV1bActualCheck
+    fv1b_bridge_test.go:193: FV1B_GO_CHECK rows=1050 positives=444 check_refused=535 outside_projection=4 projected=511 exact_canonical_runic_api=9324
+--- PASS: TestFV1bActualCheck (0.82s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.842s

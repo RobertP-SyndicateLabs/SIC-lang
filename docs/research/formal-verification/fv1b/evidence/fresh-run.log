@@ -1,0 +1,161 @@
+./FV1a.lean: OK
+./FV1aExprProofs.lean: OK
+./FV1bAudit.lean: OK
+./FV1bBridge.lean: OK
+./FV1bMeaning.lean: OK
+./FV1bSource.lean: OK
+./FirstLight.sic: OK
+./README.md: OK
+./REPORT.md: OK
+./evidence/DECODED.sha256: OK
+./evidence/base-change-paths.txt: OK
+./evidence/cli-smoke.txt: OK
+./evidence/fixtures.jsonl.gz: OK
+./evidence/full-regression.log: OK
+./evidence/go-admission.tsv.gz: OK
+./evidence/go-check.log: OK
+./evidence/go-run.tsv.gz: OK
+./evidence/independent-recount.log: OK
+./evidence/lean-admissions.tsv.gz: OK
+./evidence/lean-bridge.log: OK
+./evidence/lean-kernel.log: OK
+./evidence/lean-meaning.log: OK
+./evidence/lean-run.tsv.gz: OK
+./evidence/lean4lean-final.log: OK
+./evidence/leanchecker-final.log: OK
+./evidence/leanchecker-first-invocation.txt: OK
+./evidence/maintained-tree-list.sha256: OK
+./evidence/negative-proof-omit-ast-identity.log: OK
+./evidence/negative-proof-omit-source-identity.log: OK
+./evidence/negative-proof-wrong-coordinate.log: OK
+./evidence/negative-proof-wrong-subtraction.log: OK
+./evidence/negative-summary.log: OK
+./evidence/negative-wire-empty-wire.log: OK
+./evidence/negative-wire-missing-node.log: OK
+./evidence/negative-wire-stale-source.log: OK
+./evidence/negative-wire-stale-work.log: OK
+./evidence/negative-wire-trailing-node.log: OK
+./evidence/negative-wire-wrong-hex.log: OK
+./evidence/negative-wire-wrong-ref.log: OK
+./evidence/negative-wire-wrong-span.log: OK
+./evidence/prior-artifact.sha256: OK
+./evidence/prior-pin-replay.log: OK
+./evidence/proof-export-final.ndjson.gz: OK
+./evidence/race.log: OK
+./evidence/source-files.sha256: OK
+./evidence/vet.log: OK
+./fv1b_bridge_test.go.in: OK
+./generate.py: OK
+./negative.py: OK
+./prior-model.tsv.gz: OK
+./prior_fv1a_clean_test.go.in: OK
+./reproduce.sh: OK
+./verify.py: OK
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+conformance/canonical/valid/FirstLight.sic: OK
+canonical/lexer.go: OK
+canonical/token.go: OK
+canonical/ast.go: OK
+canonical/expression.go: OK
+canonical/parser.go: OK
+canonical/validate.go: OK
+compiler/canonical_bridge.go: OK
+compiler/canonical_accounting.go: OK
+compiler/canonical_consequence_admission.go: OK
+compiler/runic_preview_differential_test.go: OK
+compiler/runic_preview_evaluator.go: OK
+compiler/runic_preview_fidelity.go: OK
+compiler/runic_preview_lowering.go: OK
+compiler/runic_preview_codec.go: OK
+compiler/runic_preview_structural.go: OK
+=== RUN   TestFV1bActualCheck
+    fv1b_bridge_test.go:193: FV1B_GO_CHECK rows=1050 positives=444 check_refused=535 outside_projection=4 projected=511 exact_canonical_runic_api=9324
+--- PASS: TestFV1bActualCheck (0.34s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.352s
+=== RUN   TestFV1aCleanCorrespondence
+    fv1a_clean_test.go:110: FV1A_UNINSTRUMENTED_PASS 1008 model summaries, canonical/Runic/API fingerprints; 12 public Invoke
+--- PASS: TestFV1aCleanCorrespondence (1.66s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.666s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.021s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.005s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	31.993s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.056s
+The core is stable.
+35
+35
+5
+=== RUN   TestFV1bActualCheck
+    fv1b_bridge_test.go:193: FV1B_GO_CHECK rows=1050 positives=444 check_refused=535 outside_projection=4 projected=511 exact_canonical_runic_api=9324
+--- PASS: TestFV1bActualCheck (1.19s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.206s
+FV1bSource.lean:141:58: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+FV1bSource.lean:143:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'SIC.FV1b.atoms_roundtrip' does not depend on any axioms
+'SIC.FV1b.terms_roundtrip' does not depend on any axioms
+'SIC.FV1b.ops_roundtrip' does not depend on any axioms
+'SIC.FV1b.token_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.term_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.op_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.token_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.token_nonempty' depends on axioms: [propext]
+'SIC.FV1b.body_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.bodyPart_roundtrip' depends on axioms: [propext]
+'SIC.FV1b.decode_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.decode_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.render_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.decode_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.firstlight_model' does not depend on any axioms
+'SIC.FV1b.firstlight_admission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.firstlight_math' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.atom_span' does not depend on any axioms
+'SIC.FV1b.term_span' does not depend on any axioms
+'SIC.FV1b.op_width' does not depend on any axioms
+'SIC.FV1b.body_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.atom_meaning' does not depend on any axioms
+'SIC.FV1b.term_meaning' depends on axioms: [propext]
+'SIC.FV1b.body_meaning' depends on axioms: [propext]
+'SIC.FV1b.model_body_meaning' depends on axioms: [propext]
+'SIC.FV1b.invocation_success_exact' depends on axioms: [propext]
+'SIC.FV1b.certified_success_source_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+FV1B_AXIOM_AUDIT_PASS 30
+replaying FV1bMeaning
+replaying FV1bSource
+replaying FV1aExprProofs
+replaying FV1a
+checked 2160 declarations
+FV1B_BRIDGE_PASS source_rows=1050 admitted=444 outside=606 projected_outside=67 forged_AST_rejected=18846
+FV1B_EXECUTION_SUMMARY rows=9324 mismatch=0
+FV1B_PROOF_MUTATION_REJECTED omit-source-identity
+FV1B_PROOF_MUTATION_REJECTED omit-ast-identity
+FV1B_PROOF_MUTATION_REJECTED wrong-subtraction
+FV1B_PROOF_MUTATION_REJECTED wrong-coordinate
+FV1B_WIRE_MUTATION_REJECTED stale-source
+FV1B_WIRE_MUTATION_REJECTED stale-work
+FV1B_WIRE_MUTATION_REJECTED wrong-span
+FV1B_WIRE_MUTATION_REJECTED wrong-ref
+FV1B_WIRE_MUTATION_REJECTED missing-node
+FV1B_WIRE_MUTATION_REJECTED trailing-node
+FV1B_WIRE_MUTATION_REJECTED wrong-hex
+FV1B_WIRE_MUTATION_REJECTED empty-wire
+FV1B_NEGATIVES_PASS 4 8
+FV1B_INDEPENDENT_RECOUNT_PASS 444 actual byte-coordinate ASTs; 606 outside; {'check-refused': 535, 'projected': 67, 'outside-projection': 4}
+FV1B_INDEPENDENT_EXECUTION_ROWS 9324 {'ok': 2394, 'C1-R001-budget': 2646, 'host-cancel': 1332, 'C1-R018': 2952}
+fixtures.jsonl: OK
+go-admission.tsv: OK
+go-run.tsv: OK
+lean-admissions.tsv: OK
+lean-run.tsv: OK
+proof-export-final.ndjson: OK
+FV1B_REPRODUCTION_PASS

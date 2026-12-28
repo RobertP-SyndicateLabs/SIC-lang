@@ -1,0 +1,36 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL FirstLight.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Calibrate
+    WITH SIGIL capacity AS INTEGER,
+         SIGIL demand AS INTEGER
+    MUST YIELD INTEGER:
+
+    BESTOW capacity - demand
+
+CEASE WORK.
+
+WORK MAIN:
+
+    SIGIL capacity BE 120
+    SIGIL demand BE 85
+
+    SUMMON WORK Calibrate
+        WITH SIGIL capacity, SIGIL demand
+        TO YIELD SIGIL reserve
+
+    DISCERN reserve IS AT LEAST 10:
+
+        SAY: "The core is stable."
+        SAY: reserve
+
+    OTHERWISE:
+
+        RAISE OMEN "insufficient_capacity"
+
+    CEASE DISCERN
+
+CEASE WORK.

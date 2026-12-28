@@ -1,0 +1,87 @@
+package compiler
+
+import (
+ "bufio"
+ "encoding/hex"
+ "encoding/json"
+ "fmt"
+ "os"
+ "strconv"
+ "testing"
+ "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+type fv1bCase struct { ID string `json:"id"`; Source string `json:"source"`; Admit bool `json:"admit"` }
+func fv1bSpan(s canonical.Span) string {
+ return fmt.Sprintf("%d,%d,%d,%d,%d,%d",s.Start.Offset,s.Start.Line,s.Start.Column,s.End.Offset,s.End.Line,s.End.Column)
+}
+func fv1bExpr(e *canonical.Expression) (string,bool) {
+ if e==nil {return "",false}
+ s:=fv1bSpan(e.Span)
+ switch e.Kind {
+ case canonical.ReferenceExpression:
+  if e.Left!=nil || e.Right!=nil || e.Operator!="" || (e.Value!="capacity" && e.Value!="demand") {return "",false}
+  return "r,"+s+","+e.Value,true
+ case canonical.IntegerExpression:
+  if e.Left!=nil || e.Right!=nil || e.Operator!="" {return "",false}
+  v,err:=strconv.ParseUint(e.Value,10,8);if err!=nil||strconv.FormatUint(v,10)!=e.Value {return "",false}
+  return "i,"+s+","+e.Value,true
+ case canonical.UnaryExpression:
+  if e.Operator!=canonical.OpNegate || e.Left!=nil || e.Value!="" {return "",false}
+  c,ok:=fv1bExpr(e.Right); if !ok{return "",false}
+  return "n,"+s+",-|"+c,true
+ case canonical.BinaryExpression:
+  if e.Value!="" {return "",false}
+  o:="";switch e.Operator {case canonical.OpAdd:o="+";case canonical.OpSubtract:o="-";case canonical.OpMultiply:o="*";default:return "",false}
+  l,ok:=fv1bExpr(e.Left);if !ok{return "",false};r,ok:=fv1bExpr(e.Right);if !ok{return "",false}
+  return "b,"+s+","+o+"|"+l+"|"+r,true
+ }
+ return "",false
+}
+func fv1bProject(w *canonical.Undertaking) (string,bool) {
+ if w==nil||w.Name!="Calibrate"||w.ReturnType!="INTEGER"||w.BroadContext||w.Sealed||w.SealToken!=""||len(w.Context)!=0||len(w.RequiredContext)!=0||len(w.Parameters)!=2||len(w.Body)!=1{return "",false}
+ for i,name:=range []string{"capacity","demand"} {p:=w.Parameters[i];if p.Name!=name||p.Type!="INTEGER"||p.ToAlter{return "",false}}
+ x:=w.Body[0]
+ if x.Kind!=canonical.Return||x.BroadContext||x.Altar!=nil||len(x.Recovery)!=0||x.Seal!=nil||x.Invisible||x.Ephemeral||x.Name!=""||x.Type!=""||len(x.Arguments)!=0||len(x.Context)!=0||x.Capture!=""||len(x.Branches)!=0||len(x.Body)!=0{return "",false}
+ body,ok:=fv1bExpr(x.Expression);if !ok{return "",false}
+ return fv1bSpan(w.Span)+"|"+fv1bSpan(x.Span)+"|"+body,true
+}
+func fv1bStatus(f previewFingerprint) string {
+ if f.err=="" {return "ok"}
+ if f.code==""&&f.cancelled{return "host-cancel"}
+ c:=f.code;if c=="C1-R001"{switch f.cause{case "execution step limit exceeded":c+="-budget";case "INTEGER resource ceiling exceeded":c+="-ceiling";default:panic(f.cause)}}
+ return c+"@"+fv1bSpan(f.span)
+}
+func TestFV1bActualCheck(t *testing.T){
+ in,err:=os.Open(os.Getenv("FV1B_FIXTURES"));if err!=nil{t.Fatal(err)};defer in.Close()
+ out,err:=os.Create(os.Getenv("FV1B_GO_ADMISSION"));if err!=nil{t.Fatal(err)};defer out.Close()
+ run,err:=os.Create(os.Getenv("FV1B_GO_RUN"));if err!=nil{t.Fatal(err)};defer run.Close()
+ sc:=bufio.NewScanner(in)
+ rows,positives,goRefused,goOutside,goProjected,runCount:=0,0,0,0,0,0
+ for sc.Scan(){
+  var c fv1bCase;if err:=json.Unmarshal(sc.Bytes(),&c);err!=nil{t.Fatal(err)}
+  b,err:=hex.DecodeString(c.Source);if err!=nil{t.Fatal(err)}
+  m,e:=canonical.Check(string(b),previewFile)
+  var w *canonical.Undertaking
+  status,descriptor:="check-refused","_"
+  if e==nil{
+   for i:=range m.Works {if m.Works[i].Name=="Calibrate" {w=&m.Works[i]}}
+   v,ok:=fv1bProject(w);if ok{status,descriptor="projected",v;goProjected++} else {status="outside-projection";goOutside++}
+  }else {goRefused++}
+  fmt.Fprintf(out,"%s\t%s\t%s\t%s\t%t\n",c.ID,c.Source,status,descriptor,c.Admit);rows++
+  if !c.Admit {continue}
+  if status!="projected" {t.Fatalf("positive %s not projected: %v",c.ID,e)}
+  positives++
+  p,e:=PrepareRunicPreview(string(b),previewFile,"Calibrate");if e!=nil {t.Fatal(c.ID,e)}
+  for _,args:=range [][]string{{"120","85"},{"-5","9"},{"0","0"}}{
+   for _,bc:=range [][2]int{{10,0},{0,0},{3,0},{10,1},{10,4},{10,10},{10,12}}{
+    f:=previewCompare(t,p,w,args,bc[0],bc[1])
+    if f.calls!=0||f.observation {t.Fatal("ownership/context changed",c.ID)}
+    fmt.Fprintf(run,"%s\t%s\t%s\t%d\t%d\t%s\t%s\t%d\t%d\n",c.ID,args[0],args[1],bc[0],bc[1],fv1bStatus(f),f.value,f.steps,f.polls)
+    runCount++
+   }
+  }
+ }
+ if err:=sc.Err();err!=nil{t.Fatal(err)}
+ t.Logf("FV1B_GO_CHECK rows=%d positives=%d check_refused=%d outside_projection=%d projected=%d exact_canonical_runic_api=%d",rows,positives,goRefused,goOutside,goProjected,runCount)
+}
