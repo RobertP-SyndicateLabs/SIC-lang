@@ -1,0 +1,4 @@
+QUALIFIED 187 {'static_pass': 104, 'static_refusal': 50, 'unsupported_request': 9, 'resource_limit': 6, 'request_error': 18}
+RESOURCE_AND_ISOLATION_PROBES_PASS {'home': False, 'workspace': False, 'route_count': 0, 'cores': 1, 'tmp': []}
+REPRODUCTION_BYTE_IDENTICAL
+FRESH_MANIFEST_BYTE_IDENTICAL

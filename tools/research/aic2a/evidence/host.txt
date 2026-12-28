@@ -1,0 +1,5 @@
+Linux AMD64
+Go 1.26.4; pinned official archive SHA256 1153d3d50e0ac764b447adfe05c2bcf08e889d42a02e0fe0259bd47f6733ad7f
+Python 3.13.5; interpreter SHA256 889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9
+bubblewrap bubblewrap 0.12.0
+unshare unshare from util-linux 2.41.5

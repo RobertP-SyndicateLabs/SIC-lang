@@ -1,0 +1,18 @@
+package main
+import("encoding/json";"go/parser";"go/ast";"go/token";"go/types";"go/scanner";"io";"os";"strings")
+type Result struct {Status string `json:"status"`; Category string `json:"category,omitempty"`; Line int `json:"line,omitempty"`; Column int `json:"column,omitempty"`}
+func main(){
+ var r Result
+ defer func(){if recover()!=nil {r=Result{Status:"tool_error"}};json.NewEncoder(os.Stdout).Encode(r)}()
+ src,e:=io.ReadAll(io.LimitReader(os.Stdin,1048577));if e!=nil||len(src)>1048576{r=Result{Status:"resource_limit"};return}
+ fs:=token.NewFileSet(); f,e:=parser.ParseFile(fs,"source",src,parser.AllErrors|parser.SkipObjectResolution)
+ if e!=nil{r=Result{Status:"static_refusal",Category:"syntax/structure error"}; if l,ok:=e.(scanner.ErrorList);ok&&len(l)>0{r.Line=l[0].Pos.Line;r.Column=l[0].Pos.Column};return}
+ if len(f.Imports)>0{r=Result{Status:"unsupported_request"};return}
+ // No type importer, no build context, no external package resolution.
+ // Build constraints and compiler directives are outside the common profile.
+ for _,line:=range strings.Split(string(src),"\n"){s:=strings.TrimSpace(line);if strings.HasPrefix(s,"//go:")||strings.HasPrefix(s,"// +build"){r=Result{Status:"unsupported_request"};return}}
+ conf:=types.Config{GoVersion:"go1.26",Sizes:types.SizesFor("gc","amd64")}
+ _,e=conf.Check("submission",fs,[]*ast.File{f},nil)
+ if e!=nil{r=Result{Status:"static_refusal",Category:"static domain/type error"};if t,ok:=e.(types.Error);ok{p:=fs.Position(t.Pos);r.Line=p.Line;r.Column=p.Column};return}
+ r=Result{Status:"static_pass"}
+}
