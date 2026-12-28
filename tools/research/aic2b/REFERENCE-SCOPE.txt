@@ -1,0 +1,1 @@
+All task families use the same bounded three-integer function interface; exposure tasks are coefficient-balanced variants and transfer is a distinct median task. The factual cards are compact, equivalent by concept coverage rather than token count. Their authored byte lengths: {"SIC": 660, "Python": 289, "Go": 330}; no equality of provider tokens or prior familiarity is claimed.
