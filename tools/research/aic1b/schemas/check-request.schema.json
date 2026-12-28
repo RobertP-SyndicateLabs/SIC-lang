@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SIC AIC.1b valid CHECK request",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "sic-aic/1"
+    },
+    "baseline_commit": {
+      "const": "5799f03faa4d7e4491b0a76b1af3b824d3070f25"
+    },
+    "baseline_tree": {
+      "const": "a8d0c3141fdcef23e1568e30e0c44c27472c588a"
+    },
+    "manifest_sha256": {
+      "const": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b"
+    },
+    "operation": {
+      "const": "check"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "source_b64": {
+      "type": "string",
+      "maxLength": 5592408,
+      "contentEncoding": "base64",
+      "description": "Canonical padded RFC4648 standard base64 exact bytes. Process verifies strict encoding, source-size cap, SHA256, and request-size cap."
+    }
+  },
+  "required": [
+    "schema_version",
+    "baseline_commit",
+    "baseline_tree",
+    "manifest_sha256",
+    "operation",
+    "source_sha256",
+    "source_b64"
+  ]
+}

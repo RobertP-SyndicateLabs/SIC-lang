@@ -1,0 +1,8 @@
+=== RUN   TestAIC1ExactCheck
+    main_test.go:171: AIC1B_DIRECT_COMPARE fixtures=45 mutated=3072 new_valid=1 boundary=15 passed=223 refused=2910 distinct_diagnostics=19 codes=map[C1-L001:747 C1-L002:9 C1-L003:98 C1-L004:52 C1-L005:1 C1-L006:9 C1-L007:206 C1-P001:169 C1-P002:753 C1-P003:13 C1-P004:117 C1-P005:288 C1-P006:61 C1-P007:3 C1-S001:9 C1-S004:351 C1-S005:1 C1-S006:21 C1-S011:2]
+--- PASS: TestAIC1ExactCheck (9.55s)
+=== RUN   TestAIC1IO
+    main_test.go:207: AIC1_IO_FAILURES_AND_RESPONSE_LIMIT PASS
+--- PASS: TestAIC1IO (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/research/aic1prototype	10.577s

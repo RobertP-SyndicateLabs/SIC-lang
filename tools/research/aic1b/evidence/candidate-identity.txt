@@ -1,0 +1,10 @@
+baseline=5799f03faa4d7e4491b0a76b1af3b824d3070f25
+baseline_tree=a8d0c3141fdcef23e1568e30e0c44c27472c588a
+actual_scratch_candidate_tree=ea3eb6bc2c9d9ba2889bde9ec4a221164119d851
+ tools/research/aic1prototype/capabilities.json | 282 +++++++++++++++++++++++++
+ tools/research/aic1prototype/main.go           | 263 +++++++++++++++++++++++
+ tools/research/aic1prototype/main_test.go      | 208 ++++++++++++++++++
+ 3 files changed, 753 insertions(+)
+A	tools/research/aic1prototype/capabilities.json
+A	tools/research/aic1prototype/main.go
+A	tools/research/aic1prototype/main_test.go

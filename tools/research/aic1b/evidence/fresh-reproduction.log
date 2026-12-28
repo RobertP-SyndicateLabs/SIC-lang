@@ -1,0 +1,68 @@
+./MATCHED-CHECK-DESIGN.md: OK
+./README.md: OK
+./REPORT.md: OK
+./compare-prior.py: OK
+./evidence/aic1-prior-process-rows.jsonl.gz: OK
+./evidence/baseline-diff.tsv: OK
+./evidence/dependencies.log: OK
+./evidence/direct-check.log: OK
+./evidence/example-client.json: OK
+./evidence/focused-race.log: OK
+./evidence/full-regression.log: OK
+./evidence/historical-replay.log: OK
+./evidence/host.log: OK
+./evidence/process-rows.jsonl.gz: OK
+./evidence/process.log: OK
+./evidence/schema-validation.log: OK
+./evidence/vet.log: OK
+./example-client.py: OK
+./prototype/capabilities.json: OK
+./prototype/main.go.in: OK
+./prototype/main_test.go.in: OK
+./qualify.py: OK
+./reproduce.sh: OK
+./schemas/check-request.schema.json: OK
+./schemas/check-response.schema.json: OK
+./validate-schemas.py: OK
+AIC1B_PINNED_SOURCE_BLOBS 550
+=== RUN   TestAIC1ExactCheck
+    main_test.go:171: AIC1B_DIRECT_COMPARE fixtures=45 mutated=3072 new_valid=1 boundary=15 passed=223 refused=2910 distinct_diagnostics=19 codes=map[C1-L001:747 C1-L002:9 C1-L003:98 C1-L004:52 C1-L005:1 C1-L006:9 C1-L007:206 C1-P001:169 C1-P002:753 C1-P003:13 C1-P004:117 C1-P005:288 C1-P006:61 C1-P007:3 C1-S001:9 C1-S004:351 C1-S005:1 C1-S006:21 C1-S011:2]
+--- PASS: TestAIC1ExactCheck (1.54s)
+=== RUN   TestAIC1IO
+    main_test.go:207: AIC1_IO_FAILURES_AND_RESPONSE_LIMIT PASS
+--- PASS: TestAIC1IO (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/research/aic1prototype	1.556s
+AIC1B_PROCESS_PARITY 91 exact CLI comparisons: 20 pass, 71 canonical refusal; 41 malformed/stale/unsupported controls
+AIC1B_REGISTRY_MATCH 31 static identities; 29 registry source hashes
+AIC1B_FIXED_LABEL_SPAN_AND_NONEXECUTION_PASS
+process_rows_sha256 1e692c31cb751445a24b7433917931506d8f3c35001b445659a1bbf0ee21ae13
+AIC1B_EXACT_PROCESS_EVIDENCE_REPRODUCED
+AIC1B_HISTORICAL_PROCESS_REPLAY 113 semantic rows equal; baseline/tree/manifest rebound
+jsonschema 4.26.0
+AIC1_SCHEMA_SELF_AND_RESPONSE_VALIDATION_PASS 132; 6 negative schema witnesses
+{
+  "schema_version": "sic-aic/1",
+  "baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25",
+  "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a",
+  "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b",
+  "status": "check_passed",
+  "source_sha256": "8629d5f2a8e35b515f253af59463554fea3e3668447e12c9471ac5fae5febc80",
+  "work_count": 2
+}
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.035s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.005s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	29.637s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.057s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/research/aic1prototype	1.319s
+AIC1B_VET_PASS
+=== RUN   TestAIC1ExactCheck
+    main_test.go:171: AIC1B_DIRECT_COMPARE fixtures=45 mutated=3072 new_valid=1 boundary=15 passed=223 refused=2910 distinct_diagnostics=19 codes=map[C1-L001:747 C1-L002:9 C1-L003:98 C1-L004:52 C1-L005:1 C1-L006:9 C1-L007:206 C1-P001:169 C1-P002:753 C1-P003:13 C1-P004:117 C1-P005:288 C1-P006:61 C1-P007:3 C1-S001:9 C1-S004:351 C1-S005:1 C1-S006:21 C1-S011:2]
+--- PASS: TestAIC1ExactCheck (10.46s)
+=== RUN   TestAIC1IO
+    main_test.go:207: AIC1_IO_FAILURES_AND_RESPONSE_LIMIT PASS
+--- PASS: TestAIC1IO (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/research/aic1prototype	11.516s
+AIC1B_BASELINE_550_UNCHANGED_THREE_RESEARCH_ADDITIONS
+AIC1B_ISOLATED_REPRODUCTION_PASS linux/amd64

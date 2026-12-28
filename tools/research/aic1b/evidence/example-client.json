@@ -1,0 +1,9 @@
+{
+  "schema_version": "sic-aic/1",
+  "baseline_commit": "5799f03faa4d7e4491b0a76b1af3b824d3070f25",
+  "baseline_tree": "a8d0c3141fdcef23e1568e30e0c44c27472c588a",
+  "manifest_sha256": "368609bb02dd8ae3331d2b2f829744af535ecb19da3380aa33045d976f07704b",
+  "status": "check_passed",
+  "source_sha256": "8629d5f2a8e35b515f253af59463554fea3e3668447e12c9471ac5fae5febc80",
+  "work_count": 2
+}
