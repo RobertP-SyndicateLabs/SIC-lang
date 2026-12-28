@@ -1,0 +1,20 @@
+--- FAIL: TestCOV2CShapes (0.00s)
+    --- FAIL: TestCOV2CShapes/two-argument (0.00s)
+        cov2c_qualification_test.go:137: observed {value:8 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:11 polls:21 calls:0 returned:true} expected {value:8 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:11 polls:22 calls:0 returned:true}
+    --- FAIL: TestCOV2CShapes/discard (0.00s)
+        cov2c_qualification_test.go:137: observed {value:7 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:7 polls:15 calls:0 returned:true} expected {value:7 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:7 polls:16 calls:0 returned:true}
+    --- FAIL: TestCOV2CShapes/loop-capture (0.00s)
+        cov2c_qualification_test.go:137: observed {value:14 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:88 polls:137 calls:0 returned:true} expected {value:14 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:88 polls:141 calls:0 returned:true}
+    --- FAIL: TestCOV2CShapes/conditional-capture (0.00s)
+        cov2c_qualification_test.go:137: observed {value:4 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:15 polls:29 calls:0 returned:true} expected {value:4 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:15 polls:30 calls:0 returned:true}
+    --- FAIL: TestCOV2CShapes/conditional-high (0.00s)
+        cov2c_qualification_test.go:137: observed {value:9 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:11 polls:22 calls:0 returned:true} expected {value:9 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:11 polls:23 calls:0 returned:true}
+    --- FAIL: TestCOV2CShapes/early-callee-return (0.00s)
+        cov2c_qualification_test.go:137: observed {value:5 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:7 polls:15 calls:0 returned:true} expected {value:5 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:7 polls:16 calls:0 returned:true}
+    --- FAIL: TestCOV2CShapes/wide-by-value (0.00s)
+        cov2c_qualification_test.go:137: observed {value:36893488147419103240 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:18 polls:30 calls:0 returned:true} expected {value:36893488147419103240 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:18 polls:31 calls:0 returned:true}
+--- FAIL: TestCOV2COrderedTrace (0.02s)
+    cov2c_trace_test.go:40: observed {value: code:C1-R001 cause:execution step limit exceeded source:cov2-witness.sic output: span:{Start:{Offset:228 Line:11 Column:1} End:{Offset:249 Line:11 Column:22}} steps:14 polls:23 calls:0 returned:false} expected {value: code:C1-R001 cause:execution step limit exceeded source:cov2-witness.sic output: span:{Start:{Offset:228 Line:11 Column:1} End:{Offset:249 Line:11 Column:22}} steps:14 polls:24 calls:0 returned:false}
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.025s
+FAIL

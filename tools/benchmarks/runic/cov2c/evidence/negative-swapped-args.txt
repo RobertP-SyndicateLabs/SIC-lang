@@ -1,0 +1,6 @@
+--- FAIL: TestCOV2CShapes (0.46s)
+    --- FAIL: TestCOV2CShapes/two-argument (0.00s)
+        cov2c_qualification_test.go:137: observed {value:-8 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:11 polls:22 calls:0 returned:true} expected {value:8 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:11 polls:22 calls:0 returned:true}
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	4.915s
+FAIL

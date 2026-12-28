@@ -1,0 +1,5 @@
+=== RUN   TestCOV2COrderedTrace
+    cov2c_trace_test.go:52: COV2C_ORDERED_TRACE comparisons=13944 events=1156198
+--- PASS: TestCOV2COrderedTrace (3.36s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.377s

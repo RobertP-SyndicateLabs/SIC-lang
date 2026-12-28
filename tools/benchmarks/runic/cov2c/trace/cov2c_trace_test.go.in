@@ -1,0 +1,53 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+	"reflect"
+	"testing"
+)
+
+type cov2cTraceContext struct {
+	*previewPoll
+	events []string
+}
+
+func (c *cov2cTraceContext) cov2cEvent(s string) { c.events = append(c.events, s) }
+func TestCOV2COrderedTrace(t *testing.T) {
+	sources := []string{cov2ParentBody, "WORK Parent MUST YIELD INTEGER:\nSUMMON WORK Child\nBESTOW 7\nCEASE WORK.\nWORK Child MUST YIELD INTEGER:\nBESTOW 11\nCEASE WORK.", "WORK Parent MUST YIELD INTEGER:\nSIGIL i BE 0\nSIGIL acc BE 0\nREPEAT WHILE i < 4:\nSUMMON WORK Child WITH SIGIL i TO YIELD SIGIL r\nacc BECOMES acc + r\ni BECOMES i + 1\nCEASE REPEAT\nBESTOW acc\nCEASE WORK.\nWORK Child WITH SIGIL a AS INTEGER MUST YIELD INTEGER:\nBESTOW a + 2\nCEASE WORK."}
+	count, events := 0, 0
+	var rows []map[string]any
+	for i, body := range sources {
+		src := cov2Source(body)
+		p, e := cov2cPrepare(src, cov2File, "Parent")
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, m := cov2Checked(t, src)
+		argsets := [][]string{nil}
+		if i == 0 {
+			argsets = [][]string{{"5"}, {new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(3)).String()}}
+		}
+		for j, args := range argsets {
+			full := cov2Canonical(t, m, "Parent", args, 1000000, 0)
+			for b := 0; b <= full.steps+1; b++ {
+				for at := 0; at <= full.polls+1; at++ {
+					a := &cov2cTraceContext{previewPoll: &previewPoll{Context: context.Background(), at: at}}
+					c := &cov2cTraceContext{previewPoll: &previewPoll{Context: context.Background(), at: at}}
+					got := cov2cContext(t, p, args, b, a, func() int { return a.n })
+					ref := cov2CanonicalContext(t, m, "Parent", args, b, c, func() int { return c.n })
+					cov2Require(t, got, ref)
+					if !reflect.DeepEqual(a.events, c.events) {
+						t.Fatalf("trace %d/%d budget=%d at=%d\ncandidate %v\ncanonical %v", i, j, b, at, a.events, c.events)
+					}
+					count++
+					events += len(a.events)
+					rows = append(rows, map[string]any{"shape": fmt.Sprintf("%d/%d", i, j), "budget": b, "cutoff": at, "trace": a.events})
+				}
+			}
+		}
+	}
+	cov2Evidence(t, "cov2c-ordered-trace.jsonl", rows)
+	t.Logf("COV2C_ORDERED_TRACE comparisons=%d events=%d", count, events)
+}

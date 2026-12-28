@@ -1,0 +1,228 @@
+./REPORT.md: OK
+./evidence/argument-prefixes.jsonl.gz: OK
+./evidence/baseline-inventory.txt: OK
+./evidence/candidate-paths.txt: OK
+./evidence/candidate-tree.txt: OK
+./evidence/canonical-cli.txt: OK
+./evidence/cli-disposition.txt: OK
+./evidence/cov2c-generated.jsonl.gz: OK
+./evidence/cov2c-ordered-trace.jsonl.gz: OK
+./evidence/cov2c-overflow.jsonl.gz: OK
+./evidence/cov2c-prefix.jsonl.gz: OK
+./evidence/executable-generated.jsonl.gz: OK
+./evidence/executable-prefixes.jsonl.gz: OK
+./evidence/full.txt: OK
+./evidence/generated.jsonl.gz: OK
+./evidence/host.txt: OK
+./evidence/negative-omit-post.txt: OK
+./evidence/negative-premature-capture.txt: OK
+./evidence/negative-swapped-args.txt: OK
+./evidence/parent.sic: OK
+./evidence/prefixes.jsonl.gz: OK
+./evidence/preview-err.txt: OK
+./evidence/preview-out.txt: OK
+./evidence/qualification.txt: OK
+./evidence/race.txt: OK
+./evidence/replay.txt: OK
+./evidence/trace-restored.txt: OK
+./evidence/trace.txt: OK
+./evidence/vet.txt: OK
+./overlay/cov2_representation_test.go.in: OK
+./overlay/cov2_semantics_test.go.in: OK
+./overlay/cov2b_qualification_test.go.in: OK
+./overlay/cov2b_records_test.go.in: OK
+./overlay/cov2b_source_test.go.in: OK
+./overlay/cov2c_evaluator_test.go.in: OK
+./overlay/cov2c_qualification_test.go.in: OK
+./reproduce.sh: OK
+./trace/cov2c_trace.go.in: OK
+./trace/cov2c_trace_test.go.in: OK
+./trace/instrument.py: OK
+./trace/negative.py: OK
+=== RUN   TestCOV2Representation
+=== RUN   TestCOV2Representation/version
+=== RUN   TestCOV2Representation/source
+=== RUN   TestCOV2Representation/file
+=== RUN   TestCOV2Representation/root
+=== RUN   TestCOV2Representation/root_name
+=== RUN   TestCOV2Representation/work_id
+=== RUN   TestCOV2Representation/work_name
+=== RUN   TestCOV2Representation/work_span
+=== RUN   TestCOV2Representation/slots
+=== RUN   TestCOV2Representation/missing_work
+=== RUN   TestCOV2Representation/duplicate_work
+=== RUN   TestCOV2Representation/missing_site
+=== RUN   TestCOV2Representation/duplicate_site
+=== RUN   TestCOV2Representation/caller
+=== RUN   TestCOV2Representation/target
+=== RUN   TestCOV2Representation/target_name
+=== RUN   TestCOV2Representation/target_span
+=== RUN   TestCOV2Representation/site_span
+=== RUN   TestCOV2Representation/record_index
+=== RUN   TestCOV2Representation/arity
+=== RUN   TestCOV2Representation/argument_root
+=== RUN   TestCOV2Representation/capture
+=== RUN   TestCOV2Representation/capture_binding
+=== RUN   TestCOV2Representation/phase
+=== RUN   TestCOV2Representation/missing_node
+=== RUN   TestCOV2Representation/extra_node
+=== NAME  TestCOV2Representation
+    cov2_representation_test.go:794: COV2_REPRESENTATION exact records=18 sites=1 malformed=170 ownership=PASS stale_source_and_file=PASS
+--- PASS: TestCOV2Representation (0.01s)
+    --- PASS: TestCOV2Representation/version (0.00s)
+    --- PASS: TestCOV2Representation/source (0.00s)
+    --- PASS: TestCOV2Representation/file (0.00s)
+    --- PASS: TestCOV2Representation/root (0.00s)
+    --- PASS: TestCOV2Representation/root_name (0.00s)
+    --- PASS: TestCOV2Representation/work_id (0.00s)
+    --- PASS: TestCOV2Representation/work_name (0.00s)
+    --- PASS: TestCOV2Representation/work_span (0.00s)
+    --- PASS: TestCOV2Representation/slots (0.00s)
+    --- PASS: TestCOV2Representation/missing_work (0.00s)
+    --- PASS: TestCOV2Representation/duplicate_work (0.00s)
+    --- PASS: TestCOV2Representation/missing_site (0.00s)
+    --- PASS: TestCOV2Representation/duplicate_site (0.00s)
+    --- PASS: TestCOV2Representation/caller (0.00s)
+    --- PASS: TestCOV2Representation/target (0.00s)
+    --- PASS: TestCOV2Representation/target_name (0.00s)
+    --- PASS: TestCOV2Representation/target_span (0.00s)
+    --- PASS: TestCOV2Representation/site_span (0.00s)
+    --- PASS: TestCOV2Representation/record_index (0.00s)
+    --- PASS: TestCOV2Representation/arity (0.00s)
+    --- PASS: TestCOV2Representation/argument_root (0.00s)
+    --- PASS: TestCOV2Representation/capture (0.00s)
+    --- PASS: TestCOV2Representation/capture_binding (0.00s)
+    --- PASS: TestCOV2Representation/phase (0.00s)
+    --- PASS: TestCOV2Representation/missing_node (0.00s)
+    --- PASS: TestCOV2Representation/extra_node (0.00s)
+=== RUN   TestCOV2CanonicalPrefixes
+    cov2_semantics_test.go:296: COV2_CANONICAL_PREFIX success_steps=18 polls=31 full_cross_prefixes=660 caller_commit_prefixes=198 captured=4 unpublished=194 overflow_prefixes=252
+--- PASS: TestCOV2CanonicalPrefixes (0.41s)
+=== RUN   TestCOV2GeneratedGraphs
+    cov2_semantics_test.go:446: COV2_GENERATED seed_range=0..511 graphs=512 reached_works=1528 static_calls=1276 descriptors=19864 oracle_matches=512 modified_argument_rejections=512
+--- PASS: TestCOV2GeneratedGraphs (0.23s)
+=== RUN   TestCOV2SourceAndClosure
+=== RUN   TestCOV2SourceAndClosure/unknown
+=== RUN   TestCOV2SourceAndClosure/arity
+=== RUN   TestCOV2SourceAndClosure/capture_collision
+=== RUN   TestCOV2SourceAndClosure/cyclic_self
+=== RUN   TestCOV2SourceAndClosure/cyclic_mutual
+=== RUN   TestCOV2SourceAndClosure/unsupported_callee
+=== RUN   TestCOV2SourceAndClosure/unsupported_dead_callee
+=== RUN   TestCOV2SourceAndClosure/division_not_combined
+=== NAME  TestCOV2SourceAndClosure
+    cov2_semantics_test.go:512: COV2_EXCLUSIONS source_and_graph_cases=8 same_signature_target=PASS unreferenced_member=PASS
+--- PASS: TestCOV2SourceAndClosure (0.00s)
+    --- PASS: TestCOV2SourceAndClosure/unknown (0.00s)
+    --- PASS: TestCOV2SourceAndClosure/arity (0.00s)
+    --- PASS: TestCOV2SourceAndClosure/capture_collision (0.00s)
+    --- PASS: TestCOV2SourceAndClosure/cyclic_self (0.00s)
+    --- PASS: TestCOV2SourceAndClosure/cyclic_mutual (0.00s)
+    --- PASS: TestCOV2SourceAndClosure/unsupported_callee (0.00s)
+    --- PASS: TestCOV2SourceAndClosure/unsupported_dead_callee (0.00s)
+    --- PASS: TestCOV2SourceAndClosure/division_not_combined (0.00s)
+=== RUN   TestCOV2CanonicalCallShapes
+=== RUN   TestCOV2CanonicalCallShapes/two-argument
+=== RUN   TestCOV2CanonicalCallShapes/discard
+=== RUN   TestCOV2CanonicalCallShapes/loop-capture
+=== RUN   TestCOV2CanonicalCallShapes/conditional-capture
+=== RUN   TestCOV2CanonicalCallShapes/conditional-high
+=== RUN   TestCOV2CanonicalCallShapes/early-callee-return
+=== RUN   TestCOV2CanonicalCallShapes/wide-by-value
+=== NAME  TestCOV2CanonicalCallShapes
+    cov2_semantics_test.go:560: COV2_CALL_SHAPES hand=7 concurrent_shared_descriptor_and_checked_source=32
+--- PASS: TestCOV2CanonicalCallShapes (0.00s)
+    --- PASS: TestCOV2CanonicalCallShapes/two-argument (0.00s)
+    --- PASS: TestCOV2CanonicalCallShapes/discard (0.00s)
+    --- PASS: TestCOV2CanonicalCallShapes/loop-capture (0.00s)
+    --- PASS: TestCOV2CanonicalCallShapes/conditional-capture (0.00s)
+    --- PASS: TestCOV2CanonicalCallShapes/conditional-high (0.00s)
+    --- PASS: TestCOV2CanonicalCallShapes/early-callee-return (0.00s)
+    --- PASS: TestCOV2CanonicalCallShapes/wide-by-value (0.00s)
+=== RUN   TestCOV2BoundsAndDepth
+    cov2_semantics_test.go:652: COV2_BOUNDS works=127/128/129 slots=511/512/513 descriptors=4095/4096/4097 depth_charge_cancel_precedence=PASS
+--- PASS: TestCOV2BoundsAndDepth (0.08s)
+=== RUN   TestCOV2RealContextAndPrecheck
+    cov2_semantics_test.go:704: COV2_REAL_CONTEXT cancels=8 precheck_priority_cases=5
+--- PASS: TestCOV2RealContextAndPrecheck (0.00s)
+=== RUN   TestCOV2ExcludedMetadata
+    cov2_semantics_test.go:726: COV2_METADATA case=protected canonical_valid=true rejected=true
+    cov2_semantics_test.go:726: COV2_METADATA case=temporary canonical_valid=true rejected=true
+    cov2_semantics_test.go:726: COV2_METADATA case=sealed canonical_valid=true rejected=true
+    cov2_semantics_test.go:726: COV2_METADATA case=fraction target discarded canonical_valid=true rejected=true
+    cov2_semantics_test.go:726: COV2_METADATA case=contextual alter canonical_valid=true rejected=true
+--- PASS: TestCOV2ExcludedMetadata (0.00s)
+=== RUN   TestCOV2OrderedArgumentsAndModelSensitivity
+    cov2_semantics_test.go:805: COV2_ORDERED_ARGUMENTS prefixes=312 altered_actual_argument_order_rejected=1 wrong_model_schedules_detected=4
+--- PASS: TestCOV2OrderedArgumentsAndModelSensitivity (0.01s)
+=== RUN   TestCOV2BGenerated
+    cov2b_qualification_test.go:85: COV2B_GENERATED sources=512 works=1528 records=50944 calls=1276 changed_continuations=512 canonical_oracle_matches=512 schedule_events=36947
+--- PASS: TestCOV2BGenerated (0.44s)
+=== RUN   TestCOV2BAdversarial
+    cov2b_qualification_test.go:166: COV2B_ADVERSARIAL actual_record_mutations=270 header_mutations=14 direct_flow_bypass=5 stale_and_ownership=PASS
+--- PASS: TestCOV2BAdversarial (0.02s)
+=== RUN   TestCOV2BShapes
+    cov2b_qualification_test.go:263: COV2B_SHAPES hand=6 same_arity_target_swap=PASS swapped_literals=PASS independent_interior_edge=PASS exclusions=3 concurrent_admissions=32
+--- PASS: TestCOV2BShapes (0.00s)
+=== RUN   TestCOV2BIndependentGraph
+    cov2b_qualification_test.go:298: COV2B_INDEPENDENT_GRAPH exact_source_cycle=REJECTED exact_source_extra_member=REJECTED
+--- PASS: TestCOV2BIndependentGraph (0.00s)
+=== RUN   TestCOV2BActualBounds
+    cov2b_qualification_test.go:366: COV2B_BOUNDS actual_per_work_PC=4095/4096/4097 aggregate_PC_shape=16383/16384/16385 aggregate_slots_shape=8191/8192/8193
+--- PASS: TestCOV2BActualBounds (0.04s)
+=== RUN   TestCOV2BRecordPrefixSchedule
+    cov2b_qualification_test.go:477: COV2B_RECORD_SCHEDULE charge_count=18 poll_count=31 cross_prefixes=660 omitted_post_detected=PASS
+--- PASS: TestCOV2BRecordPrefixSchedule (0.03s)
+=== RUN   TestCOV2BWideConstantsAndPendingAliases
+    cov2b_qualification_test.go:548: COV2B_WIDE exact_65536_bit_constant=PASS altered_wide_controls=3 direct_pending_controls=5
+--- PASS: TestCOV2BWideConstantsAndPendingAliases (0.05s)
+=== RUN   TestCOV2CGenerated
+    cov2c_qualification_test.go:91: COV2C_GENERATED 512
+--- PASS: TestCOV2CGenerated (0.41s)
+=== RUN   TestCOV2CPrefix
+    cov2c_qualification_test.go:112: COV2C_PREFIX 660
+--- PASS: TestCOV2CPrefix (0.03s)
+=== RUN   TestCOV2CShapes
+=== RUN   TestCOV2CShapes/two-argument
+    cov2c_qualification_test.go:145: COV2C_SHAPE two-argument cutoffs=312
+=== RUN   TestCOV2CShapes/discard
+    cov2c_qualification_test.go:145: COV2C_SHAPE discard cutoffs=162
+=== RUN   TestCOV2CShapes/loop-capture
+    cov2c_qualification_test.go:145: COV2C_SHAPE loop-capture cutoffs=12870
+=== RUN   TestCOV2CShapes/conditional-capture
+    cov2c_qualification_test.go:145: COV2C_SHAPE conditional-capture cutoffs=544
+=== RUN   TestCOV2CShapes/conditional-high
+    cov2c_qualification_test.go:145: COV2C_SHAPE conditional-high cutoffs=325
+=== RUN   TestCOV2CShapes/early-callee-return
+    cov2c_qualification_test.go:145: COV2C_SHAPE early-callee-return cutoffs=162
+=== RUN   TestCOV2CShapes/wide-by-value
+    cov2c_qualification_test.go:145: COV2C_SHAPE wide-by-value cutoffs=660
+--- PASS: TestCOV2CShapes (0.38s)
+    --- PASS: TestCOV2CShapes/two-argument (0.00s)
+    --- PASS: TestCOV2CShapes/discard (0.00s)
+    --- PASS: TestCOV2CShapes/loop-capture (0.36s)
+    --- PASS: TestCOV2CShapes/conditional-capture (0.00s)
+    --- PASS: TestCOV2CShapes/conditional-high (0.00s)
+    --- PASS: TestCOV2CShapes/early-callee-return (0.00s)
+    --- PASS: TestCOV2CShapes/wide-by-value (0.01s)
+=== RUN   TestCOV2CFailuresAndConcurrent
+    cov2c_qualification_test.go:193: COV2C_FAILURE overflow=252 live_cancel=8 shared_invocations=64
+--- PASS: TestCOV2CFailuresAndConcurrent (0.55s)
+=== RUN   TestCOV2CDepth
+    cov2c_qualification_test.go:224: COV2C_DEPTH 127/128 accepted 129 refusal
+--- PASS: TestCOV2CDepth (0.02s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.724s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.058s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.005s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	34.552s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.071s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	10.718s
+=== RUN   TestCOV2COrderedTrace
+    cov2c_trace_test.go:52: COV2C_ORDERED_TRACE comparisons=13944 events=1156198
+--- PASS: TestCOV2COrderedTrace (3.27s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.332s
+COV2C_REPRODUCTION_PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.754s
+COV2C_NEGATIVE_REPLAY_PASS

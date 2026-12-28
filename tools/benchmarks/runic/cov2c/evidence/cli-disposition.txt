@@ -1,0 +1,1 @@
+CLI unchanged: canonical run succeeds, maintained Runic refuses nested calls; no candidate CLI activation.
