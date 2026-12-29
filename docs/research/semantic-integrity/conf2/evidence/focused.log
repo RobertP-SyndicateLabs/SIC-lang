@@ -1,0 +1,5 @@
+=== RUN   TestCONF2Proof
+    conf2_test.go:407: CONF2_PROOF cases=534 admitted=232 refused=302 canonical_check_refused=0 oracle_and_canonical=3712 mutations=6660
+--- PASS: TestCONF2Proof (6.48s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	6.512s

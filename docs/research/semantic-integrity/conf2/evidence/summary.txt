@@ -1,0 +1,1 @@
+CONF2_PROOF cases=534 admitted=232 refused=302 canonical_check_refused=0 oracle_and_canonical=3712 mutations=6660
