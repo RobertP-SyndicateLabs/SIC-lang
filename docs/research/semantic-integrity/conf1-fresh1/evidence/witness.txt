@@ -1,0 +1,8 @@
+SEMANTIC_WITNESS integer-add variant=0 result=ok steps=3 bounded_proof=false
+SEMANTIC_WITNESS integer-add variant=1 result=C1-R001 steps=3 bounded_proof=false
+SEMANTIC_WITNESS integer-multiply variant=0 result=ok steps=3 bounded_proof=false
+SEMANTIC_WITNESS integer-multiply variant=1 result=C1-R001 steps=3 bounded_proof=false
+SEMANTIC_WITNESS text-concat variant=0 result=ok steps=3 bounded_proof=false
+SEMANTIC_WITNESS text-concat variant=1 result=C1-R001 steps=3 bounded_proof=false
+SEMANTIC_WITNESS literal-remainder variant=0 result=ok steps=3 bounded_proof=true
+SEMANTIC_WITNESS literal-remainder variant=1 result=ok steps=3 bounded_proof=true

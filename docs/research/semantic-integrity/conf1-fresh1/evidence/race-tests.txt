@@ -1,0 +1,9 @@
+=== RUN   TestMetadataMigrationGenerationResourceComposition
+--- PASS: TestMetadataMigrationGenerationResourceComposition
+=== RUN   TestMetadataGenerationAcquisitionConcurrentReplacement
+--- PASS: TestMetadataGenerationAcquisitionConcurrentReplacement
+=== RUN   TestMetadataLiveObservationNaturalLegacyRejection
+--- PASS: TestMetadataLiveObservationNaturalLegacyRejection
+=== RUN   TestSemanticDesignProtectedResourceWitness
+--- PASS: TestSemanticDesignProtectedResourceWitness
+PASS

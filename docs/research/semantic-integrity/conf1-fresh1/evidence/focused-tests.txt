@@ -1,0 +1,23 @@
+=== RUN   TestCanonicalResourceBoundProtectedComputation
+--- PASS: TestCanonicalResourceBoundProtectedComputation
+=== RUN   TestCanonicalResourceBoundRejectsUnprovenShapes
+--- PASS: TestCanonicalResourceBoundRejectsUnprovenShapes
+=== RUN   TestCanonicalResourceBoundTotalShapes
+--- PASS: TestCanonicalResourceBoundTotalShapes
+=== RUN   TestMetadataMigrationGenerationResourceComposition
+--- PASS: TestMetadataMigrationGenerationResourceComposition
+=== RUN   TestMetadataGenerationAcquisitionConcurrentReplacement
+--- PASS: TestMetadataGenerationAcquisitionConcurrentReplacement
+=== RUN   TestMetadataLiveObservationNaturalLegacyRejection
+--- PASS: TestMetadataLiveObservationNaturalLegacyRejection
+=== RUN   TestMetadataObservationGenerationNoRetroactiveRenewal
+--- PASS: TestMetadataObservationGenerationNoRetroactiveRenewal
+=== RUN   TestMetadataObservationGenerationPersistentFailures
+--- PASS: TestMetadataObservationGenerationPersistentFailures
+=== RUN   TestMetadataObservationGenerationCancellation
+--- PASS: TestMetadataObservationGenerationCancellation
+=== RUN   TestMetadataObservationGenerationOverflow
+--- PASS: TestMetadataObservationGenerationOverflow
+=== RUN   TestSemanticDesignProtectedResourceWitness
+--- PASS: TestSemanticDesignProtectedResourceWitness
+PASS
