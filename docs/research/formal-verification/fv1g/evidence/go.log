@@ -1,0 +1,5 @@
+=== RUN   TestFV1gWitness
+    fv1g_test.go:45: FV1G_REAL_CANONICAL_RUNIC_PREFIXES=151249
+--- PASS: TestFV1gWitness (6.61s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	6.616s

@@ -1,0 +1,18 @@
+# FV.1g — finite acyclic WORK correspondence
+Research only. Base main b7e080f0e00a842ed3f044d5045fb80a47498fb8 tree bacfb164c2b359230796e18a3aff9630d65ecaa2. FV1f is copied from 8b64fd859178b4fff8287bf2e116c3663cfb9642. The extension has three declarations, two generalizing correspondence and one restated failure propagation theorem. The source and normalized record tree interpreters preserve the complete modeled Run State -> Outcome by structural induction over finite unrolled call trees. A call has two arguments, fresh child, captured result replacing the abstract second binding, and finite continuation. Multiple calls, depths and shared callees are expressible through finite unrolling. This is not a proof of general parser, implementation/compiler correctness, arbitrary control flow, mutation, protected values, recursion, effectful execution, total resource bounds or general wire decoding. Physical slots/targets are checked externally in the test family. Exact signed INTEGER primitives, intermediate ceilings and zero refusal reuse FV.1f.
+
+Pinned Lean 4.37.0 official Linux AMD64 archive SHA256 7b808df6098591a7f3ce1d473e7a6d55043683fc9fb35242db744ce871f25a43 (commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d); Go 1.26.4. Kernel and same-kernel leanchecker passed. Independent leanexport/lean4lean replay checked 527 transitive declarations. Only standard propext, Classical.choice, Quot.sound axioms reported; no sorryAx. Three deliberate proof mutations (post-call poll omitted, stale captured value, child arguments swapped) fail.
+
+Ten actual manuscripts across five layouts and both signed quotient/remainder operations: chains with two, three, four WORKs and two DAGs with three/four WORKs and a shared leaf reached from two sequential root calls. Python reconstructs exact source text and checks physical record opcode, operand, span, continuation PC, arity, reserved fields, literal, staging anchor, target and capture slot. 724 actual records, 5,068 individually altered record fields rejected. Independent numeric interpreter runs actual checked arrays with fresh frame, signed magnitude arithmetic, precise budget/cancellation and source refusal summaries.
+
+151,249 canonical-vs-nested Go full outcome struct comparisons matched Python and Lean summary (both modeled source and normalized records also have identical complete modeled traces):
+- 74,272 budget refusals
+- 3,110 initial host cancellations
+- 73,382 source cancellations
+- 312 successes
+- 168 zero-divisor refusals
+- 5 intermediate 65,536-bit ceiling refusals
+
+Four signed/zero/wide numerators by three signed/zero divisors, full budget × poll prefixes per input, five separate overflowing addition witnesses following division. Public Invoke checked on ordinary full inputs. Go matches complete outcome structs, not actual ordered events; Lean matches complete *modeled* traces and Go summary. No general implementation proof or Android/performance claim. An executor reset destroyed the first local run; fresh reconstruction repeated Go/Python and full Lean bridge, proof replays and negatives. Evidence streams preserved here. Reproduce via `bash reproduce.sh REPO LEAN_BIN GO_BIN NEW_OUTPUT`; wrapper checks exact candidate base, toolchains, deterministic hashes and proof replay. Supplemental full regression/vet/build requested separately.
+
+Supplemental fresh full Go regression, vet and CLI build all passed; full regression regenerated the exact records and outcomes byte-for-byte. Exact baseline archive tree independently reconstructed. Public wrapper has not been separately run end-to-end after freezing manifests, but its core steps ran successfully on the fresh recovered archive. No Linux race run was performed for this test-only extension.

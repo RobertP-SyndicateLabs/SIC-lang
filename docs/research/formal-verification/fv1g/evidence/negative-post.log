@@ -1,0 +1,24 @@
+Broken.lean:43:32: error: unsolved goals
+case call
+cap : Int
+s : Span
+x y : Expr
+child tail : Body
+hc : ∀ (a b : Int), recordBody cap a b (compile child) = sourceBody cap a b child
+ht : ∀ (a b : Int), recordBody cap a b (compile tail) = sourceBody cap a b tail
+a b : Int
+⊢ (bindRun (charge s) fun x_1 =>
+      bindRun (sourceExpr cap a b x) fun l =>
+        bindRun (sourceExpr cap a b y) fun r =>
+          bindRun (charge s) fun x =>
+            bindRun (sourceBody cap l r child) fun v =>
+              bindRun (pureRun ()) fun x => bindRun (emit (Event.captured s v)) fun x => sourceBody cap a v tail) =
+    bindRun (charge s) fun x_1 =>
+      bindRun (sourceExpr cap a b x) fun l =>
+        bindRun (sourceExpr cap a b y) fun r =>
+          bindRun (charge s) fun x =>
+            bindRun (sourceBody cap l r child) fun v =>
+              bindRun (poll (some s)) fun x => bindRun (emit (Event.captured s v)) fun x => sourceBody cap a v tail
+'SIC.FV1g.body_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1g.invocation_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1g.failed_child_no_tail' depends on axioms: [propext]
