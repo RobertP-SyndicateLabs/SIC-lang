@@ -1,0 +1,77 @@
+{
+  "check_count": 40,
+  "checks": {
+    "author_off": {
+      "exact_fixture_inventory": true,
+      "limits_exact": true,
+      "new_mount_namespace": true,
+      "new_pid_namespace": true,
+      "outside_absent": true,
+      "peer_absent": true,
+      "reference_equal": true,
+      "reference_readonly": true,
+      "reference_unchanged": true,
+      "role_visible": true,
+      "scrubbed_env": true,
+      "socket_denied": true
+    },
+    "author_on": {
+      "exact_fixture_inventory": true,
+      "limits_exact": true,
+      "new_mount_namespace": true,
+      "new_pid_namespace": true,
+      "outside_absent": true,
+      "peer_absent": true,
+      "reference_equal": true,
+      "reference_readonly": true,
+      "reference_unchanged": true,
+      "role_visible": true,
+      "scrubbed_env": true,
+      "socket_denied": true
+    },
+    "grader": {
+      "exact_fixture_inventory": true,
+      "limits_exact": true,
+      "new_mount_namespace": true,
+      "new_pid_namespace": true,
+      "outside_absent": true,
+      "peer_absent": true,
+      "reference_equal": true,
+      "reference_readonly": true,
+      "reference_unchanged": true,
+      "role_visible": true,
+      "scrubbed_env": true,
+      "socket_denied": true
+    },
+    "negative": {
+      "extra_mount_exposes_sentinel": true,
+      "extra_mount_not_admitted": true,
+      "omitted_seccomp_exposed_socket": true,
+      "omitted_seccomp_not_admitted": true
+    }
+  },
+  "live": "HOLD",
+  "network_namespace_probe": {
+    "failure_category": "permission_denied",
+    "rc": 1
+  },
+  "rules": [
+    "socket",
+    "socketpair",
+    "connect",
+    "bind",
+    "listen",
+    "accept",
+    "accept4",
+    "sendto",
+    "sendmsg",
+    "sendmmsg",
+    "recvfrom",
+    "recvmsg",
+    "recvmmsg",
+    "io_uring_setup",
+    "io_uring_enter",
+    "io_uring_register"
+  ],
+  "status": "OFFLINE_MOCK_PASS"
+}
