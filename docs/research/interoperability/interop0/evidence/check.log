@@ -1,0 +1,7 @@
+ROWS 4583 PYTHON_MATCH 4583 GO_MATCH 4583
+OUTCOMES [(('C1-R001', 'INTEGER resource ceiling exceeded'), 18), (('C1-R001', 'execution step limit exceeded'), 1986), (('C1-R010', 'INTEGER division by zero'), 36), (('C1-R018', 'context canceled'), 2030), (('host_cancel', 'context canceled'), 267), (('success', ''), 246)]
+SEMANTIC_MUTANTS [('budget_first', 217), ('floor', 33), ('no_ceiling', 18), ('wrap64', 46)]
+CERTIFICATE_MUTANTS_REJECTED 1175
+SOURCE_SET 25
+ROWS_SHA256 9d0391e626f65e7fe5aea91b665774e7a8cd0f6221c0d8172b2d8edb40bcdc25
+INTEROP0_BOUNDED_DESIGN_PASS

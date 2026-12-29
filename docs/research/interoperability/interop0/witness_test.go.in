@@ -1,0 +1,16 @@
+package compiler
+import("fmt";"math/big";"testing";"os";"encoding/json")
+func TestInterop0(t *testing.T){
+ m:=new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1),65536),big.NewInt(1)).String()
+ inputs:=[][]string{{"-7","3","2"},{"7","-3","-2"},{"-7","-3","0"},{"7","0","3"},{"0","1","-1"},{"9223372036854775807","2","2"},{m,"2","2"},{"-"+m,"-1","1"}}
+ f,e:=os.Create(os.Getenv("INTEROP_ROWS"));if e!=nil{t.Fatal(e)};defer f.Close();enc:=json.NewEncoder(f)
+ for _,o1:=range []string{"+","-","*","/","%"}{for _,o2:=range []string{"+","-","*","/","%"}{
+ src:=cov2Source(fmt.Sprintf("WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER, SIGIL c AS INTEGER MUST YIELD INTEGER:\nSIGIL local BE a %s b\nBESTOW local %s c\nCEASE WORK.",o1,o2))
+ _,works:=cov2Checked(t,src); plan,e:=cov2cPrepare(src,cov2File,"Parent");if e!=nil{t.Fatal(e)}
+ for idx,a:=range inputs{ full:=cov2Canonical(t,works,"Parent",a,1000,0)
+ coords:=[][2]int{{1000,0}}
+ if o1==o2 && idx<5 {for budget:=0;budget<=full.steps+1;budget++{for at:=0;at<=full.polls+1;at++{coords=append(coords,[2]int{budget,at})}}}
+ for _,q:=range coords{ref:=cov2Canonical(t,works,"Parent",a,q[0],q[1]);got:=cov2cRun(t,plan,a,q[0],q[1]);cov2Require(t,got,ref); row:=cov2Row(fmt.Sprintf("%s/%s/%d",o1,o2,idx),q[0],q[1],got,ref);row["op1"]=o1;row["op2"]=o2;row["input_index"]=idx; if e:=enc.Encode(row);e!=nil{t.Fatal(e)}}
+ }
+ }}
+}
