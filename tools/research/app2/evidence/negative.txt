@@ -1,0 +1,3 @@
+MUTANT omitted-row-shape detected
+MUTANT omitted-outcome-agreement detected
+APP2_MUTANTS_PASS 2

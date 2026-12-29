@@ -1,0 +1,1030 @@
+diff --git a/README.md b/README.md
+index d685409..9985100 100644
+--- a/README.md
++++ b/README.md
+@@ -22,7 +22,9 @@ coordination, failure, authority, and observable consequences.
+ | Broad public release | Pending Creator-defined gates |
+ 
+ The maintained runtime is built in Go and still executes SIC manuscripts
+-through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic` or `sic runic-nested`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
++through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic` or `sic runic-nested`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). The isolated APP.2 candidate adds an explicit [canonical JSONL stream profile](docs/STREAM_PROFILE.md) for bounded ordinary record processing. It is not automatic Runic dispatch.
++
++See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
+ for pinned checkpoints, reproduction instructions and limitations. See the
+ [Integration I final disposition](tools/integration-i/FINAL_DISPOSITION.md)
+ for completed physical Android ARM64 qualification and integration boundaries.
+diff --git a/cli/main.go b/cli/main.go
+index dd17b01..34b1a74 100644
+--- a/cli/main.go
++++ b/cli/main.go
+@@ -51,6 +51,8 @@ func main() {
+ 		os.Exit(runicNestedCLI(args, os.Stdout, os.Stderr))
+ 	case "runic":
+ 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
++	case "stream":
++		os.Exit(streamCLI(args, os.Stdin, os.Stdout, os.Stderr))
+ 	case "run":
+ 		doRun(args)
+ 	case "fmt":
+diff --git a/cli/stream.go b/cli/stream.go
+new file mode 100644
+index 0000000..1638ff5
+--- /dev/null
++++ b/cli/stream.go
+@@ -0,0 +1,109 @@
++package main
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"os/signal"
++	"syscall"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
++)
++
++func streamRegular(path string) (*os.File, error) {
++	info, err := os.Stat(path)
++	if err != nil {
++		return nil, err
++	}
++	if !info.Mode().IsRegular() {
++		return nil, fmt.Errorf("stream path must name a regular file")
++	}
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	info, err = f.Stat()
++	if err != nil || !info.Mode().IsRegular() {
++		f.Close()
++		return nil, fmt.Errorf("stream path must name a regular file")
++	}
++	return f, nil
++}
++func streamCLI(args []string, stdin *os.File, stdout, stderr io.Writer) int {
++	if len(args) < 1 || len(args) > 2 || args[0] == "--help" || args[0] == "-h" {
++		usage := stderr
++		status := 1
++		if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
++			usage = stdout
++			status = 0
++		}
++		fmt.Fprintln(usage, "usage: sic stream <manuscript.sic> [input.jsonl]")
++		fmt.Fprintln(usage, "       Omit input.jsonl to read LF-terminated JSONL from stdin.")
++		return status
++	}
++	run := func() error {
++		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
++		defer stop()
++		src, err := streamRegular(args[0])
++		if err != nil {
++			return err
++		}
++		defer src.Close()
++		source, err := io.ReadAll(io.LimitReader(src, compiler.StreamMaxSourceBytes+1))
++		if err != nil {
++			return err
++		}
++		if len(source) > compiler.StreamMaxSourceBytes {
++			return fmt.Errorf("stream manuscript byte limit exceeded")
++		}
++		input := stdin
++		if len(args) == 2 {
++			input, err = streamRegular(args[1])
++			if err != nil {
++				return err
++			}
++			defer input.Close()
++		}
++		_, err = compiler.ExecuteCanonicalJSONL(ctx, string(source), args[0], streamCLIReader{ctx, input}, stdout)
++		return err
++	}
++	if err := run(); err != nil {
++		fmt.Fprintln(stderr, "[SIC] stream:", err)
++		return runExitStatus(err)
++	}
++	return 0
++}
++
++// Only the process entry point uses this adapter. Closing an inherited
++// blocking stdin descriptor may not interrupt a read on Linux. Keep one
++// read in flight with an independently owned buffer. A signal lets the
++// canonical route return immediately; main exits the process (which ends
++// the outstanding read if the OS has not released it). No retained worker
++// or detached service is created for a successful read.
++type streamCLIReader struct {
++	ctx   context.Context
++	input io.Reader
++}
++
++func (r streamCLIReader) Read(p []byte) (int, error) {
++	if err := r.ctx.Err(); err != nil {
++		return 0, err
++	}
++	type result struct {
++		n   int
++		err error
++	}
++	done := make(chan result, 1)
++	buffer := make([]byte, len(p))
++	go func() { n, err := r.input.Read(buffer); done <- result{n, err} }()
++	select {
++	case <-r.ctx.Done():
++		return 0, r.ctx.Err()
++	case res := <-done:
++		if err := r.ctx.Err(); err != nil {
++			return 0, err
++		}
++		return copy(p, buffer[:res.n]), res.err
++	}
++}
+diff --git a/compiler/canonical_stream.go b/compiler/canonical_stream.go
+new file mode 100644
+index 0000000..af71ff1
+--- /dev/null
++++ b/compiler/canonical_stream.go
+@@ -0,0 +1,283 @@
++package compiler
++
++import (
++	"bufio"
++	"context"
++	"errors"
++	"fmt"
++	"io"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++)
++
++// Explicit stream profile: a finite, separate host grant across successive
++// canonical WORKs. The ordinary canonical invocation limit is unchanged.
++const (
++	StreamMaxRecordBytes = 16 * 1024
++	StreamMaxInputBytes  = 64 * 1024 * 1024
++	StreamMaxRecords     = 65536
++	StreamMaxWorkSteps   = 4096
++	StreamMaxTotalSteps  = 64 * 1024 * 1024
++	StreamMaxStateBytes  = 32 * 1024
++	StreamMaxStateNodes  = 2048
++	StreamMaxOutputBytes = 4096
++	StreamMaxSourceBytes = 1024 * 1024
++)
++
++type StreamStats struct{ Records, InputBytes, WorkSteps int }
++type streamLimits struct{ records, inputBytes, workSteps, totalSteps int }
++
++var errStreamEffect = errors.New("stream profile excludes direct effects")
++
++type streamNoEffects struct{}
++
++func (streamNoEffects) Write([]byte) (int, error) { return 0, errStreamEffect }
++
++// ExecuteCanonicalJSONL is opt-in host-owned input, not normal run. Caller
++// owns the reader and must interrupt blocking reads on cancellation. Only
++// checked WORK results cross the state boundary. LF is required per record;
++// CRLF is accepted JSON whitespace. EOF between records enters Conclude.
++// No output is attempted until successful Conclude after EOF.
++func ExecuteCanonicalJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer) (StreamStats, error) {
++	return executeCanonicalJSONL(ctx, source, name, input, output, streamLimits{StreamMaxRecords, StreamMaxInputBytes, StreamMaxWorkSteps, StreamMaxTotalSteps})
++}
++func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer, limits streamLimits) (stats StreamStats, err error) {
++	life := newExecutionLifetime(ctx)
++	if input == nil || output == nil {
++		return stats, fmt.Errorf("stream requires an input reader and output writer")
++	}
++	if len(source) > StreamMaxSourceBytes {
++		return stats, fmt.Errorf("stream manuscript byte limit exceeded")
++	}
++	if err = life.err(); err != nil {
++		return
++	}
++	m, err := canonical.Check(source, name)
++	if err != nil {
++		return stats, err
++	}
++	works, err := streamAdmit(m)
++	if err != nil {
++		return stats, err
++	}
++	invoke := func(work string, values ...sicValue) (value sicValue, failure error) {
++		allow := min(limits.workSteps, limits.totalSteps-stats.WorkSteps)
++		e := &canonicalExecutor{ownsCheckedTree: true, lifetime: life, boundedSteps: true, stepAllowance: allow, name: name, output: streamNoEffects{}, works: works}
++		defer func() {
++			stats.WorkSteps += e.steps
++			if p := recover(); p != nil {
++				if a, ok := p.(canonicalAbort); ok {
++					failure = a.err
++					return
++				}
++				panic(p)
++			}
++		}()
++		args := make([]canonicalArgument, len(values))
++		for i, v := range values {
++			args[i] = canonicalArgument{value: v}
++		}
++		res := e.invoke(works[work], args, works[work].Span)
++		if err := life.err(); err != nil {
++			return sicValue{}, err
++		}
++		if !res.returned || res.redacted {
++			return sicValue{}, errors.New("stream WORK did not return ordinary value")
++		}
++		v := res.typedValue()
++		if e.calls != 0 || e.observation != nil || e.controlObservation != nil || e.reachabilityObservation != nil || v.observation != nil {
++			return sicValue{}, errors.New("stream WORK retained forbidden execution context")
++		}
++		return v, nil
++	}
++	state, err := invoke("Begin")
++	if err != nil {
++		return stats, fmt.Errorf("stream Begin: %w", err)
++	}
++	if err = streamState(state); err != nil {
++		return stats, err
++	}
++	reader := bufio.NewReaderSize(input, StreamMaxRecordBytes+1)
++	for {
++		if err = life.err(); err != nil {
++			return
++		}
++		line, readErr := reader.ReadSlice('\n')
++		if err = life.err(); err != nil {
++			return
++		}
++		if readErr == io.EOF && len(line) == 0 {
++			break
++		}
++		row := stats.Records + 1
++		if errors.Is(readErr, bufio.ErrBufferFull) || len(line) > StreamMaxRecordBytes+1 {
++			return stats, fmt.Errorf("stream record %d: record byte limit exceeded", row)
++		}
++		if readErr == io.EOF {
++			return stats, fmt.Errorf("stream record %d: truncated record (missing LF)", row)
++		}
++		if readErr != nil {
++			return stats, fmt.Errorf("stream record %d: input read failed: %w", row, readErr)
++		}
++		if row > limits.records || len(line) > limits.inputBytes-stats.InputBytes {
++			return stats, fmt.Errorf("stream record %d: input resource limit exceeded", row)
++		}
++		stats.InputBytes += len(line)
++		record, parseErr := streamParseRecord(life, string(line[:len(line)-1]))
++		if parseErr != nil {
++			return stats, fmt.Errorf("stream record %d: %w", row, parseErr)
++		}
++		next, invokeErr := invoke("Accumulate", state, record)
++		if invokeErr != nil {
++			return stats, fmt.Errorf("stream record %d: %w", row, invokeErr)
++		}
++		if err = streamState(next); err != nil {
++			return stats, fmt.Errorf("stream record %d: %w", row, err)
++		}
++		if err = life.err(); err != nil {
++			return
++		}
++		// Only the immutable CODEX result of a successful invocation is carried.
++		state = next
++		stats.Records++
++	}
++	result, err := invoke("Conclude", state)
++	if err != nil {
++		return stats, fmt.Errorf("stream Conclude after %d records: %w", stats.Records, err)
++	}
++	text, ok := result.asText()
++	if !ok || len(text) > StreamMaxOutputBytes {
++		return stats, errors.New("stream final TEXT domain or byte limit exceeded")
++	}
++	if err = life.err(); err != nil {
++		return
++	}
++	// One writer call; an externally failing writer cannot be rolled back.
++	wire := []byte(text + "\n")
++	n, err := output.Write(wire)
++	if err == nil && n != len(wire) {
++		err = io.ErrShortWrite
++	}
++	return stats, err
++}
++
++type streamParseAbort struct{ err error }
++
++func streamParseRecord(life executionLifetime, raw string) (value sicValue, err error) {
++	defer func() {
++		if p := recover(); p != nil {
++			if a, ok := p.(streamParseAbort); ok {
++				err = a.err
++				return
++			}
++			panic(p)
++		}
++	}()
++	check := func() {
++		if failure := life.err(); failure != nil {
++			panic(streamParseAbort{failure})
++		}
++	}
++	check()
++	v, parseErr := interpretStructuredJSON(raw, check)
++	check()
++	// Do not forward untrusted payload through parse failures.
++	if parseErr != nil {
++		return sicValue{}, errors.New("invalid or out-of-domain JSON record")
++	}
++	if v.kind != valueCodex {
++		return sicValue{}, errors.New("JSONL record must be CODEX")
++	}
++	return v, nil
++}
++func streamState(v sicValue) error {
++	if v.kind != valueCodex || v.structured == nil || v.observation != nil || v.structured.bytes > StreamMaxStateBytes || v.structured.nodes > StreamMaxStateNodes {
++		return errors.New("stream state domain or resource limit exceeded")
++	}
++	return nil
++}
++func streamAdmit(m *canonical.Manuscript) (map[string]*canonical.Undertaking, error) {
++	works := make(map[string]*canonical.Undertaking, len(m.Works))
++	for i := range m.Works {
++		w := &m.Works[i]
++		if w.BroadContext || len(w.RequiredContext) > 0 || w.Sealed || w.SealToken != "" || len(w.Context) > 0 || !streamPassage(w.Body) {
++			return nil, fmt.Errorf("stream profile excludes WORK %s at line %d", w.Name, w.Span.Start.Line)
++		}
++		for _, p := range w.Parameters {
++			if p.ToAlter {
++				return nil, errStreamEffect
++			}
++		}
++		works[w.Name] = w
++	}
++	if main := works["MAIN"]; main == nil || len(main.Body) != 0 {
++		return nil, errors.New("stream profile requires empty MAIN")
++	}
++	for _, spec := range []struct {
++		name, result string
++		parameters   int
++	}{{"Begin", "CODEX", 0}, {"Accumulate", "CODEX", 2}, {"Conclude", "TEXT", 1}} {
++		w := works[spec.name]
++		if w == nil || w.ReturnType != spec.result || len(w.Parameters) != spec.parameters {
++			return nil, fmt.Errorf("stream profile requires WORK %s with exact signature", spec.name)
++		}
++		for _, p := range w.Parameters {
++			if p.Type != "CODEX" {
++				return nil, fmt.Errorf("stream WORK %s requires CODEX parameters", spec.name)
++			}
++		}
++	}
++	return works, nil
++}
++
++// Conservative allowlist covers every WORK including unreachable definitions;
++// excludes host effects, protected/lifetime/authority/context operations,
++// observation, concurrent execution, and interception of failures.
++func streamPassage(body []canonical.Instruction) bool {
++	for i := range body {
++		x := &body[i]
++		if x.Invisible || x.Ephemeral || x.BroadContext || x.Seal != nil || x.Altar != nil || len(x.Context) > 0 || len(x.Recovery) > 0 {
++			return false
++		}
++		switch x.Kind {
++		case canonical.Establishment, canonical.Mutation, canonical.Return, canonical.Failure, canonical.Conditional, canonical.Iteration, canonical.Invocation:
++		default:
++			return false
++		}
++		if x.Kind == canonical.Invocation && (x.Name == "MAIN" || x.Name == "Begin" || x.Name == "Accumulate" || x.Name == "Conclude") {
++			return false
++		}
++		if x.Expression != nil && !streamExpression(x.Expression) {
++			return false
++		}
++		for _, arg := range x.Arguments {
++			if !streamExpression(arg) {
++				return false
++			}
++		}
++		if !streamPassage(x.Body) {
++			return false
++		}
++		for _, branch := range x.Branches {
++			if (branch.Condition != nil && !streamExpression(branch.Condition)) || !streamPassage(branch.Body) {
++				return false
++			}
++		}
++	}
++	return true
++}
++func streamExpression(x *canonical.Expression) bool {
++	if x == nil {
++		return false
++	}
++	switch x.Kind {
++	case canonical.IntegerExpression, canonical.TextExpression, canonical.BooleanExpression, canonical.ReferenceExpression:
++		return x.Left == nil && x.Right == nil
++	case canonical.UnaryExpression, canonical.TextRealizationExpression, canonical.TextOperationExpression, canonical.JSONInterpretationExpression, canonical.JSONInscriptionExpression, canonical.JSONRefinementExpression:
++		return x.Left == nil && streamExpression(x.Right)
++	case canonical.BinaryExpression, canonical.StructuredExtractionExpression:
++		return streamExpression(x.Left) && streamExpression(x.Right)
++	default:
++		return false
++	}
++}
+diff --git a/compiler/canonical_stream_test.go b/compiler/canonical_stream_test.go
+new file mode 100644
+index 0000000..d737a7d
+--- /dev/null
++++ b/compiler/canonical_stream_test.go
+@@ -0,0 +1,230 @@
++package compiler
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"strings"
++	"sync"
++	"testing"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++)
++
++const streamFixture = `LANGUAGE "SIC 1.0".
++GRAMMAR CANONICAL.
++SCROLL StreamQualification.
++MODE CHANT.
++PROFILE CIVIL.
++WORK Begin MUST YIELD CODEX:
++    BESTOW MANIFEST "{\"sum\":0}" AS JSON TO YIELD CODEX
++CEASE WORK.
++WORK Accumulate WITH SIGIL state AS CODEX, SIGIL record AS CODEX MUST YIELD CODEX:
++    SIGIL sum BE EXTRACT "sum" FROM state TO YIELD INTEGER
++    SIGIL n BE EXTRACT "n" FROM record TO YIELD INTEGER
++    SUMMON WORK Double WITH SIGIL n TO YIELD SIGIL doubled
++    SIGIL result BE "{\"sum\":" + TEXT(sum + doubled) + "}"
++    BESTOW MANIFEST result AS JSON TO YIELD CODEX
++CEASE WORK.
++WORK Double WITH SIGIL n AS INTEGER MUST YIELD INTEGER:
++    BESTOW n * 2
++CEASE WORK.
++WORK Conclude WITH SIGIL state AS CODEX MUST YIELD TEXT:
++    SIGIL sum BE EXTRACT "sum" FROM state TO YIELD INTEGER
++    BESTOW TEXT(sum)
++CEASE WORK.
++WORK MAIN:
++CEASE WORK.
++`
++
++func TestStreamOwnedStateAccounting(t *testing.T) {
++	input := "{\"n\":3}\r\n{\"n\":-4}\n{\"n\":8}\n"
++	var out bytes.Buffer
++	s, e := ExecuteCanonicalJSONL(nil, streamFixture, "stream.sic", strings.NewReader(input), &out)
++	if e != nil || out.String() != "14\n" || s.Records != 3 || s.InputBytes != len(input) || s.WorkSteps <= 0 {
++		t.Fatalf("%v %v %q", s, e, &out)
++	}
++	// Independently count charges through direct canonical invocation.
++	m, e := canonical.Check(streamFixture, "stream.sic")
++	if e != nil {
++		t.Fatal(e)
++	}
++	w, e := streamAdmit(m)
++	if e != nil {
++		t.Fatal(e)
++	}
++	sum := 0
++	call := func(name string, args ...canonicalArgument) sicValue {
++		x := canonicalExecutor{ownsCheckedTree: true, works: w, output: io.Discard, lifetime: newExecutionLifetime(nil)}
++		v := x.invoke(w[name], args, w[name].Span).typedValue()
++		sum += x.steps
++		return v
++	}
++	state := call("Begin")
++	for _, n := range []int64{3, -4, 8} {
++		row, _ := valueFromCodex([]structuredField{{"n", valueFromInt64(n)}})
++		state = call("Accumulate", canonicalArgument{value: state}, canonicalArgument{value: row})
++	}
++	final := call("Conclude", canonicalArgument{value: state})
++	if s.WorkSteps != sum || final.s != "14" {
++		t.Fatal(s, sum, final)
++	}
++	var wg sync.WaitGroup
++	for i := 1; i <= 32; i++ {
++		wg.Add(1)
++		go func(n int) {
++			defer wg.Done()
++			var b bytes.Buffer
++			s, e := ExecuteCanonicalJSONL(nil, streamFixture, "concurrent.sic", strings.NewReader(fmt.Sprintf("{\"n\":%d}\n", n)), &b)
++			if e != nil || s.Records != 1 || b.String() != fmt.Sprintf("%d\n", 2*n) {
++				t.Errorf("concurrent %d %v %v %q", n, s, e, &b)
++			}
++		}(i)
++	}
++	wg.Wait()
++	out.Reset()
++	if e := ExecuteCanonical(streamFixture, "default.sic", &out); e != nil || out.Len() != 0 {
++		t.Fatal(e)
++	}
++	t.Logf("STREAM_STATE 32 concurrent invocations, exact charges=%d", sum)
++}
++
++func TestStreamStrictInput(t *testing.T) {
++	cases := map[string]string{
++		"empty-line": "\n", "truncated": "{\"n\":1}", "malformed": "{\n", "two-values": "{\"n\":1}{\"n\":2}\n",
++		"duplicate": "{\"n\":1,\"n\":2}\n", "escaped-duplicate": "{\"n\":1,\"\\u006e\":2}\n",
++		"invalid-utf8": "{\"n\":1,\"k\":\"\xff\"}\n", "unpaired-surrogate": "{\"n\":1,\"k\":\"\\ud800\"}\n",
++		"BOM": "\xef\xbb\xbf{\"n\":1}\n", "boolean": "{\"n\":true}\n", "integer-float": "{\"n\":6.0}\n", "integer-exponent": "{\"n\":6e0}\n",
++		"leading-zero": "{\"n\":01}\n", "null": "{\"n\":null}\n", "array": "[1]\n", "string": "\"x\"\n", "missing": "{}\n",
++		"record-byte-limit": "{\"n\":1}" + strings.Repeat(" ", StreamMaxRecordBytes-len("{\"n\":1}")+1) + "\n",
++		"nesting-limit":     "{\"n\":1,\"extra\":" + strings.Repeat("[", 65) + "0" + strings.Repeat("]", 65) + "}\n",
++	}
++	for name, input := range cases {
++		t.Run(name, func(t *testing.T) {
++			for _, prefix := range []string{"", "{\"n\":4}\n"} {
++				var out bytes.Buffer
++				_, e := ExecuteCanonicalJSONL(nil, streamFixture, "strict.sic", strings.NewReader(prefix+input), &out)
++				if e == nil || out.Len() != 0 {
++					t.Fatalf("accepted: %v %q", e, &out)
++				}
++			}
++		})
++	}
++	for _, pad := range []int{0, StreamMaxRecordBytes - len("{\"n\":1}")} {
++		var out bytes.Buffer
++		_, e := ExecuteCanonicalJSONL(nil, streamFixture, "strict.sic", strings.NewReader("{\"n\":1}"+strings.Repeat(" ", pad)+"\n"), &out)
++		if e != nil || out.String() != "2\n" {
++			t.Fatal(e, out.String())
++		}
++	}
++	var out bytes.Buffer
++	s, e := ExecuteCanonicalJSONL(nil, streamFixture, "empty.sic", strings.NewReader(""), &out)
++	if e != nil || s.Records != 0 || out.String() != "0\n" {
++		t.Fatal(s, e, &out)
++	}
++	t.Logf("STREAM_STRICT negatives=%d positive-boundaries=3", len(cases)*2)
++}
++
++func TestStreamBudgetAndLimits(t *testing.T) {
++	input := "{\"n\":1}\n{\"n\":2}\n"
++	var out bytes.Buffer
++	s, e := ExecuteCanonicalJSONL(nil, streamFixture, "budget.sic", strings.NewReader(input), &out)
++	if e != nil {
++		t.Fatal(e)
++	}
++	want := out.String()
++	base := streamLimits{2, len(input), StreamMaxWorkSteps, s.WorkSteps}
++	for _, tc := range []struct {
++		name string
++		lim  streamLimits
++		pass bool
++	}{
++		{"exact", base, true}, {"row", streamLimits{1, len(input), StreamMaxWorkSteps, s.WorkSteps}, false}, {"byte", streamLimits{2, len(input) - 1, StreamMaxWorkSteps, s.WorkSteps}, false}, {"total", streamLimits{2, len(input), StreamMaxWorkSteps, s.WorkSteps - 1}, false}, {"work", streamLimits{2, len(input), 1, s.WorkSteps}, false}, {"no-total", streamLimits{2, len(input), StreamMaxWorkSteps, 0}, false},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			out.Reset()
++			stats, e := executeCanonicalJSONL(nil, streamFixture, "budget.sic", strings.NewReader(input), &out, tc.lim)
++			if (e == nil) != tc.pass || (tc.pass && out.String() != want) || (!tc.pass && out.Len() != 0) || stats.WorkSteps > tc.lim.totalSteps {
++				t.Fatal(stats, e, &out)
++			}
++		})
++	}
++	for name, src := range map[string]string{
++		"arithmetic": strings.Replace(streamFixture, "BESTOW n * 2", "SIGIL huge BE 2\n    REPEAT WHILE huge > 0:\n        huge BECOMES huge * huge\n    CEASE REPEAT\n    BESTOW 0", 1),
++		"state":      strings.Replace(streamFixture, "BESTOW MANIFEST \"{\\\"sum\\\":0}\" AS JSON TO YIELD CODEX", "BESTOW MANIFEST \"{\\\"sum\\\":0,\\\"x\\\":\\\""+strings.Repeat("a", StreamMaxStateBytes)+"\\\"}\" AS JSON TO YIELD CODEX", 1),
++		"output":     strings.Replace(streamFixture, "BESTOW TEXT(sum)", "BESTOW \""+strings.Repeat("a", StreamMaxOutputBytes+1)+"\"", 1),
++		"source":     streamFixture + strings.Repeat(" ", StreamMaxSourceBytes),
++	} {
++		t.Run(name, func(t *testing.T) {
++			out.Reset()
++			_, e := ExecuteCanonicalJSONL(nil, src, "limit.sic", strings.NewReader(input), &out)
++			if e == nil || out.Len() != 0 {
++				t.Fatal(e, &out)
++			}
++			if name == "arithmetic" && !strings.Contains(e.Error(), "INTEGER") {
++				t.Fatal(e)
++			}
++		})
++	}
++}
++
++type streamReaderFunc func([]byte) (int, error)
++
++func (f streamReaderFunc) Read(p []byte) (int, error) { return f(p) }
++func TestStreamAdmissionBeforeInput(t *testing.T) {
++	cases := map[string]string{
++		"main":               strings.Replace(streamFixture, "WORK MAIN:\n", "WORK MAIN:\n    SAY: 7\n", 1),
++		"missing":            strings.Replace(streamFixture, "WORK Begin MUST", "WORK Other MUST", 1),
++		"say":                strings.Replace(streamFixture, "BESTOW n * 2", "SAY: n\n    BESTOW n * 2", 1),
++		"scribe":             strings.Replace(streamFixture, "BESTOW n * 2", "SCRIBE: n\n    BESTOW n * 2", 1),
++		"protected":          strings.Replace(streamFixture, "BESTOW n * 2", "INVISIBLE SIGIL secret BE n\n    BESTOW n * 2", 1),
++		"ephemeral":          strings.Replace(streamFixture, "BESTOW n * 2", "EPHEMERAL SIGIL temp BE n\n    BESTOW n * 2", 1),
++		"observe":            strings.Replace(streamFixture, "BESTOW n * 2", "BESTOW OBSERVE \"memory.total\"", 1),
++		"sealed":             strings.Replace(streamFixture, "SIGIL n AS INTEGER MUST YIELD INTEGER:", "SIGIL n AS INTEGER SEALED BY \"credential\" MUST YIELD INTEGER:", 1),
++		"lifecycle-call":     strings.Replace(streamFixture, "BESTOW n * 2", "SUMMON WORK Begin TO YIELD SIGIL seed\n    BESTOW n * 2", 1),
++		"unreachable-effect": streamFixture + "\nWORK Forbidden:\n    SAY: 1\nCEASE WORK.\n",
++	}
++	for name, src := range cases {
++		t.Run(name, func(t *testing.T) {
++			var out bytes.Buffer
++			read := false
++			_, e := ExecuteCanonicalJSONL(nil, src, "admission.sic", streamReaderFunc(func([]byte) (int, error) { read = true; return 0, io.EOF }), &out)
++			if e == nil || read || out.Len() != 0 {
++				t.Fatal(e, read, &out)
++			}
++		})
++	}
++	t.Logf("STREAM_ADMISSION %d pre-input refusals", len(cases))
++}
++func TestStreamCancellationAndReadFailure(t *testing.T) {
++	ctx, cancel := context.WithCancel(context.Background())
++	var out bytes.Buffer
++	cancel()
++	_, e := ExecuteCanonicalJSONL(ctx, streamFixture, "cancel.sic", strings.NewReader(""), &out)
++	if !errors.Is(e, context.Canceled) || out.Len() != 0 {
++		t.Fatal(e)
++	}
++	for _, after := range []bool{false, true} {
++		ctx, cancel = context.WithCancel(context.Background())
++		first := true
++		r := streamReaderFunc(func(p []byte) (int, error) {
++			if first && after {
++				first = false
++				return copy(p, "{\"n\":7}\n"), nil
++			}
++			cancel()
++			return 0, io.EOF
++		})
++		_, e = ExecuteCanonicalJSONL(ctx, streamFixture, "cancel.sic", r, &out)
++		if !errors.Is(e, context.Canceled) || out.Len() != 0 {
++			t.Fatal(e)
++		}
++	}
++	r := io.MultiReader(strings.NewReader("{\"n\":7}\n"), streamReaderFunc(func([]byte) (int, error) { return 0, io.ErrUnexpectedEOF }))
++	_, e = ExecuteCanonicalJSONL(nil, streamFixture, "read.sic", r, &out)
++	if !errors.Is(e, io.ErrUnexpectedEOF) || out.Len() != 0 {
++		t.Fatal(e)
++	}
++}
+diff --git a/docs/STREAM_PROFILE.md b/docs/STREAM_PROFILE.md
+new file mode 100644
+index 0000000..aa4fa4c
+--- /dev/null
++++ b/docs/STREAM_PROFILE.md
+@@ -0,0 +1,88 @@
++# Experimental canonical JSONL stream profile (APP.2)
++
++This isolated candidate adds an **explicit** canonical stream execution
++profile. It is not an automatic route, a general file API, a change to the
++canonical grammar, or Runic execution. Ordinary `sic run`, named Runic,
++and nested Runic remain unchanged. The existing canonical expression and
++WORK policies apply.
++
++```sh
++sic stream --help
++sic stream examples/stream_sum.sic input.jsonl
++sic stream examples/stream_sum.sic < input.jsonl
++gzip -dc evidence.jsonl.gz > evidence.jsonl
++sic stream examples/evidence_audit_stream.sic evidence.jsonl
++```
++
++The operator explicitly supplies a regular input file or the process's
++standard input. No source language expression can open a file, choose a
++path, or consume a second stream. The caller must check decompression
++success before running the auditor; the uncompressed JSONL stream is the
++input contract. Named source and input paths must refer to regular files;
++this is not a filesystem sandbox for hostile path replacement.
++
++## Source contract
++
++The checked manuscript retains an empty canonical MAIN and uses three
++case-sensitive conventional WORK names, not new grammar keywords:
++
++- `Begin MUST YIELD CODEX` produces initial state.
++- `Accumulate WITH SIGIL state AS CODEX, SIGIL record AS CODEX MUST YIELD CODEX`
++  receives the previous accepted state and exactly one new record.
++- `Conclude WITH SIGIL state AS CODEX MUST YIELD TEXT` returns the final
++  response only when EOF follows a complete line.
++
++The profile checks the whole manuscript before the reader is consumed. It
++allows ordinary typed values, local bindings/mutation, invocation, conditions,
++loops and refusal in the admitted subset. It rejects all other instructions,
++authority/context/lifetime/protection metadata, observation, direct output,
++networking, parallelism, and recovery blocks, including in unused helpers.
++Lifecycle WORKs cannot be invoked by other source WORKs.
++
++Each record is parsed with canonical strict JSON, preserving exact INTEGER,
++TRUTH, TEXT, VOID, CODEX and LITANY. No floating point, exponent syntax,
++duplicate decoded names, malformed Unicode, extra JSON value, blank line
++or non-object top level is accepted. Each line requires LF, including the
++last record; CRLF is accepted and trailing JSON whitespace counts against
++the byte ceiling. Empty input is a valid transport (the application may refuse).
++Only native immutable typed CODEX results are transferred between fresh
++ordinary WORK invocation frames in one process. State cannot be supplied
++externally or persisted, and a failure never invokes Conclude. The source
++application owns schema, coverage and semantic decisions. In APP.2 these
++checks include all nested typed fields and exact reconstructed shape.
++
++| Ceiling | Value |
++|---|---:|
++| Source bytes | 1 MiB |
++| Record bytes excluding LF (including CR if any) | 16 KiB |
++| Input bytes including line separators | 64 MiB |
++| Records | 65,536 |
++| Logical charges per lifecycle invocation, including nested WORKs | 4,096 |
++| Total logical charges across all lifecycle invocations | 67,108,864 |
++| Retained state measured payload bytes / nodes | 32 KiB / 2,048 |
++| Final TEXT bytes excluding CLI newline | 4,096 |
++
++These are separate explicit profile limits, not a reset of one hidden
++budget: total includes Begin, every attempted Accumulate and Conclude.
++Canonical accounting charges per original instruction/expression; framing
++and JSON decoding are separately bounded transport work, not claimed to be
++logical charges. Existing canonical numerical, structure, invocation-depth
++and other ceilings remain. The normal run's logical limit stays unchanged.
++
++No intermediate stdout is emitted; one final writer call conveys Conclude's
++ordinary TEXT plus newline. Failure/cancellation before that boundary
++suppresses output. An external writer failure or signal after bytes were
++accepted cannot roll back those bytes. Source errors preserve canonical
++locations; input failures include ordinal record number and do not echo
++malformed input bytes. This is not an authenticity proof, confidentiality
++guarantee, arbitrary I/O facility, long-lived service or complete
++application security boundary.
++
++The public Go API accepts a caller-owned io.Reader, which must cooperate
++with cancellation or be interrupted by its owner to release a blocking
++Read. The CLI process handles SIGINT/SIGTERM while blocked on input using
++one outstanding read with a private buffer. On cancellation, main exits
++the process with status 130; an OS read not yet released dies with that
++process. Successful reads leave no detached worker. Cancellation is
++cooperative at the canonical and publication checkpoints; arbitrary
++host I/O and externally accepted output cannot be undone.
+diff --git a/examples/evidence_audit_stream.sic b/examples/evidence_audit_stream.sic
+new file mode 100644
+index 0000000..3b27ada
+--- /dev/null
++++ b/examples/evidence_audit_stream.sic
+@@ -0,0 +1,227 @@
++LANGUAGE "SIC 1.0".
++GRAMMAR CANONICAL.
++SCROLL ReleaseEvidenceAudit.
++MODE CHANT.
++PROFILE CIVIL.
++
++WORK Classify
++    WITH SIGIL outcome AS CODEX
++    MUST YIELD INTEGER:
++    SIGIL code BE EXTRACT "code" FROM outcome TO YIELD TEXT
++    SIGIL cause BE EXTRACT "cause" FROM outcome TO YIELD TEXT
++    SIGIL source BE EXTRACT "source" FROM outcome TO YIELD TEXT
++    SIGIL value BE EXTRACT "value" FROM outcome TO YIELD TEXT
++    SIGIL returned BE EXTRACT "returned" FROM outcome TO YIELD TRUTH
++    SIGIL output BE EXTRACT "output" FROM outcome TO YIELD TEXT
++    DISCERN output DOES NOT EQUAL "":
++        RAISE OMEN "unexpected_output"
++    CEASE DISCERN
++    DISCERN returned:
++        DISCERN code EQUALS "" AND cause EQUALS "" AND source EQUALS "" AND value DOES NOT EQUAL "":
++            BESTOW 4
++        CEASE DISCERN
++        RAISE OMEN "invalid_success"
++    CEASE DISCERN
++    DISCERN value DOES NOT EQUAL "":
++        RAISE OMEN "refusal_value"
++    CEASE DISCERN
++    DISCERN code EQUALS "" AND cause EQUALS "context canceled" AND source EQUALS "":
++        BESTOW 3
++    OTHERWISE DISCERN code EQUALS "C1-R001" AND cause EQUALS "execution step limit exceeded" AND source EQUALS "cov2-witness.sic":
++        BESTOW 1
++    OTHERWISE DISCERN code EQUALS "C1-R018" AND cause EQUALS "context canceled" AND source EQUALS "cov2-witness.sic":
++        BESTOW 2
++    OTHERWISE DISCERN code EQUALS "C1-R010" AND cause EQUALS "INTEGER division by zero" AND source EQUALS "cov2-witness.sic":
++        BESTOW 5
++    CEASE DISCERN
++    RAISE OMEN "unknown_outcome"
++CEASE WORK.
++
++
++WORK ValidatePosition
++    WITH SIGIL position AS CODEX
++    MUST YIELD TEXT:
++    SIGIL offsetField BE EXTRACT "Offset" FROM position TO YIELD INTEGER
++    SIGIL offsetFieldText BE INSCRIBE offsetField AS JSON
++    SIGIL lineField BE EXTRACT "Line" FROM position TO YIELD INTEGER
++    SIGIL lineFieldText BE INSCRIBE lineField AS JSON
++    SIGIL columnField BE EXTRACT "Column" FROM position TO YIELD INTEGER
++    SIGIL columnFieldText BE INSCRIBE columnField AS JSON
++    SIGIL rebuiltText BE "{" + "\"Offset\":" + offsetFieldText + ",\"Line\":" + lineFieldText + ",\"Column\":" + columnFieldText + "}"
++    SIGIL rebuilt BE MANIFEST rebuiltText AS JSON TO YIELD CODEX
++    DISCERN rebuilt DOES NOT EQUAL position:
++        RAISE OMEN "unexpected_member"
++    CEASE DISCERN
++    BESTOW INSCRIBE rebuilt AS JSON
++CEASE WORK.
++
++WORK ValidateSpan
++    WITH SIGIL extent AS CODEX
++    MUST YIELD TEXT:
++    SIGIL startField BE EXTRACT "Start" FROM extent TO YIELD CODEX
++    SUMMON WORK ValidatePosition WITH SIGIL startField TO YIELD SIGIL startFieldText
++    SIGIL endField BE EXTRACT "End" FROM extent TO YIELD CODEX
++    SUMMON WORK ValidatePosition WITH SIGIL endField TO YIELD SIGIL endFieldText
++    SIGIL rebuiltText BE "{" + "\"Start\":" + startFieldText + ",\"End\":" + endFieldText + "}"
++    SIGIL rebuilt BE MANIFEST rebuiltText AS JSON TO YIELD CODEX
++    DISCERN rebuilt DOES NOT EQUAL extent:
++        RAISE OMEN "unexpected_member"
++    CEASE DISCERN
++    BESTOW INSCRIBE rebuilt AS JSON
++CEASE WORK.
++
++WORK ValidateOutcome
++    WITH SIGIL outcome AS CODEX
++    MUST YIELD TEXT:
++    SIGIL valueField BE EXTRACT "value" FROM outcome TO YIELD TEXT
++    SIGIL valueFieldText BE INSCRIBE valueField AS JSON
++    SIGIL codeField BE EXTRACT "code" FROM outcome TO YIELD TEXT
++    SIGIL codeFieldText BE INSCRIBE codeField AS JSON
++    SIGIL causeField BE EXTRACT "cause" FROM outcome TO YIELD TEXT
++    SIGIL causeFieldText BE INSCRIBE causeField AS JSON
++    SIGIL sourceField BE EXTRACT "source" FROM outcome TO YIELD TEXT
++    SIGIL sourceFieldText BE INSCRIBE sourceField AS JSON
++    SIGIL outputField BE EXTRACT "output" FROM outcome TO YIELD TEXT
++    SIGIL outputFieldText BE INSCRIBE outputField AS JSON
++    SIGIL spanField BE EXTRACT "span" FROM outcome TO YIELD CODEX
++    SUMMON WORK ValidateSpan WITH SIGIL spanField TO YIELD SIGIL spanFieldText
++    SIGIL stepsField BE EXTRACT "steps" FROM outcome TO YIELD INTEGER
++    SIGIL stepsFieldText BE INSCRIBE stepsField AS JSON
++    SIGIL pollsField BE EXTRACT "polls" FROM outcome TO YIELD INTEGER
++    SIGIL pollsFieldText BE INSCRIBE pollsField AS JSON
++    SIGIL callsField BE EXTRACT "calls" FROM outcome TO YIELD INTEGER
++    SIGIL callsFieldText BE INSCRIBE callsField AS JSON
++    SIGIL returnedField BE EXTRACT "returned" FROM outcome TO YIELD TRUTH
++    SIGIL returnedFieldText BE INSCRIBE returnedField AS JSON
++    SIGIL rebuiltText BE "{" + "\"value\":" + valueFieldText + ",\"code\":" + codeFieldText + ",\"cause\":" + causeFieldText + ",\"source\":" + sourceFieldText + ",\"output\":" + outputFieldText + ",\"span\":" + spanFieldText + ",\"steps\":" + stepsFieldText + ",\"polls\":" + pollsFieldText + ",\"calls\":" + callsFieldText + ",\"returned\":" + returnedFieldText + "}"
++    SIGIL rebuilt BE MANIFEST rebuiltText AS JSON TO YIELD CODEX
++    DISCERN rebuilt DOES NOT EQUAL outcome:
++        RAISE OMEN "unexpected_member"
++    CEASE DISCERN
++    BESTOW INSCRIBE rebuilt AS JSON
++CEASE WORK.
++
++WORK ValidateRow
++    WITH SIGIL row AS CODEX
++    MUST YIELD TEXT:
++    SIGIL labelField BE EXTRACT "label" FROM row TO YIELD TEXT
++    SIGIL labelFieldText BE INSCRIBE labelField AS JSON
++    SIGIL budgetField BE EXTRACT "budget" FROM row TO YIELD INTEGER
++    SIGIL budgetFieldText BE INSCRIBE budgetField AS JSON
++    SIGIL cancel_atField BE EXTRACT "cancel_at" FROM row TO YIELD INTEGER
++    SIGIL cancel_atFieldText BE INSCRIBE cancel_atField AS JSON
++    SIGIL actualField BE EXTRACT "actual" FROM row TO YIELD CODEX
++    SUMMON WORK ValidateOutcome WITH SIGIL actualField TO YIELD SIGIL actualFieldText
++    SIGIL expectedField BE EXTRACT "expected" FROM row TO YIELD CODEX
++    SIGIL expectedFieldText BE INSCRIBE expectedField AS JSON
++    SIGIL rebuiltText BE "{" + "\"label\":" + labelFieldText + ",\"budget\":" + budgetFieldText + ",\"cancel_at\":" + cancel_atFieldText + ",\"actual\":" + actualFieldText + ",\"expected\":" + expectedFieldText + "}"
++    SIGIL rebuilt BE MANIFEST rebuiltText AS JSON TO YIELD CODEX
++    DISCERN rebuilt DOES NOT EQUAL row:
++        RAISE OMEN "unexpected_member"
++    CEASE DISCERN
++    BESTOW INSCRIBE rebuilt AS JSON
++CEASE WORK.
++
++WORK Begin
++    MUST YIELD CODEX:
++    BESTOW MANIFEST "{\"group\":0,\"offset\":0,\"processed\":0,\"budget\":0,\"source_cancel\":0,\"host_cancel\":0,\"success\":0,\"zero\":0}" AS JSON TO YIELD CODEX
++CEASE WORK.
++
++WORK Accumulate
++    WITH SIGIL state AS CODEX, SIGIL row AS CODEX
++    MUST YIELD CODEX:
++    SIGIL groupIndex BE EXTRACT "group" FROM state TO YIELD INTEGER
++    SIGIL offset BE EXTRACT "offset" FROM state TO YIELD INTEGER
++    SIGIL processed BE EXTRACT "processed" FROM state TO YIELD INTEGER
++    SIGIL budgetRefusals BE EXTRACT "budget" FROM state TO YIELD INTEGER
++    SIGIL sourceCancels BE EXTRACT "source_cancel" FROM state TO YIELD INTEGER
++    SIGIL hostCancels BE EXTRACT "host_cancel" FROM state TO YIELD INTEGER
++    SIGIL successes BE EXTRACT "success" FROM state TO YIELD INTEGER
++    SIGIL zeroRefusals BE EXTRACT "zero" FROM state TO YIELD INTEGER
++    SIGIL grid BE MANIFEST "[{\"label\":\"0///-7/3\",\"height\":13,\"width\":24},{\"label\":\"0///7/0\",\"height\":11,\"width\":16},{\"label\":\"0///7/-3\",\"height\":13,\"width\":24},{\"label\":\"0/%/-7/3\",\"height\":13,\"width\":24},{\"label\":\"0/%/7/0\",\"height\":11,\"width\":16},{\"label\":\"0/%/7/-3\",\"height\":13,\"width\":24},{\"label\":\"1///-7/3\",\"height\":20,\"width\":37},{\"label\":\"1///7/0\",\"height\":7,\"width\":9},{\"label\":\"1///7/-3\",\"height\":20,\"width\":37},{\"label\":\"1/%/-7/3\",\"height\":20,\"width\":37},{\"label\":\"1/%/7/0\",\"height\":7,\"width\":9},{\"label\":\"1/%/7/-3\",\"height\":20,\"width\":37},{\"label\":\"2///-7/3\",\"height\":58,\"width\":97},{\"label\":\"2///7/0\",\"height\":22,\"width\":31},{\"label\":\"2///7/-3\",\"height\":58,\"width\":97},{\"label\":\"2/%/-7/3\",\"height\":58,\"width\":97},{\"label\":\"2/%/7/0\",\"height\":22,\"width\":31},{\"label\":\"2/%/7/-3\",\"height\":58,\"width\":97},{\"label\":\"3///-7/3\",\"height\":23,\"width\":43},{\"label\":\"3///7/0\",\"height\":15,\"width\":23},{\"label\":\"3///7/-3\",\"height\":17,\"width\":31},{\"label\":\"3/%/-7/3\",\"height\":23,\"width\":43},{\"label\":\"3/%/7/0\",\"height\":15,\"width\":23},{\"label\":\"3/%/7/-3\",\"height\":17,\"width\":31}]" AS JSON TO YIELD LITANY
++    DISCERN groupIndex < 0 OR groupIndex > 24 OR offset < 0 OR processed < 0 OR processed > 32276:
++        RAISE OMEN "state_or_count"
++    CEASE DISCERN
++    DISCERN budgetRefusals < 0 OR sourceCancels < 0 OR hostCancels < 0 OR successes < 0 OR zeroRefusals < 0:
++        RAISE OMEN "state_or_count"
++    CEASE DISCERN
++    DISCERN processed DOES NOT EQUAL budgetRefusals + sourceCancels + hostCancels + successes + zeroRefusals:
++        RAISE OMEN "state_sum"
++    CEASE DISCERN
++    DISCERN groupIndex >= 24:
++        RAISE OMEN "extra_case"
++    CEASE DISCERN
++    SIGIL group BE EXTRACT groupIndex FROM grid TO YIELD CODEX
++    SIGIL expectedLabel BE EXTRACT "label" FROM group TO YIELD TEXT
++    SIGIL height BE EXTRACT "height" FROM group TO YIELD INTEGER
++    SIGIL width BE EXTRACT "width" FROM group TO YIELD INTEGER
++    DISCERN offset >= height * width:
++        RAISE OMEN "grid_offset"
++    CEASE DISCERN
++    SIGIL label BE EXTRACT "label" FROM row TO YIELD TEXT
++    SIGIL budget BE EXTRACT "budget" FROM row TO YIELD INTEGER
++    SIGIL cancelAt BE EXTRACT "cancel_at" FROM row TO YIELD INTEGER
++    DISCERN label DOES NOT EQUAL expectedLabel OR budget DOES NOT EQUAL offset / width OR cancelAt DOES NOT EQUAL offset % width:
++        RAISE OMEN "case_key_or_order"
++    CEASE DISCERN
++    SIGIL actual BE EXTRACT "actual" FROM row TO YIELD CODEX
++    SIGIL expected BE EXTRACT "expected" FROM row TO YIELD CODEX
++    DISCERN actual DOES NOT EQUAL expected:
++        RAISE OMEN "outcome_mismatch"
++    CEASE DISCERN
++    SUMMON WORK ValidateRow WITH SIGIL row TO YIELD SIGIL validatedRow
++    SUMMON WORK Classify WITH SIGIL actual TO YIELD SIGIL category
++    DISCERN category EQUALS 1:
++        budgetRefusals BECOMES budgetRefusals + 1
++    OTHERWISE DISCERN category EQUALS 2:
++        sourceCancels BECOMES sourceCancels + 1
++    OTHERWISE DISCERN category EQUALS 3:
++        hostCancels BECOMES hostCancels + 1
++    OTHERWISE DISCERN category EQUALS 4:
++        successes BECOMES successes + 1
++    OTHERWISE DISCERN category EQUALS 5:
++        zeroRefusals BECOMES zeroRefusals + 1
++    OTHERWISE:
++        RAISE OMEN "category"
++    CEASE DISCERN
++    processed BECOMES processed + 1
++    offset BECOMES offset + 1
++    DISCERN offset EQUALS height * width:
++        offset BECOMES 0
++        groupIndex BECOMES groupIndex + 1
++    CEASE DISCERN
++    SIGIL nextState BE "{" + "\"group\":" + TEXT(groupIndex) + ",\"offset\":" + TEXT(offset) + ",\"processed\":" + TEXT(processed) + ",\"budget\":" + TEXT(budgetRefusals) + ",\"source_cancel\":" + TEXT(sourceCancels) + ",\"host_cancel\":" + TEXT(hostCancels) + ",\"success\":" + TEXT(successes) + ",\"zero\":" + TEXT(zeroRefusals) + "}"
++    BESTOW MANIFEST nextState AS JSON TO YIELD CODEX
++CEASE WORK.
++
++WORK Conclude
++    WITH SIGIL state AS CODEX
++    MUST YIELD TEXT:
++    SIGIL groupIndex BE EXTRACT "group" FROM state TO YIELD INTEGER
++    SIGIL offset BE EXTRACT "offset" FROM state TO YIELD INTEGER
++    SIGIL processed BE EXTRACT "processed" FROM state TO YIELD INTEGER
++    SIGIL budgetRefusals BE EXTRACT "budget" FROM state TO YIELD INTEGER
++    SIGIL sourceCancels BE EXTRACT "source_cancel" FROM state TO YIELD INTEGER
++    SIGIL hostCancels BE EXTRACT "host_cancel" FROM state TO YIELD INTEGER
++    SIGIL successes BE EXTRACT "success" FROM state TO YIELD INTEGER
++    SIGIL zeroRefusals BE EXTRACT "zero" FROM state TO YIELD INTEGER
++    DISCERN groupIndex < 0 OR groupIndex > 24 OR offset < 0 OR processed < 0 OR processed > 32276:
++        RAISE OMEN "state_or_count"
++    CEASE DISCERN
++    DISCERN budgetRefusals < 0 OR sourceCancels < 0 OR hostCancels < 0 OR successes < 0 OR zeroRefusals < 0:
++        RAISE OMEN "state_or_count"
++    CEASE DISCERN
++    DISCERN processed DOES NOT EQUAL budgetRefusals + sourceCancels + hostCancels + successes + zeroRefusals:
++        RAISE OMEN "state_sum"
++    CEASE DISCERN
++    DISCERN groupIndex DOES NOT EQUAL 24 OR offset DOES NOT EQUAL 0 OR processed DOES NOT EQUAL 32276:
++        RAISE OMEN "missing_case"
++    CEASE DISCERN
++    DISCERN budgetRefusals DOES NOT EQUAL 16282 OR sourceCancels DOES NOT EQUAL 15344 OR hostCancels DOES NOT EQUAL 554 OR successes DOES NOT EQUAL 64 OR zeroRefusals DOES NOT EQUAL 32:
++        RAISE OMEN "aggregate_mismatch"
++    CEASE DISCERN
++    BESTOW "EVIDENCE_AGREEMENT|" + TEXT(processed) + "|" + TEXT(budgetRefusals) + "|" + TEXT(sourceCancels) + "|" + TEXT(hostCancels) + "|" + TEXT(successes) + "|" + TEXT(zeroRefusals)
++CEASE WORK.
++
++WORK MAIN:
++CEASE WORK.
+diff --git a/examples/stream_sum.sic b/examples/stream_sum.sic
+new file mode 100644
+index 0000000..6418878
+--- /dev/null
++++ b/examples/stream_sum.sic
+@@ -0,0 +1,29 @@
++LANGUAGE "SIC 1.0".
++GRAMMAR CANONICAL.
++SCROLL StreamSum.
++MODE CHANT.
++PROFILE CIVIL.
++
++WORK Begin
++    MUST YIELD CODEX:
++    BESTOW MANIFEST "{\"sum\":0}" AS JSON TO YIELD CODEX
++CEASE WORK.
++
++WORK Accumulate
++    WITH SIGIL state AS CODEX, SIGIL record AS CODEX
++    MUST YIELD CODEX:
++    SIGIL sum BE EXTRACT "sum" FROM state TO YIELD INTEGER
++    SIGIL amount BE EXTRACT "amount" FROM record TO YIELD INTEGER
++    SIGIL nextState BE "{\"sum\":" + TEXT(sum + amount) + "}"
++    BESTOW MANIFEST nextState AS JSON TO YIELD CODEX
++CEASE WORK.
++
++WORK Conclude
++    WITH SIGIL state AS CODEX
++    MUST YIELD TEXT:
++    SIGIL sum BE EXTRACT "sum" FROM state TO YIELD INTEGER
++    BESTOW TEXT(sum)
++CEASE WORK.
++
++WORK MAIN:
++CEASE WORK.

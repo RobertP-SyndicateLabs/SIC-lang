@@ -1,0 +1,8 @@
+README.md
+cli/main.go
+cli/stream.go
+compiler/canonical_stream.go
+compiler/canonical_stream_test.go
+docs/STREAM_PROFILE.md
+examples/evidence_audit_stream.sic
+examples/stream_sum.sic

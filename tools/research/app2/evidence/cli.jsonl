@@ -1,0 +1,36 @@
+{"bytes": 18109432, "control": "oracle", "counts": {"budget": 16282, "host_cancel": 554, "source_cancel": 15344, "success": 64, "zero": 32}, "groups": 24, "rows": 32276}
+{"control": "native-file", "reason": "", "status": 0, "stdout": "EVIDENCE_AGREEMENT|32276|16282|15344|554|64|32\n"}
+{"control": "native-stdin", "reason": "", "status": 0, "stdout": "EVIDENCE_AGREEMENT|32276|16282|15344|554|64|32\n"}
+{"control": "generic-sum", "reason": "", "status": 0, "stdout": "9007199254740986\n"}
+{"control": "default-main", "reason": "", "status": 0, "stdout": ""}
+{"control": "missing-case", "reason": "missing_case", "status": 1, "stdout": ""}
+{"control": "empty-eof", "reason": "missing_case", "status": 1, "stdout": ""}
+{"control": "truncated-row", "reason": "missing LF", "status": 1, "stdout": ""}
+{"control": "duplicate-row", "reason": "case_key_or_order", "status": 1, "stdout": ""}
+{"control": "reordered-row", "reason": "case_key_or_order", "status": 1, "stdout": ""}
+{"control": "missing-first", "reason": "case_key_or_order", "status": 1, "stdout": ""}
+{"control": "duplicate-decoded-key", "reason": "invalid or out-of-domain", "status": 1, "stdout": ""}
+{"control": "typed-boolean-as-integer", "reason": "member_domain_mismatch", "status": 1, "stdout": ""}
+{"control": "typed-float-as-integer", "reason": "invalid or out-of-domain", "status": 1, "stdout": ""}
+{"control": "typed-nested-boolean", "reason": "member_domain_mismatch", "status": 1, "stdout": ""}
+{"control": "typed-nested-float", "reason": "invalid or out-of-domain", "status": 1, "stdout": ""}
+{"control": "unknown-row-member", "reason": "unexpected_member", "status": 1, "stdout": ""}
+{"control": "unknown-outcome-member", "reason": "unexpected_member", "status": 1, "stdout": ""}
+{"control": "unknown-endpoint-member", "reason": "unexpected_member", "status": 1, "stdout": ""}
+{"control": "missing-outcome-member", "reason": "missing_member", "status": 1, "stdout": ""}
+{"control": "value-domain", "reason": "member_domain_mismatch", "status": 1, "stdout": ""}
+{"control": "false-blank-success", "reason": "unknown_outcome", "status": 1, "stdout": ""}
+{"control": "late-mismatch", "reason": "stream record 1001:", "status": 1, "stdout": ""}
+{"control": "invalid-utf8", "reason": "invalid or out-of-domain", "status": 1, "stdout": ""}
+{"control": "extra-json-value", "reason": "invalid or out-of-domain", "status": 1, "stdout": ""}
+{"control": "blank-line", "reason": "invalid or out-of-domain", "status": 1, "stdout": ""}
+{"control": "oversize", "reason": "record byte limit", "status": 1, "stdout": ""}
+{"control": "nonempty-main", "reason": "excludes WORK", "status": 1, "stdout": ""}
+{"control": "unreachable-effect", "reason": "excludes WORK", "status": 1, "stdout": ""}
+{"control": "missing-file", "reason": "no such file", "status": 1, "stdout": ""}
+{"control": "directory-input", "reason": "regular file", "status": 1, "stdout": ""}
+{"control": "blocked-SIGINT", "records_supplied": 0, "status": 130, "stdout": ""}
+{"control": "blocked-SIGTERM", "records_supplied": 1, "status": 130, "stdout": ""}
+{"control": "blocked-SIGINT", "records_supplied": 100, "status": 130, "stdout": ""}
+{"control": "blocked-SIGINT", "records_supplied": 32276, "status": 130, "stdout": ""}
+APP2_NATIVE_CLI_QUALIFICATION_PASS

@@ -1,0 +1,95 @@
+=== RUN   TestStreamOwnedStateAccounting
+    canonical_stream_test.go:90: STREAM_STATE 32 concurrent invocations, exact charges=96
+--- PASS: TestStreamOwnedStateAccounting (0.01s)
+=== RUN   TestStreamStrictInput
+=== RUN   TestStreamStrictInput/unpaired-surrogate
+=== RUN   TestStreamStrictInput/integer-float
+=== RUN   TestStreamStrictInput/null
+=== RUN   TestStreamStrictInput/missing
+=== RUN   TestStreamStrictInput/truncated
+=== RUN   TestStreamStrictInput/duplicate
+=== RUN   TestStreamStrictInput/leading-zero
+=== RUN   TestStreamStrictInput/record-byte-limit
+=== RUN   TestStreamStrictInput/empty-line
+=== RUN   TestStreamStrictInput/BOM
+=== RUN   TestStreamStrictInput/integer-exponent
+=== RUN   TestStreamStrictInput/array
+=== RUN   TestStreamStrictInput/nesting-limit
+=== RUN   TestStreamStrictInput/malformed
+=== RUN   TestStreamStrictInput/two-values
+=== RUN   TestStreamStrictInput/invalid-utf8
+=== RUN   TestStreamStrictInput/boolean
+=== RUN   TestStreamStrictInput/string
+=== RUN   TestStreamStrictInput/escaped-duplicate
+=== NAME  TestStreamStrictInput
+    canonical_stream_test.go:126: STREAM_STRICT negatives=38 positive-boundaries=3
+--- PASS: TestStreamStrictInput (0.01s)
+    --- PASS: TestStreamStrictInput/unpaired-surrogate (0.00s)
+    --- PASS: TestStreamStrictInput/integer-float (0.00s)
+    --- PASS: TestStreamStrictInput/null (0.00s)
+    --- PASS: TestStreamStrictInput/missing (0.00s)
+    --- PASS: TestStreamStrictInput/truncated (0.00s)
+    --- PASS: TestStreamStrictInput/duplicate (0.00s)
+    --- PASS: TestStreamStrictInput/leading-zero (0.00s)
+    --- PASS: TestStreamStrictInput/record-byte-limit (0.00s)
+    --- PASS: TestStreamStrictInput/empty-line (0.00s)
+    --- PASS: TestStreamStrictInput/BOM (0.00s)
+    --- PASS: TestStreamStrictInput/integer-exponent (0.00s)
+    --- PASS: TestStreamStrictInput/array (0.00s)
+    --- PASS: TestStreamStrictInput/nesting-limit (0.00s)
+    --- PASS: TestStreamStrictInput/malformed (0.00s)
+    --- PASS: TestStreamStrictInput/two-values (0.00s)
+    --- PASS: TestStreamStrictInput/invalid-utf8 (0.00s)
+    --- PASS: TestStreamStrictInput/boolean (0.00s)
+    --- PASS: TestStreamStrictInput/string (0.00s)
+    --- PASS: TestStreamStrictInput/escaped-duplicate (0.00s)
+=== RUN   TestStreamBudgetAndLimits
+=== RUN   TestStreamBudgetAndLimits/exact
+=== RUN   TestStreamBudgetAndLimits/row
+=== RUN   TestStreamBudgetAndLimits/byte
+=== RUN   TestStreamBudgetAndLimits/total
+=== RUN   TestStreamBudgetAndLimits/work
+=== RUN   TestStreamBudgetAndLimits/no-total
+=== RUN   TestStreamBudgetAndLimits/arithmetic
+=== RUN   TestStreamBudgetAndLimits/state
+=== RUN   TestStreamBudgetAndLimits/output
+=== RUN   TestStreamBudgetAndLimits/source
+--- PASS: TestStreamBudgetAndLimits (0.01s)
+    --- PASS: TestStreamBudgetAndLimits/exact (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/row (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/byte (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/total (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/work (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/no-total (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/arithmetic (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/state (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/output (0.00s)
+    --- PASS: TestStreamBudgetAndLimits/source (0.00s)
+=== RUN   TestStreamAdmissionBeforeInput
+=== RUN   TestStreamAdmissionBeforeInput/say
+=== RUN   TestStreamAdmissionBeforeInput/scribe
+=== RUN   TestStreamAdmissionBeforeInput/ephemeral
+=== RUN   TestStreamAdmissionBeforeInput/sealed
+=== RUN   TestStreamAdmissionBeforeInput/unreachable-effect
+=== RUN   TestStreamAdmissionBeforeInput/main
+=== RUN   TestStreamAdmissionBeforeInput/protected
+=== RUN   TestStreamAdmissionBeforeInput/observe
+=== RUN   TestStreamAdmissionBeforeInput/lifecycle-call
+=== RUN   TestStreamAdmissionBeforeInput/missing
+=== NAME  TestStreamAdmissionBeforeInput
+    canonical_stream_test.go:198: STREAM_ADMISSION 10 pre-input refusals
+--- PASS: TestStreamAdmissionBeforeInput (0.01s)
+    --- PASS: TestStreamAdmissionBeforeInput/say (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/scribe (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/ephemeral (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/sealed (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/unreachable-effect (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/main (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/protected (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/observe (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/lifecycle-call (0.00s)
+    --- PASS: TestStreamAdmissionBeforeInput/missing (0.00s)
+=== RUN   TestStreamCancellationAndReadFailure
+--- PASS: TestStreamCancellationAndReadFailure (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.044s

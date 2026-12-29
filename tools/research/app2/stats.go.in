@@ -1,0 +1,35 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
+)
+
+func main() {
+	if len(os.Args) != 3 {
+		panic("stats manuscript input")
+	}
+	source, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	input, err := os.Open(os.Args[2])
+	if err != nil {
+		panic(err)
+	}
+	defer input.Close()
+	var out strings.Builder
+	s, err := compiler.ExecuteCanonicalJSONL(context.Background(), string(source), "audit.sic", input, &out)
+	if err != nil {
+		panic(err)
+	}
+	if s.Records != 32276 || s.InputBytes != 18109432 || out.String() != "EVIDENCE_AGREEMENT|32276|16282|15344|554|64|32\n" {
+		panic("stream mismatch")
+	}
+	fmt.Printf("APP2_API_STATS records=%d bytes=%d canonical_logical_charges=%d\n", s.Records, s.InputBytes, s.WorkSteps)
+	fmt.Print(out.String())
+}
