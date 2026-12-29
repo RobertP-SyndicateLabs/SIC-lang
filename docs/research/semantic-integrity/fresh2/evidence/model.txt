@@ -1,0 +1,1 @@
+FRESH2_ORACLE states=4096 eligible=1 individually omitted guards detected=12

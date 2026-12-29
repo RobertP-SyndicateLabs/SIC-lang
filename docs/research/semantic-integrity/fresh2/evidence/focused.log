@@ -1,0 +1,14 @@
+=== RUN   TestFresh2StateModel
+    fresh2_shadow_test.go:171: FRESH2_STATES 4096 admitted=1
+--- PASS: TestFresh2StateModel (0.04s)
+=== RUN   TestFresh2Certificate
+    fresh2_shadow_test.go:211: FRESH2_FORGERIES 18
+--- PASS: TestFresh2Certificate (0.00s)
+=== RUN   TestFresh2ActualConcurrentCut
+    fresh2_shadow_test.go:258: FRESH2_ACTUAL two contenders, one replacement, old expiry retained, historical block retained
+--- PASS: TestFresh2ActualConcurrentCut (1.00s)
+=== RUN   TestFresh2ActualCanceledAcquisition
+    fresh2_shadow_test.go:299: FRESH2_CANCEL synchronized provider cancellation returned no value
+--- PASS: TestFresh2ActualCanceledAcquisition (1.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.046s
