@@ -1,0 +1,123 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL ReleaseEvidenceAudit.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Classify
+    WITH SIGIL outcome AS CODEX
+    MUST YIELD INTEGER:
+    SIGIL code BE EXTRACT "code" FROM outcome TO YIELD TEXT
+    SIGIL cause BE EXTRACT "cause" FROM outcome TO YIELD TEXT
+    SIGIL source BE EXTRACT "source" FROM outcome TO YIELD TEXT
+    SIGIL value BE EXTRACT "value" FROM outcome TO YIELD TEXT
+    SIGIL returned BE EXTRACT "returned" FROM outcome TO YIELD TRUTH
+    SIGIL output BE EXTRACT "output" FROM outcome TO YIELD TEXT
+    DISCERN output DOES NOT EQUAL "":
+        RAISE OMEN "unexpected_output"
+    CEASE DISCERN
+    DISCERN returned:
+        DISCERN code EQUALS "" AND cause EQUALS "" AND source EQUALS "" AND value DOES NOT EQUAL "":
+            BESTOW 4
+        CEASE DISCERN
+        RAISE OMEN "invalid_success"
+    CEASE DISCERN
+    DISCERN value DOES NOT EQUAL "":
+        RAISE OMEN "refusal_value"
+    CEASE DISCERN
+    DISCERN code EQUALS "" AND cause EQUALS "context canceled" AND source EQUALS "":
+        BESTOW 3
+    OTHERWISE DISCERN code EQUALS "C1-R001" AND cause EQUALS "execution step limit exceeded" AND source EQUALS "cov2-witness.sic":
+        BESTOW 1
+    OTHERWISE DISCERN code EQUALS "C1-R018" AND cause EQUALS "context canceled" AND source EQUALS "cov2-witness.sic":
+        BESTOW 2
+    OTHERWISE DISCERN code EQUALS "C1-R010" AND cause EQUALS "INTEGER division by zero" AND source EQUALS "cov2-witness.sic":
+        BESTOW 5
+    CEASE DISCERN
+    RAISE OMEN "unknown_outcome"
+CEASE WORK.
+
+WORK MAIN:
+    SIGIL input BE MANIFEST @INPUT@ AS JSON TO YIELD CODEX
+    SIGIL rows BE EXTRACT "rows" FROM input TO YIELD LITANY
+    SIGIL count BE EXTRACT "count" FROM input TO YIELD INTEGER
+    SIGIL final BE EXTRACT "final" FROM input TO YIELD TRUTH
+    SIGIL state BE EXTRACT "state" FROM input TO YIELD CODEX
+    SIGIL groupIndex BE EXTRACT "group" FROM state TO YIELD INTEGER
+    SIGIL offset BE EXTRACT "offset" FROM state TO YIELD INTEGER
+    SIGIL processed BE EXTRACT "processed" FROM state TO YIELD INTEGER
+    SIGIL budgetRefusals BE EXTRACT "budget" FROM state TO YIELD INTEGER
+    SIGIL sourceCancels BE EXTRACT "source_cancel" FROM state TO YIELD INTEGER
+    SIGIL hostCancels BE EXTRACT "host_cancel" FROM state TO YIELD INTEGER
+    SIGIL successes BE EXTRACT "success" FROM state TO YIELD INTEGER
+    SIGIL zeroRefusals BE EXTRACT "zero" FROM state TO YIELD INTEGER
+    SIGIL grid BE MANIFEST "[{\"label\":\"0///-7/3\",\"height\":13,\"width\":24},{\"label\":\"0///7/0\",\"height\":11,\"width\":16},{\"label\":\"0///7/-3\",\"height\":13,\"width\":24},{\"label\":\"0/%/-7/3\",\"height\":13,\"width\":24},{\"label\":\"0/%/7/0\",\"height\":11,\"width\":16},{\"label\":\"0/%/7/-3\",\"height\":13,\"width\":24},{\"label\":\"1///-7/3\",\"height\":20,\"width\":37},{\"label\":\"1///7/0\",\"height\":7,\"width\":9},{\"label\":\"1///7/-3\",\"height\":20,\"width\":37},{\"label\":\"1/%/-7/3\",\"height\":20,\"width\":37},{\"label\":\"1/%/7/0\",\"height\":7,\"width\":9},{\"label\":\"1/%/7/-3\",\"height\":20,\"width\":37},{\"label\":\"2///-7/3\",\"height\":58,\"width\":97},{\"label\":\"2///7/0\",\"height\":22,\"width\":31},{\"label\":\"2///7/-3\",\"height\":58,\"width\":97},{\"label\":\"2/%/-7/3\",\"height\":58,\"width\":97},{\"label\":\"2/%/7/0\",\"height\":22,\"width\":31},{\"label\":\"2/%/7/-3\",\"height\":58,\"width\":97},{\"label\":\"3///-7/3\",\"height\":23,\"width\":43},{\"label\":\"3///7/0\",\"height\":15,\"width\":23},{\"label\":\"3///7/-3\",\"height\":17,\"width\":31},{\"label\":\"3/%/-7/3\",\"height\":23,\"width\":43},{\"label\":\"3/%/7/0\",\"height\":15,\"width\":23},{\"label\":\"3/%/7/-3\",\"height\":17,\"width\":31}]" AS JSON TO YIELD LITANY
+    DISCERN count < 0 OR count > 256 OR groupIndex < 0 OR groupIndex > 24 OR offset < 0 OR processed < 0:
+        RAISE OMEN "state_or_count"
+    CEASE DISCERN
+    DISCERN budgetRefusals < 0 OR sourceCancels < 0 OR hostCancels < 0 OR successes < 0 OR zeroRefusals < 0:
+        RAISE OMEN "state_or_count"
+    CEASE DISCERN
+    DISCERN processed DOES NOT EQUAL budgetRefusals + sourceCancels + hostCancels + successes + zeroRefusals:
+        RAISE OMEN "state_sum"
+    CEASE DISCERN
+    SIGIL index BE 0
+    REPEAT WHILE index < count:
+        DISCERN groupIndex >= 24:
+            RAISE OMEN "extra_case"
+        CEASE DISCERN
+        SIGIL group BE EXTRACT groupIndex FROM grid TO YIELD CODEX
+        SIGIL expectedLabel BE EXTRACT "label" FROM group TO YIELD TEXT
+        SIGIL height BE EXTRACT "height" FROM group TO YIELD INTEGER
+        SIGIL width BE EXTRACT "width" FROM group TO YIELD INTEGER
+        DISCERN offset >= height * width:
+            RAISE OMEN "grid_offset"
+        CEASE DISCERN
+        SIGIL row BE EXTRACT index FROM rows TO YIELD CODEX
+        SIGIL label BE EXTRACT "label" FROM row TO YIELD TEXT
+        SIGIL budget BE EXTRACT "budget" FROM row TO YIELD INTEGER
+        SIGIL cancelAt BE EXTRACT "cancel_at" FROM row TO YIELD INTEGER
+        DISCERN label DOES NOT EQUAL expectedLabel OR budget DOES NOT EQUAL offset / width OR cancelAt DOES NOT EQUAL offset % width:
+            RAISE OMEN "case_key_or_order"
+        CEASE DISCERN
+        SIGIL actual BE EXTRACT "actual" FROM row TO YIELD CODEX
+        SIGIL expected BE EXTRACT "expected" FROM row TO YIELD CODEX
+        SIGIL actualText BE INSCRIBE actual AS JSON
+        SIGIL expectedText BE INSCRIBE expected AS JSON
+        DISCERN actualText DOES NOT EQUAL expectedText:
+            RAISE OMEN "outcome_mismatch"
+        CEASE DISCERN
+        SUMMON WORK Classify WITH SIGIL actual TO YIELD SIGIL category
+        DISCERN category EQUALS 1:
+            budgetRefusals BECOMES budgetRefusals + 1
+        OTHERWISE DISCERN category EQUALS 2:
+            sourceCancels BECOMES sourceCancels + 1
+        OTHERWISE DISCERN category EQUALS 3:
+            hostCancels BECOMES hostCancels + 1
+        OTHERWISE DISCERN category EQUALS 4:
+            successes BECOMES successes + 1
+        OTHERWISE DISCERN category EQUALS 5:
+            zeroRefusals BECOMES zeroRefusals + 1
+        OTHERWISE:
+            RAISE OMEN "category"
+        CEASE DISCERN
+        index BECOMES index + 1
+        processed BECOMES processed + 1
+        offset BECOMES offset + 1
+        DISCERN offset EQUALS height * width:
+            offset BECOMES 0
+            groupIndex BECOMES groupIndex + 1
+        CEASE DISCERN
+    CEASE REPEAT
+    DISCERN final:
+        DISCERN groupIndex DOES NOT EQUAL 24 OR offset DOES NOT EQUAL 0 OR processed DOES NOT EQUAL 32276:
+            RAISE OMEN "missing_case"
+        CEASE DISCERN
+        DISCERN budgetRefusals DOES NOT EQUAL 16282 OR sourceCancels DOES NOT EQUAL 15344 OR hostCancels DOES NOT EQUAL 554 OR successes DOES NOT EQUAL 64 OR zeroRefusals DOES NOT EQUAL 32:
+            RAISE OMEN "aggregate_mismatch"
+        CEASE DISCERN
+        SAY: "EVIDENCE_AGREEMENT|" + TEXT(processed) + "|" + TEXT(budgetRefusals) + "|" + TEXT(sourceCancels) + "|" + TEXT(hostCancels) + "|" + TEXT(successes) + "|" + TEXT(zeroRefusals)
+    OTHERWISE:
+        SAY: TEXT(groupIndex) + "|" + TEXT(offset) + "|" + TEXT(processed) + "|" + TEXT(budgetRefusals) + "|" + TEXT(sourceCancels) + "|" + TEXT(hostCancels) + "|" + TEXT(successes) + "|" + TEXT(zeroRefusals)
+    CEASE DISCERN
+CEASE WORK.

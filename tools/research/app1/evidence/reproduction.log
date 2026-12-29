@@ -1,0 +1,22 @@
+Audit.sic.in: OK
+REPORT.md: OK
+audit.py: OK
+qualify.py: OK
+reproduce.sh: OK
+evidence/full.txt: OK
+evidence/qualification.jsonl: OK
+{"control": "independent_oracle", "rows": 32276, "groups": 24, "counts": [16282, 15344, 554, 64, 32], "sha256": "2ab1a9eb518a6da1706f53ee38b5a8840600629347adb94020aa631beeb13af8"}
+{"control": "full_public_corpus", "status": 0, "stdout": "EVIDENCE_AGREEMENT|32276|16282|15344|554|64|32", "expected_refusal": null}
+{"control": "field_mismatch", "status": 1, "stdout": "", "expected_refusal": "outcome_mismatch"}
+{"control": "duplicate_key", "status": 1, "stdout": "", "expected_refusal": "case_key_or_order"}
+{"control": "missing_early_key", "status": 1, "stdout": "", "expected_refusal": "case_key_or_order"}
+{"control": "missing_tail", "status": 1, "stdout": "", "expected_refusal": "missing_case"}
+{"control": "unknown_outcome", "status": 1, "stdout": "", "expected_refusal": "unknown_outcome"}
+{"control": "blank_code_false_success", "status": 1, "stdout": "", "expected_refusal": "invalid_success"}
+{"control": "same_count_swap", "status": 1, "stdout": "", "expected_refusal": "outcome_mismatch"}
+{"control": "malformed_schema", "status": 1, "stdout": "", "expected_refusal": "malformed schema"}
+{"control": "duplicate_json_member", "status": 1, "stdout": "", "expected_refusal": "duplicate JSON member"}
+{"control": "wrong_domain", "status": 1, "stdout": "", "expected_refusal": "malformed schema"}
+{"control": "late_span_mismatch", "status": 1, "stdout": "", "expected_refusal": "outcome_mismatch"}
+APP1_QUALIFICATION_PASS
+APP1_REPRODUCTION_PASS
