@@ -1,0 +1,5 @@
+SOURCE 45229b60c515140a151c5415974532921fce74a8 docs/research/interoperability/interop0/check.py
+INTEROP0_CHECKER_CONTROL baseline_valid=True
+record=0 submitted_type=bool submitted_value=False accepted=True
+record=1 submitted_type=float submitted_value=6.0 accepted=True
+COUNTEREXAMPLE_REPRODUCED; no source patch, no target execution, no general backend claim

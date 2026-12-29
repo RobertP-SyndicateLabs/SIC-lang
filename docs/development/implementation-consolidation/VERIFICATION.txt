@@ -1,0 +1,5 @@
+PIN b7e080f0e00a842ed3f044d5045fb80a47498fb8 bacfb164c2b359230796e18a3aff9630d65ecaa2
+PIN 45229b60c515140a151c5415974532921fce74a8 bfde8d10c3a6052c155a79d9867a2d03cf9251be
+INVENTORY.csv 113 {'maintained': 37, 'requires_implementation': 5, 'long_term_research': 3, 'superseded': 35, 'requires_specific_evidence': 20, 'rejected': 6, 'ready_for_integration_qualification': 7}
+PRE_RUNIC_SOURCE_CATALOG.csv 66 {'source-only': 66}
+CONSOLIDATION_SOURCE_LOCATORS_PASS
