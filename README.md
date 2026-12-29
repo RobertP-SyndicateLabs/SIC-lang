@@ -22,7 +22,9 @@ coordination, failure, authority, and observable consequences.
 | Broad public release | Pending Creator-defined gates |
 
 The maintained runtime is built in Go and still executes SIC manuscripts
-through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic` or `sic runic-nested`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
+through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic` or `sic runic-nested`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). The isolated APP.2 candidate adds an explicit [canonical JSONL stream profile](docs/STREAM_PROFILE.md) for bounded ordinary record processing. It is not automatic Runic dispatch.
+
+See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
 for pinned checkpoints, reproduction instructions and limitations. See the
 [Integration I final disposition](tools/integration-i/FINAL_DISPOSITION.md)
 for completed physical Android ARM64 qualification and integration boundaries.
