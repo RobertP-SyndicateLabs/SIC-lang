@@ -1,0 +1,1 @@
+Both AIC.2a and AIC.2c public manifests verified; two complete byte-identical reference/mutant passes. All 64 reference cases per pass correct; 43/64 arithmetic mutant mismatches per pass; 4/4 defective implementations caught; 2 exact-text controls.

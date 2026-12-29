@@ -1,0 +1,1 @@
+SYNTHETIC_NORMALIZED_TRACE_PASS good=12 negative=10 malformed=4; no host records
