@@ -22,7 +22,7 @@ const (
 	cov2bRestore           r1Op   = "call-restore"
 	cov2bPost              r1Op   = "call-post-lifetime"
 	cov2bFinish            r1Op   = "call-finish"
-	cov2bVersion           uint16 = 1
+	cov2bVersion           uint16 = 2
 	cov2bMaxPC                    = 16384
 	cov2bMaxAggregateSlots        = 8192
 	cov2bPolicy                   = "entry:charge-before-depth/fresh-frame/by-value;return:owned-required/restore-on-all-exits;failure:unwind-without-continuation;success:restore-post-lifetime-finish;host:final-lifetime"
@@ -64,8 +64,6 @@ func cov2bKind(op r1Op) (uint16, bool) {
 		return 34, true
 	case cov2bFinish:
 		return 35, true
-	case r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder):
-		return 0, false
 	}
 	return r3bEncodeKind(op)
 }
@@ -225,6 +223,10 @@ func cov2bDecode(q cov2bBundle, w cov2bWork) (r1Plan, error) {
 			n.Op = ordinary[r.Kind]
 		} else {
 			switch r.Kind {
+			case 28:
+				n.Op = r1Op(canonical.OpDivide)
+			case 29:
+				n.Op = r1Op(canonical.OpRemainder)
 			case 30:
 				n.Op = cov2bPrecheck
 			case 31:
@@ -407,7 +409,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
 			if n.Slot < 0 || n.Slot >= pc || n.Target < 0 || n.Target > p.Slots {
 				return bad("finish bounds")
 			}
-		case r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
+		case r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
 			if n.Slot != 0 || n.Target != 0 {
 				return bad("unused operands")
 			}
@@ -473,7 +475,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
 			return true
 		}
 		if s.pending >= 0 {
-			if s.phase == 1 && !(n.Op == r1Poll || n.Op == r1Charge || n.Op == r1Load || n.Op == r1Literal || n.Op == r1Op(canonical.OpNegate) || n.Op == r1Op(canonical.OpAdd) || n.Op == r1Op(canonical.OpSubtract) || n.Op == r1Op(canonical.OpMultiply) || n.Op == cov2bStage || n.Op == cov2bEnter) {
+			if s.phase == 1 && !(n.Op == r1Poll || n.Op == r1Charge || n.Op == r1Load || n.Op == r1Literal || n.Op == r1Op(canonical.OpNegate) || n.Op == r1Op(canonical.OpAdd) || n.Op == r1Op(canonical.OpSubtract) || n.Op == r1Op(canonical.OpMultiply) || n.Op == r1Op(canonical.OpDivide) || n.Op == r1Op(canonical.OpRemainder) || n.Op == cov2bStage || n.Op == cov2bEnter) {
 				return bad("interrupted argument staging")
 			}
 			if s.phase == 2 && n.Op != cov2bRestore || s.phase == 3 && n.Op != cov2bPost || s.phase == 4 && n.Op != cov2bFinish {
@@ -558,7 +560,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
 			if s.depth < 1 {
 				return bad("negation underflow")
 			}
-		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply):
+		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder):
 			if !pop(2) {
 				return bad("integer underflow")
 			}

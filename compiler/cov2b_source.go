@@ -54,7 +54,7 @@ func (b *cov2bBuilder) expr(x *canonical.Expression, env map[string]int) (string
 	case canonical.BinaryExpression:
 		domain := "INTEGER"
 		switch x.Operator {
-		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply:
+		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
 		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual:
 			domain = "BOOLEAN"
 		default:
@@ -284,7 +284,7 @@ func (v *cov2bMatch) expr(x *canonical.Expression, want string) error {
 		return v.simple(r1Op(canonical.OpNegate), x.Span)
 	case canonical.BinaryExpression:
 		switch x.Operator {
-		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply:
+		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
 			if want != "INTEGER" {
 				return v.mismatch("arithmetic domain")
 			}

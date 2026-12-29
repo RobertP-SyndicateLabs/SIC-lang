@@ -239,13 +239,17 @@ func TestCOV2BShapes(t *testing.T) {
 		t.Fatal("swapped actual argument values")
 	}
 	// Source-level exclusions and independently submitted stale/malformed bundle.
-	for _, s := range []string{strings.Replace(cov2ParentBody, "SUMMON WORK Child", "SUMMON WORK Parent", 1), strings.Replace(cov2ParentBody, "local * 3", "local / 3", 1), strings.Replace(cov2ParentBody, "local * 3", "local % 3", 1)} {
+	for _, s := range []string{strings.Replace(cov2ParentBody, "SUMMON WORK Child", "SUMMON WORK Parent", 1)} {
 		if _, e := canonical.Check(cov2Source(s), cov2File); e != nil {
 			t.Fatal("invalid exclusion fixture", e)
 		}
 		if _, e := cov2bProduce(cov2Source(s), cov2File, "Parent"); e == nil {
 			t.Fatal("out-of-scope source")
 		}
+	}
+	for _, op := range []string{"/", "%"} {
+		src = cov2Source(strings.Replace(cov2ParentBody, "local * 3", "local "+op+" 3", 1))
+		_ = cov2bWant(t, src)
 	}
 	src = cov2Source(cov2ParentBody)
 	b = cov2bWant(t, src)
@@ -260,7 +264,7 @@ func TestCOV2BShapes(t *testing.T) {
 		}()
 	}
 	wg.Wait()
-	t.Log("COV2B_SHAPES hand=6 same_arity_target_swap=PASS swapped_literals=PASS independent_interior_edge=PASS exclusions=3 concurrent_admissions=32")
+	t.Log("COV2B_SHAPES hand=6 same_arity_target_swap=PASS swapped_literals=PASS independent_interior_edge=PASS exclusions=1 concurrent_admissions=32")
 }
 
 // Manufacture a source-corresponding but never producer-approved cyclic
