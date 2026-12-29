@@ -1,0 +1,23 @@
+Broken.lean:78:77: error: unsolved goals
+cap a b : Int
+c : Composition
+⊢ (bindRun (charge c.call) fun x =>
+      bindRun (sourceExpr cap a b c.arg1) fun x =>
+        bindRun (sourceExpr cap a b c.arg2) fun y =>
+          bindRun (charge c.call) fun x_1 =>
+            bindRun (sourceReturn cap x y c.childReturn c.child) fun v =>
+              bindRun (pureRun ()) fun x =>
+                bindRun (emit (Event.captured c.call v)) fun x => sourceReturn cap a v c.parentReturn c.continuation) =
+    bindRun (charge c.call) fun x =>
+      bindRun (sourceExpr cap a b c.arg1) fun x =>
+        bindRun (sourceExpr cap a b c.arg2) fun y =>
+          bindRun (charge c.call) fun x_1 =>
+            bindRun (sourceReturn cap x y c.childReturn c.child) fun v =>
+              bindRun (poll (some c.call)) fun x =>
+                bindRun (emit (Event.captured c.call v)) fun x => sourceReturn cap a v c.parentReturn c.continuation
+'SIC.FV1e.expression_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1e.return_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1e.composition_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1e.invocation_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1e.failed_child_no_continuation' depends on axioms: [propext]
+'SIC.FV1e.failed_post_no_capture' depends on axioms: [propext]

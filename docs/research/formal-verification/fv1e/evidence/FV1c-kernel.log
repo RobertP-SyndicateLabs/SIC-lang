@@ -1,0 +1,8 @@
+'SIC.FV1c.expression_charge_order' depends on axioms: [propext]
+'SIC.FV1c.certificate_charge_order' depends on axioms: [propext]
+'SIC.FV1c.certificate_sound' does not depend on any axioms
+'SIC.FV1c.certificate_complete' depends on axioms: [propext]
+'SIC.FV1c.execute_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1c.expr_stack_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1c.erase_number' does not depend on any axioms
+'SIC.FV1c.certified_stack_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,87 @@
+./Bridge.lean: OK
+./FV1e.lean: OK
+./REPORT.md: OK
+./check.py: OK
+./evidence/DECODED.sha256: OK
+./fv1e_test.go.in: OK
+./reproduce.sh: OK
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+=== RUN   TestFV1eWitness
+    fv1e_test.go:42: FV1E_REAL_CANONICAL_RUNIC_PREFIXES=22851
+--- PASS: TestFV1eWitness (0.44s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.446s
+FV1E_ACTUAL_RECORD_CERTIFICATES 12 records=456 mutated_fields=3192
+FV1E_PYTHON_NUMERIC_MACHINE_PARITY {'C1-R001-budget': 10944, 'host-cancel': 816, 'C1-R018': 10896, 'ok': 192, 'C1-R001-ceiling': 3} 22851
+FV1a.lean:222:38: warning: exponent 65536 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+'SIC.FV1a.check_exact' depends on axioms: [propext]
+'SIC.FV1a.check_ceiling' depends on axioms: [propext]
+'SIC.FV1a.cancelled_charge_precedes_budget' depends on axioms: [propext]
+'SIC.FV1a.exhausted_charge_refuses' depends on axioms: [propext]
+'SIC.FV1a.successful_charge_once' depends on axioms: [propext]
+'SIC.FV1a.calibrate_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.calibrate_ceiling_refusal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.sicCeiling_gt_2000' depends on axioms: [propext]
+'SIC.FV1a.concrete_35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.reserve_not_authorized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.positive_boundary_refuses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.negative_boundary_refuses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.positive_boundary_admitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.bounded_subtraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1a.bounded_signed64' depends on axioms: [propext, Classical.choice, Quot.sound]
+FV1bSource.lean:141:58: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+FV1bSource.lean:143:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'SIC.FV1b.atoms_roundtrip' does not depend on any axioms
+'SIC.FV1b.terms_roundtrip' does not depend on any axioms
+'SIC.FV1b.ops_roundtrip' does not depend on any axioms
+'SIC.FV1b.token_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.term_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.op_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.token_no_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.token_nonempty' depends on axioms: [propext]
+'SIC.FV1b.body_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.bodyPart_roundtrip' depends on axioms: [propext]
+'SIC.FV1b.decode_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.decode_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.render_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.decode_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.certificate_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.firstlight_model' does not depend on any axioms
+'SIC.FV1b.firstlight_admission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1b.firstlight_math' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1c.expression_charge_order' depends on axioms: [propext]
+'SIC.FV1c.certificate_charge_order' depends on axioms: [propext]
+'SIC.FV1c.certificate_sound' does not depend on any axioms
+'SIC.FV1c.certificate_complete' depends on axioms: [propext]
+'SIC.FV1c.execute_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1c.expr_stack_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1c.erase_number' does not depend on any axioms
+'SIC.FV1c.certified_stack_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1d.bindAssoc' depends on axioms: [Quot.sound]
+'SIC.FV1d.bindPure' does not depend on any axioms
+'SIC.FV1d.bindRight' depends on axioms: [Quot.sound]
+'SIC.FV1d.recordsAppend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1d.expressionGoverned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1d.certifiedGoverned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1e.expression_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1e.return_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1e.composition_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1e.invocation_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1e.failed_child_no_continuation' depends on axioms: [propext]
+'SIC.FV1e.failed_post_no_capture' depends on axioms: [propext]
+replaying FV1e
+FV1E_FULL_MODELED_TRACE_AND_GO_SUMMARY_PASS 22851
+records.jsonl: OK
+outcomes.jsonl: OK
+Specs.lean: OK
+model-input.tsv: OK
+lean-output.tsv: OK
+FV1E_REPRODUCTION_PASS
