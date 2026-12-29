@@ -14,7 +14,7 @@ coordination, failure, authority, and observable consequences.
 
 | Layer | Standing |
 |---|---|
-| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration IV consolidation |
+| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration V consolidation |
 | Canonical language | Implemented bounded subset, selected explicitly with `GRAMMAR CANONICAL` |
 | Optimized canonical runtime | Qualified canonical consolidation (I-A) |
 | Runic | Qualified experimental opt-in single and acyclic nested INTEGER WORK previews |
@@ -112,11 +112,24 @@ the default route. See [the preview guide](docs/RUNIC_PREVIEW.md).
 # 11
 ```
 
-The nested preview supports bounded, acyclic ordinary INTEGER WORK calls.
-It is a separate explicit route, not automatic dispatch. Nested division and
-remainder, recursion, protected values and context/effectful operations remain
-unsupported. Fresh preparation can be substantially slower than canonical;
-reusing admitted plans is where the measured execution advantage appears.
+The nested preview supports bounded, acyclic ordinary INTEGER WORK calls,
+including exact signed division and remainder. It is a separate explicit
+route, not automatic dispatch. Recursion, protected values, non-INTEGER
+values and context/effectful operations remain unsupported.
+
+```sh
+./sic run examples/runic_nested_arithmetic_demo.sic
+# 21
+./sic runic-nested examples/runic_nested_arithmetic_demo.sic Parent -7 3
+# -21
+```
+
+The example combines the quotient and dividend-signed remainder as
+`quotient * 10 + remainder`. Division truncates toward zero; a zero divisor
+is refused without publishing a result. Fresh preparation can be
+substantially slower than canonical; reusing admitted plans is where the
+measured execution advantage appeared in Integration IV. Integration V
+qualifies nested arithmetic correctness, not new speed claims.
 
 ## What the language is designed to express
 

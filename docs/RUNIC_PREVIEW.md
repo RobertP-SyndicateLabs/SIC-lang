@@ -107,7 +107,7 @@ ARM64 correctness qualification, performance evidence, and Creator authorization
 Linux race qualification passed; physical Android race detection was not run.
 The preview is opt-in and experimental; it is not a broad release.
 
-## Nested WORK preview (Integration IV)
+## Nested WORK preview (Integrations IV and V)
 
 ```sh
 ./sic run examples/runic_nested_demo.sic
@@ -127,12 +127,30 @@ MAIN's authority or workflow.
 The reachable call graph must be acyclic, with at most 128 WORKs, 512 slots
 and 4,096 records per WORK, 8,192 aggregate slots and 16,384 aggregate records.
 The existing 65,536-bit INTEGER ceiling and logical execution limits apply.
-Supported operations include ordinary INTEGER bindings, add/subtract/multiply/
-negation, comparisons, branches, loops, named calls and return capture.
-Division and remainder are deliberately excluded from this nested route,
-even though the single-WORK route supports them. Recursion, protected and
-ephemeral values, sealed/contextual WORKs, non-INTEGER values and effects
-remain excluded; unsupported inputs refuse without automatic fallback.
+Supported operations include ordinary INTEGER bindings, addition, subtraction,
+multiplication, division, remainder, negation, comparisons, branches, loops,
+named calls and return capture. Integration V extends the nested route to
+exact signed INTEGER quotient and remainder: division truncates toward zero,
+the remainder follows the dividend's sign, and a zero divisor refuses with
+`C1-R010` and no result. Intermediate values remain subject to the numerical
+ceiling. Recursion, protected and ephemeral values, sealed/contextual WORKs,
+non-INTEGER values and effects remain excluded; unsupported inputs refuse
+without automatic fallback.
+
+```sh
+./sic run examples/runic_nested_arithmetic_demo.sic
+# 21
+./sic runic-nested examples/runic_nested_arithmetic_demo.sic Parent -7 3
+# -21
+./sic runic-nested examples/runic_nested_arithmetic_demo.sic Parent 7 -3
+# -19
+./sic runic-nested examples/runic_nested_arithmetic_demo.sic Parent 7 0
+# Refused: C1-R010 INTEGER division by zero (no stdout).
+```
+
+Parent calls Child and Residue separately and returns the illustrative
+`quotient * 10 + remainder` expression. This is not a change to canonical
+division semantics or automatic dispatch.
 
 `compiler.PrepareRunicNested(source, file, work)` returns an opaque prepared
 handle. `Invoke(ctx, []string)` returns completed exact decimal text or an
@@ -157,3 +175,11 @@ were substantially slower; sustained fresh results varied by session.
 These are workload-specific comparisons with canonical execution, not general
 speed or native-compilation claims. Keep both Runic routes explicit, with
 canonical as the default.
+
+[Integration V PR #7](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/7)
+merged the exact COV.3a candidate. The [Linux research qualification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/f287e0be16c9abe8cfc96cf9cf46a7c2f25a16ae/tools/research/cov3a/REPORT.md)
+and [physical Android ARM64 evidence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/9f991172c6b4ed857f154b2e301a2b3297277d81/tools/research/cov3a/fold-results/REPORT.md)
+cover 1,576 arithmetic comparisons, 32,276 budget/cancellation comparisons,
+1,568 ordered traces and 528 intermediate captures. Linux race qualification
+passed; Android race was not run. Integration V establishes correctness of
+nested arithmetic, not new performance claims.
