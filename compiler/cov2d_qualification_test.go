@@ -146,11 +146,12 @@ func BenchmarkCOV2D(b *testing.B) {
 		}
 	}
 }
-func TestCOV2DDivisionDisjoint(t *testing.T) {
+func TestCOV3ADivisionRoutes(t *testing.T) {
 	for _, op := range []string{"/", "%"} {
 		src := cov2Source("WORK Parent MUST YIELD INTEGER:\nSUMMON WORK Child TO YIELD SIGIL r\nBESTOW r\nCEASE WORK.\nWORK Child MUST YIELD INTEGER:\nBESTOW -7 " + op + " 3\nCEASE WORK.")
-		if _, e := PrepareRunicNested(src, cov2File, "Parent"); e == nil {
-			t.Fatal("combined operator admitted", op)
+		nested, e := PrepareRunicNested(src, cov2File, "Parent")
+		if e != nil {
+			t.Fatal(e)
 		}
 		p, e := PrepareRunicPreview(src, cov2File, "Child")
 		if e != nil {
@@ -161,6 +162,10 @@ func TestCOV2DDivisionDisjoint(t *testing.T) {
 		if op == "%" {
 			want = "-1"
 		}
+		if e != nil || got != want {
+			t.Fatal(op, got, e)
+		}
+		got, e = nested.Invoke(context.Background(), nil)
 		if e != nil || got != want {
 			t.Fatal(op, got, e)
 		}

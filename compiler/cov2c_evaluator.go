@@ -180,6 +180,10 @@ func (p *cov2cPlan) execute(e *canonicalExecutor, work *canonical.Undertaking, f
 				n, err = left.sub(right)
 			case 17: // r1Op(canonical.OpMultiply)
 				n, err = left.mul(right)
+			case 28: // r1Op(canonical.OpDivide)
+				n, err = canonicalIntegerQuotient(left, right)
+			case 29: // r1Op(canonical.OpRemainder)
+				n, err = left.rem(right)
 			case 18: // r1Op(canonical.OpEqual)
 				condition = left.cmp(right) == 0
 				continue
