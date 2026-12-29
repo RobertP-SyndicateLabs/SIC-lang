@@ -1,0 +1,17 @@
+=== RUN   TestCONF3RuntimeOwnership
+    conf3_test.go:191: CONF3_OWNERSHIP actual_invocations=42 oracle_matches=42 rejected_controls=462
+--- PASS: TestCONF3RuntimeOwnership (0.13s)
+=== RUN   TestCONF3Generation
+    conf3_test.go:224: CONF3_GENERATION rejected=4
+--- PASS: TestCONF3Generation (0.00s)
+=== RUN   TestCONF3SingleConsume
+    conf3_test.go:252: CONF3_CONCURRENT rounds=32 contenders=256 accepted=32 rejected=224
+--- PASS: TestCONF3SingleConsume (0.02s)
+=== RUN   TestCONF3Cancellation
+    conf3_test.go:268: CONF3_CANCEL actual_context=1 rejected=1 cleanup=1
+--- PASS: TestCONF3Cancellation (0.00s)
+=== RUN   TestCONF3ForeignInvocation
+    conf3_test.go:321: CONF3_FOREIGN actual_invocations=2 rejected=3 accepted=2
+--- PASS: TestCONF3ForeignInvocation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.164s

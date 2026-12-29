@@ -1,0 +1,5 @@
+--- FAIL: TestCONF3Generation (0.00s)
+    conf3_test.go:218: stale generation accepted 0
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.021s
+FAIL

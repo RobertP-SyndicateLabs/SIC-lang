@@ -1,0 +1,5 @@
+CONF3_OWNERSHIP actual_invocations=42 oracle_matches=42 rejected_controls=462
+CONF3_GENERATION rejected=4
+CONF3_CONCURRENT rounds=32 contenders=256 accepted=32 rejected=224
+CONF3_CANCEL actual_context=1 rejected=1 cleanup=1
+CONF3_FOREIGN actual_invocations=2 rejected=3 accepted=2
