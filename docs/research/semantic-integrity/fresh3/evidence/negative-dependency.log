@@ -1,0 +1,6 @@
+--- FAIL: TestFresh3ActualStoreAndControl (0.00s)
+    --- FAIL: TestFresh3ActualStoreAndControl/dependent (0.00s)
+        fresh3_shadow_test.go:435: unsafe state newly certified
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.110s
+FAIL

@@ -1,0 +1,42 @@
+=== RUN   TestFresh3StateModel
+    fresh3_shadow_test.go:246: FRESH3_STATES 4096 admitted=1
+--- PASS: TestFresh3StateModel (0.29s)
+=== RUN   TestFresh3Certificate
+    fresh3_shadow_test.go:286: FRESH3_FORGERIES 24
+--- PASS: TestFresh3Certificate (0.00s)
+=== RUN   TestFresh3ActualConcurrentCut
+    fresh3_shadow_test.go:349: FRESH3_ACTUAL prefix x=12 steps=6 suffix y=24 steps=10; two contenders one replacement, actual SAY refused, old expiry retained
+--- PASS: TestFresh3ActualConcurrentCut (1.00s)
+=== RUN   TestFresh3ActualCanceledAcquisition
+    fresh3_shadow_test.go:393: FRESH3_CANCEL synchronized provider cancellation returned no value or suffix
+--- PASS: TestFresh3ActualCanceledAcquisition (1.00s)
+=== RUN   TestFresh3ActualStoreAndControl
+=== RUN   TestFresh3ActualStoreAndControl/extra
+=== RUN   TestFresh3ActualStoreAndControl/dependent
+=== RUN   TestFresh3ActualStoreAndControl/wrong-value
+=== RUN   TestFresh3ActualStoreAndControl/owner-frame
+=== RUN   TestFresh3ActualStoreAndControl/pc
+=== RUN   TestFresh3ActualStoreAndControl/ast
+=== RUN   TestFresh3ActualStoreAndControl/budget
+=== RUN   TestFresh3ActualStoreAndControl/history
+=== RUN   TestFresh3ActualStoreAndControl/output
+=== RUN   TestFresh3ActualStoreAndControl/invisible
+=== RUN   TestFresh3ActualStoreAndControl/raw
+=== RUN   TestFresh3ActualStoreAndControl/temporary
+--- PASS: TestFresh3ActualStoreAndControl (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/extra (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/dependent (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/wrong-value (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/owner-frame (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/pc (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/ast (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/budget (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/history (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/output (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/invisible (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/raw (0.00s)
+    --- PASS: TestFresh3ActualStoreAndControl/temporary (0.00s)
+=== RUN   TestFresh3ActualBudgetRefusal
+--- PASS: TestFresh3ActualBudgetRefusal (1.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.309s

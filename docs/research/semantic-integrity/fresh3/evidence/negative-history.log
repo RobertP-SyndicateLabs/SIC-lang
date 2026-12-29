@@ -1,0 +1,6 @@
+--- FAIL: TestFresh3ActualStoreAndControl (0.00s)
+    --- FAIL: TestFresh3ActualStoreAndControl/history (0.00s)
+        fresh3_shadow_test.go:431: stale state
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.108s
+FAIL

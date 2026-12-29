@@ -1,0 +1,388 @@
+package compiler
+
+import (
+	"context"
+ "bytes"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"io/fs"
+	"reflect"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+// FRESH.3 models a private cut after two actual canonical instructions.
+// The exact allow-listed MAIN is split by the fixture, not by a general scheduler.
+const fresh3Source = "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL FreshCut.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSIGIL x BE 7\nx BECOMES x + 5\nSIGIL y BE x * 2\nSAY: y\nCEASE WORK.\n"
+const fresh3Identity = "memory.available"
+
+var fresh3Refuse = errors.New("FRESH3 shadow cut refused")
+
+// These are private execution-model state, not caller-provided certificate facts.
+// In this bounded witness the owner creates all state and exposes no values.
+type fresh3State struct {
+	worker, call, capture, restore, alias, effect, failure, retired, control, reach, pending, unknown bool
+}
+type fresh3Owner struct {
+	scope    *observationScope
+	executor *canonicalExecutor
+	source   string
+	state    fresh3State
+	version  uint64
+ frame *canonicalFrame
+ work *canonical.Undertaking
+ output *bytes.Buffer
+ pc int
+ history *observationMetadata
+}
+type fresh3Cert struct {
+	owner                *fresh3Owner
+	scope                *observationScope
+	authority            *observationAuthorization
+	snap                 *canonicalObservation
+	digest               [32]byte
+	generation, version  uint64
+	steps, allowance     int
+	bounded              bool
+	started, completed   time.Time
+	age                  time.Duration
+	provenance, identity string
+	provider             fs.FS
+	lifetime             context.Context
+	executor             *canonicalExecutor
+ frame *canonicalFrame
+ work *canonical.Undertaking
+ output *bytes.Buffer
+ pc int
+ retained *sicValue
+ history *observationMetadata
+}
+
+func fresh3Producer(o *fresh3Owner) fresh3Cert {
+	s, e := o.scope, o.executor
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	entry, _ := captureSigilEntry(o.frame.sigils, "x")
+ return fresh3Cert{o, s, s.authorization, s.observation, sha256.Sum256([]byte(o.source)), s.generation, o.version, e.steps, e.stepAllowance, e.boundedSteps, s.observation.snapshot.started, s.observation.snapshot.completed, s.authorization.maximumAge, s.authorization.provenance, fresh3Identity, s.authorization.provider.filesystem, e.lifetime.ctx, e, o.frame, o.work, o.output, o.pc, entry.canonical, o.history}
+}
+
+// Independent consumer rechecks actual source and actual owned state rather
+// than using the producer or trusting a proof-supplied safety boolean.
+// Scope lock held for both validation and transition; the fixture owns all
+// non-scope state. External mutation and arbitrary callbacks are excluded.
+func fresh3Check(o *fresh3Owner, c fresh3Cert) error {
+	s, e := o.scope, o.executor
+	if s == nil || e == nil || s.authorization == nil || s.observation == nil {
+		return fresh3Refuse
+	}
+	if c.provider == nil || !reflect.TypeOf(c.provider).Comparable() || c.provider != s.authorization.provider.filesystem || c.lifetime == nil || !reflect.TypeOf(c.lifetime).Comparable() || c.lifetime != e.lifetime.ctx || c.executor != e {
+		return fresh3Refuse
+	}
+	if c.owner != o || c.scope != s || c.authority != s.authorization || c.snap != s.observation ||
+		c.digest != sha256.Sum256([]byte(o.source)) || c.generation != s.generation || c.version != o.version ||
+		c.steps != e.steps || c.allowance != e.stepAllowance || c.bounded != e.boundedSteps || c.started != s.observation.snapshot.started ||
+		c.completed != s.observation.snapshot.completed || c.age != s.authorization.maximumAge ||
+		c.provenance != s.authorization.provenance || c.identity != fresh3Identity {
+		return fresh3Refuse
+	}
+	if o.source != fresh3Source {
+		return fresh3Refuse
+	}
+	m, err := canonical.Check(o.source, "fresh3.sic")
+	if err != nil || len(m.Works) != 1 {
+		return fresh3Refuse
+	}
+	w := m.Works[0]
+	if w.Name != "MAIN" || w.Sealed || w.BroadContext || len(w.Parameters) != 0 || len(w.Context) != 0 || len(w.RequiredContext) != 0 || len(w.Body) != 4 {
+		return fresh3Refuse
+	}
+	// Independent exact checked body and host-owned frame check.
+ if o.frame == nil || o.work == nil || o.output == nil || c.frame != o.frame || c.work != o.work ||
+ c.output != o.output || e.output != o.output || o.output.Len() != 0 ||
+ c.pc != o.pc || o.pc != 2 || !reflect.DeepEqual(w,*o.work) ||
+ c.history != o.history || o.history == nil || e.observation != o.history ||
+ e.runicNested != nil || e.runicPreview != nil || e.steps != 6 || !e.boundedSteps || e.stepAllowance < e.steps ||
+ o.frame.parent != nil || o.frame.activeOmen != nil || len(o.frame.context) != 0 || len(o.frame.ownedCores) != 0 || len(o.frame.temporary) != 0 { return fresh3Refuse }
+ entry, found := captureSigilEntry(o.frame.sigils, "x")
+ if !found || countSigilEntries(o.frame.sigils) != 1 || entry.canonical == nil ||
+ c.retained != entry.canonical || entry.raw != "" || entry.responseEligible || isInvisibleSigil(o.frame.sigils,"x") ||
+ entry.canonical.observation != nil { return fresh3Refuse }
+ n, ok := entry.canonical.asInteger()
+ if !ok || n.String() != "12" { return fresh3Refuse }
+ a := o.state
+	if a.worker || a.call || a.capture || a.restore || a.alias || a.effect || a.failure || a.retired || a.control || a.reach || a.pending || a.unknown {
+		return fresh3Refuse
+	}
+	if e.calls != 0 || e.choirDepth != 0 || e.controlObservation != nil || e.expressionObservation != nil || e.reachabilityObservation != nil || e.altarOwner != nil || !e.ownsCheckedTree || activeObservationScope(e.lifetime.ctx) != s {
+		return fresh3Refuse
+	}
+	return nil
+}
+
+func fresh3Continue(ctx context.Context, o *fresh3Owner, c fresh3Cert) (sicValue, error) {
+	if err := ctx.Err(); err != nil {
+		return sicValue{}, err
+	}
+	s := o.scope
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return sicValue{}, err
+	}
+	if err := o.executor.lifetime.err(); err != nil {
+		return sicValue{}, err
+	}
+	if err := fresh3Check(o, c); err != nil {
+		return sicValue{}, err
+	}
+	// Even fresh retention is not authority to start an epoch. Explicit cut
+	// accepts expiry only; existing scope transitions enforce all preconditions.
+	tr, err := s.prepareNextObservationGenerationLocked(ctx, time.Now())
+	if err != nil {
+		return sicValue{}, err
+	}
+	if tr != observationGenerationReplaced {
+		return sicValue{}, fresh3Refuse
+	}
+	o.version++ // consume the certified version, including failed new acquisition
+	v, err := s.valueForDependencyLocked(ctx, fresh3Identity, observationMemoryDependency)
+	if err != nil {
+		return sicValue{}, err
+	}
+	if err := ctx.Err(); err != nil {
+		s.failure = err
+		return sicValue{}, err
+	}
+	if err := o.executor.lifetime.err(); err != nil {
+		s.failure = err
+		return sicValue{}, err
+	}
+	if err := v.observation.freshnessAt(time.Now()); err != nil {
+		return sicValue{}, err
+	}
+	// Resume the same frame at the authorized PC. No source observation or effect
+ // is under the scope lock. The fourth instruction (SAY) remains outside this cut.
+ if err := fresh3Passage(o.executor, o.work.Body[2:3], o.frame); err != nil { s.failure = err; return sicValue{}, err }
+ o.pc = 3
+ if err := ctx.Err(); err != nil { s.failure = err; return sicValue{}, err }
+ if err := o.executor.lifetime.err(); err != nil { s.failure = err; return sicValue{}, err }
+ // Research value only. Historical publication remains independently active.
+ return v, nil
+}
+func fresh3Passage(e *canonicalExecutor, body []canonical.Instruction, f *canonicalFrame) (err error) {
+ defer func(){ if p := recover(); p != nil { if a,ok:=p.(canonicalAbort); ok { err=a.err } else { panic(p) } } }()
+ if got:=e.passage(body,f); got.returned { return fresh3Refuse }
+ return nil
+}
+func fresh3Fixture(t *testing.T) (*fresh3Owner, sicValue, *observationCountingFS) {
+	t.Helper()
+	s, f := metadataLiveObservationScope(t)
+	ctx := context.WithValue(context.Background(), observationScopeKey{}, s)
+	v, err := s.generationValueFor(ctx, fresh3Identity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := &bytes.Buffer{}
+ m, err := canonical.Check(fresh3Source,"fresh3.sic")
+ if err != nil { t.Fatal(err) }
+ e := &canonicalExecutor{ownsCheckedTree: true, lifetime: newExecutionLifetime(ctx), observation: v.observation, boundedSteps: true, stepAllowance: 91, output: out}
+ frame := newCanonicalFrame(nil)
+ w := &m.Works[0]
+ if err := fresh3Passage(e,w.Body[:2],frame); err != nil { t.Fatal(err) }
+ if e.steps != 6 { t.Fatalf("prefix charges=%d",e.steps) }
+ return &fresh3Owner{scope:s,executor:e,source:fresh3Source,version:1,frame:frame,work:w,output:out,pc:2,history:v.observation}, v, f
+}
+func TestFresh3StateModel(t *testing.T) {
+	o, _, _ := fresh3Fixture(t)
+	c := fresh3Producer(o)
+	admitted := 0
+	for mask := 0; mask < 4096; mask++ {
+		b := func(i uint) bool { return mask&(1<<i) != 0 }
+		o.state = fresh3State{b(0), b(1), b(2), b(3), b(4), b(5), b(6), b(7), b(8), b(9), b(10), b(11)}
+		// Enumerated independently: the only permissible set is empty.
+		got := fresh3Check(o, c) == nil
+		if got != (mask == 0) {
+			t.Fatalf("state %d inconsistent", mask)
+		}
+		if got {
+			admitted++
+		}
+	}
+	t.Logf("FRESH3_STATES 4096 admitted=%d", admitted)
+}
+func TestFresh3Certificate(t *testing.T) {
+	o, _, f := fresh3Fixture(t)
+	c := fresh3Producer(o)
+	mutations := []func(*fresh3Cert){
+		func(x *fresh3Cert) { x.owner = nil }, func(x *fresh3Cert) { x.scope = nil }, func(x *fresh3Cert) { x.authority = nil },
+		func(x *fresh3Cert) { x.snap = nil }, func(x *fresh3Cert) { x.digest[0] ^= 1 }, func(x *fresh3Cert) { x.generation++ },
+		func(x *fresh3Cert) { x.version++ }, func(x *fresh3Cert) { x.steps++ }, func(x *fresh3Cert) { x.allowance++ }, func(x *fresh3Cert) { x.bounded = !x.bounded },
+		func(x *fresh3Cert) { x.started = x.started.Add(time.Second) }, func(x *fresh3Cert) { x.completed = x.completed.Add(time.Second) },
+		func(x *fresh3Cert) { x.age++ }, func(x *fresh3Cert) { x.provenance = "MEASURED" }, func(x *fresh3Cert) { x.identity = "memory.total" }, func(x *fresh3Cert) { x.provider = nil }, func(x *fresh3Cert) { x.lifetime = nil }, func(x *fresh3Cert) { x.executor = nil }, func(x *fresh3Cert){x.frame=nil},func(x *fresh3Cert){x.work=nil},func(x *fresh3Cert){x.output=nil},func(x *fresh3Cert){x.pc++},func(x *fresh3Cert){x.retained=nil},func(x *fresh3Cert){x.history=nil},
+	}
+	for i, mutate := range mutations {
+		x := c
+		mutate(&x)
+		if fresh3Check(o, x) == nil {
+			t.Fatalf("forgery %d verified", i)
+		}
+		if _, err := fresh3Continue(context.Background(), o, x); !errors.Is(err, fresh3Refuse) {
+			t.Fatalf("forgery %d survived %v", i, err)
+		}
+	}
+	originalSource := o.source
+	o.source = "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL FreshCut.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\nSIGIL x BE 1\nCEASE WORK.\n"
+	if _, err := canonical.Check(o.source, "fresh3.sic"); err != nil {
+		t.Fatal(err)
+	}
+	if fresh3Check(o, fresh3Producer(o)) == nil {
+		t.Fatal("alternate source admitted")
+	}
+	o.source = originalSource
+	for _, mutate := range []func(){func() { o.source += " " }, func() { o.version++ }, func() { o.executor.steps++ }, func() { o.executor.calls++ }, func() { o.executor.choirDepth++ }, func() { o.executor.reachabilityObservation = o.executor.observation }} {
+		mutate()
+		if fresh3Check(o, c) == nil {
+			t.Fatal("stale certificate admitted")
+		}
+	}
+	if f.memoryReads.Load() != 1 || o.scope.generation != 1 {
+		t.Fatal("refusal acquired")
+	}
+	t.Logf("FRESH3_FORGERIES %d", len(mutations))
+}
+func TestFresh3ActualConcurrentCut(t *testing.T) {
+	o, old, f := fresh3Fixture(t)
+	original := o.scope.observation
+	meta := *old.observation
+	c := fresh3Producer(o)
+	if _, err := fresh3Continue(context.Background(), o, c); !errors.Is(err, fresh3Refuse) || f.memoryReads.Load() != 1 {
+		t.Fatal("fresh retention violated")
+	}
+	metadataWaitForNaturalExpiry(t, old.observation)
+	var wg sync.WaitGroup
+	outcomes := make(chan sicValue, 2)
+	errs := make(chan error, 2)
+	for i := 0; i < 2; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			v, err := fresh3Continue(context.Background(), o, c)
+			if err != nil {
+				errs <- err
+			} else {
+				outcomes <- v
+			}
+		}()
+	}
+	wg.Wait()
+	close(outcomes)
+	close(errs)
+	if len(outcomes) != 1 || len(errs) != 1 || o.scope.generation != 2 || f.memoryReads.Load() != 2 {
+		t.Fatal("cut not single-winner")
+	}
+	v := <-outcomes
+	now := time.Now()
+	if old.observation.freshnessAt(now) == nil || *old.observation != meta || !original.snapshot.started.Equal(meta.started) || v.observation.freshnessAt(now) != nil || combineObservationMetadata(old.observation, v.observation).freshnessAt(now) == nil {
+		t.Fatal("expiry renewed or new value invalid")
+	}
+	if o.executor.steps != 10 || o.executor.stepAllowance != 91 || o.executor.observation != old.observation {
+		t.Fatal("old state reset")
+	}
+	y, ok := captureSigilEntry(o.frame.sigils,"y")
+ if !ok || y.canonical == nil || y.canonical.observation != nil { t.Fatal("suffix missing or dependent") }
+ n, valid := y.canonical.asInteger()
+ if !valid || n.String() != "24" || o.pc != 3 { t.Fatal("suffix result mismatch") }
+ if err:=fresh3Passage(o.executor,o.work.Body[3:],o.frame); err==nil || o.output.Len()!=0 { t.Fatal("historical publication escaped") } else { var rt *CanonicalRuntimeError; if !errors.As(err,&rt) || rt.Code!="C1-R020" { t.Fatalf("wrong publication failure %v",err) } }
+ cmp := compareObservationDependencies(o.executor.observation, v.observation, now)
+	if cmp.agreement() != observationPublicationHistoricalOnlyReject || cmp.enforcedError() == nil {
+		t.Fatal("historical gate weakened")
+	}
+	if _, err := fresh3Continue(context.Background(), o, c); err == nil {
+		t.Fatal("replay")
+	}
+	t.Log("FRESH3_ACTUAL prefix x=12 steps=6 suffix y=24 steps=10; two contenders one replacement, actual SAY refused, old expiry retained")
+}
+
+type fresh3BarrierFS struct {
+	fs.FS
+	entered, release chan struct{}
+	once             sync.Once
+}
+
+func (f *fresh3BarrierFS) Open(n string) (fs.File, error) {
+	if n == "proc/meminfo" {
+		f.once.Do(func() { close(f.entered); <-f.release })
+	}
+	return f.FS.Open(n)
+}
+func TestFresh3ActualCanceledAcquisition(t *testing.T) {
+	o, old, _ := fresh3Fixture(t)
+	metadataWaitForNaturalExpiry(t, old.observation)
+	b := &fresh3BarrierFS{FS: o.scope.authorization.provider.filesystem, entered: make(chan struct{}), release: make(chan struct{})}
+	o.scope.authorization.provider.filesystem = b // trusted fixture wrapper, before certificate
+	c := fresh3Producer(o)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { _, err := fresh3Continue(ctx, o, c); done <- err }()
+	select {
+	case <-b.entered:
+	case <-time.After(10 * time.Second):
+		t.Fatal("provider not entered")
+	}
+	cancel()
+	close(b.release)
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatal(fmt.Sprint(err))
+	}
+	if old.observation.freshnessAt(time.Now()) == nil || o.executor.observation != old.observation || o.pc != 2 || o.executor.steps != 6 || o.output.Len() != 0 {
+		t.Fatal("old authority restored")
+	}
+	if _, err := fresh3Continue(context.Background(), o, c); err == nil {
+		t.Fatal("canceled cert replayed")
+	}
+	if _,ok:=captureSigilEntry(o.frame.sigils,"y");ok {t.Fatal("suffix executed on canceled acquisition")}
+ t.Log("FRESH3_CANCEL synchronized provider cancellation returned no value or suffix")
+}
+
+func TestFresh3ActualStoreAndControl(t *testing.T) {
+ for _, scenario := range []string{"extra","dependent","wrong-value","owner-frame","pc","ast","budget","history","output","invisible","raw","temporary"} {
+ t.Run(scenario,func(t *testing.T){
+ o, old, f := fresh3Fixture(t)
+ c:=fresh3Producer(o)
+ switch scenario {
+ case "extra":writeSigilInteger(o.frame.sigils,"extra",integerFromInt64(0))
+ case "dependent": v:=valueFromInt64(12);v.observation=old.observation;publishCanonicalBinding(o.frame,"x",expressionOutcome{value:v},false)
+ case "wrong-value":writeSigilInteger(o.frame.sigils,"x",integerFromInt64(13))
+ case "owner-frame":o.frame=newCanonicalFrame(nil)
+ case "pc":o.pc=1
+ case "ast":o.work.Body[1].Name="z"
+ case "budget":o.executor.stepAllowance=5
+ case "history":o.executor.observation=nil
+ case "output":o.output.WriteString("effect")
+ case "invisible":markInvisibleSigil(o.frame.sigils,"x")
+ case "raw":writeSigilEntry(o.frame.sigils,"x","12")
+ case "temporary":o.frame.beginLifetime();o.frame.captureTemporary(o.frame,"x")
+ }
+ if fresh3Check(o,c)==nil {t.Fatal("stale state") }
+ rebuilt:=fresh3Producer(o)
+ if fresh3Check(o,rebuilt)==nil {t.Fatal("unsafe state newly certified") }
+ if f.memoryReads.Load()!=1 || o.scope.generation!=1 {t.Fatal("acquired on refusal")}
+ })
+ }
+}
+func TestFresh3ActualBudgetRefusal(t *testing.T){
+ o,old,f:=fresh3Fixture(t)
+ o.executor.stepAllowance=6
+ c:=fresh3Producer(o)
+ metadataWaitForNaturalExpiry(t,old.observation)
+ v,err:=fresh3Continue(context.Background(),o,c)
+ var rt *CanonicalRuntimeError
+ if !errors.As(err,&rt)||rt.Code!="C1-R001"||v.kind!=valueInvalid||o.executor.steps!=6||o.pc!=2||o.output.Len()!=0||f.memoryReads.Load()!=2 {t.Fatalf("bad exhausted cut: %v",err)}
+ if _,ok:=captureSigilEntry(o.frame.sigils,"y");ok {t.Fatal("suffix committed despite budget")}
+ if _,err:=fresh3Continue(context.Background(),o,c);err==nil{t.Fatal("budget-failed cut replayed")}
+}

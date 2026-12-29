@@ -1,0 +1,5 @@
+--- FAIL: TestFresh3Certificate (0.00s)
+    fresh3_shadow_test.go:262: forgery 4 verified
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.122s
+FAIL

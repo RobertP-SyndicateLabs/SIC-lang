@@ -1,0 +1,9 @@
+base=b7e080f0e00a842ed3f044d5045fb80a47498fb8
+tree=bacfb164c2b359230796e18a3aff9630d65ecaa2
+go=go1.26.4 linux/amd64
+gofmt_compiled_overlay_sha256=a3d132cef4a3a91dc504991bd9af1febf7668577ca9cc565028a716678631a4c
+full_wrapper_fresh_reconstruction=PASS
+ordinary_regression=PASS
+vet_exit=0
+focused_race=PASS
+restored_overlay_sha256_matches=PASS

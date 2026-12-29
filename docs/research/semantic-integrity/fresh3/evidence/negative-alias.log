@@ -1,0 +1,5 @@
+--- FAIL: TestFresh3StateModel (0.00s)
+    fresh3_shadow_test.go:240: state 16 inconsistent
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.018s
+FAIL
