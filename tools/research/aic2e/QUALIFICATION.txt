@@ -1,0 +1,2 @@
+{"activation_matrix": 864, "behavior_negative": 6, "gpt_counterexample": 2, "malformed_json": 3, "malformed_or_binding": 14, "metadata_matrix": 576, "positive": 12, "preflight_negatives": 60, "reference_controls": 36, "unknown": 28}
+AIC2E_SYNTHETIC_ONLY_PASS
