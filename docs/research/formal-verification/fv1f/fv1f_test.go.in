@@ -1,0 +1,43 @@
+package compiler
+
+import (
+  "encoding/json"
+  "fmt"
+  "math/big"
+  "os"
+  "testing"
+)
+func TestFV1fWitness(t *testing.T) {
+  f,e:=os.Create(os.Getenv("FV1F_RECORDS"));if e!=nil{t.Fatal(e)};defer f.Close()
+  enc:=json.NewEncoder(f)
+  g,e:=os.Create(os.Getenv("FV1F_OUTCOMES"));if e!=nil{t.Fatal(e)};defer g.Close()
+  runs:=json.NewEncoder(g)
+  count:=0
+  for i:=0;i<4;i++ {
+    op:=[]string{"/","%"}[i%2]
+    src:=cov2Source(fmt.Sprintf("WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:\nSUMMON WORK Pair WITH SIGIL a, SIGIL b TO YIELD SIGIL r\nBESTOW a - r\nCEASE WORK.\nWORK Pair WITH SIGIL x AS INTEGER, SIGIL y AS INTEGER MUST YIELD INTEGER:\nBESTOW (x %s y) + %d\nCEASE WORK.",op,i/2+1))
+    p,e:=PrepareRunicNested(src,cov2File,"Parent");if e!=nil{t.Fatal(e)}
+    _,works:=cov2Checked(t,src)
+    if e:=enc.Encode(map[string]any{"id":i,"source":src,"parent":p.plan.streams[p.plan.root],"child":p.plan.streams[p.plan.targets[1]]});e!=nil{t.Fatal(e)}
+    for _,a:=range []string{"-7","0","11","9223372036854775808"} { for _,div:=range []string{"-3","0","3"} {
+      args:=[]string{a,div}
+      full:=cov2Canonical(t,works,"Parent",args,10000,0)
+      v,e:=p.Invoke(t.Context(),args);if full.returned {if e!=nil||v!=full.value{t.Fatal(v,e,full)}} else if e==nil||v!=""{t.Fatal(v,e,full)}
+      for b:=0;b<=full.steps+1;b++ {for at:=0;at<=full.polls+1;at++ {
+        got:=cov2cRun(t,p.plan,args,b,at);ref:=cov2Canonical(t,works,"Parent",args,b,at);cov2Require(t,got,ref)
+        if e:=runs.Encode(map[string]any{"id":i,"a":a,"b":div,"budget":b,"cancel":at,"actual":cov2JSONOutcome(got)});e!=nil{t.Fatal(e)}
+        count++
+      }}
+    }}
+    if i%2==0 {
+      wide:=new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1),65536),big.NewInt(1)).String()
+      args:=[]string{wide,"1"}
+      got:=cov2cRun(t,p.plan,args,10000,0);ref:=cov2Canonical(t,works,"Parent",args,10000,0);cov2Require(t,got,ref)
+      if got.returned || got.code!="C1-R001" || got.cause!="INTEGER resource ceiling exceeded"{t.Fatal(got)}
+      if v,e:=p.Invoke(t.Context(),args);e==nil||v!=""{t.Fatal(v,e)}
+      if e:=runs.Encode(map[string]any{"id":i,"a":wide,"b":"1","budget":10000,"cancel":0,"actual":cov2JSONOutcome(got)});e!=nil{t.Fatal(e)}
+      count++
+    }
+  }
+  t.Logf("FV1F_REAL_CANONICAL_RUNIC_PREFIXES=%d",count)
+}

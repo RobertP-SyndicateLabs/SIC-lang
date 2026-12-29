@@ -1,0 +1,10 @@
+{"args": ["run", "nested.sic"], "status": 0, "stderr": "", "stdout": "21\n"}
+{"args": ["runic-nested", "nested.sic", "Parent", "7", "3"], "status": 0, "stderr": "", "stdout": "21\n"}
+{"args": ["runic-nested", "nested.sic", "Parent", "-7", "3"], "status": 0, "stderr": "", "stdout": "-21\n"}
+{"args": ["runic-nested", "nested.sic", "Parent", "7", "-3"], "status": 0, "stderr": "", "stdout": "-19\n"}
+{"args": ["runic-nested", "nested.sic", "Parent", "-7", "-3"], "status": 0, "stderr": "", "stdout": "19\n"}
+{"args": ["runic-nested", "nested.sic", "Parent", "0", "3"], "status": 0, "stderr": "", "stdout": "0\n"}
+{"args": ["runic-nested", "nested.sic", "Parent", "7", "0"], "status": 1, "stderr": "[SIC] Runic nested: nested.sic:12:8: C1-R010: INTEGER division by zero\n", "stdout": ""}
+{"args": ["runic", "nested.sic", "Child", "-7", "3"], "status": 0, "stderr": "", "stdout": "-2\n"}
+{"args": ["runic", "nested.sic", "Residue", "-7", "3"], "status": 0, "stderr": "", "stdout": "-1\n"}
+{"args": ["runic", "nested.sic", "Parent", "7", "3"], "status": 1, "stderr": "[SIC] Runic preview: R.1 unsupported: instruction INVOKE\n", "stdout": ""}

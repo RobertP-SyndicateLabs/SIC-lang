@@ -1,0 +1,53 @@
+'SIC.FV1f.expression_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.return_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.composition_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.invocation_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.failed_child_no_continuation' depends on axioms: [propext]
+'SIC.FV1f.failed_post_no_capture' depends on axioms: [propext]
+'SIC.FV1f.expressionGoverned' depends on axioms: [propext, Classical.choice, Quot.sound]
+Broken.lean:343:35: warning: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Broken.lean:376:91: error: unsolved goals
+cap x : Int
+sp : Span
+s : State
+⊢ checked cap sp (applyBinary Binary.quo x 0) s =
+    Outcome.failed (Refusal.zeroDivisor sp)
+      { budget := s.budget, cancelAt := s.cancelAt, steps := s.steps, polls := s.polls,
+        trace := s.trace ++ [Event.refused (Refusal.zeroDivisor sp)] }
+Broken.lean:377:23: warning: This simp argument is unused:
+  refuse
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checkedBinary]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Broken.lean:381:91: error: unsolved goals
+cap x : Int
+sp : Span
+s : State
+⊢ checked cap sp (applyBinary Binary.rem x 0) s =
+    Outcome.failed (Refusal.zeroDivisor sp)
+      { budget := s.budget, cancelAt := s.cancelAt, steps := s.steps, polls := s.polls,
+        trace := s.trace ++ [Event.refused (Refusal.zeroDivisor sp)] }
+Broken.lean:382:23: warning: This simp argument is unused:
+  refuse
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [checkedBinary]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'SIC.FV1f.quotient_magnitude' depends on axioms: [propext]
+'SIC.FV1f.quotient_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.remainder_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.exact_decomposition' depends on axioms: [propext]
+'SIC.FV1f.remainder_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.quotient_in_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.remainder_in_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.zero_quotient_refusal' depends on axioms: [propext, sorryAx]
+'SIC.FV1f.zero_remainder_refusal' depends on axioms: [propext, sorryAx]
+'SIC.FV1f.failed_intermediate_no_arithmetic' depends on axioms: [propext]

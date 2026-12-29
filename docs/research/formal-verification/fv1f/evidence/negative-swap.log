@@ -1,0 +1,37 @@
+Broken.lean:230:27: error: unsolved goals
+case binary.quo
+cap a b : Int
+s : Span
+x y : Expr
+ihx : ∀ (xs : List Int), runRecords cap a b (emitExpr x) xs = bindRun (eval cap a b x) fun v => pureRun (v :: xs)
+ihy : ∀ (xs : List Int), runRecords cap a b (emitExpr y) xs = bindRun (eval cap a b y) fun v => pureRun (v :: xs)
+xs : List Int
+⊢ (bindRun (charge s) fun x_1 =>
+      bindRun (eval cap a b x) fun x =>
+        bindRun (eval cap a b y) fun x_2 => bindRun (checkedBinary cap s Binary.quo x_2 x) fun v => pureRun (v :: xs)) =
+    bindRun (charge s) fun x_1 =>
+      bindRun (eval cap a b x) fun x =>
+        bindRun (eval cap a b y) fun x_2 => bindRun (checkedBinary cap s Binary.quo x x_2) fun v => pureRun (v :: xs)
+'SIC.FV1f.expression_segment' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1f.return_segment' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1f.composition_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1f.invocation_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1f.failed_child_no_continuation' depends on axioms: [propext]
+'SIC.FV1f.failed_post_no_capture' depends on axioms: [propext]
+'SIC.FV1f.expressionGoverned' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Broken.lean:343:35: warning: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'SIC.FV1f.quotient_magnitude' depends on axioms: [propext]
+'SIC.FV1f.quotient_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.remainder_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.exact_decomposition' depends on axioms: [propext]
+'SIC.FV1f.remainder_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.quotient_in_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.remainder_in_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1f.zero_quotient_refusal' depends on axioms: [propext]
+'SIC.FV1f.zero_remainder_refusal' depends on axioms: [propext]
+'SIC.FV1f.failed_intermediate_no_arithmetic' depends on axioms: [propext]
