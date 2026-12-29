@@ -1,0 +1,19 @@
+=== RUN   TestCOV3ADivisionRoutes
+--- PASS: TestCOV3ADivisionRoutes (0.00s)
+=== RUN   TestCOV3AOracle
+    cov3a_qualification_test.go:165: COV3A_ORACLE cases=1576 success=1464 zero=112
+--- PASS: TestCOV3AOracle (1.07s)
+=== RUN   TestCOV3APrefix
+    cov3a_qualification_test.go:191: COV3A_PREFIX checks=32276
+--- PASS: TestCOV3APrefix (0.95s)
+=== RUN   TestCOV3AAdmissionOwnership
+    cov3a_qualification_test.go:252: COV3A_ADMISSION mutants=64 concurrent=64
+--- PASS: TestCOV3AAdmissionOwnership (0.01s)
+=== RUN   TestCOV3AOverflow
+    cov3a_qualification_test.go:274: COV3A_OVERFLOW_PREFIX checks=204
+--- PASS: TestCOV3AOverflow (0.49s)
+=== RUN   TestCOV3ALiveCancellation
+    cov3a_qualification_test.go:302: COV3A_REAL_CANCEL count=40
+--- PASS: TestCOV3ALiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.524s

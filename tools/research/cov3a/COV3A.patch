@@ -1,0 +1,482 @@
+diff --git a/compiler/cov2b_qualification_test.go b/compiler/cov2b_qualification_test.go
+index 801f0e2..ddcf276 100644
+--- a/compiler/cov2b_qualification_test.go
++++ b/compiler/cov2b_qualification_test.go
+@@ -239,7 +239,7 @@ func TestCOV2BShapes(t *testing.T) {
+ 		t.Fatal("swapped actual argument values")
+ 	}
+ 	// Source-level exclusions and independently submitted stale/malformed bundle.
+-	for _, s := range []string{strings.Replace(cov2ParentBody, "SUMMON WORK Child", "SUMMON WORK Parent", 1), strings.Replace(cov2ParentBody, "local * 3", "local / 3", 1), strings.Replace(cov2ParentBody, "local * 3", "local % 3", 1)} {
++	for _, s := range []string{strings.Replace(cov2ParentBody, "SUMMON WORK Child", "SUMMON WORK Parent", 1)} {
+ 		if _, e := canonical.Check(cov2Source(s), cov2File); e != nil {
+ 			t.Fatal("invalid exclusion fixture", e)
+ 		}
+@@ -247,6 +247,10 @@ func TestCOV2BShapes(t *testing.T) {
+ 			t.Fatal("out-of-scope source")
+ 		}
+ 	}
++	for _, op := range []string{"/", "%"} {
++		src = cov2Source(strings.Replace(cov2ParentBody, "local * 3", "local "+op+" 3", 1))
++		_ = cov2bWant(t, src)
++	}
+ 	src = cov2Source(cov2ParentBody)
+ 	b = cov2bWant(t, src)
+ 	var wg sync.WaitGroup
+@@ -260,7 +264,7 @@ func TestCOV2BShapes(t *testing.T) {
+ 		}()
+ 	}
+ 	wg.Wait()
+-	t.Log("COV2B_SHAPES hand=6 same_arity_target_swap=PASS swapped_literals=PASS independent_interior_edge=PASS exclusions=3 concurrent_admissions=32")
++	t.Log("COV2B_SHAPES hand=6 same_arity_target_swap=PASS swapped_literals=PASS independent_interior_edge=PASS exclusions=1 concurrent_admissions=32")
+ }
+ 
+ // Manufacture a source-corresponding but never producer-approved cyclic
+diff --git a/compiler/cov2b_records.go b/compiler/cov2b_records.go
+index f45d3e1..c589bd6 100644
+--- a/compiler/cov2b_records.go
++++ b/compiler/cov2b_records.go
+@@ -22,7 +22,7 @@ const (
+ 	cov2bRestore           r1Op   = "call-restore"
+ 	cov2bPost              r1Op   = "call-post-lifetime"
+ 	cov2bFinish            r1Op   = "call-finish"
+-	cov2bVersion           uint16 = 1
++	cov2bVersion           uint16 = 2
+ 	cov2bMaxPC                    = 16384
+ 	cov2bMaxAggregateSlots        = 8192
+ 	cov2bPolicy                   = "entry:charge-before-depth/fresh-frame/by-value;return:owned-required/restore-on-all-exits;failure:unwind-without-continuation;success:restore-post-lifetime-finish;host:final-lifetime"
+@@ -64,8 +64,6 @@ func cov2bKind(op r1Op) (uint16, bool) {
+ 		return 34, true
+ 	case cov2bFinish:
+ 		return 35, true
+-	case r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder):
+-		return 0, false
+ 	}
+ 	return r3bEncodeKind(op)
+ }
+@@ -225,6 +223,10 @@ func cov2bDecode(q cov2bBundle, w cov2bWork) (r1Plan, error) {
+ 			n.Op = ordinary[r.Kind]
+ 		} else {
+ 			switch r.Kind {
++			case 28:
++				n.Op = r1Op(canonical.OpDivide)
++			case 29:
++				n.Op = r1Op(canonical.OpRemainder)
+ 			case 30:
+ 				n.Op = cov2bPrecheck
+ 			case 31:
+@@ -407,7 +409,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
+ 			if n.Slot < 0 || n.Slot >= pc || n.Target < 0 || n.Target > p.Slots {
+ 				return bad("finish bounds")
+ 			}
+-		case r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
++		case r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
+ 			if n.Slot != 0 || n.Target != 0 {
+ 				return bad("unused operands")
+ 			}
+@@ -473,7 +475,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
+ 			return true
+ 		}
+ 		if s.pending >= 0 {
+-			if s.phase == 1 && !(n.Op == r1Poll || n.Op == r1Charge || n.Op == r1Load || n.Op == r1Literal || n.Op == r1Op(canonical.OpNegate) || n.Op == r1Op(canonical.OpAdd) || n.Op == r1Op(canonical.OpSubtract) || n.Op == r1Op(canonical.OpMultiply) || n.Op == cov2bStage || n.Op == cov2bEnter) {
++			if s.phase == 1 && !(n.Op == r1Poll || n.Op == r1Charge || n.Op == r1Load || n.Op == r1Literal || n.Op == r1Op(canonical.OpNegate) || n.Op == r1Op(canonical.OpAdd) || n.Op == r1Op(canonical.OpSubtract) || n.Op == r1Op(canonical.OpMultiply) || n.Op == r1Op(canonical.OpDivide) || n.Op == r1Op(canonical.OpRemainder) || n.Op == cov2bStage || n.Op == cov2bEnter) {
+ 				return bad("interrupted argument staging")
+ 			}
+ 			if s.phase == 2 && n.Op != cov2bRestore || s.phase == 3 && n.Op != cov2bPost || s.phase == 4 && n.Op != cov2bFinish {
+@@ -558,7 +560,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
+ 			if s.depth < 1 {
+ 				return bad("negation underflow")
+ 			}
+-		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply):
++		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder):
+ 			if !pop(2) {
+ 				return bad("integer underflow")
+ 			}
+diff --git a/compiler/cov2b_source.go b/compiler/cov2b_source.go
+index fb06872..f662233 100644
+--- a/compiler/cov2b_source.go
++++ b/compiler/cov2b_source.go
+@@ -54,7 +54,7 @@ func (b *cov2bBuilder) expr(x *canonical.Expression, env map[string]int) (string
+ 	case canonical.BinaryExpression:
+ 		domain := "INTEGER"
+ 		switch x.Operator {
+-		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply:
++		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
+ 		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual:
+ 			domain = "BOOLEAN"
+ 		default:
+@@ -284,7 +284,7 @@ func (v *cov2bMatch) expr(x *canonical.Expression, want string) error {
+ 		return v.simple(r1Op(canonical.OpNegate), x.Span)
+ 	case canonical.BinaryExpression:
+ 		switch x.Operator {
+-		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply:
++		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
+ 			if want != "INTEGER" {
+ 				return v.mismatch("arithmetic domain")
+ 			}
+diff --git a/compiler/cov2c_evaluator.go b/compiler/cov2c_evaluator.go
+index 0b80cde..520d840 100644
+--- a/compiler/cov2c_evaluator.go
++++ b/compiler/cov2c_evaluator.go
+@@ -180,6 +180,10 @@ func (p *cov2cPlan) execute(e *canonicalExecutor, work *canonical.Undertaking, f
+ 				n, err = left.sub(right)
+ 			case 17: // r1Op(canonical.OpMultiply)
+ 				n, err = left.mul(right)
++			case 28: // r1Op(canonical.OpDivide)
++				n, err = canonicalIntegerQuotient(left, right)
++			case 29: // r1Op(canonical.OpRemainder)
++				n, err = left.rem(right)
+ 			case 18: // r1Op(canonical.OpEqual)
+ 				condition = left.cmp(right) == 0
+ 				continue
+diff --git a/compiler/cov2d_qualification_test.go b/compiler/cov2d_qualification_test.go
+index 03968ec..3075226 100644
+--- a/compiler/cov2d_qualification_test.go
++++ b/compiler/cov2d_qualification_test.go
+@@ -146,11 +146,12 @@ func BenchmarkCOV2D(b *testing.B) {
+ 		}
+ 	}
+ }
+-func TestCOV2DDivisionDisjoint(t *testing.T) {
++func TestCOV3ADivisionRoutes(t *testing.T) {
+ 	for _, op := range []string{"/", "%"} {
+ 		src := cov2Source("WORK Parent MUST YIELD INTEGER:\nSUMMON WORK Child TO YIELD SIGIL r\nBESTOW r\nCEASE WORK.\nWORK Child MUST YIELD INTEGER:\nBESTOW -7 " + op + " 3\nCEASE WORK.")
+-		if _, e := PrepareRunicNested(src, cov2File, "Parent"); e == nil {
+-			t.Fatal("combined operator admitted", op)
++		nested, e := PrepareRunicNested(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(e)
+ 		}
+ 		p, e := PrepareRunicPreview(src, cov2File, "Child")
+ 		if e != nil {
+@@ -164,5 +165,9 @@ func TestCOV2DDivisionDisjoint(t *testing.T) {
+ 		if e != nil || got != want {
+ 			t.Fatal(op, got, e)
+ 		}
++		got, e = nested.Invoke(context.Background(), nil)
++		if e != nil || got != want {
++			t.Fatal(op, got, e)
++		}
+ 	}
+ }
+diff --git a/compiler/cov3a_qualification_test.go b/compiler/cov3a_qualification_test.go
+new file mode 100644
+index 0000000..9e264f5
+--- /dev/null
++++ b/compiler/cov3a_qualification_test.go
+@@ -0,0 +1,303 @@
++package compiler
++
++import (
++	"context"
++	"crypto/sha256"
++	"fmt"
++	"math/big"
++	"math/rand"
++	"strings"
++	"sync"
++	"testing"
++)
++
++// Independent sign/absolute-value mathematical model; no SIC numeric helpers.
++func cov3aOracle(a, b *big.Int, op string) *big.Int {
++	if b.Sign() == 0 {
++		return nil
++	}
++	aa, bb := new(big.Int).Abs(a), new(big.Int).Abs(b)
++	q := new(big.Int).Div(aa, bb)
++	if a.Sign()*b.Sign() < 0 {
++		q.Neg(q)
++	}
++	if op == "%" {
++		return new(big.Int).Sub(a, new(big.Int).Mul(q, b))
++	}
++	return q
++}
++func cov3aProgram(shape int, op string) string {
++	switch shape {
++	case 0:
++		return cov2Source(fmt.Sprintf(`WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:
++SUMMON WORK Child WITH SIGIL a, SIGIL b TO YIELD SIGIL result
++BESTOW result
++CEASE WORK.
++WORK Child WITH SIGIL x AS INTEGER, SIGIL y AS INTEGER MUST YIELD INTEGER:
++BESTOW x %s y
++CEASE WORK.`, op))
++	case 1:
++		return cov2Source(fmt.Sprintf(`WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:
++SIGIL local BE a %s b
++SUMMON WORK Child WITH SIGIL local, SIGIL b TO YIELD SIGIL result
++BESTOW result
++CEASE WORK.
++WORK Child WITH SIGIL x AS INTEGER, SIGIL y AS INTEGER MUST YIELD INTEGER:
++SUMMON WORK Leaf WITH SIGIL x TO YIELD SIGIL v
++BESTOW v
++CEASE WORK.
++WORK Leaf WITH SIGIL z AS INTEGER MUST YIELD INTEGER:
++BESTOW z
++CEASE WORK.`, op))
++	case 2:
++		return cov2Source(fmt.Sprintf(`WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:
++SIGIL i BE 0
++SIGIL out BE 0
++REPEAT WHILE i < 2:
++SUMMON WORK Child WITH SIGIL a, SIGIL b TO YIELD SIGIL v
++out BECOMES v
++i BECOMES i + 1
++CEASE REPEAT
++BESTOW out
++CEASE WORK.
++WORK Child WITH SIGIL x AS INTEGER, SIGIL y AS INTEGER MUST YIELD INTEGER:
++SIGIL v BE x
++v BECOMES v %s y
++BESTOW v
++CEASE WORK.`, op))
++	case 3:
++		return cov2Source(fmt.Sprintf(`WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:
++DISCERN a < 0:
++SUMMON WORK Child WITH SIGIL a, SIGIL b TO YIELD SIGIL x
++BESTOW x
++OTHERWISE:
++SUMMON WORK Leaf WITH SIGIL a, SIGIL b TO YIELD SIGIL y
++BESTOW y
++CEASE DISCERN
++CEASE WORK.
++WORK Child WITH SIGIL x AS INTEGER, SIGIL y AS INTEGER MUST YIELD INTEGER:
++SUMMON WORK Leaf WITH SIGIL x, SIGIL y TO YIELD SIGIL r
++BESTOW r
++CEASE WORK.
++WORK Leaf WITH SIGIL x AS INTEGER, SIGIL y AS INTEGER MUST YIELD INTEGER:
++BESTOW x %s y
++CEASE WORK.`, op))
++	default:
++		panic("shape")
++	}
++}
++func cov3aInteger(s string) *big.Int {
++	n, ok := new(big.Int).SetString(s, 10)
++	if !ok {
++		panic(s)
++	}
++	return n
++}
++func cov3aPairs() [][2]string {
++	a := []string{"0", "1", "-1", "7", "-7", "3", "-3", "9223372036854775807", "9223372036854775808", "-9223372036854775808", "-9223372036854775809"}
++	var p [][2]string
++	for _, x := range a {
++		for _, y := range a {
++			p = append(p, [2]string{x, y})
++		}
++	}
++	m := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1))
++	for _, x := range []string{m.String(), new(big.Int).Neg(m).String()} {
++		for _, y := range []string{"-1", "1", "3", "-3", "0", x} {
++			p = append(p, [2]string{x, y})
++		}
++	}
++	r := rand.New(rand.NewSource(3001))
++	for i := 0; i < 64; i++ {
++		bits := 1 + r.Intn(2048)
++		x := new(big.Int).Rand(r, new(big.Int).Lsh(big.NewInt(1), uint(bits)))
++		y := new(big.Int).Rand(r, new(big.Int).Lsh(big.NewInt(1), uint(1+r.Intn(1024))))
++		if i%2 == 0 {
++			x.Neg(x)
++		}
++		if i%3 == 0 {
++			y.Neg(y)
++		}
++		p = append(p, [2]string{x.String(), y.String()})
++	}
++	return p
++}
++func TestCOV3AOracle(t *testing.T) {
++	var rows []map[string]any
++	success, zero := 0, 0
++	for shape := 0; shape < 4; shape++ {
++		for _, op := range []string{"/", "%"} {
++			src := cov3aProgram(shape, op)
++			p, e := PrepareRunicNested(src, cov2File, "Parent")
++			if e != nil {
++				t.Fatal(shape, op, e)
++			}
++			_, w := cov2Checked(t, src)
++			for idx, ab := range cov3aPairs() {
++				args := ab[:]
++				want := cov3aOracle(cov3aInteger(ab[0]), cov3aInteger(ab[1]), op)
++				got := cov2cRun(t, p.plan, args, 100000, 0)
++				ref := cov2Canonical(t, w, "Parent", args, 100000, 0)
++				cov2Require(t, got, ref)
++				result, err := p.Invoke(context.Background(), args)
++				if want == nil {
++					zero++
++					if got.code != "C1-R010" || got.returned || got.value != "" || result != "" || err == nil {
++						t.Fatal(shape, op, idx, got, result, err)
++					}
++				} else {
++					success++
++					if !got.returned || got.value != want.String() || err != nil || result != want.String() {
++						t.Fatal(shape, op, idx, got, result, err, want)
++					}
++				}
++				row := cov2Row(fmt.Sprintf("%d/%s/%d", shape, op, idx), 100000, 0, got, ref)
++				row["oracle"] = nil
++				if want != nil {
++					row["oracle"] = want.String()
++				}
++				row["args_sha256"] = fmt.Sprintf("%x", sha256.Sum256([]byte(ab[0]+"\n"+ab[1])))
++				rows = append(rows, row)
++			}
++		}
++	}
++	cov2Evidence(t, "cov3a-oracle.jsonl", rows)
++	t.Logf("COV3A_ORACLE cases=%d success=%d zero=%d", len(rows), success, zero)
++}
++func TestCOV3APrefix(t *testing.T) {
++	var rows []map[string]any
++	for shape := 0; shape < 4; shape++ {
++		for _, op := range []string{"/", "%"} {
++			src := cov3aProgram(shape, op)
++			p, e := cov3aPrepareForTest(t, src)
++			if e != nil {
++				t.Fatal(e)
++			}
++			_, w := cov2Checked(t, src)
++			for _, args := range [][]string{{"-7", "3"}, {"7", "0"}, {"7", "-3"}} {
++				full := cov2Canonical(t, w, "Parent", args, 100000, 0)
++				for b := 0; b <= full.steps+1; b++ {
++					for at := 0; at <= full.polls+1; at++ {
++						got := cov2cRun(t, p, args, b, at)
++						ref := cov2Canonical(t, w, "Parent", args, b, at)
++						cov2Require(t, got, ref)
++						rows = append(rows, cov2Row(fmt.Sprintf("%d/%s/%s/%s", shape, op, args[0], args[1]), b, at, got, ref))
++					}
++				}
++			}
++		}
++	}
++	cov2Evidence(t, "cov3a-prefix.jsonl", rows)
++	t.Logf("COV3A_PREFIX checks=%d", len(rows))
++}
++func cov3aPrepareForTest(t testing.TB, src string) (*cov2cPlan, error) {
++	t.Helper()
++	return cov2cPrepare(src, cov2File, "Parent")
++}
++func TestCOV3AAdmissionOwnership(t *testing.T) {
++	mutant := 0
++	for shape := 0; shape < 4; shape++ {
++		for _, op := range []string{"/", "%"} {
++			src := cov3aProgram(shape, op)
++			b := cov2bWant(t, src)
++			for i, w := range b.Works {
++				for j, r := range w.Code {
++					if r.Kind != 28 && r.Kind != 29 {
++						continue
++					}
++					for _, mut := range []func(*cov2bRecord){
++						func(r *cov2bRecord) {
++							if r.Kind == 28 {
++								r.Kind = 29
++							} else {
++								r.Kind = 28
++							}
++						}, func(r *cov2bRecord) { r.Kind = 17 }, func(r *cov2bRecord) { r.Kind = 24 }, func(r *cov2bRecord) { r.A = 1 }, func(r *cov2bRecord) { r.B = 1 }, func(r *cov2bRecord) { r.Span++ }, func(r *cov2bRecord) { r.Reserved = 1 },
++					} {
++						q := cov2bOwn(b)
++						mut(&q.Works[i].Code[j])
++						if _, e := cov2bAdmit(src, cov2File, "Parent", q); e == nil {
++							t.Fatal("bad record admitted", shape, op, i, j)
++						}
++						mutant++
++					}
++				}
++			}
++			q := cov2bOwn(b)
++			q.Version = 1
++			if _, e := cov2bAdmit(src, cov2File, "Parent", q); e == nil {
++				t.Fatal("old version admitted")
++			}
++			mutant++
++		}
++	}
++	p, e := PrepareRunicNested(cov3aProgram(2, "/"), cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	var wg sync.WaitGroup
++	for i := 0; i < 64; i++ {
++		wg.Add(1)
++		go func(i int) {
++			defer wg.Done()
++			args := []string{fmt.Sprint(i - 32), "3"}
++			got, e := p.Invoke(context.Background(), args)
++			want := cov3aOracle(cov3aInteger(args[0]), big.NewInt(3), "/")
++			if e != nil || got != want.String() {
++				t.Errorf("ownership i=%d got=%s e=%v", i, got, e)
++			}
++		}(i)
++	}
++	wg.Wait()
++	t.Logf("COV3A_ADMISSION mutants=%d concurrent=64", mutant)
++}
++func TestCOV3AOverflow(t *testing.T) {
++	src := strings.Replace(cov3aProgram(0, "/"), "BESTOW x / y", "BESTOW (x * 2) / y", 1)
++	p, e := cov3aPrepareForTest(t, src)
++	if e != nil {
++		t.Fatal(e)
++	}
++	_, w := cov2Checked(t, src)
++	m := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1))
++	args := []string{m.String(), "2"}
++	full := cov2Canonical(t, w, "Parent", args, 10000, 0)
++	if full.code != "C1-R001" {
++		t.Fatal(full)
++	}
++	n := 0
++	for b := 0; b <= full.steps+1; b++ {
++		for at := 0; at <= full.polls+1; at++ {
++			cov2Require(t, cov2cRun(t, p, args, b, at), cov2Canonical(t, w, "Parent", args, b, at))
++			n++
++		}
++	}
++	t.Logf("COV3A_OVERFLOW_PREFIX checks=%d", n)
++}
++
++func TestCOV3ALiveCancellation(t *testing.T) {
++	n := 0
++	for shape := 0; shape < 4; shape++ {
++		for _, op := range []string{"/", "%"} {
++			src := cov3aProgram(shape, op)
++			p, e := cov2cPrepare(src, cov2File, "Parent")
++			if e != nil {
++				t.Fatal(e)
++			}
++			_, w := cov2Checked(t, src)
++			args := []string{"-7", "3"}
++			full := cov2Canonical(t, w, "Parent", args, 100000, 0)
++			for _, at := range []int{1, full.polls / 3, full.polls / 2, full.polls - 1, full.polls} {
++				ctx, cancel := context.WithCancel(context.Background())
++				h := &cov2Handshake{Context: ctx, at: at, hit: make(chan struct{}), ack: make(chan struct{})}
++				go func() { <-h.hit; cancel(); close(h.ack) }()
++				got := cov2cContext(t, p, args, 100000, h, func() int { return h.n })
++				cov2Require(t, got, cov2Canonical(t, w, "Parent", args, 100000, at))
++				if got.returned {
++					t.Fatal(got)
++				}
++				n++
++			}
++		}
++	}
++	t.Logf("COV3A_REAL_CANCEL count=%d", n)
++}
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 59ea1ee..a89feff 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -28,7 +28,7 @@
+     "compiler/canonical_network.go": "525899467854fe70082ea1a0ec249170c0c5010187fa5bbc16ba5ecdc50153dc",
+     "compiler/canonical_observation.go": "75c819d5829fd130cfe79e49143842723f44d3d09102d2636f6f0ce7001268d3",
+     "compiler/canonical_protected_effects.go": "4049778d3d63701f25ca96447a0f68daa6b7e1d4fe6cb04b2a00cb0e79ae65fd",
+-    "compiler/cov2c_evaluator.go": "a22c02ca134dae3a85b27c63e79b14c6a8e608502de8d62dc5f8d9cfced3f7e5",
++    "compiler/cov2c_evaluator.go": "01fbd3d02b8e5474c70bd43c0501daca3c5a4a517d4dc65ebfa3a886de469906",
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",

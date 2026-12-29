@@ -1,0 +1,7 @@
+compiler/cov2b_qualification_test.go
+compiler/cov2b_records.go
+compiler/cov2b_source.go
+compiler/cov2c_evaluator.go
+compiler/cov2d_qualification_test.go
+compiler/cov3a_qualification_test.go
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json

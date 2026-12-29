@@ -1,0 +1,5 @@
+=== RUN   TestCOV3AValues
+    cov3a_trace_test.go:54: COV3A_TRACE comparisons=1568 events=46006 captures=528
+--- PASS: TestCOV3AValues (0.18s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.197s

@@ -1,0 +1,22 @@
+package compiler
+import("context";"fmt";"reflect";"testing";"strings")
+type cov2cTraceContext struct{*previewPoll;events []string}
+func(c *cov2cTraceContext) cov2cEvent(s string){c.events=append(c.events,s)}
+func TestCOV3AValues(t *testing.T){
+ n,events,captures:=0,0,0
+ var rows []map[string]any
+ for shape:=0;shape<4;shape++{for _,op:=range []string{"/","%"}{
+ src:=cov3aProgram(shape,op);p,e:=cov2cPrepare(src,cov2File,"Parent");if e!=nil{t.Fatal(e)};_,w:=cov2Checked(t,src)
+ for j,args:=range [][]string{{"-7","3"},{"7","0"},{"7","-3"},{"-9223372036854775808","-1"}}{
+ full:=cov2Canonical(t,w,"Parent",args,100000,0)
+ for _,b:=range []int{0,1,full.steps/3,full.steps/2,full.steps-1,full.steps,full.steps+1}{
+ for _,at:=range []int{0,1,full.polls/3,full.polls/2,full.polls-1,full.polls,full.polls+1}{
+ a:=&cov2cTraceContext{previewPoll:&previewPoll{Context:context.Background(),at:at}}
+ c:=&cov2cTraceContext{previewPoll:&previewPoll{Context:context.Background(),at:at}}
+ got:=cov2cContext(t,p,args,b,a,func()int{return a.n});ref:=cov2CanonicalContext(t,w,"Parent",args,b,c,func()int{return c.n});cov2Require(t,got,ref)
+ if !reflect.DeepEqual(a.events,c.events){t.Fatalf("trace shape=%d op=%s input=%d b=%d at=%d\n%v\n%v",shape,op,j,b,at,a.events,c.events)}
+ n++;events+=len(a.events);for _,v:=range a.events{if strings.HasPrefix(v,"capture|"){captures++}}
+ rows=append(rows,map[string]any{"label":fmt.Sprintf("%d/%s/%d",shape,op,j),"budget":b,"cutoff":at,"trace":a.events})
+ }}}}}
+ cov2Evidence(t,"cov3a-trace.jsonl",rows);t.Logf("COV3A_TRACE comparisons=%d events=%d captures=%d",n,events,captures)
+}
