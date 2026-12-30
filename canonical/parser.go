@@ -643,17 +643,13 @@ func (p *structuralParser) instruction() Instruction {
 	case p.contextualTextWord(0, "AWAIT"):
 		p.take()
 		result.Kind = Suspension
-		result.Expression = p.expression(1)
+		result.Expression = p.expressionFollowedBy(1, followDuration)
 		unit := strings.ToUpper(p.current().Value)
-		switch unit {
-		case "NANOSECOND", "NANOSECONDS", "MICROSECOND", "MICROSECONDS",
-			"MILLISECOND", "MILLISECONDS", "SECOND", "SECONDS",
-			"MINUTE", "MINUTES", "HOUR", "HOURS":
-			result.Type = strings.TrimSuffix(unit, "S")
-			p.take()
-		default:
+		if !isTemporalUnit(unit) {
 			p.fail(ExpectedToken, "expected explicit temporal unit")
 		}
+		result.Type = strings.TrimSuffix(unit, "S")
+		p.take()
 
 	case p.contextualTextWord(0, "SCRIBE"):
 		p.take()
@@ -916,4 +912,17 @@ func (p *structuralParser) iteration() Instruction {
 	p.closePassage("REPEAT")
 
 	return result
+}
+
+// isTemporalUnit recognizes the established AWAIT unit spellings. It is
+// shared with contextual-expression delimiter lookahead.
+func isTemporalUnit(unit string) bool {
+	switch unit {
+	case "NANOSECOND", "NANOSECONDS", "MICROSECOND", "MICROSECONDS",
+		"MILLISECOND", "MILLISECONDS", "SECOND", "SECONDS",
+		"MINUTE", "MINUTES", "HOUR", "HOURS":
+		return true
+	default:
+		return false
+	}
 }

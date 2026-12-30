@@ -54,17 +54,20 @@ record the exact 32-path qualification. Required Linux race and physical
 Android correctness passed separately. Main now requires the GitHub Actions
 `qualification` status check and pull requests without administrator bypass.
 
-### Known contextual-name compatibility limitation
+### Contextual-name compatibility
 
-Integration VII introduces contextual collection operators COUNT, KEYS and
-MERGE. Independent review identified formerly supported bare names that can
-be interpreted as prefixes in a surrounding construct, including
-`FRACTION count OVER 2`, `EXTRACT keys FROM record TO YIELD INTEGER` and
-`AWAIT count MILLISECONDS`.
-`EXTRACT (keys) FROM record TO YIELD INTEGER` avoids the measured latter
-collision. The exact qualified VII tree was preserved; a separately qualified
-compatibility repair is pending. Do not infer universal source compatibility
-from the passing bounded regression corpus.
+The narrow delimiter-aware correction restores formerly accepted bare
+collection-name identifiers in these measured forms:
+`FRACTION count OVER 2`, `FRACTION -count OVER 2`,
+`FRACTION count OVER over`, `EXTRACT keys FROM record TO YIELD INTEGER`,
+and `AWAIT count MILLISECONDS`. Explicit collection prefix expressions
+with separately occurring delimiters retain their qualified readings.
+
+Genuinely ambiguous forms still require explicit grouping to choose a
+different reading: `FRACTION (count) OVER over - FRACTION 1 OVER 1`
+requests the ordinary identifier reading. Existing successful Integration VII
+parses are preserved; earlier literary prefix ambiguities are outside this
+correction. This is not universal source compatibility.
 
 ## Work and qualifications not yet maintained
 
