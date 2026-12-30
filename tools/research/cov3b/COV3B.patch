@@ -1,0 +1,861 @@
+diff --git a/README.md b/README.md
+index 9985100..6649ea6 100644
+--- a/README.md
++++ b/README.md
+@@ -115,9 +115,11 @@ the default route. See [the preview guide](docs/RUNIC_PREVIEW.md).
+ ```
+ 
+ The nested preview supports bounded, acyclic ordinary INTEGER WORK calls,
+-including exact signed division and remainder. It is a separate explicit
++including exact signed division and remainder and compound ordinary guard
++expressions (AND, OR and NOT of INTEGER comparisons and BOOLEAN literals).
++It is a separate explicit
+ route, not automatic dispatch. Recursion, protected values, non-INTEGER
+-values and context/effectful operations remain unsupported.
++bindings and context/effectful operations remain unsupported.
+ 
+ ```sh
+ ./sic run examples/runic_nested_arithmetic_demo.sic
+diff --git a/compiler/cov2b_records.go b/compiler/cov2b_records.go
+index c589bd6..aaa7bf5 100644
+--- a/compiler/cov2b_records.go
++++ b/compiler/cov2b_records.go
+@@ -16,13 +16,19 @@ const (
+ 	cov2MaxString = 20000
+ 	cov2MaxText   = 2 << 20
+ 
+-	cov2bPrecheck          r1Op   = "call-precheck"
+-	cov2bStage             r1Op   = "call-stage"
+-	cov2bEnter             r1Op   = "call-enter"
+-	cov2bRestore           r1Op   = "call-restore"
+-	cov2bPost              r1Op   = "call-post-lifetime"
+-	cov2bFinish            r1Op   = "call-finish"
+-	cov2bVersion           uint16 = 2
++	cov2bPrecheck r1Op = "call-precheck"
++	cov2bStage    r1Op = "call-stage"
++	cov2bEnter    r1Op = "call-enter"
++	cov2bRestore  r1Op = "call-restore"
++	cov2bPost     r1Op = "call-post-lifetime"
++	cov2bFinish   r1Op = "call-finish"
++	// Version 3 adds only transient BOOLEAN guard operations in nested plans.
++	cov3bFalse             r1Op   = "guard-false"
++	cov3bTrue              r1Op   = "guard-true"
++	cov3bNot               r1Op   = "guard-not"
++	cov3bAnd               r1Op   = "guard-and"
++	cov3bOr                r1Op   = "guard-or"
++	cov2bVersion           uint16 = 3
+ 	cov2bMaxPC                    = 16384
+ 	cov2bMaxAggregateSlots        = 8192
+ 	cov2bPolicy                   = "entry:charge-before-depth/fresh-frame/by-value;return:owned-required/restore-on-all-exits;failure:unwind-without-continuation;success:restore-post-lifetime-finish;host:final-lifetime"
+@@ -64,6 +70,16 @@ func cov2bKind(op r1Op) (uint16, bool) {
+ 		return 34, true
+ 	case cov2bFinish:
+ 		return 35, true
++	case cov3bFalse:
++		return 36, true
++	case cov3bTrue:
++		return 37, true
++	case cov3bNot:
++		return 38, true
++	case cov3bAnd:
++		return 39, true
++	case cov3bOr:
++		return 40, true
+ 	}
+ 	return r3bEncodeKind(op)
+ }
+@@ -239,6 +255,16 @@ func cov2bDecode(q cov2bBundle, w cov2bWork) (r1Plan, error) {
+ 				n.Op = cov2bPost
+ 			case 35:
+ 				n.Op = cov2bFinish
++			case 36:
++				n.Op = cov3bFalse
++			case 37:
++				n.Op = cov3bTrue
++			case 38:
++				n.Op = cov3bNot
++			case 39:
++				n.Op = cov3bAnd
++			case 40:
++				n.Op = cov3bOr
+ 			default:
+ 				return r1Plan{}, cov2bBad("unknown numeric kind")
+ 			}
+@@ -381,7 +407,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
+ 			if n.Slot < p.Parameters || n.Slot > n.Target || n.Target > p.Slots {
+ 				return bad("scope bounds")
+ 			}
+-		case r1Jump, r1JumpFalse:
++		case r1Jump, r1JumpFalse, cov3bAnd, cov3bOr:
+ 			if n.Slot != 0 || n.Target <= pc || n.Target > len(p.Code) {
+ 				return bad("forward edge")
+ 			}
+@@ -409,7 +435,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
+ 			if n.Slot < 0 || n.Slot >= pc || n.Target < 0 || n.Target > p.Slots {
+ 				return bad("finish bounds")
+ 			}
+-		case r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
++		case cov3bFalse, cov3bTrue, cov3bNot, r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
+ 			if n.Slot != 0 || n.Target != 0 {
+ 				return bad("unused operands")
+ 			}
+@@ -421,7 +447,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
+ 		return bad("unterminated pending region")
+ 	}
+ 	for pc, n := range p.Code {
+-		if n.Op == r1Jump || n.Op == r1JumpFalse || n.Op == r2Back {
++		if n.Op == r1Jump || n.Op == r1JumpFalse || n.Op == r2Back || n.Op == cov3bAnd || n.Op == cov3bOr {
+ 			if interior[n.Target] || interior[pc] || n.Target < len(p.Code) && p.Code[n.Target].Op == cov2bPrecheck {
+ 				return bad("edge enters/exits pending region")
+ 			}
+@@ -464,7 +490,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
+ 		if s.mutation >= 0 && (n.Op == r1Jump || n.Op == r2Back || n.Op == r2ScopeExit || n.Op == r1JumpFalse || n.Op == r1Return || n.Op == r1Bind || n.Op == r1History) {
+ 			return bad("interrupted mutation")
+ 		}
+-		if s.cond && n.Op != r1JumpFalse {
++		if s.cond && n.Op != r1JumpFalse && n.Op != cov3bAnd && n.Op != cov3bOr && n.Op != cov3bNot {
+ 			return bad("unconsumed BOOLEAN")
+ 		}
+ 		pop := func(k int) bool {
+@@ -570,6 +596,25 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
+ 				return bad("comparison stack")
+ 			}
+ 			s.cond = true
++		case cov3bFalse, cov3bTrue:
++			if s.cond || s.depth != 0 || s.history || s.pending >= 0 || s.mutation >= 0 {
++				return bad("BOOLEAN literal state")
++			}
++			s.cond = true
++		case cov3bNot:
++			if !s.cond || s.depth != 0 || s.history || s.pending >= 0 || s.mutation >= 0 {
++				return bad("logical negation state")
++			}
++		case cov3bAnd, cov3bOr:
++			if !s.cond || s.depth != 0 || s.history || s.pending >= 0 || s.mutation >= 0 {
++				return bad("short-circuit state")
++			}
++			// Skipped RHS retains the left BOOLEAN. Evaluated RHS begins
++			// with no live BOOLEAN and must establish one before the join.
++			if err := merge(n.Target, s); err != nil {
++				return err
++			}
++			s.cond = false
+ 		case r1JumpFalse:
+ 			if !s.cond || s.depth != 0 || s.history {
+ 				return bad("branch operand")
+diff --git a/compiler/cov2b_source.go b/compiler/cov2b_source.go
+index f662233..721ccf5 100644
+--- a/compiler/cov2b_source.go
++++ b/compiler/cov2b_source.go
+@@ -31,6 +31,16 @@ func (b *cov2bBuilder) expr(x *canonical.Expression, env map[string]int) (string
+ 		}
+ 		b.emit(r1Literal, x.Span, 0, n.String())
+ 		return "INTEGER", nil
++	case canonical.BooleanExpression:
++		switch x.Value {
++		case "FALSE":
++			b.emit(cov3bFalse, x.Span, 0, "")
++		case "TRUE":
++			b.emit(cov3bTrue, x.Span, 0, "")
++		default:
++			return "", r1Unsupported{"BOOLEAN atom"}
++		}
++		return "BOOLEAN", nil
+ 	case canonical.ReferenceExpression:
+ 		id, ok := env[x.Value]
+ 		if !ok {
+@@ -39,6 +49,17 @@ func (b *cov2bBuilder) expr(x *canonical.Expression, env map[string]int) (string
+ 		b.emit(r1Load, x.Span, id, "")
+ 		return "INTEGER", nil
+ 	case canonical.UnaryExpression:
++		if x.Operator == canonical.OpNot {
++			operand, err := b.expr(x.Right, env)
++			if err != nil {
++				return "", err
++			}
++			if operand != "BOOLEAN" {
++				return "", r1Unsupported{"NOT operand"}
++			}
++			b.emit(cov3bNot, x.Span, 0, "")
++			return "BOOLEAN", nil
++		}
+ 		if x.Operator != canonical.OpNegate {
+ 			break
+ 		}
+@@ -52,6 +73,29 @@ func (b *cov2bBuilder) expr(x *canonical.Expression, env map[string]int) (string
+ 		b.emit(r1Op(x.Operator), x.Span, 0, "")
+ 		return "INTEGER", nil
+ 	case canonical.BinaryExpression:
++		if x.Operator == canonical.OpAnd || x.Operator == canonical.OpOr {
++			operand, err := b.expr(x.Left, env)
++			if err != nil {
++				return "", err
++			}
++			if operand != "BOOLEAN" {
++				return "", r1Unsupported{"logical left operand"}
++			}
++			op := cov3bAnd
++			if x.Operator == canonical.OpOr {
++				op = cov3bOr
++			}
++			skip := b.emit(op, x.Span, 0, "")
++			operand, err = b.expr(x.Right, env)
++			if err != nil {
++				return "", err
++			}
++			if operand != "BOOLEAN" {
++				return "", r1Unsupported{"logical right operand"}
++			}
++			b.p.Code[skip].Target = len(b.p.Code)
++			return "BOOLEAN", nil
++		}
+ 		domain := "INTEGER"
+ 		switch x.Operator {
+ 		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
+@@ -268,6 +312,17 @@ func (v *cov2bMatch) expr(x *canonical.Expression, want string) error {
+ 			return v.mismatch("integer literal domain")
+ 		}
+ 		return v.consume(r1Node{Op: r1Literal, Literal: z.String()}, x.Span)
++	case canonical.BooleanExpression:
++		if want != "BOOLEAN" {
++			return v.mismatch("BOOLEAN literal domain")
++		}
++		if x.Value == "TRUE" {
++			return v.simple(cov3bTrue, x.Span)
++		}
++		if x.Value == "FALSE" {
++			return v.simple(cov3bFalse, x.Span)
++		}
++		return v.mismatch("BOOLEAN literal spelling")
+ 	case canonical.ReferenceExpression:
+ 		slot, ok := v.resolve(x.Value)
+ 		if !ok || want != "INTEGER" {
+@@ -275,6 +330,15 @@ func (v *cov2bMatch) expr(x *canonical.Expression, want string) error {
+ 		}
+ 		return v.consume(r1Node{Op: r1Load, Slot: slot}, x.Span)
+ 	case canonical.UnaryExpression:
++		if x.Operator == canonical.OpNot {
++			if want != "BOOLEAN" {
++				return v.mismatch("logical negation domain")
++			}
++			if err := v.expr(x.Right, "BOOLEAN"); err != nil {
++				return err
++			}
++			return v.simple(cov3bNot, x.Span)
++		}
+ 		if x.Operator != canonical.OpNegate || want != "INTEGER" {
+ 			return v.mismatch("unary domain")
+ 		}
+@@ -283,6 +347,27 @@ func (v *cov2bMatch) expr(x *canonical.Expression, want string) error {
+ 		}
+ 		return v.simple(r1Op(canonical.OpNegate), x.Span)
+ 	case canonical.BinaryExpression:
++		switch x.Operator {
++		case canonical.OpAnd, canonical.OpOr:
++			if want != "BOOLEAN" {
++				return v.mismatch("logical composition domain")
++			}
++			if err := v.expr(x.Left, "BOOLEAN"); err != nil {
++				return err
++			}
++			expected := cov3bOr
++			if x.Operator == canonical.OpAnd {
++				expected = cov3bAnd
++			}
++			edge, err := v.edge(expected, x.Span)
++			if err != nil {
++				return err
++			}
++			if err := v.expr(x.Right, "BOOLEAN"); err != nil {
++				return err
++			}
++			return v.target(edge)
++		}
+ 		switch x.Operator {
+ 		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
+ 			if want != "INTEGER" {
+diff --git a/compiler/cov2c_evaluator.go b/compiler/cov2c_evaluator.go
+index 520d840..8c42904 100644
+--- a/compiler/cov2c_evaluator.go
++++ b/compiler/cov2c_evaluator.go
+@@ -158,6 +158,20 @@ func (p *cov2cPlan) execute(e *canonicalExecutor, work *canonical.Undertaking, f
+ 				slots[pending.capture-1].bind(n)
+ 			}
+ 			pending = nil
++		case 36: // guard FALSE
++			condition = false
++		case 37: // guard TRUE
++			condition = true
++		case 38: // guard NOT
++			condition = !condition
++		case 39: // guard AND: false suppresses the right expression
++			if !condition {
++				pc = int(op.B) - 1
++			}
++		case 40: // guard OR: true suppresses the right expression
++			if condition {
++				pc = int(op.B) - 1
++			}
+ 		case 13: // r1Return
+ 			if pending != nil {
+ 				panic("pending return")
+diff --git a/compiler/cov3b_qualification_test.go b/compiler/cov3b_qualification_test.go
+new file mode 100644
+index 0000000..715a338
+--- /dev/null
++++ b/compiler/cov3b_qualification_test.go
+@@ -0,0 +1,476 @@
++package compiler
++
++import (
++	"context"
++	"fmt"
++	"math/big"
++	"math/rand"
++	"strings"
++	"sync"
++	"testing"
++)
++
++type cov3bFixture struct {
++	guard string
++	// The oracle does not examine source, numeric records, or the SIC AST.
++	truth func(a, b int64) (bool, bool)
++}
++
++func cov3bFixtures() []cov3bFixture {
++	return []cov3bFixture{
++		{"a > 0 AND b > 0", func(a, b int64) (bool, bool) { return a > 0 && b > 0, true }},
++		{"a > 0 OR b > 0", func(a, b int64) (bool, bool) { return a > 0 || b > 0, true }},
++		{"NOT a > 0", func(a, b int64) (bool, bool) { return !(a > 0), true }},
++		{"NOT (a > 0 AND b > 0)", func(a, b int64) (bool, bool) { return !(a > 0 && b > 0), true }},
++		{"a > 0 AND b != 0 AND a / b > 0", func(a, b int64) (bool, bool) { return a > 0 && b != 0 && a/b > 0, true }},
++		{"b EQUALS 0 OR a % b EQUALS 0", func(a, b int64) (bool, bool) { return b == 0 || a%b == 0, true }},
++		{"a > 0 AND a / b > 0", func(a, b int64) (bool, bool) {
++			if a <= 0 {
++				return false, true
++			}
++			if b == 0 {
++				return false, false
++			}
++			return a/b > 0, true
++		}},
++		{"a > 0 OR a / b > 0", func(a, b int64) (bool, bool) {
++			if a > 0 {
++				return true, true
++			}
++			if b == 0 {
++				return false, false
++			}
++			return a/b > 0, true
++		}},
++		{"(a > 0 OR b < 0) AND NOT (b EQUALS 0 OR a EQUALS 0)", func(a, b int64) (bool, bool) { return (a > 0 || b < 0) && !(b == 0 || a == 0), true }},
++		{"FALSE AND a / 0 > 1", func(a, b int64) (bool, bool) { return false, true }},
++		{"TRUE OR a % 0 > 1", func(a, b int64) (bool, bool) { return true, true }},
++		{"NOT FALSE AND (NOT NOT TRUE OR a / 0 > 1)", func(a, b int64) (bool, bool) { return true, true }},
++		{"a > 0 OR b > 0 AND NOT a EQUALS b", func(a, b int64) (bool, bool) { return a > 0 || b > 0 && a != b, true }},
++		{"a >= -3 AND b <= 3 AND a != b AND a < b", func(a, b int64) (bool, bool) { return a >= -3 && b <= 3 && a != b && a < b, true }},
++	}
++}
++
++// Seeded recursive guard constructors use only safe bounded small INTEGER
++// comparisons and literal truth. The independent closures use Go's native
++// logical operators and never interpret SIC or its records.
++func cov3bGeneratedGuard(seed int) cov3bFixture {
++	rng := rand.New(rand.NewSource(int64(3017 + seed)))
++	var expr func(depth int) cov3bFixture
++	expr = func(depth int) cov3bFixture {
++		if depth == 0 || rng.Intn(5) == 0 {
++			k := int64(rng.Intn(15) - 7)
++			switch rng.Intn(5) {
++			case 0:
++				return cov3bFixture{fmt.Sprintf("a + b < %d", k), func(a, b int64) (bool, bool) { return a+b < k, true }}
++			case 1:
++				return cov3bFixture{fmt.Sprintf("a * b >= %d", k), func(a, b int64) (bool, bool) { return a*b >= k, true }}
++			case 2:
++				return cov3bFixture{fmt.Sprintf("a - b != %d", k), func(a, b int64) (bool, bool) { return a-b != k, true }}
++			case 3:
++				return cov3bFixture{"TRUE", func(a, b int64) (bool, bool) { return true, true }}
++			default:
++				return cov3bFixture{"FALSE", func(a, b int64) (bool, bool) { return false, true }}
++			}
++		}
++		l := expr(depth - 1)
++		if rng.Intn(3) == 0 {
++			return cov3bFixture{"NOT (" + l.guard + ")", func(a, b int64) (bool, bool) { x, _ := l.truth(a, b); return !x, true }}
++		}
++		r := expr(depth - 1)
++		if rng.Intn(2) == 0 {
++			return cov3bFixture{"(" + l.guard + ") AND (" + r.guard + ")", func(a, b int64) (bool, bool) {
++				x, _ := l.truth(a, b)
++				if !x {
++					return false, true
++				}
++				return r.truth(a, b)
++			}}
++		}
++		return cov3bFixture{"(" + l.guard + ") OR (" + r.guard + ")", func(a, b int64) (bool, bool) {
++			x, _ := l.truth(a, b)
++			if x {
++				return true, true
++			}
++			return r.truth(a, b)
++		}}
++	}
++	// Force at least one compound operator to ensure every seed explores
++	// the extension rather than the existing simple comparison path.
++	left, right := expr(2+seed%3), expr(2+seed%2)
++	return cov3bFixture{"(" + left.guard + ") AND (" + right.guard + ")", func(a, b int64) (bool, bool) {
++		x, _ := left.truth(a, b)
++		if !x {
++			return false, true
++		}
++		return right.truth(a, b)
++	}}
++}
++func TestCOV3BGenerated(t *testing.T) {
++	var rows []map[string]any
++	seen := map[string]bool{}
++	for seed := 0; seed < 128; seed++ {
++		f := cov3bGeneratedGuard(seed)
++		seen[f.guard] = true
++		src := cov3bProgram(f.guard)
++		p, e := PrepareRunicNested(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(seed, f.guard, e)
++		}
++		_, w := cov2Checked(t, src)
++		for _, a := range []int64{-3, 0, 3} {
++			for _, b := range []int64{-3, 0, 3} {
++				args := []string{fmt.Sprint(a), fmt.Sprint(b)}
++				truth, _ := f.truth(a, b)
++				want := "0"
++				if truth {
++					want = "1"
++				}
++				got := cov2cRun(t, p.plan, args, 100000, 0)
++				ref := cov2Canonical(t, w, "Parent", args, 100000, 0)
++				cov2Require(t, got, ref)
++				actual, e := p.Invoke(context.Background(), args)
++				if !got.returned || got.value != want || actual != want || e != nil {
++					t.Fatal(seed, f.guard, a, b, want, got, actual, e)
++				}
++				row := cov2Row(fmt.Sprintf("generated/%d/%d/%d", seed, a, b), 100000, 0, got, ref)
++				row["oracle"] = want
++				rows = append(rows, row)
++			}
++		}
++	}
++	cov2Evidence(t, "cov3b-generated.jsonl", rows)
++	t.Logf("COV3B_GENERATED seeds=128 distinct_guards=%d comparisons=%d", len(seen), len(rows))
++}
++
++func cov3bProgram(guard string) string {
++	return cov2Source(fmt.Sprintf(`WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:
++SUMMON WORK Select WITH SIGIL a, SIGIL b TO YIELD SIGIL result
++BESTOW result
++CEASE WORK.
++WORK Select WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:
++SIGIL result BE 0
++DISCERN %s:
++SUMMON WORK Leaf WITH 1 TO YIELD SIGIL local
++result BECOMES local
++OTHERWISE:
++SUMMON WORK Leaf WITH 0 TO YIELD SIGIL local
++result BECOMES local
++CEASE DISCERN
++BESTOW result
++CEASE WORK.
++WORK Leaf WITH SIGIL x AS INTEGER MUST YIELD INTEGER:
++BESTOW x
++CEASE WORK.`, guard))
++}
++func cov3bLoopProgram(n int) string {
++	return cov2Source(fmt.Sprintf(`WORK Parent WITH SIGIL x AS INTEGER, SIGIL d AS INTEGER MUST YIELD INTEGER:
++SIGIL i BE 0
++SIGIL out BE 0
++REPEAT WHILE i < %d AND (d != 0 OR i EQUALS 0):
++DISCERN d EQUALS 0 OR (x + i) %% d EQUALS 0:
++SUMMON WORK Leaf WITH SIGIL i TO YIELD SIGIL y
++out BECOMES out + y
++OTHERWISE DISCERN NOT (x < i AND TRUE):
++out BECOMES out + 2
++OTHERWISE:
++out BECOMES out - 1
++CEASE DISCERN
++i BECOMES i + 1
++CEASE REPEAT
++BESTOW out
++CEASE WORK.
++WORK Leaf WITH SIGIL x AS INTEGER MUST YIELD INTEGER:
++BESTOW x + 5
++CEASE WORK.`, n))
++}
++func cov3bOracleLoop(n, x, d int) int {
++	out := 0
++	for i := 0; i < n && (d != 0 || i == 0); i++ {
++		if d == 0 || (x+i)%d == 0 {
++			out += i + 5
++		} else if !(x < i && true) {
++			out += 2
++		} else {
++			out--
++		}
++	}
++	return out
++}
++
++func TestCOV3BOracle(t *testing.T) {
++	var rows []map[string]any
++	good, zero := 0, 0
++	inputs := []int64{-9, -3, -1, 0, 1, 3, 9}
++	for k, f := range cov3bFixtures() {
++		src := cov3bProgram(f.guard)
++		p, e := PrepareRunicNested(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(k, f.guard, e)
++		}
++		_, w := cov2Checked(t, src)
++		for _, a := range inputs {
++			for _, b := range inputs {
++				args := []string{fmt.Sprint(a), fmt.Sprint(b)}
++				expected, ok := f.truth(a, b)
++				got := cov2cRun(t, p.plan, args, 100000, 0)
++				ref := cov2Canonical(t, w, "Parent", args, 100000, 0)
++				cov2Require(t, got, ref)
++				s, e := p.Invoke(context.Background(), args)
++				row := cov2Row(fmt.Sprintf("guard/%d/%d/%d", k, a, b), 100000, 0, got, ref)
++				if !ok {
++					if got.returned || got.code != "C1-R010" || s != "" || e == nil {
++						t.Fatal(k, a, b, got, s, e)
++					}
++					row["oracle"] = nil
++					zero++
++				} else {
++					want := "0"
++					if expected {
++						want = "1"
++					}
++					if !got.returned || got.value != want || s != want || e != nil {
++						t.Fatal(k, a, b, want, got, s, e)
++					}
++					row["oracle"] = want
++					good++
++				}
++				rows = append(rows, row)
++			}
++		}
++	}
++	for n := 1; n <= 8; n++ {
++		src := cov3bLoopProgram(n)
++		p, e := PrepareRunicNested(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(n, e)
++		}
++		_, w := cov2Checked(t, src)
++		for x := -3; x <= 5; x++ {
++			for d := -3; d <= 3; d++ {
++				args := []string{fmt.Sprint(x), fmt.Sprint(d)}
++				want := fmt.Sprint(cov3bOracleLoop(n, x, d))
++				got := cov2cRun(t, p.plan, args, 100000, 0)
++				ref := cov2Canonical(t, w, "Parent", args, 100000, 0)
++				cov2Require(t, got, ref)
++				s, e := p.Invoke(context.Background(), args)
++				if !got.returned || got.value != want || s != want || e != nil {
++					t.Fatal(n, x, d, want, got, s, e)
++				}
++				row := cov2Row(fmt.Sprintf("loop/%d/%d/%d", n, x, d), 100000, 0, got, ref)
++				row["oracle"] = want
++				rows = append(rows, row)
++				good++
++			}
++		}
++	}
++	cov2Evidence(t, "cov3b-oracle.jsonl", rows)
++	t.Logf("COV3B_ORACLE cases=%d successes=%d zero_divisor=%d", len(rows), good, zero)
++}
++
++type cov3bCase struct {
++	label, src string
++	args       []string
++}
++
++func cov3bPrefixCases() []cov3bCase {
++	var cases []cov3bCase
++	for i, f := range cov3bFixtures() {
++		for j, args := range [][]string{{"0", "0"}, {"3", "0"}, {"3", "-1"}, {"-3", "3"}} {
++			cases = append(cases, cov3bCase{fmt.Sprintf("guard/%d/%d", i, j), cov3bProgram(f.guard), args})
++		}
++	}
++	for i, args := range [][]string{{"5", "0"}, {"-2", "2"}, {"2", "-2"}} {
++		cases = append(cases, cov3bCase{fmt.Sprintf("loop/%d", i), cov3bLoopProgram(3), args})
++	}
++	return cases
++}
++func TestCOV3BPrefixes(t *testing.T) {
++	var rows []map[string]any
++	for _, c := range cov3bPrefixCases() {
++		p, e := cov2cPrepare(c.src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(c.label, e)
++		}
++		_, w := cov2Checked(t, c.src)
++		full := cov2Canonical(t, w, "Parent", c.args, 100000, 0)
++		// Guard fixtures exhaust the full budget x cancellation cross-product.
++		// Larger loop fixtures cover all individual axes plus selected crossover.
++		for b := 0; b <= full.steps+1; b++ {
++			for at := 0; at <= full.polls+1; at++ {
++				if strings.HasPrefix(c.label, "loop/") && b != full.steps && at != 0 && at != 1 && at != full.polls/2 && at != full.polls && at != full.polls+1 && b != 0 && b != 1 && b != full.steps/2 && b != full.steps+1 {
++					continue
++				}
++				got := cov2cRun(t, p, c.args, b, at)
++				ref := cov2Canonical(t, w, "Parent", c.args, b, at)
++				cov2Require(t, got, ref)
++				rows = append(rows, cov2Row(c.label, b, at, got, ref))
++			}
++		}
++	}
++	cov2Evidence(t, "cov3b-prefix.jsonl", rows)
++	t.Logf("COV3B_PREFIX cases=%d comparisons=%d", len(cov3bPrefixCases()), len(rows))
++}
++
++func TestCOV3BWide(t *testing.T) {
++	m := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1))
++	for _, guard := range []string{"TRUE OR a * 2 > 0", "FALSE AND a * 2 > 0", "FALSE OR a * 2 > 0", "TRUE AND a * 2 > 0", "a > 0 AND b < 0"} {
++		src := cov3bProgram(guard)
++		p, e := cov2cPrepare(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(guard, e)
++		}
++		_, w := cov2Checked(t, src)
++		for _, a := range []string{m.String(), new(big.Int).Neg(m).String()} {
++			args := []string{a, "-1"}
++			got := cov2cRun(t, p, args, 100000, 0)
++			ref := cov2Canonical(t, w, "Parent", args, 100000, 0)
++			cov2Require(t, got, ref)
++			switch guard {
++			case "TRUE OR a * 2 > 0":
++				if !got.returned || got.value != "1" {
++					t.Fatal(guard, got)
++				}
++			case "FALSE AND a * 2 > 0":
++				if !got.returned || got.value != "0" {
++					t.Fatal(guard, got)
++				}
++			case "a > 0 AND b < 0":
++				want := "1"
++				if strings.HasPrefix(a, "-") {
++					want = "0"
++				}
++				if !got.returned || got.value != want {
++					t.Fatal(guard, got)
++				}
++			default:
++				if got.returned || got.code != "C1-R001" {
++					t.Fatal(guard, got)
++				}
++			}
++			for _, b := range []int{0, 1, got.steps / 2, got.steps, got.steps + 1} {
++				for _, at := range []int{0, 1, got.polls / 2, got.polls, got.polls + 1} {
++					cov2Require(t, cov2cRun(t, p, args, b, at), cov2Canonical(t, w, "Parent", args, b, at))
++				}
++			}
++		}
++	}
++	t.Log("COV3B_WIDE max_positive_negative_65536_bits cases=10 prefixes=250")
++}
++
++func TestCOV3BAdmissionOwnership(t *testing.T) {
++	count := 0
++	for _, f := range cov3bFixtures() {
++		src := cov3bProgram(f.guard)
++		bundle, e := cov2bProduce(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(e)
++		}
++		if _, e = cov2bAdmit(src, cov2File, "Parent", bundle); e != nil {
++			t.Fatal(e)
++		}
++		for i, w := range bundle.Works {
++			for j, r := range w.Code {
++				if r.Kind < 36 || r.Kind > 40 {
++					continue
++				}
++				for _, mut := range []func(*cov2bRecord){
++					func(r *cov2bRecord) { r.Kind = 36 + (r.Kind-35)%5 },
++					func(r *cov2bRecord) { r.Kind = 24 },
++					func(r *cov2bRecord) { r.A = 1 },
++					func(r *cov2bRecord) { r.B++ },
++					func(r *cov2bRecord) { r.Span++ },
++					func(r *cov2bRecord) { r.Reserved = 1 },
++				} {
++					q := cov2bOwn(bundle)
++					mut(&q.Works[i].Code[j])
++					if _, e := cov2bAdmit(src, cov2File, "Parent", q); e == nil {
++						t.Fatal("mutant admitted", f.guard, i, j, r)
++					}
++					count++
++				}
++				if r.Kind == 39 || r.Kind == 40 {
++					// Direct structural check: bypass complete RHS with a branch
++					// into its expression prefix, when no BOOLEAN is live.
++					p, e := cov2bDecode(bundle, w)
++					if e != nil {
++						t.Fatal(e)
++					}
++					p.Code[j].Target = j + 1
++					arities := map[int]int{}
++					for _, w := range bundle.Works {
++						arities[w.ID] = w.Parameters
++					}
++					if e := cov2bFlow(p, arities); e == nil {
++						t.Fatal("flow admitted inconsistent live condition")
++					}
++					count++
++				}
++			}
++		}
++		q := cov2bOwn(bundle)
++		q.Version = 2
++		if _, e := cov2bAdmit(src, cov2File, "Parent", q); e == nil {
++			t.Fatal("stale version admitted")
++		}
++		count++
++	}
++	src := cov3bLoopProgram(5)
++	p, e := PrepareRunicNested(src, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	var wg sync.WaitGroup
++	for i := 0; i < 64; i++ {
++		wg.Add(1)
++		go func(i int) {
++			defer wg.Done()
++			x, d := i-32, i%7-3
++			got, e := p.Invoke(context.Background(), []string{fmt.Sprint(x), fmt.Sprint(d)})
++			want := fmt.Sprint(cov3bOracleLoop(5, x, d))
++			if got != want || e != nil {
++				t.Errorf("concurrent %d got=%s want=%s error=%v", i, got, want, e)
++			}
++		}(i)
++	}
++	wg.Wait()
++	t.Logf("COV3B_ADMISSION rejected=%d concurrent=64", count)
++}
++func TestCOV3BExclusions(t *testing.T) {
++	for _, g := range []string{"TRUE EQUALS FALSE", "TRUE OR (1 EQUALS 1 AND TRUE EQUALS FALSE)", `"x" EQUALS "x"`} {
++		src := cov3bProgram(g)
++		_, _ = cov2Checked(t, src)
++		if _, e := PrepareRunicNested(src, cov2File, "Parent"); e == nil {
++			t.Fatal("unsupported guard admitted", g)
++		}
++	}
++	src := cov3bProgram("TRUE AND NOT FALSE")
++	if _, e := PrepareRunicPreview(src, cov2File, "Select"); e == nil {
++		t.Fatal("single preview unexpectedly admitted")
++	}
++	t.Log("COV3B_EXCLUSIONS unsupported Boolean equality/TEXT/dead operand excluded; single preview unchanged")
++}
++
++func TestCOV3BLiveCancellation(t *testing.T) {
++	n := 0
++	for _, c := range []cov3bCase{{"skip", cov3bProgram("TRUE OR a / b > 0"), []string{"1", "0"}}, {"rhs", cov3bProgram("a > 0 AND a / b > 0"), []string{"3", "1"}}, {"loop", cov3bLoopProgram(3), []string{"-1", "2"}}} {
++		p, e := cov2cPrepare(c.src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(e)
++		}
++		_, w := cov2Checked(t, c.src)
++		full := cov2Canonical(t, w, "Parent", c.args, 100000, 0)
++		for _, at := range []int{1, full.polls / 3, full.polls / 2, full.polls - 1, full.polls} {
++			ctx, cancel := context.WithCancel(context.Background())
++			h := &cov2Handshake{Context: ctx, at: at, hit: make(chan struct{}), ack: make(chan struct{})}
++			go func() { <-h.hit; cancel(); close(h.ack) }()
++			got := cov2cContext(t, p, c.args, 100000, h, func() int { return h.n })
++			cov2Require(t, got, cov2Canonical(t, w, "Parent", c.args, 100000, at))
++			if got.returned {
++				t.Fatal(got)
++			}
++			n++
++		}
++	}
++	t.Logf("COV3B_REAL_CANCEL %d", n)
++}
+diff --git a/docs/RUNIC_PREVIEW.md b/docs/RUNIC_PREVIEW.md
+index 7a2e03c..0e62a89 100644
+--- a/docs/RUNIC_PREVIEW.md
++++ b/docs/RUNIC_PREVIEW.md
+@@ -133,8 +133,14 @@ named calls and return capture. Integration V extends the nested route to
+ exact signed INTEGER quotient and remainder: division truncates toward zero,
+ the remainder follows the dividend's sign, and a zero divisor refuses with
+ `C1-R010` and no result. Intermediate values remain subject to the numerical
+-ceiling. Recursion, protected and ephemeral values, sealed/contextual WORKs,
+-non-INTEGER values and effects remain excluded; unsupported inputs refuse
++ceiling. Ordinary guard expressions may combine INTEGER comparisons and
++BOOLEAN literals with AND, OR and NOT. AND evaluates the right operand only
++when the left is true; OR evaluates it only when the left is false. Skipped
++operands are statically checked and included in the verified plan, but do
++not execute or incur expression charges. BOOLEAN results are transient
++guard values, not stored, passed or returned values. Recursion, protected
++and ephemeral values, sealed/contextual WORKs, non-INTEGER bindings,
++non-INTEGER comparisons (including BOOLEAN equality) and effects remain excluded; unsupported inputs refuse
+ without automatic fallback.
+ 
+ ```sh
+@@ -148,6 +154,15 @@ without automatic fallback.
+ # Refused: C1-R010 INTEGER division by zero (no stdout).
+ ```
+ 
++```sh
++./sic run examples/runic_nested_guard_demo.sic
++# 8
++./sic runic-nested examples/runic_nested_guard_demo.sic Parent 12 4
++# 8
++./sic runic-nested examples/runic_nested_guard_demo.sic Parent 12 0
++# 0 (the zero-divisor expression is not evaluated)
++```
++
+ Parent calls Child and Residue separately and returns the illustrative
+ `quotient * 10 + remainder` expression. This is not a change to canonical
+ division semantics or automatic dispatch.
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index a89feff..a90bd67 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -28,7 +28,7 @@
+     "compiler/canonical_network.go": "525899467854fe70082ea1a0ec249170c0c5010187fa5bbc16ba5ecdc50153dc",
+     "compiler/canonical_observation.go": "75c819d5829fd130cfe79e49143842723f44d3d09102d2636f6f0ce7001268d3",
+     "compiler/canonical_protected_effects.go": "4049778d3d63701f25ca96447a0f68daa6b7e1d4fe6cb04b2a00cb0e79ae65fd",
+-    "compiler/cov2c_evaluator.go": "01fbd3d02b8e5474c70bd43c0501daca3c5a4a517d4dc65ebfa3a886de469906",
++    "compiler/cov2c_evaluator.go": "6b809f0464b3dd66afe2753efbec3d4f9ecfedd0b720fee15758ca1368cbaeea",
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+diff --git a/examples/runic_nested_guard_demo.sic b/examples/runic_nested_guard_demo.sic
+new file mode 100644
+index 0000000..86f38f0
+--- /dev/null
++++ b/examples/runic_nested_guard_demo.sic
+@@ -0,0 +1,22 @@
++LANGUAGE "SIC 1.0".
++GRAMMAR CANONICAL.
++SCROLL GuardDemo.
++MODE CHANT.
++PROFILE CIVIL.
++WORK Parent WITH SIGIL available AS INTEGER, SIGIL demand AS INTEGER MUST YIELD INTEGER:
++SUMMON WORK CheckCapacity WITH SIGIL available, SIGIL demand TO YIELD SIGIL result
++BESTOW result
++CEASE WORK.
++WORK CheckCapacity WITH SIGIL available AS INTEGER, SIGIL demand AS INTEGER MUST YIELD INTEGER:
++DISCERN demand > 0 AND available >= demand AND available / demand >= 1:
++BESTOW available - demand
++OTHERWISE DISCERN demand EQUALS 0 OR NOT available > 0:
++BESTOW 0
++OTHERWISE:
++BESTOW -1
++CEASE DISCERN
++CEASE WORK.
++WORK MAIN:
++SUMMON WORK Parent WITH 12, 4 TO YIELD SIGIL result
++SAY: result
++CEASE WORK.

@@ -1,0 +1,7 @@
+--- FAIL: TestCOV3BOracle (0.01s)
+    cov3b_qualification_test.go:218: observed {value:0 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:26 polls:48 calls:0 returned:true} expected {value:1 code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:23 polls:45 calls:0 returned:true}
+--- FAIL: TestCOV3BValues (0.05s)
+    cov3b_trace_test.go:33: observed {value: code:C1-R001 cause:execution step limit exceeded source:cov2-witness.sic output: span:{Start:{Offset:523 Line:19 Column:1} End:{Offset:536 Line:19 Column:14}} steps:22 polls:37 calls:0 returned:false} expected {value: code:C1-R001 cause:execution step limit exceeded source:cov2-witness.sic output: span:{Start:{Offset:229 Line:8 Column:8} End:{Offset:235 Line:8 Column:14}} steps:22 polls:43 calls:0 returned:false}
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.067s
+FAIL

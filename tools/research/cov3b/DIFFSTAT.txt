@@ -1,0 +1,9 @@
+ README.md                                          |   6 +-
+ compiler/cov2b_records.go                          |  67 ++-
+ compiler/cov2b_source.go                           |  85 ++++
+ compiler/cov2c_evaluator.go                        |  14 +
+ compiler/cov3b_qualification_test.go               | 476 +++++++++++++++++++++
+ docs/RUNIC_PREVIEW.md                              |  19 +-
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |   2 +-
+ examples/runic_nested_guard_demo.sic               |  22 +
+ 8 files changed, 675 insertions(+), 16 deletions(-)

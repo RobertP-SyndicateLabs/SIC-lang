@@ -1,0 +1,8 @@
+README.md
+compiler/cov2b_records.go
+compiler/cov2b_source.go
+compiler/cov2c_evaluator.go
+compiler/cov3b_qualification_test.go
+docs/RUNIC_PREVIEW.md
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+examples/runic_nested_guard_demo.sic

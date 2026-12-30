@@ -1,0 +1,76 @@
+./CHANGED_PATHS: OK
+./COV3B.patch: OK
+./DIFFSTAT.txt: OK
+./REPORT.md: OK
+./candidate-tree.txt: OK
+./cli.py: OK
+./decoded-rows.sha256: OK
+./evidence/cli.jsonl: OK
+./evidence/cov3b-generated.jsonl.gz: OK
+./evidence/cov3b-oracle.jsonl.gz: OK
+./evidence/cov3b-prefix.jsonl.gz: OK
+./evidence/cov3b-trace.jsonl.gz: OK
+./evidence/focused.log: OK
+./evidence/negative-eager-and.log: OK
+./evidence/negative-eager-or.log: OK
+./evidence/negative-false-literal.log: OK
+./evidence/negative-omit-not.log: OK
+./evidence/negative-omit-rhs-charge.log: OK
+./evidence/negative-summary.txt: OK
+./evidence/recount.txt: OK
+./evidence/trace.log: OK
+./negative.py: OK
+./recount.py: OK
+./reproduce.sh: OK
+./trace/cov2c_trace.go.in: OK
+./trace/cov3b_trace_test.go.in: OK
+./trace/instrument.py: OK
+./zero.sic: OK
+=== RUN   TestCOV3BGenerated
+    cov3b_qualification_test.go:143: COV3B_GENERATED seeds=128 distinct_guards=127 comparisons=1152
+--- PASS: TestCOV3BGenerated (0.29s)
+=== RUN   TestCOV3BOracle
+    cov3b_qualification_test.go:268: COV3B_ORACLE cases=1190 successes=1183 zero_divisor=7
+--- PASS: TestCOV3BOracle (0.17s)
+=== RUN   TestCOV3BPrefixes
+    cov3b_qualification_test.go:312: COV3B_PREFIX cases=59 comparisons=78530
+--- PASS: TestCOV3BPrefixes (3.05s)
+=== RUN   TestCOV3BWide
+    cov3b_qualification_test.go:358: COV3B_WIDE max_positive_negative_65536_bits cases=10 prefixes=250
+--- PASS: TestCOV3BWide (1.12s)
+=== RUN   TestCOV3BAdmissionOwnership
+    cov3b_qualification_test.go:437: COV3B_ADMISSION rejected=220 concurrent=64
+--- PASS: TestCOV3BAdmissionOwnership (0.06s)
+=== RUN   TestCOV3BExclusions
+    cov3b_qualification_test.go:451: COV3B_EXCLUSIONS unsupported Boolean equality/TEXT/dead operand excluded; single preview unchanged
+--- PASS: TestCOV3BExclusions (0.00s)
+=== RUN   TestCOV3BLiveCancellation
+    cov3b_qualification_test.go:475: COV3B_REAL_CANCEL 15
+--- PASS: TestCOV3BLiveCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	4.702s
+{"args":["run","examples/runic_nested_guard_demo.sic"],"status":0,"stderr":"","stdout":"8\n"}
+{"args":["runic-nested","examples/runic_nested_guard_demo.sic","Parent","12","4"],"status":0,"stderr":"","stdout":"8\n"}
+{"args":["runic-nested","examples/runic_nested_guard_demo.sic","Parent","12","0"],"status":0,"stderr":"","stdout":"0\n"}
+{"args":["runic-nested","examples/runic_nested_guard_demo.sic","Parent","12","20"],"status":0,"stderr":"","stdout":"-1\n"}
+{"args":["runic-nested","examples/runic_nested_guard_demo.sic","Parent","0","4"],"status":0,"stderr":"","stdout":"0\n"}
+{"args":["runic","examples/runic_nested_guard_demo.sic","CheckCapacity","12","4"],"status":1,"stderr":"[SIC] Runic preview: R.1 unsupported: operator AND\n","stdout":""}
+{"args":["runic-nested","examples/runic_nested_arithmetic_demo.sic","Parent","-7","3"],"status":0,"stderr":"","stdout":"-21\n"}
+{"args":["runic","examples/runic_nested_arithmetic_demo.sic","Child","-7","3"],"status":0,"stderr":"","stdout":"-2\n"}
+{"args":["run","zero.sic"],"status":0,"stderr":"","stdout":"0\n"}
+{"args":["runic-nested","zero.sic","Parent","0","0"],"status":0,"stderr":"","stdout":"0\n"}
+{"args":["runic-nested","zero.sic","Parent","3","0"],"status":1,"stderr":"[SIC] Runic nested: zero.sic:11:19: C1-R010: INTEGER division by zero\n","stdout":""}
+=== RUN   TestCOV3BValues
+    cov3b_trace_test.go:49: COV3B_TRACE comparisons=2891 events=109011 captures=1392
+--- PASS: TestCOV3BValues (0.92s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.929s
+cov3b-generated.jsonl: OK
+cov3b-oracle.jsonl: OK
+cov3b-prefix.jsonl: OK
+cov3b-trace.jsonl: OK
+cov3b-generated.jsonl 1152 {'success': 1152} {} 0
+cov3b-oracle.jsonl 1190 {'success': 1183, 'zero_divisor': 7} {} 0
+cov3b-prefix.jsonl 78530 {'budget': 41788, 'host_cancel': 1816, 'source_cancel': 34690, 'success': 228, 'zero_divisor': 8} {} 0
+cov3b-trace.jsonl 2891 {} {'call': 2446, 'call-restored': 1392, 'capture': 1392, 'charge': 34826, 'enter': 4546, 'leave': 4546, 'mutation-poll': 868, 'owned-result': 1734, 'poll': 55011, 'refusal': 2250} 109011
+COV3B_DETERMINISTIC_REPLAY_PASS

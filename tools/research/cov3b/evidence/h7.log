@@ -1,0 +1,44 @@
+H7 commit=e33f2aa0b505b63597efb78f8670c33f2f3f7f6e tree=76d50865dbd311edbca4be968dba0ed5f4cb6cba
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.009s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.008s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.023s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.011s [no tests to run]
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+H7_INTEGRATED_PASS cpu=1 tests=14
+H7_INTEGRATED_PASS cpu=4 tests=14
+commit=e33f2aa0b505b63597efb78f8670c33f2f3f7f6e tree=76d50865dbd311edbca4be968dba0ed5f4cb6cba
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+H67_UNAUTHORIZED_REMOVAL_DETECTED
+H67_DUPLICATE_DETECTED
+H67_REPLACEMENT_DETECTED
+H67_RETAIN_ALL / H68_CORPUS_INVENTORY_PASS
+H68_NAMED_CONTRACTS_PASS 21 DECOYS_REJECTED
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.107s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.006s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	134.564s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.259s
+H66_PROCESS_CASES_PASS=12
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.279s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.078s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	239.787s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	2.009s
+H68_QUALIFICATION_PASS commit=e33f2aa0b505b63597efb78f8670c33f2f3f7f6e race=1
+H7_AUTOMATED_PASS revision=e33f2aa0b505b63597efb78f8670c33f2f3f7f6e race=1 review=pending

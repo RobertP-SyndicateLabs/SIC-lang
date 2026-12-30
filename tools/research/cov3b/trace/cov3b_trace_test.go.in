@@ -1,0 +1,38 @@
+package compiler
+
+import (
+    "context"
+    "reflect"
+    "strings"
+    "testing"
+)
+
+type cov2cTraceContext struct {
+    *previewPoll
+    events []string
+}
+func(c *cov2cTraceContext) cov2cEvent(s string){c.events=append(c.events,s)}
+
+func TestCOV3BValues(t *testing.T){
+    n,events,captures:=0,0,0
+    var rows []map[string]any
+    for _,fixture:=range cov3bPrefixCases(){
+        p,e:=cov2cPrepare(fixture.src,cov2File,"Parent");if e!=nil{t.Fatal(e)}
+        _,w:=cov2Checked(t,fixture.src)
+        full:=cov2Canonical(t,w,"Parent",fixture.args,100000,0)
+        for _,b:=range []int{0,1,full.steps/3,full.steps/2,full.steps-1,full.steps,full.steps+1}{
+            for _,at:=range []int{0,1,full.polls/3,full.polls/2,full.polls-1,full.polls,full.polls+1}{
+                a:=&cov2cTraceContext{previewPoll:&previewPoll{Context:context.Background(),at:at}}
+                c:=&cov2cTraceContext{previewPoll:&previewPoll{Context:context.Background(),at:at}}
+                got:=cov2cContext(t,p,fixture.args,b,a,func()int{return a.n})
+                ref:=cov2CanonicalContext(t,w,"Parent",fixture.args,b,c,func()int{return c.n})
+                cov2Require(t,got,ref)
+                if !reflect.DeepEqual(a.events,c.events){t.Fatalf("trace %s b=%d at=%d\n%v\n%v",fixture.label,b,at,a.events,c.events)}
+                n++;events+=len(a.events)
+                for _,v:=range a.events{if strings.HasPrefix(v,"capture|"){captures++}}
+                rows=append(rows,map[string]any{"label":fixture.label,"budget":b,"cutoff":at,"trace":a.events})
+            }
+        }
+    }
+    cov2Evidence(t,"cov3b-trace.jsonl",rows);t.Logf("COV3B_TRACE comparisons=%d events=%d captures=%d",n,events,captures)
+}
