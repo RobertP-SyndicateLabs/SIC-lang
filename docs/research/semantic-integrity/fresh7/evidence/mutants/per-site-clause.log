@@ -1,0 +1,6 @@
+=== RUN   TestFRESH7ContextualAndOrdinary
+    renewal_preview_test.go:335: explicit RENEWING OBSERVATIONS clause required
+--- FAIL: TestFRESH7ContextualAndOrdinary (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.009s
+FAIL

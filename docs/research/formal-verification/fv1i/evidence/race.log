@@ -1,0 +1,7 @@
+=== RUN   TestFV1iWitness
+    fv1i_test.go:108: FV1I fixture=0 works=4
+    fv1i_test.go:108: FV1I fixture=1 works=4
+    fv1i_test.go:110: FV1I_REAL_CANONICAL_RUNIC_PREFIXES=83043
+--- PASS: TestFV1iWitness (46.56s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	47.681s

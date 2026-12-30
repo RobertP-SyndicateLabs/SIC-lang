@@ -1,0 +1,27 @@
+=== RUN   TestFRESH7Budget
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=0 steps=0 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=1 steps=1 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=2 steps=2 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=3 steps=3 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=4 steps=4 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=5 steps=5 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=6 steps=6 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=7 steps=7 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=8 steps=8 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=9 steps=9 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=10 steps=10 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=11 steps=11 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=12 steps=12 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=13 steps=13 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=14 steps=14 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=15 steps=15 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=16 steps=16 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=17 steps=17 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=18 steps=18 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=19 steps=19 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=20 steps=20 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:109: limit 21 steps=21 reads=2 events=3 generations=2 code=C1-R001, want reads1 events1 gens2 codeC1-R001
+--- FAIL: TestFRESH7Budget (0.01s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.015s
+FAIL

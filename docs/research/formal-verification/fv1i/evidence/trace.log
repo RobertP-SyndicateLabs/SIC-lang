@@ -1,0 +1,5 @@
+=== RUN   TestFV1iTrace
+    fv1i_trace_test.go:40: FV1I_TRACE comparisons=588 events=38564 captures=452
+--- PASS: TestFV1iTrace (0.52s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.545s

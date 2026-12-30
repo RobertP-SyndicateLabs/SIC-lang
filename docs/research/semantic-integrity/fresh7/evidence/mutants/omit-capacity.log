@@ -1,0 +1,9 @@
+=== RUN   TestFRESH7LifetimeAndCapacity
+    renewal_preview_test.go:243: FRESH7_ACTION cancel code=C1-R018 reads=2 events=2
+    renewal_preview_test.go:243: FRESH7_ACTION expire code=C1-R020 reads=2 events=2
+    renewal_preview_test.go:254: FRESH7_LONG reads=71 generations=71 events=142 steps=1839
+    renewal_preview_test.go:262: cap <nil> reads601 events1202
+--- FAIL: TestFRESH7LifetimeAndCapacity (1.31s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.314s
+FAIL

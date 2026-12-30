@@ -1,0 +1,6 @@
+=== RUN   TestFRESH7MixedSitesAndTotality
+    renewal_preview_test.go:209: fresh7.sic:8:19: C1-R020: observation unavailable: proc/meminfo reads3 {Kind:historical-simulated-actions Steps:29 Generations:3 Events:[{Generation:1 Text:2048 kB Accepted:2026-12-30 18:19:19.937764223 -0500 EST m=+0.001031416 Deadline:2026-12-30 18:19:24.937732375 -0500 EST m=+5.000999588} {Generation:2 Text:4 kB Accepted:2026-12-30 18:19:19.93781533 -0500 EST m=+0.001082523 Deadline:2026-12-30 18:19:24.937771975 -0500 EST m=+5.001039178}]}
+--- FAIL: TestFRESH7MixedSitesAndTotality (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.005s
+FAIL

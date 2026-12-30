@@ -1,0 +1,18 @@
+package compiler
+
+import (
+	"context"
+	"fmt"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+type cov2cTraceSink interface {
+	context.Context
+	cov2cEvent(string)
+}
+
+func cov2cTrace(e *canonicalExecutor, label string, span canonical.Span, value string) {
+	if s, ok := e.lifetime.ctx.(cov2cTraceSink); ok {
+		s.cov2cEvent(fmt.Sprintf("%s|%v|%s|%d|%d", label, span, value, e.steps, e.calls))
+	}
+}

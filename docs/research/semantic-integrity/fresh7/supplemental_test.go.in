@@ -1,0 +1,77 @@
+
+// Supplemental controls execute the exact production candidate; only test
+// source is extended through an overlay. They remain separate evidence.
+func TestFRESH7SupplementalIndependentAfterExpiry(t *testing.T){
+    source:=canonicalTestHeader+strings.ReplaceAll(renewalMonitorBody,"0 MILLISECONDS","1500 MILLISECONDS")
+    source=strings.Replace(source,"SUMMON WORK Assess WITH SIGIL threshold RENEWING","SAY: \"INDEPENDENT CHECKPOINT\"\n SUMMON WORK Assess WITH SIGIL threshold RENEWING",1)
+    r,f,e:=renewalFixture(context.Background(),source,[]int{1,2,3,4},time.Second,canonicalMaxSteps,nil)
+    if e!=nil||f.reads!=4||len(r.Events)!=11{t.Fatalf("independent stale checkpoint %v reads%d events%d",e,f.reads,len(r.Events))}
+    for j:=1;j<8;j+=3{a:=r.Events[j];if a.Text!="INDEPENDENT CHECKPOINT"||a.Deadline!=nil||a.Generation!=uint64((j-1)/3+1){t.Fatalf("bad independent checkpoint %+v",a)}}
+    t.Log("FRESH7_SUPPLEMENT independent SAY while prior scope expired, 3 iterations")
+}
+func TestFRESH7SupplementalZeroActionLong(t *testing.T){
+    source:=canonicalTestHeader+`
+WORK Acquire:
+ SIGIL x BE OBSERVE "memory.available"
+CEASE WORK.
+WORK MAIN:
+ SIGIL initial BE OBSERVE "memory.available"
+ SIGIL cycles BE 0
+ REPEAT WHILE cycles IS LESS THAN 1300:
+  SUMMON WORK Acquire RENEWING OBSERVATIONS
+  cycles BECOMES cycles + 1
+ CEASE REPEAT
+ SAY: "DONE"
+CEASE WORK.
+`
+    vals:=make([]int,1301);for j:=range vals{vals[j]=100000}
+    r,f,e:=renewalFixture(context.Background(),source,vals,5*time.Second,canonicalMaxSteps,nil)
+    if e!=nil||f.reads!=1301||r.Generations!=1301||len(r.Events)!=1{t.Fatalf("long empty %v reads%d gens%d events%d",e,f.reads,r.Generations,len(r.Events))}
+    t.Logf("FRESH7_SUPPLEMENT no event cap on renewal count reads=%d generations=%d events=%d",f.reads,r.Generations,len(r.Events))
+}
+func TestFRESH7SupplementalPairedPrefixes(t *testing.T){
+    source:=canonicalTestHeader+renewalMonitorBody
+    for changed:=1;changed<=3;changed++{
+        for cap:=0;cap<=97;cap++{
+            a:=[]int{500000,100000,100000,100000}
+            b:=append([]int(nil),a...)
+            b[changed]=900000
+            x,xf,xe:=renewalFixture(context.Background(),source,a,5*time.Second,cap,nil)
+            y,yf,ye:=renewalFixture(context.Background(),source,b,5*time.Second,cap,nil)
+            if x.Steps!=y.Steps||x.Generations!=y.Generations||xf.reads!=yf.reads||len(x.Events)!=len(y.Events)||codeForRenewal(xe)!=codeForRenewal(ye){
+                t.Fatalf("paired prefix mismatch generation%d budget%d",changed+1,cap)
+            }
+            if cap==97&&(x.Events[len(x.Events)-1].Text!="DONE"||y.Events[len(y.Events)-1].Text!="DONE"){t.Fatal("independent completion differs")}
+            for j,p:=range x.Events{
+                q:=y.Events[j]
+                if p.Generation!=q.Generation||p.Generation!=uint64(changed+1)&&p.Text!=q.Text{
+                    t.Fatalf("prior value influenced other generation at cap %d event %d",cap,j)
+                }
+            }
+        }
+    }
+    t.Log("FRESH7_SUPPLEMENT paired opposite decision branches budget prefixes=294")
+}
+func TestFRESH7SupplementalSamplePairs(t *testing.T){
+    source:=canonicalTestHeader+renewalMonitorBody
+    seed:=uint64(527)
+    sample:=func()int{seed=seed*6364136223846793005+1;return int((seed>>32)%900000)+1}
+    for i:=0;i<1024;i++{
+        a:=[]int{sample(),sample(),sample(),sample()}
+        b:=append([]int(nil),a...)
+        changed:=i%4;b[changed]=sample()
+        x,xf,xe:=renewalFixture(context.Background(),source,a,5*time.Second,canonicalMaxSteps,nil)
+        y,yf,ye:=renewalFixture(context.Background(),source,b,5*time.Second,canonicalMaxSteps,nil)
+        if xe!=nil||ye!=nil||x.Steps!=y.Steps||x.Generations!=y.Generations||xf.reads!=yf.reads||len(x.Events)!=len(y.Events){
+            t.Fatalf("paired sample mismatch case%d",i)
+        }
+        if x.Events[len(x.Events)-1].Text!="DONE"||y.Events[len(y.Events)-1].Text!="DONE"{t.Fatal("independent completion differs")}
+        for j,p:=range x.Events{
+            q:=y.Events[j]
+            if p.Generation!=q.Generation||p.Generation!=uint64(changed+1)&&p.Text!=q.Text{
+                t.Fatalf("paired sample influenced other generation case%d event%d",i,j)
+            }
+        }
+    }
+    t.Log("FRESH7_SUPPLEMENT deterministic seed527 changed-sample pairs=1024")
+}

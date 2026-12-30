@@ -1,0 +1,30 @@
+// Cross-target strict certificate transport gate: reference is supplied by the
+// independent source checker before admission, not selected by a submitter.
+// This is not a second semantic source recognizer.
+package main
+import("bufio";"bytes";"encoding/json";"fmt";"io";"os";"reflect";"regexp")
+var integer=regexp.MustCompile(`^(0|[1-9][0-9]*)$`)
+func read(d *json.Decoder)(any,error){
+ t,e:=d.Token();if e!=nil{return nil,e}
+ switch x:=t.(type){
+ case json.Delim:
+  if x=='{' {m:=map[string]any{};for d.More(){
+    k,e:=d.Token();if e!=nil{return nil,e};s,ok:=k.(string);if !ok{return nil,fmt.Errorf("key")}
+    if _,ok:=m[s];ok{return nil,fmt.Errorf("duplicate")};v,e:=read(d);if e!=nil{return nil,e};m[s]=v
+  };z,e:=d.Token();if e!=nil||z!=json.Delim('}'){return nil,fmt.Errorf("close")};return m,nil}
+  if x=='[' {a:=[]any{};for d.More(){v,e:=read(d);if e!=nil{return nil,e};a=append(a,v)};z,e:=d.Token();if e!=nil||z!=json.Delim(']'){return nil,fmt.Errorf("close")};return a,nil}
+ case json.Number:if integer.MatchString(string(x)){return x,nil}
+ case string:return x,nil
+ }
+ return nil,fmt.Errorf("unexpected token")
+}
+func parse(b []byte)(any,error){
+ d:=json.NewDecoder(bytes.NewReader(b));d.UseNumber();v,e:=read(d);if e!=nil{return nil,e};if _,e=d.Token();e!=io.EOF{return nil,fmt.Errorf("trailing")};return v,nil
+}
+func main(){
+ s:=bufio.NewScanner(os.Stdin);s.Buffer(make([]byte,1024),1<<20)
+ for s.Scan(){expected,e:=parse(s.Bytes());if e!=nil{panic(e)};if !s.Scan(){panic("missing submission")}
+  actual,e:=parse(s.Bytes());fmt.Println(e==nil&&reflect.DeepEqual(expected,actual))
+ }
+ if s.Err()!=nil{panic(s.Err())}
+}

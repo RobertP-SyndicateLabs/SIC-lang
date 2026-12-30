@@ -1,0 +1,12 @@
+FRESH7_FULL_RACE commit=229fe5355a949979c978a0a75f1ca82d2d4b6184 tree=603e2c2d16d5d411e0c0fc5240f478191e3bf5af
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+go test -race -p=1 -count=1 -timeout=25m ./...
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.195s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.032s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	169.124s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	21.091s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	1.483s
+FRESH7_FULL_PACKAGE_RACE_PASS

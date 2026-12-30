@@ -1,0 +1,4 @@
+'SIC.FV1i.statement_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1i.program_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1i.failed_statement_no_continuation' depends on axioms: [propext]
+'SIC.FV1i.bounded_cutoff_no_continuation' depends on axioms: [propext]

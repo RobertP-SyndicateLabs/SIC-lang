@@ -1,0 +1,35 @@
+[
+  {
+    "args": [
+      "analyze",
+      "--canonical",
+      "monitor.sic"
+    ],
+    "status": 1,
+    "stdout": "",
+    "stderr": "monitor.sic:28:13: C1-P001: unrecognized canonical instruction\n",
+    "elapsed_seconds": 0.007
+  },
+  {
+    "args": [
+      "analyze",
+      "--canonical",
+      "ordinary.sic"
+    ],
+    "status": 0,
+    "stdout": "canonical analyze OK works=2\n",
+    "stderr": "",
+    "elapsed_seconds": 0.057
+  },
+  {
+    "args": [
+      "run",
+      "--observe",
+      "ordinary.sic"
+    ],
+    "status": 1,
+    "stdout": "initial available KiB: 7840996\n",
+    "stderr": "[SIC] runtime error: ordinary.sic:9:24: C1-R020: observation freshness exceeded\n",
+    "elapsed_seconds": 6.049
+  }
+]

@@ -1,0 +1,22 @@
+=== RUN   TestFRESH7StaticAdmission
+    renewal_preview_test.go:185: FRESH7_STATIC unequal refused
+    renewal_preview_test.go:185: FRESH7_STATIC unequal-cost refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-failure refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-overflow refused
+    renewal_preview_test.go:185: FRESH7_STATIC retired-after refused
+    renewal_preview_test.go:185: FRESH7_STATIC retired-loop refused
+    renewal_preview_test.go:185: FRESH7_STATIC retired-alias refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-duration refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-guard refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-arg refused
+    renewal_preview_test.go:185: FRESH7_STATIC protected refused
+    renewal_preview_test.go:185: FRESH7_STATIC mutation refused
+    renewal_preview_test.go:185: FRESH7_STATIC target-no-observe refused
+    renewal_preview_test.go:185: FRESH7_STATIC target-effect refused
+    renewal_preview_test.go:185: FRESH7_STATIC missing-otherwise refused
+    renewal_preview_test.go:185: FRESH7_STATIC nested-renew refused
+    renewal_preview_test.go:183: target-divisor: fresh7.sic:10:2: C1-S012: renewal preview: decision branches require equal per-action logical charges and count reads=0 events=0
+--- FAIL: TestFRESH7StaticAdmission (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.016s
+FAIL

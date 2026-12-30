@@ -1,0 +1,6 @@
+=== RUN   TestFRESH7LifetimeAndCapacity
+    renewal_preview_test.go:241: cancel: fresh7.sic:23:5: C1-R018: context canceled reads2 {Kind:historical-simulated-actions Steps:35 Generations:2 Events:[{Generation:1 Text:free memory (kB): 100000 Accepted:2026-12-30 18:19:53.105144096 -0500 EST m=+0.002064093 Deadline:2026-12-30 18:19:54.104837314 -0500 EST m=+1.001757311} {Generation:2 Text:free memory (kB): 900000 Accepted:2026-12-30 18:19:53.105263967 -0500 EST m=+0.002183954 Deadline:2026-12-30 18:19:54.105212409 -0500 EST m=+1.002132396} {Generation:2 Text:START Accepted:2026-12-30 18:19:53.105267572 -0500 EST m=+0.002187559 Deadline:2026-12-30 18:19:54.105212409 -0500 EST m=+1.002132396}]}
+--- FAIL: TestFRESH7LifetimeAndCapacity (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.007s
+FAIL

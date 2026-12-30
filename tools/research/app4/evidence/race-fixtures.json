@@ -1,0 +1,1255 @@
+[
+  {
+    "case": "at-threshold",
+    "completed": true,
+    "cycles": 3,
+    "expected_values": [
+      350000,
+      300000,
+      299999,
+      300001
+    ],
+    "records": [
+      {
+        "generation": 1,
+        "text": "initial available KiB: 350000",
+        "accepted": "2026-12-30T18:03:34.083439246-05:00",
+        "deadline": "2026-12-30T18:03:39.083236661-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.086463438-05:00",
+        "deadline": "2026-12-30T18:03:39.086395585-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.086489166-05:00",
+        "deadline": "2026-12-30T18:03:39.086395585-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.086562287-05:00",
+        "deadline": "2026-12-30T18:03:39.086539572-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.086579473-05:00",
+        "deadline": "2026-12-30T18:03:39.086539572-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.086718572-05:00",
+        "deadline": "2026-12-30T18:03:39.086689729-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.086822389-05:00",
+        "deadline": "2026-12-30T18:03:39.086689729-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "MONITOR COMPLETE",
+        "accepted": "2026-12-30T18:03:34.086844963-05:00",
+        "deadline": null
+      }
+    ],
+    "steps": 97,
+    "threshold": 300000,
+    "wait_seconds": 0
+  },
+  {
+    "case": "changed-old-only",
+    "completed": true,
+    "cycles": 3,
+    "expected_values": [
+      0,
+      300000,
+      299999,
+      300001
+    ],
+    "records": [
+      {
+        "generation": 1,
+        "text": "initial available KiB: 0",
+        "accepted": "2026-12-30T18:03:34.093051855-05:00",
+        "deadline": "2026-12-30T18:03:39.092997633-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.093245246-05:00",
+        "deadline": "2026-12-30T18:03:39.093113047-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.093273239-05:00",
+        "deadline": "2026-12-30T18:03:39.093113047-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.09338714-05:00",
+        "deadline": "2026-12-30T18:03:39.093351827-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.093410095-05:00",
+        "deadline": "2026-12-30T18:03:39.093351827-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.093481963-05:00",
+        "deadline": "2026-12-30T18:03:39.093454362-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.093504597-05:00",
+        "deadline": "2026-12-30T18:03:39.093454362-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "MONITOR COMPLETE",
+        "accepted": "2026-12-30T18:03:34.093522635-05:00",
+        "deadline": null
+      }
+    ],
+    "steps": 97,
+    "threshold": 300000,
+    "wait_seconds": 0
+  },
+  {
+    "case": "alternating",
+    "completed": true,
+    "cycles": 3,
+    "expected_values": [
+      1000000,
+      300001,
+      299999,
+      300001
+    ],
+    "records": [
+      {
+        "generation": 1,
+        "text": "initial available KiB: 1000000",
+        "accepted": "2026-12-30T18:03:34.094509443-05:00",
+        "deadline": "2026-12-30T18:03:39.09447432-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.094589864-05:00",
+        "deadline": "2026-12-30T18:03:39.094556935-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.094617866-05:00",
+        "deadline": "2026-12-30T18:03:39.094556935-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.094698458-05:00",
+        "deadline": "2026-12-30T18:03:39.094670466-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.094787632-05:00",
+        "deadline": "2026-12-30T18:03:39.094670466-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.094864328-05:00",
+        "deadline": "2026-12-30T18:03:39.094836366-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.094887673-05:00",
+        "deadline": "2026-12-30T18:03:39.094836366-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "MONITOR COMPLETE",
+        "accepted": "2026-12-30T18:03:34.094906912-05:00",
+        "deadline": null
+      }
+    ],
+    "steps": 97,
+    "threshold": 300000,
+    "wait_seconds": 0
+  },
+  {
+    "case": "changed-first-decision",
+    "completed": true,
+    "cycles": 3,
+    "expected_values": [
+      350000,
+      300001,
+      299999,
+      300001
+    ],
+    "records": [
+      {
+        "generation": 1,
+        "text": "initial available KiB: 350000",
+        "accepted": "2026-12-30T18:03:34.095978509-05:00",
+        "deadline": "2026-12-30T18:03:39.095940631-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.096066341-05:00",
+        "deadline": "2026-12-30T18:03:39.096028133-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.096090307-05:00",
+        "deadline": "2026-12-30T18:03:39.096028133-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.096156567-05:00",
+        "deadline": "2026-12-30T18:03:39.096130127-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.096178971-05:00",
+        "deadline": "2026-12-30T18:03:39.096130127-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.09625162-05:00",
+        "deadline": "2026-12-30T18:03:39.096218681-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.096283599-05:00",
+        "deadline": "2026-12-30T18:03:39.096218681-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "MONITOR COMPLETE",
+        "accepted": "2026-12-30T18:03:34.096301986-05:00",
+        "deadline": null
+      }
+    ],
+    "steps": 97,
+    "threshold": 300000,
+    "wait_seconds": 0
+  },
+  {
+    "case": "70-renewals",
+    "completed": true,
+    "cycles": 70,
+    "expected_values": [
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000,
+      300001,
+      299999,
+      300000
+    ],
+    "records": [
+      {
+        "generation": 1,
+        "text": "initial available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.097936471-05:00",
+        "deadline": "2026-12-30T18:03:39.097905194-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.098025476-05:00",
+        "deadline": "2026-12-30T18:03:39.098003062-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098040679-05:00",
+        "deadline": "2026-12-30T18:03:39.098003062-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.098149413-05:00",
+        "deadline": "2026-12-30T18:03:39.098070804-05:00"
+      },
+      {
+        "generation": 3,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098177745-05:00",
+        "deadline": "2026-12-30T18:03:39.098070804-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.09826021-05:00",
+        "deadline": "2026-12-30T18:03:39.098227761-05:00"
+      },
+      {
+        "generation": 4,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098347632-05:00",
+        "deadline": "2026-12-30T18:03:39.098227761-05:00"
+      },
+      {
+        "generation": 5,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.098404788-05:00",
+        "deadline": "2026-12-30T18:03:39.098382344-05:00"
+      },
+      {
+        "generation": 5,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098418438-05:00",
+        "deadline": "2026-12-30T18:03:39.098382344-05:00"
+      },
+      {
+        "generation": 6,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.09848575-05:00",
+        "deadline": "2026-12-30T18:03:39.098440712-05:00"
+      },
+      {
+        "generation": 6,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.09849918-05:00",
+        "deadline": "2026-12-30T18:03:39.098440712-05:00"
+      },
+      {
+        "generation": 7,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.098540132-05:00",
+        "deadline": "2026-12-30T18:03:39.098525009-05:00"
+      },
+      {
+        "generation": 7,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098552501-05:00",
+        "deadline": "2026-12-30T18:03:39.098525009-05:00"
+      },
+      {
+        "generation": 8,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.09859181-05:00",
+        "deadline": "2026-12-30T18:03:39.098576577-05:00"
+      },
+      {
+        "generation": 8,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098606212-05:00",
+        "deadline": "2026-12-30T18:03:39.098576577-05:00"
+      },
+      {
+        "generation": 9,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.098675256-05:00",
+        "deadline": "2026-12-30T18:03:39.098656237-05:00"
+      },
+      {
+        "generation": 9,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098687685-05:00",
+        "deadline": "2026-12-30T18:03:39.098656237-05:00"
+      },
+      {
+        "generation": 10,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.098723058-05:00",
+        "deadline": "2026-12-30T18:03:39.098708997-05:00"
+      },
+      {
+        "generation": 10,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098735176-05:00",
+        "deadline": "2026-12-30T18:03:39.098708997-05:00"
+      },
+      {
+        "generation": 11,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.098891602-05:00",
+        "deadline": "2026-12-30T18:03:39.098871972-05:00"
+      },
+      {
+        "generation": 11,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098906114-05:00",
+        "deadline": "2026-12-30T18:03:39.098871972-05:00"
+      },
+      {
+        "generation": 12,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.098941788-05:00",
+        "deadline": "2026-12-30T18:03:39.098927626-05:00"
+      },
+      {
+        "generation": 12,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.098953996-05:00",
+        "deadline": "2026-12-30T18:03:39.098927626-05:00"
+      },
+      {
+        "generation": 13,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.099023281-05:00",
+        "deadline": "2026-12-30T18:03:39.09897637-05:00"
+      },
+      {
+        "generation": 13,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099036551-05:00",
+        "deadline": "2026-12-30T18:03:39.09897637-05:00"
+      },
+      {
+        "generation": 14,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.099077172-05:00",
+        "deadline": "2026-12-30T18:03:39.09906282-05:00"
+      },
+      {
+        "generation": 14,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099089571-05:00",
+        "deadline": "2026-12-30T18:03:39.09906282-05:00"
+      },
+      {
+        "generation": 15,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.099126737-05:00",
+        "deadline": "2026-12-30T18:03:39.099111394-05:00"
+      },
+      {
+        "generation": 15,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099139216-05:00",
+        "deadline": "2026-12-30T18:03:39.099111394-05:00"
+      },
+      {
+        "generation": 16,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.099208861-05:00",
+        "deadline": "2026-12-30T18:03:39.099186206-05:00"
+      },
+      {
+        "generation": 16,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099223002-05:00",
+        "deadline": "2026-12-30T18:03:39.099186206-05:00"
+      },
+      {
+        "generation": 17,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.09926156-05:00",
+        "deadline": "2026-12-30T18:03:39.099247299-05:00"
+      },
+      {
+        "generation": 17,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099273789-05:00",
+        "deadline": "2026-12-30T18:03:39.099247299-05:00"
+      },
+      {
+        "generation": 18,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.09936788-05:00",
+        "deadline": "2026-12-30T18:03:39.099296493-05:00"
+      },
+      {
+        "generation": 18,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099381922-05:00",
+        "deadline": "2026-12-30T18:03:39.099296493-05:00"
+      },
+      {
+        "generation": 19,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.099434411-05:00",
+        "deadline": "2026-12-30T18:03:39.099415262-05:00"
+      },
+      {
+        "generation": 19,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099446569-05:00",
+        "deadline": "2026-12-30T18:03:39.099415262-05:00"
+      },
+      {
+        "generation": 20,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.09948667-05:00",
+        "deadline": "2026-12-30T18:03:39.099469203-05:00"
+      },
+      {
+        "generation": 20,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099525939-05:00",
+        "deadline": "2026-12-30T18:03:39.099469203-05:00"
+      },
+      {
+        "generation": 21,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.099715735-05:00",
+        "deadline": "2026-12-30T18:03:39.099652229-05:00"
+      },
+      {
+        "generation": 21,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099730337-05:00",
+        "deadline": "2026-12-30T18:03:39.099652229-05:00"
+      },
+      {
+        "generation": 22,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.099773352-05:00",
+        "deadline": "2026-12-30T18:03:39.099755365-05:00"
+      },
+      {
+        "generation": 22,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099785771-05:00",
+        "deadline": "2026-12-30T18:03:39.099755365-05:00"
+      },
+      {
+        "generation": 23,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.099883178-05:00",
+        "deadline": "2026-12-30T18:03:39.099823558-05:00"
+      },
+      {
+        "generation": 23,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099903649-05:00",
+        "deadline": "2026-12-30T18:03:39.099823558-05:00"
+      },
+      {
+        "generation": 24,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.099958662-05:00",
+        "deadline": "2026-12-30T18:03:39.099938221-05:00"
+      },
+      {
+        "generation": 24,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.099973244-05:00",
+        "deadline": "2026-12-30T18:03:39.099938221-05:00"
+      },
+      {
+        "generation": 25,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.100083189-05:00",
+        "deadline": "2026-12-30T18:03:39.100006824-05:00"
+      },
+      {
+        "generation": 25,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.10010344-05:00",
+        "deadline": "2026-12-30T18:03:39.100006824-05:00"
+      },
+      {
+        "generation": 26,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.100166605-05:00",
+        "deadline": "2026-12-30T18:03:39.100142679-05:00"
+      },
+      {
+        "generation": 26,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.100219956-05:00",
+        "deadline": "2026-12-30T18:03:39.100142679-05:00"
+      },
+      {
+        "generation": 27,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.100278834-05:00",
+        "deadline": "2026-12-30T18:03:39.100255449-05:00"
+      },
+      {
+        "generation": 27,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.100300147-05:00",
+        "deadline": "2026-12-30T18:03:39.100255449-05:00"
+      },
+      {
+        "generation": 28,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.100421009-05:00",
+        "deadline": "2026-12-30T18:03:39.100357713-05:00"
+      },
+      {
+        "generation": 28,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.100453228-05:00",
+        "deadline": "2026-12-30T18:03:39.100357713-05:00"
+      },
+      {
+        "generation": 29,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.100508381-05:00",
+        "deadline": "2026-12-30T18:03:39.10048777-05:00"
+      },
+      {
+        "generation": 29,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.10052777-05:00",
+        "deadline": "2026-12-30T18:03:39.10048777-05:00"
+      },
+      {
+        "generation": 30,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.100625598-05:00",
+        "deadline": "2026-12-30T18:03:39.10060096-05:00"
+      },
+      {
+        "generation": 30,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.100648722-05:00",
+        "deadline": "2026-12-30T18:03:39.10060096-05:00"
+      },
+      {
+        "generation": 31,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.100753711-05:00",
+        "deadline": "2026-12-30T18:03:39.100681522-05:00"
+      },
+      {
+        "generation": 31,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.100782735-05:00",
+        "deadline": "2026-12-30T18:03:39.100681522-05:00"
+      },
+      {
+        "generation": 32,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.100929155-05:00",
+        "deadline": "2026-12-30T18:03:39.100823306-05:00"
+      },
+      {
+        "generation": 32,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.100949065-05:00",
+        "deadline": "2026-12-30T18:03:39.100823306-05:00"
+      },
+      {
+        "generation": 33,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.101022146-05:00",
+        "deadline": "2026-12-30T18:03:39.100996827-05:00"
+      },
+      {
+        "generation": 33,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.101042396-05:00",
+        "deadline": "2026-12-30T18:03:39.100996827-05:00"
+      },
+      {
+        "generation": 34,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.101147415-05:00",
+        "deadline": "2026-12-30T18:03:39.101116939-05:00"
+      },
+      {
+        "generation": 34,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.101169979-05:00",
+        "deadline": "2026-12-30T18:03:39.101116939-05:00"
+      },
+      {
+        "generation": 35,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.101229759-05:00",
+        "deadline": "2026-12-30T18:03:39.10120388-05:00"
+      },
+      {
+        "generation": 35,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.101291872-05:00",
+        "deadline": "2026-12-30T18:03:39.10120388-05:00"
+      },
+      {
+        "generation": 36,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.10138283-05:00",
+        "deadline": "2026-12-30T18:03:39.101348949-05:00"
+      },
+      {
+        "generation": 36,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.101403501-05:00",
+        "deadline": "2026-12-30T18:03:39.101348949-05:00"
+      },
+      {
+        "generation": 37,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.101510332-05:00",
+        "deadline": "2026-12-30T18:03:39.101486025-05:00"
+      },
+      {
+        "generation": 37,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.101530442-05:00",
+        "deadline": "2026-12-30T18:03:39.101486025-05:00"
+      },
+      {
+        "generation": 38,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.101657564-05:00",
+        "deadline": "2026-12-30T18:03:39.101573527-05:00"
+      },
+      {
+        "generation": 38,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.101686147-05:00",
+        "deadline": "2026-12-30T18:03:39.101573527-05:00"
+      },
+      {
+        "generation": 39,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.101756744-05:00",
+        "deadline": "2026-12-30T18:03:39.101731265-05:00"
+      },
+      {
+        "generation": 39,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.101812588-05:00",
+        "deadline": "2026-12-30T18:03:39.101731265-05:00"
+      },
+      {
+        "generation": 40,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.101878517-05:00",
+        "deadline": "2026-12-30T18:03:39.101851296-05:00"
+      },
+      {
+        "generation": 40,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.101897897-05:00",
+        "deadline": "2026-12-30T18:03:39.101851296-05:00"
+      },
+      {
+        "generation": 41,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.101981032-05:00",
+        "deadline": "2026-12-30T18:03:39.101932709-05:00"
+      },
+      {
+        "generation": 41,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.102003836-05:00",
+        "deadline": "2026-12-30T18:03:39.101932709-05:00"
+      },
+      {
+        "generation": 42,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.102064177-05:00",
+        "deadline": "2026-12-30T18:03:39.102042074-05:00"
+      },
+      {
+        "generation": 42,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.10213225-05:00",
+        "deadline": "2026-12-30T18:03:39.102042074-05:00"
+      },
+      {
+        "generation": 43,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.102209847-05:00",
+        "deadline": "2026-12-30T18:03:39.102177538-05:00"
+      },
+      {
+        "generation": 43,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.102227494-05:00",
+        "deadline": "2026-12-30T18:03:39.102177538-05:00"
+      },
+      {
+        "generation": 44,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.102296698-05:00",
+        "deadline": "2026-12-30T18:03:39.102249908-05:00"
+      },
+      {
+        "generation": 44,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.102341035-05:00",
+        "deadline": "2026-12-30T18:03:39.102249908-05:00"
+      },
+      {
+        "generation": 45,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.102410099-05:00",
+        "deadline": "2026-12-30T18:03:39.102385512-05:00"
+      },
+      {
+        "generation": 45,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.102429879-05:00",
+        "deadline": "2026-12-30T18:03:39.102385512-05:00"
+      },
+      {
+        "generation": 46,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.102529459-05:00",
+        "deadline": "2026-12-30T18:03:39.102494276-05:00"
+      },
+      {
+        "generation": 46,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.102553626-05:00",
+        "deadline": "2026-12-30T18:03:39.102494276-05:00"
+      },
+      {
+        "generation": 47,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.102671043-05:00",
+        "deadline": "2026-12-30T18:03:39.102637632-05:00"
+      },
+      {
+        "generation": 47,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.102693006-05:00",
+        "deadline": "2026-12-30T18:03:39.102637632-05:00"
+      },
+      {
+        "generation": 48,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.102757223-05:00",
+        "deadline": "2026-12-30T18:03:39.102731975-05:00"
+      },
+      {
+        "generation": 48,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.102776472-05:00",
+        "deadline": "2026-12-30T18:03:39.102731975-05:00"
+      },
+      {
+        "generation": 49,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.102860248-05:00",
+        "deadline": "2026-12-30T18:03:39.102838956-05:00"
+      },
+      {
+        "generation": 49,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.102887439-05:00",
+        "deadline": "2026-12-30T18:03:39.102838956-05:00"
+      },
+      {
+        "generation": 50,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.102984075-05:00",
+        "deadline": "2026-12-30T18:03:39.102931756-05:00"
+      },
+      {
+        "generation": 50,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.103004095-05:00",
+        "deadline": "2026-12-30T18:03:39.102931756-05:00"
+      },
+      {
+        "generation": 51,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.103067921-05:00",
+        "deadline": "2026-12-30T18:03:39.103041461-05:00"
+      },
+      {
+        "generation": 51,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.103090816-05:00",
+        "deadline": "2026-12-30T18:03:39.103041461-05:00"
+      },
+      {
+        "generation": 52,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.103175704-05:00",
+        "deadline": "2026-12-30T18:03:39.103153551-05:00"
+      },
+      {
+        "generation": 52,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.103195023-05:00",
+        "deadline": "2026-12-30T18:03:39.103153551-05:00"
+      },
+      {
+        "generation": 53,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.10325908-05:00",
+        "deadline": "2026-12-30T18:03:39.103233231-05:00"
+      },
+      {
+        "generation": 53,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.103278219-05:00",
+        "deadline": "2026-12-30T18:03:39.103233231-05:00"
+      },
+      {
+        "generation": 54,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.103390087-05:00",
+        "deadline": "2026-12-30T18:03:39.103361364-05:00"
+      },
+      {
+        "generation": 54,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.103413743-05:00",
+        "deadline": "2026-12-30T18:03:39.103361364-05:00"
+      },
+      {
+        "generation": 55,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.103475807-05:00",
+        "deadline": "2026-12-30T18:03:39.103453984-05:00"
+      },
+      {
+        "generation": 55,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.10353099-05:00",
+        "deadline": "2026-12-30T18:03:39.103453984-05:00"
+      },
+      {
+        "generation": 56,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.103602848-05:00",
+        "deadline": "2026-12-30T18:03:39.103569438-05:00"
+      },
+      {
+        "generation": 56,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.103622578-05:00",
+        "deadline": "2026-12-30T18:03:39.103569438-05:00"
+      },
+      {
+        "generation": 57,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.103736099-05:00",
+        "deadline": "2026-12-30T18:03:39.103700546-05:00"
+      },
+      {
+        "generation": 57,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.103759504-05:00",
+        "deadline": "2026-12-30T18:03:39.103700546-05:00"
+      },
+      {
+        "generation": 58,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.10385578-05:00",
+        "deadline": "2026-12-30T18:03:39.103802369-05:00"
+      },
+      {
+        "generation": 58,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.103874949-05:00",
+        "deadline": "2026-12-30T18:03:39.103802369-05:00"
+      },
+      {
+        "generation": 59,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.103941619-05:00",
+        "deadline": "2026-12-30T18:03:39.103911684-05:00"
+      },
+      {
+        "generation": 59,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.1039621-05:00",
+        "deadline": "2026-12-30T18:03:39.103911684-05:00"
+      },
+      {
+        "generation": 60,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.104046828-05:00",
+        "deadline": "2026-12-30T18:03:39.104024604-05:00"
+      },
+      {
+        "generation": 60,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.104066097-05:00",
+        "deadline": "2026-12-30T18:03:39.104024604-05:00"
+      },
+      {
+        "generation": 61,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.104135752-05:00",
+        "deadline": "2026-12-30T18:03:39.104107059-05:00"
+      },
+      {
+        "generation": 61,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.104155422-05:00",
+        "deadline": "2026-12-30T18:03:39.104107059-05:00"
+      },
+      {
+        "generation": 62,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.10424064-05:00",
+        "deadline": "2026-12-30T18:03:39.104219238-05:00"
+      },
+      {
+        "generation": 62,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.104271787-05:00",
+        "deadline": "2026-12-30T18:03:39.104219238-05:00"
+      },
+      {
+        "generation": 63,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.104385198-05:00",
+        "deadline": "2026-12-30T18:03:39.104331187-05:00"
+      },
+      {
+        "generation": 63,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.104404678-05:00",
+        "deadline": "2026-12-30T18:03:39.104331187-05:00"
+      },
+      {
+        "generation": 64,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.104467212-05:00",
+        "deadline": "2026-12-30T18:03:39.104442805-05:00"
+      },
+      {
+        "generation": 64,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.10448607-05:00",
+        "deadline": "2026-12-30T18:03:39.104442805-05:00"
+      },
+      {
+        "generation": 65,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.10457173-05:00",
+        "deadline": "2026-12-30T18:03:39.104548755-05:00"
+      },
+      {
+        "generation": 65,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.1045918-05:00",
+        "deadline": "2026-12-30T18:03:39.104548755-05:00"
+      },
+      {
+        "generation": 66,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.104657489-05:00",
+        "deadline": "2026-12-30T18:03:39.104636377-05:00"
+      },
+      {
+        "generation": 66,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.104705401-05:00",
+        "deadline": "2026-12-30T18:03:39.104636377-05:00"
+      },
+      {
+        "generation": 67,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.104759132-05:00",
+        "deadline": "2026-12-30T18:03:39.10473759-05:00"
+      },
+      {
+        "generation": 67,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.104782157-05:00",
+        "deadline": "2026-12-30T18:03:39.10473759-05:00"
+      },
+      {
+        "generation": 68,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.104835568-05:00",
+        "deadline": "2026-12-30T18:03:39.104815027-05:00"
+      },
+      {
+        "generation": 68,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.104884241-05:00",
+        "deadline": "2026-12-30T18:03:39.104815027-05:00"
+      },
+      {
+        "generation": 69,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.104952874-05:00",
+        "deadline": "2026-12-30T18:03:39.104924532-05:00"
+      },
+      {
+        "generation": 69,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.104971893-05:00",
+        "deadline": "2026-12-30T18:03:39.104924532-05:00"
+      },
+      {
+        "generation": 70,
+        "text": "available KiB: 299999",
+        "accepted": "2026-12-30T18:03:34.105057562-05:00",
+        "deadline": "2026-12-30T18:03:39.105006365-05:00"
+      },
+      {
+        "generation": 70,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.105078214-05:00",
+        "deadline": "2026-12-30T18:03:39.105006365-05:00"
+      },
+      {
+        "generation": 71,
+        "text": "available KiB: 300000",
+        "accepted": "2026-12-30T18:03:34.105138765-05:00",
+        "deadline": "2026-12-30T18:03:39.105115019-05:00"
+      },
+      {
+        "generation": 71,
+        "text": "RECOMMEND DEFER (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.105158435-05:00",
+        "deadline": "2026-12-30T18:03:39.105115019-05:00"
+      },
+      {
+        "generation": 71,
+        "text": "MONITOR COMPLETE",
+        "accepted": "2026-12-30T18:03:34.10517546-05:00",
+        "deadline": null
+      }
+    ],
+    "steps": 1839,
+    "threshold": 300000,
+    "wait_seconds": 0
+  },
+  {
+    "case": "provider-failure",
+    "completed": false,
+    "cycles": 1,
+    "expected_values": [
+      350000,
+      300001
+    ],
+    "records": [
+      {
+        "generation": 1,
+        "text": "initial available KiB: 350000",
+        "accepted": "2026-12-30T18:03:34.239586636-05:00",
+        "deadline": "2026-12-30T18:03:39.239552184-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.2397213-05:00",
+        "deadline": "2026-12-30T18:03:39.239685766-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.239749172-05:00",
+        "deadline": "2026-12-30T18:03:39.239685766-05:00"
+      }
+    ],
+    "threshold": 300000,
+    "wait_seconds": 0
+  },
+  {
+    "case": "cancel-before-third-acquisition",
+    "completed": false,
+    "cycles": 1,
+    "expected_values": [
+      350000,
+      300001
+    ],
+    "records": [
+      {
+        "generation": 1,
+        "text": "initial available KiB: 350000",
+        "accepted": "2026-12-30T18:03:34.243910759-05:00",
+        "deadline": "2026-12-30T18:03:39.243850768-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "available KiB: 300001",
+        "accepted": "2026-12-30T18:03:34.244080795-05:00",
+        "deadline": "2026-12-30T18:03:39.243988015-05:00"
+      },
+      {
+        "generation": 2,
+        "text": "RECOMMEND START (SIMULATED)",
+        "accepted": "2026-12-30T18:03:34.244112483-05:00",
+        "deadline": "2026-12-30T18:03:39.243988015-05:00"
+      }
+    ],
+    "threshold": 300000,
+    "wait_seconds": 0
+  }
+]

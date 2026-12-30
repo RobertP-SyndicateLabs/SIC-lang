@@ -1,0 +1,235 @@
+package compiler
+
+// APP.4 application qualification overlay only, attached to the exact
+// FRESH.7 candidate. No additional production functions or provider authority.
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"testing/fstest"
+)
+
+type app4SequenceFS struct {
+	mu       sync.Mutex
+	values   []int
+	reads    int
+	cancelAt int
+	cancel   context.CancelFunc
+}
+
+func (f *app4SequenceFS) Open(path string) (fs.File, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if path != "proc/meminfo" {
+		return observationFixture().Open(path)
+	}
+	i := f.reads
+	f.reads++
+	if f.cancelAt > 0 && i+1 == f.cancelAt {
+		f.cancel()
+		return nil, context.Canceled
+	}
+	if i >= len(f.values) || f.values[i] < 0 {
+		return nil, fs.ErrNotExist
+	}
+	value := f.values[i]
+	data := []byte("MemTotal: 1000000 kB\nMemAvailable: " + strconv.Itoa(value) + " kB\n")
+	return (fstest.MapFS{path: {Data: data}}).Open(path)
+}
+
+func app4Load(t *testing.T, name string) string {
+	t.Helper()
+	dir := os.Getenv("SIC_APP4_SPECIMENS")
+	if dir == "" {
+		t.Fatal("SIC_APP4_SPECIMENS required")
+	}
+	b, err := os.ReadFile(filepath.Join(dir, name+".sic"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func app4Payload(t *testing.T, v any) {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("APP4_FIXTURE %s", b)
+}
+
+func app4ExpectedTexts(values []int, threshold int, completed bool) []string {
+	if len(values) == 0 {
+		return nil
+	}
+	out := []string{fmt.Sprintf("initial available KiB: %d", values[0])}
+	for _, n := range values[1:] {
+		out = append(out, fmt.Sprintf("available KiB: %d", n))
+		if n > threshold {
+			out = append(out, "RECOMMEND START (SIMULATED)")
+		} else {
+			out = append(out, "RECOMMEND DEFER (SIMULATED)")
+		}
+	}
+	if completed {
+		out = append(out, "MONITOR COMPLETE")
+	}
+	return out
+}
+
+// Independent manipulation of the application fixture, never of the
+// monitored program's computational decision.
+func app4CounterSource(t *testing.T, cycles int) string {
+	t.Helper()
+	src := app4Load(t, "simulated")
+	const old = "completed IS LESS THAN 3"
+	if strings.Count(src, old) != 1 {
+		t.Fatal("specimen changed")
+	}
+	return strings.Replace(src, old, fmt.Sprintf("completed IS LESS THAN %d", cycles), 1)
+}
+
+func app4Run(t *testing.T, src string, values []int, allowance int, cancelAt int) (RenewalReport, error, int) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	fsys := &app4SequenceFS{values: values, cancel: cancel, cancelAt: cancelAt}
+	report, err := executeRenewalPreview(ctx, src, "app4.sic", observationAuthorization{
+		provider:   observationProvider{filesystem: fsys},
+		provenance: "SIMULATED", maximumAge: observationMaximumAge,
+	}, allowance, nil)
+	return report, err, fsys.reads
+}
+
+func app4Texts(t *testing.T, report RenewalReport, expected []string) {
+	t.Helper()
+	if report.Kind != "historical-simulated-actions" {
+		t.Fatal("ledger kind", report.Kind)
+	}
+	if len(report.Events) != len(expected) {
+		t.Fatalf("event count got %d want %d: %+v", len(report.Events), len(expected), report)
+	}
+	for i, e := range report.Events {
+		if e.Text != expected[i] {
+			t.Errorf("event %d: got %q want %q", i, e.Text, expected[i])
+		}
+	}
+}
+
+func TestAPP4MonitorDeterministic(t *testing.T) {
+	src := app4Load(t, "simulated")
+	for _, c := range []struct {
+		name   string
+		values []int
+	}{
+		{"at-threshold", []int{350000, 300000, 299999, 300001}},
+		{"changed-old-only", []int{0, 300000, 299999, 300001}},
+		{"alternating", []int{1000000, 300001, 299999, 300001}},
+		{"changed-first-decision", []int{350000, 300001, 299999, 300001}},
+	} {
+		report, err, reads := app4Run(t, src, c.values, canonicalMaxSteps, 0)
+		if err != nil || reads != 4 || report.Generations != 4 || report.Steps != 97 {
+			t.Fatalf("%s: err %v reads %d report %+v", c.name, err, reads, report)
+		}
+		app4Texts(t, report, app4ExpectedTexts(c.values, 300000, true))
+		app4Payload(t, map[string]any{"case": c.name, "cycles": 3, "threshold": 300000, "wait_seconds": 0, "expected_values": c.values, "completed": true, "steps": report.Steps, "records": report.Events})
+	}
+
+	// 70 renewals exceed the historical arbitrary cap of 64. No reading's
+	// payload can affect subsequent iterations or cumulative step accounting.
+	n := 70
+	values := make([]int, n+1)
+	for i := range values {
+		values[i] = 300000 + (i % 3) - 1
+	}
+	report, err, reads := app4Run(t, app4CounterSource(t, n), values, canonicalMaxSteps, 0)
+	if err != nil || reads != n+1 || report.Generations != uint64(n+1) || report.Steps != 19+26*n {
+		t.Fatalf("long run: err %v reads %d report steps %d generations %d events %d", err, reads, report.Steps, report.Generations, len(report.Events))
+	}
+	app4Texts(t, report, app4ExpectedTexts(values, 300000, true))
+	app4Payload(t, map[string]any{"case": "70-renewals", "cycles": n, "threshold": 300000, "wait_seconds": 0, "expected_values": values, "completed": true, "steps": report.Steps, "records": report.Events})
+}
+
+func TestAPP4MonitorBudget(t *testing.T) {
+	src := app4Load(t, "simulated")
+	values := []int{350000, 300000, 299999, 300001}
+	text := app4ExpectedTexts(values, 300000, true)
+	eventSteps := []int{12, 29, 35, 55, 61, 81, 87, 97}
+	readSteps := []int{7, 24, 50, 76}
+	for cap := 0; cap <= 97; cap++ {
+		report, err, reads := app4Run(t, src, values, cap, 0)
+		if (err == nil) != (cap == 97) || report.Steps != cap {
+			t.Fatalf("budget %d: err %v steps %d", cap, err, report.Steps)
+		}
+		events, expectedReads := 0, 0
+		for _, s := range eventSteps {
+			if s <= cap {
+				events++
+			}
+		}
+		for _, s := range readSteps {
+			if s <= cap {
+				expectedReads++
+			}
+		}
+		if reads != expectedReads {
+			t.Fatalf("budget %d: reads=%d expected=%d", cap, reads, expectedReads)
+		}
+		app4Texts(t, report, text[:events])
+		t.Logf("APP4_BUDGET cap=%d steps=%d reads=%d events=%d success=%t", cap, report.Steps, reads, len(report.Events), err == nil)
+	}
+	t.Log("APP4_BUDGET_PASS 98 exact logical cutoffs")
+}
+
+func TestAPP4MonitorFailures(t *testing.T) {
+	src := app4Load(t, "simulated")
+	values := []int{350000, 300001, 299999, 300000}
+	for _, c := range []struct {
+		name     string
+		readings []int
+		cancelAt int
+	}{
+		{"provider-failure", []int{350000, 300001, -1}, 0},
+		{"cancel-before-third-acquisition", values, 3},
+	} {
+		report, err, reads := app4Run(t, src, c.readings, canonicalMaxSteps, c.cancelAt)
+		if err == nil || reads != 3 {
+			t.Fatalf("%s: err %v, reads %d", c.name, err, reads)
+		}
+		app4Texts(t, report, app4ExpectedTexts(values[:2], 300000, false))
+		app4Payload(t, map[string]any{"case": c.name, "cycles": 1, "threshold": 300000, "wait_seconds": 0, "expected_values": values[:2], "completed": false, "records": report.Events})
+	}
+	t.Log("APP4_FAILURE_PASS accepted history preserved; no completion")
+}
+
+// The qualification hook is not exposed to a manuscript or production CLI;
+// it deterministically cancels after the first renewed sample and immediately
+// before that generation's recommendation acceptance.
+func TestAPP4MonitorActionCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	fsys := &app4SequenceFS{values: []int{350000, 300001, 299999, 300000}, cancel: cancel}
+	count := 0
+	report, err := executeRenewalPreview(ctx, app4Load(t, "simulated"), "app4.sic", observationAuthorization{
+		provider:   observationProvider{filesystem: fsys},
+		provenance: "SIMULATED", maximumAge: observationMaximumAge,
+	}, canonicalMaxSteps, func(g uint64) {
+		count++
+		if count == 3 {
+			cancel()
+		}
+	})
+	if err == nil || fsys.reads != 2 || count != 3 {
+		t.Fatalf("action cancellation: %v reads %d commits %d", err, fsys.reads, count)
+	}
+	app4Texts(t, report, []string{"initial available KiB: 350000", "available KiB: 300001"})
+	t.Logf("APP4_ACTION_CANCEL_PASS accepted=%d steps=%d", len(report.Events), report.Steps)
+}

@@ -1,0 +1,58 @@
+# INTEROP.2 bounded ordinary INTEGER runtime: trusted local harness.
+import json, re, sys, os
+TRACE=os.environ.get("INTEROP2_TRACE")=="1"
+sys.set_int_max_str_digits(0)
+FILE="cov2-witness.sic"
+def sp(*v):
+ return {"Start":dict(zip(("Offset","Line","Column"),v[:3])),"End":dict(zip(("Offset","Line","Column"),v[3:]))}
+ZERO=sp(0,0,0,0,0,0)
+class Failure(Exception):pass
+class State:
+ def __init__(self,budget,at):
+  self.budget=budget;self.at=at;self.events=[]
+  self.result={"value":"","code":"","cause":"","source":"","output":"","span":ZERO,"steps":0,"polls":0,"calls":0,"returned":False}
+ def fail(self,code,cause,span):
+  self.result.update(code=code,cause=cause,source=FILE if code else "",span=span)
+  raise Failure()
+ def poll(self,span):
+  self.result["polls"]+=1
+  if TRACE:self.events.append({"kind":"poll","span":span})
+  if self.at and self.result["polls"]>=self.at:self.fail("C1-R018" if span!=ZERO else "","context canceled",span)
+ def charge(self,span):
+  self.poll(span)
+  if self.result["steps"]>=self.budget:self.fail("C1-R001","execution step limit exceeded",span)
+  self.result["steps"]+=1
+  if TRACE:self.events.append({"kind":"charge","span":span})
+ def bound(self,z,span):
+  if z.bit_length()>65536:self.fail("C1-R001","INTEGER resource ceiling exceeded",span)
+  return z
+ def add(self,a,b,span):return self.bound(a+b,span)
+ def sub(self,a,b,span):return self.bound(a-b,span)
+ def mul(self,a,b,span):return self.bound(a*b,span)
+ def quotient(self,a,b,span):
+  if not b:self.fail("C1-R010","INTEGER division by zero",span)
+  return (abs(a)//abs(b))*(-1 if (a<0)!=(b<0) else 1)
+ def div(self,a,b,span):return self.bound(self.quotient(a,b,span),span)
+ def rem(self,a,b,span):return self.bound(a-self.quotient(a,b,span)*b,span)
+def request(line):
+ # Canonical decimal wire, not JSON or shell interpolation; explicit resource bounds.
+ if len(line)>65536 or not re.fullmatch(rb"(?:0|-[1-9][0-9]*|[1-9][0-9]*) (?:0|-[1-9][0-9]*|[1-9][0-9]*) (?:0|-[1-9][0-9]*|[1-9][0-9]*) (?:0|[1-9][0-9]{0,8}) (?:0|[1-9][0-9]{0,8})\n",line):raise ValueError("request")
+ a,b,c,budget,at=map(int,line.split())
+ if TRACE and budget>10000:raise ValueError("trace budget")
+ if max(a.bit_length(),b.bit_length(),c.bit_length())>65536:raise ValueError("input ceiling")
+ s=State(budget,at)
+ try:
+  s.poll(ZERO)
+  v=parent(s,ROOT,a,b,c)
+  s.poll(ROOT)
+  s.result.update(value=str(v),returned=True)
+ except Failure:pass
+ return {"outcome":s.result,"trace":s.events} if TRACE else s.result
+def main():
+ while True:
+  line=sys.stdin.buffer.readline(65537)
+  if not line:return
+  try:r=request(line)
+  except ValueError:
+   sys.exit(2)
+  print(json.dumps(r,separators=(",",":")))

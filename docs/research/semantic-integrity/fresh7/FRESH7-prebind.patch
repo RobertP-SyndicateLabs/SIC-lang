@@ -1,0 +1,2176 @@
+diff --git a/canonical/SEMANTIC_CONTRACT.md b/canonical/SEMANTIC_CONTRACT.md
+index ca32e52..40414d6 100644
+--- a/canonical/SEMANTIC_CONTRACT.md
++++ b/canonical/SEMANTIC_CONTRACT.md
+@@ -520,3 +520,12 @@ language-wide requirements.
+ 
+ Compatible-host race qualification and complete runtime
+ consolidation remain outstanding.
++
++### Candidate bounded observation renewal
++
++The contextual invocation clause `RENEWING OBSERVATIONS` is admitted by
++CHECK only under the explicit bounded renewal preview profile documented
++in [RENEWAL_PREVIEW.md](../docs/RENEWAL_PREVIEW.md). Ordinary execution
++must refuse such a manuscript before effects; existing observation
++semantics and the default execution route are unchanged. Retired-name
++checking is a profile obligation, not general scope mutation semantics.
+diff --git a/canonical/ast.go b/canonical/ast.go
+index 9dbb180..4266a66 100644
+--- a/canonical/ast.go
++++ b/canonical/ast.go
+@@ -91,22 +91,23 @@ type AltarRoute struct {
+ }
+ 
+ type Instruction struct {
+-	BroadContext bool
+-	Altar        *AltarDeclaration
+-	Recovery     []Instruction
+-	Seal         *Expression
+-	Invisible    bool
+-	Ephemeral    bool
+-	Kind         InstructionKind
+-	Name         string
+-	Type         string
+-	Expression   *Expression
+-	Arguments    []*Expression
+-	Context      []ContextReference
+-	Capture      string
+-	Branches     []Branch
+-	Body         []Instruction
+-	Span         Span
++	RenewObservations bool // explicit contextual invocation clause
++	BroadContext      bool
++	Altar             *AltarDeclaration
++	Recovery          []Instruction
++	Seal              *Expression
++	Invisible         bool
++	Ephemeral         bool
++	Kind              InstructionKind
++	Name              string
++	Type              string
++	Expression        *Expression
++	Arguments         []*Expression
++	Context           []ContextReference
++	Capture           string
++	Branches          []Branch
++	Body              []Instruction
++	Span              Span
+ }
+ 
+ // A nil Condition identifies a final OTHERWISE branch.
+diff --git a/canonical/grammar.ebnf b/canonical/grammar.ebnf
+index 997f103..b979af1 100644
+--- a/canonical/grammar.ebnf
++++ b/canonical/grammar.ebnf
+@@ -106,8 +106,11 @@ invocation =
+     [ soft_lines, argument_clause ],
+     [ soft_lines, seal_clause ],
+     [ soft_lines, context_argument_clause ],
++    [ soft_lines, renewal_clause ],
+     [ soft_lines, result_clause ] ;
+ 
++renewal_clause = "RENEWING", soft_lines, "OBSERVATIONS" ;
++
+ argument_clause =
+     "WITH", soft_lines, argument,
+     { ",", soft_lines, argument } ;
+diff --git a/canonical/parser.go b/canonical/parser.go
+index b54c8fb..1fee310 100644
+--- a/canonical/parser.go
++++ b/canonical/parser.go
+@@ -796,6 +796,20 @@ func (p *structuralParser) invocation() Instruction {
+ 		}
+ 	}
+ 
++	saved := p.index
++	p.skipLines()
++	// Contextual words remain identifiers everywhere else.
++	if p.at(Identifier) && strings.EqualFold(p.current().Value, "RENEWING") {
++		p.take()
++		p.skipLines()
++		if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "OBSERVATIONS") {
++			p.fail(ExpectedToken, "expected OBSERVATIONS after RENEWING")
++		}
++		p.take()
++		result.RenewObservations = true
++	} else {
++		p.index = saved
++	}
+ 	if p.optionalWord("TO") {
+ 		p.expectWord("YIELD")
+ 		p.expectWord("SIGIL")
+diff --git a/canonical/renewal.go b/canonical/renewal.go
+new file mode 100644
+index 0000000..7f5a1fc
+--- /dev/null
++++ b/canonical/renewal.go
+@@ -0,0 +1,348 @@
++package canonical
++
++import (
++	"math/big"
++	"slices"
++)
++
++// HasRenewal detects the explicit clause even in unreachable syntax. The
++// existing named-WORK and streaming routes must not silently discard it.
++func HasRenewal(m *Manuscript) bool {
++	for _, w := range m.Works {
++		if renewalIn(w.Body) {
++			return true
++		}
++	}
++	return false
++}
++func renewalIn(body []Instruction) bool {
++	for _, i := range body {
++		if i.RenewObservations || renewalIn(i.Body) || renewalIn(i.Recovery) {
++			return true
++		}
++		for _, b := range i.Branches {
++			if renewalIn(b.Body) {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++const RenewalMaxLiteralText = 4096
++
++func renewalObservation(x *Expression) bool {
++	return x != nil && x.Kind == ObservationExpression && x.Value == "memory.available"
++}
++func renewalPlain(w *Undertaking) bool {
++	if w == nil || w.Sealed || w.BroadContext || len(w.Context) != 0 || len(w.RequiredContext) != 0 || w.ReturnType != "" {
++		return false
++	}
++	for _, p := range w.Parameters {
++		if p.ToAlter || p.Type != "INTEGER" {
++			return false
++		}
++	}
++	return true
++}
++func renewalOrdinary(i Instruction) bool {
++	return !i.Invisible && !i.Ephemeral && i.Seal == nil && !i.BroadContext && len(i.Context) == 0 && i.Capture == ""
++}
++
++type renewalBindings map[string]uint8
++
++const (
++	renewalIndependent uint8 = iota + 1
++	renewalObserved
++	renewalRetired
++)
++
++func copyRenewalBindings(b renewalBindings) renewalBindings {
++	n := make(renewalBindings, len(b))
++	for k, v := range b {
++		n[k] = v
++	}
++	return n
++}
++
++// All bindings in this restricted profile are ordinary INTEGER. A static
++// retired marker is never repaired by equal payload, mutation or a new read.
++func renewalRef(x *Expression, b renewalBindings) bool {
++	return x != nil && x.Kind == ReferenceExpression && b[x.Value] != 0 && b[x.Value] != renewalRetired
++}
++func renewalIntAtom(x *Expression, b renewalBindings) bool {
++	return x != nil && (x.Kind == IntegerExpression || renewalRef(x, b))
++}
++func renewalLiteralInteger(x *Expression) (*big.Int, bool) {
++	if x == nil {
++		return nil, false
++	}
++	if x.Kind == IntegerExpression {
++		return new(big.Int).SetString(x.Value, 10)
++	}
++	if x.Kind == UnaryExpression && x.Operator == OpNegate && x.Right != nil && x.Right.Kind == IntegerExpression {
++		z, ok := new(big.Int).SetString(x.Right.Value, 10)
++		if ok {
++			z.Neg(z)
++		}
++		return z, ok
++	}
++	return nil, false
++}
++
++// Fully typed INTEGER totality over the complete supported signed domain.
++// Exact quotient by a nonzero literal cannot increase magnitude. In contrast,
++// arbitrary addition, multiplication and variable division can fail.
++func renewalTotalInt(x *Expression, b renewalBindings) bool {
++	if renewalIntAtom(x, b) {
++		return true
++	}
++	if _, ok := renewalLiteralInteger(x); ok {
++		return true
++	}
++	if x == nil || x.Kind != BinaryExpression || !renewalIntAtom(x.Left, b) {
++		return false
++	}
++	if n, ok := renewalLiteralInteger(x.Right); ok {
++		return (x.Operator == OpAdd && n.Sign() == 0) || (x.Operator == OpDivide && n.Sign() != 0)
++	}
++	return x.Operator == OpSubtract && renewalRef(x.Left, b) && renewalRef(x.Right, b) && x.Left.Value == x.Right.Value
++}
++func renewalDisplay(x *Expression, b renewalBindings) bool {
++	if x == nil {
++		return false
++	}
++	if renewalTotalInt(x, b) {
++		return true
++	}
++	if x.Kind == TextExpression {
++		return len(x.Value) <= RenewalMaxLiteralText
++	}
++	if x.Kind == TextRealizationExpression {
++		return renewalTotalInt(x.Right, b)
++	}
++	if x.Kind == BinaryExpression && x.Operator == OpAdd {
++		literal := func(y *Expression) bool {
++			return y != nil && y.Kind == TextExpression && len(y.Value) <= RenewalMaxLiteralText
++		}
++		rendering := func(y *Expression) bool {
++			return y != nil && y.Kind == TextRealizationExpression && renewalTotalInt(y.Right, b)
++		}
++		return (literal(x.Left) && rendering(x.Right)) || (rendering(x.Left) && literal(x.Right))
++	}
++	return false
++}
++func renewalComparison(x *Expression, b renewalBindings) bool {
++	if x == nil || x.Kind != BinaryExpression {
++		return false
++	}
++	switch x.Operator {
++	case OpEqual, OpNotEqual, OpGreater, OpGreaterEqual, OpLess, OpLessEqual:
++		return renewalIntAtom(x.Left, b) && renewalIntAtom(x.Right, b)
++	}
++	return false
++}
++func renewalCost(x *Expression) int {
++	if x == nil {
++		return 0
++	}
++	return 1 + renewalCost(x.Left) + renewalCost(x.Right)
++}
++func renewalDep(x *Expression, b renewalBindings) bool {
++	if x == nil {
++		return false
++	}
++	return x.Kind == ObservationExpression || (x.Kind == ReferenceExpression && b[x.Value] != renewalIndependent) || renewalDep(x.Left, b) || renewalDep(x.Right, b)
++}
++func renewalIndependentInt(x *Expression, b renewalBindings) bool {
++	if x == nil || renewalDep(x, b) {
++		return false
++	}
++	if renewalIntAtom(x, b) {
++		return true
++	}
++	if x.Kind == UnaryExpression && x.Operator == OpNegate {
++		return renewalIndependentInt(x.Right, b)
++	}
++	if x.Kind != BinaryExpression {
++		return false
++	}
++	switch x.Operator {
++	case OpAdd, OpSubtract, OpMultiply, OpDivide, OpRemainder:
++		return renewalIndependentInt(x.Left, b) && renewalIndependentInt(x.Right, b)
++	}
++	return false
++}
++
++func (v *semanticValidator) renewalReject(span Span, msg string) {
++	v.fail(InvalidSemanticNode, span, "renewal preview: "+msg)
++}
++func (v *semanticValidator) renewalRefs(x *Expression, b renewalBindings) {
++	if x == nil {
++		return
++	}
++	if x.Kind == ReferenceExpression && b[x.Value] == renewalRetired {
++		v.renewalReject(x.Span, "retired observation SIGIL cannot be used after renewal")
++	}
++	v.renewalRefs(x.Left, b)
++	v.renewalRefs(x.Right, b)
++}
++
++// A branch must consist solely of total display instructions. Exact per-action
++// charges are matched, not merely total cost, so remaining budget cannot
++// select a different continuation after an otherwise equal branch.
++func (v *semanticValidator) renewalBranch(body []Instruction, b renewalBindings) []int {
++	costs := []int{}
++	for _, i := range body {
++		v.renewalRefs(i.Expression, b)
++		if !renewalOrdinary(i) || i.Kind != Communication || !renewalDisplay(i.Expression, b) {
++			v.renewalReject(i.Span, "decision branches require only total simulated SAY actions")
++		}
++		costs = append(costs, 1+renewalCost(i.Expression))
++	}
++	return costs
++}
++func (v *semanticValidator) renewalTarget(w *Undertaking, span Span) {
++	if !renewalPlain(w) || len(w.Body) == 0 {
++		v.renewalReject(span, "target requires an ordinary void WORK")
++	}
++	initial := w.Body[0]
++	if !renewalOrdinary(initial) || initial.Kind != Establishment || !renewalObservation(initial.Expression) {
++		v.renewalReject(span, "target must begin with ordinary OBSERVE memory.available")
++	}
++	b := renewalBindings{}
++	for _, p := range w.Parameters {
++		b[p.Name] = renewalIndependent
++	}
++	b[initial.Name] = renewalObserved
++	// No target state escapes. Remaining instructions have fixed successful
++	// accounting and no payload-dependent failure except governed host gates.
++	for _, i := range w.Body[1:] {
++		if !renewalOrdinary(i) {
++			v.renewalReject(i.Span, "protected, contextual or lifetime effects excluded")
++		}
++		switch i.Kind {
++		case Establishment:
++			if !renewalTotalInt(i.Expression, b) {
++				v.renewalReject(i.Span, "target binding must be a proven-total INTEGER expression")
++			}
++			if renewalDep(i.Expression, b) {
++				b[i.Name] = renewalObserved
++			} else {
++				b[i.Name] = renewalIndependent
++			}
++		case Communication:
++			if !renewalDisplay(i.Expression, b) {
++				v.renewalReject(i.Span, "target SAY must be proven total")
++			}
++		case Conditional:
++			if len(i.Branches) != 2 || i.Branches[1].Condition != nil || !renewalComparison(i.Branches[0].Condition, b) {
++				v.renewalReject(i.Span, "target decision requires one total INTEGER comparison and OTHERWISE")
++			}
++			l := v.renewalBranch(i.Branches[0].Body, b)
++			r := v.renewalBranch(i.Branches[1].Body, b)
++			if !slices.Equal(l, r) {
++				v.renewalReject(i.Span, "decision branches require equal per-action logical charges and count")
++			}
++		default:
++			v.renewalReject(i.Span, "target operation not in qualified total subset")
++		}
++	}
++}
++func (v *semanticValidator) renewalMain(body []Instruction, b renewalBindings, loop bool, acquired *bool, targets map[string]bool) {
++	for _, i := range body {
++		if !renewalOrdinary(i) {
++			v.renewalReject(i.Span, "protected, contextual, captured or lifetime effects excluded")
++		}
++		v.renewalRefs(i.Expression, b)
++		switch i.Kind {
++		case Establishment:
++			if loop {
++				v.renewalReject(i.Span, "loop-local establishment excluded")
++			}
++			if renewalObservation(i.Expression) {
++				if *acquired {
++					v.renewalReject(i.Span, "MAIN permits one initial observation")
++				}
++				*acquired = true
++				b[i.Name] = renewalObserved
++			} else if renewalTotalInt(i.Expression, b) || renewalIndependentInt(i.Expression, b) {
++				if renewalDep(i.Expression, b) {
++					b[i.Name] = renewalObserved
++				} else {
++					b[i.Name] = renewalIndependent
++				}
++			} else {
++				v.renewalReject(i.Span, "binding must be ordinary INTEGER; observation-dependent expression must be total")
++			}
++		case Mutation:
++			if b[i.Name] == renewalRetired {
++				v.renewalReject(i.Span, "retired observation SIGIL cannot be mutated")
++			}
++			if b[i.Name] != renewalIndependent || !renewalIndependentInt(i.Expression, b) {
++				v.renewalReject(i.Span, "only independent INTEGER mutation in MAIN")
++			}
++		case Communication:
++			if !renewalDisplay(i.Expression, b) {
++				v.renewalReject(i.Span, "MAIN SAY must be proven total")
++			}
++		case Suspension:
++			if !renewalIndependentInt(i.Expression, b) {
++				v.renewalReject(i.Span, "AWAIT requires observation-independent INTEGER duration")
++			}
++		case Invocation:
++			if !*acquired {
++				v.renewalReject(i.Span, "initial observation required before invocation")
++			}
++			for _, a := range i.Arguments {
++				v.renewalRefs(a, b)
++				if !renewalIndependentInt(a, b) {
++					v.renewalReject(a.Span, "invocation argument must be independent INTEGER")
++				}
++			}
++			if !targets[i.Name] {
++				v.renewalTarget(v.works[i.Name], i.Span)
++				targets[i.Name] = true
++			}
++			if i.RenewObservations {
++				for k, d := range b {
++					if d == renewalObserved {
++						b[k] = renewalRetired
++					}
++				}
++			}
++		case Iteration:
++			if loop || !renewalComparison(i.Expression, b) || renewalDep(i.Expression, b) {
++				v.renewalReject(i.Span, "loop requires independent comparison; nested loops excluded")
++			}
++			n := copyRenewalBindings(b)
++			a := *acquired
++			v.renewalMain(i.Body, n, true, &a, targets)
++			// A loop may execute zero or many times. A retirement on any
++			// iteration forbids use after the loop and on the next iteration.
++			for k, d := range n {
++				if d == renewalRetired {
++					b[k] = renewalRetired
++				}
++			}
++			n = copyRenewalBindings(b)
++			a = *acquired
++			v.renewalMain(i.Body, n, true, &a, targets)
++		default:
++			v.renewalReject(i.Span, "MAIN operation outside bounded renewal profile")
++		}
++	}
++}
++func (v *semanticValidator) validateRenewalProfile(m *Manuscript) {
++	if !HasRenewal(m) {
++		return
++	}
++	targets := map[string]bool{}
++	for _, w := range m.Works {
++		if w.Name != "MAIN" && renewalIn(w.Body) {
++			v.renewalReject(w.Span, "explicit renewal is allowed only directly in MAIN and its bounded loop")
++		}
++	}
++	a := false
++	v.renewalMain(v.works["MAIN"].Body, renewalBindings{}, false, &a, targets)
++}
+diff --git a/canonical/validate.go b/canonical/validate.go
+index aef8536..978de5c 100644
+--- a/canonical/validate.go
++++ b/canonical/validate.go
+@@ -117,6 +117,7 @@ func Check(source, name string) (
+ 	}()
+ 
+ 	validator.manuscript(manuscript)
++	validator.validateRenewalProfile(manuscript)
+ 
+ 	return manuscript, nil
+ }
+diff --git a/cli/main.go b/cli/main.go
+index 61222f5..df61d82 100644
+--- a/cli/main.go
++++ b/cli/main.go
+@@ -54,6 +54,8 @@ func main() {
+ 		os.Exit(runicNestedCLI(args, os.Stdout, os.Stderr))
+ 	case "runic":
+ 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
++	case "renewal-preview":
++		os.Exit(renewalPreviewCLI(args, os.Stdout, os.Stderr))
+ 	case "stream":
+ 		os.Exit(streamCLI(args, os.Stdin, os.Stdout, os.Stderr))
+ 	case "run":
+diff --git a/cli/renewal_preview.go b/cli/renewal_preview.go
+new file mode 100644
+index 0000000..167ab62
+--- /dev/null
++++ b/cli/renewal_preview.go
+@@ -0,0 +1,48 @@
++package main
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
++	"io"
++	"os"
++	"os/signal"
++	"syscall"
++)
++
++func renewalPreviewCLI(args []string, stdout, stderr io.Writer) int {
++	if len(args) != 1 || args[0] == "-h" || args[0] == "--help" {
++		if len(args) == 1 {
++			fmt.Fprintln(stdout, "usage: sic renewal-preview <manuscript.sic> (historical simulated actions only)")
++			return 0
++		}
++		fmt.Fprintln(stderr, "usage: sic renewal-preview <manuscript.sic>")
++		return 1
++	}
++	f, err := streamRegular(args[0])
++	if err != nil {
++		fmt.Fprintln(stderr, "[SIC] renewal preview:", err)
++		return 1
++	}
++	defer f.Close()
++	data, err := io.ReadAll(io.LimitReader(f, compiler.StreamMaxSourceBytes+1))
++	if err != nil || len(data) > compiler.StreamMaxSourceBytes {
++		fmt.Fprintln(stderr, "[SIC] renewal preview: invalid manuscript size/read")
++		return 1
++	}
++	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
++	defer stop()
++	report, err := compiler.ExecuteRenewalPreview(ctx, string(data), args[0])
++	// The report includes already accepted historical simulations even on
++	// refusal. This is not a fresh publication or a command to act.
++	if werr := json.NewEncoder(stdout).Encode(report); werr != nil {
++		fmt.Fprintln(stderr, "[SIC] historical report write:", werr)
++		return 1
++	}
++	if err != nil {
++		fmt.Fprintln(stderr, "[SIC] renewal preview:", err)
++		return runExitStatus(err)
++	}
++	return 0
++}
+diff --git a/compiler/canonical_bridge.go b/compiler/canonical_bridge.go
+index 2370979..1d908f8 100644
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -235,6 +235,10 @@ func executeCanonicalWithOwner(
+ 		return err
+ 	}
+ 
++	if canonical.HasRenewal(manuscript) {
++		return fmt.Errorf("renewal manuscript requires explicit renewal-preview; no ordinary execution")
++	}
++
+ 	if output == nil {
+ 		return fmt.Errorf("canonical output writer is required")
+ 	}
+diff --git a/compiler/canonical_stream.go b/compiler/canonical_stream.go
+index f877730..21981b9 100644
+--- a/compiler/canonical_stream.go
++++ b/compiler/canonical_stream.go
+@@ -56,6 +56,9 @@ func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Re
+ 	if err != nil {
+ 		return stats, err
+ 	}
++	if canonical.HasRenewal(m) {
++		return stats, fmt.Errorf("renewal manuscript is excluded from stream")
++	}
+ 	works, err := streamAdmit(m)
+ 	if err != nil {
+ 		return stats, err
+diff --git a/compiler/cov2b_records.go b/compiler/cov2b_records.go
+index aaa7bf5..2a40373 100644
+--- a/compiler/cov2b_records.go
++++ b/compiler/cov2b_records.go
+@@ -118,6 +118,9 @@ func cov2bProduce(src, file, name string) (cov2bBundle, error) {
+ 	if e != nil {
+ 		return cov2bBundle{}, e
+ 	}
++	if canonical.HasRenewal(m) {
++		return cov2bBundle{}, cov2bBad("renewal manuscript")
++	}
+ 	if len(src) > cov2MaxSource {
+ 		return cov2bBundle{}, cov2bBad("source bounds")
+ 	}
+@@ -286,6 +289,9 @@ func cov2bAdmit(src, file, name string, submitted cov2bBundle) (cov2bBundle, err
+ 	if e != nil {
+ 		return cov2bBundle{}, e
+ 	}
++	if canonical.HasRenewal(m) {
++		return cov2bBundle{}, cov2bBad("renewal manuscript")
++	}
+ 	if len(src) > cov2MaxSource {
+ 		return cov2bBundle{}, cov2bBad("source bounds")
+ 	}
+diff --git a/compiler/queued_publication.go b/compiler/queued_publication.go
+index 505e59c..2497963 100644
+--- a/compiler/queued_publication.go
++++ b/compiler/queued_publication.go
+@@ -17,6 +17,10 @@ type queuedPublication struct {
+ }
+ 
+ func (e *canonicalExecutor) publicationWriter(span canonical.Span, value sicValue) io.Writer {
++	if w, ok := e.output.(renewalWriter); ok {
++		w.span, w.value = span, value
++		return w
++	}
+ 	w, ok := e.output.(*canonicalSynchronizedWriter)
+ 	if !ok {
+ 		return e.output
+diff --git a/compiler/renewal_preview.go b/compiler/renewal_preview.go
+new file mode 100644
+index 0000000..9eb4568
+--- /dev/null
++++ b/compiler/renewal_preview.go
+@@ -0,0 +1,268 @@
++package compiler
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"strings"
++	"time"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++)
++
++const RenewalMaxEvents = 1024
++const renewalMaxEventBytes = canonical.RenewalMaxLiteralText + sicIntegerMaxDecimalDigits + 2
++
++// RenewalEvent is a historical acceptance record, never a live capability.
++// No external action or callback is invoked during admission or acceptance.
++type RenewalEvent struct {
++	Generation uint64     `json:"generation"`
++	Text       string     `json:"text"`
++	Accepted   time.Time  `json:"accepted"`
++	Deadline   *time.Time `json:"deadline"`
++}
++type RenewalReport struct {
++	Kind        string         `json:"kind"`
++	Steps       int            `json:"steps"`
++	Generations uint64         `json:"generations"`
++	Events      []RenewalEvent `json:"events"`
++}
++
++// ExecuteRenewalPreview explicitly grants the existing platform memory
++// observation authority for a bounded historical simulation. It never calls
++// an application writer or gives the returned report live action authority.
++func ExecuteRenewalPreview(ctx context.Context, source, name string) (RenewalReport, error) {
++	return executeRenewalPreview(ctx, source, name, observationAuthorization{provider: observationProvider{filesystem: os.DirFS("/")}, provenance: "MEASURED", maximumAge: observationMaximumAge}, canonicalMaxSteps, nil)
++}
++
++type renewalExecution struct {
++	base   context.Context
++	auth   observationAuthorization
++	e      *canonicalExecutor
++	frame  *canonicalFrame
++	report RenewalReport
++	// Fixture-only interference at the final simulated-action boundary.
++	beforeAccept func(uint64)
++}
++type renewalWriter struct {
++	s     *renewalExecution
++	span  canonical.Span
++	value sicValue
++}
++
++func (w renewalWriter) Write(p []byte) (int, error) {
++	w.s.e.checkValueObservationPublication(w.span, w.value)
++	w.s.accept(string(p), true, w.span)
++	return len(p), nil
++}
++func (s *renewalExecution) accept(text string, dependent bool, span canonical.Span) {
++	e := s.e
++	if len(s.report.Events) >= RenewalMaxEvents || len(text) > renewalMaxEventBytes {
++		e.fail("C1-R001", span, fmt.Errorf("renewal historical report capacity exceeded"))
++	}
++	if s.beforeAccept != nil {
++		s.beforeAccept(s.report.Generations)
++	}
++	e.checkLifetime(span)
++	var deadline *time.Time
++	if dependent {
++		if err := observationPublicationError(e.lifetime.ctx); err != nil {
++			e.fail("C1-R020", span, err)
++		}
++		if e.observation == nil || e.observation.expires.IsZero() {
++			e.fail("C1-R020", span, fmt.Errorf("missing observation deadline"))
++		}
++		d := e.observation.expires
++		deadline = &d
++	}
++	// No lock contention or callback after this final check. The report is
++	// private, one owner, preallocated; commit is appending the accepted event.
++	now := time.Now()
++	if dependent {
++		if err := e.observation.freshnessAt(now); err != nil {
++			e.fail("C1-R020", span, err)
++		}
++	}
++	e.checkLifetime(span)
++	s.report.Events = append(s.report.Events, RenewalEvent{s.report.Generations, strings.TrimSuffix(text, "\n"), now, deadline})
++}
++func (s *renewalExecution) scopeValid() bool {
++	q := activeObservationScope(s.e.lifetime.ctx)
++	if q == nil {
++		return false
++	}
++	q.mu.Lock()
++	defer q.mu.Unlock()
++	if q.authorization != &s.auth || !q.attempted || q.acquired != observationMemoryDependency || q.observation == nil || q.generation != s.report.Generations {
++		return false
++	}
++	if q.failure != nil && q.failure != errObservationStale {
++		return false
++	}
++	o := q.observation
++	start, end := o.snapshot.started, o.snapshot.completed
++	return o.memoryFailure == nil && !start.IsZero() && !end.IsZero() && !end.Before(start) && !end.After(start.Add(s.auth.maximumAge))
++}
++func (s *renewalExecution) newScope() {
++	// Always derive directly from the original lifetime, never the retired
++	// context. Thus context-chain length is independent of generations.
++	e := s.e
++	e.lifetime = newExecutionLifetime(withObservationScope(s.base, &s.auth))
++	s.report.Generations++
++	activeObservationScope(e.lifetime.ctx).generation = s.report.Generations
++}
++func renewalOrdinaryValue(a canonicalArgument) bool {
++	return !a.tainted && a.value.kind == valueInteger && a.value.observation == nil
++}
++func (s *renewalExecution) invoke(i canonical.Instruction) {
++	e := s.e
++	e.checkLifetime(i.Span)
++	if !s.scopeValid() || e.controlObservation != nil || e.reachabilityObservation != nil {
++		e.fail("C1-R020", i.Span, fmt.Errorf("renewal invocation requires accepted prior observation and independent continuation"))
++	}
++	e.charge(canonicalInstructionCharge, i.Span)
++	args := make([]canonicalArgument, 0, len(i.Arguments))
++	for _, a := range i.Arguments {
++		value := e.evaluateOutcome(a, s.frame)
++		if !renewalOrdinaryValue(value) {
++			e.fail("C1-R020", a.Span, fmt.Errorf("renewal invocation requires independent ordinary INTEGER arguments"))
++		}
++		args = append(args, value)
++	}
++	if e.controlObservation != nil || e.reachabilityObservation != nil {
++		e.fail("C1-R020", i.Span, fmt.Errorf("dependent invocation continuation"))
++	}
++	if i.RenewObservations {
++		e.checkLifetime(i.Span)
++		// Drop only observed entries from the private root frame. CHECK
++		// has retired the names permanently; no independent entry changes.
++		snapshot := snapshotSigilEntries(s.frame.sigils)
++		for name, entry := range snapshot.entries {
++			if entry.canonical == nil || entry.canonical.kind != valueInteger || isInvisibleSigil(snapshot, name) {
++				e.fail("C1-R020", i.Span, fmt.Errorf("unexpected binding in renewal frame"))
++			}
++			if entry.canonical.observation != nil {
++				deleteSigilEntry(s.frame.sigils, name)
++			}
++		}
++		// Retired scope is immutable and no chain/list retains its payload.
++		e.observation = nil
++		e.expressionObservation = nil
++		s.newScope()
++	}
++	// Canonical invocation owns its local frame and accounting. The checked
++	// renewal profile proves exact balanced action-prefix accounting and
++	// total data operations; the admitted target cannot return or mutate
++	// caller state. The ordinary site still observes the existing scope.
++	beforeControl, beforeReach := e.controlObservation, e.reachabilityObservation
++	result := e.invokeWithContext(e.works[i.Name], args, i.Span, s.frame, nil, false)
++	e.checkLifetime(i.Span)
++	if result.returned || !s.scopeValid() {
++		e.fail("C1-R020", i.Span, fmt.Errorf("renewal target did not complete an accepted observation"))
++	}
++	// Discharge only successful target-local control/reachability; restore
++	// the exact predecessor marks, never the historical action records.
++	e.controlObservation, e.reachabilityObservation = beforeControl, beforeReach
++}
++func (s *renewalExecution) passage(body []canonical.Instruction) {
++	e := s.e
++	for _, i := range body {
++		switch i.Kind {
++		case canonical.Invocation:
++			s.invoke(i)
++		case canonical.Iteration:
++			e.charge(canonicalInstructionCharge, i.Span)
++			for {
++				e.tick(i.Span)
++				outcome := e.evaluateCanonicalControl(i.Expression, s.frame, i.Span)
++				if outcome.value.observation != nil || e.reachabilityObservation != nil || e.controlObservation != nil {
++					e.fail("C1-R020", i.Span, fmt.Errorf("renewal loop requires independent continuation"))
++				}
++				if !e.boolean(outcome.value, i.Span) {
++					break
++				}
++				s.passage(i.Body)
++			}
++		case canonical.Communication:
++			before := e.reachabilityObservation
++			e.charge(canonicalInstructionCharge, i.Span)
++			a := e.evaluateOutcome(i.Expression, s.frame)
++			if a.tainted {
++				e.fail("C1-R021", i.Span, fmt.Errorf("protected simulated action denied"))
++			}
++			text, err := a.value.render()
++			if err != nil {
++				e.fail("C1-R003", i.Span, err)
++			}
++			dep := e.valuePublicationDependency(a.value) != nil
++			if dep {
++				e.checkValueObservationPublication(i.Span, a.value)
++			}
++			// Independent root SAY does not consume stale information. If
++			// a prior unresolved consequence existed, dep would be true.
++			s.accept(text+"\n", dep, i.Span)
++			e.reachabilityObservation = before // proved total display only
++		case canonical.Establishment:
++			before := e.reachabilityObservation
++			if e.instruction(i, s.frame).returned {
++				panic("invalid renewal establishment")
++			}
++			// Static profile proves every observed expression here total,
++			// while independent arithmetic has no observation dependency.
++			e.reachabilityObservation = before
++		case canonical.Mutation, canonical.Suspension:
++			if e.instruction(i, s.frame).returned {
++				panic("invalid renewal instruction")
++			}
++			if e.reachabilityObservation != nil || e.controlObservation != nil {
++				e.fail("C1-R020", i.Span, fmt.Errorf("independent continuation required"))
++			}
++		default:
++			panic("unexpected unadmitted renewal instruction")
++		}
++	}
++}
++func executeRenewalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) (report RenewalReport, err error) {
++	report = RenewalReport{Kind: "historical-simulated-actions", Events: []RenewalEvent{}}
++	if ctx == nil {
++		ctx = context.Background()
++	}
++	if err = ctx.Err(); err != nil {
++		return
++	}
++	if len(source) > StreamMaxSourceBytes || limit < 0 || limit > canonicalMaxSteps || auth.provider.filesystem == nil || auth.maximumAge <= 0 || (auth.provenance != "MEASURED" && auth.provenance != "SIMULATED") {
++		return report, fmt.Errorf("invalid renewal preview input or authority")
++	}
++	m, err := canonical.Check(source, name)
++	if err != nil {
++		return report, err
++	}
++	if !canonical.HasRenewal(m) {
++		return report, fmt.Errorf("explicit RENEWING OBSERVATIONS clause required")
++	}
++	e := &canonicalExecutor{ownsCheckedTree: true, boundedSteps: true, stepAllowance: limit, name: name, works: map[string]*canonical.Undertaking{}, calls: 1, output: io.Discard}
++	for j := range m.Works {
++		w := &m.Works[j]
++		e.works[w.Name] = w
++	}
++	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook}
++	s.report.Events = make([]RenewalEvent, 0, RenewalMaxEvents)
++	e.output = renewalWriter{s: s}
++	defer func() {
++		s.report.Steps = e.steps
++		report = s.report
++		if p := recover(); p != nil {
++			if a, ok := p.(canonicalAbort); ok {
++				err = a.err
++				return
++			}
++			panic(p)
++		}
++	}()
++	s.newScope()
++	main := e.works["MAIN"]
++	e.tick(main.Span)
++	s.passage(main.Body)
++	return s.report, ctx.Err()
++}
+diff --git a/compiler/renewal_preview_test.go b/compiler/renewal_preview_test.go
+new file mode 100644
+index 0000000..151e0fe
+--- /dev/null
++++ b/compiler/renewal_preview_test.go
+@@ -0,0 +1,427 @@
++package compiler
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++	"io/fs"
++	"math/big"
++	"strings"
++	"sync"
++	"testing"
++	"testing/fstest"
++	"time"
++)
++
++const renewalMonitorBody = `
++WORK Assess WITH SIGIL threshold AS INTEGER:
++ SIGIL available BE OBSERVE "memory.available"
++ SAY: "free memory (kB): " + TEXT(available)
++ DISCERN available IS GREATER THAN threshold:
++   SAY: "START"
++ OTHERWISE:
++   SAY: "WAIT"
++ CEASE DISCERN
++CEASE WORK.
++WORK MAIN:
++ SIGIL threshold BE 300000
++ SIGIL free BE OBSERVE "memory.available"
++ SAY: "free memory (kB): " + TEXT(free)
++ SIGIL cycles BE 0
++ REPEAT WHILE cycles IS LESS THAN 3:
++    AWAIT 0 MILLISECONDS
++    SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS
++    cycles BECOMES cycles + 1
++ CEASE REPEAT
++ SAY: "DONE"
++CEASE WORK.
++`
++
++type renewalFixtureFS struct {
++	readings []int
++	reads    int
++	failAt   int
++	cancel   func()
++}
++
++func (f *renewalFixtureFS) Open(name string) (fs.File, error) {
++	if name != "proc/meminfo" {
++		return nil, fs.ErrNotExist
++	}
++	f.reads++
++	if f.cancel != nil {
++		f.cancel()
++	}
++	if f.reads == f.failAt || f.reads > len(f.readings) {
++		return nil, fs.ErrNotExist
++	}
++	m := fstest.MapFS{"proc/meminfo": {Data: []byte(fmt.Sprintf("MemTotal: 10000000 kB\nMemAvailable: %d kB\n", f.readings[f.reads-1]))}}
++	return m.Open(name)
++}
++func renewalFixture(ctx context.Context, source string, readings []int, age time.Duration, limit int, hook func(uint64)) (RenewalReport, *renewalFixtureFS, error) {
++	f := &renewalFixtureFS{readings: readings}
++	r, e := executeRenewalPreview(ctx, source, "fresh7.sic", observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: age}, limit, hook)
++	return r, f, e
++}
++func codeForRenewal(e error) string {
++	if e == nil {
++		return "success"
++	}
++	var r *CanonicalRuntimeError
++	if errors.As(e, &r) {
++		return r.Code
++	}
++	var d *canonical.Diagnostic
++	if errors.As(e, &d) {
++		return string(d.Code)
++	}
++	return e.Error()
++}
++func TestFRESH7Budget(t *testing.T) {
++	source := canonicalTestHeader + renewalMonitorBody
++	readPoints := []int{5, 24, 50, 76}
++	eventPoints := []int{10, 29, 35, 55, 61, 81, 87, 97}
++	generationPoints := []int{0, 21, 47, 73}
++	for limit := 0; limit <= 97; limit++ {
++		r, f, e := renewalFixture(context.Background(), source, []int{100000, 900000, 100000, 800000}, 5*time.Second, limit, nil)
++		wantReads, wantEvents, wantGens := 0, 0, 0
++		for _, p := range readPoints {
++			if limit >= p {
++				wantReads++
++			}
++		}
++		for _, p := range eventPoints {
++			if limit >= p {
++				wantEvents++
++			}
++		}
++		for _, p := range generationPoints {
++			if limit >= p {
++				wantGens++
++			}
++		}
++		wantCode := "C1-R001"
++		if limit == 97 {
++			wantCode = "success"
++		}
++		if r.Steps != limit || f.reads != wantReads || len(r.Events) != wantEvents || int(r.Generations) != wantGens || codeForRenewal(e) != wantCode {
++			t.Fatalf("limit %d steps=%d reads=%d events=%d generations=%d code=%s, want reads%d events%d gens%d code%s", limit, r.Steps, f.reads, len(r.Events), r.Generations, codeForRenewal(e), wantReads, wantEvents, wantGens, wantCode)
++		}
++		t.Logf("FRESH7_BUDGET limit=%d steps=%d reads=%d events=%d generations=%d code=%s", limit, r.Steps, f.reads, len(r.Events), r.Generations, codeForRenewal(e))
++	}
++}
++func TestFRESH7Pairs(t *testing.T) {
++	source := canonicalTestHeader + renewalMonitorBody
++	count := 0
++	readings := []int{1, 299999, 300000, 300001, 900000}
++	for replaced := 0; replaced < 3; replaced++ {
++		for _, a := range readings {
++			for _, b := range readings {
++				old := []int{100000, 400000, 200000, 800000}
++				next := append([]int(nil), old...)
++				old[replaced], next[replaced] = a, b
++				l, lf, le := renewalFixture(context.Background(), source, old, 5*time.Second, canonicalMaxSteps, nil)
++				r, rf, re := renewalFixture(context.Background(), source, next, 5*time.Second, canonicalMaxSteps, nil)
++				if le != nil || re != nil || lf.reads != 4 || rf.reads != 4 || l.Steps != r.Steps || l.Steps != 97 || len(l.Events) != 8 || len(r.Events) != 8 {
++					t.Fatalf("bad pair %v %v %+v %+v", le, re, l, r)
++				}
++				for j, a := range l.Events {
++					b := r.Events[j]
++					if a.Generation != b.Generation {
++						t.Fatal("generation")
++					}
++					if a.Generation > uint64(replaced+1) && a.Text != b.Text {
++						t.Fatalf("retired value affected later action: %v %v", a, b)
++					}
++					if (j == 7) != (a.Deadline == nil) || (j == 7) != (b.Deadline == nil) {
++						t.Fatal("deadline")
++					}
++					if a.Deadline != nil && !a.Accepted.Before(*a.Deadline) {
++						t.Fatal("late action")
++					}
++				}
++				count++
++			}
++		}
++	}
++	t.Logf("FRESH7_PAIRS %d", count)
++}
++func TestFRESH7StaticAdmission(t *testing.T) {
++	base := canonicalTestHeader + renewalMonitorBody
++	cases := []struct{ name, old, new, msg string }{
++		{"unequal", "SAY: \"WAIT\"", "SAY: \"WAIT\"\n SAY: \"EXTRA\"", "equal per-action"},
++		{"unequal-cost", "SAY: \"WAIT\"", "SAY: TEXT(available)", "equal per-action"},
++		{"dependent-failure", "SAY: \"WAIT\"", "SAY: 1 / available", "total simulated"},
++		{"dependent-overflow", "SAY: \"WAIT\"", "SAY: available + 1", "total simulated"},
++		{"retired-after", "SAY: \"DONE\"", "SAY: free", "retired observation"},
++		{"retired-loop", "AWAIT 0 MILLISECONDS", "SAY: free\n AWAIT 0 MILLISECONDS", "retired observation"},
++		{"retired-alias", "SIGIL cycles BE 0", "SIGIL alias BE free\n SIGIL cycles BE 0", "retired observation"},
++		{"dependent-duration", "AWAIT 0 MILLISECONDS", "AWAIT free MILLISECONDS", "independent"},
++		{"dependent-guard", "cycles IS LESS THAN 3", "free IS LESS THAN 3", "independent"},
++		{"dependent-arg", "WITH SIGIL threshold RENEWING", "WITH SIGIL free RENEWING", "independent"},
++		{"protected", "SIGIL free BE OBSERVE", "INVISIBLE SIGIL free BE OBSERVE", "protected"},
++		{"mutation", "cycles BECOMES cycles + 1", "free BECOMES 0", "retired observation"},
++		{"target-no-observe", "SIGIL available BE OBSERVE \"memory.available\"", "SIGIL available BE 0", "begin"},
++		{"target-effect", "SAY: \"START\"", "AWAIT 1 SECONDS", "total simulated"},
++		{"missing-otherwise", " OTHERWISE:\n   SAY: \"WAIT\"", "", "OTHERWISE"},
++		{"nested-renew", "SAY: \"START\"", "SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS", "only directly"},
++		{"target-divisor", "SAY: \"WAIT\"", "SAY: available / 0", "total simulated"},
++		{"main-overflow", "SAY: \"free memory (kB): \" + TEXT(free)", "SIGIL bad BE free + 1", "must be total"},
++		{"other-observation", "OBSERVE \"memory.available\"", "OBSERVE \"memory.total\"", "begin"},
++	}
++	for _, tc := range cases {
++		source := strings.Replace(base, tc.old, tc.new, 1)
++		if tc.name == "retired-alias" {
++			source = strings.Replace(source, "SAY: \"DONE\"", "SAY: alias", 1)
++		}
++		if source == base {
++			t.Fatal(tc.name)
++		}
++		r, f, e := renewalFixture(context.Background(), source, []int{1, 2, 3, 4}, 5*time.Second, canonicalMaxSteps, nil)
++		if e == nil || f.reads != 0 || len(r.Events) != 0 || !strings.Contains(e.Error(), tc.msg) {
++			t.Fatalf("%s: %v reads=%d events=%d", tc.name, e, f.reads, len(r.Events))
++		}
++		t.Logf("FRESH7_STATIC %s refused", tc.name)
++	}
++}
++func TestFRESH7MixedSitesAndTotality(t *testing.T) {
++	source := canonicalTestHeader + `
++WORK Show:
++ SIGIL reading BE OBSERVE "memory.available"
++ SIGIL q BE reading / 1024
++ SAY: TEXT(q) + " kB"
++CEASE WORK.
++WORK MAIN:
++ SIGIL old BE OBSERVE "memory.available"
++ SIGIL q BE old / 1024
++ SAY: TEXT(old) + " kB"
++ SUMMON WORK Show
++ SUMMON WORK Show
++ RENEWING
++ OBSERVATIONS
++ SUMMON WORK Show
++ SAY: "DONE"
++CEASE WORK.
++`
++	r, f, e := renewalFixture(context.Background(), source, []int{2048, 4096}, 5*time.Second, canonicalMaxSteps, nil)
++	if e != nil || f.reads != 2 || r.Generations != 2 || len(r.Events) != 5 {
++		t.Fatalf("%v reads%d %+v", e, f.reads, r)
++	}
++	want := []string{"2048 kB", "2 kB", "4 kB", "4 kB", "DONE"}
++	for j, a := range r.Events {
++		if a.Text != want[j] {
++			t.Fatalf("event%d %+v", j, a)
++		}
++	}
++	t.Logf("FRESH7_MIXED reads=%d generations=%d steps=%d events=%d", f.reads, r.Generations, r.Steps, len(r.Events))
++}
++func TestFRESH7LifetimeAndCapacity(t *testing.T) {
++	source := canonicalTestHeader + renewalMonitorBody
++	for _, mode := range []string{"cancel", "expire"} {
++		ctx, cancel := context.WithCancel(context.Background())
++		n := 0
++		hook := func(g uint64) {
++			n++
++			if n == 3 {
++				if mode == "cancel" {
++					cancel()
++				} else {
++					time.Sleep(1300 * time.Millisecond)
++				}
++			}
++		}
++		r, f, e := renewalFixture(ctx, source, []int{100000, 900000, 100000, 800000}, 1000*time.Millisecond, canonicalMaxSteps, hook)
++		cancel()
++		want := "C1-R018"
++		if mode == "expire" {
++			want = "C1-R020"
++		}
++		if codeForRenewal(e) != want || f.reads != 2 || len(r.Events) != 2 {
++			t.Fatalf("%s: %v reads%d %+v", mode, e, f.reads, r)
++		}
++		t.Logf("FRESH7_ACTION %s code=%s reads=%d events=%d", mode, want, f.reads, len(r.Events))
++	}
++	long := canonicalTestHeader + strings.Replace(renewalMonitorBody, "LESS THAN 3", "LESS THAN 70", 1)
++	rv := make([]int, 71)
++	for j := range rv {
++		rv[j] = 500000
++	}
++	r, f, e := renewalFixture(context.Background(), long, rv, 5*time.Second, canonicalMaxSteps, nil)
++	if e != nil || f.reads != 71 || r.Generations != 71 || len(r.Events) != 142 {
++		t.Fatalf("long %v reads%d %+v", e, f.reads, r)
++	}
++	t.Logf("FRESH7_LONG reads=%d generations=%d events=%d steps=%d", f.reads, r.Generations, len(r.Events), r.Steps)
++	long = canonicalTestHeader + strings.Replace(renewalMonitorBody, "LESS THAN 3", "LESS THAN 600", 1)
++	rv = make([]int, 601)
++	for j := range rv {
++		rv[j] = 500000
++	}
++	r, f, e = renewalFixture(context.Background(), long, rv, 5*time.Second, canonicalMaxSteps, nil)
++	if codeForRenewal(e) != "C1-R001" || len(r.Events) != RenewalMaxEvents {
++		t.Fatalf("cap %v reads%d events%d", e, f.reads, len(r.Events))
++	}
++	t.Logf("FRESH7_CAP reads=%d generations=%d events=%d steps=%d", f.reads, r.Generations, len(r.Events), r.Steps)
++}
++func TestFRESH7ConcurrentAndProviderFailure(t *testing.T) {
++	source := canonicalTestHeader + renewalMonitorBody
++	var wg sync.WaitGroup
++	for n := 0; n < 32; n++ {
++		wg.Add(1)
++		go func(n int) {
++			defer wg.Done()
++			r, f, e := renewalFixture(context.Background(), source, []int{100000 + n, 900000 + n, 100000 + n, 800000 + n}, 5*time.Second, canonicalMaxSteps, nil)
++			if e != nil || f.reads != 4 || len(r.Events) != 8 || r.Events[0].Text != fmt.Sprintf("free memory (kB): %d", 100000+n) {
++				t.Errorf("owner %d %v %+v", n, e, r)
++			}
++		}(n)
++	}
++	wg.Wait()
++	t.Log("FRESH7_CONCURRENT 32")
++	f := &renewalFixtureFS{readings: []int{100000, 900000, 100000, 800000}, failAt: 3}
++	r, e := executeRenewalPreview(context.Background(), source, "fail.sic", observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: 5 * time.Second}, canonicalMaxSteps, nil)
++	if codeForRenewal(e) != "C1-R020" || f.reads != 3 || len(r.Events) != 3 {
++		t.Fatalf("provider %v reads%d %+v", e, f.reads, r)
++	}
++	t.Log("FRESH7_PROVIDER refused and preserved 3 events")
++}
++func TestFRESH7Live(t *testing.T) {
++	if testing.Short() {
++		t.Skip("actual six-second wait")
++	}
++	source := canonicalTestHeader + strings.ReplaceAll(renewalMonitorBody, "0 MILLISECONDS", "6 SECONDS")
++	r, e := ExecuteRenewalPreview(context.Background(), source, "fresh7-live.sic")
++	if e != nil || r.Steps != 97 || r.Generations != 4 || len(r.Events) != 8 {
++		t.Fatalf("live %v, steps%d generations%d events%d", e, r.Steps, r.Generations, len(r.Events))
++	}
++	for j, a := range r.Events {
++		if j < 7 && (a.Deadline == nil || a.Accepted.After(*a.Deadline)) {
++			t.Fatal("bad live deadline")
++		}
++	}
++	if r.Events[7].Deadline != nil {
++		t.Fatal("independent deadline")
++	}
++	if r.Events[1].Accepted.Sub(r.Events[0].Accepted) < 6*time.Second {
++		t.Fatal("no actual wait")
++	}
++	t.Log("FRESH7_LIVE measured 3 six-second waits, 4 generations, 97 steps, 8 accepted events")
++}
++
++func TestFRESH7ContextualAndOrdinary(t *testing.T) {
++	ordinary := canonicalTestHeader + `
++WORK Show WITH SIGIL observations AS INTEGER:
++ SAY: observations
++CEASE WORK.
++WORK MAIN:
++ SIGIL renewing BE 7
++ SUMMON WORK Show WITH SIGIL renewing
++CEASE WORK.
++`
++	var b strings.Builder
++	if e := ExecuteCanonical(ordinary, "ordinary.sic", &b); e != nil || b.String() != "7\n" {
++		t.Fatalf("contextual identifiers %v %q", e, b.String())
++	}
++	base := canonicalTestHeader + renewalMonitorBody
++	for _, suffix := range []string{"RENEWING", "RENEWING OBSERVATIONS RENEWING OBSERVATIONS", "OBSERVATIONS RENEWING", "RENEWING OBSERVATIONS TO YIELD SIGIL result"} {
++		src := strings.Replace(base, "RENEWING OBSERVATIONS", suffix, 1)
++		if _, e := canonical.Check(src, "bad.sic"); e == nil {
++			t.Fatalf("accepted invalid phrase %s", suffix)
++		}
++	}
++	lower := strings.Replace(base, "RENEWING OBSERVATIONS", "renewing\n observations", 1)
++	r, f, e := renewalFixture(context.Background(), lower, []int{1, 2, 3, 4}, 5*time.Second, canonicalMaxSteps, nil)
++	if e != nil || f.reads != 4 || len(r.Events) != 8 {
++		t.Fatal(e)
++	}
++	private := strings.ReplaceAll(base, "SIGIL free BE OBSERVE", "SIGIL PRIVATE_SENTINEL BE OBSERVE")
++	private = strings.ReplaceAll(private, "TEXT(free)", "TEXT(PRIVATE_SENTINEL)")
++	private = strings.Replace(private, "SAY: \"DONE\"", "SAY: PRIVATE_SENTINEL", 1)
++	if _, e := canonical.Check(private, "static.sic"); e == nil || strings.Contains(e.Error(), "PRIVATE_SENTINEL") {
++		t.Fatalf("retired reference privacy %v", e)
++	}
++	b.Reset()
++	if e := ExecuteCanonical(base, "normal.sic", &b); e == nil || b.Len() != 0 {
++		t.Fatalf("ordinary path silently accepted renewal %v %q", e, b.String())
++	}
++	t.Log("FRESH7_CONTEXTUAL ordinary identifiers preserved, 4 malformed phrases refused, lower multiline accepted")
++}
++
++func TestFRESH7ExpiryBeforeOrdinary(t *testing.T) {
++	source := canonicalTestHeader + `
++WORK Show:
++ SIGIL reading BE OBSERVE "memory.available"
++ SAY: reading
++CEASE WORK.
++WORK MAIN:
++ SIGIL old BE OBSERVE "memory.available"
++ SAY: old
++ AWAIT 1500 MILLISECONDS
++ SUMMON WORK Show
++ SUMMON WORK Show RENEWING OBSERVATIONS
++CEASE WORK.
++`
++	r, f, e := renewalFixture(context.Background(), source, []int{2, 3}, time.Second, canonicalMaxSteps, nil)
++	if codeForRenewal(e) != "C1-R020" || f.reads != 1 || len(r.Events) != 1 {
++		t.Fatalf("%v reads%d %+v", e, f.reads, r)
++	}
++	source = strings.Replace(source, "SUMMON WORK Show\n", "SUMMON WORK Show RENEWING OBSERVATIONS\n", 1)
++	r, f, e = renewalFixture(context.Background(), source, []int{2, 3, 4}, time.Second, canonicalMaxSteps, nil)
++	if e != nil || f.reads != 3 || len(r.Events) != 3 {
++		t.Fatalf("%v reads%d %+v", e, f.reads, r)
++	}
++	t.Log("FRESH7_ORDINARY_EXPIRED refused, explicit renewed and repeated")
++}
++
++func TestFRESH7NoOrdinaryFallback(t *testing.T) {
++	source := canonicalTestHeader + renewalMonitorBody
++	f := &renewalFixtureFS{readings: []int{1, 2, 3, 4}}
++	var b strings.Builder
++	e := executeCanonicalObserved(context.Background(), source, "normal.sic", &b, observationProvider{filesystem: f}, "SIMULATED")
++	if e == nil || f.reads != 0 || b.Len() != 0 || !strings.Contains(e.Error(), "explicit renewal-preview") {
++		t.Fatalf("ordinary: %v reads%d output%q", e, f.reads, b.String())
++	}
++	if _, e := ExecuteCanonicalJSONL(context.Background(), source, "stream.sic", strings.NewReader("{}\n"), &b); e == nil || !strings.Contains(e.Error(), "renewal manuscript") {
++		t.Fatalf("stream: %v", e)
++	}
++	if _, _, e := r1Lower(source, "single.sic", "Assess"); e == nil || !strings.Contains(e.Error(), "renewal manuscript") {
++		t.Fatalf("single: %v", e)
++	}
++	if _, e := cov2bProduce(source, "nested.sic", "Assess"); e == nil || !strings.Contains(e.Error(), "renewal manuscript") {
++		t.Fatalf("nested: %v", e)
++	}
++	t.Log("FRESH7_ROUTE_REFUSALS run/stream/single/nested before effects")
++}
++
++func TestFRESH7FullDomainTotality(t *testing.T) {
++	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
++	source := canonicalTestHeader + `
++WORK Assess WITH SIGIL x AS INTEGER:
++ SIGIL sample BE OBSERVE "memory.available"
++ SIGIL q BE x / -1
++ SIGIL z BE x - x
++ SIGIL same BE x + 0
++ SAY: TEXT(q) + " q"
++ SAY: "zero " + TEXT(z)
++ SAY: TEXT(same)
++CEASE WORK.
++WORK MAIN:
++ SIGIL old BE OBSERVE "memory.available"
++ SIGIL max BE ` + max + `
++ SIGIL min BE -max
++ SUMMON WORK Assess WITH SIGIL max RENEWING OBSERVATIONS
++ SUMMON WORK Assess WITH SIGIL min RENEWING OBSERVATIONS
++CEASE WORK.
++`
++	r, f, e := renewalFixture(context.Background(), source, []int{1, 2, 3}, 5*time.Second, canonicalMaxSteps, nil)
++	if e != nil || f.reads != 3 || len(r.Events) != 6 {
++		t.Fatalf("domain %v reads%d events%d", e, f.reads, len(r.Events))
++	}
++	want := []string{"-" + max + " q", "zero 0", max, max + " q", "zero 0", "-" + max}
++	for j, a := range r.Events {
++		if a.Text != want[j] {
++			t.Fatalf("domain event %d differs", j)
++		}
++	}
++	t.Log("FRESH7_DOMAIN signed full 65536-bit division -1, x-x, x+0 and suffix displays")
++}
+diff --git a/compiler/runic_preview_lowering.go b/compiler/runic_preview_lowering.go
+index 1d2090b..4ab5799 100644
+--- a/compiler/runic_preview_lowering.go
++++ b/compiler/runic_preview_lowering.go
+@@ -226,6 +226,9 @@ func r1Lower(source, file, name string) (*canonical.Manuscript, r1Plan, error) {
+ 
+ // This is called only with private source-checked trees in R.1c research.
+ func r1LowerChecked(source, name string, m *canonical.Manuscript) (*canonical.Manuscript, r1Plan, error) {
++	if canonical.HasRenewal(m) {
++		return nil, r1Plan{}, r1Unsupported{"renewal manuscript"}
++	}
+ 	var work *canonical.Undertaking
+ 	for i := range m.Works {
+ 		if m.Works[i].Name == name {
+diff --git a/docs/RENEWAL_PREVIEW.md b/docs/RENEWAL_PREVIEW.md
+new file mode 100644
+index 0000000..b79a5ed
+--- /dev/null
++++ b/docs/RENEWAL_PREVIEW.md
+@@ -0,0 +1,65 @@
++# FRESH.7 observation renewal preview (candidate)
++
++This isolated candidate adds a contextual invocation suffix to Canonical SIC:
++
++```sic
++SUMMON WORK Reassess
++    WITH SIGIL threshold
++    RENEWING OBSERVATIONS
++```
++
++CHECK admits this syntax only in the bounded renewal manuscript profile.
++The ordinary `sic run` route, both Runic previews, and `sic stream`
++explicitly refuse renewal-bearing manuscripts before execution. Existing
++ordinary manuscripts retain their semantics. Renewing calls
++are per-site; an ordinary call to the same WORK reuses the current
++observation scope, and refuses if it has expired. No implicit fallback.
++
++Run the isolated candidate with
++`sic renewal-preview <manuscript.sic>`. The command explicitly grants
++the existing host memory provider; only `OBSERVE "memory.available"`
++is in this profile. The five-second maximum age is unchanged. Actual
++actions are **simulated** into an owned, in-memory historical ledger;
++no arbitrary writer or callback becomes an action executor. After
++completion or refusal the CLI emits a JSON report, not a current
++recommendation or authority to launch a job. The report preserves
++accepted historical events with generation, acceptance timestamp,
++and observation deadline (null for independent MAIN messages). The
++external report writer can fail and may block; no external writer
++atomicity, timing, or effect guarantee is claimed.
++
++MAIN may establish one initial observation, ordinary INTEGER bindings,
++total discarded arithmetic, simulated SAY, independently governed AWAIT,
++ordinary or renewing calls, and a bounded (ordinary step limit) loop
++with an independent INTEGER comparison and independent mutations.
++After explicit renewal, retired observed bindings and aliases cannot
++be read or reassigned. CHECK reports the retired reference, including
++possible retirement after loops. No context acquisition, seal, protected
++payload, TO ALTER, return capture, nested loop, loop-local establishment,
++or other effect is admitted in this profile.
++
++Target WORKs begin with ordinary memory observation and take only
++ordinary INTEGER parameters; they return nothing and contain only
++proved-total INTEGER establishments, total SAY displays and balanced
++two-way INTEGER decisions. Their branches must have equal action count
++and per-action logical charges. This blocks budget-derived differences
++in subsequent successful continuation. No blanket discharge of caller
++control, failure consequences, or expired bindings occurs. Arbitrary
++addition/overflow and variable divisors are not assumed total. Internal
++totality remains conservatively restricted to atomic INTEGER values,
++full-domain identities and exact division by a nonzero literal, plus
++bounded INTEGER-to-TEXT displays. These are research admission limits,
++not general SIC language rules.
++
++The original host lifetime and canonical cumulative one-million logical
++step cap govern every generation. A distinct scope is derived directly
++from that lifetime for each explicit renewal; no chain of old contexts
++or frames accumulates. The historical simulation report is limited to
++1,024 actions, independently of their payload, and each rendered text
++has a fixed worst-case bound (4,096 literal bytes plus largest supported
++signed INTEGER rendering). This bounds report memory separately from
++logical renewal count; it is not the former 64-renewal limit. The
++preview also limits source to 1 MiB. No arbitrary long-running daemon,
++physical timing equivalence, general observation/provider authority,
++confidentiality across time/failure/source diagnostic channels, or
++production action-publication guarantee is established.
+diff --git a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+index 0b02af7..1cb35dc 100644
+--- a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
++++ b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+@@ -186,52 +186,52 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 457,
++          "line": 461,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1209,
++          "line": 1213,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1315,
++          "line": 1319,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1345,
++          "line": 1349,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1407,
++          "line": 1411,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1432,
++          "line": 1436,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1446,
++          "line": 1450,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1484,
++          "line": 1488,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1528,
++          "line": 1532,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1704,
++          "line": 1708,
+           "column": 6
+         },
+         {
+@@ -248,6 +248,11 @@
+           "file": "compiler/canonical_protected_effects.go",
+           "line": 113,
+           "column": 4
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 62,
++          "column": 10
+         }
+       ]
+     },
+@@ -257,22 +262,22 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 397,
++          "line": 401,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 533,
++          "line": 537,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 643,
++          "line": 647,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 852,
++          "line": 856,
+           "column": 6
+         },
+         {
+@@ -298,147 +303,147 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 404,
++          "line": 408,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 525,
++          "line": 529,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 579,
++          "line": 583,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 655,
++          "line": 659,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 677,
++          "line": 681,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 683,
++          "line": 687,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 733,
++          "line": 737,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 740,
++          "line": 744,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 877,
++          "line": 881,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 946,
++          "line": 950,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 970,
++          "line": 974,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1062,
++          "line": 1066,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1175,
++          "line": 1179,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1192,
++          "line": 1196,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1284,
++          "line": 1288,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1289,
++          "line": 1293,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1317,
++          "line": 1321,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1347,
++          "line": 1351,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1364,
++          "line": 1368,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1373,
++          "line": 1377,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1383,
++          "line": 1387,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1399,
++          "line": 1403,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1424,
++          "line": 1428,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1439,
++          "line": 1443,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1466,
++          "line": 1470,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1473,
++          "line": 1477,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1572,
++          "line": 1576,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1668,
++          "line": 1672,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1680,
++          "line": 1684,
+           "column": 5
+         },
+         {
+@@ -475,6 +480,11 @@
+           "file": "compiler/canonical_network.go",
+           "line": 108,
+           "column": 4
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 196,
++          "column": 12
+         }
+       ]
+     },
+@@ -484,17 +494,17 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 426,
++          "line": 430,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 720,
++          "line": 724,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1554,
++          "line": 1558,
+           "column": 10
+         },
+         {
+@@ -510,17 +520,17 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 473,
++          "line": 477,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 508,
++          "line": 512,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 595,
++          "line": 599,
+           "column": 10
+         },
+         {
+@@ -576,17 +586,17 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 568,
++          "line": 572,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 586,
++          "line": 590,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 908,
++          "line": 912,
+           "column": 6
+         },
+         {
+@@ -617,7 +627,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 992,
++          "line": 996,
+           "column": 5
+         }
+       ]
+@@ -628,47 +638,47 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1008,
++          "line": 1012,
+           "column": 73
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1021,
++          "line": 1025,
+           "column": 8
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1069,
++          "line": 1073,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1368,
++          "line": 1372,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1380,
++          "line": 1384,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1387,
++          "line": 1391,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1409,
++          "line": 1413,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1412,
++          "line": 1416,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1429,
++          "line": 1433,
+           "column": 11
+         }
+       ]
+@@ -679,32 +689,32 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 825,
++          "line": 829,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 834,
++          "line": 838,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1158,
++          "line": 1162,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1443,
++          "line": 1447,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1598,
++          "line": 1602,
+           "column": 3
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1751,
++          "line": 1755,
+           "column": 4
+         },
+         {
+@@ -735,7 +745,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1207,
++          "line": 1211,
+           "column": 11
+         },
+         {
+@@ -751,7 +761,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 666,
++          "line": 670,
+           "column": 6
+         }
+       ]
+@@ -762,7 +772,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 931,
++          "line": 935,
+           "column": 5
+         },
+         {
+@@ -778,12 +788,12 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 498,
++          "line": 502,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1021,
++          "line": 1025,
+           "column": 19
+         }
+       ]
+@@ -794,7 +804,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 753,
++          "line": 757,
+           "column": 5
+         }
+       ]
+@@ -805,7 +815,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 765,
++          "line": 769,
+           "column": 6
+         }
+       ]
+@@ -816,7 +826,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 776,
++          "line": 780,
+           "column": 6
+         }
+       ]
+@@ -827,7 +837,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 800,
++          "line": 804,
+           "column": 5
+         }
+       ]
+@@ -838,17 +848,17 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 320,
++          "line": 324,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 745,
++          "line": 749,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 949,
++          "line": 953,
+           "column": 11
+         },
+         {
+@@ -904,7 +914,7 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 277,
++          "line": 281,
+           "column": 6
+         }
+       ]
+@@ -947,6 +957,56 @@
+           "file": "compiler/observation_scope.go",
+           "line": 148,
+           "column": 10
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 71,
++          "column": 11
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 74,
++          "column": 11
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 84,
++          "column": 11
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 122,
++          "column": 10
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 129,
++          "column": 11
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 134,
++          "column": 10
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 143,
++          "column": 12
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 162,
++          "column": 10
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 180,
++          "column": 13
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 219,
++          "column": 12
+         }
+       ]
+     },
+@@ -956,52 +1016,52 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1280,
++          "line": 1284,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1298,
++          "line": 1302,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1307,
++          "line": 1311,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1329,
++          "line": 1333,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1356,
++          "line": 1360,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1395,
++          "line": 1399,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1421,
++          "line": 1425,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1462,
++          "line": 1466,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1568,
++          "line": 1572,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1658,
++          "line": 1662,
+           "column": 11
+         },
+         {
+@@ -1048,6 +1108,11 @@
+           "file": "compiler/canonical_protected_effects.go",
+           "line": 123,
+           "column": 10
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 192,
++          "column": 12
+         }
+       ]
+     },
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 40fa615..c6af096 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -1,9 +1,9 @@
+ {
+   "schema_version": 1,
+   "status": "reviewed_candidate_existing_semantics",
+-  "source_registry_sha256": "0c7192581446f0667bfe0fcf23441e0f42a2e8a6160bc7de2883415840aa9351",
++  "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
+   "source_sha256": {
+-    "canonical/ast.go": "b91fc12e0c64c74e3505afbe25f66d8daaa9f208c38783d10455620ffbc7a8e5",
++    "canonical/ast.go": "dab6832615d55d77a32a573b5a7d4a650821dc2f2d4bdb31033b5ce15df96dea",
+     "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+     "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+     "canonical/expression.go": "1e13c15f3d585ebd47b61cf141426bc72a36225f4d44a85552ada4e2b2e6ba9b",
+@@ -12,13 +12,14 @@
+     "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+     "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
+     "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+-    "canonical/parser.go": "f47a4126d1d1439e91c2c8fba8aea4e7d169d48111d3ae5899321e4e97992b2d",
++    "canonical/parser.go": "2cc8d892fd6ecf11800391cf8774b4502d2ea5ed65e09af475f2ce45b3f50066",
++    "canonical/renewal.go": "0127f7ca09977bf4b06c77fbb23a4fb1bece698431b180973e9b8db0849e2a20",
+     "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+-    "canonical/validate.go": "9a8f53644953bdc1c2e53595254a9ed0f79b5bbe6265b1988d6c3c8ed6d6dc9b",
++    "canonical/validate.go": "a6866b7c31d510c1e258287d9358d66d2a2343508f36a8082bea667869e89ee6",
+     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-    "compiler/canonical_bridge.go": "57aa4f94ffaee29f7df1ff1231eb509827a4cb8f6a82032fce6fbe72fe23a135",
++    "compiler/canonical_bridge.go": "9df157b9d7e1e44945ae53bea1057b9ccb8ac5691f8b1f6bb9a466bb90c5fb42",
+     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+     "compiler/canonical_consequence_admission.go": "739f357ea65ae0bef08b16854221a71a25abb0af84f12dabe32fa87bac85eeec",
+     "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
+@@ -32,6 +33,7 @@
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
++    "compiler/renewal_preview.go": "36ce41443593ce55ba8f5897d79b3040335389b6e6df7ecec54d8f3a5adbd698",
+     "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095"
+   },
+   "identities": [
+@@ -195,7 +197,7 @@
+       "meaning": "Execution quota, invocation depth, integer, fraction, TEXT or structured resource limit",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 14,
++      "source_reference_count": 15,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -213,7 +215,7 @@
+       "meaning": "Invalid runtime value, domain, type, rendering, conversion or contextual write",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 36,
++      "source_reference_count": 37,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -366,7 +368,7 @@
+       "meaning": "Observation authority, acquisition, provenance, freshness or publication failure",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 7,
++      "source_reference_count": 17,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -375,7 +377,7 @@
+       "meaning": "Protected computation, control or effect not admitted by governed contract",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 19,
++      "source_reference_count": 20,
+       "omen_recovery": "not_eligible"
+     },
+     {

@@ -1,0 +1,133 @@
+package compiler
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+)
+
+type interop2Spec struct {
+	ID     int        `json:"id"`
+	Source string     `json:"source"`
+	Inputs [][]string `json:"inputs"`
+	Grids  []int      `json:"grids"`
+	Legacy bool       `json:"legacy"`
+}
+
+func TestInterop2(t *testing.T) {
+	path := os.Getenv("INTEROP2_SPECS")
+	if path == "" {
+		t.Skip("isolated packet reproduction only")
+	}
+	f, e := os.Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	bfile, e := os.Create(os.Getenv("INTEROP2_BUNDLES"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer bfile.Close()
+	rfile, e := os.Create(os.Getenv("INTEROP2_ROWS"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer rfile.Close()
+	benc, renc := json.NewEncoder(bfile), json.NewEncoder(rfile)
+	scanner := bufio.NewScanner(f)
+	scanner.Buffer(make([]byte, 65536), 1<<20)
+	specimens, records, comparisons := 0, 0, 0
+	for scanner.Scan() {
+		var spec interop2Spec
+		if e := json.Unmarshal(scanner.Bytes(), &spec); e != nil {
+			t.Fatal(e)
+		}
+		if spec.ID != specimens {
+			t.Fatal("specimen order")
+		}
+		specimens++
+		_, works := cov2Checked(t, spec.Source)
+		b, e := cov2bProduce(spec.Source, cov2File, "Parent")
+		if e != nil {
+			t.Fatalf("produce specimen %d: %v", spec.ID, e)
+		}
+		b, e = cov2bAdmit(spec.Source, cov2File, "Parent", b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		p, e := PrepareRunicNested(spec.Source, cov2File, "Parent")
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, w := range b.Works {
+			if !reflect.DeepEqual(p.plan.streams[p.plan.targets[w.ID]], w) {
+				t.Fatal("actual admitted bundle vs owned plan")
+			}
+			records += len(w.Code)
+		}
+		if e := benc.Encode(map[string]any{"id": spec.ID, "source": spec.Source, "bundle": b}); e != nil {
+			t.Fatal(e)
+		}
+		for idx, args := range spec.Inputs {
+			full := cov2Canonical(t, works, "Parent", args, 10000, 0)
+			got := cov2cRun(t, p.plan, args, 10000, 0)
+			cov2Require(t, got, full)
+			v, e := p.Invoke(t.Context(), args)
+			if full.returned {
+				if e != nil || v != full.value {
+					t.Fatal("public route", v, e, full)
+				}
+			} else if e == nil || v != "" {
+				t.Fatal("public route failure", v, e, full)
+			}
+			cs := [][2]int{{10000, 0}}
+			if spec.Legacy {
+				cs[0][0] = 1000
+			}
+			grid := false
+			for _, i := range spec.Grids {
+				if i == idx {
+					grid = true
+				}
+			}
+			if grid {
+				for budget := 0; budget <= full.steps+1; budget++ {
+					for at := 0; at <= full.polls+1; at++ {
+						cs = append(cs, [2]int{budget, at})
+					}
+				}
+			} else if !spec.Legacy && idx < len(spec.Inputs)-2 {
+				for budget := 0; budget <= full.steps+1; budget++ {
+					cs = append(cs, [2]int{budget, 0})
+				}
+				for at := 1; at <= full.polls+1; at++ {
+					cs = append(cs, [2]int{10000, at})
+				}
+			}
+			for _, q := range cs {
+				want := cov2Canonical(t, works, "Parent", args, q[0], q[1])
+				got := cov2cRun(t, p.plan, args, q[0], q[1])
+				cov2Require(t, got, want)
+				row := cov2Row(fmt.Sprintf("%d/%d", spec.ID, idx), q[0], q[1], got, want)
+				row["id"] = spec.ID
+				row["input_index"] = idx
+				if e := renc.Encode(row); e != nil {
+					t.Fatal(e)
+				}
+				comparisons++
+			}
+		}
+		t.Logf("INTEROP2_WITNESS id=%d works=%d", spec.ID, len(b.Works))
+	}
+	if e := scanner.Err(); e != nil {
+		t.Fatal(e)
+	}
+	if specimens != 35 {
+		t.Fatal("specimen count", specimens)
+	}
+	t.Logf("INTEROP2_ACTUAL specimens=%d records=%d outcomes=%d", specimens, records, comparisons)
+}

@@ -1,0 +1,10 @@
+=== RUN   TestFRESH7StaticAdmission
+    renewal_preview_test.go:185: FRESH7_STATIC unequal refused
+    renewal_preview_test.go:185: FRESH7_STATIC unequal-cost refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-failure refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-overflow refused
+    renewal_preview_test.go:183: retired-after: fresh7.sic:26:7: C1-R004: unbound or invalid typed SIGIL reads=4 events=7
+--- FAIL: TestFRESH7StaticAdmission (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.006s
+FAIL

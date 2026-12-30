@@ -1,0 +1,13 @@
+EXACT_RECOVERY_PASS candidate=229fe5355a949979c978a0a75f1ca82d2d4b6184 tree=603e2c2d16d5d411e0c0fc5240f478191e3bf5af prebind=f4a3574492bc4b152bcf72f513226e5a5dda77c0 tree=e8879a349eb7a24ae7e053905b11314614f6ab7c
+Both original patch fingerprints exactly matched reconstructed source.
+RECOVERED_FOCUSED_ORDINARY_PASS
+RECOVERED_FOCUSED_RACE_PASS
+RECOVERED_ORACLES_PASS
+RECOVERED_AIC_PIN_AND_PROCESS_SCHEMA_PASS
+RECOVERED_VET_BUILD_PASS
+RECOVERED_SUPPLEMENTAL_PASS
+RECOVERED_FULL_ORDINARY_H7_H68_PASS race=0
+RECOVERED_MUTANTS_PASS 11/11 selective compiling test failures
+FRESH7_FULL_PACKAGE_RACE_PASS (separate exact-tree Linux replay, -p=1)
+The earlier cloud rollback interrupted its previous full race without result; no previous full race claim. All final logs are recovered reruns.
+PHYSICAL_FOLD_PENDING

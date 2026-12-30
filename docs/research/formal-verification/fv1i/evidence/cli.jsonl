@@ -1,0 +1,14 @@
+{"id": 0, "route": "canonical-main", "status": 0, "stdout": ""}
+{"id": 0, "route": "runic-nested", "a": -3, "b": 2, "status": "ok", "stdout": "2\n", "stderr": ""}
+{"id": 0, "route": "runic-nested", "a": 2, "b": 2, "status": "ok", "stdout": "5\n", "stderr": ""}
+{"id": 0, "route": "runic-nested", "a": 0, "b": 1, "status": "ok", "stdout": "1\n", "stderr": ""}
+{"id": 0, "route": "runic-nested", "a": -3, "b": 0, "status": "ok", "stdout": "-3\n", "stderr": ""}
+{"id": 0, "route": "runic-nested", "a": 9223372036854775808, "b": 1, "status": "ok", "stdout": "9223372036854775809\n", "stderr": ""}
+{"id": 0, "route": "runic-nested", "a": 7, "b": -2, "status": "ok", "stdout": "5\n", "stderr": ""}
+{"id": 1, "route": "canonical-main", "status": 0, "stdout": ""}
+{"id": 1, "route": "runic-nested", "a": -3, "b": 2, "status": "zero-divisor", "stdout": "", "stderr": "[SIC] Runic nested: fixture-1.sic:41:8: C1-R010: INTEGER division by zero\n"}
+{"id": 1, "route": "runic-nested", "a": 2, "b": 2, "status": "zero-divisor", "stdout": "", "stderr": "[SIC] Runic nested: fixture-1.sic:41:8: C1-R010: INTEGER division by zero\n"}
+{"id": 1, "route": "runic-nested", "a": 0, "b": 1, "status": "zero-divisor", "stdout": "", "stderr": "[SIC] Runic nested: fixture-1.sic:41:8: C1-R010: INTEGER division by zero\n"}
+{"id": 1, "route": "runic-nested", "a": -3, "b": 0, "status": "zero-divisor", "stdout": "", "stderr": "[SIC] Runic nested: fixture-1.sic:41:8: C1-R010: INTEGER division by zero\n"}
+{"id": 1, "route": "runic-nested", "a": 9223372036854775808, "b": 1, "status": "zero-divisor", "stdout": "", "stderr": "[SIC] Runic nested: fixture-1.sic:41:8: C1-R010: INTEGER division by zero\n"}
+{"id": 1, "route": "runic-nested", "a": 7, "b": -2, "status": "ok", "stdout": "-3\n", "stderr": ""}

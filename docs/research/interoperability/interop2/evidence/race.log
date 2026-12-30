@@ -1,0 +1,41 @@
+=== RUN   TestInterop2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=0 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=1 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=2 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=3 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=4 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=5 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=6 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=7 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=8 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=9 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=10 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=11 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=12 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=13 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=14 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=15 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=16 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=17 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=18 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=19 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=20 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=21 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=22 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=23 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=24 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=25 works=1
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=26 works=1
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=27 works=1
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=28 works=1
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=29 works=1
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=30 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=31 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=32 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=33 works=2
+    interop2_witness_test.go:124: INTEROP2_WITNESS id=34 works=2
+    interop2_witness_test.go:132: INTEROP2_ACTUAL specimens=35 records=1580 outcomes=74798
+--- PASS: TestInterop2 (51.90s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	52.928s
+INTEROP2_RACE_DETERMINISTIC_PASS

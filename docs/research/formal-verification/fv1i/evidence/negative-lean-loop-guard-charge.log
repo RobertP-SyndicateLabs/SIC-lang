@@ -1,0 +1,26 @@
+Broken.lean:149:23: error: unsolved goals
+case succ.loopCheck
+cap : Int
+n : Nat
+ih : ∀ (s : Stmt) (f : Frame), recordStmt cap n (compile s) f = sourceStmt cap n s f
+f : Frame
+sp : Span
+g : Guard
+x : Stmt
+h :
+  ∀ (v : Frame),
+    recordStmt cap n (Code.loopCheck sp (compileGuard g) (compile x)) v = sourceStmt cap n (Stmt.loopCheck sp g x) v
+⊢ (bindRun (pureRun ()) fun x_1 =>
+      bindRun (poll (some sp)) fun x_2 =>
+        bindRun (sourceGuard cap f g) fun c =>
+          if c = true then thenFrame (sourceStmt cap n x f) (sourceStmt cap n (Stmt.loopCheck sp g x))
+          else pureRun (some f)) =
+    bindRun (charge sp) fun x_1 =>
+      bindRun (poll (some sp)) fun x_2 =>
+        bindRun (sourceGuard cap f g) fun c =>
+          if c = true then thenFrame (sourceStmt cap n x f) (sourceStmt cap n (Stmt.loopCheck sp g x))
+          else pureRun (some f)
+'SIC.FV1i.statement_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1i.program_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1i.failed_statement_no_continuation' depends on axioms: [propext]
+'SIC.FV1i.bounded_cutoff_no_continuation' depends on axioms: [propext]

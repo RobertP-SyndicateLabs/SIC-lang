@@ -1,0 +1,29 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL Monitor.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Reassess
+    WITH SIGIL threshold AS INTEGER:
+    SIGIL free BE OBSERVE "memory.available"
+    SAY: "free memory (kB): " + TEXT(free)
+    DISCERN free IS GREATER THAN threshold:
+        SAY: "STARTING BIG JOB"
+    OTHERWISE:
+        SAY: "NOT ENOUGH MEMORY"
+    CEASE DISCERN
+CEASE WORK.
+
+WORK MAIN:
+    SIGIL threshold BE 300000
+    SIGIL free BE OBSERVE "memory.available"
+    SAY: "free memory (kB): " + TEXT(free)
+    SIGIL cycles BE 0
+    REPEAT WHILE cycles IS LESS THAN 3:
+        AWAIT 1 SECONDS
+        SUMMON WORK Reassess WITH SIGIL threshold RENEWING OBSERVATIONS
+        cycles BECOMES cycles + 1
+    CEASE REPEAT
+    SAY: "DONE"
+CEASE WORK.

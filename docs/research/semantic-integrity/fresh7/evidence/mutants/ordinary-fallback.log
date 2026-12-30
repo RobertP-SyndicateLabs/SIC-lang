@@ -1,0 +1,6 @@
+=== RUN   TestFRESH7NoOrdinaryFallback
+    renewal_preview_test.go:382: ordinary: <nil> reads1 output"free memory (kB): 1\nfree memory (kB): 1\nWAIT\nfree memory (kB): 1\nWAIT\nfree memory (kB): 1\nWAIT\nDONE\n"
+--- FAIL: TestFRESH7NoOrdinaryFallback (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.004s
+FAIL

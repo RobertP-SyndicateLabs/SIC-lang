@@ -1,0 +1,6 @@
+=== RUN   TestFV1iWitness
+    fv1i_test.go:77: 3 <nil> {2     {{0 0 0} {0 0 0}} 91 159 0 true}
+--- FAIL: TestFV1iWitness (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.020s
+FAIL

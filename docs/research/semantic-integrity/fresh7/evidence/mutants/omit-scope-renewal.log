@@ -1,0 +1,6 @@
+=== RUN   TestFRESH7MixedSitesAndTotality
+    renewal_preview_test.go:209: <nil> reads1 {Kind:historical-simulated-actions Steps:53 Generations:1 Events:[{Generation:1 Text:2048 kB Accepted:2026-12-30 18:19:25.445840048 -0500 EST m=+0.001888178 Deadline:2026-12-30 18:19:30.445803994 -0500 EST m=+5.001852114} {Generation:1 Text:2 kB Accepted:2026-12-30 18:19:25.445888501 -0500 EST m=+0.001936631 Deadline:2026-12-30 18:19:30.445803994 -0500 EST m=+5.001852114} {Generation:1 Text:2 kB Accepted:2026-12-30 18:19:25.445894881 -0500 EST m=+0.001943011 Deadline:2026-12-30 18:19:30.445803994 -0500 EST m=+5.001852114} {Generation:1 Text:2 kB Accepted:2026-12-30 18:19:25.445899318 -0500 EST m=+0.001947438 Deadline:2026-12-30 18:19:30.445803994 -0500 EST m=+5.001852114} {Generation:1 Text:DONE Accepted:2026-12-30 18:19:25.445899889 -0500 EST m=+0.001948129 Deadline:<nil>}]}
+--- FAIL: TestFRESH7MixedSitesAndTotality (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.009s
+FAIL

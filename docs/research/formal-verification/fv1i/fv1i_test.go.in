@@ -1,0 +1,111 @@
+package compiler
+
+import (
+	"encoding/json"
+	"math/big"
+	"os"
+	"testing"
+)
+
+func fv1iSource(id int) string {
+	body := "WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:\n" +
+		"REPEAT WHILE b > 0:\n" +
+		"DISCERN a < 0:\n" +
+		"SUMMON WORK High WITH SIGIL a, SIGIL b TO YIELD SIGIL r\n" +
+		"a BECOMES r\n" +
+		"OTHERWISE:\n" +
+		"SUMMON WORK Low WITH SIGIL a, SIGIL b TO YIELD SIGIL r\n" +
+		"a BECOMES r\n" +
+		"CEASE DISCERN\n" +
+		"b BECOMES b - 1\n" +
+		"CEASE REPEAT\n" +
+		"SUMMON WORK Leaf WITH SIGIL a, SIGIL b TO YIELD SIGIL r\n" +
+		"a BECOMES r\n" +
+		"BESTOW a\nCEASE WORK.\n" +
+		"WORK High WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:\n" +
+		"DISCERN b > 1:\na BECOMES a + b\nOTHERWISE:\na BECOMES a - b\nCEASE DISCERN\n" +
+		"SUMMON WORK Leaf WITH SIGIL a, SIGIL b TO YIELD SIGIL r\na BECOMES r\n" +
+		"BESTOW a\nCEASE WORK.\n" +
+		"WORK Low WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:\n" +
+		"REPEAT WHILE b > 1:\na BECOMES a + 1\nb BECOMES b - 1\nCEASE REPEAT\n" +
+		"SUMMON WORK Leaf WITH SIGIL a, SIGIL b TO YIELD SIGIL r\na BECOMES r\n" +
+		"BESTOW a\nCEASE WORK.\n" +
+		"WORK Leaf WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD INTEGER:\n"
+	if id == 0 {
+		body += "BESTOW a + b\n"
+	} else {
+		body += "BESTOW a / b\n"
+	}
+	return cov2Source(body + "CEASE WORK.")
+}
+func TestFV1iWitness(t *testing.T) {
+	if os.Getenv("FV1I_RECORDS") == "" {
+		t.Skip("isolated evidence campaign")
+	}
+	f, e := os.Create(os.Getenv("FV1I_RECORDS"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	g, e := os.Create(os.Getenv("FV1I_OUTCOMES"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer g.Close()
+	enc, runs := json.NewEncoder(f), json.NewEncoder(g)
+	count := 0
+	for id := 0; id < 2; id++ {
+		src := fv1iSource(id)
+		p, e := PrepareRunicNested(src, cov2File, "Parent")
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, works := cov2Checked(t, src)
+		streams := make([]cov2bWork, len(p.plan.targets))
+		for i, target := range p.plan.targets {
+			streams[i] = p.plan.streams[target]
+		}
+		if e := enc.Encode(map[string]any{"id": id, "source": src, "works": streams}); e != nil {
+			t.Fatal(e)
+		}
+		inputs := [][]string{{"-3", "2"}, {"2", "2"}, {"0", "1"}, {"-3", "0"}, {"9223372036854775808", "1"}, {"7", "-2"}}
+		for _, args := range inputs {
+			full := cov2Canonical(t, works, "Parent", args, 10000, 0)
+			v, e := p.Invoke(t.Context(), args)
+			if full.returned {
+				if e != nil || v != full.value {
+					t.Fatal(v, e, full)
+				}
+			} else if e == nil || v != "" {
+				t.Fatal(v, e, full)
+			}
+			for budget := 0; budget <= full.steps+1; budget++ {
+				for at := 0; at <= full.polls+1; at++ {
+					got := cov2cRun(t, p.plan, args, budget, at)
+					ref := cov2Canonical(t, works, "Parent", args, budget, at)
+					cov2Require(t, got, ref)
+					if e := runs.Encode(map[string]any{"id": id, "a": args[0], "b": args[1], "budget": budget, "cancel": at, "actual": cov2JSONOutcome(got)}); e != nil {
+						t.Fatal(e)
+					}
+					count++
+				}
+			}
+		}
+		if id == 0 {
+			mx := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
+			args := []string{mx, "2"}
+			got := cov2cRun(t, p.plan, args, 10000, 0)
+			ref := cov2Canonical(t, works, "Parent", args, 10000, 0)
+			cov2Require(t, got, ref)
+			if got.returned || got.code != "C1-R001" || got.cause != "INTEGER resource ceiling exceeded" {
+				t.Fatal(got)
+			}
+			if e := runs.Encode(map[string]any{"id": id, "a": args[0], "b": args[1], "budget": 10000, "cancel": 0, "actual": cov2JSONOutcome(got)}); e != nil {
+				t.Fatal(e)
+			}
+			count++
+		}
+		t.Logf("FV1I fixture=%d works=%d", id, len(streams))
+	}
+	t.Logf("FV1I_REAL_CANONICAL_RUNIC_PREFIXES=%d", count)
+}

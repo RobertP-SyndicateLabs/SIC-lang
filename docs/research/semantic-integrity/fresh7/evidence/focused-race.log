@@ -1,0 +1,154 @@
+=== RUN   TestFRESH7Budget
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=0 steps=0 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=1 steps=1 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=2 steps=2 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=3 steps=3 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=4 steps=4 reads=0 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=5 steps=5 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=6 steps=6 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=7 steps=7 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=8 steps=8 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=9 steps=9 reads=1 events=0 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=10 steps=10 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=11 steps=11 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=12 steps=12 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=13 steps=13 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=14 steps=14 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=15 steps=15 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=16 steps=16 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=17 steps=17 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=18 steps=18 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=19 steps=19 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=20 steps=20 reads=1 events=1 generations=1 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=21 steps=21 reads=1 events=1 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=22 steps=22 reads=1 events=1 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=23 steps=23 reads=1 events=1 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=24 steps=24 reads=2 events=1 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=25 steps=25 reads=2 events=1 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=26 steps=26 reads=2 events=1 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=27 steps=27 reads=2 events=1 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=28 steps=28 reads=2 events=1 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=29 steps=29 reads=2 events=2 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=30 steps=30 reads=2 events=2 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=31 steps=31 reads=2 events=2 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=32 steps=32 reads=2 events=2 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=33 steps=33 reads=2 events=2 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=34 steps=34 reads=2 events=2 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=35 steps=35 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=36 steps=36 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=37 steps=37 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=38 steps=38 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=39 steps=39 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=40 steps=40 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=41 steps=41 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=42 steps=42 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=43 steps=43 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=44 steps=44 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=45 steps=45 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=46 steps=46 reads=2 events=3 generations=2 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=47 steps=47 reads=2 events=3 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=48 steps=48 reads=2 events=3 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=49 steps=49 reads=2 events=3 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=50 steps=50 reads=3 events=3 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=51 steps=51 reads=3 events=3 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=52 steps=52 reads=3 events=3 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=53 steps=53 reads=3 events=3 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=54 steps=54 reads=3 events=3 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=55 steps=55 reads=3 events=4 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=56 steps=56 reads=3 events=4 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=57 steps=57 reads=3 events=4 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=58 steps=58 reads=3 events=4 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=59 steps=59 reads=3 events=4 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=60 steps=60 reads=3 events=4 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=61 steps=61 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=62 steps=62 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=63 steps=63 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=64 steps=64 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=65 steps=65 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=66 steps=66 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=67 steps=67 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=68 steps=68 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=69 steps=69 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=70 steps=70 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=71 steps=71 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=72 steps=72 reads=3 events=5 generations=3 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=73 steps=73 reads=3 events=5 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=74 steps=74 reads=3 events=5 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=75 steps=75 reads=3 events=5 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=76 steps=76 reads=4 events=5 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=77 steps=77 reads=4 events=5 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=78 steps=78 reads=4 events=5 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=79 steps=79 reads=4 events=5 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=80 steps=80 reads=4 events=5 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=81 steps=81 reads=4 events=6 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=82 steps=82 reads=4 events=6 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=83 steps=83 reads=4 events=6 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=84 steps=84 reads=4 events=6 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=85 steps=85 reads=4 events=6 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=86 steps=86 reads=4 events=6 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=87 steps=87 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=88 steps=88 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=89 steps=89 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=90 steps=90 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=91 steps=91 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=92 steps=92 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=93 steps=93 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=94 steps=94 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=95 steps=95 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=96 steps=96 reads=4 events=7 generations=4 code=C1-R001
+    renewal_preview_test.go:111: FRESH7_BUDGET limit=97 steps=97 reads=4 events=8 generations=4 code=success
+--- PASS: TestFRESH7Budget (0.08s)
+=== RUN   TestFRESH7Pairs
+    renewal_preview_test.go:148: FRESH7_PAIRS 75
+--- PASS: TestFRESH7Pairs (0.12s)
+=== RUN   TestFRESH7StaticAdmission
+    renewal_preview_test.go:185: FRESH7_STATIC unequal refused
+    renewal_preview_test.go:185: FRESH7_STATIC unequal-cost refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-failure refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-overflow refused
+    renewal_preview_test.go:185: FRESH7_STATIC retired-after refused
+    renewal_preview_test.go:185: FRESH7_STATIC retired-loop refused
+    renewal_preview_test.go:185: FRESH7_STATIC retired-alias refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-duration refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-guard refused
+    renewal_preview_test.go:185: FRESH7_STATIC dependent-arg refused
+    renewal_preview_test.go:185: FRESH7_STATIC protected refused
+    renewal_preview_test.go:185: FRESH7_STATIC mutation refused
+    renewal_preview_test.go:185: FRESH7_STATIC target-no-observe refused
+    renewal_preview_test.go:185: FRESH7_STATIC target-effect refused
+    renewal_preview_test.go:185: FRESH7_STATIC missing-otherwise refused
+    renewal_preview_test.go:185: FRESH7_STATIC nested-renew refused
+    renewal_preview_test.go:185: FRESH7_STATIC target-divisor refused
+    renewal_preview_test.go:185: FRESH7_STATIC main-overflow refused
+    renewal_preview_test.go:185: FRESH7_STATIC other-observation refused
+--- PASS: TestFRESH7StaticAdmission (0.02s)
+=== RUN   TestFRESH7MixedSitesAndTotality
+    renewal_preview_test.go:217: FRESH7_MIXED reads=2 generations=2 steps=53 events=5
+--- PASS: TestFRESH7MixedSitesAndTotality (0.00s)
+=== RUN   TestFRESH7LifetimeAndCapacity
+    renewal_preview_test.go:243: FRESH7_ACTION cancel code=C1-R018 reads=2 events=2
+    renewal_preview_test.go:243: FRESH7_ACTION expire code=C1-R020 reads=2 events=2
+    renewal_preview_test.go:254: FRESH7_LONG reads=71 generations=71 events=142 steps=1839
+    renewal_preview_test.go:264: FRESH7_CAP reads=513 generations=513 events=1024 steps=13321
+--- PASS: TestFRESH7LifetimeAndCapacity (1.36s)
+=== RUN   TestFRESH7ConcurrentAndProviderFailure
+    renewal_preview_test.go:280: FRESH7_CONCURRENT 32
+    renewal_preview_test.go:286: FRESH7_PROVIDER refused and preserved 3 events
+--- PASS: TestFRESH7ConcurrentAndProviderFailure (0.03s)
+=== RUN   TestFRESH7Live
+    renewal_preview_test.go:308: FRESH7_LIVE measured 3 six-second waits, 4 generations, 97 steps, 8 accepted events
+--- PASS: TestFRESH7Live (18.11s)
+=== RUN   TestFRESH7ContextualAndOrdinary
+    renewal_preview_test.go:347: FRESH7_CONTEXTUAL ordinary identifiers preserved, 4 malformed phrases refused, lower multiline accepted
+--- PASS: TestFRESH7ContextualAndOrdinary (0.01s)
+=== RUN   TestFRESH7ExpiryBeforeOrdinary
+    renewal_preview_test.go:373: FRESH7_ORDINARY_EXPIRED refused, explicit renewed and repeated
+--- PASS: TestFRESH7ExpiryBeforeOrdinary (3.03s)
+=== RUN   TestFRESH7NoOrdinaryFallback
+    renewal_preview_test.go:393: FRESH7_ROUTE_REFUSALS run/stream/single/nested before effects
+--- PASS: TestFRESH7NoOrdinaryFallback (0.01s)
+=== RUN   TestFRESH7FullDomainTotality
+    renewal_preview_test.go:426: FRESH7_DOMAIN signed full 65536-bit division -1, x-x, x+0 and suffix displays
+--- PASS: TestFRESH7FullDomainTotality (0.03s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	23.842s

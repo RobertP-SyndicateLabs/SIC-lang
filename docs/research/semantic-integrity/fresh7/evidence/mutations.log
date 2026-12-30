@@ -1,0 +1,12 @@
+per-site-clause CAUGHT
+omit-static-retirement CAUGHT
+allow-unequal-branches CAUGHT
+allow-zero-divisor CAUGHT
+ordinary-fallback CAUGHT
+implicit-site-renewal CAUGHT
+omit-scope-renewal CAUGHT
+reset-budget CAUGHT
+omit-capacity CAUGHT
+omit-final-cancel CAUGHT
+omit-final-expiry CAUGHT
+FRESH7_MUTANTS_PASS 11

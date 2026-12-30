@@ -1,0 +1,11 @@
+APP4_REAL_PASS monitor cycles=3 measurements=4 steps=97
+APP4_REAL_PASS fast cycles=3 measurements=4 steps=97
+APP4_REAL_PASS zero cycles=0 measurements=1 steps=19
+APP4_REAL_PASS stable cycles=70 measurements=71 steps=1839
+APP4_REFUSAL_PASS retired-ref
+APP4_REFUSAL_PASS dependent-duration
+APP4_REFUSAL_PASS unbalanced
+APP4_REFUSAL_PASS zero-divisor
+APP4_REFUSAL_PASS non-acquisition
+APP4_LIVE_CANCEL_PASS status=130 historical_events=3
+APP4_REAL_CLI_PASS

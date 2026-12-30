@@ -1,0 +1,1 @@
+INTEROP2_SOURCE_ORACLE 74798 LEGACY 9864 NEW 64934 OUTCOMES [('INTEGER division by zero', 45), ('INTEGER resource ceiling exceeded', 56), ('context canceled', 38139), ('execution step limit exceeded', 35905), ('success', 653)]

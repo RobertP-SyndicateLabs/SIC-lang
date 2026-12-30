@@ -1,0 +1,23 @@
+ canonical/SEMANTIC_CONTRACT.md                     |   9 +
+ canonical/ast.go                                   |  33 +-
+ canonical/grammar.ebnf                             |   3 +
+ canonical/parser.go                                |  14 +
+ canonical/renewal.go                               | 348 +++++++++++++++++
+ canonical/validate.go                              |   1 +
+ cli/main.go                                        |   2 +
+ cli/renewal_preview.go                             |  48 +++
+ compiler/canonical_bridge.go                       |   4 +
+ compiler/canonical_stream.go                       |   3 +
+ compiler/cov2b_records.go                          |   6 +
+ compiler/queued_publication.go                     |   4 +
+ compiler/renewal_preview.go                        | 268 +++++++++++++
+ compiler/renewal_preview_test.go                   | 427 +++++++++++++++++++++
+ compiler/runic_preview_lowering.go                 |   3 +
+ docs/RENEWAL_PREVIEW.md                            |  65 ++++
+ docs/aic/schemas/check-request.schema.json         |   6 +-
+ docs/aic/schemas/check-response.schema.json        |  30 +-
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  | 247 +++++++-----
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |  20 +-
+ internal/aic/aic.go                                |   4 +-
+ internal/aic/capabilities.json                     |  58 ++-
+ 22 files changed, 1446 insertions(+), 157 deletions(-)

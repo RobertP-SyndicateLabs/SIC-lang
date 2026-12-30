@@ -1,0 +1,44 @@
+Broken.lean:153:65: error: unsolved goals
+case succ.callAssign
+cap : Int
+n : Nat
+ih : ∀ (s : Stmt) (f : Frame), recordStmt cap n (compile s) f = sourceStmt cap n s f
+f : Frame
+sp : Span
+a b : Expr
+child : Stmt
+ret : Span
+result : Expr
+assignment refSpan : Span
+slot : Param
+h : ∀ (x y : Int), recordStmt cap n (compile child) (x, y) = sourceStmt cap n child (x, y)
+hr :
+  ∀ (v : Int),
+    recordExpr cap v v refSpan [simple 1 refSpan, { kind := 5, a := 0, source := refSpan, value := 0 }] =
+      sourceExpr cap v v (Expr.ref refSpan Param.capacity)
+⊢ (bindRun (charge sp) fun x =>
+      bindRun (sourceExpr cap f.fst f.snd a) fun l =>
+        bindRun (sourceExpr cap f.fst f.snd b) fun r =>
+          bindRun (charge sp) fun x =>
+            thenFrame (sourceStmt cap n child (l, r)) fun c =>
+              bindRun (sourceReturn cap c.fst c.snd ret result) fun v =>
+                bindRun (pureRun ()) fun x =>
+                  bindRun (emit (Event.captured sp v)) fun x =>
+                    bindRun (charge assignment) fun x =>
+                      bindRun (sourceExpr cap v v (Expr.ref refSpan Param.capacity)) fun z =>
+                        bindRun (poll (some assignment)) fun x => pureRun (some (store f slot z))) =
+    bindRun (charge sp) fun x =>
+      bindRun (sourceExpr cap f.fst f.snd a) fun l =>
+        bindRun (sourceExpr cap f.fst f.snd b) fun r =>
+          bindRun (charge sp) fun x =>
+            thenFrame (sourceStmt cap n child (l, r)) fun c =>
+              bindRun (sourceReturn cap c.fst c.snd ret result) fun v =>
+                bindRun (poll (some sp)) fun x =>
+                  bindRun (emit (Event.captured sp v)) fun x =>
+                    bindRun (charge assignment) fun x =>
+                      bindRun (sourceExpr cap v v (Expr.ref refSpan Param.capacity)) fun z =>
+                        bindRun (poll (some assignment)) fun x => pureRun (some (store f slot z))
+'SIC.FV1i.statement_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1i.program_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1i.failed_statement_no_continuation' depends on axioms: [propext]
+'SIC.FV1i.bounded_cutoff_no_continuation' depends on axioms: [propext]
