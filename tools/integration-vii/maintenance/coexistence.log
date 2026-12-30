@@ -1,0 +1,10 @@
+{"case": "canonical", "status": 0, "stderr_contains": null, "stdout": "6\n8\n"}
+{"case": "canonical-check", "status": 0, "stderr_contains": null, "stdout": "canonical analyze OK works=4\n"}
+{"case": "nested-selected", "status": 0, "stderr_contains": null, "stdout": "8\n"}
+{"case": "nested-short-circuit", "status": 0, "stderr_contains": null, "stdout": "0\n"}
+{"case": "single-compound-refusal", "status": 1, "stderr_contains": "unsupported", "stdout": ""}
+{"case": "single-collection-refusal", "status": 1, "stderr_contains": "unsupported", "stdout": ""}
+{"case": "nested-collection-refusal", "status": 1, "stderr_contains": "unsupported", "stdout": ""}
+{"case": "stream-profile-refusal", "status": 1, "stderr_contains": "excludes", "stdout": ""}
+{"case": "aic-static-only", "response": {"baseline_commit": "7eef02657ee0e365241c2276ac2c000e385c02e1", "baseline_tree": "d6be21974112275bc87ebf799d82916a0dc68797", "manifest_sha256": "1b93707b08f95362c754b6d316c21db15d5d663b89024901167c49ca62f7ec07", "schema_version": "sic-aic/1", "source_sha256": "0528de14f096455f02b2f98e17628b146eb519f51ce3a161f7124978a48b7d64", "status": "check_passed", "work_count": 4}, "status": 0}
+INTEGRATION_VII_COEXISTENCE_PASS 9

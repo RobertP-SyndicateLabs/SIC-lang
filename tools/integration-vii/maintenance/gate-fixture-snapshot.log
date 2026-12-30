@@ -1,0 +1,8 @@
+SIC staged quality gate: tree=ea5a29141dc384fb869a1da49ce4d11336eeb720
+go version go1.26.4 linux/amd64
+ok  	fixture.example/gate/cli	0.024s
+?   	fixture.example/gate/lib	[no test files]
+SIC_STAGED_QUALITY_PASS tree=ea5a29141dc384fb869a1da49ce4d11336eeb720
+[master 7dc850f] valid staged snapshot
+ 2 files changed, 2 insertions(+)
+ create mode 100644 .gitattributes

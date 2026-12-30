@@ -1,0 +1,128 @@
+[
+	{
+		"Name": "compiler",
+		"Path": "github.com/RobertP-SyndicateLabs/SIC-lang/compiler",
+		"Funcs": [
+			{
+				"Name": "canonicalExecutor.reference",
+				"Position": {
+					"File": "compiler/canonical_bridge.go",
+					"Line": 417,
+					"Col": 29
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "canonicalProtectedMutationCost",
+				"Position": {
+					"File": "compiler/canonical_effect_plan.go",
+					"Line": 87,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "Parser.skipNewlines",
+				"Position": {
+					"File": "compiler/parser.go",
+					"Line": 75,
+					"Col": 18
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "exprSingleSigilRef",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 283,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "redactIfInvisible",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 320,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "clearOmen",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 359,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "isWord",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 615,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "classifySigilValue",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 1520,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "execThus",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 2706,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "execSendBack",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 2775,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "evalExpr",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 5127,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "NewToken",
+				"Position": {
+					"File": "compiler/tokens.go",
+					"Line": 150,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			}
+		]
+	}
+]

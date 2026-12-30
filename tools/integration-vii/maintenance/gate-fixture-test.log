@@ -1,0 +1,8 @@
+SIC staged quality gate: tree=dd85862a7e1b4c77aa0c43a6549640ee63ba0b47
+go version go1.26.4 linux/amd64
+--- FAIL: TestGate (0.00s)
+    main_test.go:3: staged failure
+FAIL
+FAIL	fixture.example/gate/cli	0.004s
+?   	fixture.example/gate/lib	[no test files]
+FAIL

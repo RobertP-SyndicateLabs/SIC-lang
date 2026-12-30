@@ -1,0 +1,12 @@
+SIC staged quality gate: tree=04fd7734f7d301f0019c2a25e82b99b50615abb4
+go version go1.26.4 linux/amd64
+ok  	fixture.example/gate/cli	0.012s
+?   	fixture.example/gate/lib	[no test files]
+SIC_STAGED_QUALITY_PASS tree=04fd7734f7d301f0019c2a25e82b99b50615abb4
+[master (root-commit) 78fbfdb] baseline
+ 5 files changed, 87 insertions(+)
+ create mode 100755 .githooks/pre-commit
+ create mode 100644 cli/main.go
+ create mode 100644 cli/main_test.go
+ create mode 100644 go.mod
+ create mode 100644 lib/lib.go

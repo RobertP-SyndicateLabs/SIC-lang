@@ -1,0 +1,4 @@
+SIC staged quality gate: tree=ca49b370a4eabfe66230707e4ce82a8b6821a59e
+go version go1.26.4 linux/amd64
+# fixture.example/gate/cli
+cli/main.go:2:1: syntax error: non-declaration statement outside function body

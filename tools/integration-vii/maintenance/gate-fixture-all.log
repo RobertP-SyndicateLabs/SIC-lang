@@ -1,0 +1,7 @@
+SIC staged quality gate: tree=98307dcb13db9794c9e1e44e41dbdc1d8a30f719
+go version go1.26.4 linux/amd64
+ok  	fixture.example/gate/cli	0.010s
+?   	fixture.example/gate/lib	[no test files]
+SIC_STAGED_QUALITY_PASS tree=98307dcb13db9794c9e1e44e41dbdc1d8a30f719
+[master 19de4c9] valid commit -a snapshot
+ 1 file changed, 1 insertion(+), 1 deletion(-)

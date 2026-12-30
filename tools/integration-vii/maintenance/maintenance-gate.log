@@ -1,0 +1,15 @@
+SIC staged quality gate: tree=239c3ea3b43518dc13607c7bc3fd7af492293042
+go version go1.26.4 linux/amd64
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.098s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.047s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	131.717s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	10.211s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.325s
+SIC_STAGED_QUALITY_PASS tree=239c3ea3b43518dc13607c7bc3fd7af492293042
+[detached HEAD 5407265] Verify actual post-VII staged commit gate
+ 28 files changed, 822 insertions(+), 4614 deletions(-)
+ create mode 100755 .githooks/pre-commit
+ create mode 100644 .mailmap
+ delete mode 100644 DEVICE_ID:
+ delete mode 100644 ENV_NOISE
+ create mode 100644 docs/development/HISTORICAL_RELEASES.md
