@@ -10,6 +10,16 @@ coordination, failure, authority, and observable consequences.
 
 **One language to master. One coherent architecture. One SIC.**
 
+## A 20-second demonstration
+
+[Run the stale-reading comparison](examples/stale-reading-demo/README.md) on
+Linux or Android (Termux), or [watch the original Fold recording](https://www.linkedin.com/feed/update/urn:li:activity:7544091823619731456/).
+An ordinary Python script uses an expired memory reading; careful Python
+enforces an explicit age check; SIC's built-in observation policy refuses
+the expired reading without a handwritten check. A fresh SIC reading is
+accepted if memory is sufficient. This simulates starting a job; it does
+not launch one. The checked-in example explains the current limitations.
+
 ## Project status
 
 | Layer | Standing |
