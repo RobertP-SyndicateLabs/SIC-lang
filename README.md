@@ -115,9 +115,11 @@ the default route. See [the preview guide](docs/RUNIC_PREVIEW.md).
 ```
 
 The nested preview supports bounded, acyclic ordinary INTEGER WORK calls,
-including exact signed division and remainder. It is a separate explicit
+including exact signed division and remainder and compound ordinary guard
+expressions (AND, OR and NOT of INTEGER comparisons and BOOLEAN literals).
+It is a separate explicit
 route, not automatic dispatch. Recursion, protected values, non-INTEGER
-values and context/effectful operations remain unsupported.
+bindings and context/effectful operations remain unsupported.
 
 ```sh
 ./sic run examples/runic_nested_arithmetic_demo.sic
@@ -132,6 +134,20 @@ is refused without publishing a result. Fresh preparation can be
 substantially slower than canonical; reusing admitted plans is where the
 measured execution advantage appeared in Integration IV. Integration V
 qualifies nested arithmetic correctness, not new speed claims.
+
+The isolated APP.3 candidate adds ordinary immutable `COUNT`, `KEYS` and `MERGE` collection operations and a [historical catalog audit example](docs/COLLECTION_PROFILE.md) using the explicit stream profile. Both Runic routes remain distinct and do not admit these operations.
+
+## Local machine-readable language checking
+
+```sh
+./sic aic capabilities
+./sic aic check < request.json
+```
+
+The local read-only AIC interface provides versioned capability discovery
+and structured static CHECK of exact submitted source bytes. It never
+executes a manuscript or selects a runtime. See the
+[AIC protocol and client example](docs/aic/README.md).
 
 ## What the language is designed to express
 

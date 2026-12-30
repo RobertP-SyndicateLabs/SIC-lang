@@ -31,6 +31,16 @@ func (b *cov2bBuilder) expr(x *canonical.Expression, env map[string]int) (string
 		}
 		b.emit(r1Literal, x.Span, 0, n.String())
 		return "INTEGER", nil
+	case canonical.BooleanExpression:
+		switch x.Value {
+		case "FALSE":
+			b.emit(cov3bFalse, x.Span, 0, "")
+		case "TRUE":
+			b.emit(cov3bTrue, x.Span, 0, "")
+		default:
+			return "", r1Unsupported{"BOOLEAN atom"}
+		}
+		return "BOOLEAN", nil
 	case canonical.ReferenceExpression:
 		id, ok := env[x.Value]
 		if !ok {
@@ -39,6 +49,17 @@ func (b *cov2bBuilder) expr(x *canonical.Expression, env map[string]int) (string
 		b.emit(r1Load, x.Span, id, "")
 		return "INTEGER", nil
 	case canonical.UnaryExpression:
+		if x.Operator == canonical.OpNot {
+			operand, err := b.expr(x.Right, env)
+			if err != nil {
+				return "", err
+			}
+			if operand != "BOOLEAN" {
+				return "", r1Unsupported{"NOT operand"}
+			}
+			b.emit(cov3bNot, x.Span, 0, "")
+			return "BOOLEAN", nil
+		}
 		if x.Operator != canonical.OpNegate {
 			break
 		}
@@ -52,6 +73,29 @@ func (b *cov2bBuilder) expr(x *canonical.Expression, env map[string]int) (string
 		b.emit(r1Op(x.Operator), x.Span, 0, "")
 		return "INTEGER", nil
 	case canonical.BinaryExpression:
+		if x.Operator == canonical.OpAnd || x.Operator == canonical.OpOr {
+			operand, err := b.expr(x.Left, env)
+			if err != nil {
+				return "", err
+			}
+			if operand != "BOOLEAN" {
+				return "", r1Unsupported{"logical left operand"}
+			}
+			op := cov3bAnd
+			if x.Operator == canonical.OpOr {
+				op = cov3bOr
+			}
+			skip := b.emit(op, x.Span, 0, "")
+			operand, err = b.expr(x.Right, env)
+			if err != nil {
+				return "", err
+			}
+			if operand != "BOOLEAN" {
+				return "", r1Unsupported{"logical right operand"}
+			}
+			b.p.Code[skip].Target = len(b.p.Code)
+			return "BOOLEAN", nil
+		}
 		domain := "INTEGER"
 		switch x.Operator {
 		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
@@ -268,6 +312,17 @@ func (v *cov2bMatch) expr(x *canonical.Expression, want string) error {
 			return v.mismatch("integer literal domain")
 		}
 		return v.consume(r1Node{Op: r1Literal, Literal: z.String()}, x.Span)
+	case canonical.BooleanExpression:
+		if want != "BOOLEAN" {
+			return v.mismatch("BOOLEAN literal domain")
+		}
+		if x.Value == "TRUE" {
+			return v.simple(cov3bTrue, x.Span)
+		}
+		if x.Value == "FALSE" {
+			return v.simple(cov3bFalse, x.Span)
+		}
+		return v.mismatch("BOOLEAN literal spelling")
 	case canonical.ReferenceExpression:
 		slot, ok := v.resolve(x.Value)
 		if !ok || want != "INTEGER" {
@@ -275,6 +330,15 @@ func (v *cov2bMatch) expr(x *canonical.Expression, want string) error {
 		}
 		return v.consume(r1Node{Op: r1Load, Slot: slot}, x.Span)
 	case canonical.UnaryExpression:
+		if x.Operator == canonical.OpNot {
+			if want != "BOOLEAN" {
+				return v.mismatch("logical negation domain")
+			}
+			if err := v.expr(x.Right, "BOOLEAN"); err != nil {
+				return err
+			}
+			return v.simple(cov3bNot, x.Span)
+		}
 		if x.Operator != canonical.OpNegate || want != "INTEGER" {
 			return v.mismatch("unary domain")
 		}
@@ -283,6 +347,27 @@ func (v *cov2bMatch) expr(x *canonical.Expression, want string) error {
 		}
 		return v.simple(r1Op(canonical.OpNegate), x.Span)
 	case canonical.BinaryExpression:
+		switch x.Operator {
+		case canonical.OpAnd, canonical.OpOr:
+			if want != "BOOLEAN" {
+				return v.mismatch("logical composition domain")
+			}
+			if err := v.expr(x.Left, "BOOLEAN"); err != nil {
+				return err
+			}
+			expected := cov3bOr
+			if x.Operator == canonical.OpAnd {
+				expected = cov3bAnd
+			}
+			edge, err := v.edge(expected, x.Span)
+			if err != nil {
+				return err
+			}
+			if err := v.expr(x.Right, "BOOLEAN"); err != nil {
+				return err
+			}
+			return v.target(edge)
+		}
 		switch x.Operator {
 		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
 			if want != "INTEGER" {

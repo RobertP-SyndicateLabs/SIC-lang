@@ -1,0 +1,86 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL SeismicCatalogAudit.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Begin
+    MUST YIELD CODEX:
+    BESTOW MANIFEST "{\"records\":0,\"moderate\":0,\"strong\":0,\"shallow\":0,\"deep\":0,\"max_magnitude_milli\":0,\"depth_sum_m\":0}" AS JSON TO YIELD CODEX
+CEASE WORK.
+
+WORK Accumulate
+    WITH SIGIL state AS CODEX, SIGIL row AS CODEX
+    MUST YIELD CODEX:
+    DISCERN (COUNT row) DOES NOT EQUAL 1:
+        RAISE OMEN "expected_one_event"
+    CEASE DISCERN
+    SIGIL names BE KEYS row
+    SIGIL eventKey BE EXTRACT 0 FROM names TO YIELD TEXT
+    DISCERN NOT (eventKey BEGINS WITH "eq:") OR LENGTH(eventKey) < 4 OR LENGTH(eventKey) > 64:
+        RAISE OMEN "invalid_event_key"
+    CEASE DISCERN
+    SIGIL event BE EXTRACT eventKey FROM row TO YIELD CODEX
+    DISCERN (COUNT event) DOES NOT EQUAL 2:
+        RAISE OMEN "unexpected_event_fields"
+    CEASE DISCERN
+    SIGIL magnitude BE EXTRACT "mag_milli" FROM event TO YIELD INTEGER
+    SIGIL depth BE EXTRACT "depth_m" FROM event TO YIELD INTEGER
+    DISCERN magnitude < 4500 OR magnitude > 10000 OR depth < 0 OR depth > 1000000:
+        RAISE OMEN "outside_catalog_profile"
+    CEASE DISCERN
+    SIGIL records BE EXTRACT "records" FROM state TO YIELD INTEGER
+    SIGIL moderate BE EXTRACT "moderate" FROM state TO YIELD INTEGER
+    SIGIL strong BE EXTRACT "strong" FROM state TO YIELD INTEGER
+    SIGIL shallow BE EXTRACT "shallow" FROM state TO YIELD INTEGER
+    SIGIL deep BE EXTRACT "deep" FROM state TO YIELD INTEGER
+    SIGIL maximum BE EXTRACT "max_magnitude_milli" FROM state TO YIELD INTEGER
+    SIGIL depthSum BE EXTRACT "depth_sum_m" FROM state TO YIELD INTEGER
+    DISCERN records >= 200 OR (COUNT state) DOES NOT EQUAL records + 7:
+        RAISE OMEN "catalog_capacity"
+    CEASE DISCERN
+    SIGIL enrolled BE MERGE state WITH row
+    DISCERN (COUNT enrolled) DOES NOT EQUAL (COUNT state) + 1:
+        RAISE OMEN "duplicate_event"
+    CEASE DISCERN
+    records BECOMES records + 1
+    DISCERN magnitude >= 6000:
+        strong BECOMES strong + 1
+    OTHERWISE DISCERN magnitude >= 5000:
+        moderate BECOMES moderate + 1
+    CEASE DISCERN
+    DISCERN depth < 70000:
+        shallow BECOMES shallow + 1
+    OTHERWISE DISCERN depth >= 300000:
+        deep BECOMES deep + 1
+    CEASE DISCERN
+    DISCERN magnitude > maximum:
+        maximum BECOMES magnitude
+    CEASE DISCERN
+    depthSum BECOMES depthSum + depth
+    SIGIL counters BE "{\"records\":" + TEXT(records) + ",\"moderate\":" + TEXT(moderate) + ",\"strong\":" + TEXT(strong) + ",\"shallow\":" + TEXT(shallow) + ",\"deep\":" + TEXT(deep) + ",\"max_magnitude_milli\":" + TEXT(maximum) + ",\"depth_sum_m\":" + TEXT(depthSum) + "}"
+    SIGIL patch BE MANIFEST counters AS JSON TO YIELD CODEX
+    BESTOW MERGE enrolled WITH patch
+CEASE WORK.
+
+WORK Conclude
+    WITH SIGIL state AS CODEX
+    MUST YIELD TEXT:
+    SIGIL records BE EXTRACT "records" FROM state TO YIELD INTEGER
+    SIGIL moderate BE EXTRACT "moderate" FROM state TO YIELD INTEGER
+    SIGIL strong BE EXTRACT "strong" FROM state TO YIELD INTEGER
+    SIGIL shallow BE EXTRACT "shallow" FROM state TO YIELD INTEGER
+    SIGIL deep BE EXTRACT "deep" FROM state TO YIELD INTEGER
+    SIGIL maximum BE EXTRACT "max_magnitude_milli" FROM state TO YIELD INTEGER
+    SIGIL depthSum BE EXTRACT "depth_sum_m" FROM state TO YIELD INTEGER
+    DISCERN records <= 0 OR records > 200 OR (COUNT state) DOES NOT EQUAL records + 7:
+        RAISE OMEN "empty_or_inconsistent_catalog"
+    CEASE DISCERN
+    DISCERN moderate < 0 OR strong < 0 OR moderate + strong > records OR shallow < 0 OR deep < 0 OR shallow + deep > records:
+        RAISE OMEN "inconsistent_counts"
+    CEASE DISCERN
+    BESTOW "{\"events\":" + TEXT(records) + ",\"mag_4_5_to_5\":" + TEXT(records - moderate - strong) + ",\"mag_5_to_6\":" + TEXT(moderate) + ",\"mag_6_plus\":" + TEXT(strong) + ",\"shallow_lt_70km\":" + TEXT(shallow) + ",\"intermediate_70_to_300km\":" + TEXT(records - shallow - deep) + ",\"deep_ge_300km\":" + TEXT(deep) + ",\"max_magnitude_milli\":" + TEXT(maximum) + ",\"depth_sum_m\":" + TEXT(depthSum) + "}"
+CEASE WORK.
+
+WORK MAIN:
+CEASE WORK.

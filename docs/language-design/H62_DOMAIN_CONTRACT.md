@@ -89,3 +89,41 @@ domain is introduced. Explicit `INSCRIBE TEXT(f) AS JSON` transports
 ordinary TEXT, not rational domain identity. Protected fractional
 dependencies remain excluded before evaluation. This does not establish
 physical timing or full noninterference.
+
+## APP.3 candidate: ordinary immutable collection operations
+
+These separately gated additions extend the existing CODEX/LITANY domains
+without changing the historical 48-case corpus.
+
+- `COUNT source` yields INTEGER, counting the immediate CODEX fields or
+  LITANY items (not recursive nodes, bytes, or TEXT length). An empty
+  collection has count zero.
+- `KEYS source` requires CODEX and yields a newly owned LITANY of all
+  exact TEXT keys in the existing ordinal UTF-8 order. No normalization or
+  locale collation is performed.
+- `MERGE left WITH right` requires two CODEX operands and yields their
+  shallow union. When an exact decoded key appears in both, the explicit
+  right operand replaces the entire left member (not a recursive merge).
+  Both original values remain immutable. Repeated replacement does not
+  double-count discarded values against retained-structure ceilings.
+
+These are contextual expression prefixes with the established structured
+precedence. Use parentheses around compound operands. Bare names remain
+ordinary identifiers where no prefix operand follows. No implicit rendering,
+conversion, in-place mutation, collection I/O or new publication authority
+is granted. Existing JSON construction, EXTRACT and INSCRIBE are unchanged.
+
+Ordinary operands only: the established structured/extraction consequence
+gate conservatively rejects potential protected dependencies before operand
+evaluation; runtime checks defend the same boundary. Both operands of
+MERGE are evaluated in source order. All operations retain evaluated
+observation dependencies and use ordinary canonical expression charges.
+KEYS and MERGE poll cancellation before each immediate component (as well
+as expression/publication checkpoints). Logical entry charges are not an
+assertion of constant host work; existing node, byte and depth ceilings
+remain, separately from the stream profile's smaller retained-state limits.
+Outside admitted domains static CHECK rejects; runtime domain mismatch
+is C1-R003, structure ceiling C1-R001, protection C1-R021, cancellation
+C1-R018. Neither Runic route admits these new operations. No broad protected
+collection, deep-redaction, recursive merge, arbitrary collection sorting
+or general I/O guarantee is established.
