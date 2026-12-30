@@ -1,0 +1,16 @@
+--- FAIL: TestFRESH5Budget (3.61s)
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=0 steps=0 code=C1-R001 reads=0 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=1 steps=1 code=C1-R001 reads=0 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=2 steps=2 code=C1-R001 reads=0 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=3 steps=3 code=C1-R001 reads=1 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=4 steps=4 code=C1-R001 reads=1 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=5 steps=5 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=6 steps=6 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=7 steps=7 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=8 steps=8 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=9 steps=9 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=10 steps=10 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:601: budget 11 steps=11 events=3 err=<nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	3.612s
+FAIL

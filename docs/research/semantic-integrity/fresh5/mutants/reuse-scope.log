@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH5Matrix (1.25s)
+    fresh5_candidate_test.go:451: fresh5.sic:7:19: C1-R020: observation freshness exceeded
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.405s
+FAIL

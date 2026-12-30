@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5Dependencies (1.20s)
+    --- FAIL: TestFRESH5Dependencies/converged-control (1.20s)
+        fresh5_candidate_test.go:522: control/reachability refusal occurred after argument evaluation
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.224s
+FAIL

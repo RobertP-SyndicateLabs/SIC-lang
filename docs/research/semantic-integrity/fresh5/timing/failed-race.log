@@ -1,0 +1,123 @@
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.345s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.061s
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+--- FAIL: TestFRESH5Matrix (0.96s)
+    fresh5_candidate_test.go:468: FRESH5_MATRIX old=100 new=100 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:468: FRESH5_MATRIX old=100 new=500 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:468: FRESH5_MATRIX old=100 new=900 limit=500 decision=START reads=2 steps=22 events=3
+    fresh5_candidate_test.go:468: FRESH5_MATRIX old=500 new=100 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:446: fresh5.sic:11:3: C1-R020: observation freshness exceeded
+--- FAIL: TestFRESH5ActionTime (1.04s)
+    --- FAIL: TestFRESH5ActionTime/cancel-at-action (0.57s)
+        fresh5_candidate_test.go:712: fresh5.sic:7:19: C1-R020: observation freshness exceeded
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+parse error: /tmp/TestManuscriptAdmissionLateDeclarationslate_canonical1953527101/001/late.sic:6:1: grammar declaration is not permitted in legacy execution
+parse error: /tmp/TestManuscriptAdmissionLateDeclarationslate_unsupported114556899/001/late.sic:6:1: grammar declaration is not permitted in legacy execution
+parse error: /tmp/TestManuscriptAdmissionLateDeclarationsbetween_works3094919030/001/late.sic:6:1: grammar declaration is not permitted in legacy execution
+parse error: /tmp/TestManuscriptAdmissionLateDeclarationsbetween_works_unsupporte294011667/001/late.sic:6:1: grammar declaration is not permitted in legacy execution
+parse error: /tmp/TestManuscriptAdmissionLateDeclarationslowercase_late_declarati2109775387/001/late.sic:6:1: grammar declaration is not permitted in legacy execution
+parse error: /tmp/TestManuscriptAdmissionLateDeclarationslate_incomplete_declarat3698948820/001/late.sic:6:1: grammar declaration is not permitted in legacy execution
+parse error: /tmp/TestManuscriptAdmissionLateDeclarationslate_quoted_declaration3764739443/001/late.sic:6:1: grammar declaration is not permitted in legacy execution
+parse error: /tmp/TestManuscriptAdmissionLateDeclarationssame_line_after_closure328195829/001/late.sic:3:10: grammar declaration is not permitted in legacy execution
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:43643.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+[SIC ALTAR] ALTAR active at 127.0.0.1:0.
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	345.322s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	83.869s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	2.761s
+FAIL

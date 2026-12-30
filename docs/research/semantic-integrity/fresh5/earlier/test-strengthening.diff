@@ -1,0 +1,17 @@
+--- earlier-test-overlay
++++ final-test-overlay
+@@ -786,10 +786,14 @@
+ 			case "protected-argument":
+ 				markInvisibleSigil(c.frame.sigils, "limit")
+ 			}
++			before := c.historical.steps
+ 			err = c.renew(c.owner)
+ 			if err == nil || c.fresh != nil || fs.reads != 1 || len(c.ledger.events) != 1 {
+ 				t.Fatalf("isolated guard not refused: %s %v", kind, err)
+ 			}
++			if kind != "protected-argument" && c.historical.steps != before {
++				t.Fatalf("isolated gate %s did not refuse before argument evaluation", kind)
++			}
+ 			t.Logf("FRESH5_GUARD %s refused", kind)
+ 		})
+ 	}

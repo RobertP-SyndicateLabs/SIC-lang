@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH5EarlyFailure (1.17s)
+    fresh5_candidate_test.go:671: retry accepted <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.220s
+FAIL

@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5IsolatedGuards (2.40s)
+    --- FAIL: TestFRESH5IsolatedGuards/old-incomplete (1.20s)
+        fresh5_candidate_test.go:800: isolated guard not refused: old-incomplete <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.413s
+FAIL

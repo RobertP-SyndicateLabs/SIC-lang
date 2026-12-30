@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH5Ownership (1.20s)
+    fresh5_candidate_test.go:639: foreign owner consumed
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.214s
+FAIL

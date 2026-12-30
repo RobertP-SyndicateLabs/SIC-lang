@@ -1,0 +1,2 @@
+FRESH5_MAINTAINED_CLI_DEFAULT status=1 stdout=empty diagnostic=C1-R020 observation-not-authorized
+FRESH5_MAINTAINED_CLI_OBSERVED status=1 stdout=one-integer-line diagnostic=C1-R020 observation-freshness-exceeded new-decision=absent

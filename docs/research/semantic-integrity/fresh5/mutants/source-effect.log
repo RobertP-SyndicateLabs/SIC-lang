@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5Admission (1.20s)
+    --- FAIL: TestFRESH5Admission/unsupported-scribe (1.20s)
+        fresh5_candidate_test.go:624: admission failed: <nil> reads 1
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.210s
+FAIL

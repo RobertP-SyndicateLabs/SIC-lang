@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5IsolatedGuards (2.46s)
+    --- FAIL: TestFRESH5IsolatedGuards/old-generation (1.23s)
+        fresh5_candidate_test.go:800: isolated guard not refused: old-generation <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.476s
+FAIL

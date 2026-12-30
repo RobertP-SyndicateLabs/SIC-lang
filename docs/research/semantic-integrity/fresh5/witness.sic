@@ -1,0 +1,21 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL FreshBoundary.
+MODE CHANT.
+PROFILE CIVIL.
+WORK RenewMemory WITH SIGIL reserve AS INTEGER:
+ SIGIL current BE OBSERVE "memory.available"
+ DISCERN current > reserve:
+  SAY: "START"
+ OTHERWISE:
+  SAY: "REFUSE"
+ CEASE DISCERN
+CEASE WORK.
+WORK MAIN:
+ SIGIL available BE OBSERVE "memory.available"
+ SAY: available
+ SIGIL limit BE 500
+ AWAIT 6 SECONDS
+ SUMMON WORK RenewMemory WITH SIGIL limit
+ SAY: "DONE"
+CEASE WORK.

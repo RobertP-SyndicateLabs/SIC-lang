@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5Dependencies (1.21s)
+    --- FAIL: TestFRESH5Dependencies/old-publication (1.21s)
+        fresh5_candidate_test.go:528: code=C1-R020 err=fresh5.sic:21:2: C1-R020: observation freshness exceeded output="900\nREFUSE\n" reads=2 want=C1-R004 "900\nREFUSE\n" 2
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.224s
+FAIL

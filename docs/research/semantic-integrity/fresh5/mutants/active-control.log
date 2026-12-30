@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5IsolatedGuards (2.41s)
+    --- FAIL: TestFRESH5IsolatedGuards/active-control-only (1.20s)
+        fresh5_candidate_test.go:800: isolated gate active-control-only did not refuse before argument evaluation
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.433s
+FAIL

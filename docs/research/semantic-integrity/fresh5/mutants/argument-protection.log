@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5IsolatedGuards (2.43s)
+    --- FAIL: TestFRESH5IsolatedGuards/protected-argument (1.20s)
+        fresh5_candidate_test.go:800: isolated guard not refused: protected-argument fresh5.sic:8:2: C1-R021: protected control requires governed admission
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.458s
+FAIL

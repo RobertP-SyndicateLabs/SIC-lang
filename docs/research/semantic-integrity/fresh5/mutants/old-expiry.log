@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH5EarlyFailure (0.00s)
+    fresh5_candidate_test.go:667: fresh generation accepted <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.005s
+FAIL

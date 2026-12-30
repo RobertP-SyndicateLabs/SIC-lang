@@ -1,0 +1,151 @@
+=== RUN   TestFRESH5Matrix
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=100 new=100 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=100 new=500 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=100 new=900 limit=500 decision=START reads=2 steps=22 events=3
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=500 new=100 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=500 new=500 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=500 new=900 limit=500 decision=START reads=2 steps=22 events=3
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=900 new=100 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=900 new=500 limit=500 decision=REFUSE reads=2 steps=22 events=3
+    fresh5_candidate_test.go:473: FRESH5_MATRIX old=900 new=900 limit=500 decision=START reads=2 steps=22 events=3
+--- PASS: TestFRESH5Matrix (10.88s)
+=== RUN   TestFRESH5PhysicalDuration
+    fresh5_candidate_test.go:494: FRESH5_REAL_TIME 6-second AWAIT, 5-second freshness, two simulated readings, old scope refused
+--- PASS: TestFRESH5PhysicalDuration (6.01s)
+=== RUN   TestFRESH5Dependencies
+=== RUN   TestFRESH5Dependencies/alias-argument
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY alias-argument code=admission reads=1 events=1
+=== RUN   TestFRESH5Dependencies/direct-argument
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY direct-argument code=admission reads=1 events=1
+=== RUN   TestFRESH5Dependencies/derived-reachability
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY derived-reachability code=admission reads=1 events=1
+=== RUN   TestFRESH5Dependencies/converged-control
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY converged-control code=admission reads=1 events=1
+=== RUN   TestFRESH5Dependencies/effectful-control
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY effectful-control code=admission reads=1 events=2
+=== RUN   TestFRESH5Dependencies/old-publication
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY old-publication code=C1-R004 reads=2 events=2
+=== RUN   TestFRESH5Dependencies/alias-publication
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY alias-publication code=C1-R004 reads=2 events=2
+=== RUN   TestFRESH5Dependencies/old-overwrite
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY old-overwrite code=success reads=2 events=3
+=== RUN   TestFRESH5Dependencies/ordinary-derived
+    fresh5_candidate_test.go:539: FRESH5_DEPENDENCY ordinary-derived code=success reads=2 events=3
+--- PASS: TestFRESH5Dependencies (10.84s)
+    --- PASS: TestFRESH5Dependencies/alias-argument (1.21s)
+    --- PASS: TestFRESH5Dependencies/direct-argument (1.20s)
+    --- PASS: TestFRESH5Dependencies/derived-reachability (1.20s)
+    --- PASS: TestFRESH5Dependencies/converged-control (1.21s)
+    --- PASS: TestFRESH5Dependencies/effectful-control (1.20s)
+    --- PASS: TestFRESH5Dependencies/old-publication (1.20s)
+    --- PASS: TestFRESH5Dependencies/alias-publication (1.20s)
+    --- PASS: TestFRESH5Dependencies/old-overwrite (1.20s)
+    --- PASS: TestFRESH5Dependencies/ordinary-derived (1.20s)
+=== RUN   TestFRESH5ReturnAndBoundaries
+    fresh5_candidate_test.go:574: FRESH5_RETURN fresh capture accepted, late reuse rejected
+--- PASS: TestFRESH5ReturnAndBoundaries (2.31s)
+=== RUN   TestFRESH5Budget
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=0 steps=0 code=C1-R001 reads=0 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=1 steps=1 code=C1-R001 reads=0 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=2 steps=2 code=C1-R001 reads=0 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=3 steps=3 code=C1-R001 reads=1 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=4 steps=4 code=C1-R001 reads=1 events=0
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=5 steps=5 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=6 steps=6 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=7 steps=7 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=8 steps=8 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=9 steps=9 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=10 steps=10 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=11 steps=11 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=12 steps=12 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=13 steps=13 code=C1-R001 reads=1 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=14 steps=14 code=C1-R001 reads=2 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=15 steps=15 code=C1-R001 reads=2 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=16 steps=16 code=C1-R001 reads=2 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=17 steps=17 code=C1-R001 reads=2 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=18 steps=18 code=C1-R001 reads=2 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=19 steps=19 code=C1-R001 reads=2 events=1
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=20 steps=20 code=C1-R001 reads=2 events=2
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=21 steps=21 code=C1-R001 reads=2 events=2
+    fresh5_candidate_test.go:606: FRESH5_BUDGET budget=22 steps=22 code=success reads=2 events=3
+--- PASS: TestFRESH5Budget (16.84s)
+=== RUN   TestFRESH5Admission
+=== RUN   TestFRESH5Admission/missing-target
+    fresh5_candidate_test.go:626: FRESH5_PREINPUT missing-target refused
+=== RUN   TestFRESH5Admission/unsupported-scribe
+    fresh5_candidate_test.go:626: FRESH5_PREINPUT unsupported-scribe refused
+=== RUN   TestFRESH5Admission/two-boundaries
+    fresh5_candidate_test.go:626: FRESH5_PREINPUT two-boundaries refused
+=== RUN   TestFRESH5Admission/nested-boundary
+    fresh5_candidate_test.go:626: FRESH5_PREINPUT nested-boundary refused
+=== RUN   TestFRESH5Admission/unsupported-identity
+    fresh5_candidate_test.go:626: FRESH5_PREINPUT unsupported-identity refused
+=== RUN   TestFRESH5Admission/untyped-source
+    fresh5_candidate_test.go:626: FRESH5_PREINPUT untyped-source refused
+--- PASS: TestFRESH5Admission (0.00s)
+    --- PASS: TestFRESH5Admission/missing-target (0.00s)
+    --- PASS: TestFRESH5Admission/unsupported-scribe (0.00s)
+    --- PASS: TestFRESH5Admission/two-boundaries (0.00s)
+    --- PASS: TestFRESH5Admission/nested-boundary (0.00s)
+    --- PASS: TestFRESH5Admission/unsupported-identity (0.00s)
+    --- PASS: TestFRESH5Admission/untyped-source (0.00s)
+=== RUN   TestFRESH5Ownership
+    fresh5_candidate_test.go:656: FRESH5_CONCURRENT contenders=32 winners=1 reads=2
+--- PASS: TestFRESH5Ownership (1.21s)
+=== RUN   TestFRESH5EarlyFailure
+    fresh5_candidate_test.go:685: FRESH5_SINGLE_USE early refusal and provider failure remain consumed
+--- PASS: TestFRESH5EarlyFailure (2.31s)
+=== RUN   TestFRESH5ActionTime
+=== RUN   TestFRESH5ActionTime/cancel-before
+    fresh5_candidate_test.go:722: FRESH5_ACTION cancel-before refused events=1 reads=1
+=== RUN   TestFRESH5ActionTime/cancel-at-action
+    fresh5_candidate_test.go:722: FRESH5_ACTION cancel-at-action refused events=1 reads=2
+=== RUN   TestFRESH5ActionTime/expire-at-action
+    fresh5_candidate_test.go:722: FRESH5_ACTION expire-at-action refused events=1 reads=2
+--- PASS: TestFRESH5ActionTime (4.71s)
+    --- PASS: TestFRESH5ActionTime/cancel-before (1.20s)
+    --- PASS: TestFRESH5ActionTime/cancel-at-action (1.20s)
+    --- PASS: TestFRESH5ActionTime/expire-at-action (2.30s)
+=== RUN   TestFRESH5BaselineAndIndependentScopes
+    fresh5_candidate_test.go:759: FRESH5_BASELINE ordinary stale refusal preserved; different thresholds and source identities independently admitted
+--- PASS: TestFRESH5BaselineAndIndependentScopes (3.61s)
+=== RUN   TestFRESH5IsolatedGuards
+=== RUN   TestFRESH5IsolatedGuards/active-control-only
+    fresh5_candidate_test.go:805: FRESH5_GUARD active-control-only refused
+=== RUN   TestFRESH5IsolatedGuards/reachability-only
+    fresh5_candidate_test.go:805: FRESH5_GUARD reachability-only refused
+=== RUN   TestFRESH5IsolatedGuards/old-generation
+    fresh5_candidate_test.go:805: FRESH5_GUARD old-generation refused
+=== RUN   TestFRESH5IsolatedGuards/old-acquisition
+    fresh5_candidate_test.go:805: FRESH5_GUARD old-acquisition refused
+=== RUN   TestFRESH5IsolatedGuards/old-failure
+    fresh5_candidate_test.go:805: FRESH5_GUARD old-failure refused
+=== RUN   TestFRESH5IsolatedGuards/old-incomplete
+    fresh5_candidate_test.go:805: FRESH5_GUARD old-incomplete refused
+=== RUN   TestFRESH5IsolatedGuards/old-future-completion
+    fresh5_candidate_test.go:805: FRESH5_GUARD old-future-completion refused
+=== RUN   TestFRESH5IsolatedGuards/old-provider-failure
+    fresh5_candidate_test.go:805: FRESH5_GUARD old-provider-failure refused
+=== RUN   TestFRESH5IsolatedGuards/old-attempted
+    fresh5_candidate_test.go:805: FRESH5_GUARD old-attempted refused
+=== RUN   TestFRESH5IsolatedGuards/old-snapshot
+    fresh5_candidate_test.go:805: FRESH5_GUARD old-snapshot refused
+=== RUN   TestFRESH5IsolatedGuards/wrong-self
+    fresh5_candidate_test.go:805: FRESH5_GUARD wrong-self refused
+=== RUN   TestFRESH5IsolatedGuards/protected-argument
+    fresh5_candidate_test.go:805: FRESH5_GUARD protected-argument refused
+--- PASS: TestFRESH5IsolatedGuards (15.64s)
+    --- PASS: TestFRESH5IsolatedGuards/active-control-only (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/reachability-only (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/old-generation (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/old-acquisition (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/old-failure (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/old-incomplete (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/old-future-completion (1.21s)
+    --- PASS: TestFRESH5IsolatedGuards/old-provider-failure (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/old-attempted (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/old-snapshot (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/wrong-self (1.20s)
+    --- PASS: TestFRESH5IsolatedGuards/protected-argument (1.20s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	74.353s

@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5ActionTime (2.32s)
+    --- FAIL: TestFRESH5ActionTime/expire-at-action (2.30s)
+        fresh5_candidate_test.go:705: action not refused: fresh5.sic:21:2: C1-R020: observation freshness exceeded "900\nREFUSE\n"
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.354s
+FAIL

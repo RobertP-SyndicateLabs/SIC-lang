@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5IsolatedGuards (2.44s)
+    --- FAIL: TestFRESH5IsolatedGuards/old-provider-failure (1.22s)
+        fresh5_candidate_test.go:797: isolated guard not refused: old-provider-failure <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.453s
+FAIL

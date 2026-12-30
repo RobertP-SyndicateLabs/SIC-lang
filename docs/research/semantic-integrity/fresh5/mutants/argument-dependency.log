@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5Dependencies (1.20s)
+    --- FAIL: TestFRESH5Dependencies/alias-argument (1.20s)
+        fresh5_candidate_test.go:528: code=C1-R020 err=fresh5.sic:11:3: C1-R020: observation freshness exceeded output="900\n" reads=2 want=admission "900\n" 1
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.221s
+FAIL

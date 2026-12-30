@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH5ActionTime (1.20s)
+    --- FAIL: TestFRESH5ActionTime/cancel-at-action (1.20s)
+        fresh5_candidate_test.go:710: action not refused: fresh5.sic:20:2: C1-R018: context canceled "900\nREFUSE\n"
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.224s
+FAIL

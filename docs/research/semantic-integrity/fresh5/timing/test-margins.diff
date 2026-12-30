@@ -1,0 +1,222 @@
+--- prior-test-overlay
++++ widened-test-overlay
+@@ -432,13 +432,18 @@
+ 	return err.Error()
+ }
+ 
++// Generous test-only scheduling margins. Natural expiry remains real;
++// production observationMaximumAge stays five seconds.
++const fresh5TestAge = time.Second
++const fresh5TestWait = "1200 MILLISECONDS"
++
+ func TestFRESH5Matrix(t *testing.T) {
+ 	for i, old := range []int{100, 500, 900} {
+ 		for j, newValue := range []int{100, 500, 900} {
+ 			target := fmt.Sprintf("Renew%d%d", i, j)
+-			src := fresh5Source(target, fmt.Sprintf("bound%d", j), fmt.Sprintf("old%d", i), "500", "140 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
++			src := fresh5Source(target, fmt.Sprintf("bound%d", j), fmt.Sprintf("old%d", i), "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+ 			fs := &fresh5FS{readings: []int{old, newValue}}
+-			c, err := fresh5TestPrepare(t, context.Background(), src, target, fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++			c, err := fresh5TestPrepare(t, context.Background(), src, target, fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -490,7 +495,7 @@
+ }
+ 
+ func TestFRESH5Dependencies(t *testing.T) {
+-	const wait = "140 MILLISECONDS"
++	const wait = fresh5TestWait
+ 	cases := []struct {
+ 		name, pre, arg, post, code, want string
+ 		reads                            int
+@@ -509,7 +514,7 @@
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			src := fresh5Source("Renew", "reserve", "old", "500", wait, tc.pre, tc.arg, tc.post)
+ 			fs := &fresh5FS{readings: []int{900, 100}}
+-			c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++			c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -537,12 +542,12 @@
+ }
+ 
+ func TestFRESH5ReturnAndBoundaries(t *testing.T) {
+-	src := fresh5Source("Recheck", "reserve", "old", "500", "140 MILLISECONDS", "", "limit", "SAY: result\n SAY: \"DONE\"")
++	src := fresh5Source("Recheck", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: result\n SAY: \"DONE\"")
+ 	src = strings.Replace(src, "AS INTEGER:", "AS INTEGER MUST YIELD INTEGER:", 1)
+ 	src = strings.Replace(src, " CEASE DISCERN\nCEASE WORK.", " CEASE DISCERN\n BESTOW current\nCEASE WORK.", 1)
+ 	src = strings.Replace(src, "WITH SIGIL limit\n", "WITH SIGIL limit TO YIELD SIGIL result\n", 1)
+ 	fs := &fresh5FS{readings: []int{900, 100}}
+-	c, err := fresh5TestPrepare(t, context.Background(), src, "Recheck", fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++	c, err := fresh5TestPrepare(t, context.Background(), src, "Recheck", fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -557,7 +562,10 @@
+ 		t.Fatal("result metadata not new")
+ 	}
+ 	// Even post-return use retains the new deadline.
+-	if err = fresh5Catch(func() { time.Sleep(110 * time.Millisecond); c.fresh.passage(c.main.Body[c.pc+1:], c.freshFrame) }); !errors.Is(err, errObservationStale) {
++	if err = fresh5Catch(func() {
++		time.Sleep(fresh5TestAge + 100*time.Millisecond)
++		c.fresh.passage(c.main.Body[c.pc+1:], c.freshFrame)
++	}); !errors.Is(err, errObservationStale) {
+ 		t.Fatalf("delayed use: %v", err)
+ 	}
+ 	if fresh5EventTexts(c) != "900\nREFUSE\n100\nDONE\n" {
+@@ -567,10 +575,10 @@
+ }
+ 
+ func TestFRESH5Budget(t *testing.T) {
+-	src := fresh5Source("Refresh", "reserve", "old", "500", "45 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
++	src := fresh5Source("Refresh", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+ 	for budget := 0; budget <= 22; budget++ {
+ 		fs := &fresh5FS{readings: []int{900, 100}}
+-		c, err := fresh5TestPrepare(t, context.Background(), src, "Refresh", fs, 30*time.Millisecond, budget, nil)
++		c, err := fresh5TestPrepare(t, context.Background(), src, "Refresh", fs, fresh5TestAge, budget, nil)
+ 		steps := -1
+ 		events := 0
+ 		if c != nil {
+@@ -600,7 +608,7 @@
+ }
+ 
+ func TestFRESH5Admission(t *testing.T) {
+-	base := fresh5Source("Renew", "reserve", "old", "500", "140 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
++	base := fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+ 	for _, tc := range []struct{ name, source, target string }{
+ 		{"missing-target", base, "Other"},
+ 		{"unsupported-scribe", strings.Replace(base, "SAY: old", "SCRIBE: old", 1), "Renew"},
+@@ -611,7 +619,7 @@
+ 	} {
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			fs := &fresh5FS{readings: []int{900, 100}}
+-			c, err := fresh5TestPrepare(t, context.Background(), tc.source, tc.target, fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++			c, err := fresh5TestPrepare(t, context.Background(), tc.source, tc.target, fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 			if err == nil || c != nil || fs.reads != 0 {
+ 				t.Fatalf("admission failed: %v reads %d", err, fs.reads)
+ 			}
+@@ -621,9 +629,9 @@
+ }
+ 
+ func TestFRESH5Ownership(t *testing.T) {
+-	src := fresh5Source("Renew", "reserve", "old", "500", "140 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
++	src := fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+ 	fs := &fresh5FS{readings: []int{900, 100}}
+-	c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++	c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -651,20 +659,20 @@
+ func TestFRESH5EarlyFailure(t *testing.T) {
+ 	src := fresh5Source("Renew", "reserve", "old", "500", "0 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
+ 	fs := &fresh5FS{readings: []int{900, 100}}
+-	c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++	c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	if err = c.renew(c.owner); !errors.Is(err, errFresh5) {
+ 		t.Fatal("fresh generation accepted", err)
+ 	}
+-	time.Sleep(110 * time.Millisecond)
++	time.Sleep(fresh5TestAge + 100*time.Millisecond)
+ 	if err = c.renew(c.owner); !errors.Is(err, errFresh5) || fs.reads != 1 {
+ 		t.Fatal("retry accepted", err)
+ 	}
+-	src = fresh5Source("Renew", "reserve", "old", "500", "140 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
++	src = fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+ 	fs = &fresh5FS{readings: []int{900, 100}, failAt: 2}
+-	c, err = fresh5TestPrepare(t, context.Background(), src, "Renew", fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++	c, err = fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -678,13 +686,13 @@
+ }
+ 
+ func TestFRESH5ActionTime(t *testing.T) {
+-	src := fresh5Source("Renew", "reserve", "old", "500", "140 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
++	src := fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+ 	for _, kind := range []string{"cancel-before", "cancel-at-action", "expire-at-action"} {
+ 		t.Run(kind, func(t *testing.T) {
+ 			ctx, cancel := context.WithCancel(context.Background())
+ 			defer cancel()
+ 			fs := &fresh5FS{readings: []int{900, 100}}
+-			c, err := fresh5TestPrepare(t, ctx, src, "Renew", fs, 100*time.Millisecond, canonicalMaxSteps, func(gen uint64) {
++			c, err := fresh5TestPrepare(t, ctx, src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, func(gen uint64) {
+ 				if gen != 2 {
+ 					return
+ 				}
+@@ -692,7 +700,7 @@
+ 					cancel()
+ 				}
+ 				if kind == "expire-at-action" {
+-					time.Sleep(110 * time.Millisecond)
++					time.Sleep(fresh5TestAge + 100*time.Millisecond)
+ 				}
+ 			})
+ 			if err != nil {
+@@ -717,22 +725,22 @@
+ }
+ 
+ func TestFRESH5BaselineAndIndependentScopes(t *testing.T) {
+-	src := fresh5Source("Renew", "threshold", "old", "500", "140 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
++	src := fresh5Source("Renew", "threshold", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+ 	fs := &fresh5FS{readings: []int{900, 100}}
+-	auth := &observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: 100 * time.Millisecond}
++	auth := &observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: fresh5TestAge}
+ 	var output bytes.Buffer
+ 	err := ExecuteCanonicalContext(withObservationScope(context.Background(), auth), src, "baseline.sic", &output)
+ 	if fresh5Code(err) != "C1-R020" || output.String() != "900\n" || fs.reads != 1 {
+ 		t.Fatalf("ordinary stale route drifted: %v %q reads %d", err, output.String(), fs.reads)
+ 	}
+-	a := fresh5Source("Update", "thresholdA", "beforeA", "800", "140 MILLISECONDS", "", "limit", "SAY: \"A DONE\"")
+-	b := fresh5Source("Reassess", "thresholdB", "beforeB", "200", "140 MILLISECONDS", "", "limit", "SAY: \"B DONE\"")
++	a := fresh5Source("Update", "thresholdA", "beforeA", "800", fresh5TestWait, "", "limit", "SAY: \"A DONE\"")
++	b := fresh5Source("Reassess", "thresholdB", "beforeB", "200", fresh5TestWait, "", "limit", "SAY: \"B DONE\"")
+ 	fa, fb := &fresh5FS{readings: []int{100, 500}}, &fresh5FS{readings: []int{100, 500}}
+-	ca, err := fresh5TestPrepare(t, context.Background(), a, "Update", fa, 100*time.Millisecond, canonicalMaxSteps, nil)
++	ca, err := fresh5TestPrepare(t, context.Background(), a, "Update", fa, fresh5TestAge, canonicalMaxSteps, nil)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	cb, err := fresh5TestPrepare(t, context.Background(), b, "Reassess", fb, 100*time.Millisecond, canonicalMaxSteps, nil)
++	cb, err := fresh5TestPrepare(t, context.Background(), b, "Reassess", fb, fresh5TestAge, canonicalMaxSteps, nil)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -752,11 +760,11 @@
+ }
+ 
+ func TestFRESH5IsolatedGuards(t *testing.T) {
+-	src := fresh5Source("Renew", "reserve", "old", "500", "140 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
++	src := fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+ 	for _, kind := range []string{"active-control-only", "reachability-only", "old-generation", "old-acquisition", "old-failure", "old-incomplete", "old-future-completion", "old-provider-failure", "old-attempted", "old-snapshot", "wrong-self", "protected-argument"} {
+ 		t.Run(kind, func(t *testing.T) {
+ 			fs := &fresh5FS{readings: []int{900, 100}}
+-			c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++			c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -799,7 +807,7 @@
+ 	}
+ 	fs := &fresh5FS{readings: []int{900, 100}}
+ 	noObs := strings.Replace(src, "SIGIL old BE OBSERVE \"memory.available\"", "SIGIL old BE 900", 1)
+-	c, err := fresh5TestPrepare(t, context.Background(), noObs, "Renew", fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++	c, err := fresh5TestPrepare(t, context.Background(), noObs, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -807,7 +815,7 @@
+ 		t.Fatal("renewal without prior observation")
+ 	}
+ 	fs = &fresh5FS{readings: []int{900, 100}, failAt: 1}
+-	c, err = fresh5TestPrepare(t, context.Background(), src, "Renew", fs, 100*time.Millisecond, canonicalMaxSteps, nil)
++	c, err = fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+ 	if fresh5Code(err) != "C1-R020" || c == nil || !c.consumed || fs.reads != 1 || len(c.ledger.events) != 0 {
+ 		t.Fatal("failed initial provider accepted", err)
+ 	}

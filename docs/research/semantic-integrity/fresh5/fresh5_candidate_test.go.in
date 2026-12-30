@@ -1,0 +1,825 @@
+package compiler
+
+// FRESH.5 is a research-only host entry. It does not change grammar, CLI,
+// production acquisition, or the ordinary historical publication safeguard.
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"strings"
+	"sync"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+var errFresh5 = errors.New("FRESH5 renewal refused")
+
+type fresh5Event struct {
+	Generation         uint64
+	Text               string
+	Accepted, Deadline time.Time
+}
+
+type fresh5Ledger struct {
+	mu     sync.Mutex
+	events []fresh5Event
+}
+
+// The owned simulated action is the ledger append, not a string delivered to
+// an arbitrary writer or future callback. No real external job is launched.
+type fresh5Writer struct {
+	ledger       *fresh5Ledger
+	executor     *canonicalExecutor
+	generation   uint64
+	beforeCommit func(uint64)
+}
+
+func (w *fresh5Writer) Write(p []byte) (int, error) {
+	w.ledger.mu.Lock()
+	defer w.ledger.mu.Unlock()
+	if w.beforeCommit != nil {
+		w.beforeCommit(w.generation)
+	}
+	e := w.executor
+	// Existing checks run again under ownership, immediately before the
+	// in-memory action. No caller callback runs between this and append.
+	e.checkLifetime(canonical.Span{})
+	now := time.Now()
+	deadline := time.Time{}
+	if e.observation != nil {
+		deadline = e.observation.expires
+	}
+	if err := e.observation.freshnessAt(now); err != nil {
+		return 0, err
+	}
+	if err := observationPublicationError(e.lifetime.ctx); err != nil {
+		return 0, err
+	}
+	// Final sampled time is the owned action linearization point.
+	now = time.Now()
+	if err := e.observation.freshnessAt(now); err != nil {
+		return 0, err
+	}
+	if err := e.lifetime.err(); err != nil {
+		return 0, err
+	}
+	w.ledger.events = append(w.ledger.events, fresh5Event{w.generation, string(p), now, deadline})
+	return len(p), nil
+}
+
+func fresh5Catch(f func()) (err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			if a, ok := p.(canonicalAbort); ok {
+				err = a.err
+			} else {
+				panic(p)
+			}
+		}
+	}()
+	f()
+	return nil
+}
+
+func fresh5Expression(x *canonical.Expression) bool {
+	if x == nil {
+		return false
+	}
+	switch x.Kind {
+	case canonical.IntegerExpression, canonical.TextExpression, canonical.BooleanExpression, canonical.ReferenceExpression:
+		return true
+	case canonical.ObservationExpression:
+		// Numeric built-in groups only. Identity and availability
+		// control require a separately qualified dependency contract.
+		switch x.Value {
+		case "memory.total", "memory.available", "cpu.temperature.maximum", "cpu.temperature.minimum", "cpu.sensor.count":
+			return true
+		}
+	case canonical.UnaryExpression:
+		return (x.Operator == canonical.OpNegate || x.Operator == canonical.OpNot) && fresh5Expression(x.Right)
+	case canonical.BinaryExpression:
+		switch x.Operator {
+		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpGreater, canonical.OpGreaterEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder, canonical.OpAnd, canonical.OpOr:
+			return fresh5Expression(x.Left) && fresh5Expression(x.Right)
+		}
+	}
+	return false
+}
+
+func fresh5Body(body []canonical.Instruction, permitReturn bool) bool {
+	for _, ins := range body {
+		if ins.Ephemeral || ins.Invisible {
+			return false
+		}
+		switch ins.Kind {
+		case canonical.Establishment, canonical.Mutation, canonical.Communication, canonical.Suspension:
+			if !fresh5Expression(ins.Expression) {
+				return false
+			}
+		case canonical.Return:
+			if !permitReturn || !fresh5Expression(ins.Expression) {
+				return false
+			}
+		case canonical.Conditional:
+			for _, branch := range ins.Branches {
+				if branch.Condition != nil && !fresh5Expression(branch.Condition) {
+					return false
+				}
+				if !fresh5Body(branch.Body, permitReturn) {
+					return false
+				}
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func fresh5Type(t string) bool { return t == "INTEGER" || t == "BOOLEAN" || t == "TEXT" }
+func fresh5PlainWork(w *canonical.Undertaking) bool {
+	if w == nil || w.Sealed || w.BroadContext || len(w.Context) != 0 || len(w.RequiredContext) != 0 {
+		return false
+	}
+	if w.ReturnType != "" && !fresh5Type(w.ReturnType) {
+		return false
+	}
+	for _, p := range w.Parameters {
+		if p.ToAlter || !fresh5Type(p.Type) {
+			return false
+		}
+	}
+	return true
+}
+
+type fresh5Cut struct {
+	mu                       sync.Mutex
+	self                     *fresh5Cut
+	consumed                 bool
+	historical               *canonicalExecutor
+	frame                    *canonicalFrame
+	scope                    *observationScope
+	owner                    *struct{ nonce byte }
+	auth                     observationAuthorization
+	source, name, targetName string
+	manuscript               *canonical.Manuscript
+	main, target             *canonical.Undertaking
+	pc                       int
+	ledger                   *fresh5Ledger
+	fresh                    *canonicalExecutor
+	freshFrame               *canonicalFrame
+	beforeCommit             func(uint64)
+}
+
+func fresh5Prepare(ctx context.Context, source, name, targetName string, auth observationAuthorization, limit int, hook func(uint64)) (*fresh5Cut, error) {
+	if ctx == nil || auth.provider.filesystem == nil || auth.maximumAge <= 0 || (auth.provenance != "SIMULATED" && auth.provenance != "MEASURED") || limit < 0 || limit > canonicalMaxSteps {
+		return nil, errFresh5
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	m, err := canonical.Check(source, name)
+	if err != nil {
+		return nil, err
+	}
+	works := make(map[string]*canonical.Undertaking)
+	for i := range m.Works {
+		w := &m.Works[i]
+		works[w.Name] = w
+	}
+	main, target := works["MAIN"], works[targetName]
+	if main == nil || targetName == "MAIN" || !fresh5PlainWork(target) || !fresh5PlainWork(main) || len(main.Parameters) != 0 || main.ReturnType != "" || !fresh5Body(target.Body, true) {
+		return nil, errFresh5
+	}
+	pc := -1
+	for i, ins := range main.Body {
+		if ins.Kind == canonical.Invocation {
+			if pc != -1 || ins.Name != targetName || ins.Seal != nil || ins.BroadContext || len(ins.Context) != 0 || len(ins.Arguments) != len(target.Parameters) {
+				return nil, errFresh5
+			}
+			for _, x := range ins.Arguments {
+				if !fresh5Expression(x) {
+					return nil, errFresh5
+				}
+			}
+			pc = i
+		}
+	}
+	if pc < 0 || !fresh5Body(main.Body[:pc], false) || !fresh5Body(main.Body[pc+1:], false) {
+		return nil, errFresh5
+	}
+	// Freshly owned checked AST, source-level instruction order, no
+	// caller-provided proof bits or mutable execution frame.
+	ctx = withObservationScope(ctx, &auth)
+	scope := activeObservationScope(ctx)
+	scope.generation = 1
+	ledger := &fresh5Ledger{}
+	e := &canonicalExecutor{ownsCheckedTree: true, lifetime: newExecutionLifetime(ctx), boundedSteps: true, stepAllowance: limit, name: name, works: works, calls: 1}
+	e.output = &fresh5Writer{ledger: ledger, executor: e, generation: 1, beforeCommit: hook}
+	f := newCanonicalFrame(nil)
+	c := &fresh5Cut{historical: e, frame: f, scope: scope, auth: auth, owner: &struct{ nonce byte }{1}, source: source, name: name, targetName: targetName, manuscript: m, main: main, target: target, pc: pc, ledger: ledger, beforeCommit: hook}
+	c.self = c
+	err = fresh5Catch(func() {
+		e.tick(main.Span)
+		if e.passage(main.Body[:pc], f).returned {
+			panic("unexpected admitted MAIN return")
+		}
+	})
+	if err != nil {
+		// Preserve legitimately committed prior actions and consumed charges,
+		// but no continuation authority after any unsuccessful prefix.
+		c.consumed = true
+		return c, err
+	}
+	return c, nil
+}
+
+// Verify successful expired acquisition, not mere elapsed time or a
+// failed provider. The owned scope's accepted snapshot remains intact.
+func (c *fresh5Cut) checkOld() error {
+	s := c.scope
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.authorization == nil || s.observation == nil || !s.attempted || s.acquired == 0 || s.generation != 1 {
+		return errFresh5
+	}
+	if s.failure != nil && s.failure != errObservationStale {
+		return s.failure
+	}
+	v := s.observation
+	started, completed := v.snapshot.started, v.snapshot.completed
+	deadline := started.Add(s.authorization.maximumAge)
+	if started.IsZero() || completed.IsZero() || completed.Before(started) || completed.After(deadline) || !time.Now().After(deadline) {
+		return errFresh5
+	}
+	if v.memoryFailure != nil || v.thermalFailure != nil {
+		return errFresh5
+	}
+	return nil
+}
+
+func fresh5Ordinary(v sicValue) bool {
+	return v.kind == valueInteger || v.kind == valueBoolean || v.kind == valueText
+}
+func fresh5Independent(v sicValue, tainted bool) bool {
+	return fresh5Ordinary(v) && !tainted && v.observation == nil
+}
+
+// Copy only ordinary independent bindings. Excluded entries remain in the
+// historical frame, not erased or rewritten; suffix references to them fail
+// through the ordinary canonical lookup. No payload rendering takes place.
+func fresh5Frame(old *canonicalFrame) *canonicalFrame {
+	f := newCanonicalFrame(nil)
+	snapshot := snapshotSigilEntries(old.sigils)
+	for name, entry := range snapshot.entries {
+		if strings.HasPrefix(name, sicInvisibleMetaPrefix) || entry.canonical == nil || entry.responseEligible || !fresh5Independent(*entry.canonical, isInvisibleSigil(snapshot, name)) {
+			continue
+		}
+		storeSigilBinding(f.sigils, name, canonicalEntry(*entry.canonical), false)
+	}
+	return f
+}
+
+func (c *fresh5Cut) renew(owner *struct{ nonce byte }) (err error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.self != c || owner != c.owner || c.consumed {
+		return errFresh5
+	}
+	c.consumed = true
+	e := c.historical
+	if err = e.lifetime.err(); err != nil {
+		return err
+	}
+	if err = c.checkOld(); err != nil {
+		return err
+	}
+	if e.controlObservation != nil {
+		return errFresh5
+	}
+	if e.reachabilityObservation != nil {
+		return errFresh5
+	}
+	ins := c.main.Body[c.pc]
+	args := make([]canonicalArgument, 0, len(ins.Arguments))
+	err = fresh5Catch(func() {
+		// Same instruction entry and expression charges as ordinary call.
+		e.charge(canonicalInstructionCharge, ins.Span)
+		for _, expr := range ins.Arguments {
+			arg := e.evaluateOutcome(expr, c.frame)
+			args = append(args, arg)
+		}
+	})
+	if err != nil {
+		return err
+	}
+	for _, arg := range args {
+		if !fresh5Independent(arg.value, arg.tainted) {
+			return errFresh5
+		}
+	}
+	if e.reachabilityObservation != nil {
+		return errFresh5
+	}
+	if err = e.lifetime.err(); err != nil {
+		return err
+	}
+	// Actual ALTAR request mechanism: only provider authorization + host
+	// lifetime transfer, never the retired scope's observation instance.
+	life := requestObservationLifetime(e.lifetime, &c.auth)
+	scope := activeObservationScope(life.ctx)
+	scope.generation = 2
+	next := &canonicalExecutor{ownsCheckedTree: true, lifetime: life, boundedSteps: true, stepAllowance: e.stepAllowance, steps: e.steps, name: e.name, works: e.works, calls: 1}
+	next.output = &fresh5Writer{ledger: c.ledger, executor: next, generation: 2, beforeCommit: c.beforeCommit}
+	frame := fresh5Frame(c.frame)
+	c.fresh, c.freshFrame = next, frame
+	err = fresh5Catch(func() {
+		result := next.invokeWithContext(c.target, args, ins.Span, frame, nil, false)
+		next.checkLifetime(ins.Span)
+		if ins.Capture != "" {
+			if !result.returned {
+				panic("CHECKed return missing")
+			}
+			next.establish(frame, ins.Capture, result.typedValue(), ins.Span, false)
+		}
+		// Continuation is explicitly in a new owned frame. Historical
+		// bindings and authority stay with the retired execution.
+		if next.passage(c.main.Body[c.pc+1:], frame).returned {
+			panic("unexpected admitted suffix return")
+		}
+	})
+	if err != nil {
+		return err
+	}
+	return next.lifetime.err()
+}
+
+type fresh5FS struct {
+	mu       sync.Mutex
+	readings []int
+	reads    int
+	failAt   int
+}
+
+func (f *fresh5FS) Open(name string) (fs.File, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if name != "proc/meminfo" {
+		return nil, fs.ErrNotExist
+	}
+	f.reads++
+	if f.failAt == f.reads {
+		return nil, fs.ErrNotExist
+	}
+	if f.reads > len(f.readings) {
+		return nil, fs.ErrNotExist
+	}
+	m := fstest.MapFS{"proc/meminfo": {Data: []byte(fmt.Sprintf("MemTotal: 10000000 kB\nMemAvailable: %d kB\n", f.readings[f.reads-1]))}}
+	return m.Open(name)
+}
+func fresh5Source(target, param, old, threshold, await, pre, argument, post string) string {
+	return fmt.Sprintf(`LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL FreshBoundary.
+MODE CHANT.
+PROFILE CIVIL.
+WORK %s WITH SIGIL %s AS INTEGER:
+ SIGIL current BE OBSERVE "memory.available"
+ DISCERN current > %s:
+  SAY: "START"
+ OTHERWISE:
+  SAY: "REFUSE"
+ CEASE DISCERN
+CEASE WORK.
+WORK MAIN:
+ SIGIL %s BE OBSERVE "memory.available"
+ SAY: %s
+ SIGIL limit BE %s
+ %s
+ AWAIT %s
+ SUMMON WORK %s WITH SIGIL %s
+ %s
+CEASE WORK.
+`, target, param, param, old, old, threshold, pre, await, target, argument, post)
+}
+func fresh5TestPrepare(t *testing.T, ctx context.Context, s, target string, fs *fresh5FS, age time.Duration, limit int, hook func(uint64)) (*fresh5Cut, error) {
+	t.Helper()
+	return fresh5Prepare(ctx, s, "fresh5.sic", target, observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: age}, limit, hook)
+}
+func fresh5EventTexts(c *fresh5Cut) string {
+	var result string
+	for _, ev := range c.ledger.events {
+		result += ev.Text
+	}
+	return result
+}
+func fresh5Code(err error) string {
+	var e *CanonicalRuntimeError
+	if errors.As(err, &e) {
+		return e.Code
+	}
+	if errors.Is(err, errFresh5) {
+		return "admission"
+	}
+	if err == nil {
+		return "success"
+	}
+	return err.Error()
+}
+
+// Generous test-only scheduling margins. Natural expiry remains real;
+// production observationMaximumAge stays five seconds.
+const fresh5TestAge = time.Second
+const fresh5TestWait = "1200 MILLISECONDS"
+
+func TestFRESH5Matrix(t *testing.T) {
+	for i, old := range []int{100, 500, 900} {
+		for j, newValue := range []int{100, 500, 900} {
+			target := fmt.Sprintf("Renew%d%d", i, j)
+			src := fresh5Source(target, fmt.Sprintf("bound%d", j), fmt.Sprintf("old%d", i), "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+			fs := &fresh5FS{readings: []int{old, newValue}}
+			c, err := fresh5TestPrepare(t, context.Background(), src, target, fs, fresh5TestAge, canonicalMaxSteps, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = c.renew(c.owner); err != nil {
+				t.Fatal(err)
+			}
+			decision := "REFUSE"
+			if newValue > 500 {
+				decision = "START"
+			}
+			want := fmt.Sprintf("%d\n%s\nDONE\n", old, decision)
+			if got := fresh5EventTexts(c); got != want || fs.reads != 2 {
+				t.Fatalf("got %q want %q reads %d", got, want, fs.reads)
+			}
+			if c.historical.observation.freshnessAt(time.Now()) == nil || c.scope.generation != 1 || activeObservationScope(c.fresh.lifetime.ctx).generation != 2 {
+				t.Fatal("old authority changed")
+			}
+			for k, event := range c.ledger.events {
+				wantGen := uint64(2)
+				if k == 0 {
+					wantGen = 1
+				}
+				if event.Generation != wantGen || event.Deadline.IsZero() || event.Accepted.After(event.Deadline) {
+					t.Fatal("invalid action event")
+				}
+			}
+			t.Logf("FRESH5_MATRIX old=%d new=%d limit=500 decision=%s reads=%d steps=%d events=%d", old, newValue, decision, fs.reads, c.fresh.steps, len(c.ledger.events))
+		}
+	}
+}
+
+func TestFRESH5PhysicalDuration(t *testing.T) {
+	// Actual six-second canonical AWAIT, maintained five-second policy,
+	// simulated values and owned in-memory action only.
+	src := fresh5Source("RenewMemory", "reserve", "available", "500", "6 SECONDS", "", "limit", "SAY: \"DONE\"")
+	fs := &fresh5FS{readings: []int{900, 100}}
+	start := time.Now()
+	c, err := fresh5TestPrepare(t, context.Background(), src, "RenewMemory", fs, observationMaximumAge, canonicalMaxSteps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = c.renew(c.owner); err != nil {
+		t.Fatal(err)
+	}
+	if time.Since(start) < 6*time.Second || fresh5EventTexts(c) != "900\nREFUSE\nDONE\n" || fs.reads != 2 || c.scope.freshness() == nil {
+		t.Fatal("natural 5s boundary failed")
+	}
+	t.Log("FRESH5_REAL_TIME 6-second AWAIT, 5-second freshness, two simulated readings, old scope refused")
+}
+
+func TestFRESH5Dependencies(t *testing.T) {
+	const wait = fresh5TestWait
+	cases := []struct {
+		name, pre, arg, post, code, want string
+		reads                            int
+	}{
+		{"alias-argument", "SIGIL alias BE old", "alias", "SAY: \"DONE\"", "admission", "900\n", 1},
+		{"direct-argument", "", "old", "SAY: \"DONE\"", "admission", "900\n", 1},
+		{"derived-reachability", "SIGIL derived BE old + 1", "limit", "SAY: \"DONE\"", "admission", "900\n", 1},
+		{"converged-control", "DISCERN old > 1:\n limit BECOMES 500\n OTHERWISE:\n limit BECOMES 501\n CEASE DISCERN", "limit", "SAY: \"DONE\"", "admission", "900\n", 1},
+		{"effectful-control", "DISCERN old > 1:\n SAY: \"EARLY\"\n OTHERWISE:\n SAY: \"OTHER\"\n CEASE DISCERN", "limit", "SAY: \"DONE\"", "admission", "900\nEARLY\n", 1},
+		{"old-publication", "", "limit", "SAY: old", "C1-R004", "900\nREFUSE\n", 2},
+		{"alias-publication", "SIGIL alias BE old", "limit", "SAY: alias", "C1-R004", "900\nREFUSE\n", 2},
+		{"old-overwrite", "old BECOMES 17", "limit", "SAY: old", "success", "900\nREFUSE\n17\n", 2},
+		{"ordinary-derived", "SIGIL other BE limit + 1", "other", "SAY: other", "success", "900\nREFUSE\n501\n", 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			src := fresh5Source("Renew", "reserve", "old", "500", wait, tc.pre, tc.arg, tc.post)
+			fs := &fresh5FS{readings: []int{900, 100}}
+			c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			oldBefore, _, _ := readSigilBinding(c.frame.sigils, "old")
+			before := c.historical.steps
+			err = c.renew(c.owner)
+			if (tc.name == "derived-reachability" || tc.name == "converged-control" || tc.name == "effectful-control") && c.historical.steps != before {
+				t.Fatal("control/reachability refusal occurred after argument evaluation")
+			}
+			if got := fresh5Code(err); got != tc.code || fresh5EventTexts(c) != tc.want || fs.reads != tc.reads {
+				t.Fatalf("code=%s err=%v output=%q reads=%d want=%s %q %d", got, err, fresh5EventTexts(c), fs.reads, tc.code, tc.want, tc.reads)
+			}
+			oldAfter, _, _ := readSigilBinding(c.frame.sigils, "old")
+			if oldBefore != oldAfter {
+				t.Fatal("historical frame modified")
+			}
+			if c.freshFrame != nil && oldBefore.canonical.observation != nil {
+				if _, present, _ := readSigilBinding(c.freshFrame.sigils, "old"); present {
+					t.Fatal("old dependent binding transferred")
+				}
+			}
+			t.Logf("FRESH5_DEPENDENCY %s code=%s reads=%d events=%d", tc.name, tc.code, fs.reads, len(c.ledger.events))
+		})
+	}
+}
+
+func TestFRESH5ReturnAndBoundaries(t *testing.T) {
+	src := fresh5Source("Recheck", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: result\n SAY: \"DONE\"")
+	src = strings.Replace(src, "AS INTEGER:", "AS INTEGER MUST YIELD INTEGER:", 1)
+	src = strings.Replace(src, " CEASE DISCERN\nCEASE WORK.", " CEASE DISCERN\n BESTOW current\nCEASE WORK.", 1)
+	src = strings.Replace(src, "WITH SIGIL limit\n", "WITH SIGIL limit TO YIELD SIGIL result\n", 1)
+	fs := &fresh5FS{readings: []int{900, 100}}
+	c, err := fresh5TestPrepare(t, context.Background(), src, "Recheck", fs, fresh5TestAge, canonicalMaxSteps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = c.renew(c.owner); err != nil {
+		t.Fatal(err)
+	}
+	if fresh5EventTexts(c) != "900\nREFUSE\n100\nDONE\n" || fs.reads != 2 {
+		t.Fatal("new dependent result not carried")
+	}
+	entry, ok, _ := readSigilBinding(c.freshFrame.sigils, "result")
+	if !ok || entry.canonical.observation == nil || entry.canonical.observation.expires.Equal(c.historical.observation.expires) {
+		t.Fatal("result metadata not new")
+	}
+	// Even post-return use retains the new deadline.
+	if err = fresh5Catch(func() {
+		time.Sleep(fresh5TestAge + 100*time.Millisecond)
+		c.fresh.passage(c.main.Body[c.pc+1:], c.freshFrame)
+	}); !errors.Is(err, errObservationStale) {
+		t.Fatalf("delayed use: %v", err)
+	}
+	if fresh5EventTexts(c) != "900\nREFUSE\n100\nDONE\n" {
+		t.Fatal("late output")
+	}
+	t.Log("FRESH5_RETURN fresh capture accepted, late reuse rejected")
+}
+
+func TestFRESH5Budget(t *testing.T) {
+	src := fresh5Source("Refresh", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+	for budget := 0; budget <= 22; budget++ {
+		fs := &fresh5FS{readings: []int{900, 100}}
+		c, err := fresh5TestPrepare(t, context.Background(), src, "Refresh", fs, fresh5TestAge, budget, nil)
+		steps := -1
+		events := 0
+		if c != nil {
+			if err == nil {
+				err = c.renew(c.owner)
+			} else if !c.consumed {
+				t.Fatal("failed prefix still renewable")
+			}
+			steps = c.historical.steps
+			if c.fresh != nil {
+				steps = c.fresh.steps
+			}
+			events = len(c.ledger.events)
+		}
+		want := "C1-R001"
+		if budget == 22 {
+			want = "success"
+		}
+		if fresh5Code(err) != want || steps != budget {
+			t.Fatalf("budget %d steps=%d events=%d err=%v", budget, steps, events, err)
+		}
+		if budget == 22 && fresh5EventTexts(c) != "900\nREFUSE\nDONE\n" {
+			t.Fatal("exact budget output")
+		}
+		t.Logf("FRESH5_BUDGET budget=%d steps=%d code=%s reads=%d events=%d", budget, steps, want, fs.reads, events)
+	}
+}
+
+func TestFRESH5Admission(t *testing.T) {
+	base := fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+	for _, tc := range []struct{ name, source, target string }{
+		{"missing-target", base, "Other"},
+		{"unsupported-scribe", strings.Replace(base, "SAY: old", "SCRIBE: old", 1), "Renew"},
+		{"two-boundaries", strings.Replace(base, "SUMMON WORK Renew WITH SIGIL limit", "SUMMON WORK Renew WITH SIGIL limit\n SUMMON WORK Renew WITH SIGIL limit", 1), "Renew"},
+		{"nested-boundary", strings.Replace(base, "SUMMON WORK Renew WITH SIGIL limit", "DISCERN TRUE:\n SUMMON WORK Renew WITH SIGIL limit\n CEASE DISCERN", 1), "Renew"},
+		{"unsupported-identity", strings.Replace(base, "OBSERVE \"memory.available\"", "OBSERVE \"source\"", 1), "Renew"},
+		{"untyped-source", strings.Replace(base, "500", "missing", 1), "Renew"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fs := &fresh5FS{readings: []int{900, 100}}
+			c, err := fresh5TestPrepare(t, context.Background(), tc.source, tc.target, fs, fresh5TestAge, canonicalMaxSteps, nil)
+			if err == nil || c != nil || fs.reads != 0 {
+				t.Fatalf("admission failed: %v reads %d", err, fs.reads)
+			}
+			t.Logf("FRESH5_PREINPUT %s refused", tc.name)
+		})
+	}
+}
+
+func TestFRESH5Ownership(t *testing.T) {
+	src := fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+	fs := &fresh5FS{readings: []int{900, 100}}
+	c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = c.renew(&struct{ nonce byte }{2}); !errors.Is(err, errFresh5) || c.consumed {
+		t.Fatal("foreign owner consumed")
+	}
+	ch := make(chan error, 32)
+	for i := 0; i < 32; i++ {
+		go func() { ch <- c.renew(c.owner) }()
+	}
+	winners := 0
+	for i := 0; i < 32; i++ {
+		if e := <-ch; e == nil {
+			winners++
+		} else if !errors.Is(e, errFresh5) {
+			t.Fatal(e)
+		}
+	}
+	if winners != 1 || fs.reads != 2 || fresh5EventTexts(c) != "900\nREFUSE\nDONE\n" {
+		t.Fatalf("winners %d reads %d", winners, fs.reads)
+	}
+	t.Logf("FRESH5_CONCURRENT contenders=32 winners=%d reads=%d", winners, fs.reads)
+}
+
+func TestFRESH5EarlyFailure(t *testing.T) {
+	src := fresh5Source("Renew", "reserve", "old", "500", "0 MILLISECONDS", "", "limit", "SAY: \"DONE\"")
+	fs := &fresh5FS{readings: []int{900, 100}}
+	c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = c.renew(c.owner); !errors.Is(err, errFresh5) {
+		t.Fatal("fresh generation accepted", err)
+	}
+	time.Sleep(fresh5TestAge + 100*time.Millisecond)
+	if err = c.renew(c.owner); !errors.Is(err, errFresh5) || fs.reads != 1 {
+		t.Fatal("retry accepted", err)
+	}
+	src = fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+	fs = &fresh5FS{readings: []int{900, 100}, failAt: 2}
+	c, err = fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = c.renew(c.owner); fresh5Code(err) != "C1-R020" || fresh5EventTexts(c) != "900\n" {
+		t.Fatal("provider failure", err)
+	}
+	if err = c.renew(c.owner); !errors.Is(err, errFresh5) || fs.reads != 2 {
+		t.Fatal("provider retried")
+	}
+	t.Log("FRESH5_SINGLE_USE early refusal and provider failure remain consumed")
+}
+
+func TestFRESH5ActionTime(t *testing.T) {
+	src := fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+	for _, kind := range []string{"cancel-before", "cancel-at-action", "expire-at-action"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			fs := &fresh5FS{readings: []int{900, 100}}
+			c, err := fresh5TestPrepare(t, ctx, src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, func(gen uint64) {
+				if gen != 2 {
+					return
+				}
+				if kind == "cancel-at-action" {
+					cancel()
+				}
+				if kind == "expire-at-action" {
+					time.Sleep(fresh5TestAge + 100*time.Millisecond)
+				}
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if kind == "cancel-before" {
+				cancel()
+			}
+			err = c.renew(c.owner)
+			if err == nil || fresh5EventTexts(c) != "900\n" || len(c.ledger.events) != 1 {
+				t.Fatalf("action not refused: %v %q", err, fresh5EventTexts(c))
+			}
+			if kind == "expire-at-action" && !errors.Is(err, errObservationStale) {
+				t.Fatal(err)
+			}
+			if strings.HasPrefix(kind, "cancel") && !errors.Is(err, context.Canceled) {
+				t.Fatal(err)
+			}
+			t.Logf("FRESH5_ACTION %s refused events=%d reads=%d", kind, len(c.ledger.events), fs.reads)
+		})
+	}
+}
+
+func TestFRESH5BaselineAndIndependentScopes(t *testing.T) {
+	src := fresh5Source("Renew", "threshold", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+	fs := &fresh5FS{readings: []int{900, 100}}
+	auth := &observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: fresh5TestAge}
+	var output bytes.Buffer
+	err := ExecuteCanonicalContext(withObservationScope(context.Background(), auth), src, "baseline.sic", &output)
+	if fresh5Code(err) != "C1-R020" || output.String() != "900\n" || fs.reads != 1 {
+		t.Fatalf("ordinary stale route drifted: %v %q reads %d", err, output.String(), fs.reads)
+	}
+	a := fresh5Source("Update", "thresholdA", "beforeA", "800", fresh5TestWait, "", "limit", "SAY: \"A DONE\"")
+	b := fresh5Source("Reassess", "thresholdB", "beforeB", "200", fresh5TestWait, "", "limit", "SAY: \"B DONE\"")
+	fa, fb := &fresh5FS{readings: []int{100, 500}}, &fresh5FS{readings: []int{100, 500}}
+	ca, err := fresh5TestPrepare(t, context.Background(), a, "Update", fa, fresh5TestAge, canonicalMaxSteps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cb, err := fresh5TestPrepare(t, context.Background(), b, "Reassess", fb, fresh5TestAge, canonicalMaxSteps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = ca.renew(cb.owner); !errors.Is(err, errFresh5) {
+		t.Fatal("foreign cut owner accepted")
+	}
+	if err = ca.renew(ca.owner); err != nil {
+		t.Fatal(err)
+	}
+	if err = cb.renew(cb.owner); err != nil {
+		t.Fatal(err)
+	}
+	if fresh5EventTexts(ca) != "100\nREFUSE\nA DONE\n" || fresh5EventTexts(cb) != "100\nSTART\nB DONE\n" || fa.reads != 2 || fb.reads != 2 {
+		t.Fatal("independent scope divergence")
+	}
+	t.Log("FRESH5_BASELINE ordinary stale refusal preserved; different thresholds and source identities independently admitted")
+}
+
+func TestFRESH5IsolatedGuards(t *testing.T) {
+	src := fresh5Source("Renew", "reserve", "old", "500", fresh5TestWait, "", "limit", "SAY: \"DONE\"")
+	for _, kind := range []string{"active-control-only", "reachability-only", "old-generation", "old-acquisition", "old-failure", "old-incomplete", "old-future-completion", "old-provider-failure", "old-attempted", "old-snapshot", "wrong-self", "protected-argument"} {
+		t.Run(kind, func(t *testing.T) {
+			fs := &fresh5FS{readings: []int{900, 100}}
+			c, err := fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch kind {
+			case "active-control-only":
+				c.historical.controlObservation = c.historical.observation
+			case "reachability-only":
+				c.historical.reachabilityObservation = c.historical.observation
+			case "old-generation":
+				c.scope.generation = 2
+			case "old-acquisition":
+				c.scope.acquired = 0
+			case "old-failure":
+				c.scope.failure = errObservationUnavailable
+			case "old-incomplete":
+				c.scope.observation.snapshot.completed = time.Time{}
+			case "old-future-completion":
+				c.scope.observation.snapshot.completed = time.Now().Add(time.Second)
+			case "old-provider-failure":
+				c.scope.observation.memoryFailure = errObservationUnavailable
+			case "old-attempted":
+				c.scope.attempted = false
+			case "old-snapshot":
+				c.scope.observation = nil
+			case "wrong-self":
+				c.self = nil
+			case "protected-argument":
+				markInvisibleSigil(c.frame.sigils, "limit")
+			}
+			before := c.historical.steps
+			err = c.renew(c.owner)
+			if err == nil || c.fresh != nil || fs.reads != 1 || len(c.ledger.events) != 1 {
+				t.Fatalf("isolated guard not refused: %s %v", kind, err)
+			}
+			if kind != "protected-argument" && c.historical.steps != before {
+				t.Fatalf("isolated gate %s did not refuse before argument evaluation", kind)
+			}
+			t.Logf("FRESH5_GUARD %s refused", kind)
+		})
+	}
+	fs := &fresh5FS{readings: []int{900, 100}}
+	noObs := strings.Replace(src, "SIGIL old BE OBSERVE \"memory.available\"", "SIGIL old BE 900", 1)
+	c, err := fresh5TestPrepare(t, context.Background(), noObs, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = c.renew(c.owner); err == nil || fs.reads != 0 {
+		t.Fatal("renewal without prior observation")
+	}
+	fs = &fresh5FS{readings: []int{900, 100}, failAt: 1}
+	c, err = fresh5TestPrepare(t, context.Background(), src, "Renew", fs, fresh5TestAge, canonicalMaxSteps, nil)
+	if fresh5Code(err) != "C1-R020" || c == nil || !c.consumed || fs.reads != 1 || len(c.ledger.events) != 0 {
+		t.Fatal("failed initial provider accepted", err)
+	}
+	if err = c.renew(c.owner); !errors.Is(err, errFresh5) {
+		t.Fatal("failed prefix retried")
+	}
+}
