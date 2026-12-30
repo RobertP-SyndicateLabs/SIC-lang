@@ -1,0 +1,6 @@
+=== RUN   TestFRESH6SupplementTimestampStart
+    fresh6_supplemental_test.go:28: missing timestamp admitted in artificial isolated pair
+--- FAIL: TestFRESH6SupplementTimestampStart (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s
+FAIL

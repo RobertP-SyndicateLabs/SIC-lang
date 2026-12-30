@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6RuntimeGuards (0.00s)
+    --- FAIL: TestFRESH6RuntimeGuards/failed-memory (0.00s)
+        fresh6_candidate_test.go:883: failed-memory <nil> steps=17
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.025s
+FAIL

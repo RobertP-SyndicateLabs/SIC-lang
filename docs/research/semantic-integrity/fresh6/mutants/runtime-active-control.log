@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6RuntimeGuards (0.00s)
+    --- FAIL: TestFRESH6RuntimeGuards/active-control (0.00s)
+        fresh6_candidate_test.go:883: active-control fresh6.sic:13:1: C1-R020: FRESH6 renewal refused steps=9
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.011s
+FAIL

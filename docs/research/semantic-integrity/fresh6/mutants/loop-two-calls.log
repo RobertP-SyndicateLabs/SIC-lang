@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6DirectAdmission (0.00s)
+    --- FAIL: TestFRESH6DirectAdmission/loop-two-calls (0.00s)
+        fresh6_candidate_test.go:825: individual gate accepted loop-two-calls
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.016s
+FAIL

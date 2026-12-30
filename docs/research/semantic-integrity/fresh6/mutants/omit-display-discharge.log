@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6Loop (0.00s)
+    fresh6_candidate_test.go:577: loop fresh6.sic:22:1: C1-R020: FRESH6 renewal refused "free memory (kB): 900000\nfree memory (kB): 200000\n" 2
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.020s
+FAIL

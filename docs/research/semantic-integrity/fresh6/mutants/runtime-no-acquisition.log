@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6RuntimeGuards (0.00s)
+    --- FAIL: TestFRESH6RuntimeGuards/no-acquisition (0.00s)
+        fresh6_candidate_test.go:883: no-acquisition <nil> steps=17
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.016s
+FAIL

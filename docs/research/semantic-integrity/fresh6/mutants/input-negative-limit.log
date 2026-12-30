@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6InputGuards (0.00s)
+    --- FAIL: TestFRESH6InputGuards/negative-limit (0.00s)
+        fresh6_candidate_test.go:975: negative-limit <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.006s
+FAIL

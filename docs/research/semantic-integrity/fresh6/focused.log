@@ -1,0 +1,358 @@
+=== RUN   TestFRESH6Demo
+    fresh6_candidate_test.go:562: FRESH6_DEMO wait="0 MILLISECONDS" reads=2 steps=22 events=3
+    fresh6_candidate_test.go:562: FRESH6_DEMO wait="6 SECONDS" reads=2 steps=22 events=3
+--- PASS: TestFRESH6Demo (6.02s)
+=== RUN   TestFRESH6Loop
+    fresh6_candidate_test.go:580: FRESH6_LOOP reads=5 generation=5 steps=78 events=6
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=0 steps=0 code=C1-R001 reads=0 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=1 steps=1 code=C1-R001 reads=0 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=2 steps=2 code=C1-R001 reads=0 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=3 steps=3 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=4 steps=4 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=5 steps=5 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=6 steps=6 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=7 steps=7 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=8 steps=8 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=9 steps=9 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=10 steps=10 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=11 steps=11 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=12 steps=12 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=13 steps=13 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=14 steps=14 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=15 steps=15 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=16 steps=16 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=17 steps=17 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=18 steps=18 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=19 steps=19 code=C1-R001 reads=2 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=20 steps=20 code=C1-R001 reads=2 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=21 steps=21 code=C1-R001 reads=2 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=22 steps=22 code=C1-R001 reads=2 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=23 steps=23 code=C1-R001 reads=2 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=24 steps=24 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=25 steps=25 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=26 steps=26 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=27 steps=27 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=28 steps=28 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=29 steps=29 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=30 steps=30 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=31 steps=31 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=32 steps=32 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=33 steps=33 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=34 steps=34 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=35 steps=35 code=C1-R001 reads=2 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=36 steps=36 code=C1-R001 reads=3 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=37 steps=37 code=C1-R001 reads=3 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=38 steps=38 code=C1-R001 reads=3 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=39 steps=39 code=C1-R001 reads=3 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=40 steps=40 code=C1-R001 reads=3 events=2
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=41 steps=41 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=42 steps=42 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=43 steps=43 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=44 steps=44 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=45 steps=45 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=46 steps=46 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=47 steps=47 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=48 steps=48 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=49 steps=49 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=50 steps=50 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=51 steps=51 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=52 steps=52 code=C1-R001 reads=3 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=53 steps=53 code=C1-R001 reads=4 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=54 steps=54 code=C1-R001 reads=4 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=55 steps=55 code=C1-R001 reads=4 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=56 steps=56 code=C1-R001 reads=4 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=57 steps=57 code=C1-R001 reads=4 events=3
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=58 steps=58 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=59 steps=59 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=60 steps=60 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=61 steps=61 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=62 steps=62 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=63 steps=63 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=64 steps=64 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=65 steps=65 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=66 steps=66 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=67 steps=67 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=68 steps=68 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=69 steps=69 code=C1-R001 reads=4 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=70 steps=70 code=C1-R001 reads=5 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=71 steps=71 code=C1-R001 reads=5 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=72 steps=72 code=C1-R001 reads=5 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=73 steps=73 code=C1-R001 reads=5 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=74 steps=74 code=C1-R001 reads=5 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=75 steps=75 code=C1-R001 reads=5 events=4
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=76 steps=76 code=C1-R001 reads=5 events=5
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=77 steps=77 code=C1-R001 reads=5 events=5
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=78 steps=78 code=success reads=5 events=6
+--- PASS: TestFRESH6Loop (0.04s)
+=== RUN   TestFRESH6Dependencies
+=== RUN   TestFRESH6Dependencies/add-zero
+    fresh6_candidate_test.go:612: FRESH6_DEP add-zero code=success reads=2 events=3
+=== RUN   TestFRESH6Dependencies/subtract-self
+    fresh6_candidate_test.go:612: FRESH6_DEP subtract-self code=success reads=2 events=3
+=== RUN   TestFRESH6Dependencies/arithmetic-unsafe
+    fresh6_candidate_test.go:612: FRESH6_DEP arithmetic-unsafe code=C1-R020 reads=1 events=1
+=== RUN   TestFRESH6Dependencies/division-unsafe
+    fresh6_candidate_test.go:612: FRESH6_DEP division-unsafe code=C1-R020 reads=1 events=1
+=== RUN   TestFRESH6Dependencies/old-branch
+    fresh6_candidate_test.go:612: FRESH6_DEP old-branch code=C1-R020 reads=1 events=2
+=== RUN   TestFRESH6Dependencies/prior-reachability-survives
+    fresh6_candidate_test.go:612: FRESH6_DEP prior-reachability-survives code=C1-R020 reads=1 events=1
+=== RUN   TestFRESH6Dependencies/discarded-binding
+    fresh6_candidate_test.go:612: FRESH6_DEP discarded-binding code=C1-R004 reads=2 events=2
+=== RUN   TestFRESH6Dependencies/old-binding
+    fresh6_candidate_test.go:612: FRESH6_DEP old-binding code=C1-R004 reads=2 events=2
+=== NAME  TestFRESH6Dependencies
+    fresh6_candidate_test.go:624: FRESH6_REPEAT_DECISION_REFUSED prior decision preserved
+--- PASS: TestFRESH6Dependencies (0.00s)
+    --- PASS: TestFRESH6Dependencies/add-zero (0.00s)
+    --- PASS: TestFRESH6Dependencies/subtract-self (0.00s)
+    --- PASS: TestFRESH6Dependencies/arithmetic-unsafe (0.00s)
+    --- PASS: TestFRESH6Dependencies/division-unsafe (0.00s)
+    --- PASS: TestFRESH6Dependencies/old-branch (0.00s)
+    --- PASS: TestFRESH6Dependencies/prior-reachability-survives (0.00s)
+    --- PASS: TestFRESH6Dependencies/discarded-binding (0.00s)
+    --- PASS: TestFRESH6Dependencies/old-binding (0.00s)
+=== RUN   TestFRESH6Admission
+=== RUN   TestFRESH6Admission/missing-target
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT missing-target refused
+=== RUN   TestFRESH6Admission/duplicate-target
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT duplicate-target refused
+=== RUN   TestFRESH6Admission/main-target
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT main-target refused
+=== RUN   TestFRESH6Admission/invisible
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT invisible refused
+=== RUN   TestFRESH6Admission/ephemeral
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT ephemeral refused
+=== RUN   TestFRESH6Admission/scribe
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT scribe refused
+=== RUN   TestFRESH6Admission/sealed
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT sealed refused
+=== RUN   TestFRESH6Admission/no-observe
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT no-observe refused
+=== RUN   TestFRESH6Admission/identity-source
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT identity-source refused
+=== RUN   TestFRESH6Admission/nested-invocation
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT nested-invocation refused
+=== RUN   TestFRESH6Admission/loop-no-invocation
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT loop-no-invocation refused
+=== RUN   TestFRESH6Admission/loop-two-invocations
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT loop-two-invocations refused
+=== RUN   TestFRESH6Admission/loop-local-binding
+    fresh6_candidate_test.go:652: FRESH6_PREINPUT loop-local-binding refused
+--- PASS: TestFRESH6Admission (0.00s)
+    --- PASS: TestFRESH6Admission/missing-target (0.00s)
+    --- PASS: TestFRESH6Admission/duplicate-target (0.00s)
+    --- PASS: TestFRESH6Admission/main-target (0.00s)
+    --- PASS: TestFRESH6Admission/invisible (0.00s)
+    --- PASS: TestFRESH6Admission/ephemeral (0.00s)
+    --- PASS: TestFRESH6Admission/scribe (0.00s)
+    --- PASS: TestFRESH6Admission/sealed (0.00s)
+    --- PASS: TestFRESH6Admission/no-observe (0.00s)
+    --- PASS: TestFRESH6Admission/identity-source (0.00s)
+    --- PASS: TestFRESH6Admission/nested-invocation (0.00s)
+    --- PASS: TestFRESH6Admission/loop-no-invocation (0.00s)
+    --- PASS: TestFRESH6Admission/loop-two-invocations (0.00s)
+    --- PASS: TestFRESH6Admission/loop-local-binding (0.00s)
+=== RUN   TestFRESH6OwnershipAndAction
+    fresh6_candidate_test.go:682: FRESH6_OWNER contenders=32 winners=1 reads=3
+=== RUN   TestFRESH6OwnershipAndAction/cancel
+    fresh6_candidate_test.go:705: FRESH6_ACTION cancel refused reads=2 events=1
+=== RUN   TestFRESH6OwnershipAndAction/expiry
+    fresh6_candidate_test.go:705: FRESH6_ACTION expiry refused reads=2 events=1
+--- PASS: TestFRESH6OwnershipAndAction (1.21s)
+    --- PASS: TestFRESH6OwnershipAndAction/cancel (0.00s)
+    --- PASS: TestFRESH6OwnershipAndAction/expiry (1.20s)
+=== RUN   TestFRESH6DirectAdmission
+=== RUN   TestFRESH6DirectAdmission/nil-work
+    fresh6_candidate_test.go:827: FRESH6_DIRECT nil-work refused
+=== RUN   TestFRESH6DirectAdmission/sealed
+    fresh6_candidate_test.go:827: FRESH6_DIRECT sealed refused
+=== RUN   TestFRESH6DirectAdmission/broad
+    fresh6_candidate_test.go:827: FRESH6_DIRECT broad refused
+=== RUN   TestFRESH6DirectAdmission/context
+    fresh6_candidate_test.go:827: FRESH6_DIRECT context refused
+=== RUN   TestFRESH6DirectAdmission/required-context
+    fresh6_candidate_test.go:827: FRESH6_DIRECT required-context refused
+=== RUN   TestFRESH6DirectAdmission/return-domain
+    fresh6_candidate_test.go:827: FRESH6_DIRECT return-domain refused
+=== RUN   TestFRESH6DirectAdmission/parameter-alter
+    fresh6_candidate_test.go:827: FRESH6_DIRECT parameter-alter refused
+=== RUN   TestFRESH6DirectAdmission/parameter-domain
+    fresh6_candidate_test.go:827: FRESH6_DIRECT parameter-domain refused
+=== RUN   TestFRESH6DirectAdmission/missing-observe
+    fresh6_candidate_test.go:827: FRESH6_DIRECT missing-observe refused
+=== RUN   TestFRESH6DirectAdmission/protected-start
+    fresh6_candidate_test.go:827: FRESH6_DIRECT protected-start refused
+=== RUN   TestFRESH6DirectAdmission/ephemeral-start
+    fresh6_candidate_test.go:827: FRESH6_DIRECT ephemeral-start refused
+=== RUN   TestFRESH6DirectAdmission/protected-body
+    fresh6_candidate_test.go:827: FRESH6_DIRECT protected-body refused
+=== RUN   TestFRESH6DirectAdmission/ephemeral-body
+    fresh6_candidate_test.go:827: FRESH6_DIRECT ephemeral-body refused
+=== RUN   TestFRESH6DirectAdmission/unsupported-effect
+    fresh6_candidate_test.go:827: FRESH6_DIRECT unsupported-effect refused
+=== RUN   TestFRESH6DirectAdmission/unknown-expression
+    fresh6_candidate_test.go:827: FRESH6_DIRECT unknown-expression refused
+=== RUN   TestFRESH6DirectAdmission/identity-observation
+    fresh6_candidate_test.go:827: FRESH6_DIRECT identity-observation refused
+=== RUN   TestFRESH6DirectAdmission/target-disabled
+    fresh6_candidate_test.go:827: FRESH6_DIRECT target-disabled refused
+=== RUN   TestFRESH6DirectAdmission/invocation-seal
+    fresh6_candidate_test.go:827: FRESH6_DIRECT invocation-seal refused
+=== RUN   TestFRESH6DirectAdmission/invocation-broad
+    fresh6_candidate_test.go:827: FRESH6_DIRECT invocation-broad refused
+=== RUN   TestFRESH6DirectAdmission/invocation-context
+    fresh6_candidate_test.go:827: FRESH6_DIRECT invocation-context refused
+=== RUN   TestFRESH6DirectAdmission/invocation-hidden
+    fresh6_candidate_test.go:827: FRESH6_DIRECT invocation-hidden refused
+=== RUN   TestFRESH6DirectAdmission/invocation-ephemeral
+    fresh6_candidate_test.go:827: FRESH6_DIRECT invocation-ephemeral refused
+=== RUN   TestFRESH6DirectAdmission/loop-capture
+    fresh6_candidate_test.go:827: FRESH6_DIRECT loop-capture refused
+=== RUN   TestFRESH6DirectAdmission/argument-count
+    fresh6_candidate_test.go:827: FRESH6_DIRECT argument-count refused
+=== RUN   TestFRESH6DirectAdmission/argument-expression
+    fresh6_candidate_test.go:827: FRESH6_DIRECT argument-expression refused
+=== RUN   TestFRESH6DirectAdmission/loop-nested
+    fresh6_candidate_test.go:827: FRESH6_DIRECT loop-nested refused
+=== RUN   TestFRESH6DirectAdmission/loop-no-call
+    fresh6_candidate_test.go:827: FRESH6_DIRECT loop-no-call refused
+=== RUN   TestFRESH6DirectAdmission/loop-two-calls
+    fresh6_candidate_test.go:827: FRESH6_DIRECT loop-two-calls refused
+=== RUN   TestFRESH6DirectAdmission/loop-local-binding
+    fresh6_candidate_test.go:827: FRESH6_DIRECT loop-local-binding refused
+=== RUN   TestFRESH6DirectAdmission/loop-bad-guard
+    fresh6_candidate_test.go:827: FRESH6_DIRECT loop-bad-guard refused
+=== RUN   TestFRESH6DirectAdmission/main-return
+    fresh6_candidate_test.go:827: FRESH6_DIRECT main-return refused
+=== RUN   TestFRESH6DirectAdmission/main-nested-call
+    fresh6_candidate_test.go:827: FRESH6_DIRECT main-nested-call refused
+--- PASS: TestFRESH6DirectAdmission (0.01s)
+    --- PASS: TestFRESH6DirectAdmission/nil-work (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/sealed (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/broad (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/context (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/required-context (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/return-domain (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/parameter-alter (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/parameter-domain (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/missing-observe (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/protected-start (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/ephemeral-start (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/protected-body (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/ephemeral-body (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/unsupported-effect (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/unknown-expression (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/identity-observation (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/target-disabled (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/invocation-seal (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/invocation-broad (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/invocation-context (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/invocation-hidden (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/invocation-ephemeral (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/loop-capture (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/argument-count (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/argument-expression (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/loop-nested (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/loop-no-call (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/loop-two-calls (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/loop-local-binding (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/loop-bad-guard (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/main-return (0.00s)
+    --- PASS: TestFRESH6DirectAdmission/main-nested-call (0.00s)
+=== RUN   TestFRESH6RuntimeGuards
+=== RUN   TestFRESH6RuntimeGuards/no-snapshot
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME no-snapshot refused
+=== RUN   TestFRESH6RuntimeGuards/missing-authorization
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME missing-authorization refused
+=== RUN   TestFRESH6RuntimeGuards/not-attempted
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME not-attempted refused
+=== RUN   TestFRESH6RuntimeGuards/no-acquisition
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME no-acquisition refused
+=== RUN   TestFRESH6RuntimeGuards/generation
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME generation refused
+=== RUN   TestFRESH6RuntimeGuards/persistent-failure
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME persistent-failure refused
+=== RUN   TestFRESH6RuntimeGuards/missing-start
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME missing-start refused
+=== RUN   TestFRESH6RuntimeGuards/missing-completion
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME missing-completion refused
+=== RUN   TestFRESH6RuntimeGuards/inverted-completion
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME inverted-completion refused
+=== RUN   TestFRESH6RuntimeGuards/late-completion
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME late-completion refused
+=== RUN   TestFRESH6RuntimeGuards/failed-memory
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME failed-memory refused
+=== RUN   TestFRESH6RuntimeGuards/failed-thermal
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME failed-thermal refused
+=== RUN   TestFRESH6RuntimeGuards/active-control
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME active-control refused
+=== RUN   TestFRESH6RuntimeGuards/reachability
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME reachability refused
+=== RUN   TestFRESH6RuntimeGuards/wrong-self
+    fresh6_candidate_test.go:885: FRESH6_RUNTIME wrong-self refused
+--- PASS: TestFRESH6RuntimeGuards (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/no-snapshot (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/missing-authorization (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/not-attempted (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/no-acquisition (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/generation (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/persistent-failure (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/missing-start (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/missing-completion (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/inverted-completion (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/late-completion (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/failed-memory (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/failed-thermal (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/active-control (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/reachability (0.00s)
+    --- PASS: TestFRESH6RuntimeGuards/wrong-self (0.00s)
+=== RUN   TestFRESH6ReturnAndFailure
+    fresh6_candidate_test.go:915: FRESH6_RETURN_AND_FAILURE stale returned value refused; failed new acquisition cannot retry
+--- PASS: TestFRESH6ReturnAndFailure (1.22s)
+=== RUN   TestFRESH6BoundedLoopAndArgument
+    fresh6_candidate_test.go:936: FRESH6_CAP renewals=64 reads=65 events=65
+--- PASS: TestFRESH6BoundedLoopAndArgument (0.00s)
+=== RUN   TestFRESH6InputGuards
+=== RUN   TestFRESH6InputGuards/nil-context
+    fresh6_candidate_test.go:977: FRESH6_INPUT nil-context refused
+=== RUN   TestFRESH6InputGuards/cancelled-context
+    fresh6_candidate_test.go:977: FRESH6_INPUT cancelled-context refused
+=== RUN   TestFRESH6InputGuards/nil-provider
+    fresh6_candidate_test.go:977: FRESH6_INPUT nil-provider refused
+=== RUN   TestFRESH6InputGuards/age
+    fresh6_candidate_test.go:977: FRESH6_INPUT age refused
+=== RUN   TestFRESH6InputGuards/provenance
+    fresh6_candidate_test.go:977: FRESH6_INPUT provenance refused
+=== RUN   TestFRESH6InputGuards/negative-limit
+    fresh6_candidate_test.go:977: FRESH6_INPUT negative-limit refused
+=== RUN   TestFRESH6InputGuards/oversize-limit
+    fresh6_candidate_test.go:977: FRESH6_INPUT oversize-limit refused
+=== RUN   TestFRESH6InputGuards/empty-targets
+    fresh6_candidate_test.go:977: FRESH6_INPUT empty-targets refused
+=== RUN   TestFRESH6InputGuards/invalid-source
+    fresh6_candidate_test.go:977: FRESH6_INPUT invalid-source refused
+=== RUN   TestFRESH6InputGuards/no-invocation
+    fresh6_candidate_test.go:977: FRESH6_INPUT no-invocation refused
+--- PASS: TestFRESH6InputGuards (0.00s)
+    --- PASS: TestFRESH6InputGuards/nil-context (0.00s)
+    --- PASS: TestFRESH6InputGuards/cancelled-context (0.00s)
+    --- PASS: TestFRESH6InputGuards/nil-provider (0.00s)
+    --- PASS: TestFRESH6InputGuards/age (0.00s)
+    --- PASS: TestFRESH6InputGuards/provenance (0.00s)
+    --- PASS: TestFRESH6InputGuards/negative-limit (0.00s)
+    --- PASS: TestFRESH6InputGuards/oversize-limit (0.00s)
+    --- PASS: TestFRESH6InputGuards/empty-targets (0.00s)
+    --- PASS: TestFRESH6InputGuards/invalid-source (0.00s)
+    --- PASS: TestFRESH6InputGuards/no-invocation (0.00s)
+=== RUN   TestFRESH6LoopControlAndCancellation
+    fresh6_candidate_test.go:1001: FRESH6_LOOP_CONTROL dependent guard denied; generation4 cancellation preserved three prior actions
+--- PASS: TestFRESH6LoopControlAndCancellation (0.00s)
+=== RUN   TestFRESH6RetiredReturn
+    fresh6_candidate_test.go:1023: FRESH6_RETIRED_RETURN old metadata retained, excluded from new scope
+--- PASS: TestFRESH6RetiredReturn (0.00s)
+=== RUN   TestFRESH6TotalDomainProof
+    fresh6_candidate_test.go:1086: FRESH6_TOTAL_BOUND signed 65536-bit +/-max, x+0, x-x, overflow x+1, maximum conservative text bound, hidden-reference refusal
+--- PASS: TestFRESH6TotalDomainProof (0.08s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	8.610s

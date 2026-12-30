@@ -1,0 +1,6 @@
+=== RUN   TestFRESH6SupplementNestedWithDirect
+    fresh6_supplemental_test.go:14: nested call admitted with separate valid direct call: <nil> reads=0
+--- FAIL: TestFRESH6SupplementNestedWithDirect (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.018s
+FAIL

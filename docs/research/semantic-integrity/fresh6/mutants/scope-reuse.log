@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6RetiredReturn (0.00s)
+    fresh6_candidate_test.go:1011: old returned value carried fresh6.sic:19:6: C1-R004: unbound or invalid typed SIGIL
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.041s
+FAIL

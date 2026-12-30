@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6RuntimeGuards (0.01s)
+    --- FAIL: TestFRESH6RuntimeGuards/not-attempted (0.00s)
+        fresh6_candidate_test.go:883: not-attempted <nil> steps=17
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.180s
+FAIL

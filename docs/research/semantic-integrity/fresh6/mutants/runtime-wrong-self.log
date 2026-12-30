@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6RuntimeGuards (0.00s)
+    --- FAIL: TestFRESH6RuntimeGuards/wrong-self (0.00s)
+        fresh6_candidate_test.go:883: wrong-self fresh6.sic:11:1: C1-R002: duplicate runtime binding steps=11
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.025s
+FAIL

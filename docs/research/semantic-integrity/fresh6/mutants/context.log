@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6DirectAdmission (0.00s)
+    --- FAIL: TestFRESH6DirectAdmission/context (0.00s)
+        fresh6_candidate_test.go:825: individual gate accepted context
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.043s
+FAIL

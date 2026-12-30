@@ -1,0 +1,18 @@
+=== RUN   TestFRESH6Loop
+    fresh6_candidate_test.go:580: FRESH6_LOOP reads=5 generation=5 steps=11 events=6
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=0 steps=0 code=C1-R001 reads=0 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=1 steps=1 code=C1-R001 reads=0 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=2 steps=2 code=C1-R001 reads=0 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=3 steps=3 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=4 steps=4 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=5 steps=5 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=6 steps=6 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=7 steps=7 code=C1-R001 reads=1 events=0
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=8 steps=8 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=9 steps=9 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:590: FRESH6_BUDGET limit=10 steps=10 code=C1-R001 reads=1 events=1
+    fresh6_candidate_test.go:588: exact budget fresh6.sic:22:1: C1-R001: execution step limit exceeded
+--- FAIL: TestFRESH6Loop (0.01s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.040s
+FAIL

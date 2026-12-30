@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6Admission (0.01s)
+    --- FAIL: TestFRESH6Admission/no-observe (0.00s)
+        fresh6_candidate_test.go:650: fresh6.sic:17:1: C1-R020: FRESH6 renewal refused reads=1
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.011s
+FAIL

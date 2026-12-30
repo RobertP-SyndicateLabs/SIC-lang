@@ -1,0 +1,7 @@
+--- FAIL: TestFRESH6OwnershipAndAction (1.22s)
+    fresh6_candidate_test.go:673: FRESH6_OWNER contenders=32 winners=1 reads=3
+    --- FAIL: TestFRESH6OwnershipAndAction/expiry (1.22s)
+        fresh6_candidate_test.go:688: <nil> reads=3 actions="free memory (kB): 900000\nfree memory (kB): 100000\nfree memory (kB): 200000\nDONE\n"
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.242s
+FAIL

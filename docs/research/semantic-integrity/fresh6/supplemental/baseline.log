@@ -1,0 +1,11 @@
+=== RUN   TestFRESH6SupplementNestedWithDirect
+    fresh6_supplemental_test.go:15: FRESH6_SUPPLEMENT nested call refused even with independent direct boundary
+--- PASS: TestFRESH6SupplementNestedWithDirect (0.00s)
+=== RUN   TestFRESH6SupplementTimestampStart
+    fresh6_supplemental_test.go:29: FRESH6_SUPPLEMENT missing timestamp guard refused artificial pair
+--- PASS: TestFRESH6SupplementTimestampStart (0.00s)
+=== RUN   TestFRESH6SupplementTimestampCompletion
+    fresh6_supplemental_test.go:29: FRESH6_SUPPLEMENT missing timestamp guard refused artificial pair
+--- PASS: TestFRESH6SupplementTimestampCompletion (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.011s

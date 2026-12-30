@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6BoundedLoopAndArgument (0.00s)
+    fresh6_candidate_test.go:934: cap fresh6.sic:14:2: C1-R001: renewal limit exceeded 66 65
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.011s
+FAIL

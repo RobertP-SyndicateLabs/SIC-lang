@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6DirectAdmission (0.01s)
+    --- FAIL: TestFRESH6DirectAdmission/unsupported-effect (0.00s)
+        fresh6_candidate_test.go:825: individual gate accepted unsupported-effect
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.027s
+FAIL

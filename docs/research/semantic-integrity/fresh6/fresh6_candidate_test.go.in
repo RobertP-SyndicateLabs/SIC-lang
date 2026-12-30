@@ -1,0 +1,1102 @@
+package compiler
+
+// FRESH.6 is a research-only host entry. It does not change grammar, CLI,
+// production acquisition, or the ordinary historical publication safeguard.
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"math/big"
+	"strings"
+	"sync"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+var errFresh6 = errors.New("FRESH6 renewal refused")
+
+type fresh6Event struct {
+	Generation         uint64
+	Text               string
+	Accepted, Deadline time.Time
+}
+
+type fresh6Ledger struct {
+	mu     sync.Mutex
+	events []fresh6Event
+}
+
+// The owned simulated action is the ledger append, not a string delivered to
+// an arbitrary writer or future callback. No real external job is launched.
+type fresh6Writer struct {
+	ledger       *fresh6Ledger
+	executor     *canonicalExecutor
+	generation   uint64
+	beforeCommit func(uint64)
+}
+
+func (w *fresh6Writer) Write(p []byte) (int, error) {
+	w.ledger.mu.Lock()
+	defer w.ledger.mu.Unlock()
+	if w.beforeCommit != nil {
+		w.beforeCommit(w.generation)
+	}
+	e := w.executor
+	// Existing checks run again under ownership, immediately before the
+	// in-memory action. No caller callback runs between this and append.
+	e.checkLifetime(canonical.Span{})
+	now := time.Now()
+	deadline := time.Time{}
+	if e.observation != nil {
+		deadline = e.observation.expires
+	}
+	if err := e.observation.freshnessAt(now); err != nil {
+		return 0, err
+	}
+	if err := observationPublicationError(e.lifetime.ctx); err != nil {
+		return 0, err
+	}
+	// Final sampled time is the owned action linearization point.
+	now = time.Now()
+	if err := e.observation.freshnessAt(now); err != nil {
+		return 0, err
+	}
+	if err := e.lifetime.err(); err != nil {
+		return 0, err
+	}
+	w.ledger.events = append(w.ledger.events, fresh6Event{w.generation, string(p), now, deadline})
+	return len(p), nil
+}
+
+func fresh6Catch(f func()) (err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			if a, ok := p.(canonicalAbort); ok {
+				err = a.err
+			} else {
+				panic(p)
+			}
+		}
+	}()
+	f()
+	return nil
+}
+
+func fresh6Expression(x *canonical.Expression) bool {
+	if x == nil {
+		return false
+	}
+	switch x.Kind {
+	case canonical.IntegerExpression, canonical.TextExpression, canonical.BooleanExpression, canonical.ReferenceExpression:
+		return true
+	case canonical.ObservationExpression:
+		// Numeric built-in groups only. Identity and availability
+		// control require a separately qualified dependency contract.
+		switch x.Value {
+		case "memory.total", "memory.available", "cpu.temperature.maximum", "cpu.temperature.minimum", "cpu.sensor.count":
+			return true
+		}
+	case canonical.TextRealizationExpression:
+		return fresh6Expression(x.Right)
+	case canonical.UnaryExpression:
+		return (x.Operator == canonical.OpNegate || x.Operator == canonical.OpNot) && fresh6Expression(x.Right)
+	case canonical.BinaryExpression:
+		switch x.Operator {
+		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpGreater, canonical.OpGreaterEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder, canonical.OpAnd, canonical.OpOr:
+			return fresh6Expression(x.Left) && fresh6Expression(x.Right)
+		}
+	}
+	return false
+}
+
+func fresh6Body(body []canonical.Instruction, permitReturn bool) bool {
+	for _, ins := range body {
+		if ins.Ephemeral || ins.Invisible {
+			return false
+		}
+		switch ins.Kind {
+		case canonical.Establishment, canonical.Mutation, canonical.Communication, canonical.Suspension:
+			if !fresh6Expression(ins.Expression) {
+				return false
+			}
+		case canonical.Return:
+			if !permitReturn || !fresh6Expression(ins.Expression) {
+				return false
+			}
+		case canonical.Conditional:
+			for _, branch := range ins.Branches {
+				if branch.Condition != nil && !fresh6Expression(branch.Condition) {
+					return false
+				}
+				if !fresh6Body(branch.Body, permitReturn) {
+					return false
+				}
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func fresh6Type(t string) bool { return t == "INTEGER" || t == "BOOLEAN" || t == "TEXT" }
+func fresh6PlainWork(w *canonical.Undertaking) bool {
+	if w == nil || w.Sealed || w.BroadContext || len(w.Context) != 0 || len(w.RequiredContext) != 0 {
+		return false
+	}
+	if w.ReturnType != "" && !fresh6Type(w.ReturnType) {
+		return false
+	}
+	for _, p := range w.Parameters {
+		if p.ToAlter || !fresh6Type(p.Type) {
+			return false
+		}
+	}
+	return true
+}
+
+func fresh6Ordinary(v sicValue) bool {
+	return v.kind == valueInteger || v.kind == valueBoolean || v.kind == valueText
+}
+func fresh6Independent(v sicValue, tainted bool) bool {
+	return fresh6Ordinary(v) && !tainted && v.observation == nil
+}
+
+// Copy only ordinary independent bindings. Excluded entries remain in the
+// historical frame, not erased or rewritten; suffix references to them fail
+// through the ordinary canonical lookup. No payload rendering takes place.
+func fresh6Frame(old *canonicalFrame) *canonicalFrame {
+	f := newCanonicalFrame(nil)
+	snapshot := snapshotSigilEntries(old.sigils)
+	for name, entry := range snapshot.entries {
+		if strings.HasPrefix(name, sicInvisibleMetaPrefix) || entry.canonical == nil || entry.responseEligible || !fresh6Independent(*entry.canonical, isInvisibleSigil(snapshot, name)) {
+			continue
+		}
+		storeSigilBinding(f.sigils, name, canonicalEntry(*entry.canonical), false)
+	}
+	return f
+}
+
+type fresh6FS struct {
+	mu       sync.Mutex
+	readings []int
+	reads    int
+	failAt   int
+}
+
+func (f *fresh6FS) Open(name string) (fs.File, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if name != "proc/meminfo" {
+		return nil, fs.ErrNotExist
+	}
+	f.reads++
+	if f.failAt == f.reads {
+		return nil, fs.ErrNotExist
+	}
+	if f.reads > len(f.readings) {
+		return nil, fs.ErrNotExist
+	}
+	m := fstest.MapFS{"proc/meminfo": {Data: []byte(fmt.Sprintf("MemTotal: 10000000 kB\nMemAvailable: %d kB\n", f.readings[f.reads-1]))}}
+	return m.Open(name)
+}
+
+// A deliberately narrow independent total-domain proof. A reference is
+// examined only for ordinary type and visibility, never numerical payload.
+func fresh6IntegerRef(x *canonical.Expression, f *canonicalFrame) bool {
+	if x == nil || x.Kind != canonical.ReferenceExpression {
+		return false
+	}
+	owner, entry, ok := f.resolve(x.Value)
+	return ok && entry.canonical != nil && entry.canonical.kind == valueInteger && !isInvisibleSigil(owner.sigils, x.Value)
+}
+func fresh6Display(x *canonical.Expression, integer func(*canonical.Expression) bool) bool {
+	if x == nil {
+		return false
+	}
+	if integer(x) {
+		return true
+	}
+	if x.Kind == canonical.TextRealizationExpression {
+		return integer(x.Right)
+	}
+	if x.Kind != canonical.BinaryExpression || x.Operator != canonical.OpAdd || x.Left == nil || x.Right == nil {
+		return false
+	}
+	return x.Left.Kind == canonical.TextExpression && len(x.Left.Value) <= canonicalMaxTextBytes-(sicIntegerMaxDecimalDigits+1) && x.Right.Kind == canonical.TextRealizationExpression && integer(x.Right.Right)
+}
+func fresh6Total(x *canonical.Expression, f *canonicalFrame) bool {
+	if fresh6Display(x, func(y *canonical.Expression) bool { return fresh6IntegerRef(y, f) }) {
+		return true
+	}
+	if x == nil || x.Kind != canonical.BinaryExpression || !fresh6IntegerRef(x.Left, f) || x.Right == nil {
+		return false
+	}
+	if x.Operator == canonical.OpSubtract && x.Right.Kind == canonical.ReferenceExpression && x.Left.Value == x.Right.Value {
+		return true
+	}
+	if x.Operator == canonical.OpAdd && x.Right.Kind == canonical.IntegerExpression {
+		n, err := parseInteger(x.Right.Value)
+		return err == nil && n.sign() == 0
+	}
+	return false
+}
+func fresh6ObservedStart(w *canonical.Undertaking) bool {
+	if w == nil || len(w.Body) == 0 {
+		return false
+	}
+	i := w.Body[0]
+	return i.Kind == canonical.Establishment && !i.Invisible && !i.Ephemeral && i.Expression != nil && i.Expression.Kind == canonical.ObservationExpression
+}
+
+// Only exact structural straight-line display profiles discharge the
+// target's *new* reachability arising solely from proved-total rendering.
+// No decision branch, dependent AWAIT, mutation, return or unknown
+// provider acquisition is discharged.
+func fresh6TotalDisplayWork(w *canonical.Undertaking) bool {
+	if !fresh6ObservedStart(w) || w.ReturnType != "" || len(w.Body) != 2 {
+		return false
+	}
+	i := w.Body[1]
+	name := w.Body[0].Name
+	return i.Kind == canonical.Communication && fresh6Display(i.Expression, func(x *canonical.Expression) bool {
+		return x != nil && x.Kind == canonical.ReferenceExpression && x.Value == name
+	})
+}
+
+type fresh6Session struct {
+	mu            sync.Mutex
+	self          *fresh6Session
+	owner         *struct{ nonce byte }
+	consumed      bool
+	e             *canonicalExecutor
+	frame         *canonicalFrame
+	retired       []*canonicalExecutor
+	retiredFrames []*canonicalFrame
+	auth          observationAuthorization
+	ledger        *fresh6Ledger
+	hook          func(uint64)
+	main          *canonical.Undertaking
+	works         map[string]*canonical.Undertaking
+	targets       map[string]bool
+	generations   uint64
+	renewals      int
+}
+
+func fresh6Invocation(i canonical.Instruction, works map[string]*canonical.Undertaking, targets map[string]bool, loop bool) bool {
+	if i.Kind != canonical.Invocation || i.Invisible || i.Ephemeral || !targets[i.Name] || i.Seal != nil || i.BroadContext || len(i.Context) != 0 || (loop && i.Capture != "") {
+		return false
+	}
+	w := works[i.Name]
+	if w == nil || len(i.Arguments) != len(w.Parameters) {
+		return false
+	}
+	for _, x := range i.Arguments {
+		if !fresh6Expression(x) {
+			return false
+		}
+	}
+	return true
+}
+func fresh6Main(body []canonical.Instruction, works map[string]*canonical.Undertaking, targets map[string]bool) (int, bool) {
+	n := 0
+	for _, i := range body {
+		if i.Kind == canonical.Invocation {
+			if !fresh6Invocation(i, works, targets, false) {
+				return 0, false
+			}
+			n++
+			continue
+		}
+		if i.Kind == canonical.Iteration {
+			// Loops have one direct invocation and only ordinary root mutations.
+			// No capture or local establishment, no nested loop/branch.
+			if !fresh6Expression(i.Expression) {
+				return 0, false
+			}
+			calls := 0
+			for _, b := range i.Body {
+				if b.Kind == canonical.Invocation {
+					if !fresh6Invocation(b, works, targets, true) {
+						return 0, false
+					}
+					calls++
+				} else if b.Kind != canonical.Mutation || !fresh6Body([]canonical.Instruction{b}, false) {
+					return 0, false
+				}
+			}
+			if calls != 1 {
+				return 0, false
+			}
+			n++
+			continue
+		}
+		if !fresh6Body([]canonical.Instruction{i}, false) {
+			return 0, false
+		}
+	}
+	return n, n > 0
+}
+func fresh6Prepare(ctx context.Context, source string, auth observationAuthorization, limit int, names []string, hook func(uint64)) (*fresh6Session, error) {
+	if ctx == nil || auth.provider.filesystem == nil || auth.maximumAge <= 0 || (auth.provenance != "SIMULATED" && auth.provenance != "MEASURED") || limit < 0 || limit > canonicalMaxSteps {
+		return nil, errFresh6
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	m, err := canonical.Check(source, "fresh6.sic")
+	if err != nil {
+		return nil, err
+	}
+	works := map[string]*canonical.Undertaking{}
+	for j := range m.Works {
+		w := &m.Works[j]
+		works[w.Name] = w
+	}
+	main := works["MAIN"]
+	if !fresh6PlainWork(main) || len(main.Parameters) != 0 || main.ReturnType != "" {
+		return nil, errFresh6
+	}
+	targets := map[string]bool{}
+	for _, name := range names {
+		w := works[name]
+		if name == "MAIN" || targets[name] || !fresh6PlainWork(w) || !fresh6Body(w.Body, true) || !fresh6ObservedStart(w) {
+			return nil, errFresh6
+		}
+		targets[name] = true
+	}
+	if _, ok := fresh6Main(main.Body, works, targets); !ok {
+		return nil, errFresh6
+	}
+	ctx = withObservationScope(ctx, &auth)
+	scope := activeObservationScope(ctx)
+	scope.generation = 1
+	e := &canonicalExecutor{ownsCheckedTree: true, lifetime: newExecutionLifetime(ctx), boundedSteps: true, stepAllowance: limit, calls: 1, name: "fresh6.sic", works: works}
+	s := &fresh6Session{e: e, frame: newCanonicalFrame(nil), owner: &struct{ nonce byte }{1}, auth: auth, ledger: &fresh6Ledger{}, hook: hook, main: main, works: works, targets: targets, generations: 1}
+	s.self = s
+	e.output = &fresh6Writer{ledger: s.ledger, executor: e, generation: 1, beforeCommit: hook}
+	return s, nil
+}
+func (s *fresh6Session) acceptedScope() bool {
+	scope := activeObservationScope(s.e.lifetime.ctx)
+	if scope == nil {
+		return false
+	}
+	scope.mu.Lock()
+	defer scope.mu.Unlock()
+	if scope.authorization == nil || scope.observation == nil || !scope.attempted || scope.acquired == 0 || scope.generation != s.generations {
+		return false
+	}
+	if scope.failure != nil && scope.failure != errObservationStale {
+		return false
+	}
+	v := scope.observation
+	start, end := v.snapshot.started, v.snapshot.completed
+	return !start.IsZero() && !end.IsZero() && !end.Before(start) && !end.After(start.Add(scope.authorization.maximumAge)) && v.memoryFailure == nil && v.thermalFailure == nil
+}
+func (s *fresh6Session) ordinary(i canonical.Instruction) {
+	e := s.e
+	before := e.reachabilityObservation
+	total := (i.Kind == canonical.Establishment || i.Kind == canonical.Mutation || i.Kind == canonical.Communication) && fresh6Total(i.Expression, s.frame)
+	if e.instruction(i, s.frame).returned {
+		panic("unexpected admitted return")
+	}
+	// Restore only the predecessor reachability, never accumulated
+	// observation metadata, control, bindings or historic publication.
+	if total {
+		e.reachabilityObservation = before
+	}
+}
+
+const fresh6MaxRenewals = 64
+
+func (s *fresh6Session) renew(i canonical.Instruction) {
+	e := s.e
+	e.checkLifetime(i.Span)
+	if s.renewals >= fresh6MaxRenewals {
+		e.fail("C1-R001", i.Span, fmt.Errorf("renewal limit exceeded"))
+	}
+	if !s.acceptedScope() || e.controlObservation != nil || e.reachabilityObservation != nil || s.generations == ^uint64(0) {
+		e.fail("C1-R020", i.Span, errFresh6)
+	}
+	e.charge(canonicalInstructionCharge, i.Span)
+	args := make([]canonicalArgument, 0, len(i.Arguments))
+	for _, x := range i.Arguments {
+		a := e.evaluateOutcome(x, s.frame)
+		if !fresh6Independent(a.value, a.tainted) {
+			e.fail("C1-R020", i.Span, errFresh6)
+		}
+		args = append(args, a)
+	}
+	if e.reachabilityObservation != nil || e.controlObservation != nil {
+		e.fail("C1-R020", i.Span, errFresh6)
+	}
+	e.checkLifetime(i.Span)
+	s.retired = append(s.retired, e)
+	s.retiredFrames = append(s.retiredFrames, s.frame)
+	life := requestObservationLifetime(e.lifetime, &s.auth)
+	s.generations++
+	s.renewals++
+	scope := activeObservationScope(life.ctx)
+	scope.generation = s.generations
+	next := &canonicalExecutor{ownsCheckedTree: true, lifetime: life, boundedSteps: true, stepAllowance: e.stepAllowance, steps: e.steps, name: e.name, works: e.works, calls: 1}
+	next.output = &fresh6Writer{ledger: s.ledger, executor: next, generation: s.generations, beforeCommit: s.hook}
+	frame := fresh6Frame(s.frame)
+	s.e, s.frame = next, frame
+	w := s.works[i.Name]
+	result := next.invokeWithContext(w, args, i.Span, frame, nil, false)
+	next.checkLifetime(i.Span)
+	if !s.acceptedScope() {
+		next.fail("C1-R020", i.Span, errFresh6)
+	}
+	if fresh6TotalDisplayWork(w) {
+		next.reachabilityObservation = nil
+	}
+	if i.Capture != "" {
+		if !result.returned {
+			panic("missing checked capture")
+		}
+		next.establish(frame, i.Capture, result.typedValue(), i.Span, false)
+	}
+}
+func (s *fresh6Session) passage(body []canonical.Instruction) {
+	for _, i := range body {
+		switch i.Kind {
+		case canonical.Invocation:
+			s.renew(i)
+		case canonical.Iteration:
+			s.e.charge(canonicalInstructionCharge, i.Span)
+			for {
+				e := s.e
+				e.tick(i.Span)
+				value := e.evaluateCanonicalControl(i.Expression, s.frame, i.Span)
+				if !fresh6Independent(value.value, value.tainted) || e.controlObservation != nil || e.reachabilityObservation != nil {
+					e.fail("C1-R020", i.Span, errFresh6)
+				}
+				if !e.boolean(value.value, i.Span) {
+					break
+				}
+				s.passage(i.Body)
+			}
+		default:
+			s.ordinary(i)
+		}
+	}
+}
+func (s *fresh6Session) run(owner *struct{ nonce byte }) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.self != s || owner != s.owner || s.consumed {
+		return errFresh6
+	}
+	s.consumed = true
+	return fresh6Catch(func() { s.e.tick(s.main.Span); s.passage(s.main.Body); s.e.checkLifetime(s.main.Span) })
+}
+
+func fresh6Source(work, main string) string {
+	return "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Fresh6.\nMODE CHANT.\nPROFILE CIVIL.\n" + work + "\nWORK MAIN:\n" + main + "\nCEASE WORK.\n"
+}
+
+const fresh6Decision = `WORK Reassess:
+ SIGIL current BE OBSERVE "memory.available"
+ DISCERN current > 300000:
+  SAY: "STARTING BIG JOB"
+ OTHERWISE:
+  SAY: "NOT ENOUGH MEMORY"
+ CEASE DISCERN
+CEASE WORK.`
+const fresh6DisplayWork = `WORK Refresh:
+ SIGIL current BE OBSERVE "memory.available"
+ SAY: "free memory (kB): " + TEXT(current)
+CEASE WORK.`
+const fresh6Prefix = `SIGIL free BE OBSERVE "memory.available"
+SAY: "free memory (kB): " + TEXT(free)
+`
+
+func fresh6Test(t *testing.T, ctx context.Context, source string, readings []int, age time.Duration, limit int, names []string, hook func(uint64)) (*fresh6Session, *fresh6FS, error) {
+	t.Helper()
+	fs := &fresh6FS{readings: readings}
+	s, err := fresh6Prepare(ctx, source, observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: age}, limit, names, hook)
+	if err != nil {
+		return s, fs, err
+	}
+	err = s.run(s.owner)
+	return s, fs, err
+}
+func fresh6Text(s *fresh6Session) string {
+	if s == nil {
+		return ""
+	}
+	var b strings.Builder
+	for _, ev := range s.ledger.events {
+		b.WriteString(ev.Text)
+	}
+	return b.String()
+}
+func fresh6Code(err error) string {
+	var e *CanonicalRuntimeError
+	if errors.As(err, &e) {
+		return e.Code
+	}
+	if errors.Is(err, errFresh6) {
+		return "admission"
+	}
+	if err == nil {
+		return "success"
+	}
+	return err.Error()
+}
+func TestFRESH6Demo(t *testing.T) {
+	for _, wait := range []string{"0 MILLISECONDS", "6 SECONDS"} {
+		s, fs, err := fresh6Test(t, context.Background(), fresh6Source(fresh6Decision, fresh6Prefix+"AWAIT "+wait+"\nSUMMON WORK Reassess\nSAY: \"DONE\""), []int{900000, 100000}, observationMaximumAge, canonicalMaxSteps, []string{"Reassess"}, nil)
+		if err != nil || fs.reads != 2 || fresh6Text(s) != "free memory (kB): 900000\nNOT ENOUGH MEMORY\nDONE\n" {
+			t.Fatalf("demo %s %v %q %d", wait, err, fresh6Text(s), fs.reads)
+		}
+		if s.generations != 2 || len(s.retired) != 1 || s.ledger.events[0].Generation != 1 || s.ledger.events[1].Generation != 2 {
+			t.Fatal("generation")
+		}
+		t.Logf("FRESH6_DEMO wait=%q reads=%d steps=%d events=%d", wait, fs.reads, s.e.steps, len(s.ledger.events))
+	}
+}
+func TestFRESH6Loop(t *testing.T) {
+	src := fresh6Source(fresh6DisplayWork+"\n"+fresh6Decision, fresh6Prefix+`SIGIL n BE 0
+REPEAT WHILE n < 3:
+ SUMMON WORK Refresh
+ n BECOMES n + 1
+CEASE REPEAT
+SUMMON WORK Reassess
+SAY: "DONE"`)
+	readings := []int{900000, 200000, 400000, 300000, 100000}
+	s, fs, err := fresh6Test(t, context.Background(), src, readings, 5*time.Second, canonicalMaxSteps, []string{"Refresh", "Reassess"}, nil)
+	want := "free memory (kB): 900000\nfree memory (kB): 200000\nfree memory (kB): 400000\nfree memory (kB): 300000\nNOT ENOUGH MEMORY\nDONE\n"
+	if err != nil || fs.reads != 5 || fresh6Text(s) != want || s.generations != 5 {
+		t.Fatalf("loop %v %q %d", err, fresh6Text(s), fs.reads)
+	}
+	steps := s.e.steps
+	t.Logf("FRESH6_LOOP reads=%d generation=%d steps=%d events=%d", fs.reads, s.generations, steps, len(s.ledger.events))
+	for limit := 0; limit <= steps; limit++ {
+		r, f, e := fresh6Test(t, context.Background(), src, readings, 5*time.Second, limit, []string{"Refresh", "Reassess"}, nil)
+		code := fresh6Code(e)
+		if limit < steps && (code != "C1-R001" || r.e.steps != limit) {
+			t.Fatalf("budget=%d steps=%d code=%s err=%v", limit, r.e.steps, code, e)
+		}
+		if limit == steps && (e != nil || fresh6Text(r) != want) {
+			t.Fatal("exact budget", e)
+		}
+		t.Logf("FRESH6_BUDGET limit=%d steps=%d code=%s reads=%d events=%d", limit, r.e.steps, code, f.reads, len(r.ledger.events))
+	}
+}
+func TestFRESH6Dependencies(t *testing.T) {
+	for _, tc := range []struct {
+		name, pre, post, want string
+		reads                 int
+	}{
+		{"add-zero", "SIGIL discard BE free + 0\n", "SAY: \"DONE\"", "success", 2},
+		{"subtract-self", "SIGIL discard BE free - free\n", "SAY: \"DONE\"", "success", 2},
+		{"arithmetic-unsafe", "SIGIL discard BE free + 1\n", "", "C1-R020", 1},
+		{"division-unsafe", "SIGIL discard BE 1 / free\n", "", "C1-R020", 1},
+		{"old-branch", "DISCERN free > 1:\n SAY: \"EARLY\"\n OTHERWISE:\n SAY: \"OTHER\"\n CEASE DISCERN\n", "", "C1-R020", 1},
+		{"prior-reachability-survives", "SIGIL discard BE free + 1\nSIGIL safe BE free + 0\n", "", "C1-R020", 1},
+		{"discarded-binding", "SIGIL discard BE free + 0\n", "SAY: discard", "C1-R004", 2},
+		{"old-binding", "", "SAY: free", "C1-R004", 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, f, e := fresh6Test(t, context.Background(), fresh6Source(fresh6Decision, fresh6Prefix+tc.pre+"SUMMON WORK Reassess\n"+tc.post), []int{900000, 100000}, 5*time.Second, canonicalMaxSteps, []string{"Reassess"}, nil)
+			if fresh6Code(e) != tc.want || f.reads != tc.reads || s == nil {
+				t.Fatalf("%v reads=%d text=%q", e, f.reads, fresh6Text(s))
+			}
+			t.Logf("FRESH6_DEP %s code=%s reads=%d events=%d", tc.name, tc.want, f.reads, len(s.ledger.events))
+		})
+	}
+	src := fresh6Source(fresh6Decision, fresh6Prefix+`SIGIL n BE 0
+REPEAT WHILE n < 2:
+ SUMMON WORK Reassess
+ n BECOMES n + 1
+CEASE REPEAT`)
+	s, f, e := fresh6Test(t, context.Background(), src, []int{900000, 100000, 900000}, 5*time.Second, canonicalMaxSteps, []string{"Reassess"}, nil)
+	if fresh6Code(e) != "C1-R020" || f.reads != 2 || !strings.Contains(fresh6Text(s), "NOT ENOUGH MEMORY") {
+		t.Fatalf("repeat decision should refuse after first decision: %v %d %q", e, f.reads, fresh6Text(s))
+	}
+	t.Log("FRESH6_REPEAT_DECISION_REFUSED prior decision preserved")
+}
+func TestFRESH6Admission(t *testing.T) {
+	valid := fresh6Source(fresh6Decision, fresh6Prefix+"SUMMON WORK Reassess")
+	controls := []struct {
+		name, src string
+		names     []string
+	}{
+		{"missing-target", valid, []string{"Other"}},
+		{"duplicate-target", valid, []string{"Reassess", "Reassess"}},
+		{"main-target", valid, []string{"MAIN"}},
+		{"invisible", strings.Replace(valid, "SIGIL free BE", "INVISIBLE SIGIL free BE", 1), []string{"Reassess"}},
+		{"ephemeral", strings.Replace(valid, "SIGIL free BE", "EPHEMERAL SIGIL free BE", 1), []string{"Reassess"}},
+		{"scribe", strings.Replace(valid, "SAY: \"free memory", "SCRIBE: \"free memory", 1), []string{"Reassess"}},
+		{"sealed", strings.Replace(valid, "WORK Reassess:", "WORK Reassess SEALED BY \"key\":", 1), []string{"Reassess"}},
+		{"no-observe", strings.Replace(valid, "SIGIL current BE OBSERVE \"memory.available\"", "SIGIL current BE 100", 1), []string{"Reassess"}},
+		{"identity-source", strings.Replace(valid, "OBSERVE \"memory.available\"", "OBSERVE \"source\"", 1), []string{"Reassess"}},
+		{"nested-invocation", strings.Replace(valid, "SUMMON WORK Reassess", "DISCERN TRUE:\n SUMMON WORK Reassess\n CEASE DISCERN", 1), []string{"Reassess"}},
+		{"loop-no-invocation", strings.Replace(valid, "SUMMON WORK Reassess", "REPEAT WHILE FALSE:\n SAY: \"NO\"\n CEASE REPEAT\n SUMMON WORK Reassess", 1), []string{"Reassess"}},
+		{"loop-two-invocations", strings.Replace(valid, "SUMMON WORK Reassess", "REPEAT WHILE TRUE:\n SUMMON WORK Reassess\n SUMMON WORK Reassess\n CEASE REPEAT", 1), []string{"Reassess"}},
+		{"loop-local-binding", strings.Replace(valid, "SUMMON WORK Reassess", "REPEAT WHILE TRUE:\n SIGIL temp BE 1\n SUMMON WORK Reassess\n CEASE REPEAT", 1), []string{"Reassess"}},
+	}
+	for _, c := range controls {
+		t.Run(c.name, func(t *testing.T) {
+			s, f, e := fresh6Test(t, context.Background(), c.src, []int{900000, 100000}, 5*time.Second, canonicalMaxSteps, c.names, nil)
+			if e == nil || s != nil || f.reads != 0 {
+				t.Fatalf("%v reads=%d", e, f.reads)
+			}
+			t.Logf("FRESH6_PREINPUT %s refused", c.name)
+		})
+	}
+}
+func TestFRESH6OwnershipAndAction(t *testing.T) {
+	src := fresh6Source(fresh6DisplayWork, fresh6Prefix+"SUMMON WORK Refresh\nSUMMON WORK Refresh\nSAY: \"DONE\"")
+	fs := &fresh6FS{readings: []int{900000, 100000, 200000}}
+	ownerCtx := context.Background()
+	s, e := fresh6Prepare(ownerCtx, src, observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: 5 * time.Second}, canonicalMaxSteps, []string{"Refresh"}, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.run(&struct{ nonce byte }{2}); !errors.Is(e, errFresh6) || s.consumed {
+		t.Fatal("foreign")
+	}
+	ch := make(chan error, 32)
+	for j := 0; j < 32; j++ {
+		go func() { ch <- s.run(s.owner) }()
+	}
+	wins := 0
+	for j := 0; j < 32; j++ {
+		if e := <-ch; e == nil {
+			wins++
+		} else if !errors.Is(e, errFresh6) {
+			t.Fatal(e)
+		}
+	}
+	if wins != 1 || fs.reads != 3 {
+		t.Fatal("ownership")
+	}
+	t.Logf("FRESH6_OWNER contenders=32 winners=%d reads=%d", wins, fs.reads)
+	for _, kind := range []string{"cancel", "expiry"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			s, f, e := fresh6Test(t, ctx, src, []int{900000, 100000, 200000}, time.Second, canonicalMaxSteps, []string{"Refresh"}, func(gen uint64) {
+				if gen == 2 {
+					if kind == "cancel" {
+						cancel()
+					} else {
+						time.Sleep(1200 * time.Millisecond)
+					}
+				}
+			})
+			if e == nil || f.reads != 2 || len(s.ledger.events) != 1 {
+				t.Fatalf("%v reads=%d actions=%q", e, f.reads, fresh6Text(s))
+			}
+			if kind == "cancel" && !errors.Is(e, context.Canceled) {
+				t.Fatal(e)
+			}
+			if kind == "expiry" && !errors.Is(e, errObservationStale) {
+				t.Fatal(e)
+			}
+			t.Logf("FRESH6_ACTION %s refused reads=%d events=1", kind, f.reads)
+		})
+	}
+}
+
+// Direct AST controls isolate structural admission from syntax/type CHECK.
+// Checked executable source is never altered by the research host.
+func TestFRESH6DirectAdmission(t *testing.T) {
+	for _, kind := range []string{"nil-work", "sealed", "broad", "context", "required-context", "return-domain", "parameter-alter", "parameter-domain", "missing-observe", "protected-start", "ephemeral-start", "protected-body", "ephemeral-body", "unsupported-effect", "unknown-expression", "identity-observation", "target-disabled", "invocation-seal", "invocation-broad", "invocation-context", "invocation-hidden", "invocation-ephemeral", "loop-capture", "argument-count", "argument-expression", "loop-nested", "loop-no-call", "loop-two-calls", "loop-local-binding", "loop-bad-guard", "main-return", "main-nested-call"} {
+		t.Run(kind, func(t *testing.T) {
+			m, err := canonical.Check(fresh6Source(fresh6DisplayWork, fresh6Prefix+"SUMMON WORK Refresh"), "direct.sic")
+			if err != nil {
+				t.Fatal(err)
+			}
+			works := map[string]*canonical.Undertaking{}
+			for j := range m.Works {
+				w := &m.Works[j]
+				works[w.Name] = w
+			}
+			w := works["Refresh"]
+			i := works["MAIN"].Body[2]
+			targets := map[string]bool{"Refresh": true}
+			accepted := false
+			switch kind {
+			case "nil-work":
+				accepted = fresh6PlainWork(nil)
+			case "sealed":
+				w.Sealed = true
+				accepted = fresh6PlainWork(w)
+			case "broad":
+				w.BroadContext = true
+				accepted = fresh6PlainWork(w)
+			case "context":
+				w.Context = []canonical.Parameter{{Name: "p", Type: "INTEGER"}}
+				accepted = fresh6PlainWork(w)
+			case "required-context":
+				w.RequiredContext = []canonical.Parameter{{Name: "p", Type: "INTEGER", ToAlter: true}}
+				accepted = fresh6PlainWork(w)
+			case "return-domain":
+				w.ReturnType = "FRACTION"
+				accepted = fresh6PlainWork(w)
+			case "parameter-alter":
+				w.Parameters = []canonical.Parameter{{Name: "p", Type: "INTEGER", ToAlter: true}}
+				accepted = fresh6PlainWork(w)
+			case "parameter-domain":
+				w.Parameters = []canonical.Parameter{{Name: "p", Type: "FRACTION"}}
+				accepted = fresh6PlainWork(w)
+			case "missing-observe":
+				w.Body = w.Body[1:]
+				accepted = fresh6ObservedStart(w)
+			case "protected-start":
+				w.Body[0].Invisible = true
+				accepted = fresh6ObservedStart(w)
+			case "ephemeral-start":
+				w.Body[0].Ephemeral = true
+				accepted = fresh6ObservedStart(w)
+			case "protected-body":
+				w.Body[1].Invisible = true
+				accepted = fresh6Body(w.Body, true)
+			case "ephemeral-body":
+				w.Body[1].Ephemeral = true
+				accepted = fresh6Body(w.Body, true)
+			case "unsupported-effect":
+				w.Body[1].Kind = canonical.DiagnosticObservation
+				accepted = fresh6Body(w.Body, true)
+			case "unknown-expression":
+				w.Body[1].Expression = &canonical.Expression{Kind: "unknown"}
+				accepted = fresh6Body(w.Body, true)
+			case "identity-observation":
+				w.Body[0].Expression.Value = "source"
+				accepted = fresh6Body(w.Body, true)
+			case "target-disabled":
+				delete(targets, "Refresh")
+				accepted = fresh6Invocation(i, works, targets, false)
+			case "invocation-seal":
+				i.Seal = &canonical.Expression{Kind: canonical.TextExpression, Value: "secret"}
+				accepted = fresh6Invocation(i, works, targets, false)
+			case "invocation-broad":
+				i.BroadContext = true
+				accepted = fresh6Invocation(i, works, targets, false)
+			case "invocation-context":
+				i.Context = []canonical.ContextReference{{Name: "a"}}
+				accepted = fresh6Invocation(i, works, targets, false)
+			case "invocation-hidden":
+				i.Invisible = true
+				accepted = fresh6Invocation(i, works, targets, false)
+			case "invocation-ephemeral":
+				i.Ephemeral = true
+				accepted = fresh6Invocation(i, works, targets, false)
+			case "loop-capture":
+				i.Capture = "result"
+				accepted = fresh6Invocation(i, works, targets, true)
+			case "argument-count":
+				i.Arguments = []*canonical.Expression{{Kind: canonical.IntegerExpression, Value: "1"}}
+				accepted = fresh6Invocation(i, works, targets, false)
+			case "argument-expression":
+				w.Parameters = []canonical.Parameter{{Name: "p", Type: "INTEGER"}}
+				i.Arguments = []*canonical.Expression{{Kind: "unknown"}}
+				accepted = fresh6Invocation(i, works, targets, false)
+			case "main-return":
+				_, accepted = fresh6Main([]canonical.Instruction{{Kind: canonical.Return, Expression: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "1"}}, i}, works, targets)
+			case "main-nested-call":
+				_, accepted = fresh6Main([]canonical.Instruction{{Kind: canonical.Conditional, Branches: []canonical.Branch{{Condition: &canonical.Expression{Kind: canonical.BooleanExpression, Value: "TRUE"}, Body: []canonical.Instruction{i}}}}}, works, targets)
+			default:
+				loop := canonical.Instruction{Kind: canonical.Iteration, Expression: &canonical.Expression{Kind: canonical.BooleanExpression, Value: "TRUE"}, Body: []canonical.Instruction{i}}
+				switch kind {
+				case "loop-nested":
+					loop.Body = append(loop.Body, loop)
+				case "loop-no-call":
+					loop.Body = nil
+				case "loop-two-calls":
+					loop.Body = append(loop.Body, i)
+				case "loop-local-binding":
+					loop.Body = append(loop.Body, canonical.Instruction{Kind: canonical.Establishment, Expression: &canonical.Expression{Kind: canonical.IntegerExpression, Value: "1"}})
+				case "loop-bad-guard":
+					loop.Expression = &canonical.Expression{Kind: "unknown"}
+				}
+				_, accepted = fresh6Main([]canonical.Instruction{loop}, works, targets)
+			}
+			if accepted {
+				t.Fatal("individual gate accepted", kind)
+			}
+			t.Logf("FRESH6_DIRECT %s refused", kind)
+		})
+	}
+}
+func TestFRESH6RuntimeGuards(t *testing.T) {
+	src := fresh6Source(fresh6DisplayWork, fresh6Prefix+"SUMMON WORK Refresh")
+	for _, kind := range []string{"no-snapshot", "missing-authorization", "not-attempted", "no-acquisition", "generation", "persistent-failure", "missing-start", "missing-completion", "inverted-completion", "late-completion", "failed-memory", "failed-thermal", "active-control", "reachability", "wrong-self"} {
+		t.Run(kind, func(t *testing.T) {
+			fs := &fresh6FS{readings: []int{900000, 100000}}
+			s, e := fresh6Prepare(context.Background(), src, observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: 5 * time.Second}, canonicalMaxSteps, []string{"Refresh"}, nil)
+			if e != nil {
+				t.Fatal(e)
+			}
+			// Execute actual prefix, then isolate one private-state invariant.
+			s.e.tick(s.main.Span)
+			s.passage(s.main.Body[:2])
+			sc := activeObservationScope(s.e.lifetime.ctx)
+			switch kind {
+			case "no-snapshot":
+				sc.observation = nil
+			case "missing-authorization":
+				sc.authorization = nil
+			case "not-attempted":
+				sc.attempted = false
+			case "no-acquisition":
+				sc.acquired = 0
+			case "generation":
+				sc.generation++
+			case "persistent-failure":
+				sc.failure = errObservationUnavailable
+			case "missing-start":
+				sc.observation.snapshot.started = time.Time{}
+			case "missing-completion":
+				sc.observation.snapshot.completed = time.Time{}
+			case "inverted-completion":
+				sc.observation.snapshot.completed = sc.observation.snapshot.started.Add(-time.Second)
+			case "late-completion":
+				sc.observation.snapshot.completed = sc.observation.snapshot.started.Add(6 * time.Second)
+			case "failed-memory":
+				sc.observation.memoryFailure = errObservationUnavailable
+			case "failed-thermal":
+				sc.observation.thermalFailure = errObservationUnavailable
+			case "active-control":
+				s.e.controlObservation = s.e.observation
+			case "reachability":
+				s.e.reachabilityObservation = s.e.observation
+			case "wrong-self":
+				s.self = nil
+			}
+			before := s.e.steps
+			if kind == "wrong-self" {
+				e = s.run(s.owner)
+			} else {
+				e = fresh6Catch(func() { s.renew(s.main.Body[2]) })
+			}
+			if e == nil || s.e.steps != before || fs.reads != 1 || s.generations != 1 {
+				t.Fatalf("%s %v steps=%d", kind, e, s.e.steps)
+			}
+			t.Logf("FRESH6_RUNTIME %s refused", kind)
+		})
+	}
+}
+func TestFRESH6ReturnAndFailure(t *testing.T) {
+	work := `WORK Refresh MUST YIELD INTEGER:
+ SIGIL current BE OBSERVE "memory.available"
+ BESTOW current
+CEASE WORK.`
+	src := fresh6Source(work, fresh6Prefix+"SUMMON WORK Refresh TO YIELD SIGIL result\nSAY: result\nAWAIT 1200 MILLISECONDS\nSAY: result")
+	s, f, e := fresh6Test(t, context.Background(), src, []int{900000, 100000}, time.Second, canonicalMaxSteps, []string{"Refresh"}, nil)
+	if !errors.Is(e, errObservationStale) || f.reads != 2 || fresh6Text(s) != "free memory (kB): 900000\n100000\n" {
+		t.Fatalf("return expiry %v %q", e, fresh6Text(s))
+	}
+	result, ok, _ := readSigilBinding(s.frame.sigils, "result")
+	if !ok || result.canonical.observation == nil || result.canonical.observation.expires.Equal(s.retired[0].observation.expires) {
+		t.Fatal("deadline reset")
+	}
+	fs := &fresh6FS{readings: []int{900000, 100000, 200000}, failAt: 2}
+	src = fresh6Source(fresh6DisplayWork, fresh6Prefix+"SUMMON WORK Refresh\nSUMMON WORK Refresh")
+	s, e = fresh6Prepare(context.Background(), src, observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: 5 * time.Second}, canonicalMaxSteps, []string{"Refresh"}, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = s.run(s.owner); fresh6Code(e) != "C1-R020" || fs.reads != 2 || len(s.ledger.events) != 1 {
+		t.Fatal("provider failure", e)
+	}
+	if e = s.run(s.owner); !errors.Is(e, errFresh6) || fs.reads != 2 {
+		t.Fatal("retry", e)
+	}
+	t.Log("FRESH6_RETURN_AND_FAILURE stale returned value refused; failed new acquisition cannot retry")
+}
+func TestFRESH6BoundedLoopAndArgument(t *testing.T) {
+	work := `WORK Refresh WITH SIGIL threshold AS INTEGER:
+ SIGIL current BE OBSERVE "memory.available"
+ SAY: current
+CEASE WORK.`
+	for _, arg := range []string{"free", "alias"} {
+		s, f, e := fresh6Test(t, context.Background(), fresh6Source(work, fresh6Prefix+"SIGIL alias BE free\nSUMMON WORK Refresh WITH SIGIL "+arg), []int{900000, 100000}, 5*time.Second, canonicalMaxSteps, []string{"Refresh"}, nil)
+		if fresh6Code(e) != "C1-R020" || f.reads != 1 || len(s.ledger.events) != 1 {
+			t.Fatal("old argument", e)
+		}
+	}
+	readings := make([]int, 70)
+	for j := range readings {
+		readings[j] = 100000
+	}
+	s, f, e := fresh6Test(t, context.Background(), fresh6Source(fresh6DisplayWork, fresh6Prefix+"REPEAT WHILE TRUE:\n SUMMON WORK Refresh\n CEASE REPEAT"), readings, 5*time.Second, canonicalMaxSteps, []string{"Refresh"}, nil)
+	if fresh6Code(e) != "C1-R001" || f.reads != 65 || s.renewals != 64 || len(s.ledger.events) != 65 {
+		t.Fatalf("cap %v %d %d", e, f.reads, s.renewals)
+	}
+	t.Log("FRESH6_CAP renewals=64 reads=65 events=65")
+}
+
+func TestFRESH6InputGuards(t *testing.T) {
+	src := fresh6Source(fresh6DisplayWork, fresh6Prefix+"SUMMON WORK Refresh")
+	for _, kind := range []string{"nil-context", "cancelled-context", "nil-provider", "age", "provenance", "negative-limit", "oversize-limit", "empty-targets", "invalid-source", "no-invocation"} {
+		t.Run(kind, func(t *testing.T) {
+			fs := &fresh6FS{readings: []int{900000, 100000}}
+			auth := observationAuthorization{provider: observationProvider{filesystem: fs}, provenance: "SIMULATED", maximumAge: 5 * time.Second}
+			ctx := context.Background()
+			limit := canonicalMaxSteps
+			names := []string{"Refresh"}
+			source := src
+			switch kind {
+			case "nil-context":
+				ctx = nil
+			case "cancelled-context":
+				c, cancel := context.WithCancel(ctx)
+				cancel()
+				ctx = c
+			case "nil-provider":
+				auth.provider.filesystem = nil
+			case "age":
+				auth.maximumAge = 0
+			case "provenance":
+				auth.provenance = "UNKNOWN"
+			case "negative-limit":
+				limit = -1
+			case "oversize-limit":
+				limit = canonicalMaxSteps + 1
+			case "empty-targets":
+				names = nil
+			case "invalid-source":
+				source = "not a manuscript"
+			case "no-invocation":
+				source = fresh6Source(fresh6DisplayWork, fresh6Prefix)
+			}
+			s, e := fresh6Prepare(ctx, source, auth, limit, names, nil)
+			if e == nil || s != nil || fs.reads != 0 {
+				t.Fatalf("%s %v", kind, e)
+			}
+			t.Logf("FRESH6_INPUT %s refused", kind)
+		})
+	}
+}
+func TestFRESH6LoopControlAndCancellation(t *testing.T) {
+	src := fresh6Source(fresh6DisplayWork, fresh6Prefix+"REPEAT WHILE free > 1:\n SUMMON WORK Refresh\n CEASE REPEAT")
+	s, f, e := fresh6Test(t, context.Background(), src, []int{900000, 100000}, 5*time.Second, canonicalMaxSteps, []string{"Refresh"}, nil)
+	if fresh6Code(e) != "C1-R020" || f.reads != 1 || len(s.ledger.events) != 1 {
+		t.Fatal("dependent loop guard", e)
+	}
+	src = fresh6Source(fresh6DisplayWork, fresh6Prefix+"SIGIL n BE 0\nREPEAT WHILE n < 5:\n SUMMON WORK Refresh\n n BECOMES n + 1\n CEASE REPEAT")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	s, f, e = fresh6Test(t, ctx, src, []int{900000, 100000, 200000, 300000, 400000}, 5*time.Second, canonicalMaxSteps, []string{"Refresh"}, func(g uint64) {
+		if g == 4 {
+			cancel()
+		}
+	})
+	if !errors.Is(e, context.Canceled) || f.reads != 4 || len(s.ledger.events) != 3 {
+		t.Fatal("later loop cancellation", e)
+	}
+	if e = s.run(s.owner); !errors.Is(e, errFresh6) || f.reads != 4 {
+		t.Fatal("retry after cancellation", e)
+	}
+	t.Log("FRESH6_LOOP_CONTROL dependent guard denied; generation4 cancellation preserved three prior actions")
+}
+func TestFRESH6RetiredReturn(t *testing.T) {
+	work := `WORK Obtain MUST YIELD INTEGER:
+ SIGIL current BE OBSERVE "memory.available"
+ BESTOW current
+CEASE WORK.`
+	src := fresh6Source(work+"\n"+fresh6DisplayWork, fresh6Prefix+"SUMMON WORK Obtain TO YIELD SIGIL result\nSUMMON WORK Refresh\nSAY: result")
+	s, f, e := fresh6Test(t, context.Background(), src, []int{900000, 100000, 200000}, 5*time.Second, canonicalMaxSteps, []string{"Obtain", "Refresh"}, nil)
+	if fresh6Code(e) != "C1-R004" || f.reads != 3 || len(s.retiredFrames) != 2 {
+		t.Fatal("old returned value carried", e)
+	}
+	r, ok, _ := readSigilBinding(s.retiredFrames[1].sigils, "result")
+	if !ok || r.canonical.observation == nil {
+		t.Fatal("retired return lost metadata")
+	}
+	if _, ok, _ := readSigilBinding(s.frame.sigils, "result"); ok {
+		t.Fatal("retired return transferred")
+	}
+	if activeObservationScope(s.retired[0].lifetime.ctx) == activeObservationScope(s.retired[1].lifetime.ctx) || activeObservationScope(s.retired[1].lifetime.ctx) == activeObservationScope(s.e.lifetime.ctx) {
+		t.Fatal("scope reused")
+	}
+	t.Log("FRESH6_RETIRED_RETURN old metadata retained, excluded from new scope")
+}
+
+func TestFRESH6TotalDomainProof(t *testing.T) {
+	// Independent closed-form bound, actual extreme scalar evaluator:
+	// both +/- (2^65536-1), plus zero, and cancellation of self.
+	magnitude := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), sicIntegerMaxBits), big.NewInt(1))
+	x := &canonical.Expression{Kind: canonical.ReferenceExpression, Value: "x"}
+	zero := &canonical.Expression{Kind: canonical.IntegerExpression, Value: "0"}
+	one := &canonical.Expression{Kind: canonical.IntegerExpression, Value: "1"}
+	addZero := &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpAdd, Left: x, Right: zero}
+	subtractSelf := &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpSubtract, Left: x, Right: x}
+	addOne := &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpAdd, Left: x, Right: one}
+	for _, sign := range []int{1, -1} {
+		n := new(big.Int).Set(magnitude)
+		if sign < 0 {
+			n.Neg(n)
+		}
+		v, err := parseInteger(n.String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		frame := newCanonicalFrame(nil)
+		value := valueFromInteger(v)
+		value.observation = newObservationMetadata("SIMULATED", time.Now(), 5*time.Second, true)
+		storeSigilBinding(frame.sigils, "x", canonicalEntry(value), false)
+		if !fresh6Total(addZero, frame) || !fresh6Total(subtractSelf, frame) || fresh6Total(addOne, frame) {
+			t.Fatal("domain proof shape")
+		}
+		e := &canonicalExecutor{lifetime: newExecutionLifetime(context.Background()), name: "total.sic"}
+		for _, tc := range []struct {
+			x    *canonical.Expression
+			want string
+		}{{addZero, n.String()}, {subtractSelf, "0"}} {
+			got := e.evaluateOutcome(tc.x, frame)
+			if got.value.i.String() != tc.want || got.value.observation == nil {
+				t.Fatal("exact arithmetic or metadata")
+			}
+		}
+		if sign > 0 {
+			if err = fresh6Catch(func() { e.evaluateOutcome(addOne, frame) }); fresh6Code(err) != "C1-R001" {
+				t.Fatal("expected numeric overflow", err)
+			}
+		}
+		text := &canonical.Expression{Kind: canonical.TextRealizationExpression, Right: x}
+		prefix := &canonical.Expression{Kind: canonical.TextExpression, Value: strings.Repeat("a", canonicalMaxTextBytes-(sicIntegerMaxDecimalDigits+1))}
+		display := &canonical.Expression{Kind: canonical.BinaryExpression, Operator: canonical.OpAdd, Left: prefix, Right: text}
+		if !fresh6Total(display, frame) {
+			t.Fatal("total text bound refused")
+		}
+		rendered := e.evaluateOutcome(display, frame)
+		if len(rendered.value.s) > canonicalMaxTextBytes || rendered.value.observation == nil {
+			t.Fatal("text bound/provenance")
+		}
+		prefix.Value += "a"
+		if fresh6Total(display, frame) {
+			t.Fatal("unproved text size admitted")
+		}
+		markInvisibleSigil(frame.sigils, "x")
+		if fresh6Total(addZero, frame) {
+			t.Fatal("protected reference proof admitted")
+		}
+	}
+	t.Log("FRESH6_TOTAL_BOUND signed 65536-bit +/-max, x+0, x-x, overflow x+1, maximum conservative text bound, hidden-reference refusal")
+	for _, tc := range []struct {
+		name, work string
+		want       bool
+	}{{"display", fresh6DisplayWork, true}, {"decision", fresh6Decision, false}, {"return", `WORK Obtain MUST YIELD INTEGER:
+ SIGIL current BE OBSERVE "memory.available"
+ BESTOW current
+CEASE WORK.`, false}} {
+		m, err := canonical.Check(fresh6Source(tc.work, ""), "shape.sic")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fresh6TotalDisplayWork(&m.Works[0]) != tc.want {
+			t.Fatal("discharge profile", tc.name)
+		}
+	}
+}

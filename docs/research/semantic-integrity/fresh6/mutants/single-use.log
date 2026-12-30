@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6ReturnAndFailure (1.25s)
+    fresh6_candidate_test.go:913: retry fresh6.sic:11:15: C1-R020: observation unavailable: proc/meminfo
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.299s
+FAIL

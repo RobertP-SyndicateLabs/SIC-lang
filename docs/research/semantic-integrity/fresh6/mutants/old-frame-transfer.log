@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6RetiredReturn (0.00s)
+    fresh6_candidate_test.go:1011: old returned value carried <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.024s
+FAIL

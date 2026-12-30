@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6TotalDomainProof (0.12s)
+    fresh6_candidate_test.go:1079: unproved text size admitted
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.192s
+FAIL

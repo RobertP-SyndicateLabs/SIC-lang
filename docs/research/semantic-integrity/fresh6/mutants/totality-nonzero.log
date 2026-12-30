@@ -1,0 +1,7 @@
+--- FAIL: TestFRESH6Dependencies (0.00s)
+    --- FAIL: TestFRESH6Dependencies/arithmetic-unsafe (0.00s)
+        fresh6_candidate_test.go:610: <nil> reads=2 text="free memory (kB): 900000\nNOT ENOUGH MEMORY\n"
+    fresh6_candidate_test.go:624: FRESH6_REPEAT_DECISION_REFUSED prior decision preserved
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.006s
+FAIL

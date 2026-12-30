@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6DirectAdmission (0.00s)
+    --- FAIL: TestFRESH6DirectAdmission/return-domain (0.00s)
+        fresh6_candidate_test.go:822: individual gate accepted return-domain
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.007s
+FAIL

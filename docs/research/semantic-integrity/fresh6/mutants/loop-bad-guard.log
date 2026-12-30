@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6DirectAdmission (0.00s)
+    --- FAIL: TestFRESH6DirectAdmission/loop-bad-guard (0.00s)
+        fresh6_candidate_test.go:822: individual gate accepted loop-bad-guard
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.009s
+FAIL

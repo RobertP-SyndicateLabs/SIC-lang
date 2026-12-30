@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6BoundedLoopAndArgument (0.00s)
+    fresh6_candidate_test.go:925: old argument <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.025s
+FAIL

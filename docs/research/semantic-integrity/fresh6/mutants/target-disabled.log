@@ -1,0 +1,6 @@
+--- FAIL: TestFRESH6DirectAdmission (0.00s)
+    --- FAIL: TestFRESH6DirectAdmission/target-disabled (0.00s)
+        fresh6_candidate_test.go:825: individual gate accepted target-disabled
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.073s
+FAIL

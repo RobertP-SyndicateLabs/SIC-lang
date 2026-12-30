@@ -1,0 +1,7 @@
+--- FAIL: TestFRESH6OwnershipAndAction (0.00s)
+    fresh6_candidate_test.go:678: FRESH6_OWNER contenders=32 winners=1 reads=3
+    --- FAIL: TestFRESH6OwnershipAndAction/cancel (0.00s)
+        fresh6_candidate_test.go:693: fresh6.sic:13:1: C1-R018: context canceled reads=2 actions="free memory (kB): 900000\nfree memory (kB): 100000\n"
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s
+FAIL

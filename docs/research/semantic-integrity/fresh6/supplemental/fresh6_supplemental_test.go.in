@@ -1,0 +1,30 @@
+package compiler
+
+import (
+ "context"
+ "testing"
+ "time"
+ "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+func TestFRESH6SupplementNestedWithDirect(t *testing.T){
+ src:=fresh6Source(fresh6DisplayWork,fresh6Prefix+"SUMMON WORK Refresh\nDISCERN TRUE:\n SUMMON WORK Refresh\n CEASE DISCERN")
+ if _,e:=canonical.Check(src,"supplement.sic");e!=nil{t.Fatal("valid source required",e)}
+ fs:=&fresh6FS{readings:[]int{900000,100000}}
+ s,e:=fresh6Prepare(context.Background(),src,observationAuthorization{provider:observationProvider{filesystem:fs},provenance:"SIMULATED",maximumAge:5*time.Second},canonicalMaxSteps,[]string{"Refresh"},nil)
+ if e==nil||s!=nil||fs.reads!=0{t.Fatalf("nested call admitted with separate valid direct call: %v reads=%d",e,fs.reads)}
+ t.Log("FRESH6_SUPPLEMENT nested call refused even with independent direct boundary")
+}
+func TestFRESH6SupplementTimestampStart(t *testing.T){fresh6SupplementTimestamp(t,true)}
+func TestFRESH6SupplementTimestampCompletion(t *testing.T){fresh6SupplementTimestamp(t,false)}
+func fresh6SupplementTimestamp(t *testing.T,missingStart bool){
+ fs:=&fresh6FS{readings:[]int{900000,100000}}
+ s,e:=fresh6Prepare(context.Background(),fresh6Source(fresh6DisplayWork,fresh6Prefix+"SUMMON WORK Refresh"),observationAuthorization{provider:observationProvider{filesystem:fs},provenance:"SIMULATED",maximumAge:5*time.Second},canonicalMaxSteps,[]string{"Refresh"},nil);if e!=nil{t.Fatal(e)}
+ s.e.tick(s.main.Span);s.passage(s.main.Body[:2])
+ sc:=activeObservationScope(s.e.lifetime.ctx)
+ // Deliberately impossible provider timestamp pair: isolates one
+ // invariant without ordinary current-era ordering masking it.
+ z:=time.Time{}
+ if missingStart{sc.observation.snapshot.started=z;sc.observation.snapshot.completed=z.Add(time.Nanosecond)}else{sc.observation.snapshot.started=z.Add(-time.Nanosecond);sc.observation.snapshot.completed=z}
+ if s.acceptedScope(){t.Fatal("missing timestamp admitted in artificial isolated pair")}
+ t.Log("FRESH6_SUPPLEMENT missing timestamp guard refused artificial pair")
+}

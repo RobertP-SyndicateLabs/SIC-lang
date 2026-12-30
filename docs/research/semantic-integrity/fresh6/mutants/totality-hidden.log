@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6TotalDomainProof (0.07s)
+    fresh6_candidate_test.go:1083: protected reference proof admitted
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.168s
+FAIL

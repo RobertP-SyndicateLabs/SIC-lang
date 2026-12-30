@@ -1,0 +1,5 @@
+--- FAIL: TestFRESH6OwnershipAndAction (0.00s)
+    fresh6_candidate_test.go:665: foreign
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.043s
+FAIL
