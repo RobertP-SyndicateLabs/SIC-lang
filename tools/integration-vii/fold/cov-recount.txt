@@ -1,0 +1,4 @@
+cov3b-generated.jsonl 1152 {'success': 1152} {} 0
+cov3b-oracle.jsonl 1190 {'success': 1183, 'zero_divisor': 7} {} 0
+cov3b-prefix.jsonl 78530 {'budget': 41788, 'host_cancel': 1816, 'source_cancel': 34690, 'success': 228, 'zero_divisor': 8} {} 0
+cov3b-trace.jsonl 2891 {} {'call': 2446, 'call-restored': 1392, 'capture': 1392, 'charge': 34826, 'enter': 4546, 'leave': 4546, 'mutation-poll': 868, 'owned-result': 1734, 'poll': 55011, 'refusal': 2250} 109011

@@ -1,0 +1,5 @@
+AIC1C_MUTANT_CAUGHT omitted-source-binding
+AIC1C_MUTANT_CAUGHT omitted-duplicate-field
+AIC1C_MUTANT_CAUGHT omitted-manifest-binding
+AIC1C_MUTANT_CAUGHT stale-authority
+AIC1C_NEGATIVE_CONTROLS_PASS 4
