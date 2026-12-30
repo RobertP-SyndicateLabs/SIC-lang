@@ -1,0 +1,14 @@
+=== RUN   TestCollectionContextualDelimiterReferences
+--- PASS: TestCollectionContextualDelimiterReferences (0.00s)
+=== RUN   TestCollectionContextualDelimiterOperators
+--- PASS: TestCollectionContextualDelimiterOperators (0.00s)
+=== RUN   TestCollectionContextualMalformedAndPriority
+--- PASS: TestCollectionContextualMalformedAndPriority (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.011s
+=== RUN   TestCollectionContextualCompatibilityExecution
+--- PASS: TestCollectionContextualCompatibilityExecution (0.00s)
+=== RUN   TestCollectionContextualCompatibilityRunic
+--- PASS: TestCollectionContextualCompatibilityRunic (0.01s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.019s

@@ -1,0 +1,238 @@
+[
+  {
+    "case": "await_count.sic",
+    "binary": "vii-before",
+    "status": 1,
+    "stdout": "",
+    "stderr": "[SIC] runtime error: await_count.sic:8:25: C1-P002: expected explicit temporal unit\n"
+  },
+  {
+    "case": "await_count.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "done\n",
+    "stderr": ""
+  },
+  {
+    "case": "await_new_operator.sic",
+    "binary": "vii-before",
+    "status": 0,
+    "stdout": "done\n",
+    "stderr": ""
+  },
+  {
+    "case": "await_new_operator.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "done\n",
+    "stderr": ""
+  },
+  {
+    "case": "extract_keys.sic",
+    "binary": "vii-before",
+    "status": 1,
+    "stdout": "",
+    "stderr": "[SIC] runtime error: extract_keys.sic:9:24: C1-P002: expected FROM after selector\n"
+  },
+  {
+    "case": "extract_keys.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "5\n",
+    "stderr": ""
+  },
+  {
+    "case": "extract_new_operator.sic",
+    "binary": "vii-before",
+    "status": 0,
+    "stdout": "22\n",
+    "stderr": ""
+  },
+  {
+    "case": "extract_new_operator.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "22\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_ambiguous.sic",
+    "binary": "vii-before",
+    "status": 0,
+    "stdout": "-2/1\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_ambiguous.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "-2/1\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_ambiguous_grouped.sic",
+    "binary": "vii-before",
+    "status": 0,
+    "stdout": "3/1\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_ambiguous_grouped.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "3/1\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_ambiguous_old_valid.sic",
+    "binary": "vii-before",
+    "status": 1,
+    "stdout": "",
+    "stderr": "[SIC] runtime error: fraction_ambiguous_old_valid.sic:10:36: C1-S005: expected INTEGER, received FRACTION\n"
+  },
+  {
+    "case": "fraction_ambiguous_old_valid.sic",
+    "binary": "vii-after",
+    "status": 1,
+    "stdout": "",
+    "stderr": "[SIC] runtime error: fraction_ambiguous_old_valid.sic:10:36: C1-S005: expected INTEGER, received FRACTION\n"
+  },
+  {
+    "case": "fraction_count.sic",
+    "binary": "vii-before",
+    "status": 1,
+    "stdout": "",
+    "stderr": "[SIC] runtime error: fraction_count.sic:8:31: C1-P002: expected OVER in fractional construction\n"
+  },
+  {
+    "case": "fraction_count.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "7/2\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_duplicate_nonambiguous.sic",
+    "binary": "vii-before",
+    "status": 1,
+    "stdout": "",
+    "stderr": "[SIC] runtime error: fraction_duplicate_nonambiguous.sic:9:35: C1-P006: expected expression operand\n"
+  },
+  {
+    "case": "fraction_duplicate_nonambiguous.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "7/2\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_negative_count.sic",
+    "binary": "vii-before",
+    "status": 1,
+    "stdout": "",
+    "stderr": "[SIC] runtime error: fraction_negative_count.sic:8:32: C1-P002: expected OVER in fractional construction\n"
+  },
+  {
+    "case": "fraction_negative_count.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "-7/2\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_new_operator.sic",
+    "binary": "vii-before",
+    "status": 0,
+    "stdout": "1/1\n",
+    "stderr": ""
+  },
+  {
+    "case": "fraction_new_operator.sic",
+    "binary": "vii-after",
+    "status": 0,
+    "stdout": "1/1\n",
+    "stderr": ""
+  },
+  {
+    "case": "all_routes.sic",
+    "binary": "sic",
+    "argv": [
+      "run",
+      "all_routes.sic"
+    ],
+    "status": 0,
+    "stdout": "13\n",
+    "stderr": ""
+  },
+  {
+    "case": "all_routes.sic",
+    "binary": "sic",
+    "argv": [
+      "runic",
+      "all_routes.sic",
+      "Combine",
+      "7",
+      "2",
+      "3"
+    ],
+    "status": 0,
+    "stdout": "13\n",
+    "stderr": ""
+  },
+  {
+    "case": "all_routes.sic",
+    "binary": "sic",
+    "argv": [
+      "runic-nested",
+      "all_routes.sic",
+      "Combine",
+      "7",
+      "2",
+      "3"
+    ],
+    "status": 0,
+    "stdout": "13\n",
+    "stderr": ""
+  },
+  {
+    "case": "all_routes.sic",
+    "binary": "compat-sic",
+    "argv": [
+      "run",
+      "all_routes.sic"
+    ],
+    "status": 0,
+    "stdout": "13\n",
+    "stderr": ""
+  },
+  {
+    "case": "all_routes.sic",
+    "binary": "compat-sic",
+    "argv": [
+      "runic",
+      "all_routes.sic",
+      "Combine",
+      "7",
+      "2",
+      "3"
+    ],
+    "status": 0,
+    "stdout": "13\n",
+    "stderr": ""
+  },
+  {
+    "case": "all_routes.sic",
+    "binary": "compat-sic",
+    "argv": [
+      "runic-nested",
+      "all_routes.sic",
+      "Combine",
+      "7",
+      "2",
+      "3"
+    ],
+    "status": 0,
+    "stdout": "13\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,679 @@
+diff --git a/canonical/contextual_collection_test.go b/canonical/contextual_collection_test.go
+new file mode 100644
+index 0000000..05aa11d
+--- /dev/null
++++ b/canonical/contextual_collection_test.go
+@@ -0,0 +1,86 @@
++package canonical
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestCollectionContextualDelimiterReferences(t *testing.T) {
++	for _, name := range []string{"count", "COUNT", "Count", "keys", "KEYS", "Keys", "merge", "MERGE", "Merge"} {
++		for _, tc := range []struct {
++			source  string
++			operand func(*Expression) *Expression
++		}{
++			{"FRACTION " + name + " OVER 2", func(x *Expression) *Expression { return x.Left }},
++			{"FRACTION -" + name + " OVER 2", func(x *Expression) *Expression { return x.Left.Right }},
++			{"FRACTION " + name + " OVER over", func(x *Expression) *Expression { return x.Left }},
++			{"EXTRACT " + name + " FROM record TO YIELD INTEGER", func(x *Expression) *Expression { return x.Left }},
++			{"EXTRACT " + name + " FROM from TO YIELD INTEGER", func(x *Expression) *Expression { return x.Left }},
++		} {
++			x := tc.operand(expressionOf(t, tc.source))
++			if x == nil || x.Kind != ReferenceExpression || !strings.EqualFold(x.Value, name) {
++				t.Fatalf("%s: wrong reference: %+v", tc.source, x)
++			}
++		}
++		for _, unit := range []string{"NANOSECONDS", "microsecond", "MILLISECONDS", "SECONDS", "MINUTES", "HOURS"} {
++			m := mustParse(t, manuscriptWith("AWAIT "+name+" "+unit))
++			x := m.Works[0].Body[0].Expression
++			if x.Kind != ReferenceExpression || !strings.EqualFold(x.Value, name) {
++				t.Fatalf("%s %s: %+v", name, unit, x)
++			}
++		}
++	}
++}
++
++func TestCollectionContextualDelimiterOperators(t *testing.T) {
++	for _, tc := range []struct {
++		source string
++		kind   ExpressionKind
++	}{
++		{"FRACTION COUNT over OVER 2", CollectionCountExpression},
++		{"FRACTION COUNT over OVER -1", CollectionCountExpression},
++		{"EXTRACT COUNT from FROM record TO YIELD INTEGER", CollectionCountExpression},
++		{"EXTRACT KEYS from FROM record TO YIELD INTEGER", CollectionKeysExpression},
++		{"EXTRACT MERGE from WITH other FROM record TO YIELD INTEGER", CollectionMergeExpression},
++		{"FRACTION COUNT (MERGE over WITH other) OVER 2", CollectionCountExpression},
++		{"FRACTION COUNT over OVER over", CollectionCountExpression},
++	} {
++		x := expressionOf(t, tc.source).Left
++		if x.Kind != tc.kind {
++			t.Fatalf("%s: %+v", tc.source, x)
++		}
++	}
++	for _, expr := range []string{"COUNT seconds SECONDS", "COUNT seconds + 0 SECONDS", "COUNT seconds MILLISECONDS"} {
++		m := mustParse(t, manuscriptWith("AWAIT "+expr))
++		x := m.Works[0].Body[0].Expression
++		if x.Kind == BinaryExpression {
++			x = x.Left
++		}
++		if x.Kind != CollectionCountExpression {
++			t.Fatalf("%s: %+v", expr, x)
++		}
++	}
++}
++
++func TestCollectionContextualMalformedAndPriority(t *testing.T) {
++	for _, body := range []string{
++		"SIGIL count BE 7\nSAY: FRACTION count OVER",
++		"SIGIL keys BE \"k\"\nSAY: EXTRACT keys FROM",
++		"SIGIL merge BE 0\nAWAIT merge",
++		"SAY: FRACTION COUNT over OVER",
++		"SAY: EXTRACT COUNT from FROM row TO YIELD",
++	} {
++		if _, err := Check(manuscriptWith(body), "malformed.sic"); err == nil {
++			t.Fatalf("unexpected admission: %s", body)
++		}
++	}
++	// VII's interpretation in ambiguous grammar must not silently change.
++	x := expressionOf(t, "FRACTION count OVER over - FRACTION 1 OVER 1")
++	if x.Kind != FractionExpression || x.Left.Kind != CollectionCountExpression {
++		t.Fatalf("VII priority changed: %+v", x)
++	}
++	y := expressionOf(t, "FRACTION (count) OVER over - FRACTION 1 OVER 1")
++	if y.Kind != BinaryExpression || y.Left.Kind != FractionExpression || y.Left.Left.Kind != ReferenceExpression {
++		t.Fatalf("grouped old interpretation lost: %+v", y)
++	}
++}
+diff --git a/canonical/expression.go b/canonical/expression.go
+index 30dd39e..de27096 100644
+--- a/canonical/expression.go
++++ b/canonical/expression.go
+@@ -106,8 +106,24 @@ func (p *structuralParser) binaryOperator() expressionOperator {
+ 
+ // expression uses precedence climbing.
+ // It constructs expressions without evaluating them.
+-func (p *structuralParser) expression(
++func (p *structuralParser) expression(minimum int) *Expression {
++	return p.expressionFollowedBy(minimum, followNone)
++}
++
++// expressionFollowing carries only the contextual delimiter for the
++// operand being parsed. Grouped expressions start a new delimiter scope.
++type expressionFollowing uint8
++
++const (
++	followNone expressionFollowing = iota
++	followOver
++	followFrom
++	followDuration
++)
++
++func (p *structuralParser) expressionFollowedBy(
+ 	minimum int,
++	following expressionFollowing,
+ ) *Expression {
+ 	p.enter()
+ 	defer p.leave()
+@@ -116,7 +132,7 @@ func (p *structuralParser) expression(
+ 		p.skipLines()
+ 	}
+ 
+-	left := p.prefix(minimum)
++	left := p.prefix(minimum, following)
+ 	compared := false
+ 
+ 	for {
+@@ -150,7 +166,7 @@ func (p *structuralParser) expression(
+ 		// on the following physical line.
+ 		p.skipLines()
+ 
+-		right := p.expression(op.precedence + 1)
++		right := p.expressionFollowedBy(op.precedence+1, following)
+ 
+ 		left = &Expression{
+ 			Kind:     BinaryExpression,
+@@ -228,8 +244,92 @@ func (p *structuralParser) structuredPrefixStart(name string, integerSelector bo
+ 	return false
+ }
+ 
++// followingMatches identifies a delimiter at the current expression's
++// boundary, not a new globally reserved word. AWAIT's established
++// parser treats temporal units by their token values.
++func (p *structuralParser) followingMatches(index int, following expressionFollowing) bool {
++	if index >= len(p.tokens) {
++		return false
++	}
++	token := p.tokens[index]
++	switch following {
++	case followOver:
++		return p.contextualTextWord(index-p.index, "OVER")
++	case followFrom:
++		return p.contextualTextWord(index-p.index, "FROM")
++	case followDuration:
++		return isTemporalUnit(strings.ToUpper(token.Value))
++	default:
++		return false
++	}
++}
++
++func (p *structuralParser) groupNext(index int) int {
++	if p.groups > 0 {
++		for index < len(p.tokens) && p.tokens[index].Kind == Newline {
++			index++
++		}
++	}
++	return index
++}
++
++// A second delimiter must leave a possible right operand. This distinguishes
++// COUNT over OVER 2 from a bare count in FRACTION count OVER over, and the
++// corresponding EXTRACT shapes. CHECK retains responsibility for operand types.
++func (p *structuralParser) operandCanStart(index int) bool {
++	index = p.groupNext(index)
++	if index >= len(p.tokens) {
++		return false
++	}
++	token := p.tokens[index]
++	switch token.Kind {
++	case Identifier, Integer, Text, LParen, Minus:
++		return true
++	case Keyword:
++		switch token.Value {
++		case "INTEGER", "TEXT", "TRUE", "FALSE", "OMEN":
++			return true
++		}
++	}
++	return false
++}
++
++// Keep a collection word as an ordinary reference when the next word is
++// the enclosing contextual delimiter, unless the established collection
++// syntax has a separate delimiter or clear continuation after its operand.
++// This is bounded lookahead, never speculative evaluation or CHECK fallback.
++func (p *structuralParser) collectionPrefixStart(name string, following expressionFollowing) bool {
++	if !p.structuredPrefixStart(name, false) {
++		return false
++	}
++	if !p.followingMatches(p.index+1, following) {
++		return true
++	}
++	next := p.groupNext(p.index + 2)
++	if name == "MERGE" {
++		// WITH separates MERGE's two operands even when the left name
++		// happens to spell the outer delimiter.
++		return next < len(p.tokens) && p.tokens[next].Kind == Keyword && p.tokens[next].Value == "WITH"
++	}
++	if following == followDuration {
++		if p.followingMatches(next, following) {
++			return true
++		}
++		// A binary continuation of the AWAIT duration still requires a
++		// unit at its end. Retain the existing prefixed left operand.
++		if next < len(p.tokens) {
++			look := *p
++			look.index = next
++			return look.binaryOperator().width != 0
++		}
++		return false
++	}
++	return p.followingMatches(next, following) && p.operandCanStart(next+1)
++}
++
+ func (p *structuralParser) prefix(
+ 	minimum int,
++	following expressionFollowing,
+ ) *Expression {
+ 	if p.word("OMEN") {
+ 		start := p.take().Span.Start
+@@ -254,12 +354,12 @@ func (p *structuralParser) prefix(
+ 			(p.tokens[p.index+2].Kind == Integer || p.tokens[p.index+2].Kind == Identifier) &&
+ 			p.contextualTextWord(3, "OVER")) {
+ 		start := p.take().Span.Start
+-		left := p.expression(7)
++		left := p.expressionFollowedBy(7, followOver)
+ 		if !p.contextualTextWord(0, "OVER") {
+ 			p.fail(ExpectedToken, "expected OVER in fractional construction")
+ 		}
+ 		p.take()
+-		right := p.expression(7)
++		right := p.expressionFollowedBy(7, following)
+ 		return &Expression{
+ 			Kind:  FractionExpression,
+ 			Left:  left,
+@@ -288,27 +388,27 @@ func (p *structuralParser) prefix(
+ 
+ 	// Collection operators are contextual and bind as tightly as EXTRACT.
+ 	// Compound operands require parentheses, as with other structured prefixes.
+-	if p.structuredPrefixStart("COUNT", false) || p.structuredPrefixStart("KEYS", false) {
++	if p.collectionPrefixStart("COUNT", following) || p.collectionPrefixStart("KEYS", following) {
+ 		op := p.take()
+ 		kind := CollectionCountExpression
+ 		if strings.EqualFold(op.Value, "KEYS") {
+ 			kind = CollectionKeysExpression
+ 		}
+-		right := p.expression(7)
++		right := p.expressionFollowedBy(7, following)
+ 		return &Expression{Kind: kind, Right: right, Span: p.span(op.Span.Start)}
+ 	}
+-	if p.structuredPrefixStart("MERGE", false) {
++	if p.collectionPrefixStart("MERGE", following) {
+ 		start := p.take().Span.Start
+ 		left := p.expression(7)
+ 		p.expectWord("WITH")
+-		right := p.expression(7)
++		right := p.expressionFollowedBy(7, following)
+ 		return &Expression{Kind: CollectionMergeExpression, Left: left, Right: right, Span: p.span(start)}
+ 	}
+ 
+ 	// EXTRACT selects a constituent without modifying its source.
+ 	if p.structuredPrefixStart("EXTRACT", true) {
+ 		start := p.take().Span.Start
+-		selector := p.expression(7)
++		selector := p.expressionFollowedBy(7, followFrom)
+ 		if !p.contextualTextWord(0, "FROM") {
+ 			p.fail(ExpectedToken, "expected FROM after selector")
+ 		}
+@@ -355,7 +455,7 @@ func (p *structuralParser) prefix(
+ 		p.take()
+ 		p.take()
+ 		p.skipLines()
+-		right := p.expression(7)
++		right := p.expressionFollowedBy(7, following)
+ 		return &Expression{
+ 			Kind:  JSONRefinementExpression,
+ 			Right: right,
+@@ -368,7 +468,7 @@ func (p *structuralParser) prefix(
+ 	// contextual operator from an ordinary identifier reference.
+ 	if name := p.literaryTextPrefix(); name != "" {
+ 		start := p.take().Span.Start
+-		right := p.expression(7)
++		right := p.expressionFollowedBy(7, following)
+ 		return &Expression{
+ 			Kind:     TextOperationExpression,
+ 			Operator: name,
+@@ -389,7 +489,7 @@ func (p *structuralParser) prefix(
+ 		start := p.take().Span.Start
+ 		p.skipLines()
+ 
+-		right := p.expression(3)
++		right := p.expressionFollowedBy(3, following)
+ 
+ 		return &Expression{
+ 			Kind:     UnaryExpression,
+@@ -405,7 +505,7 @@ func (p *structuralParser) prefix(
+ 		start := p.take().Span.Start
+ 		p.skipLines()
+ 
+-		right := p.expression(7)
++		right := p.expressionFollowedBy(7, following)
+ 
+ 		return &Expression{
+ 			Kind:     UnaryExpression,
+diff --git a/canonical/grammar.ebnf b/canonical/grammar.ebnf
+index 428f1dd..997f103 100644
+--- a/canonical/grammar.ebnf
++++ b/canonical/grammar.ebnf
+@@ -280,18 +280,23 @@ soft_lines = { NL } ;
+    predicate takes priority over prefix recognition. EXALT and
+    HUMBLE normalize to UPPER and LOWER respectively.
+ 
+-   Known Integration VII compatibility limitation: contextual
+-   prefix names remain ordinary identifiers in many positions,
+-   but adjacent contextual delimiters may trigger a nested
+-   prefix parse. Measured examples include FRACTION count OVER 2,
+-   FRACTION -count OVER 2, EXTRACT keys FROM record TO YIELD INTEGER,
+-   and AWAIT count MILLISECONDS. Grouping resolves these cases:
+-   FRACTION (count) OVER 2, FRACTION (-count) OVER 2,
+-   EXTRACT (keys) FROM record TO YIELD INTEGER, and
+-   AWAIT (count) MILLISECONDS. Contextual words such as OVER, FROM
+-   and temporal units are also possible identifiers; they are not
+-   globally reserved. This documents the current parser behavior,
+-   not a parser fix.
++   Collection prefix names COUNT, KEYS and MERGE remain
++   contextual identifiers. Within FRACTION, EXTRACT and AWAIT,
++   an enclosing contextual delimiter can terminate an ordinary
++   identifier expression rather than starting a nested prefix.
++   FRACTION count OVER 2, FRACTION -count OVER 2,
++   FRACTION count OVER over, EXTRACT keys FROM record TO YIELD INTEGER,
++   and AWAIT count MILLISECONDS retain their ordinary-name readings.
++   Explicit prefix expressions with a separately occurring delimiter,
++   such as FRACTION COUNT over OVER 2, remain available.
++
++   Intrinsically ambiguous forms retain the Integration VII
++   interpretation; use parentheses to express a different intended
++   parse. For example, FRACTION (count) OVER over - FRACTION 1 OVER 1
++   requests the ordinary identifier reading. Earlier literary
++   prefix ambiguities are not resolved by this correction.
++   OVER, FROM and temporal units may also be identifiers;
++   they are not globally reserved.
+ 
+    end_of_source is a zero-width EOF assertion.
+ 
+diff --git a/canonical/parser.go b/canonical/parser.go
+index d1ac791..b54c8fb 100644
+--- a/canonical/parser.go
++++ b/canonical/parser.go
+@@ -643,17 +643,13 @@ func (p *structuralParser) instruction() Instruction {
+ 	case p.contextualTextWord(0, "AWAIT"):
+ 		p.take()
+ 		result.Kind = Suspension
+-		result.Expression = p.expression(1)
++		result.Expression = p.expressionFollowedBy(1, followDuration)
+ 		unit := strings.ToUpper(p.current().Value)
+-		switch unit {
+-		case "NANOSECOND", "NANOSECONDS", "MICROSECOND", "MICROSECONDS",
+-			"MILLISECOND", "MILLISECONDS", "SECOND", "SECONDS",
+-			"MINUTE", "MINUTES", "HOUR", "HOURS":
+-			result.Type = strings.TrimSuffix(unit, "S")
+-			p.take()
+-		default:
++		if !isTemporalUnit(unit) {
+ 			p.fail(ExpectedToken, "expected explicit temporal unit")
+ 		}
++		result.Type = strings.TrimSuffix(unit, "S")
++		p.take()
+ 
+ 	case p.contextualTextWord(0, "SCRIBE"):
+ 		p.take()
+@@ -917,3 +913,16 @@ func (p *structuralParser) iteration() Instruction {
+ 
+ 	return result
+ }
++
++// isTemporalUnit recognizes the established AWAIT unit spellings. It is
++// shared with contextual-expression delimiter lookahead.
++func isTemporalUnit(unit string) bool {
++	switch unit {
++	case "NANOSECOND", "NANOSECONDS", "MICROSECOND", "MICROSECONDS",
++		"MILLISECOND", "MILLISECONDS", "SECOND", "SECONDS",
++		"MINUTE", "MINUTES", "HOUR", "HOURS":
++		return true
++	default:
++		return false
++	}
++}
+diff --git a/compiler/contextual_collection_compat_test.go b/compiler/contextual_collection_compat_test.go
+new file mode 100644
+index 0000000..da6a7ee
+--- /dev/null
++++ b/compiler/contextual_collection_compat_test.go
+@@ -0,0 +1,46 @@
++package compiler
++
++import (
++	"fmt"
++	"strings"
++	"testing"
++)
++
++func TestCollectionContextualCompatibilityExecution(t *testing.T) {
++	for _, name := range []string{"count", "keys", "merge", "COUNT", "KEYS", "MERGE", "Count", "Keys", "Merge"} {
++		canonicalExecuteFixture(t, canonicalFixture(fmt.Sprintf("SIGIL %[1]s AS INTEGER BE 7\nSIGIL over BE 2\nSAY: TEXT(FRACTION %[1]s OVER over)\nSAY: TEXT(FRACTION -%[1]s OVER 2)", name)), "7/2\n-7/2\n")
++		canonicalExecuteFixture(t, canonicalFixture(fmt.Sprintf(`SIGIL %[1]s AS TEXT BE "k"
++SIGIL from BE MANIFEST "{\"k\":5}" AS JSON TO YIELD CODEX
++SAY: EXTRACT %[1]s FROM from TO YIELD INTEGER`, name)), "5\n")
++		canonicalExecuteFixture(t, canonicalFixture(fmt.Sprintf("SIGIL %[1]s BE 0\nAWAIT %[1]s MILLISECONDS\nSAY: \"done\"", name)), "done\n")
++	}
++	canonicalExecuteFixture(t, canonicalFixture(`SIGIL over BE MANIFEST "{\"x\":0,\"y\":0}" AS JSON TO YIELD CODEX
++SIGIL from BE MANIFEST "[0,0]" AS JSON TO YIELD LITANY
++SIGIL row BE MANIFEST "[11,22,33]" AS JSON TO YIELD LITANY
++SIGIL seconds BE MANIFEST "[]" AS JSON TO YIELD LITANY
++SAY: TEXT(FRACTION COUNT over OVER 2)
++SAY: TEXT(FRACTION COUNT over OVER -1)
++SAY: EXTRACT COUNT from FROM row TO YIELD INTEGER
++AWAIT COUNT seconds + 0 SECONDS
++SAY: "done"`), "1/1\n-2/1\n33\ndone\n")
++}
++
++func TestCollectionContextualCompatibilityRunic(t *testing.T) {
++	for _, name := range []string{"count", "keys", "merge", "COUNT", "KEYS", "MERGE"} {
++		for _, guard := range []string{"a > 0 OR 1 / b > 0", "a > 0 AND 1 / b > 0"} {
++			src := strings.ReplaceAll(cov3bProgram(guard), "SIGIL a", "SIGIL "+name)
++			src = strings.ReplaceAll(src, "DISCERN a", "DISCERN "+name)
++			p, e := PrepareRunicNested(src, cov2File, "Parent")
++			if e != nil {
++				t.Fatal(name, guard, e)
++			}
++			_, w := cov2Checked(t, src)
++			for _, a := range []string{"-1", "0", "1"} {
++				args := []string{a, "0"}
++				got := cov2cRun(t, p.plan, args, 100000, 0)
++				ref := cov2Canonical(t, w, "Parent", args, 100000, 0)
++				cov2Require(t, got, ref)
++			}
++		}
++	}
++}
+diff --git a/docs/aic/schemas/check-request.schema.json b/docs/aic/schemas/check-request.schema.json
+index a709b20..9dc622b 100644
+--- a/docs/aic/schemas/check-request.schema.json
++++ b/docs/aic/schemas/check-request.schema.json
+@@ -8,13 +8,13 @@
+       "const": "sic-aic/1"
+     },
+     "baseline_commit": {
+-      "const": "7eef02657ee0e365241c2276ac2c000e385c02e1"
++      "const": "f0ae98cb37c676e9984279bace9435aaf9961f7c"
+     },
+     "baseline_tree": {
+-      "const": "d6be21974112275bc87ebf799d82916a0dc68797"
++      "const": "7764c290dd7549560ea43c551bfdd8dddc3954a5"
+     },
+     "manifest_sha256": {
+-      "const": "1b93707b08f95362c754b6d316c21db15d5d663b89024901167c49ca62f7ec07"
++      "const": "26553aa16daf940c5c15b863a32e8c86185dfc3950a72ad381d60b857057d4af"
+     },
+     "operation": {
+       "const": "check"
+diff --git a/docs/aic/schemas/check-response.schema.json b/docs/aic/schemas/check-response.schema.json
+index d591217..faaf34b 100644
+--- a/docs/aic/schemas/check-response.schema.json
++++ b/docs/aic/schemas/check-response.schema.json
+@@ -10,13 +10,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "7eef02657ee0e365241c2276ac2c000e385c02e1"
++          "const": "f0ae98cb37c676e9984279bace9435aaf9961f7c"
+         },
+         "baseline_tree": {
+-          "const": "d6be21974112275bc87ebf799d82916a0dc68797"
++          "const": "7764c290dd7549560ea43c551bfdd8dddc3954a5"
+         },
+         "manifest_sha256": {
+-          "const": "1b93707b08f95362c754b6d316c21db15d5d663b89024901167c49ca62f7ec07"
++          "const": "26553aa16daf940c5c15b863a32e8c86185dfc3950a72ad381d60b857057d4af"
+         },
+         "status": {
+           "const": "check_passed"
+@@ -50,13 +50,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "7eef02657ee0e365241c2276ac2c000e385c02e1"
++          "const": "f0ae98cb37c676e9984279bace9435aaf9961f7c"
+         },
+         "baseline_tree": {
+-          "const": "d6be21974112275bc87ebf799d82916a0dc68797"
++          "const": "7764c290dd7549560ea43c551bfdd8dddc3954a5"
+         },
+         "manifest_sha256": {
+-          "const": "1b93707b08f95362c754b6d316c21db15d5d663b89024901167c49ca62f7ec07"
++          "const": "26553aa16daf940c5c15b863a32e8c86185dfc3950a72ad381d60b857057d4af"
+         },
+         "status": {
+           "const": "check_refused"
+@@ -290,13 +290,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "7eef02657ee0e365241c2276ac2c000e385c02e1"
++          "const": "f0ae98cb37c676e9984279bace9435aaf9961f7c"
+         },
+         "baseline_tree": {
+-          "const": "d6be21974112275bc87ebf799d82916a0dc68797"
++          "const": "7764c290dd7549560ea43c551bfdd8dddc3954a5"
+         },
+         "manifest_sha256": {
+-          "const": "1b93707b08f95362c754b6d316c21db15d5d663b89024901167c49ca62f7ec07"
++          "const": "26553aa16daf940c5c15b863a32e8c86185dfc3950a72ad381d60b857057d4af"
+         },
+         "status": {
+           "const": "request_error"
+@@ -324,13 +324,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "7eef02657ee0e365241c2276ac2c000e385c02e1"
++          "const": "f0ae98cb37c676e9984279bace9435aaf9961f7c"
+         },
+         "baseline_tree": {
+-          "const": "d6be21974112275bc87ebf799d82916a0dc68797"
++          "const": "7764c290dd7549560ea43c551bfdd8dddc3954a5"
+         },
+         "manifest_sha256": {
+-          "const": "1b93707b08f95362c754b6d316c21db15d5d663b89024901167c49ca62f7ec07"
++          "const": "26553aa16daf940c5c15b863a32e8c86185dfc3950a72ad381d60b857057d4af"
+         },
+         "status": {
+           "const": "unsupported_request"
+@@ -358,13 +358,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "7eef02657ee0e365241c2276ac2c000e385c02e1"
++          "const": "f0ae98cb37c676e9984279bace9435aaf9961f7c"
+         },
+         "baseline_tree": {
+-          "const": "d6be21974112275bc87ebf799d82916a0dc68797"
++          "const": "7764c290dd7549560ea43c551bfdd8dddc3954a5"
+         },
+         "manifest_sha256": {
+-          "const": "1b93707b08f95362c754b6d316c21db15d5d663b89024901167c49ca62f7ec07"
++          "const": "26553aa16daf940c5c15b863a32e8c86185dfc3950a72ad381d60b857057d4af"
+         },
+         "status": {
+           "const": "tool_error"
+diff --git a/docs/development/CURRENT_STATE.md b/docs/development/CURRENT_STATE.md
+index 2bf6d76..88a3e9d 100644
+--- a/docs/development/CURRENT_STATE.md
++++ b/docs/development/CURRENT_STATE.md
+@@ -54,17 +54,20 @@ record the exact 32-path qualification. Required Linux race and physical
+ Android correctness passed separately. Main now requires the GitHub Actions
+ `qualification` status check and pull requests without administrator bypass.
+ 
+-### Known contextual-name compatibility limitation
+-
+-Integration VII introduces contextual collection operators COUNT, KEYS and
+-MERGE. Independent review identified formerly supported bare names that can
+-be interpreted as prefixes in a surrounding construct, including
+-`FRACTION count OVER 2`, `EXTRACT keys FROM record TO YIELD INTEGER` and
+-`AWAIT count MILLISECONDS`.
+-`EXTRACT (keys) FROM record TO YIELD INTEGER` avoids the measured latter
+-collision. The exact qualified VII tree was preserved; a separately qualified
+-compatibility repair is pending. Do not infer universal source compatibility
+-from the passing bounded regression corpus.
++### Contextual-name compatibility
++
++The narrow delimiter-aware correction restores formerly accepted bare
++collection-name identifiers in these measured forms:
++`FRACTION count OVER 2`, `FRACTION -count OVER 2`,
++`FRACTION count OVER over`, `EXTRACT keys FROM record TO YIELD INTEGER`,
++and `AWAIT count MILLISECONDS`. Explicit collection prefix expressions
++with separately occurring delimiters retain their qualified readings.
++
++Genuinely ambiguous forms still require explicit grouping to choose a
++different reading: `FRACTION (count) OVER over - FRACTION 1 OVER 1`
++requests the ordinary identifier reading. Existing successful Integration VII
++parses are preserved; earlier literary prefix ambiguities are outside this
++correction. This is not universal source compatibility.
+ 
+ ## Work and qualifications not yet maintained
+ 
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index ddde0a8..40fa615 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -6,13 +6,13 @@
+     "canonical/ast.go": "b91fc12e0c64c74e3505afbe25f66d8daaa9f208c38783d10455620ffbc7a8e5",
+     "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+     "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+-    "canonical/expression.go": "d6d334c5e3893aad41829c06e0f134f26264a1830b61dc44b142eec7d5e77f59",
++    "canonical/expression.go": "1e13c15f3d585ebd47b61cf141426bc72a36225f4d44a85552ada4e2b2e6ba9b",
+     "canonical/guard_plan.go": "2b81e570f614a634c2dc3a0224225086621e4b387a7be3b525322c59f30a6670",
+     "canonical/lexer.go": "dec0c806545eb66f4c0770ba30eaf0427b6c18001b095436f384ce5276f22ae3",
+     "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+     "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
+     "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+-    "canonical/parser.go": "184a0b16230da11ff15b03458c2d970b8f9c5051dd8ba7b27913c64e15a47ac0",
++    "canonical/parser.go": "f47a4126d1d1439e91c2c8fba8aea4e7d169d48111d3ae5899321e4e97992b2d",
+     "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+     "canonical/validate.go": "9a8f53644953bdc1c2e53595254a9ed0f79b5bbe6265b1988d6c3c8ed6d6dc9b",
+diff --git a/internal/aic/aic.go b/internal/aic/aic.go
+index 7ed57c6..d04a6be 100644
+--- a/internal/aic/aic.go
++++ b/internal/aic/aic.go
+@@ -16,8 +16,8 @@ import (
+ 
+ const (
+ 	version     = "sic-aic/1"
+-	commit      = "7eef02657ee0e365241c2276ac2c000e385c02e1"
+-	tree        = "d6be21974112275bc87ebf799d82916a0dc68797"
++	commit      = "f0ae98cb37c676e9984279bace9435aaf9961f7c"
++	tree        = "7764c290dd7549560ea43c551bfdd8dddc3954a5"
+ 	sourceLabel = "manuscript"
+ 	maxRequest  = 6 * 1024 * 1024
+ 	maxSource   = 4*1024*1024 + 1
+diff --git a/internal/aic/capabilities.json b/internal/aic/capabilities.json
+index 8417d1f..5294d76 100644
+--- a/internal/aic/capabilities.json
++++ b/internal/aic/capabilities.json
+@@ -1,11 +1,11 @@
+ {
+   "schema_version": "sic-aic/1",
+   "research_status": "local_read_only_interface",
+-  "baseline_commit": "7eef02657ee0e365241c2276ac2c000e385c02e1",
+-  "baseline_tree": "d6be21974112275bc87ebf799d82916a0dc68797",
++  "baseline_commit": "f0ae98cb37c676e9984279bace9435aaf9961f7c",
++  "baseline_tree": "7764c290dd7549560ea43c551bfdd8dddc3954a5",
+   "diagnostic_registry": {
+     "path": "docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json",
+-    "sha256": "8a70dea862a98b9ab578a3e0a21b71748b5ff4b26a7ca673c13052347de3f5f1",
++    "sha256": "88e65867d092f596aaa71e382cb507da4e98f40dce99d71842fb06dd18cbc14d",
+     "status": "reviewed_candidate_existing_semantics",
+     "source_registry_sha256": "0c7192581446f0667bfe0fcf23441e0f42a2e8a6160bc7de2883415840aa9351",
+     "source_fingerprint_count": 30,
+@@ -270,14 +270,14 @@
+       "canonical/ast.go": "b91fc12e0c64c74e3505afbe25f66d8daaa9f208c38783d10455620ffbc7a8e5",
+       "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+       "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+-      "canonical/expression.go": "d6d334c5e3893aad41829c06e0f134f26264a1830b61dc44b142eec7d5e77f59",
+-      "canonical/grammar.ebnf": "5b03b1996a726bac8d45fd839e0ed1ee2126354992ab309ba08dbf34281002bd",
++      "canonical/expression.go": "1e13c15f3d585ebd47b61cf141426bc72a36225f4d44a85552ada4e2b2e6ba9b",
++      "canonical/grammar.ebnf": "40f35fd5fe4265b2eb035799be3ed4000fcbe057483b16d2454ca2f549f8569c",
+       "canonical/guard_plan.go": "2b81e570f614a634c2dc3a0224225086621e4b387a7be3b525322c59f30a6670",
+       "canonical/lexer.go": "dec0c806545eb66f4c0770ba30eaf0427b6c18001b095436f384ce5276f22ae3",
+       "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+       "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
+       "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+-      "canonical/parser.go": "184a0b16230da11ff15b03458c2d970b8f9c5051dd8ba7b27913c64e15a47ac0",
++      "canonical/parser.go": "f47a4126d1d1439e91c2c8fba8aea4e7d169d48111d3ae5899321e4e97992b2d",
+       "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+       "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+       "canonical/validate.go": "9a8f53644953bdc1c2e53595254a9ed0f79b5bbe6265b1988d6c3c8ed6d6dc9b",
+@@ -441,7 +441,7 @@
+     "semantic_constraints": "JSON Schema describes serialized shape; duplicate exact keys, raw byte limits, hash matching and canonical base64 restrictions are enforced by actual process before CHECK."
+   },
+   "diagnostic_privacy": "Exact canonical Diagnostic.Message is retained without redaction; current audited message construction does not include arbitrary source lexemes, literals or file names. Tested sentinels do not leak. Diagnostic code, location, work count, classification and source digest still reveal source-derived information. Do not send sensitive manuscripts to untrusted hosts/models.",
+-  "research_revision": "AIC.1c Integration VII maintenance requalification",
++  "research_revision": "AIC.1c Integration VII contextual compatibility requalification",
+   "qualification_identity": "The baseline fields identify the qualified language/runtime source snapshot before this additive adapter. They are not a claimed self-referential binary or repository commit identity; the manifest hash binds this exact capability object. Repository qualification checks the current authority file hashes. Rediscover after any revision.",
+   "cli": {
+     "capabilities": "sic aic capabilities",

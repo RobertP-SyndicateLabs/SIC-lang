@@ -1,0 +1,162 @@
+[
+  {
+    "case": "await_count.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "55a09f2e16559a964069710925d545eb10dcae02df837bf8b3b5f3fe2ae5c457",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "await_new_operator.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "75843b38e340040b9e8b15bfd6dd0414cac1eb6dc90e592441175599197eb95c",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "extract_keys.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "7cae8c038c45d59e2a23cb71742a8ebafb7ad107c54a34b07dc0bc150f2e7f80",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "extract_new_operator.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "303ea415905ac8fec6f445cf35610343c9005e113419da11e13f9dd1e247b6d1",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "fraction_ambiguous.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "16bd813d51872bc68f3fba386399ed40188fae7403cc9cfd30881194443f979e",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "fraction_ambiguous_grouped.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "f12664d98e577364a52711ec7f78e3eae537f7d4b99789dd9b3c632aa6642d7b",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "fraction_ambiguous_old_valid.sic",
+    "status": 1,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_refused",
+      "source_sha256": "a2f128f265adb0ea0da85d32180a4efbb368a78a7bc57b30c413dfc93700b140",
+      "diagnostic": {
+        "code": "C1-S005",
+        "phase": "semantic",
+        "message": "expected INTEGER, received FRACTION",
+        "source": "manuscript",
+        "span": {
+          "start": {
+            "byte_offset": 249,
+            "line": 10,
+            "column": 36
+          },
+          "end": {
+            "byte_offset": 268,
+            "line": 10,
+            "column": 55
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": "fraction_count.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "f4496f82396a01f243326b14c2ead9f5f913df2021639d67cda35861c6054cd7",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "fraction_duplicate_nonambiguous.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "27fe9acd8d668fbf8a9e4211ee9b38d36dbf54bcf6f7722376f7506d18c28cd3",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "fraction_negative_count.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "99370a4e1a0bb7b905a7e1d22c7ab60fd80a2aed6a46c7cc8d916b79fdb447a4",
+      "work_count": 1
+    }
+  },
+  {
+    "case": "fraction_new_operator.sic",
+    "status": 0,
+    "response": {
+      "schema_version": "sic-aic/1",
+      "baseline_commit": "776eb6f73e47f722131de2347f117a6cccc78f5c",
+      "baseline_tree": "b4c1bdfb60d8deb63750586b6025b32748583159",
+      "manifest_sha256": "1f100d30c76b7ac35fd7e54d888fd27dfa8b81929bc572bc7cbb2015d66ed49c",
+      "status": "check_passed",
+      "source_sha256": "79a4a938000a52da98867010b42a357a41ee279263f14fe8c8a24b4ee05fe240",
+      "work_count": 1
+    }
+  }
+]

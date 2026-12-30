@@ -1,0 +1,398 @@
+[
+	{
+		"Name": "compiler",
+		"Path": "github.com/RobertP-SyndicateLabs/SIC-lang/compiler",
+		"Funcs": [
+			{
+				"Name": "ExecuteCanonical",
+				"Position": {
+					"File": "compiler/canonical_bridge.go",
+					"Line": 199,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "ExecuteCanonicalContext",
+				"Position": {
+					"File": "compiler/canonical_bridge.go",
+					"Line": 210,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "canonicalExecutor.reference",
+				"Position": {
+					"File": "compiler/canonical_bridge.go",
+					"Line": 417,
+					"Col": 29
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "broadInvocationContext",
+				"Position": {
+					"File": "compiler/canonical_broad_context.go",
+					"Line": 14,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "validateBroadDependencies",
+				"Position": {
+					"File": "compiler/canonical_broad_context.go",
+					"Line": 44,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "canonicalProtectedEffectPlan.destinationCount",
+				"Position": {
+					"File": "compiler/canonical_effect_plan.go",
+					"Line": 24,
+					"Col": 43
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "canonicalRouteComputation",
+				"Position": {
+					"File": "compiler/canonical_network.go",
+					"Line": 15,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "executeCanonicalObserved",
+				"Position": {
+					"File": "compiler/canonical_observation.go",
+					"Line": 25,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "canonicalProtectedConditionalCost",
+				"Position": {
+					"File": "compiler/canonical_protected_effects.go",
+					"Line": 79,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "Token.String",
+				"Position": {
+					"File": "compiler/lexer.go",
+					"Line": 26,
+					"Col": 16
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "applyResponseHeaders",
+				"Position": {
+					"File": "compiler/network_boundary.go",
+					"Line": 248,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "writeAltarResponse",
+				"Position": {
+					"File": "compiler/network_boundary.go",
+					"Line": 303,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "altarServer.activate",
+				"Position": {
+					"File": "compiler/network_service.go",
+					"Line": 35,
+					"Col": 23
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationProvider.acquire",
+				"Position": {
+					"File": "compiler/observation.go",
+					"Line": 261,
+					"Col": 30
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationProvider.acquirePartial",
+				"Position": {
+					"File": "compiler/observation_availability.go",
+					"Line": 34,
+					"Col": 30
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "partialObservation.value",
+				"Position": {
+					"File": "compiler/observation_availability.go",
+					"Line": 85,
+					"Col": 30
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationScope.prepareNextObservationGenerationLocked",
+				"Position": {
+					"File": "compiler/observation_generation.go",
+					"Line": 27,
+					"Col": 28
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationScope.prepareNextObservationGeneration",
+				"Position": {
+					"File": "compiler/observation_generation.go",
+					"Line": 143,
+					"Col": 28
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationScope.generationValueFor",
+				"Position": {
+					"File": "compiler/observation_generation_acquisition.go",
+					"Line": 15,
+					"Col": 28
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationPublicationComparison.agreement",
+				"Position": {
+					"File": "compiler/observation_publication_comparison.go",
+					"Line": 28,
+					"Col": 43
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationEmptyConditionalEquivalent",
+				"Position": {
+					"File": "compiler/observation_reachability_equivalence.go",
+					"Line": 16,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationReachabilityDischargeCandidate",
+				"Position": {
+					"File": "compiler/observation_reachability_equivalence.go",
+					"Line": 59,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "observationScope.obtain",
+				"Position": {
+					"File": "compiler/observation_scope.go",
+					"Line": 115,
+					"Col": 28
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "setSigil",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 98,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "setSigilInt",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 131,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "markInvisibleSigil",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 143,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "unmarkInvisibleSigil",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 151,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "setSigilInvisible",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 159,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "raiseOmen",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 304,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "evalStringExpr",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 646,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "prepareExpressionTokens",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 711,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "execArcLower",
+				"Position": {
+					"File": "compiler/runtime.go",
+					"Line": 3842,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "writeSigilInteger",
+				"Position": {
+					"File": "compiler/storage.go",
+					"Line": 96,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "transferSigilEntry",
+				"Position": {
+					"File": "compiler/storage.go",
+					"Line": 124,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "valueFromCodex",
+				"Position": {
+					"File": "compiler/structured_value.go",
+					"Line": 80,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "valueFromLitany",
+				"Position": {
+					"File": "compiler/structured_value.go",
+					"Line": 107,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "NewToken",
+				"Position": {
+					"File": "compiler/tokens.go",
+					"Line": 150,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "valueFromFloat",
+				"Position": {
+					"File": "compiler/value.go",
+					"Line": 97,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "sicValue.asFloat",
+				"Position": {
+					"File": "compiler/value.go",
+					"Line": 128,
+					"Col": 19
+				},
+				"Generated": false,
+				"Marker": false
+			}
+		]
+	}
+]

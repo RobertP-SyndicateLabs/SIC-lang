@@ -1,0 +1,28 @@
+[
+	{
+		"Name": "compiler",
+		"Path": "github.com/RobertP-SyndicateLabs/SIC-lang/compiler",
+		"Funcs": [
+			{
+				"Name": "canonicalExecutor.reference",
+				"Position": {
+					"File": "compiler/canonical_bridge.go",
+					"Line": 417,
+					"Col": 29
+				},
+				"Generated": false,
+				"Marker": false
+			},
+			{
+				"Name": "NewToken",
+				"Position": {
+					"File": "compiler/tokens.go",
+					"Line": 150,
+					"Col": 6
+				},
+				"Generated": false,
+				"Marker": false
+			}
+		]
+	}
+]

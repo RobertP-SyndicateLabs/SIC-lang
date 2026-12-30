@@ -1,0 +1,2 @@
+AIC_MANIFEST_CHECK 112 authorities 31 static identities 26553aa16daf940c5c15b863a32e8c86185dfc3950a72ad381d60b857057d4af
+AIC_MANIFEST_COMMITMENTS_REGENERATED_REQUALIFICATION_REQUIRED docs/aic/schemas/check-request.schema.json docs/aic/schemas/check-response.schema.json

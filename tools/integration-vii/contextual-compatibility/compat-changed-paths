@@ -1,0 +1,11 @@
+A	canonical/contextual_collection_test.go
+M	canonical/expression.go
+M	canonical/grammar.ebnf
+M	canonical/parser.go
+A	compiler/contextual_collection_compat_test.go
+M	docs/aic/schemas/check-request.schema.json
+M	docs/aic/schemas/check-response.schema.json
+M	docs/development/CURRENT_STATE.md
+M	docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+M	internal/aic/aic.go
+M	internal/aic/capabilities.json
