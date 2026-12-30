@@ -64,7 +64,11 @@ show "SIC, 1s wait" quick "$SIC" run --observe 4_quick.sic
 
 printf '\n=== What happened\n'
 printf '%s\n' "${results[@]}"
+if [ "$failed" -ne 0 ]; then
+  printf '\nDEMO CHECK FAILED: unexpected outcome; no conclusion established.\n'
+  exit "$failed"
+fi
 printf '\nThe careful script needed someone to remember\n'
 printf 'the rule. The SIC program never mentions it:\n'
 printf 'the language enforces it.\n'
-exit "$failed"
+exit 0
