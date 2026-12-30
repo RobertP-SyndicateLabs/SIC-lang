@@ -1,0 +1,2 @@
+APP3_API_STATS records=178 input_bytes=9454 canonical_logical_charges=32835
+{"events":178,"mag_4_5_to_5":145,"mag_5_to_6":31,"mag_6_plus":2,"shallow_lt_70km":140,"intermediate_70_to_300km":29,"deep_ge_300km":9,"max_magnitude_milli":7500,"depth_sum_m":10187887}

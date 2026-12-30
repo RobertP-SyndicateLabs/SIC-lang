@@ -1,0 +1,62 @@
+=== RUN   TestMetadataResourceContinuationSuccess
+=== RUN   TestMetadataResourceContinuationSuccess/integer_addition
+=== RUN   TestMetadataResourceContinuationSuccess/integer_subtraction
+=== RUN   TestMetadataResourceContinuationSuccess/integer_multiplication
+=== RUN   TestMetadataResourceContinuationSuccess/integer_division
+=== RUN   TestMetadataResourceContinuationSuccess/integer_remainder
+=== RUN   TestMetadataResourceContinuationSuccess/integer_negation
+=== RUN   TestMetadataResourceContinuationSuccess/fraction_construction
+=== RUN   TestMetadataResourceContinuationSuccess/fraction_arithmetic
+=== RUN   TestMetadataResourceContinuationSuccess/exact_conversion
+=== RUN   TestMetadataResourceContinuationSuccess/text_concatenation
+=== RUN   TestMetadataResourceContinuationSuccess/text_transformation
+=== RUN   TestMetadataResourceContinuationSuccess/text_realization
+=== RUN   TestMetadataResourceContinuationSuccess/json_refinement
+=== RUN   TestMetadataResourceContinuationSuccess/codex_interpretation
+=== RUN   TestMetadataResourceContinuationSuccess/litany_interpretation
+=== RUN   TestMetadataResourceContinuationSuccess/codex_inscription
+=== RUN   TestMetadataResourceContinuationSuccess/litany_inscription
+=== RUN   TestMetadataResourceContinuationSuccess/codex_extraction
+=== RUN   TestMetadataResourceContinuationSuccess/litany_extraction
+=== RUN   TestMetadataResourceContinuationSuccess/collection_count
+=== RUN   TestMetadataResourceContinuationSuccess/collection_keys
+=== RUN   TestMetadataResourceContinuationSuccess/collection_merge
+--- PASS: TestMetadataResourceContinuationSuccess (0.03s)
+    --- PASS: TestMetadataResourceContinuationSuccess/integer_addition (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/integer_subtraction (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/integer_multiplication (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/integer_division (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/integer_remainder (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/integer_negation (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/fraction_construction (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/fraction_arithmetic (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/exact_conversion (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/text_concatenation (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/text_transformation (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/text_realization (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/json_refinement (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/codex_interpretation (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/litany_interpretation (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/codex_inscription (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/litany_inscription (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/codex_extraction (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/litany_extraction (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/collection_count (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/collection_keys (0.00s)
+    --- PASS: TestMetadataResourceContinuationSuccess/collection_merge (0.00s)
+=== RUN   TestAPP3CollectionSyntaxAndOracle
+    structured_collection_test.go:69: APP3_COLLECTION_ORACLE 160 generated immutable unions and exact nested keys/values
+--- PASS: TestAPP3CollectionSyntaxAndOracle (0.27s)
+=== RUN   TestAPP3CollectionProtectionAndDomains
+    structured_collection_test.go:98: APP3_COLLECTION_GATES 4 wrong domains, 15 protected payload-independent refusals
+--- PASS: TestAPP3CollectionProtectionAndDomains (0.00s)
+=== RUN   TestAPP3CollectionLimitsAndOwnership
+    structured_collection_test.go:167: APP3_COLLECTION_LIMITS node/byte exact and excess boundaries; 64 concurrent immutable unions
+--- PASS: TestAPP3CollectionLimitsAndOwnership (0.47s)
+=== RUN   TestAPP3CollectionChargesAndCancellation
+    structured_collection_test.go:220: APP3_COLLECTION_PREFIX COLLECTION_COUNT charges=2 polls=4
+    structured_collection_test.go:220: APP3_COLLECTION_PREFIX COLLECTION_KEYS charges=2 polls=7
+    structured_collection_test.go:220: APP3_COLLECTION_PREFIX COLLECTION_MERGE charges=3 polls=10
+--- PASS: TestAPP3CollectionChargesAndCancellation (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.826s

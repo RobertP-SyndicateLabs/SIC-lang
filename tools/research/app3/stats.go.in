@@ -1,0 +1,15 @@
+package main
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
+)
+func main(){
+	src,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)}
+	input,e:=os.Open(os.Args[2]);if e!=nil{panic(e)};defer input.Close()
+	var out bytes.Buffer
+	stats,e:=compiler.ExecuteCanonicalJSONL(nil,string(src),"catalog.sic", input,&out)
+	if e!=nil{panic(e)}
+	fmt.Printf("APP3_API_STATS records=%d input_bytes=%d canonical_logical_charges=%d\n%s",stats.Records,stats.InputBytes,stats.WorkSteps,out.String())
+}

@@ -1,0 +1,7 @@
+APP3_FRESH_TREE_MATCH 1c1fd3c22a30b270844483cb2a1fcdd8069178ac
+DIAGNOSTIC_REGISTRY_SOURCE_MATCH
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.008s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.050s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.020s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.099s
+APP3_FRESH_CLI_AND_API_IDENTICAL

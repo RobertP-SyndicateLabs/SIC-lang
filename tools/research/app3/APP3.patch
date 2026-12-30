@@ -1,0 +1,1100 @@
+diff --git a/README.md b/README.md
+index 9985100..840470b 100644
+--- a/README.md
++++ b/README.md
+@@ -133,6 +133,8 @@ substantially slower than canonical; reusing admitted plans is where the
+ measured execution advantage appeared in Integration IV. Integration V
+ qualifies nested arithmetic correctness, not new speed claims.
+ 
++The isolated APP.3 candidate adds ordinary immutable `COUNT`, `KEYS` and `MERGE` collection operations and a [historical catalog audit example](docs/COLLECTION_PROFILE.md) using the explicit stream profile. Both Runic routes remain distinct and do not admit these operations.
++
+ ## What the language is designed to express
+ 
+ - **Intention:** WORKs declare their computational responsibilities;
+diff --git a/canonical/ast.go b/canonical/ast.go
+index c16587e..9dbb180 100644
+--- a/canonical/ast.go
++++ b/canonical/ast.go
+@@ -128,6 +128,9 @@ const TextOperationExpression ExpressionKind = "TEXT_OPERATION"
+ const JSONRefinementExpression ExpressionKind = "JSON_REFINEMENT"
+ const JSONInterpretationExpression ExpressionKind = "JSON_INTERPRETATION"
+ const StructuredExtractionExpression ExpressionKind = "STRUCTURED_EXTRACTION"
++const CollectionCountExpression ExpressionKind = "COLLECTION_COUNT"
++const CollectionKeysExpression ExpressionKind = "COLLECTION_KEYS"
++const CollectionMergeExpression ExpressionKind = "COLLECTION_MERGE"
+ const JSONInscriptionExpression ExpressionKind = "JSON_INSCRIPTION"
+ 
+ const (
+diff --git a/canonical/consequence_route.go b/canonical/consequence_route.go
+index 7b9edbd..672efbc 100644
+--- a/canonical/consequence_route.go
++++ b/canonical/consequence_route.go
+@@ -27,7 +27,7 @@ func annotateConsequenceRoute(e *Expression) {
+ 	switch e.Kind {
+ 	case ReferenceExpression, FractionExpression, ExactIntegerExpression:
+ 		route |= RouteFraction
+-	case StructuredExtractionExpression:
++	case StructuredExtractionExpression, CollectionCountExpression, CollectionKeysExpression, CollectionMergeExpression:
+ 		route |= RouteExtraction
+ 	case JSONInterpretationExpression, JSONInscriptionExpression, JSONRefinementExpression:
+ 		route |= RouteJSON
+diff --git a/canonical/expression.go b/canonical/expression.go
+index c4187c2..30dd39e 100644
+--- a/canonical/expression.go
++++ b/canonical/expression.go
+@@ -286,6 +286,25 @@ func (p *structuralParser) prefix(
+ 		}
+ 	}
+ 
++	// Collection operators are contextual and bind as tightly as EXTRACT.
++	// Compound operands require parentheses, as with other structured prefixes.
++	if p.structuredPrefixStart("COUNT", false) || p.structuredPrefixStart("KEYS", false) {
++		op := p.take()
++		kind := CollectionCountExpression
++		if strings.EqualFold(op.Value, "KEYS") {
++			kind = CollectionKeysExpression
++		}
++		right := p.expression(7)
++		return &Expression{Kind: kind, Right: right, Span: p.span(op.Span.Start)}
++	}
++	if p.structuredPrefixStart("MERGE", false) {
++		start := p.take().Span.Start
++		left := p.expression(7)
++		p.expectWord("WITH")
++		right := p.expression(7)
++		return &Expression{Kind: CollectionMergeExpression, Left: left, Right: right, Span: p.span(start)}
++	}
++
+ 	// EXTRACT selects a constituent without modifying its source.
+ 	if p.structuredPrefixStart("EXTRACT", true) {
+ 		start := p.take().Span.Start
+diff --git a/canonical/validate.go b/canonical/validate.go
+index 9355a83..aef8536 100644
+--- a/canonical/validate.go
++++ b/canonical/validate.go
+@@ -855,6 +855,22 @@ func (v *semanticValidator) validateExpression(
+ 			v.fail(InvalidSemanticNode, e.Span, "unsupported inscription domain")
+ 		}
+ 
++	case CollectionCountExpression:
++		domain := v.expression(e.Right, scope, depth+1)
++		if domain != "CODEX" && domain != "LITANY" {
++			v.fail(InvalidSemanticNode, e.Span, "COUNT requires CODEX or LITANY")
++		}
++		return "INTEGER"
++
++	case CollectionKeysExpression:
++		v.requireType(v.expression(e.Right, scope, depth+1), "CODEX", e.Right.Span)
++		return "LITANY"
++
++	case CollectionMergeExpression:
++		v.requireType(v.expression(e.Left, scope, depth+1), "CODEX", e.Left.Span)
++		v.requireType(v.expression(e.Right, scope, depth+1), "CODEX", e.Right.Span)
++		return "CODEX"
++
+ 	case StructuredExtractionExpression:
+ 		selector := v.expression(e.Left, scope, depth+1)
+ 		source := v.expression(e.Right, scope, depth+1)
+diff --git a/compiler/canonical_bridge.go b/compiler/canonical_bridge.go
+index 5c22fde..2370979 100644
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -1318,6 +1318,36 @@ func (e *canonicalExecutor) expressionValueCore(
+ 		}
+ 		return valueFromText(result)
+ 
++	case canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression:
++		var protected bool
++		var left sicValue
++		if expression.Kind == canonical.CollectionMergeExpression {
++			left = e.expressionValue(expression.Left, frame, &protected)
++		}
++		right := e.expressionValue(expression.Right, frame, &protected)
++		if protected {
++			e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
++		}
++		check := func() { e.checkLifetime(expression.Span) }
++		var result sicValue
++		var err error
++		switch expression.Kind {
++		case canonical.CollectionCountExpression:
++			result, err = countCollection(right)
++		case canonical.CollectionKeysExpression:
++			result, err = collectionKeys(right, check)
++		case canonical.CollectionMergeExpression:
++			result, err = mergeCollections(left, right, check)
++		}
++		check()
++		if err != nil {
++			if errors.Is(err, errStructuredLimit) {
++				e.fail("C1-R001", expression.Span, fmt.Errorf("structured resource limit exceeded"))
++			}
++			e.fail("C1-R003", expression.Span, fmt.Errorf("collection operand domain mismatch"))
++		}
++		return result
++
+ 	case canonical.StructuredExtractionExpression:
+ 		var protected bool
+ 		selector := e.expressionValue(expression.Left, frame, &protected)
+diff --git a/compiler/canonical_consequence_admission.go b/compiler/canonical_consequence_admission.go
+index 379c2c0..5830d47 100644
+--- a/compiler/canonical_consequence_admission.go
++++ b/compiler/canonical_consequence_admission.go
+@@ -92,7 +92,10 @@ func canonicalProtectedExtraction(expression *canonical.Expression, frame *canon
+ 	if expression == nil {
+ 		return false
+ 	}
+-	if expression.Kind == canonical.StructuredExtractionExpression &&
++	if (expression.Kind == canonical.StructuredExtractionExpression ||
++		expression.Kind == canonical.CollectionCountExpression ||
++		expression.Kind == canonical.CollectionKeysExpression ||
++		expression.Kind == canonical.CollectionMergeExpression) &&
+ 		canonicalProtectedDependency(expression, frame) {
+ 		return true
+ 	}
+diff --git a/compiler/canonical_control_admission.go b/compiler/canonical_control_admission.go
+index d3ed288..f60d81a 100644
+--- a/compiler/canonical_control_admission.go
++++ b/compiler/canonical_control_admission.go
+@@ -43,14 +43,14 @@ func canonicalProtectedDependency(
+ 		canonical.TextOperationExpression,
+ 		canonical.JSONRefinementExpression,
+ 		canonical.JSONInterpretationExpression,
+-		canonical.JSONInscriptionExpression:
++		canonical.JSONInscriptionExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression:
+ 
+ 		return canonicalProtectedDependency(
+ 			expression.Right,
+ 			frame,
+ 		)
+ 
+-	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression:
++	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression, canonical.CollectionMergeExpression:
+ 		return canonicalProtectedDependency(
+ 			expression.Left,
+ 			frame,
+diff --git a/compiler/canonical_stream.go b/compiler/canonical_stream.go
+index af71ff1..f877730 100644
+--- a/compiler/canonical_stream.go
++++ b/compiler/canonical_stream.go
+@@ -273,9 +273,9 @@ func streamExpression(x *canonical.Expression) bool {
+ 	switch x.Kind {
+ 	case canonical.IntegerExpression, canonical.TextExpression, canonical.BooleanExpression, canonical.ReferenceExpression:
+ 		return x.Left == nil && x.Right == nil
+-	case canonical.UnaryExpression, canonical.TextRealizationExpression, canonical.TextOperationExpression, canonical.JSONInterpretationExpression, canonical.JSONInscriptionExpression, canonical.JSONRefinementExpression:
++	case canonical.UnaryExpression, canonical.TextRealizationExpression, canonical.TextOperationExpression, canonical.JSONInterpretationExpression, canonical.JSONInscriptionExpression, canonical.JSONRefinementExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression:
+ 		return x.Left == nil && streamExpression(x.Right)
+-	case canonical.BinaryExpression, canonical.StructuredExtractionExpression:
++	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.CollectionMergeExpression:
+ 		return streamExpression(x.Left) && streamExpression(x.Right)
+ 	default:
+ 		return false
+diff --git a/compiler/metadata_resource_consequence_test.go b/compiler/metadata_resource_consequence_test.go
+index dbcd16f..c036f8b 100644
+--- a/compiler/metadata_resource_consequence_test.go
++++ b/compiler/metadata_resource_consequence_test.go
+@@ -116,6 +116,10 @@ func q36Cases(t *testing.T) []q36Case {
+ 		{"litany inscription", q36Unary(canonical.JSONInscriptionExpression, "", ""), litany, z, ""},
+ 		{"codex extraction", q36Extract("INTEGER"), s("value"), codex, ""},
+ 		{"litany extraction", q36Extract("INTEGER"), i(0), litany, ""},
++		{"collection count", q36Unary(canonical.CollectionCountExpression, "", ""), codex, z, ""},
++		{"collection keys", q36Unary(canonical.CollectionKeysExpression, "", ""), codex, z, ""},
++		{"collection merge", &canonical.Expression{Kind: canonical.CollectionMergeExpression, Left: q36Ref("a"), Right: q36Ref("b")}, codex, codex, ""},
++
+ 		{"integer ceiling", q36Binary(canonical.OpMultiply), valueFromInteger(largest), i(2), "C1-R001"},
+ 		{"zero divisor", q36Binary(canonical.OpDivide), i(7), i(0), "C1-R010"},
+ 		{"zero remainder divisor", q36Binary(canonical.OpRemainder), i(7), i(0), "C1-R010"},
+diff --git a/compiler/observation_resource_consequence.go b/compiler/observation_resource_consequence.go
+index 1cd96d9..3450d99 100644
+--- a/compiler/observation_resource_consequence.go
++++ b/compiler/observation_resource_consequence.go
+@@ -16,7 +16,7 @@ func observationExpressionCanAffectContinuation(expression *canonical.Expression
+ 		canonical.JSONRefinementExpression,
+ 		canonical.JSONInterpretationExpression,
+ 		canonical.JSONInscriptionExpression,
+-		canonical.StructuredExtractionExpression:
++		canonical.StructuredExtractionExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression:
+ 		return true
+ 	case canonical.UnaryExpression:
+ 		return expression.Operator == canonical.OpNegate
+diff --git a/compiler/structured_collection.go b/compiler/structured_collection.go
+new file mode 100644
+index 0000000..19fd2af
+--- /dev/null
++++ b/compiler/structured_collection.go
+@@ -0,0 +1,67 @@
++package compiler
++
++// COUNT counts immediate fields/items, not transitive nodes or bytes.
++func countCollection(v sicValue) (sicValue, error) {
++	if v.structured == nil {
++		return sicValue{}, errStructuredDomain
++	}
++	switch v.kind {
++	case valueCodex:
++		return valueFromInt64(int64(len(v.structured.fields))), nil
++	case valueLitany:
++		return valueFromInt64(int64(len(v.structured.items))), nil
++	default:
++		return sicValue{}, errStructuredDomain
++	}
++}
++
++// KEYS returns a newly owned LITANY of exact TEXT keys in CODEX's
++// established ordinal UTF-8 ordering. Neither input nor field data changes.
++func collectionKeys(v sicValue, check func()) (sicValue, error) {
++	if v.kind != valueCodex || v.structured == nil {
++		return sicValue{}, errStructuredDomain
++	}
++	s := &structuredValue{depth: 1, nodes: 1, items: make([]sicValue, 0, len(v.structured.fields))}
++	for _, field := range v.structured.fields {
++		check()
++		item := valueFromText(field.name)
++		if err := s.include(item, 0); err != nil {
++			return sicValue{}, err
++		}
++		s.items = append(s.items, item)
++	}
++	return sicValue{kind: valueLitany, structured: s}, nil
++}
++
++// MERGE returns a new immutable shallow CODEX union. Explicit right
++// fields replace same-named left fields, leaving both operands unchanged.
++// Each operand is already in canonical order, so neither reparse nor sort
++// is needed. The final union, not the sum of overwritten values, is bounded.
++func mergeCollections(left, right sicValue, check func()) (sicValue, error) {
++	if left.kind != valueCodex || right.kind != valueCodex || left.structured == nil || right.structured == nil {
++		return sicValue{}, errStructuredDomain
++	}
++	a, b := left.structured.fields, right.structured.fields
++	s := &structuredValue{depth: 1, nodes: 1, fields: make([]structuredField, 0, min(len(a)+len(b), structuredMaxNodes-1))}
++	for i, j := 0, 0; i < len(a) || j < len(b); {
++		check()
++		var f structuredField
++		switch {
++		case j == len(b) || i < len(a) && a[i].name < b[j].name:
++			f = a[i]
++			i++
++		case i == len(a) || b[j].name < a[i].name:
++			f = b[j]
++			j++
++		default:
++			f = b[j]
++			i++
++			j++
++		}
++		if err := s.include(f.value, len(f.name)); err != nil {
++			return sicValue{}, err
++		}
++		s.fields = append(s.fields, f)
++	}
++	return sicValue{kind: valueCodex, structured: s}, nil
++}
+diff --git a/compiler/structured_collection_test.go b/compiler/structured_collection_test.go
+new file mode 100644
+index 0000000..8915af3
+--- /dev/null
++++ b/compiler/structured_collection_test.go
+@@ -0,0 +1,222 @@
++package compiler
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"math/rand"
++	"sort"
++	"strconv"
++	"strings"
++	"sync"
++	"testing"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++)
++
++func TestAPP3CollectionSyntaxAndOracle(t *testing.T) {
++	// Contextual identifiers remain legal, including immediately before
++	// predicates and in the WITH position of MERGE.
++	canonicalExecuteFixture(t, canonicalFixture(`
++SIGIL count BE "counter"
++SIGIL keys BE "keyset"
++SIGIL merge BE MANIFEST "{\"x\":1}" AS JSON TO YIELD CODEX
++SIGIL patch BE MANIFEST "{\"x\":2,\"y\":3}" AS JSON TO YIELD CODEX
++SAY: count CONTAINS "count"
++SAY: keys BEGINS WITH "key"
++SAY: COUNT merge
++SAY: COUNT (KEYS patch)
++SAY: INSCRIBE (MERGE merge WITH patch) AS JSON
++SAY: INSCRIBE merge AS JSON
++SAY: COUNT (MANIFEST "[]" AS JSON TO YIELD LITANY)
++SAY: INSCRIBE (KEYS (MANIFEST "{\"é\":0,\"é\":0,\"\":0,\"z\":0}" AS JSON TO YIELD CODEX)) AS JSON
++`), "true\ntrue\n1\n2\n{\"x\":2,\"y\":3}\n{\"x\":1}\n0\n[\"\",\"é\",\"z\",\"é\"]\n")
++
++	rng := rand.New(rand.NewSource(7441))
++	jsonString := func(v any) string {
++		b, err := json.Marshal(v)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return string(b)
++	}
++	for seed := 0; seed < 160; seed++ {
++		// Independent standard-library map overwrites; native implementation
++		// uses a sorted two-way immutable union, not maps/JSON.
++		left, right, expected := map[string]any{}, map[string]any{}, map[string]any{}
++		for _, m := range []map[string]any{left, right} {
++			for j := rng.Intn(25); j > 0; j-- {
++				key := fmt.Sprintf("k%d", rng.Intn(35))
++				n := rng.Int63()
++				m[key] = []any{n, map[string]any{"ok": j%2 == 0, "s": "sample"}, nil}
++			}
++			for k, v := range m {
++				expected[k] = v
++			}
++		}
++		keys := make([]string, 0, len(expected))
++		for k := range expected {
++			keys = append(keys, k)
++		}
++		sort.Strings(keys)
++		body := fmt.Sprintf("SIGIL a BE MANIFEST %s AS JSON TO YIELD CODEX\nSIGIL b BE MANIFEST %s AS JSON TO YIELD CODEX\nSIGIL c BE MERGE a WITH b\nSAY: COUNT c\nSAY: INSCRIBE (KEYS c) AS JSON\nSAY: INSCRIBE c AS JSON\nSAY: INSCRIBE a AS JSON\nSAY: INSCRIBE b AS JSON", strconv.Quote(jsonString(left)), strconv.Quote(jsonString(right)))
++		// json.Marshal and canonical inscription agree on this ASCII specimen.
++		want := fmt.Sprintf("%d\n%s\n%s\n%s\n%s\n", len(expected), jsonString(keys), jsonString(expected), jsonString(left), jsonString(right))
++		canonicalExecuteFixture(t, canonicalFixture(body), want)
++	}
++	t.Log("APP3_COLLECTION_ORACLE 160 generated immutable unions and exact nested keys/values")
++}
++
++func TestAPP3CollectionProtectionAndDomains(t *testing.T) {
++	for _, body := range []string{
++		"SAY: COUNT (\"abc\")", "SAY: KEYS (MANIFEST \"[]\" AS JSON TO YIELD LITANY)",
++		"SAY: MERGE (MANIFEST \"{}\" AS JSON TO YIELD CODEX) WITH (MANIFEST \"[]\" AS JSON TO YIELD LITANY)",
++		"SAY: MERGE (MANIFEST \"[]\" AS JSON TO YIELD LITANY) WITH (MANIFEST \"{}\" AS JSON TO YIELD CODEX)",
++	} {
++		var b bytes.Buffer
++		src := canonicalFixture(body)
++		if _, err := canonical.Check(src, "domains.sic"); err == nil {
++			t.Fatalf("admitted %s", body)
++		}
++		if err := ExecuteCanonical(src, "domains.sic", &b); err == nil || b.Len() != 0 {
++			t.Fatalf("executed %s: %v", body, err)
++		}
++	}
++	for _, raw := range []string{`{}`, `{"a":1}`, `{"a":{"n":true}}`} {
++		for _, expr := range []string{"COUNT secret", "KEYS secret", "MERGE ordinary WITH secret", "MERGE secret WITH ordinary", `MERGE (MANIFEST "invalid" AS JSON TO YIELD CODEX) WITH secret`} {
++			var b bytes.Buffer
++			body := fmt.Sprintf("INVISIBLE SIGIL secret BE MANIFEST %s AS JSON TO YIELD CODEX\nSIGIL ordinary BE MANIFEST \"{}\" AS JSON TO YIELD CODEX\nSIGIL result BE %s\nSAY: \"leak\"", strconv.Quote(raw), expr)
++			err := ExecuteCanonical(canonicalFixture(body), "protected.sic", &b)
++			var failure *CanonicalRuntimeError
++			if !errors.As(err, &failure) || failure.Code != "C1-R021" || b.Len() != 0 {
++				t.Fatalf("protected %s: %v", expr, err)
++			}
++		}
++	}
++	t.Log("APP3_COLLECTION_GATES 4 wrong domains, 15 protected payload-independent refusals")
++}
++
++func TestAPP3CollectionLimitsAndOwnership(t *testing.T) {
++	noop := func() {}
++	build := func(start, n int) sicValue {
++		f := make([]structuredField, n)
++		for i := range f {
++			f[i] = structuredField{fmt.Sprintf("k%05d", start+i), valueFromInt64(0)}
++		}
++		v, err := valueFromCodex(f)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return v
++	}
++	a := build(0, 32768)
++	b := build(32768, 32767)
++	v, err := mergeCollections(a, b, noop)
++	if err != nil || v.structured.nodes != structuredMaxNodes {
++		t.Fatalf("exact nodes: %v", err)
++	}
++	keys, err := collectionKeys(v, noop)
++	if err != nil || keys.structured.nodes != structuredMaxNodes {
++		t.Fatal("keys boundary", err)
++	}
++	too := build(32768, 32768)
++	if _, err := mergeCollections(a, too, noop); !errors.Is(err, errStructuredLimit) {
++		t.Fatalf("overflow: %v", err)
++	}
++	// Overlapping members are not charged as retained twice; a large
++	// fully overlapping input remains inside the exact output ceiling.
++	over, err := mergeCollections(v, v, noop)
++	if err != nil || !over.identical(v) {
++		t.Fatal("overlap incorrectly bounded", err)
++	}
++	large := q36JSON(t, `{"a":"`+strings.Repeat("x", 2097150)+`"}`)
++	large2 := q36JSON(t, `{"b":"`+strings.Repeat("y", 2097152)+`"}`)
++	if _, err := mergeCollections(large, large2, noop); err != nil {
++		t.Fatal("exact byte boundary", err)
++	}
++	large3 := q36JSON(t, `{"b":"`+strings.Repeat("y", 2097153)+`"}`)
++	if _, err := mergeCollections(large, large3, noop); !errors.Is(err, errStructuredLimit) {
++		t.Fatal("byte overflow", err)
++	}
++	orig := q36JSON(t, `{"x":{"a":[1,true,null]},"z":2}`)
++	patch := q36JSON(t, `{"x":{"b":3}}`)
++	want := q36JSON(t, `{"x":{"b":3},"z":2}`)
++	var wg sync.WaitGroup
++	for i := 0; i < 64; i++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			result, err := mergeCollections(orig, patch, noop)
++			if err != nil || !result.identical(want) || result.structured == orig.structured || result.structured == patch.structured {
++				t.Error("immutable union ownership", err)
++			}
++			// Borrowing an immutable nested field is allowed; replacement of
++			// an owning binding cannot mutate any previous collection.
++			result2, err := mergeCollections(result, orig, noop)
++			if err != nil || !result2.identical(orig) {
++				t.Error("nested retention", err)
++			}
++		}()
++	}
++	wg.Wait()
++	if !orig.identical(q36JSON(t, `{"x":{"a":[1,true,null]},"z":2}`)) || !patch.identical(q36JSON(t, `{"x":{"b":3}}`)) {
++		t.Fatal("input mutation")
++	}
++	t.Log("APP3_COLLECTION_LIMITS node/byte exact and excess boundaries; 64 concurrent immutable unions")
++}
++
++type app3PollingContext struct {
++	context.Context
++	cancel    context.CancelFunc
++	at, calls int
++}
++
++func (c *app3PollingContext) Err() error {
++	c.calls++
++	if c.calls == c.at {
++		c.cancel()
++	}
++	return c.Context.Err()
++}
++func TestAPP3CollectionChargesAndCancellation(t *testing.T) {
++	a := q36JSON(t, `{"a":[1,2],"b":5,"c":null}`)
++	b := q36JSON(t, `{"b":9,"d":true,"e":{"x":"y"}}`)
++	for _, tc := range []struct {
++		x       *canonical.Expression
++		second  sicValue
++		charges int
++	}{
++		{q36Unary(canonical.CollectionCountExpression, "", ""), sicValue{}, 2},
++		{q36Unary(canonical.CollectionKeysExpression, "", ""), sicValue{}, 2},
++		{&canonical.Expression{Kind: canonical.CollectionMergeExpression, Left: q36Ref("a"), Right: q36Ref("b")}, b, 3},
++	} {
++		ctx, cancel := context.WithCancel(context.Background())
++		p := &app3PollingContext{Context: ctx, cancel: cancel}
++		e := &canonicalExecutor{lifetime: newExecutionLifetime(p), boundedSteps: true, stepAllowance: tc.charges}
++		result, err := q36Run(e, tc.x, q36Frame(a, tc.second))
++		cancel()
++		if err != nil || result.value.kind == valueInvalid || e.steps != tc.charges {
++			t.Fatal("exact charges", err, e.steps)
++		}
++		for lim := 0; lim < tc.charges; lim++ {
++			e := &canonicalExecutor{boundedSteps: true, stepAllowance: lim}
++			out, fail := q36Run(e, tc.x, q36Frame(a, tc.second))
++			if fail == nil || fail.Code != "C1-R001" || out.value.kind != valueInvalid || e.steps != lim {
++				t.Fatal("budget prefix", lim, fail, e.steps)
++			}
++		}
++		for at := 1; at <= p.calls; at++ {
++			ctx, cancel := context.WithCancel(context.Background())
++			p := &app3PollingContext{Context: ctx, cancel: cancel, at: at}
++			e := &canonicalExecutor{lifetime: newExecutionLifetime(p), boundedSteps: true, stepAllowance: tc.charges}
++			out, fail := q36Run(e, tc.x, q36Frame(a, tc.second))
++			cancel()
++			if fail == nil || fail.Code != "C1-R018" || out.value.kind != valueInvalid {
++				t.Fatal("cancellation prefix", at, fail)
++			}
++		}
++		t.Logf("APP3_COLLECTION_PREFIX %s charges=%d polls=%d", tc.x.Kind, tc.charges, p.calls)
++	}
++}
+diff --git a/docs/COLLECTION_PROFILE.md b/docs/COLLECTION_PROFILE.md
+new file mode 100644
+index 0000000..510a927
+--- /dev/null
++++ b/docs/COLLECTION_PROFILE.md
+@@ -0,0 +1,59 @@
++# APP.3 candidate: ordinary native collection operations and catalog audit
++
++The candidate adds three pure Canonical expressions, also admitted in the
++explicit JSONL stream profile. It does not alter either Runic route, add
++implicit dispatch, or permit arbitrary input access.
++
++```sic
++SIGIL prior BE MANIFEST "{\"arrival\":7,\"remaining\":10}" AS JSON TO YIELD CODEX
++SIGIL delta BE MANIFEST "{\"remaining\":3}" AS JSON TO YIELD CODEX
++SIGIL next BE MERGE prior WITH delta
++SIGIL fields BE KEYS next
++SIGIL amount BE COUNT fields
++```
++
++`next` retains arrival 7 and remaining 3; `prior` remains unchanged.
++`fields` is the exact ordinal sequence ["arrival","remaining"] and
++`amount` is 2. MERGE is a shallow CODEX union with right precedence.
++COUNT counts immediate CODEX members or LITANY items. KEYS returns a
++LITANY of exact TEXT keys. No hidden JSON encoding/reparse is required
++for those operations. See [domain contract](language-design/H62_DOMAIN_CONTRACT.md)
++for boundaries and protected/observation handling.
++
++## Historical catalog audit
++
++`examples/seismic_catalog_audit.sic` accepts a bounded historical catalog
++of 1–200 rows in the explicit stream profile. Each row contains exactly one
++key prefixed `eq:` (total key length 4–64 Unicode scalar values), whose
++value contains exactly two typed INTEGER members:
++
++```json
++{"eq:example":{"mag_milli":4700,"depth_m":384941}}
++```
++
++Units are thousandths of the reported magnitude, and whole meters of
++reported depth. This particular profile accepts magnitude 4.5–10.0 and
++depth 0–1000km; this is an application-domain filter, not a language
++constraint. It rejects malformed or unexpected shape, duplicate event
++keys (including non-adjacent duplicates), and empty input. The source
++maintains immutable admitted event state with independently counted
++members, classifies magnitude and depth bands, finds the maximum magnitude,
++and sums reported depths. It does not treat magnitudes as energy or make
++scientific predictions, real-time alerts or hazard judgments. The result
++is a descriptive audit of the supplied bounded snapshot, not proof of
++catalog completeness or official seismic assessment.
++
++```sh
++sic stream examples/seismic_catalog_audit.sic catalog.jsonl
++sic stream examples/seismic_catalog_audit.sic < catalog.jsonl
++```
++
++External CSV requires a format adapter to the stream's defined JSONL
++wire; the app itself performs all eligibility, duplicate and aggregation
++decisions. The candidate retains native event entries; only small scalar
++counter overlays are explicitly constructed via JSON. No full state
++serialization/batching or helper-language aggregation is required. The
++application's fixed upper bound and the separate 32 KiB / 2048-node stream
++state limit both apply. The main reading route remains ordinary canonical
++`sic run`; `sic stream` is always explicit. No performance superiority
++claim or general-purpose collection completeness is established.
+diff --git a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+index dc81cbb..0b02af7 100644
+--- a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
++++ b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+@@ -201,32 +201,37 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1377,
++          "line": 1345,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1402,
++          "line": 1407,
++          "column": 12
++        },
++        {
++          "file": "compiler/canonical_bridge.go",
++          "line": 1432,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1416,
++          "line": 1446,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1454,
++          "line": 1484,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1498,
++          "line": 1528,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1674,
++          "line": 1704,
+           "column": 6
+         },
+         {
+@@ -378,57 +383,62 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1334,
++          "line": 1347,
++          "column": 11
++        },
++        {
++          "file": "compiler/canonical_bridge.go",
++          "line": 1364,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1343,
++          "line": 1373,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1353,
++          "line": 1383,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1369,
++          "line": 1399,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1394,
++          "line": 1424,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1409,
++          "line": 1439,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1436,
++          "line": 1466,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1443,
++          "line": 1473,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1542,
++          "line": 1572,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1638,
++          "line": 1668,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1650,
++          "line": 1680,
+           "column": 5
+         },
+         {
+@@ -484,7 +494,7 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1524,
++          "line": 1554,
+           "column": 10
+         },
+         {
+@@ -633,32 +643,32 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1338,
++          "line": 1368,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1350,
++          "line": 1380,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1357,
++          "line": 1387,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1379,
++          "line": 1409,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1382,
++          "line": 1412,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1399,
++          "line": 1429,
+           "column": 11
+         }
+       ]
+@@ -684,17 +694,17 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1413,
++          "line": 1443,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1568,
++          "line": 1598,
+           "column": 3
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1721,
++          "line": 1751,
+           "column": 4
+         },
+         {
+@@ -843,7 +853,7 @@
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 172,
++          "line": 175,
+           "column": 21
+         },
+         {
+@@ -961,57 +971,62 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1326,
++          "line": 1329,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1365,
++          "line": 1356,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1391,
++          "line": 1395,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1432,
++          "line": 1421,
++          "column": 11
++        },
++        {
++          "file": "compiler/canonical_bridge.go",
++          "line": 1462,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1538,
++          "line": 1568,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1628,
++          "line": 1658,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 122,
++          "line": 125,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 127,
++          "line": 130,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 131,
++          "line": 134,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 136,
++          "line": 139,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 146,
++          "line": 149,
+           "column": 4
+         },
+         {
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index a89feff..af88c90 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -1,12 +1,12 @@
+ {
+   "schema_version": 1,
+   "status": "reviewed_candidate_existing_semantics",
+-  "source_registry_sha256": "b3cfc5afa801b641e41b4aa134c35ca1ce2dd872ec432a29c6d675e2c65dd36e",
++  "source_registry_sha256": "0c7192581446f0667bfe0fcf23441e0f42a2e8a6160bc7de2883415840aa9351",
+   "source_sha256": {
+-    "canonical/ast.go": "0d1bbfacfd8b174f81c490a229001b5f30bada1a1e39c3eed4eac5f89248db6f",
+-    "canonical/consequence_route.go": "e5fbb93ca217d631dcff0aaa947234ccd7e28be657a42313ef95e23e09dd8fbc",
++    "canonical/ast.go": "b91fc12e0c64c74e3505afbe25f66d8daaa9f208c38783d10455620ffbc7a8e5",
++    "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+     "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+-    "canonical/expression.go": "54cafc433e885eb752020229a17ebdc36b9bf4a85827092679e6962d35e8dde9",
++    "canonical/expression.go": "d6d334c5e3893aad41829c06e0f134f26264a1830b61dc44b142eec7d5e77f59",
+     "canonical/guard_plan.go": "2b81e570f614a634c2dc3a0224225086621e4b387a7be3b525322c59f30a6670",
+     "canonical/lexer.go": "dec0c806545eb66f4c0770ba30eaf0427b6c18001b095436f384ce5276f22ae3",
+     "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+@@ -15,14 +15,14 @@
+     "canonical/parser.go": "184a0b16230da11ff15b03458c2d970b8f9c5051dd8ba7b27913c64e15a47ac0",
+     "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+-    "canonical/validate.go": "0b4ff0339c75de8c44e4debe5ec5e6d5848347a368ce748f908c87ab284bbba8",
++    "canonical/validate.go": "9a8f53644953bdc1c2e53595254a9ed0f79b5bbe6265b1988d6c3c8ed6d6dc9b",
+     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-    "compiler/canonical_bridge.go": "df661841e959597b528009345aa22b0cb85cfe18dcad402b0961f35a8c8a9e17",
++    "compiler/canonical_bridge.go": "57aa4f94ffaee29f7df1ff1231eb509827a4cb8f6a82032fce6fbe72fe23a135",
+     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+-    "compiler/canonical_consequence_admission.go": "517b5805a5add5dd8984b532e582114065f21f3e4730412aab16ef28649fb4ea",
++    "compiler/canonical_consequence_admission.go": "739f357ea65ae0bef08b16854221a71a25abb0af84f12dabe32fa87bac85eeec",
+     "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
+-    "compiler/canonical_control_admission.go": "7d093d711f25674bb68ebdde21e5cad71856c9b202df9e236ab69f8b76810238",
++    "compiler/canonical_control_admission.go": "432677f720dc58273b863e7a1c9a0cad9ca01ce430378f34507081906bd8f578",
+     "compiler/canonical_coordination.go": "4fed5156480073111b8c1106107d456119651ebbd7dce0f7b8d5128f17d3a74e",
+     "compiler/canonical_fraction.go": "1c91b59772aba924415f77425200f8f9afbc8830772b10523f255e7f27957f4a",
+     "compiler/canonical_network.go": "525899467854fe70082ea1a0ec249170c0c5010187fa5bbc16ba5ecdc50153dc",
+@@ -195,7 +195,7 @@
+       "meaning": "Execution quota, invocation depth, integer, fraction, TEXT or structured resource limit",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 13,
++      "source_reference_count": 14,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -213,7 +213,7 @@
+       "meaning": "Invalid runtime value, domain, type, rendering, conversion or contextual write",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 35,
++      "source_reference_count": 36,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -375,7 +375,7 @@
+       "meaning": "Protected computation, control or effect not admitted by governed contract",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 18,
++      "source_reference_count": 19,
+       "omen_recovery": "not_eligible"
+     },
+     {
+diff --git a/docs/language-design/H62_DOMAIN_CONTRACT.json b/docs/language-design/H62_DOMAIN_CONTRACT.json
+index 68648d7..fd3f799 100644
+--- a/docs/language-design/H62_DOMAIN_CONTRACT.json
++++ b/docs/language-design/H62_DOMAIN_CONTRACT.json
+@@ -84,7 +84,10 @@
+         "typed JSON construction",
+         "typed key extraction",
+         "recursive equality",
+-        "explicit JSON inscription"
++        "explicit JSON inscription",
++        "APP.3 candidate: immediate COUNT",
++        "APP.3 candidate: KEYS in ordinal UTF-8 order",
++        "APP.3 candidate: immutable shallow MERGE with right precedence"
+       ],
+       "rendering": "No implicit rendering; explicit JSON inscription sorts keys."
+     },
+@@ -98,7 +101,8 @@
+         "typed JSON construction",
+         "zero-based INTEGER extraction",
+         "recursive equality",
+-        "explicit JSON inscription"
++        "explicit JSON inscription",
++        "APP.3 candidate: immediate COUNT"
+       ],
+       "rendering": "No implicit rendering; explicit JSON inscription retains order."
+     },
+@@ -127,7 +131,8 @@
+     "JSON interpretation accepts exact INTEGER syntax only, with no fractional or exponent forms; FRACTION and FLOAT are excluded from structured payloads.",
+     "CODEX is unordered by source member order; LITANY is ordered; extraction does not modify source.",
+     "Existing ceilings are implementation qualification bounds, not language-wide normative limits.",
+-    "Rendering and inscription do not grant publication authority."
++    "Rendering and inscription do not grant publication authority.",
++    "APP.3 candidate collection operations require ordinary typed operands; no implicit serialization, recursive merge, or new publication authority."
+   ],
+   "manuscript_header": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\n",
+   "manuscript_footer": "\nCEASE WORK.\n",
+diff --git a/docs/language-design/H62_DOMAIN_CONTRACT.md b/docs/language-design/H62_DOMAIN_CONTRACT.md
+index 936ceba..0802b50 100644
+--- a/docs/language-design/H62_DOMAIN_CONTRACT.md
++++ b/docs/language-design/H62_DOMAIN_CONTRACT.md
+@@ -89,3 +89,41 @@ domain is introduced. Explicit `INSCRIBE TEXT(f) AS JSON` transports
+ ordinary TEXT, not rational domain identity. Protected fractional
+ dependencies remain excluded before evaluation. This does not establish
+ physical timing or full noninterference.
++
++## APP.3 candidate: ordinary immutable collection operations
++
++These separately gated additions extend the existing CODEX/LITANY domains
++without changing the historical 48-case corpus.
++
++- `COUNT source` yields INTEGER, counting the immediate CODEX fields or
++  LITANY items (not recursive nodes, bytes, or TEXT length). An empty
++  collection has count zero.
++- `KEYS source` requires CODEX and yields a newly owned LITANY of all
++  exact TEXT keys in the existing ordinal UTF-8 order. No normalization or
++  locale collation is performed.
++- `MERGE left WITH right` requires two CODEX operands and yields their
++  shallow union. When an exact decoded key appears in both, the explicit
++  right operand replaces the entire left member (not a recursive merge).
++  Both original values remain immutable. Repeated replacement does not
++  double-count discarded values against retained-structure ceilings.
++
++These are contextual expression prefixes with the established structured
++precedence. Use parentheses around compound operands. Bare names remain
++ordinary identifiers where no prefix operand follows. No implicit rendering,
++conversion, in-place mutation, collection I/O or new publication authority
++is granted. Existing JSON construction, EXTRACT and INSCRIBE are unchanged.
++
++Ordinary operands only: the established structured/extraction consequence
++gate conservatively rejects potential protected dependencies before operand
++evaluation; runtime checks defend the same boundary. Both operands of
++MERGE are evaluated in source order. All operations retain evaluated
++observation dependencies and use ordinary canonical expression charges.
++KEYS and MERGE poll cancellation before each immediate component (as well
++as expression/publication checkpoints). Logical entry charges are not an
++assertion of constant host work; existing node, byte and depth ceilings
++remain, separately from the stream profile's smaller retained-state limits.
++Outside admitted domains static CHECK rejects; runtime domain mismatch
++is C1-R003, structure ceiling C1-R001, protection C1-R021, cancellation
++C1-R018. Neither Runic route admits these new operations. No broad protected
++collection, deep-redaction, recursive merge, arbitrary collection sorting
++or general I/O guarantee is established.
+diff --git a/examples/seismic_catalog_audit.sic b/examples/seismic_catalog_audit.sic
+new file mode 100644
+index 0000000..a24caf3
+--- /dev/null
++++ b/examples/seismic_catalog_audit.sic
+@@ -0,0 +1,86 @@
++LANGUAGE "SIC 1.0".
++GRAMMAR CANONICAL.
++SCROLL SeismicCatalogAudit.
++MODE CHANT.
++PROFILE CIVIL.
++
++WORK Begin
++    MUST YIELD CODEX:
++    BESTOW MANIFEST "{\"records\":0,\"moderate\":0,\"strong\":0,\"shallow\":0,\"deep\":0,\"max_magnitude_milli\":0,\"depth_sum_m\":0}" AS JSON TO YIELD CODEX
++CEASE WORK.
++
++WORK Accumulate
++    WITH SIGIL state AS CODEX, SIGIL row AS CODEX
++    MUST YIELD CODEX:
++    DISCERN (COUNT row) DOES NOT EQUAL 1:
++        RAISE OMEN "expected_one_event"
++    CEASE DISCERN
++    SIGIL names BE KEYS row
++    SIGIL eventKey BE EXTRACT 0 FROM names TO YIELD TEXT
++    DISCERN NOT (eventKey BEGINS WITH "eq:") OR LENGTH(eventKey) < 4 OR LENGTH(eventKey) > 64:
++        RAISE OMEN "invalid_event_key"
++    CEASE DISCERN
++    SIGIL event BE EXTRACT eventKey FROM row TO YIELD CODEX
++    DISCERN (COUNT event) DOES NOT EQUAL 2:
++        RAISE OMEN "unexpected_event_fields"
++    CEASE DISCERN
++    SIGIL magnitude BE EXTRACT "mag_milli" FROM event TO YIELD INTEGER
++    SIGIL depth BE EXTRACT "depth_m" FROM event TO YIELD INTEGER
++    DISCERN magnitude < 4500 OR magnitude > 10000 OR depth < 0 OR depth > 1000000:
++        RAISE OMEN "outside_catalog_profile"
++    CEASE DISCERN
++    SIGIL records BE EXTRACT "records" FROM state TO YIELD INTEGER
++    SIGIL moderate BE EXTRACT "moderate" FROM state TO YIELD INTEGER
++    SIGIL strong BE EXTRACT "strong" FROM state TO YIELD INTEGER
++    SIGIL shallow BE EXTRACT "shallow" FROM state TO YIELD INTEGER
++    SIGIL deep BE EXTRACT "deep" FROM state TO YIELD INTEGER
++    SIGIL maximum BE EXTRACT "max_magnitude_milli" FROM state TO YIELD INTEGER
++    SIGIL depthSum BE EXTRACT "depth_sum_m" FROM state TO YIELD INTEGER
++    DISCERN records >= 200 OR (COUNT state) DOES NOT EQUAL records + 7:
++        RAISE OMEN "catalog_capacity"
++    CEASE DISCERN
++    SIGIL enrolled BE MERGE state WITH row
++    DISCERN (COUNT enrolled) DOES NOT EQUAL (COUNT state) + 1:
++        RAISE OMEN "duplicate_event"
++    CEASE DISCERN
++    records BECOMES records + 1
++    DISCERN magnitude >= 6000:
++        strong BECOMES strong + 1
++    OTHERWISE DISCERN magnitude >= 5000:
++        moderate BECOMES moderate + 1
++    CEASE DISCERN
++    DISCERN depth < 70000:
++        shallow BECOMES shallow + 1
++    OTHERWISE DISCERN depth >= 300000:
++        deep BECOMES deep + 1
++    CEASE DISCERN
++    DISCERN magnitude > maximum:
++        maximum BECOMES magnitude
++    CEASE DISCERN
++    depthSum BECOMES depthSum + depth
++    SIGIL counters BE "{\"records\":" + TEXT(records) + ",\"moderate\":" + TEXT(moderate) + ",\"strong\":" + TEXT(strong) + ",\"shallow\":" + TEXT(shallow) + ",\"deep\":" + TEXT(deep) + ",\"max_magnitude_milli\":" + TEXT(maximum) + ",\"depth_sum_m\":" + TEXT(depthSum) + "}"
++    SIGIL patch BE MANIFEST counters AS JSON TO YIELD CODEX
++    BESTOW MERGE enrolled WITH patch
++CEASE WORK.
++
++WORK Conclude
++    WITH SIGIL state AS CODEX
++    MUST YIELD TEXT:
++    SIGIL records BE EXTRACT "records" FROM state TO YIELD INTEGER
++    SIGIL moderate BE EXTRACT "moderate" FROM state TO YIELD INTEGER
++    SIGIL strong BE EXTRACT "strong" FROM state TO YIELD INTEGER
++    SIGIL shallow BE EXTRACT "shallow" FROM state TO YIELD INTEGER
++    SIGIL deep BE EXTRACT "deep" FROM state TO YIELD INTEGER
++    SIGIL maximum BE EXTRACT "max_magnitude_milli" FROM state TO YIELD INTEGER
++    SIGIL depthSum BE EXTRACT "depth_sum_m" FROM state TO YIELD INTEGER
++    DISCERN records <= 0 OR records > 200 OR (COUNT state) DOES NOT EQUAL records + 7:
++        RAISE OMEN "empty_or_inconsistent_catalog"
++    CEASE DISCERN
++    DISCERN moderate < 0 OR strong < 0 OR moderate + strong > records OR shallow < 0 OR deep < 0 OR shallow + deep > records:
++        RAISE OMEN "inconsistent_counts"
++    CEASE DISCERN
++    BESTOW "{\"events\":" + TEXT(records) + ",\"mag_4_5_to_5\":" + TEXT(records - moderate - strong) + ",\"mag_5_to_6\":" + TEXT(moderate) + ",\"mag_6_plus\":" + TEXT(strong) + ",\"shallow_lt_70km\":" + TEXT(shallow) + ",\"intermediate_70_to_300km\":" + TEXT(records - shallow - deep) + ",\"deep_ge_300km\":" + TEXT(deep) + ",\"max_magnitude_milli\":" + TEXT(maximum) + ",\"depth_sum_m\":" + TEXT(depthSum) + "}"
++CEASE WORK.
++
++WORK MAIN:
++CEASE WORK.

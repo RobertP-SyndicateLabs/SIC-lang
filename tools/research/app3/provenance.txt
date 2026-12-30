@@ -1,0 +1,14 @@
+Source: U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat)
+Authorized public source query (global, earthquake events only, magnitude >= 4.5, UTC 2024-01-01 through 2024-01-08, increasing origin time):
+https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2024-01-01&endtime=2024-01-08&minmagnitude=4.5&eventtype=earthquake&orderby=time-asc
+Accessed 2026-12-30 UTC. The service may revise catalog entries; exact snapshot retained.
+API documentation: https://earthquake.usgs.gov/fdsnws/event/1/
+Data source access: https://earthquake.usgs.gov/data/catalog/access/
+Credit guidance: https://www.usgs.gov/information-policies-and-instructions/acknowledging-or-crediting-usgs
+USGS-authored data are public domain; this factual CSV includes one ak and 177 us entries by source, no graphics, private user data, or copyrighted narrative. Source credit does not imply endorsement.
+Raw CSV: 33576 bytes, 178 data rows + header
+b2f4aa6b94e292fc048bd698dd54fd4a805ad5f1560f679457ee05ee24d13108  catalog.csv
+JSONL: 9454 bytes, 178 rows, exact projecting ID, magnitude in milli-unit, reported depth in meters.
+0193d9d426455cd93010dc92048a48c368eb42b42862caae7f6be7a7d4f8806c  catalog.jsonl
+normalize.py transports factual values only: ID prefix and units multiplied by 1000 via exact Decimal; requires integral resulting units, preserves all rows and source order. No aggregation, classification, filtering, deduplication or state handoff.
+qualify.py obtains independent rational scaling with Fraction from original CSV, verifies every normalized row, independently computes all expected categories and aggregates, then checks actual CLI results.

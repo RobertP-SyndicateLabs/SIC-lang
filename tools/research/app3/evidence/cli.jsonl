@@ -1,0 +1,62 @@
+{"expected": {"deep_ge_300km": 9, "depth_sum_m": 10187887, "events": 178, "intermediate_70_to_300km": 29, "mag_4_5_to_5": 145, "mag_5_to_6": 31, "mag_6_plus": 2, "max_magnitude_milli": 7500, "shallow_lt_70km": 140}, "label": "independent-csv-oracle", "rows": 178}
+{"expected_reason": "", "label": "native-file", "status": 0, "stdout": "{\"events\":178,\"mag_4_5_to_5\":145,\"mag_5_to_6\":31,\"mag_6_plus\":2,\"shallow_lt_70km\":140,\"intermediate_70_to_300km\":29,\"deep_ge_300km\":9,\"max_magnitude_milli\":7500,\"depth_sum_m\":10187887}\n"}
+{"expected_reason": "", "label": "native-stdin", "status": 0, "stdout": "{\"events\":178,\"mag_4_5_to_5\":145,\"mag_5_to_6\":31,\"mag_6_plus\":2,\"shallow_lt_70km\":140,\"intermediate_70_to_300km\":29,\"deep_ge_300km\":9,\"max_magnitude_milli\":7500,\"depth_sum_m\":10187887}\n"}
+{"expected_reason": "", "label": "reversed-order", "status": 0, "stdout": "{\"events\":178,\"mag_4_5_to_5\":145,\"mag_5_to_6\":31,\"mag_6_plus\":2,\"shallow_lt_70km\":140,\"intermediate_70_to_300km\":29,\"deep_ge_300km\":9,\"max_magnitude_milli\":7500,\"depth_sum_m\":10187887}\n"}
+{"expected_reason": "", "label": "default-main", "status": 0, "stdout": ""}
+{"expected_reason": "", "label": "exact-app-boundaries", "status": 0, "stdout": "{\"events\":6,\"mag_4_5_to_5\":2,\"mag_5_to_6\":2,\"mag_6_plus\":2,\"shallow_lt_70km\":2,\"intermediate_70_to_300km\":2,\"deep_ge_300km\":2,\"max_magnitude_milli\":10000,\"depth_sum_m\":1739998}\n"}
+{"expected_reason": "", "label": "generated-0", "status": 0, "stdout": "{\"events\":1,\"mag_4_5_to_5\":0,\"mag_5_to_6\":0,\"mag_6_plus\":1,\"shallow_lt_70km\":0,\"intermediate_70_to_300km\":0,\"deep_ge_300km\":1,\"max_magnitude_milli\":8731,\"depth_sum_m\":954668}\n"}
+{"expected_reason": "", "label": "generated-1", "status": 0, "stdout": "{\"events\":9,\"mag_4_5_to_5\":0,\"mag_5_to_6\":2,\"mag_6_plus\":7,\"shallow_lt_70km\":0,\"intermediate_70_to_300km\":1,\"deep_ge_300km\":8,\"max_magnitude_milli\":9632,\"depth_sum_m\":5162142}\n"}
+{"expected_reason": "", "label": "generated-2", "status": 0, "stdout": "{\"events\":17,\"mag_4_5_to_5\":1,\"mag_5_to_6\":2,\"mag_6_plus\":14,\"shallow_lt_70km\":1,\"intermediate_70_to_300km\":1,\"deep_ge_300km\":15,\"max_magnitude_milli\":9745,\"depth_sum_m\":9499788}\n"}
+{"expected_reason": "", "label": "generated-3", "status": 0, "stdout": "{\"events\":25,\"mag_4_5_to_5\":2,\"mag_5_to_6\":4,\"mag_6_plus\":19,\"shallow_lt_70km\":3,\"intermediate_70_to_300km\":7,\"deep_ge_300km\":15,\"max_magnitude_milli\":9907,\"depth_sum_m\":10530699}\n"}
+{"expected_reason": "", "label": "generated-4", "status": 0, "stdout": "{\"events\":33,\"mag_4_5_to_5\":5,\"mag_5_to_6\":5,\"mag_6_plus\":23,\"shallow_lt_70km\":5,\"intermediate_70_to_300km\":7,\"deep_ge_300km\":21,\"max_magnitude_milli\":9721,\"depth_sum_m\":13729635}\n"}
+{"expected_reason": "", "label": "generated-5", "status": 0, "stdout": "{\"events\":41,\"mag_4_5_to_5\":4,\"mag_5_to_6\":8,\"mag_6_plus\":29,\"shallow_lt_70km\":3,\"intermediate_70_to_300km\":8,\"deep_ge_300km\":30,\"max_magnitude_milli\":9790,\"depth_sum_m\":20831668}\n"}
+{"expected_reason": "", "label": "generated-6", "status": 0, "stdout": "{\"events\":49,\"mag_4_5_to_5\":6,\"mag_5_to_6\":7,\"mag_6_plus\":36,\"shallow_lt_70km\":3,\"intermediate_70_to_300km\":10,\"deep_ge_300km\":36,\"max_magnitude_milli\":9849,\"depth_sum_m\":23864147}\n"}
+{"expected_reason": "", "label": "generated-7", "status": 0, "stdout": "{\"events\":57,\"mag_4_5_to_5\":7,\"mag_5_to_6\":4,\"mag_6_plus\":46,\"shallow_lt_70km\":5,\"intermediate_70_to_300km\":17,\"deep_ge_300km\":35,\"max_magnitude_milli\":9955,\"depth_sum_m\":26341800}\n"}
+{"expected_reason": "", "label": "generated-8", "status": 0, "stdout": "{\"events\":65,\"mag_4_5_to_5\":9,\"mag_5_to_6\":8,\"mag_6_plus\":48,\"shallow_lt_70km\":3,\"intermediate_70_to_300km\":16,\"deep_ge_300km\":46,\"max_magnitude_milli\":9964,\"depth_sum_m\":33615352}\n"}
+{"expected_reason": "", "label": "generated-9", "status": 0, "stdout": "{\"events\":73,\"mag_4_5_to_5\":4,\"mag_5_to_6\":6,\"mag_6_plus\":63,\"shallow_lt_70km\":4,\"intermediate_70_to_300km\":16,\"deep_ge_300km\":53,\"max_magnitude_milli\":9995,\"depth_sum_m\":38177131}\n"}
+{"expected_reason": "", "label": "generated-10", "status": 0, "stdout": "{\"events\":81,\"mag_4_5_to_5\":5,\"mag_5_to_6\":13,\"mag_6_plus\":63,\"shallow_lt_70km\":3,\"intermediate_70_to_300km\":22,\"deep_ge_300km\":56,\"max_magnitude_milli\":9971,\"depth_sum_m\":38598346}\n"}
+{"expected_reason": "", "label": "generated-11", "status": 0, "stdout": "{\"events\":89,\"mag_4_5_to_5\":6,\"mag_5_to_6\":18,\"mag_6_plus\":65,\"shallow_lt_70km\":6,\"intermediate_70_to_300km\":24,\"deep_ge_300km\":59,\"max_magnitude_milli\":9976,\"depth_sum_m\":42449673}\n"}
+{"expected_reason": "", "label": "generated-12", "status": 0, "stdout": "{\"events\":97,\"mag_4_5_to_5\":6,\"mag_5_to_6\":25,\"mag_6_plus\":66,\"shallow_lt_70km\":5,\"intermediate_70_to_300km\":29,\"deep_ge_300km\":63,\"max_magnitude_milli\":9976,\"depth_sum_m\":48315352}\n"}
+{"expected_reason": "", "label": "generated-13", "status": 0, "stdout": "{\"events\":105,\"mag_4_5_to_5\":15,\"mag_5_to_6\":19,\"mag_6_plus\":71,\"shallow_lt_70km\":8,\"intermediate_70_to_300km\":29,\"deep_ge_300km\":68,\"max_magnitude_milli\":9934,\"depth_sum_m\":52384664}\n"}
+{"expected_reason": "", "label": "generated-14", "status": 0, "stdout": "{\"events\":113,\"mag_4_5_to_5\":12,\"mag_5_to_6\":13,\"mag_6_plus\":88,\"shallow_lt_70km\":8,\"intermediate_70_to_300km\":22,\"deep_ge_300km\":83,\"max_magnitude_milli\":9968,\"depth_sum_m\":62416464}\n"}
+{"expected_reason": "", "label": "generated-15", "status": 0, "stdout": "{\"events\":121,\"mag_4_5_to_5\":11,\"mag_5_to_6\":25,\"mag_6_plus\":85,\"shallow_lt_70km\":6,\"intermediate_70_to_300km\":35,\"deep_ge_300km\":80,\"max_magnitude_milli\":9992,\"depth_sum_m\":58321107}\n"}
+{"expected_reason": "", "label": "generated-16", "status": 0, "stdout": "{\"events\":129,\"mag_4_5_to_5\":14,\"mag_5_to_6\":25,\"mag_6_plus\":90,\"shallow_lt_70km\":13,\"intermediate_70_to_300km\":31,\"deep_ge_300km\":85,\"max_magnitude_milli\":9871,\"depth_sum_m\":63128140}\n"}
+{"expected_reason": "", "label": "generated-17", "status": 0, "stdout": "{\"events\":137,\"mag_4_5_to_5\":12,\"mag_5_to_6\":27,\"mag_6_plus\":98,\"shallow_lt_70km\":11,\"intermediate_70_to_300km\":28,\"deep_ge_300km\":98,\"max_magnitude_milli\":9846,\"depth_sum_m\":68968095}\n"}
+{"expected_reason": "", "label": "generated-18", "status": 0, "stdout": "{\"events\":145,\"mag_4_5_to_5\":10,\"mag_5_to_6\":26,\"mag_6_plus\":109,\"shallow_lt_70km\":7,\"intermediate_70_to_300km\":33,\"deep_ge_300km\":105,\"max_magnitude_milli\":9982,\"depth_sum_m\":71550917}\n"}
+{"expected_reason": "", "label": "generated-19", "status": 0, "stdout": "{\"events\":153,\"mag_4_5_to_5\":12,\"mag_5_to_6\":29,\"mag_6_plus\":112,\"shallow_lt_70km\":10,\"intermediate_70_to_300km\":34,\"deep_ge_300km\":109,\"max_magnitude_milli\":9998,\"depth_sum_m\":73556112}\n"}
+{"expected_reason": "", "label": "generated-20", "status": 0, "stdout": "{\"events\":161,\"mag_4_5_to_5\":12,\"mag_5_to_6\":35,\"mag_6_plus\":114,\"shallow_lt_70km\":8,\"intermediate_70_to_300km\":30,\"deep_ge_300km\":123,\"max_magnitude_milli\":9971,\"depth_sum_m\":90644502}\n"}
+{"expected_reason": "", "label": "generated-21", "status": 0, "stdout": "{\"events\":169,\"mag_4_5_to_5\":17,\"mag_5_to_6\":36,\"mag_6_plus\":116,\"shallow_lt_70km\":11,\"intermediate_70_to_300km\":37,\"deep_ge_300km\":121,\"max_magnitude_milli\":9998,\"depth_sum_m\":83400794}\n"}
+{"expected_reason": "", "label": "generated-22", "status": 0, "stdout": "{\"events\":177,\"mag_4_5_to_5\":9,\"mag_5_to_6\":28,\"mag_6_plus\":140,\"shallow_lt_70km\":16,\"intermediate_70_to_300km\":46,\"deep_ge_300km\":115,\"max_magnitude_milli\":9989,\"depth_sum_m\":83013387}\n"}
+{"expected_reason": "", "label": "generated-23", "status": 0, "stdout": "{\"events\":185,\"mag_4_5_to_5\":21,\"mag_5_to_6\":36,\"mag_6_plus\":128,\"shallow_lt_70km\":7,\"intermediate_70_to_300km\":36,\"deep_ge_300km\":142,\"max_magnitude_milli\":9991,\"depth_sum_m\":97983903}\n"}
+{"expected_reason": "", "label": "capacity-200", "status": 0, "stdout": "{\"events\":200,\"mag_4_5_to_5\":200,\"mag_5_to_6\":0,\"mag_6_plus\":0,\"shallow_lt_70km\":14,\"intermediate_70_to_300km\":46,\"deep_ge_300km\":140,\"max_magnitude_milli\":4699,\"depth_sum_m\":99500000}\n"}
+{"expected_reason": "catalog_capacity", "label": "capacity-201", "status": 1, "stdout": ""}
+{"expected_reason": "empty_or_inconsistent_catalog", "label": "empty", "status": 1, "stdout": ""}
+{"expected_reason": "expected_one_event", "label": "empty-row", "status": 1, "stdout": ""}
+{"expected_reason": "expected_one_event", "label": "extra-row-member", "status": 1, "stdout": ""}
+{"expected_reason": "invalid_event_key", "label": "invalid-key", "status": 1, "stdout": ""}
+{"expected_reason": "invalid_event_key", "label": "empty-id", "status": 1, "stdout": ""}
+{"expected_reason": "invalid_event_key", "label": "overlong-id", "status": 1, "stdout": ""}
+{"expected_reason": "duplicate_event", "label": "duplicate", "status": 1, "stdout": ""}
+{"expected_reason": "duplicate_event", "label": "late-duplicate", "status": 1, "stdout": ""}
+{"expected_reason": "missing_member", "label": "unknown-member", "status": 1, "stdout": ""}
+{"expected_reason": "unexpected_event_fields", "label": "extra-event-member", "status": 1, "stdout": ""}
+{"expected_reason": "unexpected_event_fields", "label": "missing-event-member", "status": 1, "stdout": ""}
+{"expected_reason": "member_domain_mismatch", "label": "wrong-record-domain", "status": 1, "stdout": ""}
+{"expected_reason": "member_domain_mismatch", "label": "typed-bool", "status": 1, "stdout": ""}
+{"expected_reason": "member_domain_mismatch", "label": "typed-text", "status": 1, "stdout": ""}
+{"expected_reason": "outside_catalog_profile", "label": "bad-magnitude-low", "status": 1, "stdout": ""}
+{"expected_reason": "outside_catalog_profile", "label": "bad-magnitude-high", "status": 1, "stdout": ""}
+{"expected_reason": "outside_catalog_profile", "label": "bad-depth-low", "status": 1, "stdout": ""}
+{"expected_reason": "outside_catalog_profile", "label": "bad-depth-high", "status": 1, "stdout": ""}
+{"expected_reason": "outside_catalog_profile", "label": "expanded-integer", "status": 1, "stdout": ""}
+{"expected_reason": "outside_catalog_profile", "label": "late-invalid", "status": 1, "stdout": ""}
+{"expected_reason": "invalid or out-of-domain", "label": "typed-float", "status": 1, "stdout": ""}
+{"expected_reason": "invalid or out-of-domain", "label": "duplicate-decoded-key", "status": 1, "stdout": ""}
+{"expected_reason": "missing LF", "label": "truncated", "status": 1, "stdout": ""}
+{"label": "blocked-sigint-initial", "status": 130, "stdout": "", "supplied": 0}
+{"label": "blocked-sigterm-after-rows", "status": 130, "stdout": "", "supplied": 10}
+{"label": "blocked-sigint-before-eof", "status": 130, "stdout": "", "supplied": 178}
+{"expected_reason": "", "label": "ordinary-collection-works", "status": 0, "stdout": "0\n"}
+{"expected_reason": "unsupported", "label": "runic-collection-excluded", "status": 1, "stdout": ""}
+{"expected_reason": "unsupported", "label": "runic-nested-collection-excluded", "status": 1, "stdout": ""}
+APP3_NATIVE_CATALOG_PASS

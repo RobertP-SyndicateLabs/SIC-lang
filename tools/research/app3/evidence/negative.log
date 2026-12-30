@@ -1,0 +1,5 @@
+APP3_MUTANT_CAUGHT transitive-count TestAPP3CollectionSyntaxAndOracle
+APP3_MUTANT_CAUGHT reversed-keys TestAPP3CollectionSyntaxAndOracle
+APP3_MUTANT_CAUGHT left-precedence TestAPP3CollectionSyntaxAndOracle
+APP3_MUTANT_CAUGHT omitted-pre-payload-gate TestAPP3CollectionProtectionAndDomains
+APP3_NEGATIVES_PASS 4

@@ -1,0 +1,20 @@
+ README.md                                          |   2 +
+ canonical/ast.go                                   |   3 +
+ canonical/consequence_route.go                     |   2 +-
+ canonical/expression.go                            |  19 ++
+ canonical/validate.go                              |  16 ++
+ compiler/canonical_bridge.go                       |  30 +++
+ compiler/canonical_consequence_admission.go        |   5 +-
+ compiler/canonical_control_admission.go            |   4 +-
+ compiler/canonical_stream.go                       |   4 +-
+ compiler/metadata_resource_consequence_test.go     |   4 +
+ compiler/observation_resource_consequence.go       |   2 +-
+ compiler/structured_collection.go                  |  67 +++++++
+ compiler/structured_collection_test.go             | 222 +++++++++++++++++++++
+ docs/COLLECTION_PROFILE.md                         |  59 ++++++
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  |  93 +++++----
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |  22 +-
+ docs/language-design/H62_DOMAIN_CONTRACT.json      |  11 +-
+ docs/language-design/H62_DOMAIN_CONTRACT.md        |  38 ++++
+ examples/seismic_catalog_audit.sic                 |  86 ++++++++
+ 19 files changed, 629 insertions(+), 60 deletions(-)
