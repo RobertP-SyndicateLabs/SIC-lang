@@ -106,8 +106,24 @@ func (p *structuralParser) binaryOperator() expressionOperator {
 
 // expression uses precedence climbing.
 // It constructs expressions without evaluating them.
-func (p *structuralParser) expression(
+func (p *structuralParser) expression(minimum int) *Expression {
+	return p.expressionFollowedBy(minimum, followNone)
+}
+
+// expressionFollowing carries only the contextual delimiter for the
+// operand being parsed. Grouped expressions start a new delimiter scope.
+type expressionFollowing uint8
+
+const (
+	followNone expressionFollowing = iota
+	followOver
+	followFrom
+	followDuration
+)
+
+func (p *structuralParser) expressionFollowedBy(
 	minimum int,
+	following expressionFollowing,
 ) *Expression {
 	p.enter()
 	defer p.leave()
@@ -116,7 +132,7 @@ func (p *structuralParser) expression(
 		p.skipLines()
 	}
 
-	left := p.prefix(minimum)
+	left := p.prefix(minimum, following)
 	compared := false
 
 	for {
@@ -150,7 +166,7 @@ func (p *structuralParser) expression(
 		// on the following physical line.
 		p.skipLines()
 
-		right := p.expression(op.precedence + 1)
+		right := p.expressionFollowedBy(op.precedence+1, following)
 
 		left = &Expression{
 			Kind:     BinaryExpression,
@@ -228,8 +244,92 @@ func (p *structuralParser) structuredPrefixStart(name string, integerSelector bo
 	return false
 }
 
+// followingMatches identifies a delimiter at the current expression's
+// boundary, not a new globally reserved word. AWAIT's established
+// parser treats temporal units by their token values.
+func (p *structuralParser) followingMatches(index int, following expressionFollowing) bool {
+	if index >= len(p.tokens) {
+		return false
+	}
+	token := p.tokens[index]
+	switch following {
+	case followOver:
+		return p.contextualTextWord(index-p.index, "OVER")
+	case followFrom:
+		return p.contextualTextWord(index-p.index, "FROM")
+	case followDuration:
+		return isTemporalUnit(strings.ToUpper(token.Value))
+	default:
+		return false
+	}
+}
+
+func (p *structuralParser) groupNext(index int) int {
+	if p.groups > 0 {
+		for index < len(p.tokens) && p.tokens[index].Kind == Newline {
+			index++
+		}
+	}
+	return index
+}
+
+// A second delimiter must leave a possible right operand. This distinguishes
+// COUNT over OVER 2 from a bare count in FRACTION count OVER over, and the
+// corresponding EXTRACT shapes. CHECK retains responsibility for operand types.
+func (p *structuralParser) operandCanStart(index int) bool {
+	index = p.groupNext(index)
+	if index >= len(p.tokens) {
+		return false
+	}
+	token := p.tokens[index]
+	switch token.Kind {
+	case Identifier, Integer, Text, LParen, Minus:
+		return true
+	case Keyword:
+		switch token.Value {
+		case "INTEGER", "TEXT", "TRUE", "FALSE", "OMEN":
+			return true
+		}
+	}
+	return false
+}
+
+// Keep a collection word as an ordinary reference when the next word is
+// the enclosing contextual delimiter, unless the established collection
+// syntax has a separate delimiter or clear continuation after its operand.
+// This is bounded lookahead, never speculative evaluation or CHECK fallback.
+func (p *structuralParser) collectionPrefixStart(name string, following expressionFollowing) bool {
+	if !p.structuredPrefixStart(name, false) {
+		return false
+	}
+	if !p.followingMatches(p.index+1, following) {
+		return true
+	}
+	next := p.groupNext(p.index + 2)
+	if name == "MERGE" {
+		// WITH separates MERGE's two operands even when the left name
+		// happens to spell the outer delimiter.
+		return next < len(p.tokens) && p.tokens[next].Kind == Keyword && p.tokens[next].Value == "WITH"
+	}
+	if following == followDuration {
+		if p.followingMatches(next, following) {
+			return true
+		}
+		// A binary continuation of the AWAIT duration still requires a
+		// unit at its end. Retain the existing prefixed left operand.
+		if next < len(p.tokens) {
+			look := *p
+			look.index = next
+			return look.binaryOperator().width != 0
+		}
+		return false
+	}
+	return p.followingMatches(next, following) && p.operandCanStart(next+1)
+}
+
 func (p *structuralParser) prefix(
 	minimum int,
+	following expressionFollowing,
 ) *Expression {
 	if p.word("OMEN") {
 		start := p.take().Span.Start
@@ -254,12 +354,12 @@ func (p *structuralParser) prefix(
 			(p.tokens[p.index+2].Kind == Integer || p.tokens[p.index+2].Kind == Identifier) &&
 			p.contextualTextWord(3, "OVER")) {
 		start := p.take().Span.Start
-		left := p.expression(7)
+		left := p.expressionFollowedBy(7, followOver)
 		if !p.contextualTextWord(0, "OVER") {
 			p.fail(ExpectedToken, "expected OVER in fractional construction")
 		}
 		p.take()
-		right := p.expression(7)
+		right := p.expressionFollowedBy(7, following)
 		return &Expression{
 			Kind:  FractionExpression,
 			Left:  left,
@@ -288,27 +388,27 @@ func (p *structuralParser) prefix(
 
 	// Collection operators are contextual and bind as tightly as EXTRACT.
 	// Compound operands require parentheses, as with other structured prefixes.
-	if p.structuredPrefixStart("COUNT", false) || p.structuredPrefixStart("KEYS", false) {
+	if p.collectionPrefixStart("COUNT", following) || p.collectionPrefixStart("KEYS", following) {
 		op := p.take()
 		kind := CollectionCountExpression
 		if strings.EqualFold(op.Value, "KEYS") {
 			kind = CollectionKeysExpression
 		}
-		right := p.expression(7)
+		right := p.expressionFollowedBy(7, following)
 		return &Expression{Kind: kind, Right: right, Span: p.span(op.Span.Start)}
 	}
-	if p.structuredPrefixStart("MERGE", false) {
+	if p.collectionPrefixStart("MERGE", following) {
 		start := p.take().Span.Start
 		left := p.expression(7)
 		p.expectWord("WITH")
-		right := p.expression(7)
+		right := p.expressionFollowedBy(7, following)
 		return &Expression{Kind: CollectionMergeExpression, Left: left, Right: right, Span: p.span(start)}
 	}
 
 	// EXTRACT selects a constituent without modifying its source.
 	if p.structuredPrefixStart("EXTRACT", true) {
 		start := p.take().Span.Start
-		selector := p.expression(7)
+		selector := p.expressionFollowedBy(7, followFrom)
 		if !p.contextualTextWord(0, "FROM") {
 			p.fail(ExpectedToken, "expected FROM after selector")
 		}
@@ -355,7 +455,7 @@ func (p *structuralParser) prefix(
 		p.take()
 		p.take()
 		p.skipLines()
-		right := p.expression(7)
+		right := p.expressionFollowedBy(7, following)
 		return &Expression{
 			Kind:  JSONRefinementExpression,
 			Right: right,
@@ -368,7 +468,7 @@ func (p *structuralParser) prefix(
 	// contextual operator from an ordinary identifier reference.
 	if name := p.literaryTextPrefix(); name != "" {
 		start := p.take().Span.Start
-		right := p.expression(7)
+		right := p.expressionFollowedBy(7, following)
 		return &Expression{
 			Kind:     TextOperationExpression,
 			Operator: name,
@@ -389,7 +489,7 @@ func (p *structuralParser) prefix(
 		start := p.take().Span.Start
 		p.skipLines()
 
-		right := p.expression(3)
+		right := p.expressionFollowedBy(3, following)
 
 		return &Expression{
 			Kind:     UnaryExpression,
@@ -405,7 +505,7 @@ func (p *structuralParser) prefix(
 		start := p.take().Span.Start
 		p.skipLines()
 
-		right := p.expression(7)
+		right := p.expressionFollowedBy(7, following)
 
 		return &Expression{
 			Kind:     UnaryExpression,

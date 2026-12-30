@@ -280,18 +280,23 @@ soft_lines = { NL } ;
    predicate takes priority over prefix recognition. EXALT and
    HUMBLE normalize to UPPER and LOWER respectively.
 
-   Known Integration VII compatibility limitation: contextual
-   prefix names remain ordinary identifiers in many positions,
-   but adjacent contextual delimiters may trigger a nested
-   prefix parse. Measured examples include FRACTION count OVER 2,
-   FRACTION -count OVER 2, EXTRACT keys FROM record TO YIELD INTEGER,
-   and AWAIT count MILLISECONDS. Grouping resolves these cases:
-   FRACTION (count) OVER 2, FRACTION (-count) OVER 2,
-   EXTRACT (keys) FROM record TO YIELD INTEGER, and
-   AWAIT (count) MILLISECONDS. Contextual words such as OVER, FROM
-   and temporal units are also possible identifiers; they are not
-   globally reserved. This documents the current parser behavior,
-   not a parser fix.
+   Collection prefix names COUNT, KEYS and MERGE remain
+   contextual identifiers. Within FRACTION, EXTRACT and AWAIT,
+   an enclosing contextual delimiter can terminate an ordinary
+   identifier expression rather than starting a nested prefix.
+   FRACTION count OVER 2, FRACTION -count OVER 2,
+   FRACTION count OVER over, EXTRACT keys FROM record TO YIELD INTEGER,
+   and AWAIT count MILLISECONDS retain their ordinary-name readings.
+   Explicit prefix expressions with a separately occurring delimiter,
+   such as FRACTION COUNT over OVER 2, remain available.
+
+   Intrinsically ambiguous forms retain the Integration VII
+   interpretation; use parentheses to express a different intended
+   parse. For example, FRACTION (count) OVER over - FRACTION 1 OVER 1
+   requests the ordinary identifier reading. Earlier literary
+   prefix ambiguities are not resolved by this correction.
+   OVER, FROM and temporal units may also be identifiers;
+   they are not globally reserved.
 
    end_of_source is a zero-width EOF assertion.
 
