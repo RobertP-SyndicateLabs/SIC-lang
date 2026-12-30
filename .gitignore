@@ -4,3 +4,7 @@ sic.log
 # build artifacts
 sic
 *.log
+
+# Accidental shell output placeholders
+/DEVICE_ID:
+/ENV_NOISE

@@ -273,57 +273,6 @@ func cleanHeaderValue(v string) string {
 	return v
 }
 
-// exprSingleSigilRef returns (sigilName, true) if exprTokens represent
-// a *direct* sigil reference with no operators.
-//
-// Supported forms:
-//   - SIGIL <name>         (TOK_SIGIL or TOK_SIGIL + TOK_IDENT)
-//   - $<name>              (TOK_DOLLAR + TOK_IDENT)
-//   - <name>               (TOK_IDENT)  // your parsePrimary treats ident as sigil lookup
-func exprSingleSigilRef(exprTokens []Token) (string, bool) {
-	if len(exprTokens) == 0 {
-		return "", false
-	}
-
-	// Trim surrounding NEWLINEs (shouldn't be present, but be defensive)
-	start := 0
-	for start < len(exprTokens) && exprTokens[start].Type == TOK_NEWLINE {
-		start++
-	}
-	end := len(exprTokens)
-	for end > start && exprTokens[end-1].Type == TOK_NEWLINE {
-		end--
-	}
-	toks := exprTokens[start:end]
-	if len(toks) == 0 {
-		return "", false
-	}
-
-	// SIGIL <ident>
-	if len(toks) == 2 && toks[0].Type == TOK_SIGIL {
-		return toks[1].Lexeme, true
-	}
-
-	// $ <ident>
-	if len(toks) == 2 && toks[0].Type == TOK_DOLLAR && toks[1].Type == TOK_IDENT {
-		return toks[1].Lexeme, true
-	}
-
-	// bare IDENT (your runtime interprets as sigil lookup)
-	if len(toks) == 1 && toks[0].Type == TOK_IDENT {
-		return toks[0].Lexeme, true
-	}
-
-	return "", false
-}
-
-func redactIfInvisible(sigils sigilTable, name, val string) string {
-	if name != "" && isInvisibleSigil(sigils, name) {
-		return sicRedacted
-	}
-	return val
-}
-
 const sicOmenTryMetaKey = "__SIC_IN_OMEN_TRY"
 
 func inOmenTry(sigils sigilTable) bool {
@@ -354,10 +303,6 @@ const omenPrefix = "__OMEN__:"
 
 func raiseOmen(sigils sigilTable, name string) {
 	setSigil(sigils, omenPrefix+name, "1")
-}
-
-func clearOmen(sigils sigilTable, name string) {
-	deleteSigilEntry(sigils, omenPrefix+name)
 }
 
 func omenPresent(sigils sigilTable, name string) bool {
@@ -610,10 +555,6 @@ func (v exprValue) asBool() bool {
 	default:
 		return false
 	}
-}
-
-func isWord(tok Token, w string) bool {
-	return tok.Type == TOK_IDENT && strings.EqualFold(tok.Lexeme, w)
 }
 
 func lexemeIs(tok Token, w string) bool {
@@ -1514,27 +1455,6 @@ func parsePrimary(prog *Program, tokens []Token, i *int, sigils sigilTable, poli
 	}
 
 	return exprValue{}, fmt.Errorf("unexpected %s in expression", tok.Type)
-}
-
-// Helper: interpret a SIGIL string as bool/int/float/text.
-func classifySigilValue(val string) exprValue {
-	s := strings.TrimSpace(val)
-	if strings.EqualFold(s, "true") {
-		return makeBool(true)
-	}
-	if strings.EqualFold(s, "false") {
-		return makeBool(false)
-	}
-	if strings.ContainsAny(s, ".eE") {
-		if f, err := strconv.ParseFloat(s, 64); err == nil {
-			return makeFloat(f)
-		}
-	} else {
-		if n, err := strconv.ParseInt(s, 10, 64); err == nil {
-			return makeInt(n)
-		}
-	}
-	return makeText(val)
 }
 
 // bindingSnapshot preserves a predecessor binding and its metadata.
@@ -2703,14 +2623,6 @@ func execRelease(
 
 // THUS WE ANSWER WITH <expr>.
 // THUS WE ANSWER <expr>.   (WITH is optional)
-func execThus(prog *Program, tokens []Token, i int, sigils sigilTable) (string, int, error) {
-	outcome, next, err := execThusOutcome(prog, tokens, i, sigils)
-	if err != nil {
-		return "", next, err
-	}
-	return outcome.text(), next, nil
-}
-
 func execThusOutcome(prog *Program, tokens []Token, i int, sigils sigilTable) (executionOutcome, int, error) {
 	// tokens[i] = TOK_THUS
 	i++
@@ -2771,15 +2683,6 @@ func execThusOutcome(prog *Program, tokens []Token, i int, sigils sigilTable) (e
 // BACK is required in CHANT scrolls, but we match by lexeme so the
 // token type (IDENT vs keyword) can't break us. We also tolerate an
 // optional colon:  SEND BACK: "OK".
-// execSendBack preserves the established textual interface.
-func execSendBack(prog *Program, tokens []Token, i int, sigils sigilTable) (string, int, error) {
-	outcome, next, err := execSendBackOutcome(prog, tokens, i, sigils)
-	if err != nil {
-		return "", next, err
-	}
-	return outcome.text(), next, nil
-}
-
 // execSendBackOutcome retains eligible computational identity.
 // Protected values are reduced to the established redaction
 // representation before crossing the return boundary.
@@ -5122,85 +5025,4 @@ func evalSummonOutcomeWith(prog *Program, tokens []Token, start int, sigils sigi
 
 	consumed := i - start
 	return outcome, consumed, nil
-}
-
-func evalExpr(prog *Program, tokens []Token, i int, sigils sigilTable) (string, int, error) {
-	start := i
-
-	// ---- Parse left operand ----
-	leftTok := tokens[i]
-	var leftVal string
-
-	switch leftTok.Type {
-	case TOK_IDENT:
-		v, ok := lookupSigilEntry(sigils, leftTok.Lexeme)
-		if !ok {
-			return "", 0, fmt.Errorf("unknown SIGIL %s at %s:%d:%d",
-				leftTok.Lexeme, leftTok.File, leftTok.Line, leftTok.Column)
-		}
-		leftVal = v
-		i++
-
-	case TOK_STRING:
-		leftVal = leftTok.Lexeme
-		i++
-
-	case TOK_NUM:
-		leftVal = leftTok.Lexeme
-		i++
-
-	default:
-		return "", 0, fmt.Errorf("unexpected %s in expr at %s:%d:%d",
-			leftTok.Type, leftTok.File, leftTok.Line, leftTok.Column)
-	}
-
-	// ---- Check if there's an operator ----
-	if i >= len(tokens) || tokens[i].Type != TOK_PLUS {
-		// Single value expression
-		return leftVal, i - start, nil
-	}
-
-	// We saw a +
-	i++ // consume +
-
-	// ---- Parse right operand ----
-	if i >= len(tokens) {
-		return "", 0, fmt.Errorf("expected right operand after +")
-	}
-
-	rightTok := tokens[i]
-	var rightVal string
-
-	switch rightTok.Type {
-	case TOK_IDENT:
-		v, ok := lookupSigilEntry(sigils, rightTok.Lexeme)
-		if !ok {
-			return "", 0, fmt.Errorf("unknown SIGIL %s", rightTok.Lexeme)
-		}
-		rightVal = v
-		i++
-
-	case TOK_STRING:
-		rightVal = rightTok.Lexeme
-		i++
-
-	case TOK_NUM:
-		rightVal = rightTok.Lexeme
-		i++
-
-	default:
-		return "", 0, fmt.Errorf("unexpected %s after +", rightTok.Type)
-	}
-
-	// ---- Evaluate the expression ----
-
-	// Try numeric addition first
-	if lv, err1 := strconv.Atoi(leftVal); err1 == nil {
-		if rv, err2 := strconv.Atoi(rightVal); err2 == nil {
-			return fmt.Sprintf("%d", lv+rv), i - start, nil
-		}
-	}
-
-	// Otherwise: string concatenation
-	return leftVal + rightVal, i - start, nil
 }

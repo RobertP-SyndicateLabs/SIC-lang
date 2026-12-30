@@ -7,7 +7,12 @@
 
    Lexical recognition is defined by C1-L1.
    Keywords are ASCII case-insensitive.
-   Identifiers preserve case.
+   Identifiers preserve case. Quoted words below may be lexer
+   keywords or parser-contextual words; they are not all reserved.
+   Contextual words are matched case-insensitively in their
+   grammatical positions (see token.go, expression.go, parser.go).
+   This is structural grammar only: semantic and route-specific
+   restrictions are imposed separately.
 *)
 
 manuscript =
@@ -27,6 +32,7 @@ header =
 work_definition =
     "WORK", identifier,
     [ soft_lines, parameter_clause ],
+    [ soft_lines, context_declaration ],
     [ soft_lines, authority_clause ],
     [ soft_lines, return_contract ],
     ":", line_end,
@@ -43,10 +49,22 @@ parameter_clause =
 parameter =
     "SIGIL", identifier, "AS", type ;
 
+context_declaration =
+    "DRAWING", "UPON", soft_lines,
+    ( parameter, { ",", soft_lines, parameter }
+    | "VISIBLE", "SIGILS", soft_lines, "MUST", "KNOW",
+      soft_lines, context_dependency,
+      { ",", soft_lines, context_dependency } ) ;
+
+context_dependency = parameter, [ soft_lines, "TO", "ALTER" ] ;
+
 return_contract =
     "MUST", "YIELD", type ;
 
-type = "INTEGER" | "TEXT" | "BOOLEAN" ;
+type = "INTEGER" | "TEXT" | "BOOLEAN" | "TRUTH"
+     | "CODEX" | "LITANY" | "VOID" | "FRACTION" ;
+(* TRUTH normalizes to BOOLEAN. Recognition of a type here does
+   not mean it is permitted at every use site. *)
 
 passage = { instruction } ;
 
@@ -57,6 +75,10 @@ instruction =
         | invocation
         | return_instruction
         | communication
+        | diagnostic_observation
+        | suspension
+        | altar_block
+        | sustain_altar
         | failure
         | conditional
         | iteration
@@ -83,6 +105,7 @@ invocation =
     "SUMMON", "WORK", identifier,
     [ soft_lines, argument_clause ],
     [ soft_lines, seal_clause ],
+    [ soft_lines, context_argument_clause ],
     [ soft_lines, result_clause ] ;
 
 argument_clause =
@@ -93,6 +116,11 @@ argument =
     "SIGIL", identifier
     | literal ;
 
+context_argument_clause =
+    "DRAWING", "UPON", soft_lines,
+    ( "VISIBLE", "SIGILS"
+    | "SIGIL", identifier, { ",", soft_lines, "SIGIL", identifier } ) ;
+
 result_clause =
     "TO", "YIELD", "SIGIL", identifier ;
 
@@ -101,6 +129,28 @@ return_instruction =
 
 communication =
     "SAY", ":", soft_lines, expression ;
+
+diagnostic_observation =
+    "SCRIBE", ":", soft_lines, expression ;
+
+suspension = "AWAIT", expression, temporal_unit ;
+
+temporal_unit =
+    "NANOSECOND" | "NANOSECONDS" | "MICROSECOND" | "MICROSECONDS"
+    | "MILLISECOND" | "MILLISECONDS" | "SECOND" | "SECONDS"
+    | "MINUTE" | "MINUTES" | "HOUR" | "HOURS" ;
+
+altar_block =
+    "ALTAR", "AT", string_literal, ":", line_end,
+    altar_route, { altar_route }, "CEASE", "ALTAR" ;
+
+altar_route =
+    "ROUTE", ("GET" | "POST" | "PUT" | "DELETE"),
+    string_literal, "TO",
+    ( "ANSWER", soft_lines, expression | "WORK", identifier ),
+    line_end ;
+
+sustain_altar = "SUSTAIN", "ALTAR" ;
 
 failure =
     "RAISE", "OMEN", string_literal ;
@@ -149,7 +199,10 @@ comparison_operator =
     | "IS", "GREATER", "THAN"
     | "IS", "LESS", "THAN"
     | "IS", "AT", "LEAST"
-    | "IS", "AT", "MOST" ;
+    | "IS", "AT", "MOST"
+    | "CONTAINS"
+    | ("BEGINS" | "STARTS"), "WITH"
+    | "ENDS", "WITH" ;
 
 additive =
     multiplicative,
@@ -161,12 +214,37 @@ multiplicative =
 
 unary =
     "-", soft_lines, unary
+    | structured_prefix
+    | literary_text_prefix
     | primary ;
+
+(* These operators use the same high-precedence operand level as
+   arithmetic negation. Group a compound operand explicitly. *)
+structured_prefix =
+    "FRACTION", unary, "OVER", unary
+    | "INSCRIBE", unary, "AS", "JSON"
+    | "COUNT", unary
+    | "KEYS", unary
+    | "MERGE", unary, "WITH", unary
+    | "EXTRACT", unary, "FROM", unary, "TO", "YIELD", type
+    | ("MANIFEST" | "INTERPRET"), unary, "AS", "JSON",
+      "TO", "YIELD", type
+    | "REFINE", "JSON", "FROM", soft_lines, unary ;
+
+literary_text_prefix =
+    ("TRIM" | "LENGTH" | "EXALT" | "HUMBLE"), unary ;
 
 primary =
     identifier
     | literal
-    | "(", expression, ")" ;
+    | "(", expression, ")"
+    | ("INTEGER" | "TEXT"), "(", expression, ")"
+    | text_function, "(", expression, ")"
+    | "OBSERVE", string_literal
+    | "OMEN", string_literal, "IS", "PRESENT" ;
+
+text_function =
+    "UPPER" | "LOWER" | "TRIM" | "LENGTH" | "EXALT" | "HUMBLE" ;
 
 literal =
     integer_literal
@@ -188,6 +266,32 @@ soft_lines = { NL } ;
 
    Optional continuation clauses are recognized by
    lookahead without consuming an unrelated newline.
+
+   The prefix productions are subject to contextual lookahead,
+   not unconditional reservation of their leading words. The
+   structured operators recognize an immediate identifier, TEXT
+   literal or opening parenthesis; FRACTION, INSCRIBE and EXTRACT
+   also recognize an INTEGER literal. FRACTION also recognizes
+   a leading minus followed by an integer or identifier and OVER.
+   INSCRIBE also recognizes TRUE, FALSE and TEXT conversion starts.
+   Literary prefixes recognize an immediate identifier, TEXT or
+   INTEGER literal, TRUE, FALSE or TEXT conversion; parenthesized
+   forms use text_function. A following contextual infix text
+   predicate takes priority over prefix recognition. EXALT and
+   HUMBLE normalize to UPPER and LOWER respectively.
+
+   Known Integration VII compatibility limitation: contextual
+   prefix names remain ordinary identifiers in many positions,
+   but adjacent contextual delimiters may trigger a nested
+   prefix parse. Measured examples include FRACTION count OVER 2,
+   FRACTION -count OVER 2, EXTRACT keys FROM record TO YIELD INTEGER,
+   and AWAIT count MILLISECONDS. Grouping resolves these cases:
+   FRACTION (count) OVER 2, FRACTION (-count) OVER 2,
+   EXTRACT (keys) FROM record TO YIELD INTEGER, and
+   AWAIT (count) MILLISECONDS. Contextual words such as OVER, FROM
+   and temporal units are also possible identifiers; they are not
+   globally reserved. This documents the current parser behavior,
+   not a parser fix.
 
    end_of_source is a zero-width EOF assertion.
 
@@ -229,7 +333,7 @@ chamber_block =
    surrounding whitespace.
 
    A supplied seal follows any ordinary argument
-   clause and precedes any result capture.
+   clause and precedes any context argument clause or result capture.
 
    A seal is valid only for its explicit target WORK.
 *)

@@ -72,12 +72,6 @@ func (p *Parser) nextToken() {
 	p.peekToken = p.l.NextToken()
 }
 
-func (p *Parser) skipNewlines() {
-	for p.curToken.Type == TOK_NEWLINE {
-		p.nextToken()
-	}
-}
-
 // ===== TOP-LEVEL PARSE =====
 
 func (p *Parser) ParseProgram() *Program {

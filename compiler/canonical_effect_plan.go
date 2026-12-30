@@ -84,11 +84,6 @@ func canonicalPlanProtectedMutation(instruction canonical.Instruction, frame *ca
 	return destination, binding, canonicalInstructionCharge + cost, true
 }
 
-func canonicalProtectedMutationCost(instruction canonical.Instruction, frame *canonicalFrame) (int, bool) {
-	_, _, cost, ok := canonicalPlanProtectedMutation(instruction, frame)
-	return cost, ok
-}
-
 // canonicalPlanProtectedConditional admits only bounded mutation passages.
 // Destination collection is source ordered and deduplicated by storage
 // identity. No payload or protection metadata is changed during planning.

@@ -1,6 +1,6 @@
-# APP.3 candidate: ordinary native collection operations and catalog audit
+# Maintained ordinary native collection operations and catalog audit (Integration VII)
 
-The candidate adds three pure Canonical expressions, also admitted in the
+Integration VII maintains three pure Canonical expressions, also admitted in the
 explicit JSONL stream profile. It does not alter either Runic route, add
 implicit dispatch, or permit arbitrary input access.
 
@@ -50,7 +50,7 @@ sic stream examples/seismic_catalog_audit.sic < catalog.jsonl
 
 External CSV requires a format adapter to the stream's defined JSONL
 wire; the app itself performs all eligibility, duplicate and aggregation
-decisions. The candidate retains native event entries; only small scalar
+decisions. The implementation retains native event entries; only small scalar
 counter overlays are explicitly constructed via JSON. No full state
 serialization/batching or helper-language aggregation is required. The
 application's fixed upper bound and the separate 32 KiB / 2048-node stream

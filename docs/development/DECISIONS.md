@@ -3,8 +3,12 @@
 Distinguish established Creator direction,
 historical design authority and provisional experiments.
 
-This document supplements rather than replaces
-the historical decision register.
+This document supplements rather than replaces the historical decision
+register. Historical status statements and open decisions are preserved as
+they stood at their respective checkpoints; consult [current state](CURRENT_STATE.md)
+for maintained capability status and [roadmap](../../ROADMAP.md) for active
+objectives. Record future decisions here without copying the full status
+ledger or recovery procedure.
 
 ## D001 — One evolving SIC
 

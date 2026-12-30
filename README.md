@@ -14,7 +14,7 @@ coordination, failure, authority, and observable consequences.
 
 | Layer | Standing |
 |---|---|
-| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration V consolidation |
+| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration VII consolidation |
 | Canonical language | Implemented bounded subset, selected explicitly with `GRAMMAR CANONICAL` |
 | Optimized canonical runtime | Qualified canonical consolidation (I-A) |
 | Runic | Qualified experimental opt-in single and acyclic nested INTEGER WORK previews |
@@ -22,7 +22,7 @@ coordination, failure, authority, and observable consequences.
 | Broad public release | Pending Creator-defined gates |
 
 The maintained runtime is built in Go and still executes SIC manuscripts
-through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic` or `sic runic-nested`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). The isolated APP.2 candidate adds an explicit [canonical JSONL stream profile](docs/STREAM_PROFILE.md) for bounded ordinary record processing. It is not automatic Runic dispatch.
+through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic` or `sic runic-nested`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). Integration VI maintains the explicit [canonical JSONL stream profile](docs/STREAM_PROFILE.md) for bounded ordinary record processing through `sic stream`. It is neither general filesystem access nor automatic Runic dispatch.
 
 See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
 for pinned checkpoints, reproduction instructions and limitations. See the
@@ -135,7 +135,24 @@ substantially slower than canonical; reusing admitted plans is where the
 measured execution advantage appeared in Integration IV. Integration V
 qualifies nested arithmetic correctness, not new speed claims.
 
-The isolated APP.3 candidate adds ordinary immutable `COUNT`, `KEYS` and `MERGE` collection operations and a [historical catalog audit example](docs/COLLECTION_PROFILE.md) using the explicit stream profile. Both Runic routes remain distinct and do not admit these operations.
+Integration VII maintains ordinary immutable `COUNT`, `KEYS` and `MERGE` collection operations and a [historical catalog audit example](docs/COLLECTION_PROFILE.md) using the explicit stream profile. Both Runic routes remain distinct and do not admit these operations.
+
+## Process a bounded external dataset
+
+```sh
+printf '{"amount":2}\n{"amount":3}\n' > input.jsonl
+./sic stream examples/stream_sum.sic input.jsonl
+# 5
+./sic stream examples/stream_sum.sic < input.jsonl
+# 5
+```
+
+The maintained stream profile reads a regular file or standard input,
+validates each JSONL record, invokes checked ordinary WORKs with native
+typed state, and publishes a final TEXT result only after successful EOF.
+The admission and resource limits are defined in the [stream guide](docs/STREAM_PROFILE.md).
+It does not authorize network requests, protected-value streaming, general
+filesystem access or arbitrary effectful execution.
 
 ## Local machine-readable language checking
 
@@ -267,6 +284,7 @@ Race qualification requires a supported host and C toolchain.
 
 - [Development status](docs/development/CURRENT_STATE.md)
 - [Roadmap](ROADMAP.md)
+- [Historical tag and commit caveats](docs/development/HISTORICAL_RELEASES.md)
 - [Research progress](docs/RESEARCH_PROGRESS.md)
 - [Legacy R4 README at the preserved implementation checkpoint](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/391e294fb69601335d55c3451f3d49e74247a17c/README.md)
 - [Security policy](SECURITY.md)
