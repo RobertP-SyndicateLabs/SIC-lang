@@ -1,0 +1,115 @@
+=== RUN   TestFresh4ActualFreshDecision
+    fresh4_candidate_test.go:285: FRESH4_ROW old=100000 new=100000 decision="NOT ENOUGH MEMORY" charges=18 reads=2 parent=C1-R020
+    fresh4_candidate_test.go:285: FRESH4_ROW old=100000 new=300000 decision="NOT ENOUGH MEMORY" charges=18 reads=2 parent=C1-R020
+    fresh4_candidate_test.go:285: FRESH4_ROW old=100000 new=500000 decision="STARTING BIG JOB" charges=18 reads=2 parent=C1-R020
+    fresh4_candidate_test.go:285: FRESH4_ROW old=300000 new=100000 decision="NOT ENOUGH MEMORY" charges=18 reads=2 parent=C1-R020
+    fresh4_candidate_test.go:285: FRESH4_ROW old=300000 new=300000 decision="NOT ENOUGH MEMORY" charges=18 reads=2 parent=C1-R020
+    fresh4_candidate_test.go:285: FRESH4_ROW old=300000 new=500000 decision="STARTING BIG JOB" charges=18 reads=2 parent=C1-R020
+    fresh4_candidate_test.go:285: FRESH4_ROW old=500000 new=100000 decision="NOT ENOUGH MEMORY" charges=18 reads=2 parent=C1-R020
+    fresh4_candidate_test.go:285: FRESH4_ROW old=500000 new=300000 decision="NOT ENOUGH MEMORY" charges=18 reads=2 parent=C1-R020
+    fresh4_candidate_test.go:285: FRESH4_ROW old=500000 new=500000 decision="STARTING BIG JOB" charges=18 reads=2 parent=C1-R020
+--- PASS: TestFresh4ActualFreshDecision (0.94s)
+=== RUN   TestFresh4CutNegatives
+=== RUN   TestFresh4CutNegatives/workers
+=== RUN   TestFresh4CutNegatives/failed-old
+=== RUN   TestFresh4CutNegatives/protected
+=== RUN   TestFresh4CutNegatives/source
+=== RUN   TestFresh4CutNegatives/reach
+=== RUN   TestFresh4CutNegatives/output
+=== RUN   TestFresh4CutNegatives/old-control
+=== RUN   TestFresh4CutNegatives/frame
+=== RUN   TestFresh4CutNegatives/incomplete
+=== RUN   TestFresh4CutNegatives/pc
+=== RUN   TestFresh4CutNegatives/ast
+=== RUN   TestFresh4CutNegatives/old-value
+=== RUN   TestFresh4CutNegatives/history
+=== RUN   TestFresh4CutNegatives/provider
+=== RUN   TestFresh4CutNegatives/generation
+=== RUN   TestFresh4CutNegatives/budget
+=== RUN   TestFresh4CutNegatives/extra
+=== RUN   TestFresh4CutNegatives/call
+--- PASS: TestFresh4CutNegatives (2.10s)
+    --- PASS: TestFresh4CutNegatives/workers (0.10s)
+    --- PASS: TestFresh4CutNegatives/failed-old (0.10s)
+    --- PASS: TestFresh4CutNegatives/protected (0.10s)
+    --- PASS: TestFresh4CutNegatives/source (0.10s)
+    --- PASS: TestFresh4CutNegatives/reach (0.10s)
+    --- PASS: TestFresh4CutNegatives/output (0.10s)
+    --- PASS: TestFresh4CutNegatives/old-control (0.10s)
+    --- PASS: TestFresh4CutNegatives/frame (0.10s)
+    --- PASS: TestFresh4CutNegatives/incomplete (0.29s)
+    --- PASS: TestFresh4CutNegatives/pc (0.11s)
+    --- PASS: TestFresh4CutNegatives/ast (0.11s)
+    --- PASS: TestFresh4CutNegatives/old-value (0.11s)
+    --- PASS: TestFresh4CutNegatives/history (0.11s)
+    --- PASS: TestFresh4CutNegatives/provider (0.10s)
+    --- PASS: TestFresh4CutNegatives/generation (0.11s)
+    --- PASS: TestFresh4CutNegatives/budget (0.11s)
+    --- PASS: TestFresh4CutNegatives/extra (0.10s)
+    --- PASS: TestFresh4CutNegatives/call (0.10s)
+=== RUN   TestFresh4FailuresAndCumulativeBudget
+=== RUN   TestFresh4FailuresAndCumulativeBudget/unexpired
+=== RUN   TestFresh4FailuresAndCumulativeBudget/7
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=7 steps=7 reads=1 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/8
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=8 steps=8 reads=1 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/9
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=9 steps=9 reads=1 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/10
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=10 steps=10 reads=1 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/11
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=11 steps=11 reads=1 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/12
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=12 steps=12 reads=2 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/13
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=13 steps=13 reads=2 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/14
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=14 steps=14 reads=2 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/15
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=15 steps=15 reads=2 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/16
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=16 steps=16 reads=2 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/17
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=17 steps=17 reads=2 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/18
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=18 steps=18 reads=2 success=true
+=== RUN   TestFresh4FailuresAndCumulativeBudget/provider-failure
+=== RUN   TestFresh4FailuresAndCumulativeBudget/cancel-before
+=== RUN   TestFresh4FailuresAndCumulativeBudget/cancel-acquire
+=== RUN   TestFresh4FailuresAndCumulativeBudget/expiry-acquire
+--- PASS: TestFresh4FailuresAndCumulativeBudget (2.21s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/unexpired (0.10s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/7 (0.11s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/8 (0.11s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/9 (0.10s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/10 (0.11s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/11 (0.10s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/12 (0.10s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/13 (0.10s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/14 (0.10s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/15 (0.19s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/16 (0.18s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/17 (0.11s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/18 (0.11s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/provider-failure (0.11s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/cancel-before (0.10s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/cancel-acquire (0.10s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/expiry-acquire (0.23s)
+=== RUN   TestFresh4Concurrent
+    fresh4_candidate_test.go:418: FRESH4_CONCURRENT contenders=32 accepted=1
+--- PASS: TestFresh4Concurrent (0.11s)
+=== RUN   TestFresh4HandoffAndSourceAdmission
+=== RUN   TestFresh4HandoffAndSourceAdmission/cancel-handoff
+=== RUN   TestFresh4HandoffAndSourceAdmission/expiry-handoff
+=== RUN   TestFresh4HandoffAndSourceAdmission/source-shapes
+=== RUN   TestFresh4HandoffAndSourceAdmission/foreign-owner
+--- PASS: TestFresh4HandoffAndSourceAdmission (0.41s)
+    --- PASS: TestFresh4HandoffAndSourceAdmission/cancel-handoff (0.10s)
+    --- PASS: TestFresh4HandoffAndSourceAdmission/expiry-handoff (0.20s)
+    --- PASS: TestFresh4HandoffAndSourceAdmission/source-shapes (0.00s)
+    --- PASS: TestFresh4HandoffAndSourceAdmission/foreign-owner (0.10s)
+=== RUN   TestFresh4MaintainedComparison
+    fresh4_candidate_test.go:484: FRESH4_MAINTAINED_COMPARISON fresh=started reads=1 stale=C1-R020 reads=1
+--- PASS: TestFresh4MaintainedComparison (0.10s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	6.922s

@@ -1,0 +1,8 @@
+=== RUN   TestFresh4HandoffAndSourceAdmission
+=== RUN   TestFresh4HandoffAndSourceAdmission/expiry-handoff
+    fresh4_candidate_test.go:441: expiry handoff "" FRESH4 cut refused
+--- FAIL: TestFresh4HandoffAndSourceAdmission (0.21s)
+    --- FAIL: TestFresh4HandoffAndSourceAdmission/expiry-handoff (0.21s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.212s
+FAIL

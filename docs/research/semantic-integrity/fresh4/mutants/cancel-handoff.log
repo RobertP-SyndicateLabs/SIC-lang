@@ -1,0 +1,8 @@
+=== RUN   TestFresh4HandoffAndSourceAdmission
+=== RUN   TestFresh4HandoffAndSourceAdmission/cancel-handoff
+    fresh4_candidate_test.go:431: cancel handoff "" FRESH4 cut refused
+--- FAIL: TestFresh4HandoffAndSourceAdmission (0.10s)
+    --- FAIL: TestFresh4HandoffAndSourceAdmission/cancel-handoff (0.10s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.113s
+FAIL

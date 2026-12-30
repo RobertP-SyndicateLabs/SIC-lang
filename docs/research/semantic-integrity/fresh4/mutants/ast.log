@@ -1,0 +1,8 @@
+=== RUN   TestFresh4CutNegatives
+=== RUN   TestFresh4CutNegatives/ast
+    fresh4_candidate_test.go:323: negative ast output="NOT ENOUGH MEMORY\n" err=<nil> reads=2
+--- FAIL: TestFresh4CutNegatives (0.10s)
+    --- FAIL: TestFresh4CutNegatives/ast (0.10s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.118s
+FAIL

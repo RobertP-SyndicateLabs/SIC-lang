@@ -1,0 +1,8 @@
+=== RUN   TestFresh4HandoffAndSourceAdmission
+=== RUN   TestFresh4HandoffAndSourceAdmission/foreign-owner
+    fresh4_candidate_test.go:465: foreign owner
+--- FAIL: TestFresh4HandoffAndSourceAdmission (0.10s)
+    --- FAIL: TestFresh4HandoffAndSourceAdmission/foreign-owner (0.10s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.109s
+FAIL

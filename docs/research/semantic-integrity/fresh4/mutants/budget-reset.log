@@ -1,0 +1,11 @@
+=== RUN   TestFresh4FailuresAndCumulativeBudget
+=== RUN   TestFresh4FailuresAndCumulativeBudget/7
+    fresh4_candidate_test.go:357: FRESH4_BUDGET limit=7 steps=7 reads=2 success=false
+=== RUN   TestFresh4FailuresAndCumulativeBudget/17
+    fresh4_candidate_test.go:351: budget=17 "NOT ENOUGH MEMORY\n" <nil>
+--- FAIL: TestFresh4FailuresAndCumulativeBudget (0.22s)
+    --- PASS: TestFresh4FailuresAndCumulativeBudget/7 (0.10s)
+    --- FAIL: TestFresh4FailuresAndCumulativeBudget/17 (0.11s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.233s
+FAIL

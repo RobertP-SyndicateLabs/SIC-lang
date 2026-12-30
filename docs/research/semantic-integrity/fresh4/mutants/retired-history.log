@@ -1,0 +1,6 @@
+=== RUN   TestFresh4ActualFreshDecision
+    fresh4_candidate_test.go:274: retired authority changed
+--- FAIL: TestFresh4ActualFreshDecision (0.10s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.116s
+FAIL

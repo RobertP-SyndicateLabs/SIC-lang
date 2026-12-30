@@ -1,0 +1,8 @@
+=== RUN   TestFresh4FailuresAndCumulativeBudget
+=== RUN   TestFresh4FailuresAndCumulativeBudget/unexpired
+    fresh4_candidate_test.go:336: unexpired attempt replayed after expiry
+--- FAIL: TestFresh4FailuresAndCumulativeBudget (0.10s)
+    --- FAIL: TestFresh4FailuresAndCumulativeBudget/unexpired (0.10s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.116s
+FAIL

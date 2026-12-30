@@ -1,0 +1,485 @@
+package compiler
+
+// FRESH.4 is intentionally test-only: a finite, explicitly admitted host-owned
+// cut, not a production continuation, source feature or publication exception.
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"reflect"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+const fresh4Source = `LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL FreshRegion.
+MODE CHANT.
+PROFILE CIVIL.
+WORK Renew WITH SIGIL threshold AS INTEGER:
+ SIGIL current BE OBSERVE "memory.available"
+ DISCERN current > threshold:
+  SAY: "STARTING BIG JOB"
+ OTHERWISE:
+  SAY: "NOT ENOUGH MEMORY"
+ CEASE DISCERN
+CEASE WORK.
+WORK MAIN:
+ SIGIL retired BE OBSERVE "memory.available"
+ retired BECOMES 0
+ SIGIL threshold BE 300000
+ SUMMON WORK Renew WITH SIGIL threshold
+CEASE WORK.
+`
+
+var errFresh4 = errors.New("FRESH4 cut refused")
+
+type fresh4Cut struct {
+	mu                   sync.Mutex
+	consumed             bool
+	self                 *fresh4Cut
+	source               string
+	parent               *canonicalExecutor
+	frame                *canonicalFrame
+	manuscript           *canonical.Manuscript
+	main                 *canonical.Undertaking
+	scope                *observationScope
+	authority            *observationAuthorization
+	provider             fs.FS
+	age                  time.Duration
+	provenance           string
+	lifetime             context.Context
+	snapshot             *canonicalObservation
+	snapshotCopy         canonicalObservation
+	started, completed   time.Time
+	generation           uint64
+	history              *observationMetadata
+	historyCopy          observationMetadata
+	prior                *bytes.Buffer
+	pc, steps, allowance int
+	bindings             [2]*sicValue
+	childScope           *observationScope
+	child                *canonicalExecutor
+	// Test-only barrier models host delay/cancellation after source SAY.
+	beforeHandoff func()
+}
+
+// Only canonicalAbort is an ordinary language refusal.
+func fresh4Catch(f func()) (err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			if a, ok := p.(canonicalAbort); ok {
+				err = a.err
+			} else {
+				panic(p)
+			}
+		}
+	}()
+	f()
+	return nil
+}
+
+func fresh4Prepare(ctx context.Context, source string, auth *observationAuthorization, allowance int) (*fresh4Cut, error) {
+	if ctx == nil || ctx.Err() != nil || auth == nil || auth.provider.filesystem == nil || auth.maximumAge <= 0 || auth.provenance != "SIMULATED" || allowance < 0 || allowance > canonicalMaxSteps || source != fresh4Source {
+		return nil, errFresh4
+	}
+	m, err := canonical.Check(source, "fresh4.sic")
+	if err != nil {
+		return nil, err
+	}
+	if len(m.Works) != 2 || m.Works[0].Name != "Renew" || m.Works[1].Name != "MAIN" || len(m.Works[1].Body) != 4 {
+		return nil, errFresh4
+	}
+	lifetime := withObservationScope(ctx, auth)
+	scope := activeObservationScope(lifetime)
+	// Host records an explicit epoch identity before the actual source OBSERVE.
+	scope.generation = 1
+	prior := new(bytes.Buffer)
+	e := &canonicalExecutor{ownsCheckedTree: true, lifetime: newExecutionLifetime(lifetime), boundedSteps: true, stepAllowance: allowance, output: prior, name: "fresh4.sic", works: map[string]*canonical.Undertaking{"MAIN": &m.Works[1], "Renew": &m.Works[0]}}
+	frame := newCanonicalFrame(nil)
+	// Host owns a split MAIN, including original entry charge. No branch or
+	// call reaches this cut: source is exact allowlisted and prefix executes.
+	if err = fresh4Catch(func() {
+		e.tick(m.Works[1].Span)
+		if e.passage(m.Works[1].Body[:3], frame).returned {
+			panic("unexpected prefix return")
+		}
+	}); err != nil {
+		return nil, err
+	}
+	if scope.observation == nil || e.observation == nil {
+		return nil, errFresh4
+	}
+	a, _ := captureSigilEntry(frame.sigils, "retired")
+	b, _ := captureSigilEntry(frame.sigils, "threshold")
+	cut := &fresh4Cut{source: source, parent: e, frame: frame, manuscript: m, main: &m.Works[1], scope: scope, authority: auth, provider: auth.provider.filesystem, age: auth.maximumAge, provenance: auth.provenance, lifetime: lifetime, snapshot: scope.observation, snapshotCopy: *scope.observation, started: scope.observation.snapshot.started, completed: scope.observation.snapshot.completed, generation: scope.generation, history: e.observation, historyCopy: *e.observation, prior: prior, pc: 3, steps: e.steps, allowance: allowance, bindings: [2]*sicValue{a.canonical, b.canonical}}
+	cut.self = cut
+	return cut, nil
+}
+
+// Independent reparse + live-state gate. Called under cut and old scope lock.
+// No source grammar addition or caller-supplied Boolean proof facts.
+func (c *fresh4Cut) check(now time.Time) (*canonical.Manuscript, error) {
+	e, f, s := c.parent, c.frame, c.scope
+	if e == nil || f == nil || s == nil || c.authority == nil || c.snapshot == nil || c.history == nil || c.prior == nil || c.manuscript == nil || c.main == nil || c.lifetime == nil {
+		return nil, errFresh4
+	}
+	if c.source != fresh4Source || c.pc != 3 || e.lifetime.ctx != c.lifetime || activeObservationScope(c.lifetime) != s || e.lifetime.err() != nil || s.authorization != c.authority || c.authority.maximumAge != c.age || c.authority.provenance != c.provenance || c.provenance != "SIMULATED" || c.age <= 0 || c.provider == nil || !reflect.TypeOf(c.provider).Comparable() || c.provider != c.authority.provider.filesystem {
+		return nil, errFresh4
+	}
+	checked, err := canonical.Check(c.source, "fresh4.sic")
+	if err != nil || !reflect.DeepEqual(checked, c.manuscript) || c.main != &c.manuscript.Works[1] || len(e.works) != 2 || e.works["MAIN"] != c.main || e.works["Renew"] != &c.manuscript.Works[0] {
+		return nil, errFresh4
+	}
+	if e.steps != c.steps || e.steps != 7 || !e.boundedSteps || e.stepAllowance != c.allowance || e.steps > c.allowance || e.observation != c.history || *c.history != c.historyCopy || e.expressionObservation != nil || e.controlObservation != nil || e.reachabilityObservation != nil || e.calls != 0 || e.choirDepth != 0 || e.altarOwner != nil || e.runicNested != nil || e.runicPreview != nil || !e.ownsCheckedTree || e.output != c.prior || c.prior.Len() != 0 {
+		return nil, errFresh4
+	}
+	if f.parent != nil || f.activeOmen != nil || len(f.context) != 0 || len(f.ownedCores) != 0 || len(f.temporary) != 0 || countSigilEntries(f.sigils) != 2 {
+		return nil, errFresh4
+	}
+	for i, name := range []string{"retired", "threshold"} {
+		entry, ok := captureSigilEntry(f.sigils, name)
+		if !ok || entry.canonical == nil || entry.canonical != c.bindings[i] || entry.canonical.observation != nil || entry.raw != "" || entry.responseEligible || isInvisibleSigil(f.sigils, name) {
+			return nil, errFresh4
+		}
+		n, ok := entry.canonical.asInteger()
+		if !ok || n.String() != []string{"0", "300000"}[i] {
+			return nil, errFresh4
+		}
+	}
+	// Retired acquisition remains immutable, complete and successfully accepted.
+	snap := s.observation
+	if s.failure != nil && s.failure != errObservationStale {
+		return nil, errFresh4
+	}
+	if snap != c.snapshot || !reflect.DeepEqual(*snap, c.snapshotCopy) || snap.provenance != c.provenance || snap.snapshot.source != "linux-proc-sysfs-v1" || s.generation != c.generation || s.generation != 1 || !s.attempted || s.acquired != observationMemoryDependency || snap.memoryFailure != nil || snap.thermalFailure != nil || snap.snapshot.started != c.started || snap.snapshot.completed != c.completed || c.started.IsZero() || c.completed.IsZero() || c.completed.Before(c.started) || c.completed.After(c.started.Add(c.age)) || !now.After(c.started.Add(c.age)) || c.history.freshnessAt(now) == nil || c.history.started != c.started || c.history.expires != c.started.Add(c.age) || c.history.invalid || c.history.origins != metadataSimulated {
+		return nil, errFresh4
+	}
+	return checked, nil
+}
+
+// Fresh output remains in owned buffer until governed final handoff.
+// No actual job is started, and no return value ever crosses to old executor.
+func (c *fresh4Cut) renew() (publication string, err error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.self != c || c.consumed {
+		return "", errFresh4
+	}
+	c.consumed = true // even failed attempts cannot replay
+	if c.scope == nil {
+		return "", errFresh4
+	}
+	old := c.scope
+	old.mu.Lock()
+	checked, gateErr := c.check(time.Now())
+	old.mu.Unlock()
+	if gateErr != nil {
+		return "", gateErr
+	}
+	// Parent retains old snapshot AND historical metadata. Only provider
+	// authority and host lifetime transfer to independently owned new scope.
+	auth := &observationAuthorization{provider: observationProvider{filesystem: c.provider}, provenance: c.provenance, maximumAge: c.age}
+	lifetime := withObservationScope(c.lifetime, auth)
+	childScope := activeObservationScope(lifetime)
+	childScope.generation = c.generation + 1
+	output := new(bytes.Buffer)
+	child := &canonicalExecutor{ownsCheckedTree: true, lifetime: newExecutionLifetime(lifetime), boundedSteps: true, stepAllowance: c.allowance, steps: c.parent.steps, output: output, name: "fresh4.sic", works: map[string]*canonical.Undertaking{"Renew": &checked.Works[0]}}
+	c.childScope, c.child = childScope, child
+	// Only independently certified constant origin ordinary INTEGER is admitted.
+	// Construct fresh immutable binding rather than transferring old storage.
+	frame := newCanonicalFrame(nil)
+	storeSigilBinding(frame.sigils, "threshold", canonicalEntry(valueFromInteger(integerFromInt64(300000))), false)
+	defer func() { c.parent.steps = child.steps }()
+	err = fresh4Catch(func() {
+		result := child.instruction(checked.Works[1].Body[3], frame)
+		if result.returned {
+			panic("unexpected result")
+		}
+		// Normal canonical source check also ran at actual SAY (including
+		// value/control/reachability). Recheck at final host handoff.
+		if c.beforeHandoff != nil {
+			c.beforeHandoff()
+		}
+		child.checkObservationPublication(checked.Works[0].Span)
+	})
+	if err != nil {
+		return "", err
+	}
+	if child.lifetime.err() != nil || child.observation == nil || childScope.observation == nil || childScope.observation == c.snapshot || childScope.generation != 2 || child.observation.started == c.history.started || child.observation.freshnessAt(time.Now()) != nil || (output.String() != "STARTING BIG JOB\n" && output.String() != "NOT ENOUGH MEMORY\n") {
+		return "", errFresh4
+	}
+	return output.String(), nil
+}
+
+type fresh4FS struct {
+	old, new   int
+	reads      atomic.Int64
+	failSecond bool
+	onSecond   func()
+}
+
+func (f *fresh4FS) Open(path string) (fs.File, error) {
+	if path != "proc/meminfo" {
+		return nil, fs.ErrNotExist
+	}
+	n := f.reads.Add(1)
+	v := f.old
+	if n > 1 {
+		v = f.new
+		if f.onSecond != nil {
+			f.onSecond()
+		}
+		if f.failSecond {
+			return nil, fs.ErrNotExist
+		}
+	}
+	return fstest.MapFS{"proc/meminfo": &fstest.MapFile{Data: []byte(fmt.Sprintf("MemTotal: 1000000 kB\nMemAvailable: %d kB\n", v))}}.Open(path)
+}
+func fresh4Fixture(t *testing.T, ctx context.Context, budget, old, new int, age time.Duration) (*fresh4Cut, *fresh4FS) {
+	t.Helper()
+	f := &fresh4FS{old: old, new: new}
+	c, err := fresh4Prepare(ctx, fresh4Source, &observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: age}, budget)
+	if err != nil {
+		t.Fatalf("prepare %v", err)
+	}
+	return c, f
+}
+func fresh4Expire(t *testing.T, c *fresh4Cut) { t.Helper(); metadataWaitForNaturalExpiry(t, c.history) }
+func TestFresh4ActualFreshDecision(t *testing.T) {
+	for _, old := range []int{100000, 300000, 500000} {
+		for _, new := range []int{100000, 300000, 500000} {
+			c, f := fresh4Fixture(t, context.Background(), 100, old, new, 100*time.Millisecond)
+			if c.steps != 7 || f.reads.Load() != 1 {
+				t.Fatal("prefix accounting/read")
+			}
+			fresh4Expire(t, c)
+			got, err := c.renew()
+			want := "NOT ENOUGH MEMORY\n"
+			if new > 300000 {
+				want = "STARTING BIG JOB\n"
+			}
+			if err != nil || got != want || f.reads.Load() != 2 || c.parent.steps != 18 {
+				t.Fatalf("old=%d new=%d got=%q %v steps=%d", old, new, got, err, c.parent.steps)
+			}
+			if c.scope.observation != c.snapshot || c.scope.generation != 1 || c.parent.observation != c.history || *c.history != c.historyCopy || c.history.freshnessAt(time.Now()) == nil {
+				t.Fatal("retired authority changed")
+			}
+			// Old executor still cannot use a canonical SAY even on an independent literal.
+			refusal := fresh4Catch(func() { c.parent.instruction(c.manuscript.Works[0].Body[1].Branches[0].Body[0], c.frame) })
+			var ce *CanonicalRuntimeError
+			if !errors.As(refusal, &ce) || ce.Code != "C1-R020" || c.prior.Len() != 0 {
+				t.Fatalf("old publication %v", refusal)
+			}
+			if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 2 {
+				t.Fatal("replay")
+			}
+			t.Logf("FRESH4_ROW old=%d new=%d decision=%q charges=18 reads=2 parent=C1-R020", old, new, strings.TrimSpace(got))
+		}
+	}
+}
+func TestFresh4CutNegatives(t *testing.T) {
+	tests := map[string]func(*fresh4Cut){
+		"pc": func(c *fresh4Cut) { c.pc++ }, "source": func(c *fresh4Cut) { c.source += " " },
+		"ast": func(c *fresh4Cut) { c.main.Body[3].Name = "MAIN" },
+		"extra": func(c *fresh4Cut) {
+			storeSigilBinding(c.frame.sigils, "extra", canonicalEntry(valueFromInteger(integerFromInt64(1))), false)
+		},
+		"old-value": func(c *fresh4Cut) {
+			v := valueFromInteger(integerFromInt64(0))
+			v.observation = c.history
+			storeSigilBinding(c.frame.sigils, "retired", canonicalEntry(v), false)
+			x, _ := captureSigilEntry(c.frame.sigils, "retired")
+			c.bindings[0] = x.canonical
+		},
+		"old-control": func(c *fresh4Cut) { c.parent.controlObservation = c.history },
+		"reach":       func(c *fresh4Cut) { c.parent.reachabilityObservation = c.history },
+		"history":     func(c *fresh4Cut) { c.parent.observation = nil },
+		"output":      func(c *fresh4Cut) { c.prior.WriteString("old") },
+		"call":        func(c *fresh4Cut) { c.parent.calls++ },
+		"workers":     func(c *fresh4Cut) { c.parent.choirDepth++ },
+		"frame":       func(c *fresh4Cut) { c.frame.parent = newCanonicalFrame(nil) },
+		"provider":    func(c *fresh4Cut) { c.authority.provider.filesystem = &fresh4FS{} },
+		"generation":  func(c *fresh4Cut) { c.scope.generation++ },
+		"incomplete":  func(c *fresh4Cut) { c.scope.observation.snapshot.completed = time.Time{} },
+		"failed-old":  func(c *fresh4Cut) { c.scope.observation.memoryFailure = errObservationUnavailable },
+		"budget":      func(c *fresh4Cut) { c.parent.steps-- },
+		"protected":   func(c *fresh4Cut) { markInvisibleSigil(c.frame.sigils, "threshold") },
+	}
+	for name, mutate := range tests {
+		t.Run(name, func(t *testing.T) {
+			c, f := fresh4Fixture(t, context.Background(), 100, 500000, 100000, 100*time.Millisecond)
+			fresh4Expire(t, c)
+			mutate(c)
+			if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 1 {
+				t.Fatalf("negative %s output=%q err=%v reads=%d", name, out, err, f.reads.Load())
+			}
+		})
+	}
+}
+func TestFresh4FailuresAndCumulativeBudget(t *testing.T) {
+	t.Run("unexpired", func(t *testing.T) {
+		c, f := fresh4Fixture(t, context.Background(), 100, 500000, 100000, 100*time.Millisecond)
+		if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 1 {
+			t.Fatal("unexpired cut")
+		}
+		fresh4Expire(t, c)
+		if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 1 {
+			t.Fatal("unexpired attempt replayed after expiry")
+		}
+	})
+	for budget := 7; budget <= 18; budget++ {
+		t.Run(fmt.Sprint(budget), func(t *testing.T) {
+			c, f := fresh4Fixture(t, context.Background(), budget, 500000, 100000, 100*time.Millisecond)
+			fresh4Expire(t, c)
+			got, err := c.renew()
+			if budget == 18 {
+				if err != nil || got != "NOT ENOUGH MEMORY\n" {
+					t.Fatalf("budget=18 %q %v", got, err)
+				}
+			} else {
+				var ce *CanonicalRuntimeError
+				if !errors.As(err, &ce) || ce.Code != "C1-R001" || got != "" {
+					t.Fatalf("budget=%d %q %v", budget, got, err)
+				}
+			}
+			if c.parent.steps != budget {
+				t.Fatalf("cumulative %d != %d", c.parent.steps, budget)
+			}
+			t.Logf("FRESH4_BUDGET limit=%d steps=%d reads=%d success=%t", budget, c.parent.steps, f.reads.Load(), err == nil)
+		})
+	}
+	t.Run("provider-failure", func(t *testing.T) {
+		c, f := fresh4Fixture(t, context.Background(), 100, 500000, 100000, 100*time.Millisecond)
+		fresh4Expire(t, c)
+		f.failSecond = true
+		if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 2 {
+			t.Fatal("provider failure")
+		}
+		if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 2 {
+			t.Fatal("provider retry")
+		}
+	})
+	t.Run("cancel-before", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		c, f := fresh4Fixture(t, ctx, 100, 500000, 100000, 100*time.Millisecond)
+		fresh4Expire(t, c)
+		cancel()
+		if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 1 {
+			t.Fatal("cancel before")
+		}
+	})
+	t.Run("cancel-acquire", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		c, f := fresh4Fixture(t, ctx, 100, 500000, 100000, 100*time.Millisecond)
+		fresh4Expire(t, c)
+		f.onSecond = cancel
+		if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 2 {
+			t.Fatal("cancel acquisition")
+		}
+	})
+	t.Run("expiry-acquire", func(t *testing.T) {
+		c, f := fresh4Fixture(t, context.Background(), 100, 500000, 100000, 100*time.Millisecond)
+		fresh4Expire(t, c)
+		f.onSecond = func() { time.Sleep(130 * time.Millisecond) }
+		if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 2 {
+			t.Fatal("expiry acquisition")
+		}
+	})
+}
+func TestFresh4Concurrent(t *testing.T) {
+	c, f := fresh4Fixture(t, context.Background(), 100, 500000, 100000, 100*time.Millisecond)
+	fresh4Expire(t, c)
+	var wg sync.WaitGroup
+	var success atomic.Int32
+	for i := 0; i < 32; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if out, err := c.renew(); err == nil && out == "NOT ENOUGH MEMORY\n" {
+				success.Add(1)
+			}
+		}()
+	}
+	wg.Wait()
+	if success.Load() != 1 || f.reads.Load() != 2 {
+		t.Fatal("not single use")
+	}
+	t.Log("FRESH4_CONCURRENT contenders=32 accepted=1")
+}
+
+func TestFresh4HandoffAndSourceAdmission(t *testing.T) {
+	t.Run("cancel-handoff", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		c, f := fresh4Fixture(t, ctx, 100, 500000, 100000, 100*time.Millisecond)
+		fresh4Expire(t, c)
+		c.beforeHandoff = cancel
+		got, err := c.renew()
+		var ce *CanonicalRuntimeError
+		if got != "" || !errors.As(err, &ce) || ce.Code != "C1-R018" || f.reads.Load() != 2 || c.parent.steps != 18 {
+			t.Fatalf("cancel handoff %q %v", got, err)
+		}
+	})
+	t.Run("expiry-handoff", func(t *testing.T) {
+		c, f := fresh4Fixture(t, context.Background(), 100, 500000, 100000, 100*time.Millisecond)
+		fresh4Expire(t, c)
+		c.beforeHandoff = func() { metadataWaitForNaturalExpiry(t, c.child.observation) }
+		got, err := c.renew()
+		var ce *CanonicalRuntimeError
+		if got != "" || !errors.As(err, &ce) || ce.Code != "C1-R020" || f.reads.Load() != 2 || c.parent.steps != 18 {
+			t.Fatalf("expiry handoff %q %v", got, err)
+		}
+	})
+	t.Run("source-shapes", func(t *testing.T) {
+		for _, s := range []string{
+			strings.Replace(fresh4Source, "retired BECOMES 0", "retired BECOMES retired", 1),
+			strings.Replace(fresh4Source, "SIGIL threshold BE 300000", "SIGIL threshold BE retired", 1),
+			strings.Replace(fresh4Source, "retired BECOMES 0", "DISCERN retired > 0:\n retired BECOMES 0\n CEASE DISCERN", 1),
+			strings.Replace(fresh4Source, "retired BECOMES 0", "SAY: retired\n retired BECOMES 0", 1),
+		} {
+			if _, err := canonical.Check(s, "fresh4.sic"); err != nil {
+				t.Fatalf("expected checked source control: %v", err)
+			}
+			f := &fresh4FS{old: 500000, new: 100000}
+			if _, err := fresh4Prepare(context.Background(), s, &observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: time.Second}, 100); err == nil || f.reads.Load() != 0 {
+				t.Fatal("unsupported checked source admitted")
+			}
+		}
+	})
+	t.Run("foreign-owner", func(t *testing.T) {
+		c, f := fresh4Fixture(t, context.Background(), 100, 500000, 100000, 100*time.Millisecond)
+		fresh4Expire(t, c)
+		c.self = &fresh4Cut{}
+		if out, err := c.renew(); err == nil || out != "" || f.reads.Load() != 1 {
+			t.Fatal("foreign owner")
+		}
+	})
+}
+
+// Independently verify maintained ordinary execution with the same source
+// call instruction: no host renewal means the original epoch is retained.
+func TestFresh4MaintainedComparison(t *testing.T) {
+	c, f := fresh4Fixture(t, context.Background(), 100, 500000, 100000, time.Hour)
+	if err := fresh4Catch(func() { c.parent.instruction(c.main.Body[3], c.frame) }); err != nil || c.prior.String() != "STARTING BIG JOB\n" || f.reads.Load() != 1 {
+		t.Fatalf("maintained fresh: %v output=%q reads=%d", err, c.prior.String(), f.reads.Load())
+	}
+	c, f = fresh4Fixture(t, context.Background(), 100, 500000, 100000, 100*time.Millisecond)
+	fresh4Expire(t, c)
+	err := fresh4Catch(func() { c.parent.instruction(c.main.Body[3], c.frame) })
+	var ce *CanonicalRuntimeError
+	if !errors.As(err, &ce) || ce.Code != "C1-R020" || c.prior.Len() != 0 || f.reads.Load() != 1 {
+		t.Fatalf("maintained stale: %v output=%q reads=%d", err, c.prior.String(), f.reads.Load())
+	}
+	t.Log("FRESH4_MAINTAINED_COMPARISON fresh=started reads=1 stale=C1-R020 reads=1")
+}
