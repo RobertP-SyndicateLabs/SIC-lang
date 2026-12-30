@@ -1,0 +1,81 @@
+package compiler
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"reflect"
+	"testing"
+)
+
+func TestInterop1(t *testing.T) {
+	m := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
+	inputs := [][]string{{"-7", "3", "2"}, {"7", "-3", "-2"}, {"-7", "-3", "0"}, {"7", "0", "3"}, {"0", "1", "-1"}, {"9223372036854775807", "2", "2"}, {m, "2", "2"}, {"-" + m, "-1", "1"}, {m, "1", "2"}, {"-" + m, "1", "-2"}}
+	f, e := os.Create(os.Getenv("INTEROP_ROWS"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	enc := json.NewEncoder(f)
+	g, e := os.Create(os.Getenv("INTEROP_BUNDLES"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer g.Close()
+	cert := json.NewEncoder(g)
+	total, records := 0, 0
+	for i, o1 := range []string{"+", "-", "*", "/", "%"} {
+		for j, o2 := range []string{"+", "-", "*", "/", "%"} {
+			src := cov2Source(fmt.Sprintf("WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER, SIGIL c AS INTEGER MUST YIELD INTEGER:\nSUMMON WORK Child WITH SIGIL a, SIGIL b TO YIELD SIGIL result\nBESTOW result %s c\nCEASE WORK.\nWORK Child WITH SIGIL x AS INTEGER, SIGIL y AS INTEGER MUST YIELD INTEGER:\nBESTOW x %s y\nCEASE WORK.", o2, o1))
+			_, works := cov2Checked(t, src)
+			b, e := cov2bProduce(src, cov2File, "Parent")
+			if e != nil {
+				t.Fatal(e)
+			}
+			b, e = cov2bAdmit(src, cov2File, "Parent", b)
+			if e != nil {
+				t.Fatal(e)
+			}
+			plan, e := cov2cPrepare(src, cov2File, "Parent")
+			if e != nil {
+				t.Fatal(e)
+			}
+			for _, w := range b.Works {
+				if !reflect.DeepEqual(plan.streams[plan.targets[w.ID]], w) {
+					t.Fatal("actual plan bundle mismatch")
+				}
+				records += len(w.Code)
+			}
+			id := i*5 + j
+			if e := cert.Encode(map[string]any{"id": id, "source": src, "bundle": b}); e != nil {
+				t.Fatal(e)
+			}
+			for idx, a := range inputs {
+				full := cov2Canonical(t, works, "Parent", a, 1000, 0)
+				coords := [][2]int{{1000, 0}}
+				// Exhaust complete cross-prefix grids, including representative zero and ceiling refusal.
+				if (i == j && idx < 5) || (i == 2 && j == 3 && idx == 6) || (i == 0 && j == 0 && idx == 8) {
+					for budget := 0; budget <= full.steps+1; budget++ {
+						for at := 0; at <= full.polls+1; at++ {
+							coords = append(coords, [2]int{budget, at})
+						}
+					}
+				}
+				for _, q := range coords {
+					ref := cov2Canonical(t, works, "Parent", a, q[0], q[1])
+					got := cov2cRun(t, plan, a, q[0], q[1])
+					cov2Require(t, got, ref)
+					row := cov2Row(fmt.Sprintf("%d/%d", id, idx), q[0], q[1], got, ref)
+					row["id"] = id
+					row["input_index"] = idx
+					if e := enc.Encode(row); e != nil {
+						t.Fatal(e)
+					}
+					total++
+				}
+			}
+		}
+	}
+	t.Logf("INTEROP1_ACTUAL bundles=25 records=%d rows=%d", records, total)
+}

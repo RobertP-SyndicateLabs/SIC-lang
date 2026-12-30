@@ -1,0 +1,7 @@
+FAILURE_MUTANT py omitted_post_call_poll 312
+FAILURE_MUTANT py budget_before_cancel 1070
+FAILURE_MUTANT py failed_result_publication 2110
+FAILURE_MUTANT go omitted_post_call_poll 312
+FAILURE_MUTANT go budget_before_cancel 1070
+FAILURE_MUTANT go failed_result_publication 2110
+FAILURE_MUTANTS_REJECTED_AND_DETECTED 6

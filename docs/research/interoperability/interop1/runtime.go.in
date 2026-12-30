@@ -1,0 +1,59 @@
+package main
+
+// INTEROP.1 bounded ordinary INTEGER runtime: trusted local harness.
+import (
+ "bufio"
+ "encoding/json"
+ "fmt"
+ "io"
+ "math/big"
+ "os"
+ "regexp"
+ "strconv"
+ "strings"
+)
+const sourceFile="cov2-witness.sic"
+type position struct { Offset,Line,Column int }
+type span struct { Start,End position }
+func sp(a,b,c,d,e,f int) span { return span{position{a,b,c},position{d,e,f}} }
+var zero=sp(0,0,0,0,0,0)
+type outcome struct { Value string `json:"value"`; Code string `json:"code"`; Cause string `json:"cause"`; Source string `json:"source"`; Output string `json:"output"`; Span span `json:"span"`; Steps int `json:"steps"`; Polls int `json:"polls"`; Calls int `json:"calls"`; Returned bool `json:"returned"` }
+type failure struct{}
+type state struct { budget,at int; r outcome }
+func(s *state) fail(code,cause string,p span) {
+ s.r.Code=code;s.r.Cause=cause;s.r.Span=p
+ if code!="" {s.r.Source=sourceFile};panic(failure{})
+}
+func(s *state) poll(p span) {
+ s.r.Polls++
+ if s.at>0 && s.r.Polls>=s.at {
+  code:="C1-R018";if p==zero {code=""};s.fail(code,"context canceled",p)
+ }
+}
+func(s *state) charge(p span) {s.poll(p);if s.r.Steps>=s.budget{s.fail("C1-R001","execution step limit exceeded",p)};s.r.Steps++}
+func(s *state) bound(z *big.Int,p span)*big.Int {
+ if z.BitLen()>65536{s.fail("C1-R001","INTEGER resource ceiling exceeded",p)};return z
+}
+func(s *state) add(a,b *big.Int,p span)*big.Int{return s.bound(new(big.Int).Add(a,b),p)}
+func(s *state) sub(a,b *big.Int,p span)*big.Int{return s.bound(new(big.Int).Sub(a,b),p)}
+func(s *state) mul(a,b *big.Int,p span)*big.Int{return s.bound(new(big.Int).Mul(a,b),p)}
+func(s *state) div(a,b *big.Int,p span)*big.Int{if b.Sign()==0{s.fail("C1-R010","INTEGER division by zero",p)};return s.bound(new(big.Int).Quo(a,b),p)}
+func(s *state) rem(a,b *big.Int,p span)*big.Int{if b.Sign()==0{s.fail("C1-R010","INTEGER division by zero",p)};return s.bound(new(big.Int).Rem(a,b),p)}
+var wire=regexp.MustCompile(`^(0|-[1-9][0-9]*|[1-9][0-9]*) (0|-[1-9][0-9]*|[1-9][0-9]*) (0|-[1-9][0-9]*|[1-9][0-9]*) (0|[1-9][0-9]{0,8}) (0|[1-9][0-9]{0,8})\n$`)
+func request(line string)(r outcome,valid bool) {
+ if len(line)>65536||!wire.MatchString(line){return r,false}
+ parts:=strings.Fields(line);var n [3]*big.Int
+ for i:=range n {v,ok:=new(big.Int).SetString(parts[i],10);if !ok||v.BitLen()>65536{return r,false};n[i]=v}
+ budget,_:=strconv.Atoi(parts[3]);at,_:=strconv.Atoi(parts[4]);s:=&state{budget:budget,at:at}
+ defer func(){if p:=recover();p!=nil{if _,ok:=p.(failure);!ok{panic(p)}};r=s.r;valid=true}()
+ s.poll(zero)
+ v:=parent(s,root,n[0],n[1],n[2]);s.poll(root)
+ s.r.Value=v.String();s.r.Returned=true;return
+}
+func main(){
+ rd:=bufio.NewReaderSize(os.Stdin,65537); enc:=json.NewEncoder(os.Stdout)
+ for {line,err:=rd.ReadSlice('\n');if err==io.EOF&&len(line)==0{return};if err!=nil{os.Exit(2)}
+  r,ok:=request(string(line));if !ok{os.Exit(2)}
+  if err:=enc.Encode(r);err!=nil{fmt.Fprintln(os.Stderr,"report output failed");os.Exit(3)}
+ }
+}
