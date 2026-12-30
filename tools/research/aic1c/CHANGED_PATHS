@@ -1,0 +1,8 @@
+README.md
+cli/main.go
+docs/aic/README.md
+docs/aic/schemas/check-request.schema.json
+docs/aic/schemas/check-response.schema.json
+internal/aic/aic.go
+internal/aic/aic_test.go
+internal/aic/capabilities.json

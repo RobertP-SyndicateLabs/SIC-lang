@@ -1,0 +1,9 @@
+ README.md                                   |  12 +
+ cli/main.go                                 |   3 +
+ docs/aic/README.md                          |  93 ++++++
+ docs/aic/schemas/check-request.schema.json  |  44 +++
+ docs/aic/schemas/check-response.schema.json | 388 ++++++++++++++++++++++++
+ internal/aic/aic.go                         | 264 +++++++++++++++++
+ internal/aic/aic_test.go                    | 367 +++++++++++++++++++++++
+ internal/aic/capabilities.json              | 441 ++++++++++++++++++++++++++++
+ 8 files changed, 1612 insertions(+)
