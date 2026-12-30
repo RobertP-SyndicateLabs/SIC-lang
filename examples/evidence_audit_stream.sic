@@ -1,0 +1,227 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL ReleaseEvidenceAudit.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Classify
+    WITH SIGIL outcome AS CODEX
+    MUST YIELD INTEGER:
+    SIGIL code BE EXTRACT "code" FROM outcome TO YIELD TEXT
+    SIGIL cause BE EXTRACT "cause" FROM outcome TO YIELD TEXT
+    SIGIL source BE EXTRACT "source" FROM outcome TO YIELD TEXT
+    SIGIL value BE EXTRACT "value" FROM outcome TO YIELD TEXT
+    SIGIL returned BE EXTRACT "returned" FROM outcome TO YIELD TRUTH
+    SIGIL output BE EXTRACT "output" FROM outcome TO YIELD TEXT
+    DISCERN output DOES NOT EQUAL "":
+        RAISE OMEN "unexpected_output"
+    CEASE DISCERN
+    DISCERN returned:
+        DISCERN code EQUALS "" AND cause EQUALS "" AND source EQUALS "" AND value DOES NOT EQUAL "":
+            BESTOW 4
+        CEASE DISCERN
+        RAISE OMEN "invalid_success"
+    CEASE DISCERN
+    DISCERN value DOES NOT EQUAL "":
+        RAISE OMEN "refusal_value"
+    CEASE DISCERN
+    DISCERN code EQUALS "" AND cause EQUALS "context canceled" AND source EQUALS "":
+        BESTOW 3
+    OTHERWISE DISCERN code EQUALS "C1-R001" AND cause EQUALS "execution step limit exceeded" AND source EQUALS "cov2-witness.sic":
+        BESTOW 1
+    OTHERWISE DISCERN code EQUALS "C1-R018" AND cause EQUALS "context canceled" AND source EQUALS "cov2-witness.sic":
+        BESTOW 2
+    OTHERWISE DISCERN code EQUALS "C1-R010" AND cause EQUALS "INTEGER division by zero" AND source EQUALS "cov2-witness.sic":
+        BESTOW 5
+    CEASE DISCERN
+    RAISE OMEN "unknown_outcome"
+CEASE WORK.
+
+
+WORK ValidatePosition
+    WITH SIGIL position AS CODEX
+    MUST YIELD TEXT:
+    SIGIL offsetField BE EXTRACT "Offset" FROM position TO YIELD INTEGER
+    SIGIL offsetFieldText BE INSCRIBE offsetField AS JSON
+    SIGIL lineField BE EXTRACT "Line" FROM position TO YIELD INTEGER
+    SIGIL lineFieldText BE INSCRIBE lineField AS JSON
+    SIGIL columnField BE EXTRACT "Column" FROM position TO YIELD INTEGER
+    SIGIL columnFieldText BE INSCRIBE columnField AS JSON
+    SIGIL rebuiltText BE "{" + "\"Offset\":" + offsetFieldText + ",\"Line\":" + lineFieldText + ",\"Column\":" + columnFieldText + "}"
+    SIGIL rebuilt BE MANIFEST rebuiltText AS JSON TO YIELD CODEX
+    DISCERN rebuilt DOES NOT EQUAL position:
+        RAISE OMEN "unexpected_member"
+    CEASE DISCERN
+    BESTOW INSCRIBE rebuilt AS JSON
+CEASE WORK.
+
+WORK ValidateSpan
+    WITH SIGIL extent AS CODEX
+    MUST YIELD TEXT:
+    SIGIL startField BE EXTRACT "Start" FROM extent TO YIELD CODEX
+    SUMMON WORK ValidatePosition WITH SIGIL startField TO YIELD SIGIL startFieldText
+    SIGIL endField BE EXTRACT "End" FROM extent TO YIELD CODEX
+    SUMMON WORK ValidatePosition WITH SIGIL endField TO YIELD SIGIL endFieldText
+    SIGIL rebuiltText BE "{" + "\"Start\":" + startFieldText + ",\"End\":" + endFieldText + "}"
+    SIGIL rebuilt BE MANIFEST rebuiltText AS JSON TO YIELD CODEX
+    DISCERN rebuilt DOES NOT EQUAL extent:
+        RAISE OMEN "unexpected_member"
+    CEASE DISCERN
+    BESTOW INSCRIBE rebuilt AS JSON
+CEASE WORK.
+
+WORK ValidateOutcome
+    WITH SIGIL outcome AS CODEX
+    MUST YIELD TEXT:
+    SIGIL valueField BE EXTRACT "value" FROM outcome TO YIELD TEXT
+    SIGIL valueFieldText BE INSCRIBE valueField AS JSON
+    SIGIL codeField BE EXTRACT "code" FROM outcome TO YIELD TEXT
+    SIGIL codeFieldText BE INSCRIBE codeField AS JSON
+    SIGIL causeField BE EXTRACT "cause" FROM outcome TO YIELD TEXT
+    SIGIL causeFieldText BE INSCRIBE causeField AS JSON
+    SIGIL sourceField BE EXTRACT "source" FROM outcome TO YIELD TEXT
+    SIGIL sourceFieldText BE INSCRIBE sourceField AS JSON
+    SIGIL outputField BE EXTRACT "output" FROM outcome TO YIELD TEXT
+    SIGIL outputFieldText BE INSCRIBE outputField AS JSON
+    SIGIL spanField BE EXTRACT "span" FROM outcome TO YIELD CODEX
+    SUMMON WORK ValidateSpan WITH SIGIL spanField TO YIELD SIGIL spanFieldText
+    SIGIL stepsField BE EXTRACT "steps" FROM outcome TO YIELD INTEGER
+    SIGIL stepsFieldText BE INSCRIBE stepsField AS JSON
+    SIGIL pollsField BE EXTRACT "polls" FROM outcome TO YIELD INTEGER
+    SIGIL pollsFieldText BE INSCRIBE pollsField AS JSON
+    SIGIL callsField BE EXTRACT "calls" FROM outcome TO YIELD INTEGER
+    SIGIL callsFieldText BE INSCRIBE callsField AS JSON
+    SIGIL returnedField BE EXTRACT "returned" FROM outcome TO YIELD TRUTH
+    SIGIL returnedFieldText BE INSCRIBE returnedField AS JSON
+    SIGIL rebuiltText BE "{" + "\"value\":" + valueFieldText + ",\"code\":" + codeFieldText + ",\"cause\":" + causeFieldText + ",\"source\":" + sourceFieldText + ",\"output\":" + outputFieldText + ",\"span\":" + spanFieldText + ",\"steps\":" + stepsFieldText + ",\"polls\":" + pollsFieldText + ",\"calls\":" + callsFieldText + ",\"returned\":" + returnedFieldText + "}"
+    SIGIL rebuilt BE MANIFEST rebuiltText AS JSON TO YIELD CODEX
+    DISCERN rebuilt DOES NOT EQUAL outcome:
+        RAISE OMEN "unexpected_member"
+    CEASE DISCERN
+    BESTOW INSCRIBE rebuilt AS JSON
+CEASE WORK.
+
+WORK ValidateRow
+    WITH SIGIL row AS CODEX
+    MUST YIELD TEXT:
+    SIGIL labelField BE EXTRACT "label" FROM row TO YIELD TEXT
+    SIGIL labelFieldText BE INSCRIBE labelField AS JSON
+    SIGIL budgetField BE EXTRACT "budget" FROM row TO YIELD INTEGER
+    SIGIL budgetFieldText BE INSCRIBE budgetField AS JSON
+    SIGIL cancel_atField BE EXTRACT "cancel_at" FROM row TO YIELD INTEGER
+    SIGIL cancel_atFieldText BE INSCRIBE cancel_atField AS JSON
+    SIGIL actualField BE EXTRACT "actual" FROM row TO YIELD CODEX
+    SUMMON WORK ValidateOutcome WITH SIGIL actualField TO YIELD SIGIL actualFieldText
+    SIGIL expectedField BE EXTRACT "expected" FROM row TO YIELD CODEX
+    SIGIL expectedFieldText BE INSCRIBE expectedField AS JSON
+    SIGIL rebuiltText BE "{" + "\"label\":" + labelFieldText + ",\"budget\":" + budgetFieldText + ",\"cancel_at\":" + cancel_atFieldText + ",\"actual\":" + actualFieldText + ",\"expected\":" + expectedFieldText + "}"
+    SIGIL rebuilt BE MANIFEST rebuiltText AS JSON TO YIELD CODEX
+    DISCERN rebuilt DOES NOT EQUAL row:
+        RAISE OMEN "unexpected_member"
+    CEASE DISCERN
+    BESTOW INSCRIBE rebuilt AS JSON
+CEASE WORK.
+
+WORK Begin
+    MUST YIELD CODEX:
+    BESTOW MANIFEST "{\"group\":0,\"offset\":0,\"processed\":0,\"budget\":0,\"source_cancel\":0,\"host_cancel\":0,\"success\":0,\"zero\":0}" AS JSON TO YIELD CODEX
+CEASE WORK.
+
+WORK Accumulate
+    WITH SIGIL state AS CODEX, SIGIL row AS CODEX
+    MUST YIELD CODEX:
+    SIGIL groupIndex BE EXTRACT "group" FROM state TO YIELD INTEGER
+    SIGIL offset BE EXTRACT "offset" FROM state TO YIELD INTEGER
+    SIGIL processed BE EXTRACT "processed" FROM state TO YIELD INTEGER
+    SIGIL budgetRefusals BE EXTRACT "budget" FROM state TO YIELD INTEGER
+    SIGIL sourceCancels BE EXTRACT "source_cancel" FROM state TO YIELD INTEGER
+    SIGIL hostCancels BE EXTRACT "host_cancel" FROM state TO YIELD INTEGER
+    SIGIL successes BE EXTRACT "success" FROM state TO YIELD INTEGER
+    SIGIL zeroRefusals BE EXTRACT "zero" FROM state TO YIELD INTEGER
+    SIGIL grid BE MANIFEST "[{\"label\":\"0///-7/3\",\"height\":13,\"width\":24},{\"label\":\"0///7/0\",\"height\":11,\"width\":16},{\"label\":\"0///7/-3\",\"height\":13,\"width\":24},{\"label\":\"0/%/-7/3\",\"height\":13,\"width\":24},{\"label\":\"0/%/7/0\",\"height\":11,\"width\":16},{\"label\":\"0/%/7/-3\",\"height\":13,\"width\":24},{\"label\":\"1///-7/3\",\"height\":20,\"width\":37},{\"label\":\"1///7/0\",\"height\":7,\"width\":9},{\"label\":\"1///7/-3\",\"height\":20,\"width\":37},{\"label\":\"1/%/-7/3\",\"height\":20,\"width\":37},{\"label\":\"1/%/7/0\",\"height\":7,\"width\":9},{\"label\":\"1/%/7/-3\",\"height\":20,\"width\":37},{\"label\":\"2///-7/3\",\"height\":58,\"width\":97},{\"label\":\"2///7/0\",\"height\":22,\"width\":31},{\"label\":\"2///7/-3\",\"height\":58,\"width\":97},{\"label\":\"2/%/-7/3\",\"height\":58,\"width\":97},{\"label\":\"2/%/7/0\",\"height\":22,\"width\":31},{\"label\":\"2/%/7/-3\",\"height\":58,\"width\":97},{\"label\":\"3///-7/3\",\"height\":23,\"width\":43},{\"label\":\"3///7/0\",\"height\":15,\"width\":23},{\"label\":\"3///7/-3\",\"height\":17,\"width\":31},{\"label\":\"3/%/-7/3\",\"height\":23,\"width\":43},{\"label\":\"3/%/7/0\",\"height\":15,\"width\":23},{\"label\":\"3/%/7/-3\",\"height\":17,\"width\":31}]" AS JSON TO YIELD LITANY
+    DISCERN groupIndex < 0 OR groupIndex > 24 OR offset < 0 OR processed < 0 OR processed > 32276:
+        RAISE OMEN "state_or_count"
+    CEASE DISCERN
+    DISCERN budgetRefusals < 0 OR sourceCancels < 0 OR hostCancels < 0 OR successes < 0 OR zeroRefusals < 0:
+        RAISE OMEN "state_or_count"
+    CEASE DISCERN
+    DISCERN processed DOES NOT EQUAL budgetRefusals + sourceCancels + hostCancels + successes + zeroRefusals:
+        RAISE OMEN "state_sum"
+    CEASE DISCERN
+    DISCERN groupIndex >= 24:
+        RAISE OMEN "extra_case"
+    CEASE DISCERN
+    SIGIL group BE EXTRACT groupIndex FROM grid TO YIELD CODEX
+    SIGIL expectedLabel BE EXTRACT "label" FROM group TO YIELD TEXT
+    SIGIL height BE EXTRACT "height" FROM group TO YIELD INTEGER
+    SIGIL width BE EXTRACT "width" FROM group TO YIELD INTEGER
+    DISCERN offset >= height * width:
+        RAISE OMEN "grid_offset"
+    CEASE DISCERN
+    SIGIL label BE EXTRACT "label" FROM row TO YIELD TEXT
+    SIGIL budget BE EXTRACT "budget" FROM row TO YIELD INTEGER
+    SIGIL cancelAt BE EXTRACT "cancel_at" FROM row TO YIELD INTEGER
+    DISCERN label DOES NOT EQUAL expectedLabel OR budget DOES NOT EQUAL offset / width OR cancelAt DOES NOT EQUAL offset % width:
+        RAISE OMEN "case_key_or_order"
+    CEASE DISCERN
+    SIGIL actual BE EXTRACT "actual" FROM row TO YIELD CODEX
+    SIGIL expected BE EXTRACT "expected" FROM row TO YIELD CODEX
+    DISCERN actual DOES NOT EQUAL expected:
+        RAISE OMEN "outcome_mismatch"
+    CEASE DISCERN
+    SUMMON WORK ValidateRow WITH SIGIL row TO YIELD SIGIL validatedRow
+    SUMMON WORK Classify WITH SIGIL actual TO YIELD SIGIL category
+    DISCERN category EQUALS 1:
+        budgetRefusals BECOMES budgetRefusals + 1
+    OTHERWISE DISCERN category EQUALS 2:
+        sourceCancels BECOMES sourceCancels + 1
+    OTHERWISE DISCERN category EQUALS 3:
+        hostCancels BECOMES hostCancels + 1
+    OTHERWISE DISCERN category EQUALS 4:
+        successes BECOMES successes + 1
+    OTHERWISE DISCERN category EQUALS 5:
+        zeroRefusals BECOMES zeroRefusals + 1
+    OTHERWISE:
+        RAISE OMEN "category"
+    CEASE DISCERN
+    processed BECOMES processed + 1
+    offset BECOMES offset + 1
+    DISCERN offset EQUALS height * width:
+        offset BECOMES 0
+        groupIndex BECOMES groupIndex + 1
+    CEASE DISCERN
+    SIGIL nextState BE "{" + "\"group\":" + TEXT(groupIndex) + ",\"offset\":" + TEXT(offset) + ",\"processed\":" + TEXT(processed) + ",\"budget\":" + TEXT(budgetRefusals) + ",\"source_cancel\":" + TEXT(sourceCancels) + ",\"host_cancel\":" + TEXT(hostCancels) + ",\"success\":" + TEXT(successes) + ",\"zero\":" + TEXT(zeroRefusals) + "}"
+    BESTOW MANIFEST nextState AS JSON TO YIELD CODEX
+CEASE WORK.
+
+WORK Conclude
+    WITH SIGIL state AS CODEX
+    MUST YIELD TEXT:
+    SIGIL groupIndex BE EXTRACT "group" FROM state TO YIELD INTEGER
+    SIGIL offset BE EXTRACT "offset" FROM state TO YIELD INTEGER
+    SIGIL processed BE EXTRACT "processed" FROM state TO YIELD INTEGER
+    SIGIL budgetRefusals BE EXTRACT "budget" FROM state TO YIELD INTEGER
+    SIGIL sourceCancels BE EXTRACT "source_cancel" FROM state TO YIELD INTEGER
+    SIGIL hostCancels BE EXTRACT "host_cancel" FROM state TO YIELD INTEGER
+    SIGIL successes BE EXTRACT "success" FROM state TO YIELD INTEGER
+    SIGIL zeroRefusals BE EXTRACT "zero" FROM state TO YIELD INTEGER
+    DISCERN groupIndex < 0 OR groupIndex > 24 OR offset < 0 OR processed < 0 OR processed > 32276:
+        RAISE OMEN "state_or_count"
+    CEASE DISCERN
+    DISCERN budgetRefusals < 0 OR sourceCancels < 0 OR hostCancels < 0 OR successes < 0 OR zeroRefusals < 0:
+        RAISE OMEN "state_or_count"
+    CEASE DISCERN
+    DISCERN processed DOES NOT EQUAL budgetRefusals + sourceCancels + hostCancels + successes + zeroRefusals:
+        RAISE OMEN "state_sum"
+    CEASE DISCERN
+    DISCERN groupIndex DOES NOT EQUAL 24 OR offset DOES NOT EQUAL 0 OR processed DOES NOT EQUAL 32276:
+        RAISE OMEN "missing_case"
+    CEASE DISCERN
+    DISCERN budgetRefusals DOES NOT EQUAL 16282 OR sourceCancels DOES NOT EQUAL 15344 OR hostCancels DOES NOT EQUAL 554 OR successes DOES NOT EQUAL 64 OR zeroRefusals DOES NOT EQUAL 32:
+        RAISE OMEN "aggregate_mismatch"
+    CEASE DISCERN
+    BESTOW "EVIDENCE_AGREEMENT|" + TEXT(processed) + "|" + TEXT(budgetRefusals) + "|" + TEXT(sourceCancels) + "|" + TEXT(hostCancels) + "|" + TEXT(successes) + "|" + TEXT(zeroRefusals)
+CEASE WORK.
+
+WORK MAIN:
+CEASE WORK.
