@@ -1,0 +1,3 @@
+FV1H_PHYSICAL_RECORDS manuscripts=5 records=287 rejected=2583
+FV1H_NUMERIC_ORACLE_PARITY {'C1-R001-budget': 43546, 'host-cancel': 1132, 'C1-R018': 42896, 'ok': 152, 'C1-R001-ceiling': 2, 'C1-R010': 8} 87736
+FV1H_RUNTIME_NEGATIVES {'reverse-selection': 1249, 'omit-mutation-poll': 48669, 'omit-loop-guard': 76669}

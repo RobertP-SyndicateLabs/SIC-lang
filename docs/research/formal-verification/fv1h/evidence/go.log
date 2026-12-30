@@ -1,0 +1,10 @@
+=== RUN   TestFV1hWitness
+    fv1h_test.go:57: FV1H fixture=0 records=39
+    fv1h_test.go:57: FV1H fixture=1 records=39
+    fv1h_test.go:57: FV1H fixture=2 records=62
+    fv1h_test.go:57: FV1H fixture=3 records=62
+    fv1h_test.go:57: FV1H fixture=4 records=85
+    fv1h_test.go:59: FV1H_REAL_CANONICAL_RUNIC_PREFIXES=87736
+--- PASS: TestFV1hWitness (2.53s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.539s

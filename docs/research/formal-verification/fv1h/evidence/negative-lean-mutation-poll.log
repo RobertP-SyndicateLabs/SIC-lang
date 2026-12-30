@@ -1,0 +1,18 @@
+Broken.lean:174:20: error: unsolved goals
+case succ.assign
+cap : Int
+n : Nat
+ih : ∀ (s : Stmt) (f : Frame), recordStmt cap n (compile s) f = sourceStmt cap n s f
+f : Frame
+sp : Span
+p : Param
+e : Expr
+⊢ (bindRun (charge sp) fun x =>
+      bindRun (sourceExpr cap f.fst f.snd e) fun v => bindRun (pureRun ()) fun x => pureRun (some (store f p v))) =
+    bindRun (charge sp) fun x =>
+      bindRun (sourceExpr cap f.fst f.snd e) fun v => bindRun (poll (some sp)) fun x => pureRun (some (store f p v))
+'SIC.FV1h.guard_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SIC.FV1h.statement_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1h.program_correspondence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SIC.FV1h.failed_statement_no_continuation' depends on axioms: [propext]
+'SIC.FV1h.bounded_cutoff_no_continuation' depends on axioms: [propext]

@@ -1,0 +1,8 @@
+=== RUN   TestFV1hWitness
+    fv1h_test.go:57: FV1H fixture=0 records=39
+    fv1h_test.go:57: FV1H fixture=1 records=39
+    fv1h_test.go:43: observed {value: code:C1-R001 cause:execution step limit exceeded source:cov2-witness.sic output: span:{Start:{Offset:172 Line:7 Column:14} End:{Offset:177 Line:7 Column:19}} steps:18 polls:31 calls:0 returned:false} expected {value: code:C1-R001 cause:execution step limit exceeded source:cov2-witness.sic output: span:{Start:{Offset:159 Line:7 Column:1} End:{Offset:279 Line:14 Column:13}} steps:18 polls:29 calls:0 returned:false}
+--- FAIL: TestFV1hWitness (0.41s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.442s
+FAIL
