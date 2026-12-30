@@ -1,0 +1,5 @@
+# Normalize established maintainer aliases for Git's mailmap-aware reports.
+# This does not change any commit object or restore GitHub contribution credit.
+Syndicate Labs <Wespaoletti@gmail.com> Wes <wes@local>
+Syndicate Labs <Wespaoletti@gmail.com> RobertP-SyndicateLabs <YOUR_GITHUB_EMAIL>
+Syndicate Labs <Wespaoletti@gmail.com> RobertP-SyndicateLabs <Wespaoletti@gmail.com>

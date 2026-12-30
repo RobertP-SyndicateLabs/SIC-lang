@@ -1,6 +1,6 @@
 # SIC-Lang research progress and evidence index
 
-**Snapshot: December 26, 2026.** This is a reader-facing index, not a
+**Historical snapshot: December 26, 2026.** For more recent maintained integrations, see [current state](development/CURRENT_STATE.md). This is a reader-facing index, not a
 normative specification, production integration decision, or release.
 
 The stable reference for the integrated canonical Gate H runtime is

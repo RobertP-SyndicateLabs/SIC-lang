@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -70,8 +72,8 @@ func TestRunicWorkSelectionCLIExact(t *testing.T) {
 		{"compute", `WORK "compute" not found`},
 		{"", `WORK "" not found`},
 		{"line\nbreak", `WORK "line\nbreak" not found`},
-		{"MAIN", "R.1 unsupported: WORK signature"},
-		{"Textual", "R.1 unsupported: WORK signature"},
+		{"MAIN", "unsupported: WORK signature"},
+		{"Textual", "unsupported: WORK signature"},
 	} {
 		var out, stderr bytes.Buffer
 		status := runicPreviewCLIContext(context.Background(), []string{path, c.name}, &out, &stderr)
@@ -91,5 +93,86 @@ func TestRunicWorkSelectionCLIExact(t *testing.T) {
 	status := runicPreviewCLIContext(context.Background(), []string{path, "Missing"}, &out, &stderr)
 	if status != 1 || out.Len() != 0 || stderr.String() != "[SIC] Runic preview: "+diagnostic.Error()+"\n" {
 		t.Fatalf("source CHECK precedence: status=%d out=%q err=%q want=%v", status, out.String(), stderr.String(), diagnostic)
+	}
+}
+
+func TestRunicNestedSelectionCLIExact(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "preview.sic")
+	if err := os.WriteFile(path, []byte(previewCLISource), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ name, diagnostic string }{
+		{"MAIN", "unsupported: WORK signature"},
+		{"Missing", "selected WORK not found"},
+	} {
+		out, stderr := new(bytes.Buffer), new(bytes.Buffer)
+		status := runicNestedCLIContext(context.Background(), []string{path, c.name}, out, stderr)
+		if status != 1 || out.Len() != 0 || stderr.String() != "[SIC] Runic nested: "+c.diagnostic+"\n" {
+			t.Fatalf("selection %q: status=%d out=%q err=%q", c.name, status, out.String(), stderr.String())
+		}
+	}
+}
+
+func TestRunicAdmissionLabelRendering(t *testing.T) {
+	for _, c := range []struct{ original, rendered string }{
+		{"R.1 unsupported: instruction INVOKE", "unsupported: instruction INVOKE"},
+		{"R.1 invalid or stale plan", "invalid or stale execution plan"},
+		{"R.1 structural audit: stack shape", "execution plan structural check: stack shape"},
+		{"R.1c source fidelity at operation 4: instruction outside R.1 scope", "source fidelity check at operation 4: instruction outside supported scope"},
+		{"R.3b format: record shape", "execution plan format: record shape"},
+		{"COV.2b: producer cycle", "unsupported: recursive WORK graph"},
+		{"COV.2b: per-work bounds", "admission refused: per-work bounds"},
+		{"WORK \"R.1 unsupported: name\" not found", "WORK \"R.1 unsupported: name\" not found"},
+	} {
+		err := errors.New(c.original)
+		if msg := runicCLIAdmissionMessage(err); msg != c.rendered {
+			t.Fatalf("render %q: got %q want %q", c.original, msg, c.rendered)
+		}
+		if err.Error() != c.original {
+			t.Fatal("original error changed")
+		}
+	}
+	d := &canonical.Diagnostic{Source: "R.1 unsupported: source.sic", Code: canonical.InvalidUTF8, Message: "R.1 unsupported: arbitrary source message"}
+	if msg := runicCLIAdmissionMessage(d); msg != d.Error() {
+		t.Fatalf("structured source diagnostic changed: %q", msg)
+	}
+}
+
+// Source names and messages may look like internal prefixes. Canonical CHECK
+// and invocation diagnostics retain the original byte-for-byte rendering.
+func TestRunicDiagnosticSourceTextPreserved(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, path := range []string{"R.1 unsupported: source.sic", "COV.2b: source.sic"} {
+		for _, c := range []struct {
+			label string
+			run   func(context.Context, []string, io.Writer, io.Writer) int
+		}{
+			{"Runic preview", runicPreviewCLIContext},
+			{"Runic nested", runicNestedCLIContext},
+		} {
+			invalid := previewCLISource + "@"
+			if err := os.WriteFile(path, []byte(invalid), 0600); err != nil {
+				t.Fatal(err)
+			}
+			_, diagnostic := canonical.Check(invalid, path)
+			if diagnostic == nil {
+				t.Fatal("invalid fixture accepted")
+			}
+			var out, stderr bytes.Buffer
+			status := c.run(context.Background(), []string{path, "Compute", "1", "2"}, &out, &stderr)
+			if status != 1 || out.Len() != 0 || stderr.String() != "[SIC] "+c.label+": "+diagnostic.Error()+"\n" {
+				t.Fatalf("CHECK %q: status=%d out=%q err=%q", path, status, out.String(), stderr.String())
+			}
+			source := strings.Replace(previewCLISource, "BESTOW a + b", "BESTOW a / b", 1)
+			if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+				t.Fatal(err)
+			}
+			out.Reset()
+			stderr.Reset()
+			status = c.run(context.Background(), []string{path, "Compute", "1", "0"}, &out, &stderr)
+			if status != 1 || out.Len() != 0 || stderr.String() != "[SIC] "+c.label+": "+path+":7:12: C1-R010: INTEGER division by zero\n" {
+				t.Fatalf("runtime %q: status=%d out=%q err=%q", path, status, out.String(), stderr.String())
+			}
+		}
 	}
 }

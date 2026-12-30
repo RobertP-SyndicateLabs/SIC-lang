@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Check the actual staged tree, never an unstaged repair or local build.
+set -euo pipefail
+umask 077
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+git diff --cached --check
+tree=$(git write-tree)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/sic-precommit.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+echo "SIC staged quality gate: tree=$tree"
+# Read blobs without checkout filters, export-ignore, unstaged attributes,
+# or symlinks that could resolve to files outside the staged snapshot.
+python3 - "$tree" "$tmp/source" <<'PY'
+import os
+import pathlib
+import subprocess
+import sys
+
+tree, destination = sys.argv[1:]
+root = pathlib.Path(destination)
+root.mkdir()
+entries = subprocess.check_output(["git", "ls-tree", "-rz", "--full-tree", tree])
+with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE,
+                      stdout=subprocess.PIPE) as batch:
+    for entry in entries.split(b"\0"):
+        if not entry:
+            continue
+        metadata, raw_path = entry.split(b"\t", 1)
+        mode, kind, oid = metadata.split()
+        if kind != b"blob" or mode not in (b"100644", b"100755"):
+            raise SystemExit("Unsupported staged non-regular file: " + repr(raw_path))
+        components = raw_path.split(b"/")
+        if any(part in (b"", b".", b"..") for part in components):
+            raise SystemExit("Invalid staged path: " + repr(raw_path))
+        path = root.joinpath(*(os.fsdecode(part) for part in components))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        batch.stdin.write(oid + b"\n")
+        batch.stdin.flush()
+        header = batch.stdout.readline().split()
+        if len(header) != 3 or header[:2] != [oid, b"blob"]:
+            raise SystemExit("Could not read staged blob: " + repr(raw_path))
+        n = int(header[2])
+        content = batch.stdout.read(n)
+        if len(content) != n or batch.stdout.read(1) != b"\n":
+            raise SystemExit("Truncated staged blob: " + repr(raw_path))
+        path.write_bytes(content)
+        path.chmod(0o755 if mode == b"100755" else 0o644)
+    batch.stdin.close()
+    if batch.wait():
+        raise SystemExit("git cat-file failed")
+PY
+
+(
+    # Git hooks inherit index/worktree variables. Do not let a Go test or
+    # VCS discovery inside the stage directory use the user's repository.
+    for var in $(git rev-parse --local-env-vars); do unset "$var"; done
+    cd "$tmp/source"
+    export GOENV=off GOTOOLCHAIN=local GOWORK=off GOFLAGS='' GOTELEMETRY=off
+    export GOPROXY=off GOSUMDB=off GOPRIVATE='' GONOPROXY=none GOVCS='*:off'
+    test "$(go env GOOS)" = "$(go env GOHOSTOS)"
+    test "$(go env GOARCH)" = "$(go env GOHOSTARCH)"
+    go version
+    go build -buildvcs=false ./...
+    go build -buildvcs=false -o "$tmp/sic" ./cli
+    go vet ./...
+    go test -count=1 -timeout=20m ./...
+)
+
+if [[ $(git write-tree) != "$tree" ]]; then
+    echo "Staged tree changed during qualification; retry the commit." >&2
+    exit 1
+fi
+echo "SIC_STAGED_QUALITY_PASS tree=$tree"

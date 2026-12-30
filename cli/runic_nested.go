@@ -26,12 +26,14 @@ func runicNestedCLIContext(ctx context.Context, args []string, stdout, stderr io
 	if err == nil {
 		var p *compiler.RunicNested
 		p, err = compiler.PrepareRunicNested(string(source), args[0], args[1])
+		if err != nil {
+			fmt.Fprintln(stderr, "[SIC] Runic nested:", runicCLIAdmissionMessage(err))
+			return runExitStatus(err)
+		}
+		var value string
+		value, err = p.Invoke(ctx, args[2:])
 		if err == nil {
-			var value string
-			value, err = p.Invoke(ctx, args[2:])
-			if err == nil {
-				_, err = fmt.Fprintln(stdout, value)
-			}
+			_, err = fmt.Fprintln(stdout, value)
 		}
 	}
 	if err != nil {

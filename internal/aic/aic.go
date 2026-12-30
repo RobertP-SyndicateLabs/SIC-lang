@@ -16,8 +16,8 @@ import (
 
 const (
 	version     = "sic-aic/1"
-	commit      = "8fd59f3ab436cdb874e1015285748b79fbe56143"
-	tree        = "3f97d4c173b3582fedc967265b7e5c92a42fdb68"
+	commit      = "7eef02657ee0e365241c2276ac2c000e385c02e1"
+	tree        = "d6be21974112275bc87ebf799d82916a0dc68797"
 	sourceLabel = "manuscript"
 	maxRequest  = 6 * 1024 * 1024
 	maxSource   = 4*1024*1024 + 1

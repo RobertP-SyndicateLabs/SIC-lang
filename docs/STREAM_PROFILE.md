@@ -1,6 +1,6 @@
-# Experimental canonical JSONL stream profile (APP.2)
+# Maintained canonical JSONL stream profile (Integration VI)
 
-This isolated candidate adds an **explicit** canonical stream execution
+Integration VI maintains an **explicit** canonical stream execution
 profile. It is not an automatic route, a general file API, a change to the
 canonical grammar, or Runic execution. Ordinary `sic run`, named Runic,
 and nested Runic remain unchanged. The existing canonical expression and
@@ -40,7 +40,7 @@ networking, parallelism, and recovery blocks, including in unused helpers.
 Lifecycle WORKs cannot be invoked by other source WORKs.
 
 Each record is parsed with canonical strict JSON, preserving exact INTEGER,
-TRUTH, TEXT, VOID, CODEX and LITANY. No floating point, exponent syntax,
+BOOLEAN, TEXT, VOID, CODEX and LITANY. No floating point, exponent syntax,
 duplicate decoded names, malformed Unicode, extra JSON value, blank line
 or non-object top level is accepted. Each line requires LF, including the
 last record; CRLF is accepted and trailing JSON whitespace counts against

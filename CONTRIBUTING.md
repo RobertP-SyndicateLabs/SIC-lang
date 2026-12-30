@@ -146,3 +146,42 @@ expected-failure or unresolved cases.
 
 See [Developer Guide](docs/DEVELOPER_GUIDE.md) and
 [Research and Validation](docs/RESEARCH_VALIDATION.md).
+
+## Staged commit quality gate
+
+After staging an intended commit, require a successful build, vet, and full,
+uncached test suite on that exact staged tree. Do not count a repaired working
+tree or a previous test run as evidence for a different staged commit.
+
+Enable the repository-local Git hook (Bash, Python 3, and a locally installed
+native Go toolchain are required; use the CI-pinned Go version):
+
+    git config --local --get core.hooksPath
+    git config --local core.hooksPath .githooks
+
+If the first command reports a different hook path, inspect and reconcile that
+configuration before changing it; do not silently overwrite your own hooks.
+No output means no repository-local override. Also check inherited configuration
+with `git config --show-origin --get core.hooksPath`.
+
+The hook materializes only staged Git blobs in a disposable directory and
+runs `go build ./...`, a CLI build, `go vet ./...`, and
+`go test -count=1 -timeout=20m ./...`. It does not fetch dependencies or
+toolchains, change tracked source, rewrite history, publish commits, or
+run race detection (which is unavailable on some native targets, including
+Android). Fix and stage any failing change, then retry the commit. A successful
+run emits `SIC_STAGED_QUALITY_PASS` and its exact Git tree ID.
+
+Local hooks are explicitly enabled per clone and can be bypassed by Git;
+they are a development guard, not a security boundary. The existing H7/H68
+GitHub Actions qualification, including Linux race testing and independent
+review before integration, remains the authority for maintained changes.
+
+Before the first commit in a new clone, inspect your effective author email:
+
+    git config --show-origin --get user.email
+
+If necessary, set `git config --local user.email` to an email verified by
+your GitHub account (or its GitHub-provided no-reply address). This affects
+future commits; it does not change historical commit IDs or contributor
+attribution retroactively.

@@ -61,10 +61,26 @@ if p.returncode in (0, 1):
 print(p.returncode, result)
 ```
 
-The baseline fields pin the qualified language/runtime source snapshot
-before the additive adapter, not a self-referential commit of the binary
-or its eventual merge. The manifest hash binds the exact capability
-object. Changes to qualified authority content or the AIC manifest require
+The baseline fields identify the qualified source snapshot used to bind
+the capability manifest, not a self-referential commit of the binary or
+its eventual merge. A snapshot can be a reproducible local Git commit
+rather than a remotely published commit. The manifest hash binds the
+exact capability object.
+
+For example, the original Integration VII AIC.1c binding identified
+commit `8fd59f3ab436cdb874e1015285748b79fbe56143` and tree
+`3f97d4c173b3582fedc967265b7e5c92a42fdb68`. This was the APP.3/COV.3b
+runtime-only union, constructed with deterministic synthetic metadata
+and the Integration VI parent, before adding the AIC adapter. It was
+not published as a GitHub commit. The pinned [qualification report](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/d3e0f189a1024f0bd3477c704fbc11c114c96cf1/tools/integration-vii/combined/REPORT.md)
+and [structured reconstruction script](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/d3e0f189a1024f0bd3477c704fbc11c114c96cf1/tools/integration-vii/combined/reconcile.py)
+record the exact identity and construction procedure. Auditors can
+reconstruct that historical snapshot from the pinned research checkout
+and its authenticated inputs; clients do not need to fetch that commit
+object. Later requalification may bind a different reviewed snapshot,
+so use the current executable's emitted baseline and manifest values.
+
+Changes to qualified authority content or the AIC manifest require
 requalification, and clients must rediscover capabilities rather than use
 stale commitments. Repository tests check the embedded manifest's source
 fingerprints; the process itself does not read the repository on requests.
