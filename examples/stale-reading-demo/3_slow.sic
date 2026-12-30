@@ -1,0 +1,18 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL slow_start.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK MAIN:
+    SIGIL free BE OBSERVE "memory.available"
+    SAY: "free memory (kB): " + TEXT(free)
+
+    AWAIT 6 SECONDS
+
+    DISCERN free > 300000:
+        SAY: "STARTING BIG JOB"
+    OTHERWISE:
+        SAY: "NOT ENOUGH MEMORY"
+    CEASE DISCERN
+CEASE WORK.
