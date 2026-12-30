@@ -116,6 +116,10 @@ func q36Cases(t *testing.T) []q36Case {
 		{"litany inscription", q36Unary(canonical.JSONInscriptionExpression, "", ""), litany, z, ""},
 		{"codex extraction", q36Extract("INTEGER"), s("value"), codex, ""},
 		{"litany extraction", q36Extract("INTEGER"), i(0), litany, ""},
+		{"collection count", q36Unary(canonical.CollectionCountExpression, "", ""), codex, z, ""},
+		{"collection keys", q36Unary(canonical.CollectionKeysExpression, "", ""), codex, z, ""},
+		{"collection merge", &canonical.Expression{Kind: canonical.CollectionMergeExpression, Left: q36Ref("a"), Right: q36Ref("b")}, codex, codex, ""},
+
 		{"integer ceiling", q36Binary(canonical.OpMultiply), valueFromInteger(largest), i(2), "C1-R001"},
 		{"zero divisor", q36Binary(canonical.OpDivide), i(7), i(0), "C1-R010"},
 		{"zero remainder divisor", q36Binary(canonical.OpRemainder), i(7), i(0), "C1-R010"},

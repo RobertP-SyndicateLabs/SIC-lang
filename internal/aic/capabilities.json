@@ -1,0 +1,452 @@
+{
+  "schema_version": "sic-aic/1",
+  "research_status": "local_read_only_interface",
+  "baseline_commit": "8fd59f3ab436cdb874e1015285748b79fbe56143",
+  "baseline_tree": "3f97d4c173b3582fedc967265b7e5c92a42fdb68",
+  "diagnostic_registry": {
+    "path": "docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json",
+    "sha256": "8a70dea862a98b9ab578a3e0a21b71748b5ff4b26a7ca673c13052347de3f5f1",
+    "status": "reviewed_candidate_existing_semantics",
+    "source_registry_sha256": "0c7192581446f0667bfe0fcf23441e0f42a2e8a6160bc7de2883415840aa9351",
+    "source_fingerprint_count": 30,
+    "identity_count": 53
+  },
+  "operations": {
+    "capabilities": {
+      "implemented": true,
+      "transport": "one JSON object on stdout, no request"
+    },
+    "check": {
+      "implemented": true,
+      "transport": "one JSON object on stdin, EOF required",
+      "implementation": "canonical.Check(source, fixed synthetic name)",
+      "equivalent_static_entry": "sic analyze --canonical <file.sic>",
+      "required_fields": {
+        "schema_version": "sic-aic/1",
+        "operation": "check",
+        "baseline_commit": "exact pinned commit",
+        "baseline_tree": "exact pinned tree",
+        "manifest_sha256": "lowercase SHA256 of exact capabilities stdout bytes",
+        "source_sha256": "lowercase SHA256 of exact decoded source bytes",
+        "source_b64": "RFC4648 canonical padded standard base64; no whitespace"
+      },
+      "scope": "complete canonical manuscript; first diagnostic only; no execution",
+      "success_meaning": "static CHECK passed; not an execution admission, mathematical proof, safety or authorization certificate"
+    },
+    "run": {
+      "implemented": false
+    },
+    "runic": {
+      "implemented": false
+    },
+    "deploy": {
+      "implemented": false
+    },
+    "translate": {
+      "implemented": false
+    },
+    "format": {
+      "implemented": false
+    },
+    "runic-nested": {
+      "implemented": false
+    },
+    "stream": {
+      "implemented": false
+    }
+  },
+  "limits": {
+    "request_bytes": 6291456,
+    "source_bytes": 4194305,
+    "response_bytes": 65536,
+    "request_fields": 7,
+    "transport": "one bounded ASCII JSON object, exact case, no duplicate or unknown keys; string values only",
+    "service_model": "one local subprocess per request; caller supplies OS-level timeout/memory isolation; no server"
+  },
+  "source_span": {
+    "byte_offset_base": 0,
+    "line_base": 1,
+    "column_base": 1,
+    "column_unit": "Unicode code point",
+    "end": "exclusive",
+    "source_label": "manuscript",
+    "implementation": "exact canonical Diagnostic.Span; no reinterpretation"
+  },
+  "statuses": {
+    "check_passed": 0,
+    "check_refused": 1,
+    "request_error": 2,
+    "unsupported_request": 3,
+    "tool_error": 4
+  },
+  "check_diagnostics": [
+    {
+      "code": "C1-L001",
+      "phase": "lexical",
+      "meaning": "Invalid UTF-8 source encoding"
+    },
+    {
+      "code": "C1-L002",
+      "phase": "lexical",
+      "meaning": "Embedded NUL in source"
+    },
+    {
+      "code": "C1-L003",
+      "phase": "lexical",
+      "meaning": "Illegal lexical character"
+    },
+    {
+      "code": "C1-L004",
+      "phase": "lexical",
+      "meaning": "Unterminated TEXT literal"
+    },
+    {
+      "code": "C1-L005",
+      "phase": "lexical",
+      "meaning": "Invalid TEXT escape"
+    },
+    {
+      "code": "C1-L006",
+      "phase": "lexical",
+      "meaning": "Invalid source newline representation"
+    },
+    {
+      "code": "C1-L007",
+      "phase": "lexical",
+      "meaning": "Disallowed source control character"
+    },
+    {
+      "code": "C1-P001",
+      "phase": "structural",
+      "meaning": "Unexpected token in structural context"
+    },
+    {
+      "code": "C1-P002",
+      "phase": "structural",
+      "meaning": "Required token absent or mismatched"
+    },
+    {
+      "code": "C1-P003",
+      "phase": "structural",
+      "meaning": "Invalid manuscript header"
+    },
+    {
+      "code": "C1-P004",
+      "phase": "structural",
+      "meaning": "Invalid passage closure"
+    },
+    {
+      "code": "C1-P005",
+      "phase": "structural",
+      "meaning": "Invalid structural boundary"
+    },
+    {
+      "code": "C1-P006",
+      "phase": "structural",
+      "meaning": "Invalid expression structure"
+    },
+    {
+      "code": "C1-P007",
+      "phase": "structural",
+      "meaning": "Parser source, token or structural resource limit"
+    },
+    {
+      "code": "C1-S001",
+      "phase": "semantic",
+      "meaning": "Invalid entry point declaration or invocation"
+    },
+    {
+      "code": "C1-S002",
+      "phase": "semantic",
+      "meaning": "Duplicate WORK declaration"
+    },
+    {
+      "code": "C1-S003",
+      "phase": "semantic",
+      "meaning": "Duplicate or conflicting binding declaration"
+    },
+    {
+      "code": "C1-S004",
+      "phase": "semantic",
+      "meaning": "Unbound or inaccessible SIGIL reference"
+    },
+    {
+      "code": "C1-S005",
+      "phase": "semantic",
+      "meaning": "Semantic domain or type mismatch"
+    },
+    {
+      "code": "C1-S006",
+      "phase": "semantic",
+      "meaning": "Unknown WORK"
+    },
+    {
+      "code": "C1-S007",
+      "phase": "semantic",
+      "meaning": "Invalid invocation arity"
+    },
+    {
+      "code": "C1-S008",
+      "phase": "semantic",
+      "meaning": "Invalid return declaration or operation"
+    },
+    {
+      "code": "C1-S009",
+      "phase": "semantic",
+      "meaning": "Required return not established"
+    },
+    {
+      "code": "C1-S010",
+      "phase": "semantic",
+      "meaning": "Invalid result capture"
+    },
+    {
+      "code": "C1-S011",
+      "phase": "semantic",
+      "meaning": "Semantic validation resource limit"
+    },
+    {
+      "code": "C1-S012",
+      "phase": "semantic",
+      "meaning": "Invalid or unsupported semantic node"
+    },
+    {
+      "code": "C1-S013",
+      "phase": "semantic",
+      "meaning": "Invalid lifetime declaration or placement"
+    },
+    {
+      "code": "C1-S014",
+      "phase": "semantic",
+      "meaning": "Invalid seal declaration or application"
+    },
+    {
+      "code": "C1-S015",
+      "phase": "semantic",
+      "meaning": "Invalid ownership operation or placement"
+    },
+    {
+      "code": "C1-S016",
+      "phase": "semantic",
+      "meaning": "Invalid ALTAR declaration or operation"
+    },
+    {
+      "code": "C1-S017",
+      "phase": "semantic",
+      "meaning": "Invalid observation identity or expression"
+    }
+  ],
+  "language_capability_boundary": {
+    "source_dialect": "Canonical SIC, complete LANGUAGE \"SIC 1.0\". GRAMMAR CANONICAL. manuscripts",
+    "authorities": [
+      "canonical/grammar.ebnf",
+      "canonical/SEMANTIC_CONTRACT.md",
+      "canonical/validate.go",
+      "docs/language-design/SEMANTIC_CONTRACT.md",
+      "docs/RUNIC_PREVIEW.md",
+      "docs/STREAM_PROFILE.md",
+      "docs/COLLECTION_PROFILE.md"
+    ],
+    "integer": "canonical exact INTEGER has existing 65536-bit ceiling; no representation conversion in CHECK",
+    "fractions": "Integration III admits explicit TEXT(FRACTION): normalized signed numerator/positive denominator with slash, including zero 0/1 and whole /1; no implicit conversion, typed JSON FRACTION, or automatic decimal approximation. CHECK admits syntax/types only and does not realize fractions or certify protection/refusal.",
+    "governance": "canonical semantics and execution obligations remain authoritative; CHECK is static only",
+    "runic_maintained_preview": "separate opt-in named ordinary INTEGER WORK route, unsealed and noncontextual; supports ordinary nonprotected/non-ephemeral INTEGER locals, mutation, add/subtract/multiply/negation, INTEGER quotient/remainder (quotient truncates toward zero; remainder follows dividend sign; zero divisor refused at runtime), comparisons, branches, REPEAT WHILE, BESTOW. Not available through AIC.",
+    "runic_preview_exclusions": [
+      "nested WORK invocation",
+      "FRACTION, TEXT and non-INTEGER values",
+      "protected or EPHEMERAL bindings",
+      "sealed/context-acquiring WORKs",
+      "compound logical expressions",
+      "other effects, observation, parallelism, external interaction",
+      "COUNT, KEYS, MERGE or other collection operations"
+    ],
+    "runic_admission": "not assessed by AIC; CHECK success says nothing about selected Runic WORK eligibility",
+    "experimental_candidates": "not claimed as maintained capability",
+    "cross_language_translation": "not offered",
+    "not_exhaustive": "query actual CHECK and consult pinned grammar and semantics; no invented feature prediction",
+    "runic_preview_limits": "Selected WORK: at most 512 slots, 4096 admitted operation records, existing canonical per-invocation step and depth limits, 65536-bit integer ceiling. Complete manuscript must CHECK, but unsupported operations within the selected WORK are refused before execution; no fallback. Named invocation does not execute MAIN or reproduce caller governance.",
+    "authority_sha256": {
+      "canonical/SEMANTIC_CONTRACT.md": "4a5f095cce97fcd21600e7762e110ac0ad715af5248c134e21af22a8aa12e92a",
+      "canonical/ast.go": "b91fc12e0c64c74e3505afbe25f66d8daaa9f208c38783d10455620ffbc7a8e5",
+      "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+      "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+      "canonical/expression.go": "d6d334c5e3893aad41829c06e0f134f26264a1830b61dc44b142eec7d5e77f59",
+      "canonical/grammar.ebnf": "7a3ddccde7e780c2e9556fd2f1a6c37ba9a66e8679a037017dddaabff9cf62fd",
+      "canonical/guard_plan.go": "2b81e570f614a634c2dc3a0224225086621e4b387a7be3b525322c59f30a6670",
+      "canonical/lexer.go": "dec0c806545eb66f4c0770ba30eaf0427b6c18001b095436f384ce5276f22ae3",
+      "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+      "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
+      "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+      "canonical/parser.go": "184a0b16230da11ff15b03458c2d970b8f9c5051dd8ba7b27913c64e15a47ac0",
+      "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+      "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+      "canonical/validate.go": "9a8f53644953bdc1c2e53595254a9ed0f79b5bbe6265b1988d6c3c8ed6d6dc9b",
+      "cli/canonical_inspection.go": "96e3d8b5fb8eb1dd0bc4c9ffc0242d9a4cbfc607ed44ff07ef8f5f436e8be2ac",
+      "cli/main.go": "e0746b44392fcbf32b5da7de4ddda1c0438a21e1f7e51df267db1dd3d8b58a60",
+      "cli/runic_nested.go": "1f026335cee147b8a0b7eab5831b7380e3f771b33b7d5c30b37d8eff6eaca145",
+      "cli/runic_preview.go": "a736f7fd1551c2f98c3d4433657291503e4f786d4a5d622e8263c2b904a1404a",
+      "cli/stream.go": "5d8bba12dc7768a21377ffab4ec87c545f744c715e644dfdefe0d883aab7c07d",
+      "compiler/binding_lifetime.go": "e292d5e1b22063423e30d061242bdb021aea00ba916c723562f225d898b8016d",
+      "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+      "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+      "compiler/canonical_bridge.go": "57aa4f94ffaee29f7df1ff1231eb509827a4cb8f6a82032fce6fbe72fe23a135",
+      "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+      "compiler/canonical_cli_lifetime.go": "347089b2cf3db9cd8f9bc122d0b97d97b7b7d557e152efb244f81b5653e5713c",
+      "compiler/canonical_consequence_admission.go": "739f357ea65ae0bef08b16854221a71a25abb0af84f12dabe32fa87bac85eeec",
+      "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
+      "compiler/canonical_control_admission.go": "432677f720dc58273b863e7a1c9a0cad9ca01ce430378f34507081906bd8f578",
+      "compiler/canonical_coordination.go": "4fed5156480073111b8c1106107d456119651ebbd7dce0f7b8d5128f17d3a74e",
+      "compiler/canonical_effect_plan.go": "aeb05c513194f7fbdabdf34a96b8ad5581c1154b97cf3812adab05e12243cd50",
+      "compiler/canonical_expression_bounds.go": "c076e52c1fbffa81da7bb1502178572f03b63743efb0840b33f123550413de48",
+      "compiler/canonical_fraction.go": "1c91b59772aba924415f77425200f8f9afbc8830772b10523f255e7f27957f4a",
+      "compiler/canonical_invocation_frame.go": "6b34afd9870d9d84f5df28cffef7d7a3a6dc349e1aa4a4a51cd02bf241086357",
+      "compiler/canonical_loop_frame.go": "d64df55d5989e31549c1082b717d50cfaac704964f45719d3bb5f982f8d5e39d",
+      "compiler/canonical_network.go": "525899467854fe70082ea1a0ec249170c0c5010187fa5bbc16ba5ecdc50153dc",
+      "compiler/canonical_observation.go": "75c819d5829fd130cfe79e49143842723f44d3d09102d2636f6f0ce7001268d3",
+      "compiler/canonical_observation_control.go": "a72ec1b756971955fe779bc9986c6c0b598e5deff11a05cafbbcf974b48c88d0",
+      "compiler/canonical_prepared_guard.go": "40ac318309b5f0c2075b270673bfccf52fbd0bae191670fbd09cc2e6cb7495c8",
+      "compiler/canonical_private_iteration.go": "d14e90589b2468312e93575dc88a1381b6be45ea8f70986c6ebe6038dbc4c2e0",
+      "compiler/canonical_protected_effects.go": "4049778d3d63701f25ca96447a0f68daa6b7e1d4fe6cb04b2a00cb0e79ae65fd",
+      "compiler/canonical_stream.go": "8c8b60a60c5f63e049f00e4f21a5488fec748e1c4720972736de7a4b157aade4",
+      "compiler/computational_metadata.go": "c383e5916057597c21e8540b9981f666cd86610a1aaf2b2a6f0fb1206f04287d",
+      "compiler/computed_mutation.go": "e2eb79f2f5691a8a7ef884a73931bf5649e09db4d539cd3aa5f987143a2abd12",
+      "compiler/consequence.go": "aadde18ab437462dc59d602668097c02b311124d31451fb2d00b5ba20921c218",
+      "compiler/coordination.go": "172c9cd722395f94c1b5344678ecfb736199c936db9c13739d975ef97e7c95b3",
+      "compiler/cov2b_records.go": "45a6705fc926902524b9982cae00873b52f87942d0f9e8b767226c45a4fa9d12",
+      "compiler/cov2b_source.go": "5fafc1ce04fe76d7288f16848f247213bfadd141460eacbbe78abf8cc2fb3253",
+      "compiler/cov2c_evaluator.go": "6b809f0464b3dd66afe2753efbec3d4f9ecfedd0b720fee15758ca1368cbaeea",
+      "compiler/diagnostic_observation.go": "c1203cef95cbc9d857ba17b4562581efbcf3e636de4279359f8873323e5e7954",
+      "compiler/execution_lifetime.go": "e84756284575b347602f303614bd1ddb2d8a967c43ced6c864044b843b7ac2c7",
+      "compiler/fraction.go": "49c6d7d5266a70e26e6b0b186c0282d107d4d388dc717591b19296a8b2c5f742",
+      "compiler/fraction_compare.go": "772d9e1ba50e1e7b7f75347ca591c87ee8ce616230b03e296a4033398c026460",
+      "compiler/historical_control_admission.go": "a9d4a736c75117c129d2101bb91faf306f85b1f574a05ba558fe96d3c9569794",
+      "compiler/historical_return_disposition.go": "b1ba8b3c0d0b989a5ee0fc6f37927279de24a168395798f6ec200dc27a84aef9",
+      "compiler/integer.go": "5ef491df3ab53e06f6facbaa08b164746bc46afc8d640eb4a0d2bb05ea5c8ff9",
+      "compiler/integer_wide_add.go": "65322f0266023c61cf82ab52171d37c28d564f820b07b91fba288abe60019fee",
+      "compiler/json_governance.go": "73f81f7a260e42dc9dcb890f479335b1b8bdad75e313ca7099f2489b50064325",
+      "compiler/json_scalar_validation.go": "10a281ef856055acbb565a9a89de5512675f7bc03a278e6bd49a1e27b106bc9c",
+      "compiler/lexer.go": "e9d028e195ea2f8208ef5bfe06bbd0354515a744d680fdf0099ec2d3ddd1010b",
+      "compiler/manuscript_admission.go": "67b9069b661275512331a1cbc26586d85b9474242438e9ef168d221b3971b5f8",
+      "compiler/network_admission.go": "8cbead2c4d434977dc3739e5b5b0c61739561e7f57d99aea3bde56f2eb9a0910",
+      "compiler/network_boundary.go": "a8106df8b83b70776e88d9c17d17e71943d4e97ae6b0cd747c692dea0faea2f9",
+      "compiler/network_lifetime.go": "4c16b478aba30b5ed06521230e5233b42c83fed2968f4778bae3a11866137fc7",
+      "compiler/network_response_delivery.go": "cd588961824845f5f57eb75672cd2edc8909f0b44395da9dc6435c9664767b0b",
+      "compiler/network_response_eligibility.go": "528260204fba36e840ce28902ef5b81f620d93907bd73304ae2b71916cc34c50",
+      "compiler/network_routes.go": "4915ac6303e994c32b2869949222d0003865fd7c52a31cee963a09297c2e6c74",
+      "compiler/network_service.go": "7fac32013c9b8d0bc5411d7dea5cc46b89b6ab965aae4c0b0e603eb856698560",
+      "compiler/observation.go": "97c7b71f305fab04480a983bbbcce5f2110a1438864e1a882121769fac730932",
+      "compiler/observation_availability.go": "7eaf1a65df7b5107ae870697ba15ec975c30a4e2366e824a1b8996ff870d05a0",
+      "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+      "compiler/observation_consequence.go": "6fa7ee716aa2ef7d1454eacd3f8c7278fe1755c203e36cfb22c73466549fcb64",
+      "compiler/observation_dependencies.go": "58d22414d348e3c6a9734db4af29e63f295c110e9dc6be979324883036033410",
+      "compiler/observation_external_publication.go": "ad74f40f98f49622c5c445cae6c63513245052d14ac0296baab958c49e7ae4d8",
+      "compiler/observation_generation.go": "dae9a30995edfd410f81ecbe63d1181b32e59f881d89ad9f23b44b3513c89988",
+      "compiler/observation_generation_acquisition.go": "d8a7c303e8dd40c6885b9ba612a0503575ab849767fc6b47d5dae4565c54594b",
+      "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+      "compiler/observation_publication_comparison.go": "1cce8667f203c1bed04a7d3cd54334d084b9d9e98fef0be4df396045801b8ddf",
+      "compiler/observation_reachability.go": "3e2f11fb6a43fc924a25a5aee7c3cf0fb0c882fca58b3dc4a94d0dd62181d3ed",
+      "compiler/observation_reachability_equivalence.go": "c056f3b1bb0d30064254d5130535925ce6d1e223b94355136473802e07db20d0",
+      "compiler/observation_resource_consequence.go": "fa807099c60dec1bd1d0da8f38e68d308dd979e02e4b3f0ede9f43f453edecba",
+      "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+      "compiler/owned_work_execution.go": "da74aefa9e650648ba04c89b6a8401a79ae06bdd28e33e34c0b81fd61e00b654",
+      "compiler/ownership.go": "646a98f99493f3dd4a7c194a0877ed8c733b23ede6b997802d8b773c7ddef80d",
+      "compiler/parser.go": "ce7884387910efa493f8048da350308c8e26e5408cc4143e8324d32d61b0ff94",
+      "compiler/queued_publication.go": "d7550e1c12ca7ea41c2ddad6ea60fa64098a52d5d1348a697c30f7a93237ff9c",
+      "compiler/runic_nested.go": "99bcbbba00c6e9236d11915a7190a991240a999c6523eee23838286f10a5c993",
+      "compiler/runic_preview.go": "ec0ffc1612530d226a893eca04fb689d28c4f9c33d64c979bb02be8449c7ca83",
+      "compiler/runic_preview_codec.go": "5f3479ec1aed2ac3bc2edfb8b1c53edb061b6da376756b2d571806821fa8071b",
+      "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095",
+      "compiler/runic_preview_fidelity.go": "2f41254f9aa3b8cd081f00a9945072495da7a44516782c99026fc96199e53971",
+      "compiler/runic_preview_lowering.go": "d74003ca8bbd7aae80cc29f5dfb6dbe2ff95cf5b0c317c03fc233db4266cd43f",
+      "compiler/runic_preview_structural.go": "20751c73e19ab75b8f98fc6ed08be05597d47a6a0c52e310bab2254a991da94e",
+      "compiler/runtime.go": "8ac74d2786c2d3f6caecc05390885d54486267597235b9febc49d878f81a155e",
+      "compiler/storage.go": "29ab9234c26b90fb015ae1e52e14ba0241b4e3988b462bc93c38d3087320fa4b",
+      "compiler/storage_compact.go": "7ccda0862ac04bca264c02dcbf418e0420c9dfd8f9c0dc60c509f6026fc8d91b",
+      "compiler/structured_collection.go": "cf9712bd7f8bfad7e27a211c824c7297ad569d856f5cf9c5768f1a91044d29a7",
+      "compiler/structured_json.go": "73f9dc3b3a3e072c3492d2dac433431959491dfa0ac52103671bce26bf469d1b",
+      "compiler/structured_json_inscription.go": "e68b2b0d428214c086cf137283ffb36dee11eba1e7cd77a22d56973d93695293",
+      "compiler/structured_json_integer_array.go": "0c8655a4c0598b4a8355b09e58a56c5077541c48322c846a3e061b699ffa01f3",
+      "compiler/structured_value.go": "20b8d47e8630cfd56314b870091246685f38c3a77574ffcfb160c545da0dd1a5",
+      "compiler/temporal_duration.go": "30765817c6db8e1428369c9132da458ae08fa68c162e4bdaf79ac8592103665a",
+      "compiler/text_operations.go": "dd7167f2acea0c993ba321d6f88ddc89f1867b4cf4005422d6d2bde9c787ff31",
+      "compiler/tokens.go": "d878ddd6ff1c40f78e871d5b30be78621fcb60f3f8240ed4b1255e0ceddd0faa",
+      "compiler/value.go": "3a863b20eabd01bab6f19b2e96051c5f9ab3d28b0d3e274ea732c9c118582b6d",
+      "docs/COLLECTION_PROFILE.md": "bb90447f6834fb6b7e5abb808c875038a2cf8f32cf4835d4a5e3f2c79f1c5a66",
+      "docs/RUNIC_PREVIEW.md": "1ca737c60ac6188c52642cec33d993753799e201b42149653e5ddaa5205c51c5",
+      "docs/STREAM_PROFILE.md": "1545dff2c3264d1aa70cd90d52804b319cd7475056e014290f3ccb06d1e1f78d",
+      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "0c7192581446f0667bfe0fcf23441e0f42a2e8a6160bc7de2883415840aa9351",
+      "docs/language-design/H62_DOMAIN_CONTRACT.json": "677a9f4eee76f0de8b0246f0cc975f2ef1aa6ccfa9a85d3db5b896bceea558ed",
+      "docs/language-design/H62_DOMAIN_CONTRACT.md": "9587b1ac34601d99077eaaa9d72b817d72304cdf6cb66d4c81cb2a3fd92befae",
+      "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170"
+    },
+    "authority_note": "The precise runtime and CLI sources, grammar, semantic contracts and qualified runtime-only Integration VII union snapshot govern supported boundaries. Historical isolated-candidate labels in H62/STREAM_PROFILE and README do not override the exact combined snapshot. Runtime eligibility is independent of static CHECK.",
+    "runic_nested_preview": "Explicit sic runic-nested named ordinary INTEGER WORK; acyclic reachable calls and ordinary return captures, exact add/subtract/multiply/negation/quotient/remainder (truncation toward zero, dividend-signed remainder, zero-divisor refusal), comparisons, branches and loops. Transient compound guards combine BOOLEAN literals and admitted INTEGER comparisons using AND, OR and NOT: short-circuit skips RHS execution/charges, but both operands undergo static CHECK and independent source/flow admission. Reached operands retain source diagnostics, numerical ceiling and cancellation/budget ordering. Complete manuscript CHECK required; MAIN is not executed by named selection; no automatic fallback.",
+    "runic_nested_exclusions": [
+      "recursion/cyclic WORK graph",
+      "protected or EPHEMERAL bindings",
+      "sealed/context-acquiring WORKs",
+      "FRACTION, TEXT and non-INTEGER data values; no Boolean bindings, arguments, returns or equality",
+      "COUNT, KEYS, MERGE or other collection operations",
+      "other effects, observation, parallelism, external interaction"
+    ],
+    "runic_nested_limits": {
+      "works": 128,
+      "slots_per_work": 512,
+      "records_per_work": 4096,
+      "aggregate_slots": 8192,
+      "aggregate_records": 16384,
+      "integer_magnitude_bits": 65536
+    },
+    "stream_profile": {
+      "command": "sic stream <manuscript.sic> [input.jsonl]",
+      "input": "caller-selected regular file or stdin, bounded LF-terminated strict JSONL records with CODEX object top level; CRLF allowed; exact INTEGER, BOOLEAN (JSON true/false), TEXT, VOID, CODEX and LITANY; no floats, exponents, duplicate keys or malformed Unicode",
+      "lifecycle": "empty MAIN; Begin MUST YIELD CODEX, Accumulate(state CODEX, record CODEX) MUST YIELD CODEX, Conclude(state CODEX) MUST YIELD TEXT; no nested calls of lifecycle WORKs; whole manuscript checked and admitted before reading input; private native owned state, one final publication at successful EOF only",
+      "exclusions": [
+        "general filesystem API",
+        "network access",
+        "arbitrary effects",
+        "direct output",
+        "protected/context/lifetime/authority metadata",
+        "observation",
+        "parallelism",
+        "recovery",
+        "compression/decompression",
+        "externally supplied or persisted state"
+      ],
+      "limits": {
+        "source_bytes": 1048576,
+        "record_bytes_excluding_lf": 16384,
+        "total_input_bytes": 67108864,
+        "records": 65536,
+        "logical_charges_per_lifecycle_invocation": 4096,
+        "total_logical_charges": 67108864,
+        "state_payload_bytes": 32768,
+        "state_nodes": 2048,
+        "final_text_bytes": 4096
+      },
+      "admission": "not assessed by AIC; CHECK pass does not certify stream eligibility, input records, execution or publication"
+    },
+    "ordinary_collection_expressions": {
+      "scope": "Canonical ordinary CODEX/LITANY immutable expressions; contextual vocabulary, no new global reserved words. Admitted by explicit stream profile in its otherwise ordinary effect-free scope; both Runic routes exclude these expressions.",
+      "COUNT": "Immediate CODEX field or LITANY item cardinality as INTEGER; no recursive traversal.",
+      "KEYS": "CODEX to LITANY of exact TEXT keys in ordinal UTF-8 order.",
+      "MERGE": "Immutable shallow CODEX union; right same-key value replaces the whole left member, no recursive or in-place merge. Fresh owning slices, immutable nested members may be shared.",
+      "governance": "Existing logical expression accounting, resource ceilings, lifetime and observation dependency checks; potential protected operands rejected before payload evaluation. KEYS/MERGE check lifetime for every component. No new I/O authority or generic sort/list mutation."
+    }
+  },
+  "privacy_and_authority": "Only caller-submitted source bytes, not paths, accepted. No files/network/environment reads initiated by requests, no scripts, execution, model instructions, permissions or dispatch. Exact diagnostic messages are data, not guidance. Source-derived metadata including digest should be handled as private if needed.",
+  "schemas": {
+    "check_request": "docs/aic/schemas/check-request.schema.json",
+    "check_response": "docs/aic/schemas/check-response.schema.json",
+    "semantic_constraints": "JSON Schema describes serialized shape; duplicate exact keys, raw byte limits, hash matching and canonical base64 restrictions are enforced by actual process before CHECK."
+  },
+  "diagnostic_privacy": "Exact canonical Diagnostic.Message is retained without redaction; current audited message construction does not include arbitrary source lexemes, literals or file names. Tested sentinels do not leak. Diagnostic code, location, work count, classification and source digest still reveal source-derived information. Do not send sensitive manuscripts to untrusted hosts/models.",
+  "research_revision": "AIC.1c Integration VII exact union",
+  "qualification_identity": "The baseline fields identify the qualified language/runtime source snapshot before this additive adapter. They are not a claimed self-referential binary or repository commit identity; the manifest hash binds this exact capability object. Repository qualification checks the current authority file hashes. Rediscover after any revision.",
+  "cli": {
+    "capabilities": "sic aic capabilities",
+    "check": "sic aic check",
+    "default_execution_changed": false
+  },
+  "operation_scope": "Operations in this object refer exclusively to the sic aic command, not to separate supported runtime commands. Runtime capabilities are described below."
+}

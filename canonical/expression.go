@@ -286,6 +286,25 @@ func (p *structuralParser) prefix(
 		}
 	}
 
+	// Collection operators are contextual and bind as tightly as EXTRACT.
+	// Compound operands require parentheses, as with other structured prefixes.
+	if p.structuredPrefixStart("COUNT", false) || p.structuredPrefixStart("KEYS", false) {
+		op := p.take()
+		kind := CollectionCountExpression
+		if strings.EqualFold(op.Value, "KEYS") {
+			kind = CollectionKeysExpression
+		}
+		right := p.expression(7)
+		return &Expression{Kind: kind, Right: right, Span: p.span(op.Span.Start)}
+	}
+	if p.structuredPrefixStart("MERGE", false) {
+		start := p.take().Span.Start
+		left := p.expression(7)
+		p.expectWord("WITH")
+		right := p.expression(7)
+		return &Expression{Kind: CollectionMergeExpression, Left: left, Right: right, Span: p.span(start)}
+	}
+
 	// EXTRACT selects a constituent without modifying its source.
 	if p.structuredPrefixStart("EXTRACT", true) {
 		start := p.take().Span.Start

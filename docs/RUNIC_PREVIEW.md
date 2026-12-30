@@ -133,8 +133,14 @@ named calls and return capture. Integration V extends the nested route to
 exact signed INTEGER quotient and remainder: division truncates toward zero,
 the remainder follows the dividend's sign, and a zero divisor refuses with
 `C1-R010` and no result. Intermediate values remain subject to the numerical
-ceiling. Recursion, protected and ephemeral values, sealed/contextual WORKs,
-non-INTEGER values and effects remain excluded; unsupported inputs refuse
+ceiling. Ordinary guard expressions may combine INTEGER comparisons and
+BOOLEAN literals with AND, OR and NOT. AND evaluates the right operand only
+when the left is true; OR evaluates it only when the left is false. Skipped
+operands are statically checked and included in the verified plan, but do
+not execute or incur expression charges. BOOLEAN results are transient
+guard values, not stored, passed or returned values. Recursion, protected
+and ephemeral values, sealed/contextual WORKs, non-INTEGER bindings,
+non-INTEGER comparisons (including BOOLEAN equality) and effects remain excluded; unsupported inputs refuse
 without automatic fallback.
 
 ```sh
@@ -146,6 +152,15 @@ without automatic fallback.
 # -19
 ./sic runic-nested examples/runic_nested_arithmetic_demo.sic Parent 7 0
 # Refused: C1-R010 INTEGER division by zero (no stdout).
+```
+
+```sh
+./sic run examples/runic_nested_guard_demo.sic
+# 8
+./sic runic-nested examples/runic_nested_guard_demo.sic Parent 12 4
+# 8
+./sic runic-nested examples/runic_nested_guard_demo.sic Parent 12 0
+# 0 (the zero-divisor expression is not evaluated)
 ```
 
 Parent calls Child and Residue separately and returns the illustrative

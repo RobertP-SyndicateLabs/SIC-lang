@@ -43,14 +43,14 @@ func canonicalProtectedDependency(
 		canonical.TextOperationExpression,
 		canonical.JSONRefinementExpression,
 		canonical.JSONInterpretationExpression,
-		canonical.JSONInscriptionExpression:
+		canonical.JSONInscriptionExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression:
 
 		return canonicalProtectedDependency(
 			expression.Right,
 			frame,
 		)
 
-	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression:
+	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression, canonical.CollectionMergeExpression:
 		return canonicalProtectedDependency(
 			expression.Left,
 			frame,

@@ -16,13 +16,19 @@ const (
 	cov2MaxString = 20000
 	cov2MaxText   = 2 << 20
 
-	cov2bPrecheck          r1Op   = "call-precheck"
-	cov2bStage             r1Op   = "call-stage"
-	cov2bEnter             r1Op   = "call-enter"
-	cov2bRestore           r1Op   = "call-restore"
-	cov2bPost              r1Op   = "call-post-lifetime"
-	cov2bFinish            r1Op   = "call-finish"
-	cov2bVersion           uint16 = 2
+	cov2bPrecheck r1Op = "call-precheck"
+	cov2bStage    r1Op = "call-stage"
+	cov2bEnter    r1Op = "call-enter"
+	cov2bRestore  r1Op = "call-restore"
+	cov2bPost     r1Op = "call-post-lifetime"
+	cov2bFinish   r1Op = "call-finish"
+	// Version 3 adds only transient BOOLEAN guard operations in nested plans.
+	cov3bFalse             r1Op   = "guard-false"
+	cov3bTrue              r1Op   = "guard-true"
+	cov3bNot               r1Op   = "guard-not"
+	cov3bAnd               r1Op   = "guard-and"
+	cov3bOr                r1Op   = "guard-or"
+	cov2bVersion           uint16 = 3
 	cov2bMaxPC                    = 16384
 	cov2bMaxAggregateSlots        = 8192
 	cov2bPolicy                   = "entry:charge-before-depth/fresh-frame/by-value;return:owned-required/restore-on-all-exits;failure:unwind-without-continuation;success:restore-post-lifetime-finish;host:final-lifetime"
@@ -64,6 +70,16 @@ func cov2bKind(op r1Op) (uint16, bool) {
 		return 34, true
 	case cov2bFinish:
 		return 35, true
+	case cov3bFalse:
+		return 36, true
+	case cov3bTrue:
+		return 37, true
+	case cov3bNot:
+		return 38, true
+	case cov3bAnd:
+		return 39, true
+	case cov3bOr:
+		return 40, true
 	}
 	return r3bEncodeKind(op)
 }
@@ -239,6 +255,16 @@ func cov2bDecode(q cov2bBundle, w cov2bWork) (r1Plan, error) {
 				n.Op = cov2bPost
 			case 35:
 				n.Op = cov2bFinish
+			case 36:
+				n.Op = cov3bFalse
+			case 37:
+				n.Op = cov3bTrue
+			case 38:
+				n.Op = cov3bNot
+			case 39:
+				n.Op = cov3bAnd
+			case 40:
+				n.Op = cov3bOr
 			default:
 				return r1Plan{}, cov2bBad("unknown numeric kind")
 			}
@@ -381,7 +407,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
 			if n.Slot < p.Parameters || n.Slot > n.Target || n.Target > p.Slots {
 				return bad("scope bounds")
 			}
-		case r1Jump, r1JumpFalse:
+		case r1Jump, r1JumpFalse, cov3bAnd, cov3bOr:
 			if n.Slot != 0 || n.Target <= pc || n.Target > len(p.Code) {
 				return bad("forward edge")
 			}
@@ -409,7 +435,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
 			if n.Slot < 0 || n.Slot >= pc || n.Target < 0 || n.Target > p.Slots {
 				return bad("finish bounds")
 			}
-		case r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
+		case cov3bFalse, cov3bTrue, cov3bNot, r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
 			if n.Slot != 0 || n.Target != 0 {
 				return bad("unused operands")
 			}
@@ -421,7 +447,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
 		return bad("unterminated pending region")
 	}
 	for pc, n := range p.Code {
-		if n.Op == r1Jump || n.Op == r1JumpFalse || n.Op == r2Back {
+		if n.Op == r1Jump || n.Op == r1JumpFalse || n.Op == r2Back || n.Op == cov3bAnd || n.Op == cov3bOr {
 			if interior[n.Target] || interior[pc] || n.Target < len(p.Code) && p.Code[n.Target].Op == cov2bPrecheck {
 				return bad("edge enters/exits pending region")
 			}
@@ -464,7 +490,7 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
 		if s.mutation >= 0 && (n.Op == r1Jump || n.Op == r2Back || n.Op == r2ScopeExit || n.Op == r1JumpFalse || n.Op == r1Return || n.Op == r1Bind || n.Op == r1History) {
 			return bad("interrupted mutation")
 		}
-		if s.cond && n.Op != r1JumpFalse {
+		if s.cond && n.Op != r1JumpFalse && n.Op != cov3bAnd && n.Op != cov3bOr && n.Op != cov3bNot {
 			return bad("unconsumed BOOLEAN")
 		}
 		pop := func(k int) bool {
@@ -570,6 +596,25 @@ func cov2bFlow(p r1Plan, arities map[int]int) error {
 				return bad("comparison stack")
 			}
 			s.cond = true
+		case cov3bFalse, cov3bTrue:
+			if s.cond || s.depth != 0 || s.history || s.pending >= 0 || s.mutation >= 0 {
+				return bad("BOOLEAN literal state")
+			}
+			s.cond = true
+		case cov3bNot:
+			if !s.cond || s.depth != 0 || s.history || s.pending >= 0 || s.mutation >= 0 {
+				return bad("logical negation state")
+			}
+		case cov3bAnd, cov3bOr:
+			if !s.cond || s.depth != 0 || s.history || s.pending >= 0 || s.mutation >= 0 {
+				return bad("short-circuit state")
+			}
+			// Skipped RHS retains the left BOOLEAN. Evaluated RHS begins
+			// with no live BOOLEAN and must establish one before the join.
+			if err := merge(n.Target, s); err != nil {
+				return err
+			}
+			s.cond = false
 		case r1JumpFalse:
 			if !s.cond || s.depth != 0 || s.history {
 				return bad("branch operand")

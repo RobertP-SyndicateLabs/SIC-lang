@@ -1318,6 +1318,36 @@ func (e *canonicalExecutor) expressionValueCore(
 		}
 		return valueFromText(result)
 
+	case canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression:
+		var protected bool
+		var left sicValue
+		if expression.Kind == canonical.CollectionMergeExpression {
+			left = e.expressionValue(expression.Left, frame, &protected)
+		}
+		right := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
+		}
+		check := func() { e.checkLifetime(expression.Span) }
+		var result sicValue
+		var err error
+		switch expression.Kind {
+		case canonical.CollectionCountExpression:
+			result, err = countCollection(right)
+		case canonical.CollectionKeysExpression:
+			result, err = collectionKeys(right, check)
+		case canonical.CollectionMergeExpression:
+			result, err = mergeCollections(left, right, check)
+		}
+		check()
+		if err != nil {
+			if errors.Is(err, errStructuredLimit) {
+				e.fail("C1-R001", expression.Span, fmt.Errorf("structured resource limit exceeded"))
+			}
+			e.fail("C1-R003", expression.Span, fmt.Errorf("collection operand domain mismatch"))
+		}
+		return result
+
 	case canonical.StructuredExtractionExpression:
 		var protected bool
 		selector := e.expressionValue(expression.Left, frame, &protected)

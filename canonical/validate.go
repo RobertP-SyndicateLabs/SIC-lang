@@ -855,6 +855,22 @@ func (v *semanticValidator) validateExpression(
 			v.fail(InvalidSemanticNode, e.Span, "unsupported inscription domain")
 		}
 
+	case CollectionCountExpression:
+		domain := v.expression(e.Right, scope, depth+1)
+		if domain != "CODEX" && domain != "LITANY" {
+			v.fail(InvalidSemanticNode, e.Span, "COUNT requires CODEX or LITANY")
+		}
+		return "INTEGER"
+
+	case CollectionKeysExpression:
+		v.requireType(v.expression(e.Right, scope, depth+1), "CODEX", e.Right.Span)
+		return "LITANY"
+
+	case CollectionMergeExpression:
+		v.requireType(v.expression(e.Left, scope, depth+1), "CODEX", e.Left.Span)
+		v.requireType(v.expression(e.Right, scope, depth+1), "CODEX", e.Right.Span)
+		return "CODEX"
+
 	case StructuredExtractionExpression:
 		selector := v.expression(e.Left, scope, depth+1)
 		source := v.expression(e.Right, scope, depth+1)

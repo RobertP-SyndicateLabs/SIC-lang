@@ -128,6 +128,9 @@ const TextOperationExpression ExpressionKind = "TEXT_OPERATION"
 const JSONRefinementExpression ExpressionKind = "JSON_REFINEMENT"
 const JSONInterpretationExpression ExpressionKind = "JSON_INTERPRETATION"
 const StructuredExtractionExpression ExpressionKind = "STRUCTURED_EXTRACTION"
+const CollectionCountExpression ExpressionKind = "COLLECTION_COUNT"
+const CollectionKeysExpression ExpressionKind = "COLLECTION_KEYS"
+const CollectionMergeExpression ExpressionKind = "COLLECTION_MERGE"
 const JSONInscriptionExpression ExpressionKind = "JSON_INSCRIPTION"
 
 const (

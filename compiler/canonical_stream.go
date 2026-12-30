@@ -273,9 +273,9 @@ func streamExpression(x *canonical.Expression) bool {
 	switch x.Kind {
 	case canonical.IntegerExpression, canonical.TextExpression, canonical.BooleanExpression, canonical.ReferenceExpression:
 		return x.Left == nil && x.Right == nil
-	case canonical.UnaryExpression, canonical.TextRealizationExpression, canonical.TextOperationExpression, canonical.JSONInterpretationExpression, canonical.JSONInscriptionExpression, canonical.JSONRefinementExpression:
+	case canonical.UnaryExpression, canonical.TextRealizationExpression, canonical.TextOperationExpression, canonical.JSONInterpretationExpression, canonical.JSONInscriptionExpression, canonical.JSONRefinementExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression:
 		return x.Left == nil && streamExpression(x.Right)
-	case canonical.BinaryExpression, canonical.StructuredExtractionExpression:
+	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.CollectionMergeExpression:
 		return streamExpression(x.Left) && streamExpression(x.Right)
 	default:
 		return false

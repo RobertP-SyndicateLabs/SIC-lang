@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
+	"github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic"
 )
 
 func findCommand(args []string) (string, int) {
@@ -45,6 +46,8 @@ func main() {
 	}
 
 	switch cmd {
+	case "aic":
+		os.Exit(aic.Run(args, os.Stdin, os.Stdout))
 	case "build":
 		doBuild(args)
 	case "runic-nested":

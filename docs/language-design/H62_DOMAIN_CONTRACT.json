@@ -84,7 +84,10 @@
         "typed JSON construction",
         "typed key extraction",
         "recursive equality",
-        "explicit JSON inscription"
+        "explicit JSON inscription",
+        "APP.3 candidate: immediate COUNT",
+        "APP.3 candidate: KEYS in ordinal UTF-8 order",
+        "APP.3 candidate: immutable shallow MERGE with right precedence"
       ],
       "rendering": "No implicit rendering; explicit JSON inscription sorts keys."
     },
@@ -98,7 +101,8 @@
         "typed JSON construction",
         "zero-based INTEGER extraction",
         "recursive equality",
-        "explicit JSON inscription"
+        "explicit JSON inscription",
+        "APP.3 candidate: immediate COUNT"
       ],
       "rendering": "No implicit rendering; explicit JSON inscription retains order."
     },
@@ -127,7 +131,8 @@
     "JSON interpretation accepts exact INTEGER syntax only, with no fractional or exponent forms; FRACTION and FLOAT are excluded from structured payloads.",
     "CODEX is unordered by source member order; LITANY is ordered; extraction does not modify source.",
     "Existing ceilings are implementation qualification bounds, not language-wide normative limits.",
-    "Rendering and inscription do not grant publication authority."
+    "Rendering and inscription do not grant publication authority.",
+    "APP.3 candidate collection operations require ordinary typed operands; no implicit serialization, recursive merge, or new publication authority."
   ],
   "manuscript_header": "LANGUAGE \"SIC 1.0\".\nGRAMMAR CANONICAL.\nSCROLL Qualification.\nMODE CHANT.\nPROFILE CIVIL.\nWORK MAIN:\n",
   "manuscript_footer": "\nCEASE WORK.\n",

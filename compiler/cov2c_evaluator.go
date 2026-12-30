@@ -158,6 +158,20 @@ func (p *cov2cPlan) execute(e *canonicalExecutor, work *canonical.Undertaking, f
 				slots[pending.capture-1].bind(n)
 			}
 			pending = nil
+		case 36: // guard FALSE
+			condition = false
+		case 37: // guard TRUE
+			condition = true
+		case 38: // guard NOT
+			condition = !condition
+		case 39: // guard AND: false suppresses the right expression
+			if !condition {
+				pc = int(op.B) - 1
+			}
+		case 40: // guard OR: true suppresses the right expression
+			if condition {
+				pc = int(op.B) - 1
+			}
 		case 13: // r1Return
 			if pending != nil {
 				panic("pending return")
