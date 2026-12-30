@@ -1,0 +1,13 @@
+INTEGRATION_VII_LINUX_COMBINED_QUALIFICATION_PASS
+Candidate tree 754e0a54c82943287dc7c3504373f48e0d8f220a
+Fresh focused reconstruction and complete deterministic/negative/CLI replay:
+b45799d4eab267bfb0ba4095205c30dbf3308f1e
+INTEGRATION_VII_FOCUSED_REPLAY_COMPLETE_H7_SEPARATELY_REQUIRED
+Separate independent exact-tree H7/H68 Linux race qualification:
+849a99dda302fe21615f13cda9bf5de226f97dcc
+H68_QUALIFICATION_PASS race=1
+H7_AUTOMATED_PASS race=1 review=pending
+First combined full wrapper was interrupted by cloud reset after earlier
+focused observations. Recovery regenerated all focused evidence and
+independent same-tree H7/race passed. No uninterrupted default full wrapper,
+physical Android correctness, Android race, or performance run is claimed.

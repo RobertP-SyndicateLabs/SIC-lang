@@ -1,0 +1,14 @@
+=== RUN   TestAICExactCheck
+    aic_test.go:196: AIC_MAINTAINED_DIRECT_COMPARE fixtures=51 mutated=4096 new_valid=1 boundary=15 passed=295 refused=3868 distinct_diagnostics=19 codes=map[C1-L001:1000 C1-L002:13 C1-L003:141 C1-L004:75 C1-L005:3 C1-L006:9 C1-L007:282 C1-P001:223 C1-P002:1116 C1-P003:20 C1-P004:139 C1-P005:351 C1-P006:75 C1-P007:3 C1-S001:12 C1-S004:382 C1-S005:1 C1-S006:21 C1-S011:2]
+--- PASS: TestAICExactCheck (3.53s)
+=== RUN   TestAICIO
+    aic_test.go:232: AIC_MAINTAINED_IO_FAILURES_AND_RESPONSE_LIMIT PASS
+--- PASS: TestAICIO (0.00s)
+=== RUN   TestAICManifestAuthority
+    aic_test.go:334: AIC_MAINTAINED_AUTHORITY_PASS static=31 registry=53 fingerprints=30 authorities=112
+--- PASS: TestAICManifestAuthority (0.01s)
+=== RUN   TestAICConcurrentOwnedRequests
+    aic_test.go:366: AIC_CONCURRENT_OWNERSHIP_PASS requests=32
+--- PASS: TestAICConcurrentOwnedRequests (0.01s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	3.560s

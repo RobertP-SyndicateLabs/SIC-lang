@@ -1,0 +1,4 @@
+AIC_MANIFEST_CHECK 112 authorities 31 static identities fc8c43046b92772f1f0a840c82b24d2da5cca756c3f0ee3df197ef044b919906
+AIC_MANIFEST_COMMITMENTS_REGENERATED_REQUALIFICATION_REQUIRED internal/aic/capabilities.json internal/aic/aic.go docs/aic/schemas/check-request.schema.json docs/aic/schemas/check-response.schema.json
+AIC_MANIFEST_CHECK 112 authorities 31 static identities fc8c43046b92772f1f0a840c82b24d2da5cca756c3f0ee3df197ef044b919906
+AIC_MANIFEST_ALREADY_EXACT

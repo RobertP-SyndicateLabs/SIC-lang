@@ -1,0 +1,6 @@
+{"case": "canonical", "status": 0, "stderr": "", "stdout": "The core is stable.\n35\n"}
+{"case": "single-runic", "status": 0, "stderr": "", "stdout": "35\n"}
+{"case": "nested-runic", "status": 0, "stderr": "", "stdout": "-21\n"}
+{"case": "canonical-nested", "status": 0, "stderr": "", "stdout": "21\n"}
+{"case": "native-stream", "status": 0, "stderr": "", "stdout": "9007199254740986\n"}
+AIC1C_EXISTING_EXECUTION_ROUTES_PASS 5

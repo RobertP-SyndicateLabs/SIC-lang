@@ -1,0 +1,6 @@
+tree 3f97d4c173b3582fedc967265b7e5c92a42fdb68
+parent f9963d434850457e7fa5917676a0bee28cb27471
+author SIC qualification snapshot <qualification@example.invalid> 1798588800 +0000
+committer SIC qualification snapshot <qualification@example.invalid> 1798588800 +0000
+
+Integration VII exact runtime-only union snapshot

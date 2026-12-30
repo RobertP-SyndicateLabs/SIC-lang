@@ -1,0 +1,23 @@
+=== RUN   TestCOV3BGenerated
+    cov3b_qualification_test.go:143: COV3B_GENERATED seeds=128 distinct_guards=127 comparisons=1152
+--- PASS: TestCOV3BGenerated (1.20s)
+=== RUN   TestCOV3BOracle
+    cov3b_qualification_test.go:268: COV3B_ORACLE cases=1190 successes=1183 zero_divisor=7
+--- PASS: TestCOV3BOracle (0.19s)
+=== RUN   TestCOV3BPrefixes
+    cov3b_qualification_test.go:312: COV3B_PREFIX cases=59 comparisons=78530
+--- PASS: TestCOV3BPrefixes (6.39s)
+=== RUN   TestCOV3BWide
+    cov3b_qualification_test.go:358: COV3B_WIDE max_positive_negative_65536_bits cases=10 prefixes=250
+--- PASS: TestCOV3BWide (1.14s)
+=== RUN   TestCOV3BAdmissionOwnership
+    cov3b_qualification_test.go:437: COV3B_ADMISSION rejected=220 concurrent=64
+--- PASS: TestCOV3BAdmissionOwnership (0.05s)
+=== RUN   TestCOV3BExclusions
+    cov3b_qualification_test.go:451: COV3B_EXCLUSIONS unsupported Boolean equality/TEXT/dead operand excluded; single preview unchanged
+--- PASS: TestCOV3BExclusions (0.00s)
+=== RUN   TestCOV3BLiveCancellation
+    cov3b_qualification_test.go:475: COV3B_REAL_CANCEL 15
+--- PASS: TestCOV3BLiveCancellation (0.01s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	9.037s

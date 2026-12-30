@@ -1,0 +1,35 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL IntegrationVII.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Parent WITH SIGIL available AS INTEGER, SIGIL demand AS INTEGER MUST YIELD INTEGER:
+    SUMMON WORK CheckCapacity WITH SIGIL available, SIGIL demand TO YIELD SIGIL result
+    BESTOW result
+CEASE WORK.
+
+WORK CheckCapacity WITH SIGIL available AS INTEGER, SIGIL demand AS INTEGER MUST YIELD INTEGER:
+    DISCERN demand > 0 AND available >= demand AND available / demand >= 1:
+        BESTOW available - demand
+    OTHERWISE DISCERN demand EQUALS 0 OR NOT available > 0:
+        BESTOW 0
+    OTHERWISE:
+        BESTOW -1
+    CEASE DISCERN
+CEASE WORK.
+
+WORK Collect MUST YIELD INTEGER:
+    SIGIL left BE MANIFEST "{\"a\":1,\"b\":2}" AS JSON TO YIELD CODEX
+    SIGIL right BE MANIFEST "{\"b\":3,\"c\":4}" AS JSON TO YIELD CODEX
+    SIGIL combined BE MERGE left WITH right
+    SIGIL names BE KEYS combined
+    BESTOW (COUNT combined) + (COUNT names)
+CEASE WORK.
+
+WORK MAIN:
+    SUMMON WORK Collect TO YIELD SIGIL count
+    SAY: count
+    SUMMON WORK Parent WITH 12, 4 TO YIELD SIGIL capacity
+    SAY: capacity
+CEASE WORK.
