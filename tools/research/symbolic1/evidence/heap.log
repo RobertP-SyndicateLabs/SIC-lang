@@ -1,0 +1,34 @@
+=== RUN   TestSymbolic1RetainedMemory
+    symbolic1_research_test.go:962: HEAP,nested,decode,source,0,256,8945
+    symbolic1_research_test.go:962: HEAP,nested,decode,source,1,256,8925
+    symbolic1_research_test.go:962: HEAP,nested,decode,source,2,256,8925
+    symbolic1_research_test.go:962: HEAP,nested,decode,fixed,0,256,10389
+    symbolic1_research_test.go:962: HEAP,nested,decode,fixed,1,256,10389
+    symbolic1_research_test.go:962: HEAP,nested,decode,fixed,2,256,10389
+    symbolic1_research_test.go:962: HEAP,nested,decode,ascii,0,256,10397
+    symbolic1_research_test.go:962: HEAP,nested,decode,ascii,1,256,10397
+    symbolic1_research_test.go:962: HEAP,nested,decode,ascii,2,256,10397
+    symbolic1_research_test.go:962: HEAP,nested,decode,unicode,0,256,10397
+    symbolic1_research_test.go:962: HEAP,nested,decode,unicode,1,256,10398
+    symbolic1_research_test.go:962: HEAP,nested,decode,unicode,2,256,10397
+    symbolic1_research_test.go:962: HEAP,nested,decode,packed,0,256,10389
+    symbolic1_research_test.go:962: HEAP,nested,decode,packed,1,256,10389
+    symbolic1_research_test.go:962: HEAP,nested,decode,packed,2,256,10389
+    symbolic1_research_test.go:962: HEAP,nested,admit,source,0,256,19350
+    symbolic1_research_test.go:962: HEAP,nested,admit,source,1,256,19350
+    symbolic1_research_test.go:962: HEAP,nested,admit,source,2,256,19350
+    symbolic1_research_test.go:962: HEAP,nested,admit,fixed,0,256,19356
+    symbolic1_research_test.go:962: HEAP,nested,admit,fixed,1,256,19357
+    symbolic1_research_test.go:962: HEAP,nested,admit,fixed,2,256,19357
+    symbolic1_research_test.go:962: HEAP,nested,admit,ascii,0,256,19360
+    symbolic1_research_test.go:962: HEAP,nested,admit,ascii,1,256,19359
+    symbolic1_research_test.go:962: HEAP,nested,admit,ascii,2,256,19359
+    symbolic1_research_test.go:962: HEAP,nested,admit,unicode,0,256,19359
+    symbolic1_research_test.go:962: HEAP,nested,admit,unicode,1,256,19359
+    symbolic1_research_test.go:962: HEAP,nested,admit,unicode,2,256,19359
+    symbolic1_research_test.go:962: HEAP,nested,admit,packed,0,256,19353
+    symbolic1_research_test.go:962: HEAP,nested,admit,packed,1,256,19354
+    symbolic1_research_test.go:962: HEAP,nested,admit,packed,2,256,19356
+--- PASS: TestSymbolic1RetainedMemory (1.84s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.855s

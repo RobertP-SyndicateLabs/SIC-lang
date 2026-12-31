@@ -1,0 +1,67 @@
+CORPUS source 49196 file 1600 source+file+WorkName 51244
+SIZE_TOTAL fixed records 6078 wire 417553 code 97248 metadata 320305 decoded_owned_estimate 504184 full_source_bound_bytes 468349
+SIZE_TOTAL ascii records 6078 wire 159707 code 10647 metadata 149060 decoded_owned_estimate 504184 full_source_bound_bytes 210503
+SIZE_TOTAL unicode records 6078 wire 174851 code 25791 metadata 149060 decoded_owned_estimate 504184 full_source_bound_bytes 225647
+SIZE_TOTAL packed records 6078 wire 81300 code 8219 metadata 73081 decoded_owned_estimate 504184 full_source_bound_bytes 132096
+SESSION measurement1.log rows 500
+PHASE decode source n 25 ns 37569.5 allocated_B 21040 allocs 56 paired_source_ratio 1.0
+PHASE decode fixed n 25 ns 7239.3 allocated_B 4632 allocs 5 paired_source_ratio 5.611
+PHASE decode ascii n 25 ns 22739.9 allocated_B 12035 allocs 45 paired_source_ratio 1.817
+PHASE decode unicode n 25 ns 20557.5 allocated_B 12035 allocs 45 paired_source_ratio 2.042
+PHASE decode packed n 25 ns 11018.0 allocated_B 4632 allocs 5 paired_source_ratio 3.606
+PHASE admit source n 25 ns 229581.3 allocated_B 103041 allocs 298 paired_source_ratio 1.0
+PHASE admit fixed n 25 ns 140838.5 allocated_B 70433 allocs 218 paired_source_ratio 1.324
+PHASE admit ascii n 25 ns 139815.5 allocated_B 72249 allocs 257 paired_source_ratio 1.245
+PHASE admit unicode n 25 ns 159193.3 allocated_B 72249 allocs 257 paired_source_ratio 1.313
+PHASE admit packed n 25 ns 149328.8 allocated_B 70433 allocs 218 paired_source_ratio 1.421
+PHASE fresh source n 25 ns 234030.9 allocated_B 107659 allocs 314 paired_source_ratio 1.0
+PHASE fresh fixed n 25 ns 160132.3 allocated_B 75049 allocs 234 paired_source_ratio 1.365
+PHASE fresh ascii n 25 ns 197278.9 allocated_B 76865 allocs 266 paired_source_ratio 1.207
+PHASE fresh unicode n 25 ns 151686.3 allocated_B 76865 allocs 266 paired_source_ratio 1.395
+PHASE fresh packed n 25 ns 143782.1 allocated_B 75049 allocs 234 paired_source_ratio 1.58
+PHASE prepared source n 25 ns 11211.6 allocated_B 883 allocs 10 paired_source_ratio 1.0
+PHASE prepared fixed n 25 ns 7106.6 allocated_B 883 allocs 10 paired_source_ratio 1.149
+PHASE prepared ascii n 25 ns 6747.5 allocated_B 883 allocs 10 paired_source_ratio 1.037
+PHASE prepared unicode n 25 ns 9663.0 allocated_B 883 allocs 10 paired_source_ratio 1.013
+PHASE prepared packed n 25 ns 10304.9 allocated_B 883 allocs 10 paired_source_ratio 1.021
+SESSION measurement2.log rows 500
+PHASE decode source n 25 ns 39313.4 allocated_B 21040 allocs 56 paired_source_ratio 1.0
+PHASE decode fixed n 25 ns 6164.4 allocated_B 4632 allocs 5 paired_source_ratio 5.726
+PHASE decode ascii n 25 ns 18633.9 allocated_B 12035 allocs 45 paired_source_ratio 1.79
+PHASE decode unicode n 25 ns 17643.9 allocated_B 12035 allocs 45 paired_source_ratio 2.031
+PHASE decode packed n 25 ns 9927.1 allocated_B 4632 allocs 5 paired_source_ratio 3.492
+PHASE admit source n 25 ns 256492.6 allocated_B 103043 allocs 298 paired_source_ratio 1.0
+PHASE admit fixed n 25 ns 161832.9 allocated_B 70433 allocs 218 paired_source_ratio 1.476
+PHASE admit ascii n 25 ns 196791.3 allocated_B 72249 allocs 257 paired_source_ratio 1.34
+PHASE admit unicode n 25 ns 170763.9 allocated_B 72249 allocs 257 paired_source_ratio 1.407
+PHASE admit packed n 25 ns 176996.0 allocated_B 70433 allocs 218 paired_source_ratio 1.483
+PHASE fresh source n 25 ns 309363.4 allocated_B 107661 allocs 314 paired_source_ratio 1.0
+PHASE fresh fixed n 25 ns 209068.9 allocated_B 75049 allocs 234 paired_source_ratio 1.313
+PHASE fresh ascii n 25 ns 238318.4 allocated_B 76865 allocs 266 paired_source_ratio 1.388
+PHASE fresh unicode n 25 ns 248714.4 allocated_B 76865 allocs 266 paired_source_ratio 1.304
+PHASE fresh packed n 25 ns 207244.5 allocated_B 75049 allocs 234 paired_source_ratio 1.39
+PHASE prepared source n 25 ns 10111.5 allocated_B 883 allocs 10 paired_source_ratio 1.0
+PHASE prepared fixed n 25 ns 10400.6 allocated_B 883 allocs 10 paired_source_ratio 0.873
+PHASE prepared ascii n 25 ns 13001.4 allocated_B 883 allocs 10 paired_source_ratio 0.772
+PHASE prepared unicode n 25 ns 12201.5 allocated_B 883 allocs 10 paired_source_ratio 0.931
+PHASE prepared packed n 25 ns 10070.6 allocated_B 883 allocs 10 paired_source_ratio 0.911
+SESSION production1.log rows 225
+PHASE encode fixed n 25 ns 16263.8 allocated_B 12567 allocs 15 paired_source_ratio -
+PHASE encode ascii n 25 ns 38408.8 allocated_B 11479 allocs 45 paired_source_ratio -
+PHASE encode unicode n 25 ns 40673.3 allocated_B 11607 allocs 45 paired_source_ratio -
+PHASE encode packed n 25 ns 6646.8 allocated_B 6840 allocs 11 paired_source_ratio -
+PHASE full-roundtrip source n 25 ns 383694.9 allocated_B 107660 allocs 314 paired_source_ratio 1.0
+PHASE full-roundtrip fixed n 25 ns 680671.8 allocated_B 190621 allocs 557 paired_source_ratio 0.691
+PHASE full-roundtrip ascii n 25 ns 827458.7 allocated_B 192341 allocs 591 paired_source_ratio 0.45
+PHASE full-roundtrip unicode n 25 ns 752927.2 allocated_B 192336 allocs 591 paired_source_ratio 0.618
+PHASE full-roundtrip packed n 25 ns 814410.9 allocated_B 188296 allocs 555 paired_source_ratio 0.6
+HEAP decode source median_retained_B 8925 observations [8945, 8925, 8925]
+HEAP decode fixed median_retained_B 10389 observations [10389, 10389, 10389]
+HEAP decode ascii median_retained_B 10397 observations [10397, 10397, 10397]
+HEAP decode unicode median_retained_B 10397 observations [10397, 10398, 10397]
+HEAP decode packed median_retained_B 10389 observations [10389, 10389, 10389]
+HEAP admit source median_retained_B 19350 observations [19350, 19350, 19350]
+HEAP admit fixed median_retained_B 19357 observations [19356, 19357, 19357]
+HEAP admit ascii median_retained_B 19359 observations [19360, 19359, 19359]
+HEAP admit unicode median_retained_B 19359 observations [19359, 19359, 19359]
+HEAP admit packed median_retained_B 19354 observations [19353, 19354, 19356]

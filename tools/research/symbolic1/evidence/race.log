@@ -1,0 +1,11 @@
+=== RUN   TestSymbolic1Qualification
+    symbolic1_research_test.go:599: SYMBOLIC1_QUALIFICATION fixtures=64 roundtrips=256 full_fingerprints=8448 malformed_stale=4096 lossy_encode_refused=768
+--- PASS: TestSymbolic1Qualification (7.53s)
+=== RUN   TestSymbolic1TargetedRefusals
+    symbolic1_research_test.go:833: SYMBOLIC1_TARGETED_REFUSED fixed 4
+    symbolic1_research_test.go:833: SYMBOLIC1_TARGETED_REFUSED ascii 7
+    symbolic1_research_test.go:833: SYMBOLIC1_TARGETED_REFUSED unicode 8
+    symbolic1_research_test.go:833: SYMBOLIC1_TARGETED_REFUSED packed 3
+--- PASS: TestSymbolic1TargetedRefusals (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	8.557s
