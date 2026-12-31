@@ -1,0 +1,14 @@
+=== RUN   TestFRESH7SupplementalIndependentAfterExpiry
+    renewal_preview_test.go:437: FRESH7_SUPPLEMENT independent SAY while prior scope expired, 3 iterations
+--- PASS: TestFRESH7SupplementalIndependentAfterExpiry (4.50s)
+=== RUN   TestFRESH7SupplementalZeroActionLong
+    renewal_preview_test.go:457: FRESH7_SUPPLEMENT no event cap on renewal count reads=1301 generations=1301 events=1
+--- PASS: TestFRESH7SupplementalZeroActionLong (0.02s)
+=== RUN   TestFRESH7SupplementalPairedPrefixes
+    renewal_preview_test.go:480: FRESH7_SUPPLEMENT paired opposite decision branches budget prefixes=294
+--- PASS: TestFRESH7SupplementalPairedPrefixes (0.13s)
+=== RUN   TestFRESH7SupplementalSamplePairs
+    renewal_preview_test.go:503: FRESH7_SUPPLEMENT deterministic seed527 changed-sample pairs=1024
+--- PASS: TestFRESH7SupplementalSamplePairs (0.56s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	5.227s

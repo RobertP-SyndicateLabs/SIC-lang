@@ -1,0 +1,7 @@
+M	canonical/parser.go
+A	compiler/renewal_context_compat_test.go
+M	docs/aic/schemas/check-request.schema.json
+M	docs/aic/schemas/check-response.schema.json
+M	docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+M	internal/aic/aic.go
+M	internal/aic/capabilities.json

@@ -1,0 +1,77 @@
+diff --git a/canonical/parser.go b/canonical/parser.go
+index 1fee310..88d776b 100644
+--- a/canonical/parser.go
++++ b/canonical/parser.go
+@@ -798,8 +798,11 @@ func (p *structuralParser) invocation() Instruction {
+ 
+ 	saved := p.index
+ 	p.skipLines()
+-	// Contextual words remain identifiers everywhere else.
+-	if p.at(Identifier) && strings.EqualFold(p.current().Value, "RENEWING") {
++	// A later-line mutation is an existing instruction, not a renewal
++	// clause. Keep its newline available to the invocation boundary.
++	// Same-line malformed renewal clauses still fail explicitly.
++	if p.at(Identifier) && strings.EqualFold(p.current().Value, "RENEWING") &&
++		!(p.index != saved && p.becomesMutation()) {
+ 		p.take()
+ 		p.skipLines()
+ 		if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "OBSERVATIONS") {
+diff --git a/compiler/renewal_context_compat_test.go b/compiler/renewal_context_compat_test.go
+new file mode 100644
+index 0000000..c02e60e
+--- /dev/null
++++ b/compiler/renewal_context_compat_test.go
+@@ -0,0 +1,40 @@
++package compiler
++
++import (
++	"fmt"
++	"strings"
++	"testing"
++)
++
++// Contextual renewal must never consume a following ordinary mutation.
++// This matrix is also runnable on the pre-renewal maintained runtime.
++func TestRenewalContextualMutationCompatibility(t *testing.T) {
++	for _, name := range []string{"renewing", "Renewing", "RENEWING", "rEnEwInG"} {
++		for _, becomes := range []string{"BECOMES", "becomes", "BeCoMeS"} {
++			for _, args := range []bool{false, true} {
++				for _, gap := range []string{"\n", "\n\n", "\n \n"} {
++					for _, loop := range []bool{false, true} {
++						label := fmt.Sprintf("%s/%s/args=%t/gap=%q/loop=%t", name, becomes, args, gap, loop)
++						t.Run(label, func(t *testing.T) {
++							work := "WORK P:\n SAY: 7\nCEASE WORK.\n"
++							call := " SUMMON WORK P"
++							if args {
++								work = "WORK P WITH SIGIL value AS INTEGER:\n SAY: value\nCEASE WORK.\n"
++								call += " WITH SIGIL " + name
++							}
++							body := call + gap + " " + name + " " + becomes + " 8\n"
++							if loop {
++								body = " REPEAT WHILE " + name + " IS LESS THAN 8:\n" + body + " CEASE REPEAT\n"
++							}
++							src := canonicalTestHeader + work + "WORK MAIN:\n SIGIL " + name + " BE 7\n" + body + " SAY: " + name + "\nCEASE WORK.\n"
++							var out strings.Builder
++							if err := ExecuteCanonical(src, "contextual.sic", &out); err != nil || out.String() != "7\n8\n" {
++								t.Fatalf("ordinary call/mutation: %v, output=%q", err, out.String())
++							}
++						})
++					}
++				}
++			}
++		}
++	}
++}
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index c6af096..32c0b6b 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -12,7 +12,7 @@
+     "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+     "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
+     "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+-    "canonical/parser.go": "2cc8d892fd6ecf11800391cf8774b4502d2ea5ed65e09af475f2ce45b3f50066",
++    "canonical/parser.go": "70509b899433149d7d076f528c3e18fbdabfac2f8b89446c210ea0e5e3136501",
+     "canonical/renewal.go": "0127f7ca09977bf4b06c77fbb23a4fb1bece698431b180973e9b8db0849e2a20",
+     "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",

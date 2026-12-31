@@ -1,0 +1,292 @@
+--- FAIL: TestRenewalContextualMutationCompatibility (0.02s)
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:12:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n_\n"/loop=false (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:13:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+    --- FAIL: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n_\n"/loop=true (0.00s)
+        renewal_context_compat_test.go:32: ordinary call/mutation: contextual.sic:14:11: C1-P002: expected OBSERVATIONS after RENEWING, output=""
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.036s
+FAIL

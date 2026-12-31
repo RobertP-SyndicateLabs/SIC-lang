@@ -1,0 +1,47 @@
+H7 commit=9dcf900127e2008f5831bd0e23a6ebda5e500729 tree=74dce856804b7e7d916855a3ef7adc803350f65b
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.014s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.030s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.012s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	0.012s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.024s [no tests to run]
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+H7_INTEGRATED_PASS cpu=1 tests=14
+H7_INTEGRATED_PASS cpu=4 tests=14
+commit=9dcf900127e2008f5831bd0e23a6ebda5e500729 tree=74dce856804b7e7d916855a3ef7adc803350f65b
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+H67_UNAUTHORIZED_REMOVAL_DETECTED
+H67_DUPLICATE_DETECTED
+H67_REPLACEMENT_DETECTED
+H67_RETAIN_ALL / H68_CORPUS_INVENTORY_PASS
+H68_NAMED_CONTRACTS_PASS 21 DECOYS_REJECTED
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.088s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.018s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	79.485s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	10.461s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.339s
+H66_PROCESS_CASES_PASS=12
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.168s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.056s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	210.211s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	25.334s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	1.796s
+H68_QUALIFICATION_PASS commit=9dcf900127e2008f5831bd0e23a6ebda5e500729 race=1
+H7_AUTOMATED_PASS revision=9dcf900127e2008f5831bd0e23a6ebda5e500729 race=1 review=pending

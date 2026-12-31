@@ -1,0 +1,292 @@
+=== RUN   TestRenewalContextualMutationCompatibility
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n_\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n\n"/loop=true
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n_\n"/loop=false
+=== RUN   TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n_\n"/loop=true
+--- PASS: TestRenewalContextualMutationCompatibility (0.06s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BECOMES/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/becomes/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/renewing/BeCoMeS/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BECOMES/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/becomes/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/Renewing/BeCoMeS/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BECOMES/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/becomes/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/RENEWING/BeCoMeS/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BECOMES/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/becomes/args=true/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=false/gap="\n_\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n\n"/loop=true (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n_\n"/loop=false (0.00s)
+    --- PASS: TestRenewalContextualMutationCompatibility/rEnEwInG/BeCoMeS/args=true/gap="\n_\n"/loop=true (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.080s

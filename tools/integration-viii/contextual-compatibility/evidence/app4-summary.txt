@@ -1,0 +1,19 @@
+APP4_PAIRED_HISTORY_PASS initial-only and first-decision-only controls
+APP4_INDEPENDENT_BUDGET_ORACLE_PASS 98
+APP4_ORACLE_PASS cases=7 measurements=91
+APP4_PAIRED_HISTORY_PASS initial-only and first-decision-only controls
+APP4_INDEPENDENT_BUDGET_ORACLE_PASS 98
+APP4_ORACLE_PASS cases=7 measurements=91
+APP4_ORACLE_SELFCHECK_PASS 12
+APP4_REAL_PASS monitor cycles=3 measurements=4 steps=97
+APP4_REAL_PASS fast cycles=3 measurements=4 steps=97
+APP4_REAL_PASS zero cycles=0 measurements=1 steps=19
+APP4_REAL_PASS stable cycles=70 measurements=71 steps=1839
+APP4_REFUSAL_PASS retired-ref
+APP4_REFUSAL_PASS dependent-duration
+APP4_REFUSAL_PASS unbalanced
+APP4_REFUSAL_PASS zero-divisor
+APP4_REFUSAL_PASS non-acquisition
+APP4_LIVE_CANCEL_PASS status=130 historical_events=3
+APP4_ORACLE_PASS cases=5 measurements=82
+APP4_REPRODUCTION_PASS
