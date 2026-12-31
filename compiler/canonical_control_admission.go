@@ -50,7 +50,7 @@ func canonicalProtectedDependency(
 			frame,
 		)
 
-	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression, canonical.CollectionMergeExpression:
+	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression, canonical.CollectionMergeExpression, canonical.NativeDataExpression, canonical.ByteOperationExpression:
 		return canonicalProtectedDependency(
 			expression.Left,
 			frame,

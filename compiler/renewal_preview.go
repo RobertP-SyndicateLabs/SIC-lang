@@ -42,8 +42,13 @@ type renewalExecution struct {
 	e      *canonicalExecutor
 	frame  *canonicalFrame
 	report RenewalReport
+	// Count all committed historical slots, including suppressed one-sided SAYs.
+	// Slot capacity must not become an observation-dependent continuation limit.
+	slots                   int
+	suppressDecisionActions bool
 	// Fixture-only interference at the final simulated-action boundary.
 	beforeAccept func(uint64)
+	convergence  *ConvergenceSession
 }
 type renewalWriter struct {
 	s     *renewalExecution
@@ -58,11 +63,25 @@ func (w renewalWriter) Write(p []byte) (int, error) {
 }
 func (s *renewalExecution) accept(text string, dependent bool, span canonical.Span) {
 	e := s.e
-	if len(s.report.Events) >= RenewalMaxEvents || len(text) > renewalMaxEventBytes {
+	quota := RenewalMaxEvents
+	if s.convergence != nil {
+		quota = s.convergence.quota
+	}
+	if s.slots >= quota || len(text) > renewalMaxEventBytes {
 		e.fail("C1-R001", span, fmt.Errorf("renewal historical report capacity exceeded"))
 	}
 	if s.beforeAccept != nil {
 		s.beforeAccept(s.report.Generations)
+	}
+	if s.convergence != nil {
+		s.convergence.mu.Lock()
+		defer s.convergence.mu.Unlock()
+		b := &s.convergence.buffer
+		if len(b.pending) == cap(b.pending) {
+			if err := s.convergence.transferLocked(len(b.pending)); err != nil {
+				e.fail("C1-R001", span, err)
+			}
+		}
 	}
 	e.checkLifetime(span)
 	var deadline *time.Time
@@ -85,7 +104,23 @@ func (s *renewalExecution) accept(text string, dependent bool, span canonical.Sp
 		}
 	}
 	e.checkLifetime(span)
-	s.report.Events = append(s.report.Events, RenewalEvent{s.report.Generations, strings.TrimSuffix(text, "\n"), now, deadline})
+	s.slots++
+	event := RenewalEvent{s.report.Generations, strings.TrimSuffix(text, "\n"), now, deadline}
+	if s.convergence != nil {
+		visible := !s.suppressDecisionActions
+		if !visible {
+			event.Text = ""
+		}
+		if !s.convergence.buffer.reserve(convergenceSlot{event, visible}) {
+			panic("logical slot unavailable after retirement")
+		}
+		if visible {
+			s.convergence.visible++
+		}
+		s.convergence.notify()
+	} else if !s.suppressDecisionActions {
+		s.report.Events = append(s.report.Events, event)
+	}
 }
 func (s *renewalExecution) scopeValid() bool {
 	q := activeObservationScope(s.e.lifetime.ctx)
@@ -104,12 +139,24 @@ func (s *renewalExecution) scopeValid() bool {
 	start, end := o.snapshot.started, o.snapshot.completed
 	return o.memoryFailure == nil && !start.IsZero() && !end.IsZero() && !end.Before(start) && !end.After(start.Add(s.auth.maximumAge))
 }
-func (s *renewalExecution) newScope() {
+func (s *renewalExecution) newScope(span canonical.Span) {
 	// Always derive directly from the original lifetime, never the retired
 	// context. Thus context-chain length is independent of generations.
 	e := s.e
+	if s.convergence != nil {
+		s.convergence.mu.Lock()
+		defer s.convergence.mu.Unlock()
+		if err := s.base.Err(); err != nil {
+			e.fail("C1-R018", span, err)
+		}
+	}
+	e.observation = nil
+	e.expressionObservation = nil
 	e.lifetime = newExecutionLifetime(withObservationScope(s.base, &s.auth))
 	s.report.Generations++
+	if s.convergence != nil {
+		s.convergence.generation = s.report.Generations
+	}
 	activeObservationScope(e.lifetime.ctx).generation = s.report.Generations
 }
 func renewalOrdinaryValue(a canonicalArgument) bool {
@@ -147,9 +194,7 @@ func (s *renewalExecution) invoke(i canonical.Instruction) {
 			}
 		}
 		// Retired scope is immutable and no chain/list retains its payload.
-		e.observation = nil
-		e.expressionObservation = nil
-		s.newScope()
+		s.newScope(i.Span)
 	}
 	// Canonical invocation owns its local frame and accounting. The checked
 	// renewal profile proves exact balanced action-prefix accounting and
@@ -223,7 +268,10 @@ func (s *renewalExecution) passage(body []canonical.Instruction) {
 		}
 	}
 }
-func executeRenewalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) (report RenewalReport, err error) {
+func executeRenewalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) (RenewalReport, error) {
+	return executeRenewalConvergence(ctx, source, name, auth, limit, hook, nil)
+}
+func executeRenewalConvergence(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64), convergence *ConvergenceSession) (report RenewalReport, err error) {
 	report = RenewalReport{Kind: "historical-simulated-actions", Events: []RenewalEvent{}}
 	if ctx == nil {
 		ctx = context.Background()
@@ -241,13 +289,23 @@ func executeRenewalPreview(ctx context.Context, source, name string, auth observ
 	if !canonical.HasRenewal(m) {
 		return report, fmt.Errorf("explicit RENEWING OBSERVATIONS clause required")
 	}
+	if convergence != nil {
+		if convergence.quota < 1 || convergence.quota > ConvergenceMaxSlots || cap(convergence.buffer.pending) == 0 || convergence.journal.directory == "" {
+			return report, fmt.Errorf("invalid convergence options")
+		}
+		if err = os.Mkdir(convergence.journal.directory, 0700); err != nil {
+			return report, err
+		}
+	}
 	e := &canonicalExecutor{ownsCheckedTree: true, boundedSteps: true, stepAllowance: limit, name: name, works: map[string]*canonical.Undertaking{}, calls: 1, output: io.Discard}
 	for j := range m.Works {
 		w := &m.Works[j]
 		e.works[w.Name] = w
 	}
-	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook}
-	s.report.Events = make([]RenewalEvent, 0, RenewalMaxEvents)
+	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook, convergence: convergence}
+	if convergence == nil {
+		s.report.Events = make([]RenewalEvent, 0, RenewalMaxEvents)
+	}
 	e.output = renewalWriter{s: s}
 	defer func() {
 		s.report.Steps = e.steps
@@ -260,8 +318,8 @@ func executeRenewalPreview(ctx context.Context, source, name string, auth observ
 			panic(p)
 		}
 	}()
-	s.newScope()
 	main := e.works["MAIN"]
+	s.newScope(main.Span)
 	e.tick(main.Span)
 	s.passage(main.Body)
 	return s.report, ctx.Err()

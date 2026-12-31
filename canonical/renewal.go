@@ -236,10 +236,16 @@ func (v *semanticValidator) renewalTarget(w *Undertaking, span Span) {
 				v.renewalReject(i.Span, "target SAY must be proven total")
 			}
 		case Conditional:
-			if len(i.Branches) != 2 || i.Branches[1].Condition != nil || !renewalComparison(i.Branches[0].Condition, b) {
-				v.renewalReject(i.Span, "target decision requires one total INTEGER comparison and OTHERWISE")
+			if (len(i.Branches) != 1 && len(i.Branches) != 2) || (len(i.Branches) == 2 && i.Branches[1].Condition != nil) || !renewalComparison(i.Branches[0].Condition, b) {
+				v.renewalReject(i.Span, "target decision requires one total INTEGER comparison and optional OTHERWISE")
 			}
 			l := v.renewalBranch(i.Branches[0].Body, b)
+			// For a one-sided decision the private preview evaluates the same
+			// total display checks and reserves the same historical slots on
+			// both choices. The false choice publishes no event.
+			if len(i.Branches) == 1 {
+				continue
+			}
 			r := v.renewalBranch(i.Branches[1].Body, b)
 			if !slices.Equal(l, r) {
 				v.renewalReject(i.Span, "decision branches require equal per-action logical charges and count")

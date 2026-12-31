@@ -50,12 +50,18 @@ func main() {
 		os.Exit(aic.Run(args, os.Stdin, os.Stdout))
 	case "build":
 		doBuild(args)
+	case "runic-typed-research":
+		os.Exit(runicTypedResearchCLI(args, os.Stdout, os.Stderr))
 	case "runic-nested":
 		os.Exit(runicNestedCLI(args, os.Stdout, os.Stderr))
 	case "runic":
 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
+	case "renewal-convergence-research":
+		os.Exit(renewalConvergenceCLI(args, os.Stdout, os.Stderr))
 	case "renewal-preview":
 		os.Exit(renewalPreviewCLI(args, os.Stdout, os.Stderr))
+	case "stream-data-preview":
+		os.Exit(streamCLIProfile(args, os.Stdin, os.Stdout, os.Stderr, true))
 	case "stream":
 		os.Exit(streamCLI(args, os.Stdin, os.Stdout, os.Stderr))
 	case "run":

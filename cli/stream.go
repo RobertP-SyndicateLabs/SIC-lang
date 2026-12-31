@@ -31,6 +31,13 @@ func streamRegular(path string) (*os.File, error) {
 	return f, nil
 }
 func streamCLI(args []string, stdin *os.File, stdout, stderr io.Writer) int {
+	return streamCLIProfile(args, stdin, stdout, stderr, false)
+}
+func streamCLIProfile(args []string, stdin *os.File, stdout, stderr io.Writer, data bool) int {
+	command := "stream"
+	if data {
+		command = "stream-data-preview"
+	}
 	if len(args) < 1 || len(args) > 2 || args[0] == "--help" || args[0] == "-h" {
 		usage := stderr
 		status := 1
@@ -38,7 +45,7 @@ func streamCLI(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 			usage = stdout
 			status = 0
 		}
-		fmt.Fprintln(usage, "usage: sic stream <manuscript.sic> [input.jsonl]")
+		fmt.Fprintf(usage, "usage: sic %s <manuscript.sic> [input.jsonl]\n", command)
 		fmt.Fprintln(usage, "       Omit input.jsonl to read LF-terminated JSONL from stdin.")
 		return status
 	}
@@ -65,11 +72,15 @@ func streamCLI(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 			}
 			defer input.Close()
 		}
-		_, err = compiler.ExecuteCanonicalJSONL(ctx, string(source), args[0], streamCLIReader{ctx, input}, stdout)
+		execute := compiler.ExecuteCanonicalJSONL
+		if data {
+			execute = compiler.ExecuteCanonicalDataJSONL
+		}
+		_, err = execute(ctx, string(source), args[0], streamCLIReader{ctx, input}, stdout)
 		return err
 	}
 	if err := run(); err != nil {
-		fmt.Fprintln(stderr, "[SIC] stream:", err)
+		fmt.Fprintln(stderr, "[SIC] "+command+":", err)
 		return runExitStatus(err)
 	}
 	return 0

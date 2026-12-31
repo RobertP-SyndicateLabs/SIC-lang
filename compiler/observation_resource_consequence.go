@@ -16,7 +16,7 @@ func observationExpressionCanAffectContinuation(expression *canonical.Expression
 		canonical.JSONRefinementExpression,
 		canonical.JSONInterpretationExpression,
 		canonical.JSONInscriptionExpression,
-		canonical.StructuredExtractionExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression:
+		canonical.StructuredExtractionExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression, canonical.NativeDataExpression, canonical.ByteOperationExpression:
 		return true
 	case canonical.UnaryExpression:
 		return expression.Operator == canonical.OpNegate

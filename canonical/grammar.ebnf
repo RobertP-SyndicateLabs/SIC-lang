@@ -62,7 +62,7 @@ return_contract =
     "MUST", "YIELD", type ;
 
 type = "INTEGER" | "TEXT" | "BOOLEAN" | "TRUTH"
-     | "CODEX" | "LITANY" | "VOID" | "FRACTION" ;
+     | "CODEX" | "LITANY" | "VOID" | "FRACTION" | "BYTES" ;
 (* TRUTH normalizes to BOOLEAN. Recognition of a type here does
    not mean it is permitted at every use site. *)
 
@@ -225,7 +225,17 @@ unary =
    arithmetic negation. Group a compound operand explicitly. *)
 structured_prefix =
     "FRACTION", unary, "OVER", unary
-    | "INSCRIBE", unary, "AS", "JSON"
+    | "INSCRIBE", unary, "AS", ("JSON" | "HEX" | representation)
+    | "MANIFEST", unary, "AS", "DECIMAL", "TO", "YIELD", "FRACTION"
+    | "MANIFEST", unary, "AS", "HEX", "TO", "YIELD", "BYTES"
+    | "MANIFEST", unary, "AS", representation, "TO", "YIELD", "INTEGER"
+    | "ENSHRINE", primary, "WITH", unary
+    | "AUGMENT", primary, "WITH", unary
+    | "SUNDER", primary, "AT", unary
+    | "COUNT", "OCTETS", "IN", unary
+    | ("DRAW" | "SHED"), "FROM", primary, "FIRST", primary, "OCTETS"
+    | "CONJOIN", primary, "WITH", unary
+    | "MATCH", "OCTETS", primary, "WITH", unary
     | "COUNT", unary
     | "KEYS", unary
     | "MERGE", unary, "WITH", unary
@@ -245,6 +255,11 @@ primary =
     | text_function, "(", expression, ")"
     | "OBSERVE", string_literal
     | "OMEN", string_literal, "IS", "PRESENT" ;
+
+representation = ("SIGNED" | "UNSIGNED"), 
+    ( "8", "BIT" | ("16" | "32" | "64"), "BIT", ("BIG" | "LITTLE"), "ENDIAN" ) ;
+(* These names are contextual; group compound first operands explicitly.
+   No compact research call spellings are admitted. *)
 
 text_function =
     "UPPER" | "LOWER" | "TRIM" | "LENGTH" | "EXALT" | "HUMBLE" ;

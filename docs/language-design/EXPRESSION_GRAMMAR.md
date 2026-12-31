@@ -99,3 +99,6 @@ Equivalent literary and mathematical operations.
 Predictable evaluation order.
 Defined continuation.
 Preservation of effects and failures during optimization.
+
+## Integration IX approved candidate expressions
+See canonical/grammar.ebnf and docs/NATIVE_DATA_PREVIEW.md, docs/BYTES_RESEARCH.md. ENSHRINE constructs a singleton CODEX, AUGMENT a fresh LITANY, SUNDER splits on one scalar, MANIFEST decimal yields exact FRACTION. INSCRIBE/MANIFEST extend explicit representation. COUNT OCTETS, DRAW FROM ... FIRST ... OCTETS, SHED FROM ... FIRST ... OCTETS, CONJOIN and MATCH OCTETS act on bounded immutable BYTES. Contextual names remain identifiers where no complete clause applies. Compact research forms are not public aliases.

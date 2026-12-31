@@ -1,0 +1,69 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL InvoiceDataPreview.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Begin
+    MUST YIELD CODEX:
+    BESTOW MANIFEST "{\"count\":0,\"total_cents\":0,\"refunds\":0,\"seen\":{},\"tags\":[]}" AS JSON TO YIELD CODEX
+CEASE WORK.
+
+WORK Accumulate
+    WITH SIGIL state AS CODEX, SIGIL row AS CODEX
+    MUST YIELD CODEX:
+    DISCERN COUNT row DOES NOT EQUAL 1:
+        RAISE OMEN "unexpected_row"
+    CEASE DISCERN
+    SIGIL fields BE (SUNDER (EXTRACT "invoice" FROM row TO YIELD TEXT) AT ("|"))
+    DISCERN COUNT fields DOES NOT EQUAL 3:
+        RAISE OMEN "unexpected_fields"
+    CEASE DISCERN
+    SIGIL invoiceId BE TRIM(EXTRACT 0 FROM fields TO YIELD TEXT)
+    SIGIL price BE (MANIFEST (TRIM(EXTRACT 1 FROM fields TO YIELD TEXT)) AS DECIMAL TO YIELD FRACTION)
+    SIGIL tag BE LOWER(TRIM(EXTRACT 2 FROM fields TO YIELD TEXT))
+    DISCERN LENGTH(invoiceId) < 1 OR LENGTH(invoiceId) > 48 OR LENGTH(tag) < 1 OR LENGTH(tag) > 24:
+        RAISE OMEN "invalid_field_length"
+    CEASE DISCERN
+    SIGIL cents BE INTEGER(price * (FRACTION 100 OVER 1))
+    DISCERN cents < -100000000 OR cents > 100000000:
+        RAISE OMEN "outside_invoice_profile"
+    CEASE DISCERN
+    SIGIL earlier BE EXTRACT "seen" FROM state TO YIELD CODEX
+    SIGIL seen BE MERGE earlier WITH (ENSHRINE (invoiceId) WITH (TRUE))
+    DISCERN COUNT seen DOES NOT EQUAL (COUNT earlier) + 1:
+        RAISE OMEN "duplicate_invoice"
+    CEASE DISCERN
+    SIGIL records BE EXTRACT "count" FROM state TO YIELD INTEGER
+    DISCERN records >= 100:
+        RAISE OMEN "invoice_capacity"
+    CEASE DISCERN
+    SIGIL total BE EXTRACT "total_cents" FROM state TO YIELD INTEGER
+    SIGIL refunds BE EXTRACT "refunds" FROM state TO YIELD INTEGER
+    DISCERN cents < 0:
+        refunds BECOMES refunds + 1
+    CEASE DISCERN
+    SIGIL tags BE (AUGMENT (EXTRACT "tags" FROM state TO YIELD LITANY) WITH (tag))
+    SIGIL next BE MERGE state WITH (ENSHRINE ("count") WITH (records + 1))
+    next BECOMES MERGE next WITH (ENSHRINE ("total_cents") WITH (total + cents))
+    next BECOMES MERGE next WITH (ENSHRINE ("refunds") WITH (refunds))
+    next BECOMES MERGE next WITH (ENSHRINE ("seen") WITH (seen))
+    next BECOMES MERGE next WITH (ENSHRINE ("tags") WITH (tags))
+    BESTOW next
+CEASE WORK.
+
+WORK Conclude
+    WITH SIGIL state AS CODEX
+    MUST YIELD TEXT:
+    SIGIL records BE EXTRACT "count" FROM state TO YIELD INTEGER
+    SIGIL total BE EXTRACT "total_cents" FROM state TO YIELD INTEGER
+    SIGIL refunds BE EXTRACT "refunds" FROM state TO YIELD INTEGER
+    SIGIL tags BE EXTRACT "tags" FROM state TO YIELD LITANY
+    SIGIL result BE MERGE (ENSHRINE ("count") WITH (records)) WITH (ENSHRINE ("total_cents") WITH (total))
+    result BECOMES MERGE result WITH (ENSHRINE ("refunds") WITH (refunds))
+    result BECOMES MERGE result WITH (ENSHRINE ("tags") WITH (tags))
+    BESTOW INSCRIBE result AS JSON
+CEASE WORK.
+
+WORK MAIN:
+CEASE WORK.

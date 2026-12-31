@@ -308,7 +308,7 @@ func (p *structuralParser) manuscript() *Manuscript {
 func (p *structuralParser) valueType() string {
 	if p.at(Identifier) {
 		switch strings.ToUpper(p.current().Value) {
-		case "CODEX", "LITANY", "VOID", "FRACTION":
+		case "CODEX", "LITANY", "VOID", "FRACTION", "BYTES":
 			return strings.ToUpper(p.take().Value)
 		}
 	}

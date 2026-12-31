@@ -164,7 +164,6 @@ func TestFRESH7StaticAdmission(t *testing.T) {
 		{"mutation", "cycles BECOMES cycles + 1", "free BECOMES 0", "retired observation"},
 		{"target-no-observe", "SIGIL available BE OBSERVE \"memory.available\"", "SIGIL available BE 0", "begin"},
 		{"target-effect", "SAY: \"START\"", "AWAIT 1 SECONDS", "total simulated"},
-		{"missing-otherwise", " OTHERWISE:\n   SAY: \"WAIT\"", "", "OTHERWISE"},
 		{"nested-renew", "SAY: \"START\"", "SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS", "only directly"},
 		{"target-divisor", "SAY: \"WAIT\"", "SAY: available / 0", "total simulated"},
 		{"main-overflow", "SAY: \"free memory (kB): \" + TEXT(free)", "SIGIL bad BE free + 1", "must be total"},
