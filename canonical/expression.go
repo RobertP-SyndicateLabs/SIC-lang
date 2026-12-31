@@ -393,6 +393,56 @@ func (p *structuralParser) sacred9Width(op string) string {
 	}
 	return op + sign + width + endian
 }
+
+// grammar9SliceAtomEnd matches the bounded primary shape used by DRAW/SHED
+// lookahead. A parenthesized operand may contain any expression.
+func (p *structuralParser) grammar9SliceAtomEnd(n int) (int, bool) {
+	if n >= len(p.tokens) {
+		return n, false
+	}
+	switch p.tokens[n].Kind {
+	case Integer, Text, Identifier:
+		// Preserve primary's unary text calls and OBSERVE metric form.
+		name := strings.ToUpper(p.tokens[n].Value)
+		if n+1 < len(p.tokens) && p.tokens[n+1].Kind == LParen {
+			switch name {
+			case "EXALT", "HUMBLE":
+				return p.grammar9SliceAtomEnd(n + 1)
+			}
+			if TextOperationArity(name) == 1 {
+				return p.grammar9SliceAtomEnd(n + 1)
+			}
+		}
+		if name == "OBSERVE" && n+1 < len(p.tokens) && p.tokens[n+1].Kind == Text {
+			return n + 2, true
+		}
+		return n + 1, true
+	case Keyword:
+		switch p.tokens[n].Value {
+		case "TEXT", "INTEGER":
+			if n+1 < len(p.tokens) && p.tokens[n+1].Kind == LParen {
+				return p.grammar9SliceAtomEnd(n + 1)
+			}
+		case "TRUE", "FALSE":
+			return n + 1, true
+		}
+	case LParen:
+		depth := 0
+		for ; n < len(p.tokens); n++ {
+			switch p.tokens[n].Kind {
+			case LParen:
+				depth++
+			case RParen:
+				depth--
+				if depth == 0 {
+					return n + 1, true
+				}
+			}
+		}
+	}
+	return n, false
+}
+
 func (p *structuralParser) grammar9Literary(following expressionFollowing) *Expression {
 	for _, pair := range [][3]string{{"ENSHRINE", "WITH", "FIELD"}, {"AUGMENT", "WITH", "APPEND"}, {"SUNDER", "AT", "SPLIT"}, {"CONJOIN", "WITH", "JOINBYTES"}} {
 		if !p.grammar9Delimited(pair[0], pair[1]) {
@@ -422,32 +472,16 @@ func (p *structuralParser) grammar9Literary(following expressionFollowing) *Expr
 		}
 		if following == followFrom {
 			// A bare DRAW/SHED selector followed by EXTRACT's delimiter stays ordinary.
-			// Claim only if the source atom is followed by FIRST.
-			n := p.index + 2
-			if n >= len(p.tokens) {
+			// Claim only the complete source FIRST count OCTETS structure;
+			// a record expression such as MERGE first WITH second is not a slice.
+			n, ok := p.grammar9SliceAtomEnd(p.index + 2)
+			if !ok || !p.contextualTextWord(n-p.index, "FIRST") ||
+				p.contextualTextWord(n+1-p.index, "FROM") ||
+				p.contextualTextWord(n+1-p.index, "OVER") {
 				continue
 			}
-			switch p.tokens[n].Kind {
-			case Identifier, Integer, Text:
-				n++
-			case LParen:
-				depth := 0
-				for ; n < len(p.tokens); n++ {
-					if p.tokens[n].Kind == LParen {
-						depth++
-					}
-					if p.tokens[n].Kind == RParen {
-						depth--
-						if depth == 0 {
-							n++
-							break
-						}
-					}
-				}
-			default:
-				continue
-			}
-			if !p.contextualTextWord(n-p.index, "FIRST") {
+			n, ok = p.grammar9SliceAtomEnd(n + 1)
+			if !ok || !p.contextualTextWord(n-p.index, "OCTETS") {
 				continue
 			}
 		}

@@ -250,7 +250,7 @@ func TestCONVERGENCEFixedWidthAndLifetime(t *testing.T) {
 }
 func TestCONVERGENCEOwnedClaims(t *testing.T) {
 	src := strings.Replace(fresh8Source(), "AWAIT 0 MILLISECONDS", "AWAIT 100 MILLISECONDS", 1)
-	s, _, d := fixtureConvergence(context.Background(), t, src, []int{100000, 300000, 400000, 300000}, 8, 8, canonicalMaxSteps, 0, nil)
+	s, _, d := fixtureConvergence(context.Background(), t, src, []int{100000, 300000, 400000, 300000}, 8, 4, canonicalMaxSteps, 0, nil)
 	ctx, stop := context.WithTimeout(context.Background(), time.Second)
 	defer stop()
 	first, e := s.Next(ctx)
@@ -267,11 +267,20 @@ func TestCONVERGENCEOwnedClaims(t *testing.T) {
 		t.Fatalf("%+v %v", r, e)
 	}
 	gap, err := s.Next(ctx)
-	if err != nil || gap.Kind != "historical-telemetry-gap" || gap.GapStart != 2 || gap.Sequence != 8 || gap.MissedVisible != 5 || gap.SilentSlots != 2 || gap.Text != nil {
+	if err != nil || gap.Kind != "historical-telemetry-gap" || gap.GapStart != 2 || gap.Sequence != 4 || gap.MissedVisible != 2 || gap.SilentSlots != 1 || gap.Text != nil {
 		t.Fatalf("gap %+v %v", gap, err)
 	}
+	for i, want := range []string{"retired", "fresh-at-owned-claim", "audit-not-alert", "independent"} {
+		x, err := s.Next(ctx)
+		if err != nil || x.Sequence != i+5 || x.Claim != want || ((i == 0 || i == 2) != (x.Text == nil)) {
+			t.Fatalf("terminal receipt %+v %v", x, err)
+		}
+	}
 	if _, e = s.Next(ctx); !errors.Is(e, io.EOF) {
-		t.Fatal("retired queue must not emit payload")
+		t.Fatal("terminal queue must drain exactly once")
+	}
+	if s.finalPending != nil || s.buffer.retired != 8 || s.buffer.accepted != 8 {
+		t.Fatal("terminal claims retained capacity or altered commit")
 	}
 	slots := auditConvergence(t, d, r)
 	if slots[2].visible || !slots[4].visible || slots[6].visible {
@@ -319,4 +328,52 @@ func TestCONVERGENCEClaimPredicates(t *testing.T) {
 		t.Fatal("cancel consumed silence")
 	}
 	t.Log("CONVERGENCE_CLAIM_PREDICATES retired expired silent independent no refund")
+}
+
+func TestCONVERGENCEFinalClaims(t *testing.T) {
+	now := time.Now()
+	future := now.Add(time.Minute)
+	past := now.Add(-time.Second)
+	for _, failure := range []bool{false, true} {
+		dir := t.TempDir()
+		s := &ConvergenceSession{ctx: context.Background(), buffer: newConvergenceBuffer(5), generation: 3, completed: true, journal: convergenceJournal{directory: dir}}
+		if failure {
+			s.journal.failAt = 1
+		}
+		for _, x := range []convergenceSlot{
+			{RenewalEvent{1, "old", now, &future}, true},
+			{RenewalEvent{3, "expired", now.Add(-time.Minute), &past}, true},
+			{RenewalEvent{3, "", now, &future}, false},
+			{RenewalEvent{3, "fresh", now, &future}, true},
+			{RenewalEvent{3, "DONE", now, nil}, true},
+		} {
+			if !s.buffer.reserve(x) {
+				t.Fatal("fixture")
+			}
+		}
+		if err := s.finalTransferLocked(); (err != nil) != failure {
+			t.Fatalf("transfer %v", err)
+		}
+		if s.buffer.accepted != 5 || (s.buffer.retired == 5) == failure {
+			t.Fatal("history accounting")
+		}
+		cancelCtx, cancel := context.WithCancel(context.Background())
+		cancel()
+		if _, err := s.Next(cancelCtx); !errors.Is(err, context.Canceled) || s.cursor != 0 {
+			t.Fatal("cancel consumed terminal claim")
+		}
+		for i, want := range []string{"retired", "expired", "audit-not-alert", "fresh-at-owned-claim", "independent"} {
+			r, e := s.Next(context.Background())
+			if e != nil || r.Sequence != i+1 || r.Claim != want || ((i < 3) != (r.Text == nil)) {
+				t.Fatalf("failure=%v receipt %+v %v", failure, r, e)
+			}
+		}
+		if _, e := s.Next(context.Background()); !errors.Is(e, io.EOF) {
+			t.Fatal("duplicate terminal claim")
+		}
+		if len(s.finalPending) != 0 || s.buffer.accepted != 5 {
+			t.Fatal("terminal drain mutated history")
+		}
+	}
+	t.Log("CONVERGENCE_TERMINAL_CLAIMS_COMMIT_FAILURE_CANCEL_EXPIRY_PASS")
 }

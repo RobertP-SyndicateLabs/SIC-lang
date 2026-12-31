@@ -276,3 +276,37 @@ func TestGrammar9CompactAliasesRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestGrammar9AdjacentFirstIdentifier(t *testing.T) {
+	n := 0
+	for _, name := range []string{"draw", "Draw", "DRAW", "dRaW", "shed", "Shed", "SHED", "sHeD"} {
+		for _, first := range []string{"first", "First", "FIRST", "fIrSt"} {
+			for _, merge := range []string{"MERGE", "merge", "MeRgE"} {
+				for _, from := range []string{"FROM", "from", "FrOm"} {
+					for _, selector := range []string{name, "(" + name + ")"} {
+						src := canonicalFixture(fmt.Sprintf("SIGIL %s BE \"a\"\nSIGIL %s BE MANIFEST \"{\\\"a\\\":1}\" AS JSON TO YIELD CODEX\nSIGIL second BE MANIFEST \"{}\" AS JSON TO YIELD CODEX\nSAY: EXTRACT %s %s %s %s WITH second TO YIELD INTEGER", name, first, selector, from, merge, first))
+						var out bytes.Buffer
+						if err := ExecuteCanonical(src, "compat.sic", &out); err != nil || out.String() != "1\n" {
+							t.Fatalf("%s: %v %q", src, err, out.String())
+						}
+						n++
+					}
+				}
+			}
+		}
+	}
+	t.Logf("GRAMMAR9_ADJACENT_FIRST_COMPAT %d", n)
+}
+
+func TestGrammar9RepairedDiagnostics(t *testing.T) {
+	for _, c := range []struct{ statement, diagnostic string }{
+		{`SAY: MANIFEST "01" AS HEX TO YIELD BYTES`, "INSCRIBE ... AS HEX"},
+		{`SIGIL x BE MANIFEST "01" AS HEX TO YIELD BYTES
+SAY: x EQUALS x`, "MATCH OCTETS ... WITH ..."},
+	} {
+		_, err := canonical.Check(canonicalFixture(c.statement), "diag.sic")
+		if err == nil || !strings.Contains(err.Error(), c.diagnostic) {
+			t.Fatalf("%s: %v", c.statement, err)
+		}
+	}
+}

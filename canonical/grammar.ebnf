@@ -256,7 +256,7 @@ primary =
     | "OBSERVE", string_literal
     | "OMEN", string_literal, "IS", "PRESENT" ;
 
-representation = ("SIGNED" | "UNSIGNED"), 
+representation = ("SIGNED" | "UNSIGNED"),
     ( "8", "BIT" | ("16" | "32" | "64"), "BIT", ("BIG" | "LITTLE"), "ENDIAN" ) ;
 (* These names are contextual; group compound first operands explicitly.
    No compact research call spellings are admitted. *)

@@ -571,7 +571,7 @@ func (v *semanticValidator) instruction(
 
 	case Communication, DiagnosticObservation:
 		if v.expression(instruction.Expression, scope, 0) == "BYTES" {
-			v.fail(InvalidSemanticNode, instruction.Span, "BYTES output requires explicit HEXTEXT")
+			v.fail(InvalidSemanticNode, instruction.Span, "BYTES output requires explicit INSCRIBE ... AS HEX")
 		}
 
 	case Failure:
@@ -1075,7 +1075,7 @@ func (v *semanticValidator) validateExpression(
 
 		case OpEqual, OpNotEqual:
 			if left == "BYTES" || right == "BYTES" {
-				v.fail(InvalidSemanticNode, e.Span, "BYTES equality requires explicit BYTEEQUAL")
+				v.fail(InvalidSemanticNode, e.Span, "BYTES equality requires explicit MATCH OCTETS ... WITH ...")
 			}
 			v.requireType(right, left, e.Right.Span)
 			return "BOOLEAN"

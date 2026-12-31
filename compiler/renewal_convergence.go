@@ -194,6 +194,8 @@ type ConvergenceSession struct {
 	ctx                             context.Context
 	changed, done                   chan struct{}
 	buffer                          convergenceBuffer
+	finalPending                    []convergenceSlot // unread committed terminal slots only
+	finalBase                       int               // absolute index of first retained terminal slot
 	journal                         convergenceJournal
 	quota                           int
 	generation                      uint64
@@ -221,7 +223,7 @@ func startRenewalConvergence(ctx context.Context, source, name, directory string
 		// A successful transfer retires all slots equally. Failed transfer leaves
 		// bounded private tail; no retry. Scope validity is irrelevant to history.
 		if s.journal.failure == nil && s.buffer.accepted > 0 {
-			if x := s.transferLocked(len(s.buffer.pending)); x != nil {
+			if x := s.finalTransferLocked(); x != nil {
 				err = errors.Join(err, x)
 			}
 		}
@@ -247,6 +249,40 @@ func cloneConvergenceEvent(e RenewalEvent) RenewalEvent {
 		e.Deadline = &d
 	}
 	return e
+}
+
+// Final transfer commits history immediately without waiting for telemetry.
+// Keep only the unread terminal chunk claimable, independent of journal
+// retirement. Next still applies the same lifetime and generation predicates.
+// Regular transfers (and their bounded gap) remain unchanged.
+func (s *ConvergenceSession) finalTransferLocked() error {
+	start := max(s.cursor, s.buffer.retired)
+	unread := append([]convergenceSlot(nil), s.buffer.pending[start-s.buffer.retired:]...)
+	if err := s.journal.transfer(&s.buffer, len(s.buffer.pending)); err != nil {
+		return err
+	}
+	s.finalBase, s.finalPending = start, unread
+	return nil
+}
+
+func (s *ConvergenceSession) claimSlot(pos int) convergenceSlot {
+	if pos < s.buffer.retired {
+		return s.finalPending[pos-s.finalBase]
+	}
+	return s.buffer.pending[pos-s.buffer.retired]
+}
+
+func (s *ConvergenceSession) advanceCursor(end int) {
+	if s.cursor < s.buffer.retired {
+		n := min(end, s.buffer.retired) - s.cursor
+		clear(s.finalPending[:n])
+		s.finalPending = s.finalPending[n:]
+		s.finalBase += n
+		if len(s.finalPending) == 0 {
+			s.finalPending = nil
+		}
+	}
+	s.cursor = end
 }
 
 // transferLocked advances telemetry cursor only after the historical prefix
@@ -307,7 +343,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
 			s.mu.Unlock()
 			return ConvergenceReceipt{}, err
 		}
-		if s.cursor < s.buffer.retired {
+		if s.cursor < s.buffer.retired && (s.cursor != s.finalBase || len(s.finalPending) != s.buffer.retired-s.finalBase) {
 			panic("unaccounted telemetry retirement")
 		}
 		if s.gapStart != 0 {
@@ -325,7 +361,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
 			return r, nil
 		}
 		for s.cursor < s.buffer.accepted {
-			x := s.buffer.pending[s.cursor-s.buffer.retired]
+			x := s.claimSlot(s.cursor)
 			if err := s.ctx.Err(); err != nil {
 				s.mu.Unlock()
 				return ConvergenceReceipt{}, err
@@ -337,7 +373,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
 			if !x.visible {
 				start := s.cursor + 1
 				end := s.cursor
-				for end < s.buffer.accepted && !s.buffer.pending[end-s.buffer.retired].visible {
+				for end < s.buffer.accepted && !s.claimSlot(end).visible {
 					end++
 				}
 				r := ConvergenceReceipt{Kind: "historical-telemetry-gap", Sequence: end, GapStart: start, SilentSlots: end - start + 1, Claim: "audit-not-alert", Claimed: time.Now()}
@@ -349,7 +385,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
 					s.mu.Unlock()
 					return ConvergenceReceipt{}, err
 				}
-				s.cursor = end
+				s.advanceCursor(end)
 				s.mu.Unlock()
 				return r, nil
 			}
@@ -378,7 +414,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
 				s.mu.Unlock()
 				return ConvergenceReceipt{}, err
 			}
-			s.cursor++
+			s.advanceCursor(s.cursor + 1)
 			s.mu.Unlock()
 			return r, nil
 		}
