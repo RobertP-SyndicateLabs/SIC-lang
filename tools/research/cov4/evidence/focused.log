@@ -1,0 +1,22 @@
+=== RUN   TestCOV4Mixed
+    cov4_qualification_test.go:124: COV4_MIXED 18 source-level cases 29488 exact budget+cancel prefixes
+--- PASS: TestCOV4Mixed (0.80s)
+=== RUN   TestCOV4TypedShapes
+    cov4_qualification_test.go:198: COV4_TYPED_SHAPES Boolean equality/negation/branch local scope/Boolean literal argument and INTEGER result
+--- PASS: TestCOV4TypedShapes (0.04s)
+=== RUN   TestCOV4Admission
+    cov4_qualification_test.go:255: COV4_ADMISSION 681 mutated numeric/version/type fields refused
+--- PASS: TestCOV4Admission (0.09s)
+=== RUN   TestCOV4Concurrent
+--- PASS: TestCOV4Concurrent (0.00s)
+=== RUN   TestCOV4Generated
+    cov4_qualification_test.go:308: COV4_GENERATED 128 varied manuscripts 1152 independent truth/model comparisons
+--- PASS: TestCOV4Generated (0.18s)
+=== RUN   TestCOV4FlowMutants
+    cov4_qualification_test.go:355: COV4_DIRECT_FLOW 658 malformed flow substitutions refused; exact wrong-domain join and bind refused
+--- PASS: TestCOV4FlowMutants (0.01s)
+=== RUN   TestCOV4WideAndLegacy
+    cov4_qualification_test.go:395: COV4_WIDE_AND_V3_PARITY exact wide-ceiling, short circuit, v3 ordinary integer differential
+--- PASS: TestCOV4WideAndLegacy (1.80s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.939s

@@ -1,0 +1,6 @@
+=== RUN   TestCONVERGENCEActualPairs
+    renewal_convergence_test.go:142: chunk extent
+--- FAIL: TestCONVERGENCEActualPairs (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.010s
+FAIL

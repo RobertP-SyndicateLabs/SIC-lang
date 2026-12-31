@@ -1,0 +1,15 @@
+M	cli/main.go
+A	cli/runic_typed_research.go
+M	compiler/canonical_bridge.go
+A	compiler/cov4_evaluator.go
+A	compiler/cov4_qualification_test.go
+A	compiler/cov4_records.go
+A	compiler/cov4_source.go
+A	compiler/runic_typed_research.go
+A	docs/RUNIC_TYPED_RESEARCH.md
+M	docs/aic/schemas/check-request.schema.json
+M	docs/aic/schemas/check-response.schema.json
+M	docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+M	docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+M	internal/aic/aic.go
+M	internal/aic/capabilities.json

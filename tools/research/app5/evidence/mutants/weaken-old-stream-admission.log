@@ -1,0 +1,5 @@
+--- FAIL: TestAPP5InvoiceStream (0.01s)
+    native_data_test.go:227: old profile stream record 1: input read failed: read
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.035s
+FAIL

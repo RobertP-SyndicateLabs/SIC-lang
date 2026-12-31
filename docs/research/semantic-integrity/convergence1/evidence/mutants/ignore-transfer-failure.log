@@ -1,0 +1,38 @@
+=== RUN   TestCONVERGENCEActualPairs
+panic: logical slot unavailable after retirement [recovered, repanicked]
+
+goroutine 26 [running]:
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeRenewalConvergence.func1()
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_preview.go:318 +0xd8
+panic({0xa64e00?, 0xba5f80?})
+	/workspace/scratch/3f9ef23f10d3/toolchains/go/src/runtime/panic.go:860 +0x13a
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*renewalExecution).accept(0x296563560e60, {0x2965635346e0, 0x19}, 0x1, {{0xb6, 0x9, 0x2}, {0xe1, 0x9, 0x2d}})
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_preview.go:115 +0x8bb
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.renewalWriter.Write({0x296563560e60, {{0xb6, 0x9, 0x2}, {0xe1, 0x9, 0x2d}}, {0x1, 0x0, {0x29656354e228, ...}, ...}}, ...)
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_preview.go:61 +0xff
+fmt.Fprintln({0xbaf5a0, 0x29656357a990}, {0x29656369e760, 0x1, 0x1})
+	/workspace/scratch/3f9ef23f10d3/toolchains/go/src/fmt/print.go:306 +0x6f
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).instruction(_, {0x0, 0x0, 0x0, {0x0, 0x0, 0x0}, 0x0, 0x0, 0x0, ...}, ...)
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/canonical_bridge.go:991 +0x1358
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).passage(...)
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/canonical_bridge.go:614
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext.func2(0x296563568e10?)
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/canonical_bridge.go:566 +0xc1e
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeOwnedWork(0x296563569040)
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/owned_work_execution.go:14 +0xdf
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*canonicalExecutor).invokeWithContext(0x296563560dc0, 0x296563620340, {0x296563528ea0, 0x1, 0x1}, {{0x209, 0x16, 0x5}, {0x246, 0x16, ...}}, ...)
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/canonical_bridge.go:521 +0x711
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*renewalExecution).invoke(_, {0x1, 0x0, 0x0, {0x0, 0x0, 0x0}, 0x0, 0x0, 0x0, ...})
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_preview.go:204 +0x6dd
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*renewalExecution).passage(0x296563560e60, {0x29656362c908?, 0x3, 0x0?})
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_preview.go:218 +0x551
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.(*renewalExecution).passage(0x296563560e60, {0x296563694008?, 0x6, 0xf?})
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_preview.go:230 +0x911
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.executeRenewalConvergence({0xbb3b70?, 0x108c9e0?}, {0x2965635ba000, 0x28c}, {0xb229b2, 0x8}, {{{0xbaf360, 0x29656361e540}}, {0xb231a1, 0x9}, ...}, ...)
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_preview.go:324 +0xbbd
+github.com/RobertP-SyndicateLabs/SIC-lang/compiler.startRenewalConvergence.func1()
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_convergence.go:219 +0x74
+created by github.com/RobertP-SyndicateLabs/SIC-lang/compiler.startRenewalConvergence in goroutine 8
+	/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_convergence.go:218 +0x305
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.050s
+FAIL

@@ -1,0 +1,5 @@
+--- FAIL: TestCOV4TypedShapes (0.01s)
+    cov4_qualification_test.go:190: 1  -6 cov2-witness.sic:7:33: C1-R010: INTEGER division by zero
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.016s
+FAIL

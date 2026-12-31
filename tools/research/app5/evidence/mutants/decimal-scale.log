@@ -1,0 +1,5 @@
+--- FAIL: TestAPP5DataFormsAndCompatibility (0.00s)
+    native_data_test.go:18: output "18\n3/1\n1/1000\n0/1\n[\"α\",\"\",\"β\",\"\"]\n[\"α\",\"\",\"β\",\"\",{\"新\":true}]\n"; expected "18\n3/1\n1/100\n0/1\n[\"α\",\"\",\"β\",\"\"]\n[\"α\",\"\",\"β\",\"\",{\"新\":true}]\n"
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.015s
+FAIL

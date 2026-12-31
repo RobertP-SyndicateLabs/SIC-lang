@@ -1,0 +1,44 @@
+package compiler
+
+import (
+ "strings"
+ "testing"
+ "time"
+ "unsafe"
+ "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+func TestSYS1SupplementOwnershipAndMetadata(t *testing.T){
+ if canonicalMaxBytes!=65536 {t.Fatal("BYTES exact ceiling changed")}
+ source:=valueFromBytes(strings.Repeat("x",canonicalMaxBytes))
+ for _,op:=range []string{"TAKEBYTES","DROPBYTES"}{
+  count:=int64(1);if op=="DROPBYTES"{count=canonicalMaxBytes-1}
+  got,err:=executeByteOperation(op,source,valueFromInt64(count),func(){})
+  if err!=nil||got.s!="x" {t.Fatal(op,err)}
+  start:=unsafe.StringData(source.s)
+  if op=="DROPBYTES"{start=unsafe.StringData(source.s[canonicalMaxBytes-1:])}
+  if unsafe.StringData(got.s)==start{t.Fatal("slice retains discarded backing",op)}
+ }
+ now:=time.Now()
+ m1:=newObservationMetadata("MEASURED",now.Add(-time.Second),5*time.Second,true)
+ m2:=newObservationMetadata("SIMULATED",now,5*time.Second,true)
+ frame:=newCanonicalFrame(nil)
+ a:=valueFromBytes("abcdef"); a.observation=m1
+ b:=valueFromInt64(2);b.observation=m2
+ storeSigilBinding(frame.sigils,"a",canonicalEntry(a),false)
+ storeSigilBinding(frame.sigils,"b",canonicalEntry(b),false)
+ src:=canonicalFixture("SIGIL a BE OCTETS(\"616263646566\")\nSIGIL b BE 2\nSAY: HEXTEXT(TAKEBYTES(a,b))")
+ checked,err:=canonical.Check(src,"sys1-meta.sic");if err!=nil{t.Fatal(err)}
+ e:=&canonicalExecutor{ownsCheckedTree:true}
+ outcome:=e.evaluateOutcome(checked.Works[0].Body[2].Expression,frame)
+ want:=combineObservationMetadata(m1,m2)
+ if outcome.value.observation==nil||*outcome.value.observation!=*want {t.Fatal("derived observation was lost or renewed")}
+ if e.reachabilityObservation==nil||*e.reachabilityObservation!=*want{t.Fatal("byte-operation consequences omitted")}
+ // Check direct operation rather than outer HEXTEXT, whose consequence could
+ // independently hide a missing inner BYTE-operation classification.
+ direct:=checked.Works[0].Body[2].Expression.Right
+ d:=&canonicalExecutor{ownsCheckedTree:true}
+ value:=d.evaluateOutcome(direct,frame)
+ if value.value.observation==nil||*value.value.observation!=*want||d.reachabilityObservation==nil||*d.reachabilityObservation!=*want{t.Fatal("direct byte operation provenance/consequence omitted")}
+ t.Log("SYS1_SUPPLEMENT_OWNERSHIP_METADATA_PASS both slices copied; two observations combined and reachability retained")
+}

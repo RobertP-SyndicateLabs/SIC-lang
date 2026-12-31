@@ -1,0 +1,6 @@
+=== RUN   TestCONVERGENCEScheduledOptionalTransfer
+    convergence_overlay_test.go:64: dependent transfer cap=1 failure=3 {Kind:historical-simulated-slot-journal Steps:97 Generations:4 AcceptedSlots:8 CommittedSlots:8 VisibleEvents:6 Chunks:8 HeadSHA256:746dfa944c36f9563f03cd86b5d5ebf796f6c3ad5cb4fffb59f11ff4e2e72866 Status:committed Tail:[] TailSlots:0} {Kind:historical-simulated-slot-journal Steps:55 Generations:3 AcceptedSlots:3 CommittedSlots:2 VisibleEvents:3 Chunks:2 HeadSHA256:120fd7bf25d6963442ccb1f9ecf161b48360a81c2c1d4cb2e9a3221d9db23f5b Status:transfer-failed Tail:[{Sequence:3 Visible:true RenewalEvent:{Generation:2 Text:<redacted fixture payload> Accepted:<redacted fixture time> Deadline:<redacted fixture time>}}] TailSlots:1}
+--- FAIL: TestCONVERGENCEScheduledOptionalTransfer (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.014s
+FAIL

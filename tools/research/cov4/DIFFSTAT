@@ -1,0 +1,16 @@
+ cli/main.go                                        |   2 +
+ cli/runic_typed_research.go                        |  44 ++
+ compiler/canonical_bridge.go                       |   5 +-
+ compiler/cov4_evaluator.go                         | 263 ++++++++
+ compiler/cov4_qualification_test.go                | 396 ++++++++++++
+ compiler/cov4_records.go                           | 714 +++++++++++++++++++++
+ compiler/cov4_source.go                            | 657 +++++++++++++++++++
+ compiler/runic_typed_research.go                   |  82 +++
+ docs/RUNIC_TYPED_RESEARCH.md                       |  42 ++
+ docs/aic/schemas/check-request.schema.json         |   6 +-
+ docs/aic/schemas/check-response.schema.json        |  30 +-
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  | 187 +++---
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |   7 +-
+ internal/aic/aic.go                                |   4 +-
+ internal/aic/capabilities.json                     |  25 +-
+ 15 files changed, 2340 insertions(+), 124 deletions(-)

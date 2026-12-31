@@ -1,0 +1,5 @@
+--- FAIL: TestAPP5DataFormsAndCompatibility (0.00s)
+    native_data_test.go:18: fixture.sic:23:6: C1-R003: unsupported inscription value
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.023s
+FAIL

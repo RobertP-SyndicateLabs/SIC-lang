@@ -1,0 +1,6 @@
+=== RUN   TestSYS1SupplementOwnershipAndMetadata
+    sys1_supplement_test.go:20: slice retains discarded backing TAKEBYTES
+--- FAIL: TestSYS1SupplementOwnershipAndMetadata (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s
+FAIL

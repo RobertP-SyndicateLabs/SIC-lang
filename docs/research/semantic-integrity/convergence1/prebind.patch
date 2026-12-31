@@ -1,0 +1,1806 @@
+diff --git a/canonical/renewal.go b/canonical/renewal.go
+index 7f5a1fc..fa2ae6c 100644
+--- a/canonical/renewal.go
++++ b/canonical/renewal.go
+@@ -236,10 +236,16 @@ func (v *semanticValidator) renewalTarget(w *Undertaking, span Span) {
+ 				v.renewalReject(i.Span, "target SAY must be proven total")
+ 			}
+ 		case Conditional:
+-			if len(i.Branches) != 2 || i.Branches[1].Condition != nil || !renewalComparison(i.Branches[0].Condition, b) {
+-				v.renewalReject(i.Span, "target decision requires one total INTEGER comparison and OTHERWISE")
++			if (len(i.Branches) != 1 && len(i.Branches) != 2) || (len(i.Branches) == 2 && i.Branches[1].Condition != nil) || !renewalComparison(i.Branches[0].Condition, b) {
++				v.renewalReject(i.Span, "target decision requires one total INTEGER comparison and optional OTHERWISE")
+ 			}
+ 			l := v.renewalBranch(i.Branches[0].Body, b)
++			// For a one-sided decision the private preview evaluates the same
++			// total display checks and reserves the same historical slots on
++			// both choices. The false choice publishes no event.
++			if len(i.Branches) == 1 {
++				continue
++			}
+ 			r := v.renewalBranch(i.Branches[1].Body, b)
+ 			if !slices.Equal(l, r) {
+ 				v.renewalReject(i.Span, "decision branches require equal per-action logical charges and count")
+diff --git a/cli/main.go b/cli/main.go
+index df61d82..78a79ee 100644
+--- a/cli/main.go
++++ b/cli/main.go
+@@ -54,6 +54,8 @@ func main() {
+ 		os.Exit(runicNestedCLI(args, os.Stdout, os.Stderr))
+ 	case "runic":
+ 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
++	case "renewal-convergence-research":
++		os.Exit(renewalConvergenceCLI(args, os.Stdout, os.Stderr))
+ 	case "renewal-preview":
+ 		os.Exit(renewalPreviewCLI(args, os.Stdout, os.Stderr))
+ 	case "stream":
+diff --git a/cli/renewal_convergence.go b/cli/renewal_convergence.go
+new file mode 100644
+index 0000000..6d8c3ce
+--- /dev/null
++++ b/cli/renewal_convergence.go
+@@ -0,0 +1,83 @@
++package main
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
++	"io"
++	"os"
++	"os/signal"
++	"strconv"
++	"syscall"
++)
++
++func renewalConvergenceCLI(args []string, stdout, stderr io.Writer) int {
++	const usage = "usage: sic renewal-convergence-research <manuscript.sic> <new-private-directory> <max-logical-slots>"
++	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
++		fmt.Fprintln(stdout, usage)
++		return 0
++	}
++	if len(args) != 3 {
++		fmt.Fprintln(stderr, usage)
++		return 1
++	}
++	quota, err := strconv.Atoi(args[2])
++	if err != nil || quota < 1 || quota > compiler.ConvergenceMaxSlots {
++		fmt.Fprintln(stderr, "[SIC] invalid logical slot quota")
++		return 1
++	}
++	f, err := streamRegular(args[0])
++	if err != nil {
++		fmt.Fprintln(stderr, err)
++		return 1
++	}
++	defer f.Close()
++	source, err := io.ReadAll(io.LimitReader(f, compiler.StreamMaxSourceBytes+1))
++	if err != nil || len(source) > compiler.StreamMaxSourceBytes {
++		fmt.Fprintln(stderr, "[SIC] invalid source")
++		return 1
++	}
++	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
++	defer stop()
++	session := compiler.StartRenewalConvergence(ctx, string(source), args[0], args[1], quota)
++	// A destination failure MUST NOT make an old visible alert control later
++	// authority. Stop the adapter; producer continues on its own host lifetime.
++	var outputErr error
++	for {
++		r, e := session.Next(ctx)
++		if e == io.EOF {
++			break
++		}
++		if e != nil {
++			break
++		}
++		data, e := json.Marshal(r)
++		if e == nil {
++			data = append(data, '\n')
++			var n int
++			n, e = stdout.Write(data)
++			if e == nil && n != len(data) {
++				e = io.ErrShortWrite
++			}
++		}
++		if e != nil {
++			outputErr = e
++			break
++		}
++	}
++	report, err := session.Wait()
++	if outputErr != nil {
++		fmt.Fprintln(stderr, "[SIC] historical telemetry output:", outputErr)
++		return 1
++	}
++	if writeErr := json.NewEncoder(stdout).Encode(report); writeErr != nil {
++		fmt.Fprintln(stderr, writeErr)
++		return 1
++	}
++	if err != nil {
++		fmt.Fprintln(stderr, err)
++		return runExitStatus(err)
++	}
++	return 0
++}
+diff --git a/compiler/canonical_bridge.go b/compiler/canonical_bridge.go
+index 1d908f8..7b51af3 100644
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -1109,6 +1109,23 @@ func (e *canonicalExecutor) instruction(
+ 				}
+ 				selected = e.boolean(condition.value, branch.Span)
+ 			}
++			// Explicit renewal preview alone may admit a one-sided decision.
++			// On the false side evaluate its proven-total private SAY path
++			// with exactly the same charges, checks and virtual slot usage;
++			// the owned historical sink suppresses the records. No external
++			// writer can enter this route. Preserve all continuation gates.
++			if w, ok := e.output.(renewalWriter); ok && len(instruction.Branches) == 1 && !selected {
++				func() {
++					previous := w.s.suppressDecisionActions
++					w.s.suppressDecisionActions = true
++					defer func() { w.s.suppressDecisionActions = previous }()
++					e.passage(branch.Body, newCanonicalFrame(frame))
++				}()
++				if converges {
++					e.controlObservation = incoming
++				}
++				return canonicalResult{}
++			}
+ 			if selected {
+ 				result := e.passage(branch.Body, newCanonicalFrame(frame))
+ 				if converges && !result.returned {
+diff --git a/compiler/renewal_convergence.go b/compiler/renewal_convergence.go
+new file mode 100644
+index 0000000..0e2392c
+--- /dev/null
++++ b/compiler/renewal_convergence.go
+@@ -0,0 +1,397 @@
++package compiler
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"sync"
++	"time"
++)
++
++// The research journal preserves an equal-size record for each logical slot,
++// including silent decisions. Silence has no payload or external authority.
++const ConvergenceSlotBytes = 24576
++const ConvergenceChunkSlots = 128
++const ConvergenceMaxSlots = 32768
++const convergenceHeaderBytes = 64
++const convergenceTextOffset = 40
++
++type convergenceSlot struct {
++	event   RenewalEvent
++	visible bool
++}
++
++type convergenceBuffer struct {
++	pending           []convergenceSlot
++	retired, accepted int
++}
++
++func newConvergenceBuffer(capacity int) convergenceBuffer {
++	return convergenceBuffer{pending: make([]convergenceSlot, 0, capacity)}
++}
++func (b *convergenceBuffer) reserve(s convergenceSlot) bool {
++	if len(b.pending) == cap(b.pending) {
++		return false
++	}
++	b.pending = append(b.pending, s)
++	b.accepted++
++	return true
++}
++func (b *convergenceBuffer) retire(n int) {
++	if n < 0 || n > len(b.pending) {
++		panic("invalid logical retirement")
++	}
++	copy(b.pending, b.pending[n:])
++	clear(b.pending[len(b.pending)-n:])
++	b.pending = b.pending[:len(b.pending)-n]
++	b.retired += n
++}
++
++type ConvergenceReceipt struct {
++	Kind          string     `json:"kind"`
++	Sequence      int        `json:"sequence"`
++	Generation    uint64     `json:"generation"`
++	Claim         string     `json:"claim"`
++	Text          *string    `json:"text,omitempty"`
++	Accepted      time.Time  `json:"accepted"`
++	Claimed       time.Time  `json:"claimed"`
++	Deadline      *time.Time `json:"deadline"`
++	GapStart      int        `json:"gap_start,omitempty"`
++	MissedVisible int        `json:"missed_visible,omitempty"`
++	SilentSlots   int        `json:"silent_slots,omitempty"`
++}
++type ConvergenceTailEntry struct {
++	Sequence int  `json:"sequence"`
++	Visible  bool `json:"visible"`
++	RenewalEvent
++}
++type ConvergenceReport struct {
++	Kind           string                 `json:"kind"`
++	Steps          int                    `json:"steps"`
++	Generations    uint64                 `json:"generations"`
++	AcceptedSlots  int                    `json:"accepted_slots"`
++	CommittedSlots int                    `json:"committed_slots"`
++	VisibleEvents  int                    `json:"visible_events"`
++	Chunks         int                    `json:"chunks"`
++	HeadSHA256     string                 `json:"head_sha256"`
++	Status         string                 `json:"journal_status"`
++	Tail           []ConvergenceTailEntry `json:"untransferred_slot_audit"`
++	TailSlots      int                    `json:"untransferred_slots"`
++}
++
++// Host-owned private directory. Fixed-size byte transfers have no
++// observation-dependent length, but real filesystem timing/failure does not
++// have an observation-independent scheduling guarantee.
++type convergenceJournal struct {
++	directory string
++	chunks    int
++	head      [32]byte
++	failure   error
++	// deterministic test-only failure, keyed by next chunk ordinal
++	failAt int
++}
++
++func (j *convergenceJournal) transfer(b *convergenceBuffer, n int) error {
++	if j.failure != nil {
++		return j.failure
++	}
++	if n == 0 {
++		return nil
++	}
++	if n < 0 || n > len(b.pending) {
++		return fmt.Errorf("invalid transfer extent")
++	}
++	if j.failAt == j.chunks+1 {
++		j.failure = errors.New("simulated scheduled journal failure")
++		return j.failure
++	}
++	err := j.write(b, n)
++	if err != nil {
++		j.failure = err
++		return err
++	}
++	b.retire(n)
++	j.chunks++
++	return nil
++}
++func (j *convergenceJournal) write(b *convergenceBuffer, n int) error {
++	final := filepath.Join(j.directory, fmt.Sprintf("slots-%06d.bin", j.chunks+1))
++	temp := final + ".pending"
++	if _, err := os.Lstat(final); !os.IsNotExist(err) {
++		return fmt.Errorf("journal destination unexpectedly present or inaccessible")
++	}
++	f, err := os.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
++	if err != nil {
++		return err
++	}
++	owned := true
++	defer func() {
++		if owned {
++			_ = os.Remove(temp)
++		}
++	}()
++	h := sha256.New()
++	writer := io.MultiWriter(f, h)
++	header := make([]byte, convergenceHeaderBytes)
++	copy(header, []byte("SICCV001"))
++	binary.BigEndian.PutUint64(header[8:], uint64(j.chunks+1))
++	binary.BigEndian.PutUint64(header[16:], uint64(b.retired+1))
++	binary.BigEndian.PutUint32(header[24:], uint32(n))
++	copy(header[32:], j.head[:])
++	_, err = writer.Write(header)
++	buf := make([]byte, ConvergenceSlotBytes)
++	for i := 0; i < n && err == nil; i++ {
++		err = encodeConvergenceSlot(buf, b.pending[i], b.retired+i+1)
++		if err == nil {
++			_, err = writer.Write(buf)
++		}
++	}
++	closeErr := f.Close()
++	if err = errors.Join(err, closeErr); err != nil {
++		return err
++	}
++	if err = os.Rename(temp, final); err != nil {
++		return err
++	}
++	owned = false
++	copy(j.head[:], h.Sum(nil))
++	return nil
++}
++func encodeConvergenceSlot(dst []byte, slot convergenceSlot, sequence int) error {
++	clear(dst)
++	if len(dst) != ConvergenceSlotBytes {
++		return errors.New("invalid fixed slot buffer")
++	}
++	e := slot.event
++	if len(e.Text) > renewalMaxEventBytes || len(e.Text) > len(dst)-convergenceTextOffset {
++		return errors.New("slot payload too wide")
++	}
++	binary.BigEndian.PutUint64(dst, uint64(sequence))
++	binary.BigEndian.PutUint64(dst[8:], e.Generation)
++	binary.BigEndian.PutUint64(dst[16:], uint64(e.Accepted.UnixNano()))
++	if e.Deadline != nil {
++		dst[32] = 1
++		binary.BigEndian.PutUint64(dst[24:], uint64(e.Deadline.UnixNano()))
++	}
++	if slot.visible {
++		dst[33] = 1
++		binary.BigEndian.PutUint32(dst[36:], uint32(len(e.Text)))
++		copy(dst[convergenceTextOffset:], e.Text)
++	}
++	return nil
++}
++
++// The producer owns slots and retirement. Claims never replenish quota or
++// retire occupied capacity, and arbitrary stdout is never called by producer.
++type ConvergenceSession struct {
++	mu                              sync.Mutex
++	ctx                             context.Context
++	changed, done                   chan struct{}
++	buffer                          convergenceBuffer
++	journal                         convergenceJournal
++	quota                           int
++	generation                      uint64
++	cursor, visible                 int
++	gapStart, gapVisible, gapSilent int
++	completed                       bool
++	result                          ConvergenceReport
++	err                             error
++}
++
++func StartRenewalConvergence(ctx context.Context, source, name, directory string, quota int) *ConvergenceSession {
++	return startRenewalConvergence(ctx, source, name, directory, quota, ConvergenceChunkSlots, observationAuthorization{provider: observationProvider{filesystem: os.DirFS("/")}, provenance: "MEASURED", maximumAge: observationMaximumAge}, canonicalMaxSteps, nil, 0)
++}
++func startRenewalConvergence(ctx context.Context, source, name, directory string, quota, capacity int, auth observationAuthorization, limit int, hook func(uint64), failAt int) *ConvergenceSession {
++	if ctx == nil {
++		ctx = context.Background()
++	}
++	s := &ConvergenceSession{ctx: ctx, changed: make(chan struct{}), done: make(chan struct{}), quota: quota, journal: convergenceJournal{directory: directory, failAt: failAt}}
++	if capacity > 0 && capacity <= ConvergenceChunkSlots {
++		s.buffer = newConvergenceBuffer(capacity)
++	}
++	go func() {
++		r, err := executeRenewalConvergence(ctx, source, name, auth, limit, hook, s)
++		s.mu.Lock()
++		// A successful transfer retires all slots equally. Failed transfer leaves
++		// bounded private tail; no retry. Scope validity is irrelevant to history.
++		if s.journal.failure == nil && s.buffer.accepted > 0 {
++			if x := s.transferLocked(len(s.buffer.pending)); x != nil {
++				err = errors.Join(err, x)
++			}
++		}
++		result := ConvergenceReport{Kind: "historical-simulated-slot-journal", Steps: r.Steps, Generations: r.Generations, AcceptedSlots: s.buffer.accepted, CommittedSlots: s.buffer.retired, VisibleEvents: s.visible, Chunks: s.journal.chunks, HeadSHA256: hex.EncodeToString(s.journal.head[:]), Status: "committed", Tail: []ConvergenceTailEntry{}, TailSlots: len(s.buffer.pending)}
++		if s.journal.failure != nil {
++			result.Status = "transfer-failed"
++		} else if s.buffer.accepted == 0 {
++			result.Status = "no-slots"
++		}
++		for i, x := range s.buffer.pending {
++			result.Tail = append(result.Tail, ConvergenceTailEntry{s.buffer.retired + i + 1, x.visible, cloneConvergenceEvent(x.event)})
++		}
++		s.result, s.err, s.completed = result, err, true
++		close(s.done)
++		s.notify()
++		s.mu.Unlock()
++	}()
++	return s
++}
++func cloneConvergenceEvent(e RenewalEvent) RenewalEvent {
++	if e.Deadline != nil {
++		d := *e.Deadline
++		e.Deadline = &d
++	}
++	return e
++}
++
++// transferLocked advances telemetry cursor only after the historical prefix
++// is committed. Unread retired-visible and deliberately silent slots are
++// accounted separately in a single bounded metadata gap.
++func (s *ConvergenceSession) transferLocked(n int) error {
++	end := s.buffer.retired + n
++	start := max(s.cursor, s.buffer.retired)
++	var visible, silent int
++	for pos := start; pos < end; pos++ {
++		if s.buffer.pending[pos-s.buffer.retired].visible {
++			visible++
++		} else {
++			silent++
++		}
++	}
++	if err := s.journal.transfer(&s.buffer, n); err != nil {
++		return err
++	}
++	if end > start {
++		if s.gapStart == 0 {
++			s.gapStart = start + 1
++		}
++		s.gapVisible += visible
++		s.gapSilent += silent
++		s.cursor = end
++	}
++	s.notify()
++	return nil
++}
++func (s *ConvergenceSession) notify() { close(s.changed); s.changed = make(chan struct{}) }
++func (s *ConvergenceSession) Wait() (ConvergenceReport, error) {
++	<-s.done
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	r := s.result
++	r.Tail = append([]ConvergenceTailEntry{}, r.Tail...)
++	for i := range r.Tail {
++		r.Tail[i].RenewalEvent = cloneConvergenceEvent(r.Tail[i].RenewalEvent)
++	}
++	return r, s.err
++}
++
++// Next claims a visible historical record if still retained. A retired slot
++// is skipped independent of visibility; journal is the authoritative history.
++// No guarantee every telemetry event is seen by a slow reader.
++func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, error) {
++	if ctx == nil {
++		ctx = context.Background()
++	}
++	for {
++		s.mu.Lock()
++		if err := s.ctx.Err(); err != nil {
++			s.mu.Unlock()
++			return ConvergenceReceipt{}, err
++		}
++		if err := ctx.Err(); err != nil {
++			s.mu.Unlock()
++			return ConvergenceReceipt{}, err
++		}
++		if s.cursor < s.buffer.retired {
++			panic("unaccounted telemetry retirement")
++		}
++		if s.gapStart != 0 {
++			r := ConvergenceReceipt{Kind: "historical-telemetry-gap", Sequence: s.cursor, GapStart: s.gapStart, MissedVisible: s.gapVisible, SilentSlots: s.gapSilent, Claim: "audit-not-alert", Claimed: time.Now()}
++			if err := s.ctx.Err(); err != nil {
++				s.mu.Unlock()
++				return ConvergenceReceipt{}, err
++			}
++			if err := ctx.Err(); err != nil {
++				s.mu.Unlock()
++				return ConvergenceReceipt{}, err
++			}
++			s.gapStart, s.gapVisible, s.gapSilent = 0, 0, 0
++			s.mu.Unlock()
++			return r, nil
++		}
++		for s.cursor < s.buffer.accepted {
++			x := s.buffer.pending[s.cursor-s.buffer.retired]
++			if err := s.ctx.Err(); err != nil {
++				s.mu.Unlock()
++				return ConvergenceReceipt{}, err
++			}
++			if err := ctx.Err(); err != nil {
++				s.mu.Unlock()
++				return ConvergenceReceipt{}, err
++			}
++			if !x.visible {
++				start := s.cursor + 1
++				end := s.cursor
++				for end < s.buffer.accepted && !s.buffer.pending[end-s.buffer.retired].visible {
++					end++
++				}
++				r := ConvergenceReceipt{Kind: "historical-telemetry-gap", Sequence: end, GapStart: start, SilentSlots: end - start + 1, Claim: "audit-not-alert", Claimed: time.Now()}
++				if err := s.ctx.Err(); err != nil {
++					s.mu.Unlock()
++					return ConvergenceReceipt{}, err
++				}
++				if err := ctx.Err(); err != nil {
++					s.mu.Unlock()
++					return ConvergenceReceipt{}, err
++				}
++				s.cursor = end
++				s.mu.Unlock()
++				return r, nil
++			}
++			e := cloneConvergenceEvent(x.event)
++			now := time.Now()
++			r := ConvergenceReceipt{Kind: "historical-simulated-telemetry", Sequence: s.cursor + 1, Generation: e.Generation, Accepted: e.Accepted, Claimed: now, Deadline: e.Deadline}
++			switch {
++			case e.Deadline == nil:
++				r.Claim = "independent"
++			case e.Generation != s.generation:
++				r.Claim = "retired"
++			case now.Before(e.Accepted) || now.After(*e.Deadline):
++				r.Claim = "expired"
++			default:
++				r.Claim = "fresh-at-owned-claim"
++			}
++			if r.Claim == "independent" || r.Claim == "fresh-at-owned-claim" {
++				t := e.Text
++				r.Text = &t
++			}
++			if err := s.ctx.Err(); err != nil {
++				s.mu.Unlock()
++				return ConvergenceReceipt{}, err
++			}
++			if err := ctx.Err(); err != nil {
++				s.mu.Unlock()
++				return ConvergenceReceipt{}, err
++			}
++			s.cursor++
++			s.mu.Unlock()
++			return r, nil
++		}
++		if s.completed {
++			s.mu.Unlock()
++			return ConvergenceReceipt{}, io.EOF
++		}
++		changed := s.changed
++		s.mu.Unlock()
++		select {
++		case <-changed:
++		case <-ctx.Done():
++		case <-s.ctx.Done():
++		}
++	}
++}
+diff --git a/compiler/renewal_convergence_test.go b/compiler/renewal_convergence_test.go
+new file mode 100644
+index 0000000..0bfbfb6
+--- /dev/null
++++ b/compiler/renewal_convergence_test.go
+@@ -0,0 +1,322 @@
++package compiler
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++)
++
++// Independent finite schedule oracle: logical queue capacity and retirement do
++// not depend on whether the slot contained an alert. Clock and later variants
++// are identical in each pair. Production retirement uses the same buffer.
++func TestCONVERGENCELogicalSchedules(t *testing.T) {
++	now := time.Unix(1700000000, 0)
++	run := func(capacity, pattern, drains int, old bool) ([]int, []bool) {
++		b := newConvergenceBuffer(capacity)
++		var occupancy []int
++		var admitted []bool
++		for i := 0; i < 4; i++ {
++			if drains&(1<<i) != 0 && len(b.pending) > 0 {
++				b.retire(1)
++			}
++			visible := old
++			if i > 0 {
++				visible = pattern&(1<<(i-1)) != 0
++			}
++			text := ""
++			if visible {
++				text = strings.Repeat("z", renewalMaxEventBytes)
++			}
++			yes := b.reserve(convergenceSlot{RenewalEvent{Generation: uint64(i + 1), Text: text, Accepted: now.Add(time.Duration(i) * time.Second)}, visible})
++			admitted = append(admitted, yes)
++			occupancy = append(occupancy, len(b.pending))
++			if !yes {
++				break
++			}
++		}
++		return occupancy, admitted
++	}
++	count := 0
++	for cap := 1; cap <= 3; cap++ {
++		for p := 0; p < 8; p++ {
++			for d := 0; d < 16; d++ {
++				a, x := run(cap, p, d, false)
++				b, y := run(cap, p, d, true)
++				if !reflect.DeepEqual(a, b) || !reflect.DeepEqual(x, y) {
++					t.Fatalf("dependent capacity cap=%d p=%d d=%d %v %v %v %v", cap, p, d, a, b, x, y)
++				}
++				count++
++			}
++		}
++	}
++	for _, old := range []bool{true, false} {
++		_, no := run(1, 7, 0, old)
++		if !reflect.DeepEqual(no, []bool{true, false}) {
++			t.Fatalf("no retirement %v", no)
++		}
++		_, yes := run(1, 7, 2, old)
++		if len(yes) != 3 || !yes[1] || yes[2] {
++			t.Fatalf("one retirement %v", yes)
++		}
++	}
++	t.Logf("CONVERGENCE_SCHEDULE_PAIRS %d including capacity-one reserve and retire", count)
++}
++func fixtureConvergence(ctx context.Context, t *testing.T, src string, readings []int, quota, capacity, limit, failAt int, hook func(uint64)) (*ConvergenceSession, *renewalFixtureFS, string) {
++	t.Helper()
++	f := &renewalFixtureFS{readings: readings}
++	dir := filepath.Join(t.TempDir(), "journal")
++	s := startRenewalConvergence(ctx, src, "conv.sic", dir, quota, capacity, observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: 5 * time.Second}, limit, hook, failAt)
++	return s, f, dir
++}
++
++type auditSlot struct {
++	seq, gen int
++	visible  bool
++	text     string
++}
++
++func auditConvergence(t *testing.T, dir string, r ConvergenceReport) []auditSlot {
++	t.Helper()
++	var result []auditSlot
++	var head [32]byte
++	for i := 1; i <= r.Chunks; i++ {
++		data, e := os.ReadFile(filepath.Join(dir, fmt.Sprintf("slots-%06d.bin", i)))
++		if e != nil {
++			t.Fatal(e)
++		}
++		if len(data) < 64 || string(data[:8]) != "SICCV001" || int(binary.BigEndian.Uint64(data[8:])) != i || int(binary.BigEndian.Uint64(data[16:])) != len(result)+1 || !reflect.DeepEqual(data[32:64], head[:]) {
++			t.Fatal("chunk identity")
++		}
++		n := int(binary.BigEndian.Uint32(data[24:]))
++		if len(data) != 64+n*ConvergenceSlotBytes || n < 1 || n > ConvergenceChunkSlots {
++			t.Fatal("chunk extent")
++		}
++		for j := 0; j < n; j++ {
++			v := data[64+j*ConvergenceSlotBytes : 64+(j+1)*ConvergenceSlotBytes]
++			seq := int(binary.BigEndian.Uint64(v))
++			gen := int(binary.BigEndian.Uint64(v[8:]))
++			accepted := int64(binary.BigEndian.Uint64(v[16:]))
++			deadline := int64(binary.BigEndian.Uint64(v[24:]))
++			l := int(binary.BigEndian.Uint32(v[36:]))
++			show := v[33] == 1
++			if seq != len(result)+1 || gen < 1 || l < 0 || l > renewalMaxEventBytes || v[32] > 1 || v[33] > 1 || (!show && l != 0) || v[32] == 1 && accepted > deadline {
++				t.Fatal("invalid slot")
++			}
++			for _, z := range v[40+l:] {
++				if z != 0 {
++					t.Fatal("nonzero padding")
++				}
++			}
++			result = append(result, auditSlot{seq, gen, show, string(v[40 : 40+l])})
++		}
++		head = sha256.Sum256(data)
++	}
++	if len(result) != r.CommittedSlots || hex.EncodeToString(head[:]) != r.HeadSHA256 {
++		t.Fatal("receipt mismatch")
++	}
++	return result
++}
++func TestCONVERGENCEActualPairs(t *testing.T) {
++	src := fresh8Source()
++	// Vary only retired reading; fixed later observations and exact caps.
++	for _, cap := range []int{1, 2, 3, 8} {
++		for _, quota := range []int{1, 2, 3, 7, 8, 9} {
++			for _, fail := range []int{0, 1, 2} {
++				var prev ConvergenceReport
++				var pa []auditSlot
++				var pe string
++				pr := 0
++				for index, read := range []int{300000, 300001} {
++					s, f, d := fixtureConvergence(context.Background(), t, src, []int{100000, read, 400000, 400000}, quota, cap, canonicalMaxSteps, fail, nil)
++					r, e := s.Wait()
++					a := auditConvergence(t, d, r)
++					if r.AcceptedSlots != r.CommittedSlots+r.TailSlots || r.TailSlots > cap || r.AcceptedSlots > quota {
++						t.Fatal("slot accounting")
++					}
++					if index == 0 {
++						prev, pa, pe, pr = r, a, codeForRenewal(e), f.reads
++						continue
++					}
++					if prev.Steps != r.Steps || prev.Generations != r.Generations || prev.AcceptedSlots != r.AcceptedSlots || prev.CommittedSlots != r.CommittedSlots || prev.TailSlots != r.TailSlots || prev.Chunks != r.Chunks || pe != codeForRenewal(e) || pr != f.reads {
++						t.Fatalf("divergence at cap=%d quota=%d failure=%d: %+v %+v %s %v", cap, quota, fail, prev, r, pe, e)
++					}
++					for i, x := range a {
++						if x.gen > 2 && x != pa[i] {
++							t.Fatalf("later slot differs %+v %+v", x, pa[i])
++						}
++					}
++				}
++			}
++		}
++	}
++	t.Log("CONVERGENCE_ACTUAL_PAIRS 72 source-level cap/quota/transfer-failure pairs")
++}
++func TestCONVERGENCEBudgetAndLong(t *testing.T) {
++	for _, lim := range []int{0, 5, 10, 29, 34, 35, 36, 55, 61, 81, 87, 96, 97, 98} {
++		s, f, d := fixtureConvergence(context.Background(), t, fresh8Source(), []int{100000, 300000, 300001, 300000}, 10, 3, lim, 0, nil)
++		r, e := s.Wait()
++		if lim < 97 && codeForRenewal(e) != "C1-R001" || lim >= 97 && e != nil {
++			t.Fatalf("budget lim=%d err=%v", lim, e)
++		}
++		expected := 0
++		for _, p := range []int{10, 29, 35, 55, 61, 81, 87, 97} {
++			if lim >= p {
++				expected++
++			}
++		}
++		if r.AcceptedSlots != expected || r.CommittedSlots != expected || r.Steps != min(lim, 97) {
++			t.Fatalf("budget lim=%d reads=%d %+v", lim, f.reads, r)
++		}
++		if expected > 0 {
++			auditConvergence(t, d, r)
++		}
++	}
++	// 600 cycles creates 1,202 logical slots even when all alerts are silent.
++	for _, read := range []int{300000, 300001} {
++		src := strings.Replace(fresh8Source(), "LESS THAN 3", "LESS THAN 600", 1)
++		rs := make([]int, 601)
++		for i := range rs {
++			rs[i] = read
++		}
++		s, f, d := fixtureConvergence(context.Background(), t, src, rs, 1202, 128, canonicalMaxSteps, 0, nil)
++		r, e := s.Wait()
++		expectedVisible := 602
++		if read > 300000 {
++			expectedVisible = 1202
++		}
++		if e != nil || r.AcceptedSlots != 1202 || r.CommittedSlots != 1202 || r.Generations != 601 || r.Steps != 15619 || r.Chunks != 10 || r.VisibleEvents != expectedVisible || f.reads != 601 {
++			t.Fatalf("long %+v %v", r, e)
++		}
++		auditConvergence(t, d, r)
++		for i, v := range s.buffer.pending[:cap(s.buffer.pending)] {
++			if v.visible || v.event.Text != "" || v.event.Deadline != nil {
++				t.Fatalf("retained slot %d", i)
++			}
++		}
++	}
++	t.Log("CONVERGENCE_LONG 1202 fixed logical slots in 10 chunks; same 15619 charges opposite decisions")
++}
++func TestCONVERGENCEFixedWidthAndLifetime(t *testing.T) {
++	now := time.Unix(1700000000, 0)
++	deadline := now.Add(5 * time.Second)
++	a, b := make([]byte, ConvergenceSlotBytes), make([]byte, ConvergenceSlotBytes)
++	if err := encodeConvergenceSlot(a, convergenceSlot{RenewalEvent{1, "", now, &deadline}, false}, 1); err != nil {
++		t.Fatal(err)
++	}
++	if err := encodeConvergenceSlot(b, convergenceSlot{RenewalEvent{1, strings.Repeat("\x00", renewalMaxEventBytes), now, &deadline}, true}, 1); err != nil {
++		t.Fatal(err)
++	}
++	if len(a) != len(b) || a[33] != 0 || b[33] != 1 || binary.BigEndian.Uint32(a[36:]) != 0 || int(binary.BigEndian.Uint32(b[36:])) != renewalMaxEventBytes {
++		t.Fatal("fixed width")
++	}
++	for _, reading := range []int{300000, 300001} {
++		for _, mode := range []string{"cancel", "expire"} {
++			ctx, stop := context.WithCancel(context.Background())
++			count := 0
++			f := &renewalFixtureFS{readings: []int{100000, reading, 400000, 400000}}
++			age := 100 * time.Millisecond
++			s := startRenewalConvergence(ctx, fresh8Source(), "conv.sic", filepath.Join(t.TempDir(), "journal"), 8, 1, observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: age}, canonicalMaxSteps, func(_ uint64) {
++				count++
++				if count == 4 {
++					if mode == "cancel" {
++						stop()
++					} else {
++						time.Sleep(150 * time.Millisecond)
++					}
++				}
++			}, 0)
++			r, e := s.Wait()
++			stop()
++			code := "C1-R020"
++			if mode == "cancel" {
++				code = "C1-R018"
++			}
++			if codeForRenewal(e) != code || r.AcceptedSlots != 3 || r.CommittedSlots != 3 || f.reads != 3 {
++				t.Fatalf("mode=%s reading=%d report=%+v reads=%d err=%v", mode, reading, r, f.reads, e)
++			}
++		}
++	}
++	t.Log("CONVERGENCE_FIXED_WIDTH_LIFETIME_PASS")
++}
++func TestCONVERGENCEOwnedClaims(t *testing.T) {
++	src := strings.Replace(fresh8Source(), "AWAIT 0 MILLISECONDS", "AWAIT 100 MILLISECONDS", 1)
++	s, _, d := fixtureConvergence(context.Background(), t, src, []int{100000, 300000, 400000, 300000}, 8, 8, canonicalMaxSteps, 0, nil)
++	ctx, stop := context.WithTimeout(context.Background(), time.Second)
++	defer stop()
++	first, e := s.Next(ctx)
++	if e != nil || first.Sequence != 1 || first.Claim != "fresh-at-owned-claim" || first.Text == nil {
++		t.Fatalf("first %+v %v", first, e)
++	}
++	select {
++	case <-s.done:
++		t.Fatal("first claim after completion")
++	default:
++	}
++	r, e := s.Wait()
++	if e != nil || r.VisibleEvents != 6 || r.AcceptedSlots != 8 {
++		t.Fatalf("%+v %v", r, e)
++	}
++	gap, err := s.Next(ctx)
++	if err != nil || gap.Kind != "historical-telemetry-gap" || gap.GapStart != 2 || gap.Sequence != 8 || gap.MissedVisible != 5 || gap.SilentSlots != 2 || gap.Text != nil {
++		t.Fatalf("gap %+v %v", gap, err)
++	}
++	if _, e = s.Next(ctx); !errors.Is(e, io.EOF) {
++		t.Fatal("retired queue must not emit payload")
++	}
++	slots := auditConvergence(t, d, r)
++	if slots[2].visible || !slots[4].visible || slots[6].visible {
++		t.Fatalf("silent vs visible %+v", slots)
++	}
++	t.Log("CONVERGENCE_OWNED_LIVE_BEFORE_COMPLETION")
++}
++
++func TestCONVERGENCEClaimPredicates(t *testing.T) {
++	now := time.Now()
++	future := now.Add(time.Minute)
++	past := now.Add(-time.Second)
++	s := &ConvergenceSession{ctx: context.Background(), buffer: newConvergenceBuffer(5), generation: 3, completed: true}
++	for _, x := range []convergenceSlot{
++		{RenewalEvent{1, "old", now, &future}, true},
++		{RenewalEvent{3, "expired", now.Add(-time.Minute), &past}, true},
++		{RenewalEvent{3, "", now, &future}, false},
++		{RenewalEvent{3, "fresh", now, &future}, true},
++		{RenewalEvent{3, "independent", now, nil}, true},
++	} {
++		if !s.buffer.reserve(x) {
++			t.Fatal("fixture")
++		}
++	}
++	for i, want := range []string{"retired", "expired", "audit-not-alert", "fresh-at-owned-claim", "independent"} {
++		r, e := s.Next(context.Background())
++		if e != nil || r.Claim != want || r.Sequence != i+1 || ((i < 3) != (r.Text == nil)) {
++			t.Fatalf("%+v %v", r, e)
++		}
++	}
++	if s.buffer.retired != 0 || s.buffer.accepted != 5 || len(s.buffer.pending) != 5 {
++		t.Fatal("claims retired capacity")
++	}
++	cancelCtx, cancel := context.WithCancel(context.Background())
++	cancel()
++	s.cursor = 0
++	s.gapStart = 1
++	s.gapVisible = 1
++	if _, e := s.Next(cancelCtx); !errors.Is(e, context.Canceled) || s.gapStart != 1 {
++		t.Fatal("cancel consumed gap")
++	}
++	s.gapStart = 0
++	s.cursor = 2
++	if _, e := s.Next(cancelCtx); !errors.Is(e, context.Canceled) || s.cursor != 2 {
++		t.Fatal("cancel consumed silence")
++	}
++	t.Log("CONVERGENCE_CLAIM_PREDICATES retired expired silent independent no refund")
++}
+diff --git a/compiler/renewal_one_sided_test.go b/compiler/renewal_one_sided_test.go
+new file mode 100644
+index 0000000..06f3bd9
+--- /dev/null
++++ b/compiler/renewal_one_sided_test.go
+@@ -0,0 +1,208 @@
++package compiler
++
++import (
++	"context"
++	"fmt"
++	"strings"
++	"testing"
++	"time"
++)
++
++func fresh8Source() string {
++	return canonicalTestHeader + strings.Replace(renewalMonitorBody, " OTHERWISE:\n   SAY: \"WAIT\"", "", 1)
++}
++func fresh8Texts(r RenewalReport) []string {
++	out := make([]string, 0, len(r.Events))
++	for _, e := range r.Events {
++		out = append(out, e.Text)
++	}
++	return out
++}
++func TestFRESH8Budget(t *testing.T) {
++	source := fresh8Source()
++	readPoints := []int{5, 24, 50, 76}
++	generationPoints := []int{0, 21, 47, 73}
++	// Baseline FRESH.7 costs are unchanged, including optional SAY slots.
++	// Enumerate all 8 truth vectors independently, including exact threshold.
++	for mask := 0; mask < 8; mask++ {
++		rv := []int{100000, 300000, 300000, 300000}
++		for j := 0; j < 3; j++ {
++			if mask&(1<<j) != 0 {
++				rv[j+1] = 300001
++			}
++		}
++		for limit := 0; limit <= 98; limit++ {
++			r, f, e := renewalFixture(context.Background(), source, rv, 5*time.Second, limit, nil)
++			wantReads, wantGens := 0, 0
++			for _, p := range readPoints {
++				if limit >= p {
++					wantReads++
++				}
++			}
++			for _, p := range generationPoints {
++				if limit >= p {
++					wantGens++
++				}
++			}
++			want := []string{}
++			if limit >= 10 {
++				want = append(want, "free memory (kB): 100000")
++			}
++			for j, p := range []int{29, 55, 81} {
++				if limit >= p {
++					want = append(want, fmt.Sprintf("free memory (kB): %d", rv[j+1]))
++				}
++				if limit >= p+6 && mask&(1<<j) != 0 {
++					want = append(want, "START")
++				}
++			}
++			if limit >= 97 {
++				want = append(want, "DONE")
++			}
++			wantCode, wantSteps := "C1-R001", limit
++			if limit >= 97 {
++				wantCode, wantSteps = "success", 97
++			}
++			if codeForRenewal(e) != wantCode || r.Steps != wantSteps || f.reads != wantReads || int(r.Generations) != wantGens || fmt.Sprint(fresh8Texts(r)) != fmt.Sprint(want) {
++				t.Fatalf("mask=%d limit=%d %v reads=%d %+v; wanted steps=%d reads=%d generations=%d events=%v code=%s", mask, limit, e, f.reads, r, wantSteps, wantReads, wantGens, want, wantCode)
++			}
++			for _, a := range r.Events {
++				if a.Text == "DONE" {
++					if a.Deadline != nil {
++						t.Fatal("independent marked")
++					}
++				} else if a.Deadline == nil || !a.Accepted.Before(*a.Deadline) {
++					t.Fatal("missing or expired authority")
++				}
++			}
++		}
++	}
++	t.Log("FRESH8_BUDGET 792 exact independently derived truth/cutoff combinations")
++}
++func TestFRESH8EarlierChoiceDoesNotSteer(t *testing.T) {
++	source := fresh8Source()
++	count := 0
++	values := []int{1, 299999, 300000, 300001, 9999999}
++	for replaced := 0; replaced < 3; replaced++ {
++		for _, a := range values {
++			for _, b := range values {
++				x := []int{100000, 400000, 200000, 800000}
++				y := append([]int(nil), x...)
++				x[replaced], y[replaced] = a, b
++				for _, limit := range []int{0, 5, 29, 34, 35, 47, 55, 61, 73, 81, 87, 96, 97} {
++					l, lf, le := renewalFixture(context.Background(), source, x, 5*time.Second, limit, nil)
++					r, rf, re := renewalFixture(context.Background(), source, y, 5*time.Second, limit, nil)
++					if l.Steps != r.Steps || l.Generations != r.Generations || lf.reads != rf.reads || codeForRenewal(le) != codeForRenewal(re) {
++						t.Fatalf("changed continuation %v %v", le, re)
++					}
++					after := func(report RenewalReport) string {
++						var res []string
++						for _, e := range report.Events {
++							if e.Generation > uint64(replaced+1) || e.Text == "DONE" {
++								res = append(res, fmt.Sprintf("%d:%s", e.Generation, e.Text))
++							}
++						}
++						return fmt.Sprint(res)
++					}
++					if after(l) != after(r) {
++						t.Fatalf("changed later text %q %q", after(l), after(r))
++					}
++					count++
++				}
++			}
++		}
++	}
++	t.Logf("FRESH8_PAIRS %d", count)
++}
++func TestFRESH8LifetimeCapacityAndProvider(t *testing.T) {
++	source := fresh8Source()
++	for _, mode := range []string{"cancel", "expire"} {
++		for _, reading := range []int{300000, 300001} {
++			ctx, cancel := context.WithCancel(context.Background())
++			n := 0
++			hook := func(g uint64) {
++				n++
++				if n == 3 {
++					if mode == "cancel" {
++						cancel()
++					} else {
++						time.Sleep(600 * time.Millisecond)
++					}
++				}
++			}
++			r, f, e := renewalFixture(ctx, source, []int{100000, reading, 200000, 800000}, 500*time.Millisecond, canonicalMaxSteps, hook)
++			cancel()
++			want := "C1-R018"
++			if mode == "expire" {
++				want = "C1-R020"
++			}
++			if codeForRenewal(e) != want || r.Steps != 35 || n != 3 || f.reads != 2 || len(r.Events) != 2 {
++				t.Fatalf("%s %d %v n=%d reads=%d %+v", mode, reading, e, n, f.reads, r)
++			}
++		}
++	}
++	// Both sides consume the same bounded virtual slot. If slots were
++	// counted only by visible events, the false program could continue.
++	long := strings.Replace(source, "LESS THAN 3", "LESS THAN 600", 1)
++	var steps int
++	for _, reading := range []int{300000, 300001} {
++		rv := make([]int, 601)
++		for j := range rv {
++			rv[j] = reading
++		}
++		n := 0
++		r, f, e := renewalFixture(context.Background(), long, rv, 5*time.Second, canonicalMaxSteps, func(_ uint64) { n++ })
++		expectedEvents := 513
++		if reading > 300000 {
++			expectedEvents = 1024
++		}
++		if codeForRenewal(e) != "C1-R001" || f.reads != 513 || r.Generations != 513 || n != 1024 || len(r.Events) != expectedEvents {
++			t.Fatalf("capacity %d %v reads=%d hooks=%d events=%d", reading, e, f.reads, n, len(r.Events))
++		}
++		if steps == 0 {
++			steps = r.Steps
++		} else if steps != r.Steps {
++			t.Fatal("capacity changed continuation accounting")
++		}
++	}
++	for _, reading := range []int{300000, 300001} {
++		f := &renewalFixtureFS{readings: []int{100000, reading, 200000, 800000}, failAt: 3}
++		r, e := executeRenewalPreview(context.Background(), source, "fresh8.sic", observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: 5 * time.Second}, canonicalMaxSteps, nil)
++		n := 2
++		if reading > 300000 {
++			n++
++		}
++		if codeForRenewal(e) != "C1-R020" || f.reads != 3 || len(r.Events) != n || r.Generations != 3 {
++			t.Fatalf("provider %d %v %+v", reading, e, r)
++		}
++	}
++	t.Logf("FRESH8_ACTION_CAPACITY_PROVIDER_PASS exact capacity steps=%d", steps)
++}
++func TestFRESH8MultipleActionsAndMixedSites(t *testing.T) {
++	source := strings.Replace(fresh8Source(), "SAY: \"START\"", "SAY: \"START\"\n   SAY: TEXT(available / 1024) + \" MiB\"", 1)
++	source = strings.Replace(source, "SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS", "SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS\n    SUMMON WORK Assess WITH SIGIL threshold", 1)
++	var steps int
++	for _, reading := range []int{300000, 300001} {
++		r, f, e := renewalFixture(context.Background(), source, []int{100000, reading, reading, reading}, 5*time.Second, canonicalMaxSteps, nil)
++		want := 8
++		if reading > 300000 {
++			want = 20
++		}
++		if e != nil || f.reads != 4 || r.Generations != 4 || len(r.Events) != want || r.Events[len(r.Events)-1].Text != "DONE" {
++			t.Fatalf("mixed %d %v reads=%d %+v", reading, e, f.reads, r)
++		}
++		if steps == 0 {
++			steps = r.Steps
++		} else if steps != r.Steps {
++			t.Fatal("mixed accounting")
++		}
++	}
++	for _, replacement := range []string{"SAY: available + 1", "SAY: available / 0", "AWAIT 1 SECONDS", "available BECOMES 0", "SAY: 1 / available", "DISCERN available IS GREATER THAN threshold:\n SAY: \"nested\"\n CEASE DISCERN"} {
++		bad := strings.Replace(fresh8Source(), "SAY: \"START\"", replacement, 1)
++		r, f, e := renewalFixture(context.Background(), bad, []int{100000}, 5*time.Second, canonicalMaxSteps, nil)
++		if e == nil || f.reads != 0 || len(r.Events) != 0 {
++			t.Fatalf("bad admission %q %v", replacement, e)
++		}
++	}
++	t.Logf("FRESH8_MIXED_AND_NEGATIVES_PASS steps=%d", steps)
++}
+diff --git a/compiler/renewal_preview.go b/compiler/renewal_preview.go
+index 9eb4568..f5e22ed 100644
+--- a/compiler/renewal_preview.go
++++ b/compiler/renewal_preview.go
+@@ -42,8 +42,13 @@ type renewalExecution struct {
+ 	e      *canonicalExecutor
+ 	frame  *canonicalFrame
+ 	report RenewalReport
++	// Count all committed historical slots, including suppressed one-sided SAYs.
++	// Slot capacity must not become an observation-dependent continuation limit.
++	slots                   int
++	suppressDecisionActions bool
+ 	// Fixture-only interference at the final simulated-action boundary.
+ 	beforeAccept func(uint64)
++	convergence  *ConvergenceSession
+ }
+ type renewalWriter struct {
+ 	s     *renewalExecution
+@@ -58,12 +63,26 @@ func (w renewalWriter) Write(p []byte) (int, error) {
+ }
+ func (s *renewalExecution) accept(text string, dependent bool, span canonical.Span) {
+ 	e := s.e
+-	if len(s.report.Events) >= RenewalMaxEvents || len(text) > renewalMaxEventBytes {
++	quota := RenewalMaxEvents
++	if s.convergence != nil {
++		quota = s.convergence.quota
++	}
++	if s.slots >= quota || len(text) > renewalMaxEventBytes {
+ 		e.fail("C1-R001", span, fmt.Errorf("renewal historical report capacity exceeded"))
+ 	}
+ 	if s.beforeAccept != nil {
+ 		s.beforeAccept(s.report.Generations)
+ 	}
++	if s.convergence != nil {
++		s.convergence.mu.Lock()
++		defer s.convergence.mu.Unlock()
++		b := &s.convergence.buffer
++		if len(b.pending) == cap(b.pending) {
++			if err := s.convergence.transferLocked(len(b.pending)); err != nil {
++				e.fail("C1-R001", span, err)
++			}
++		}
++	}
+ 	e.checkLifetime(span)
+ 	var deadline *time.Time
+ 	if dependent {
+@@ -85,7 +104,23 @@ func (s *renewalExecution) accept(text string, dependent bool, span canonical.Sp
+ 		}
+ 	}
+ 	e.checkLifetime(span)
+-	s.report.Events = append(s.report.Events, RenewalEvent{s.report.Generations, strings.TrimSuffix(text, "\n"), now, deadline})
++	s.slots++
++	event := RenewalEvent{s.report.Generations, strings.TrimSuffix(text, "\n"), now, deadline}
++	if s.convergence != nil {
++		visible := !s.suppressDecisionActions
++		if !visible {
++			event.Text = ""
++		}
++		if !s.convergence.buffer.reserve(convergenceSlot{event, visible}) {
++			panic("logical slot unavailable after retirement")
++		}
++		if visible {
++			s.convergence.visible++
++		}
++		s.convergence.notify()
++	} else if !s.suppressDecisionActions {
++		s.report.Events = append(s.report.Events, event)
++	}
+ }
+ func (s *renewalExecution) scopeValid() bool {
+ 	q := activeObservationScope(s.e.lifetime.ctx)
+@@ -104,12 +139,24 @@ func (s *renewalExecution) scopeValid() bool {
+ 	start, end := o.snapshot.started, o.snapshot.completed
+ 	return o.memoryFailure == nil && !start.IsZero() && !end.IsZero() && !end.Before(start) && !end.After(start.Add(s.auth.maximumAge))
+ }
+-func (s *renewalExecution) newScope() {
++func (s *renewalExecution) newScope(span canonical.Span) {
+ 	// Always derive directly from the original lifetime, never the retired
+ 	// context. Thus context-chain length is independent of generations.
+ 	e := s.e
++	if s.convergence != nil {
++		s.convergence.mu.Lock()
++		defer s.convergence.mu.Unlock()
++		if err := s.base.Err(); err != nil {
++			e.fail("C1-R018", span, err)
++		}
++	}
++	e.observation = nil
++	e.expressionObservation = nil
+ 	e.lifetime = newExecutionLifetime(withObservationScope(s.base, &s.auth))
+ 	s.report.Generations++
++	if s.convergence != nil {
++		s.convergence.generation = s.report.Generations
++	}
+ 	activeObservationScope(e.lifetime.ctx).generation = s.report.Generations
+ }
+ func renewalOrdinaryValue(a canonicalArgument) bool {
+@@ -147,9 +194,7 @@ func (s *renewalExecution) invoke(i canonical.Instruction) {
+ 			}
+ 		}
+ 		// Retired scope is immutable and no chain/list retains its payload.
+-		e.observation = nil
+-		e.expressionObservation = nil
+-		s.newScope()
++		s.newScope(i.Span)
+ 	}
+ 	// Canonical invocation owns its local frame and accounting. The checked
+ 	// renewal profile proves exact balanced action-prefix accounting and
+@@ -223,7 +268,10 @@ func (s *renewalExecution) passage(body []canonical.Instruction) {
+ 		}
+ 	}
+ }
+-func executeRenewalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) (report RenewalReport, err error) {
++func executeRenewalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) (RenewalReport, error) {
++	return executeRenewalConvergence(ctx, source, name, auth, limit, hook, nil)
++}
++func executeRenewalConvergence(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64), convergence *ConvergenceSession) (report RenewalReport, err error) {
+ 	report = RenewalReport{Kind: "historical-simulated-actions", Events: []RenewalEvent{}}
+ 	if ctx == nil {
+ 		ctx = context.Background()
+@@ -241,13 +289,23 @@ func executeRenewalPreview(ctx context.Context, source, name string, auth observ
+ 	if !canonical.HasRenewal(m) {
+ 		return report, fmt.Errorf("explicit RENEWING OBSERVATIONS clause required")
+ 	}
++	if convergence != nil {
++		if convergence.quota < 1 || convergence.quota > ConvergenceMaxSlots || cap(convergence.buffer.pending) == 0 || convergence.journal.directory == "" {
++			return report, fmt.Errorf("invalid convergence options")
++		}
++		if err = os.Mkdir(convergence.journal.directory, 0700); err != nil {
++			return report, err
++		}
++	}
+ 	e := &canonicalExecutor{ownsCheckedTree: true, boundedSteps: true, stepAllowance: limit, name: name, works: map[string]*canonical.Undertaking{}, calls: 1, output: io.Discard}
+ 	for j := range m.Works {
+ 		w := &m.Works[j]
+ 		e.works[w.Name] = w
+ 	}
+-	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook}
+-	s.report.Events = make([]RenewalEvent, 0, RenewalMaxEvents)
++	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook, convergence: convergence}
++	if convergence == nil {
++		s.report.Events = make([]RenewalEvent, 0, RenewalMaxEvents)
++	}
+ 	e.output = renewalWriter{s: s}
+ 	defer func() {
+ 		s.report.Steps = e.steps
+@@ -260,8 +318,8 @@ func executeRenewalPreview(ctx context.Context, source, name string, auth observ
+ 			panic(p)
+ 		}
+ 	}()
+-	s.newScope()
+ 	main := e.works["MAIN"]
++	s.newScope(main.Span)
+ 	e.tick(main.Span)
+ 	s.passage(main.Body)
+ 	return s.report, ctx.Err()
+diff --git a/compiler/renewal_preview_test.go b/compiler/renewal_preview_test.go
+index 151e0fe..743c068 100644
+--- a/compiler/renewal_preview_test.go
++++ b/compiler/renewal_preview_test.go
+@@ -164,7 +164,6 @@ func TestFRESH7StaticAdmission(t *testing.T) {
+ 		{"mutation", "cycles BECOMES cycles + 1", "free BECOMES 0", "retired observation"},
+ 		{"target-no-observe", "SIGIL available BE OBSERVE \"memory.available\"", "SIGIL available BE 0", "begin"},
+ 		{"target-effect", "SAY: \"START\"", "AWAIT 1 SECONDS", "total simulated"},
+-		{"missing-otherwise", " OTHERWISE:\n   SAY: \"WAIT\"", "", "OTHERWISE"},
+ 		{"nested-renew", "SAY: \"START\"", "SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS", "only directly"},
+ 		{"target-divisor", "SAY: \"WAIT\"", "SAY: available / 0", "total simulated"},
+ 		{"main-overflow", "SAY: \"free memory (kB): \" + TEXT(free)", "SIGIL bad BE free + 1", "must be total"},
+diff --git a/docs/RENEWAL_CONVERGENCE_RESEARCH.md b/docs/RENEWAL_CONVERGENCE_RESEARCH.md
+new file mode 100644
+index 0000000..6a132b9
+--- /dev/null
++++ b/docs/RENEWAL_CONVERGENCE_RESEARCH.md
+@@ -0,0 +1,15 @@
++# Isolated renewal convergence research (not maintained activation)
++
++The explicit `sic renewal-convergence-research <manuscript.sic> <new-private-directory> <max-logical-slots>` route combines FRESH.8's total one-sided simulated decisions, owned live claims, and a historical slot journal. Existing `sic renewal-preview` retains FRESH.8's bounded 1,024 logical-slot semantics; previously admitted balanced manuscripts are unchanged. Ordinary execution, both Runic routes and stream still refuse explicit renewal before effects. CHECK accepts newly admitted one-sided renewal manuscripts but does not certify execution or action authority.
++
++## Logical capacity and authority
++
++Every logical SAY slot is reserved, charged and checked even when its one-sided decision is false. A visible slot carries the historical simulated SAY text; a silent slot has no payload. The producer retains up to 128 pending logical slots, and may drain only a contiguous FIFO prefix through its own cooperative local directory transfer. The consumer never refunds producer capacity. Each successful transfer retires every committed logical slot, not just visible records. The host-selected cumulative quota is 1–32,768 slots; neither transfers nor claims replenish it or the existing 1,000,000-step budget. Every candidate acceptance after transfer rechecks lifetime and observation freshness. A cancelled or expired scope cannot commit a new action. Final evidence transfer concerns already accepted history, even after failure/cancellation.
++
++The disk slot format is fixed-width, binary, big endian: 64-byte chunk header (magic SICCV001, ordinal, first sequence, count, preceding chunk SHA-256), followed by the specified count of 24,576-byte slots. Each contains sequence, generation, signed Unix-nanosecond acceptance/deadline values, deadline and visibility flags, length, payload and zero padding. Silent slot length is zero and payload absent; a visible empty string is distinguished by the visibility flag. The byte extent is identical for equal logical slot counts, even a maximal escaped text payload. Files are private mode 0600 under an exclusively created 0700 directory, written to an exclusive temporary path and renamed atomically within the same cooperative directory. Successful rename retires the prefix and clears retained payload/metadata references; failure aborts without retry, retaining exact bounded pending tail slot audit and committed chain head in the report. Actual device timing, filesystem allocation/sparsity/compression, disk faults, hostile host/path mutation, fsync/power-loss durability, and exactly-once cross-process recovery are not guaranteed. A fixed deterministic transfer fault schedule is evidence for logical noninterference only.
++
++The session allows live historical claims concurrently with the producer, with serialized generation marker and lifetime/freshness gates. Expired or retired visible claims carry no text. Silent slots produce only metadata gaps explicitly labeled audit-not-alert; unread visible slots retired by producer are counted separately in gaps, with start/end logical ordinals. A gap is never an alert. A slow reader can miss live payloads; committed historical journal is distinct. The consumer cannot affect producer quota, charges, continuation or retirement through claim acknowledgement. Arbitrary stdout delivery may block, fail or partially write. The adapter stops attempting writes on first error, does not retry and does not cancel producer merely because a prior telemetry message failed; it waits for producer completion. Explicit host lifetime cancellation remains available. No arbitrary external writer, actual recipient freshness, external action, rollback, confidentiality of historical observations or physical timing noninterference is claimed.
++
++## Bounds
++
++Fixed maximum slot quota (approximately 805 MiB maximum journal bytes plus headers); 128 retained slot records and one temporary fixed-size encoder buffer, plus bounded canonical state. No accumulated slice of retired payloads; tail only on failed transfer. Host consumers may retain copies independently and must respect their own resource constraints. All three underlying research packets remain independent historical qualifications.
+diff --git a/docs/RENEWAL_PREVIEW.md b/docs/RENEWAL_PREVIEW.md
+index b79a5ed..5cf6a07 100644
+--- a/docs/RENEWAL_PREVIEW.md
++++ b/docs/RENEWAL_PREVIEW.md
+@@ -1,4 +1,4 @@
+-# FRESH.7 observation renewal preview (candidate)
++# FRESH.8 observation renewal preview (isolated candidate)
+ 
+ This isolated candidate adds a contextual invocation suffix to Canonical SIC:
+ 
+@@ -40,10 +40,17 @@ or other effect is admitted in this profile.
+ 
+ Target WORKs begin with ordinary memory observation and take only
+ ordinary INTEGER parameters; they return nothing and contain only
+-proved-total INTEGER establishments, total SAY displays and balanced
+-two-way INTEGER decisions. Their branches must have equal action count
+-and per-action logical charges. This blocks budget-derived differences
+-in subsequent successful continuation. No blanket discharge of caller
++proved-total INTEGER establishments, total SAY displays and ordinary
++INTEGER decisions. Two-way decisions still require equal per-action
++logical charges and count. A one-sided DISCERN needs no OTHERWISE;
++its true branch emits historical SAY records, and its false branch
++emits none. Every branch instruction must remain a proven-total SAY.
++Both choices execute the same private display calculations and final
++freshness/cancellation checks, consuming identical logical steps and
++historical slots. The false choice does not publish placeholder text.
++This preserves budget and capacity independence of continuation.
++A silent decision can therefore refuse if freshness expires or a
++logical limit is reached, exactly as its visible counterpart can. No blanket discharge of caller
+ control, failure consequences, or expired bindings occurs. Arbitrary
+ addition/overflow and variable divisors are not assumed total. Internal
+ totality remains conservatively restricted to atomic INTEGER values,
+@@ -55,7 +62,8 @@ The original host lifetime and canonical cumulative one-million logical
+ step cap govern every generation. A distinct scope is derived directly
+ from that lifetime for each explicit renewal; no chain of old contexts
+ or frames accumulates. The historical simulation report is limited to
+-1,024 actions, independently of their payload, and each rendered text
++1,024 logical historical slots, irrespective of whether a one-sided
++decision actually displays each record and independently of their payload, and each rendered text
+ has a fixed worst-case bound (4,096 literal bytes plus largest supported
+ signed INTEGER rendering). This bounds report memory separately from
+ logical renewal count; it is not the former 64-renewal limit. The
+diff --git a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+index 1cb35dc..daf4a53 100644
+--- a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
++++ b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+@@ -191,47 +191,47 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1213,
++          "line": 1230,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1319,
++          "line": 1336,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1349,
++          "line": 1366,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1411,
++          "line": 1428,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1436,
++          "line": 1453,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1450,
++          "line": 1467,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1488,
++          "line": 1505,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1532,
++          "line": 1549,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1708,
++          "line": 1725,
+           "column": 6
+         },
+         {
+@@ -251,8 +251,13 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 62,
++          "line": 71,
+           "column": 10
++        },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 82,
++          "column": 12
+         }
+       ]
+     },
+@@ -363,87 +368,87 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1179,
++          "line": 1196,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1196,
++          "line": 1213,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1288,
++          "line": 1305,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1293,
++          "line": 1310,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1321,
++          "line": 1338,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1351,
++          "line": 1368,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1368,
++          "line": 1385,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1377,
++          "line": 1394,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1387,
++          "line": 1404,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1403,
++          "line": 1420,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1428,
++          "line": 1445,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1443,
++          "line": 1460,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1470,
++          "line": 1487,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1477,
++          "line": 1494,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1576,
++          "line": 1593,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1672,
++          "line": 1689,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1684,
++          "line": 1701,
+           "column": 5
+         },
+         {
+@@ -483,7 +488,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 196,
++          "line": 241,
+           "column": 12
+         }
+       ]
+@@ -504,7 +509,7 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1558,
++          "line": 1575,
+           "column": 10
+         },
+         {
+@@ -653,32 +658,32 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1372,
++          "line": 1389,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1384,
++          "line": 1401,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1391,
++          "line": 1408,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1413,
++          "line": 1430,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1416,
++          "line": 1433,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1433,
++          "line": 1450,
+           "column": 11
+         }
+       ]
+@@ -699,22 +704,22 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1162,
++          "line": 1179,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1447,
++          "line": 1464,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1602,
++          "line": 1619,
+           "column": 3
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1755,
++          "line": 1772,
+           "column": 4
+         },
+         {
+@@ -745,7 +750,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1211,
++          "line": 1228,
+           "column": 11
+         },
+         {
+@@ -876,6 +881,11 @@
+           "line": 107,
+           "column": 12
+         },
++        {
++          "file": "compiler/renewal_preview.go",
++          "line": 150,
++          "column": 11
++        },
+         {
+           "file": "compiler/runic_preview_evaluator.go",
+           "line": 82,
+@@ -960,52 +970,52 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 71,
++          "line": 90,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 74,
++          "line": 93,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 84,
++          "line": 103,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 122,
++          "line": 169,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 129,
++          "line": 176,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 134,
++          "line": 181,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 143,
++          "line": 190,
+           "column": 12
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 162,
++          "line": 207,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 180,
++          "line": 225,
+           "column": 13
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 219,
++          "line": 264,
+           "column": 12
+         }
+       ]
+@@ -1016,52 +1026,52 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1284,
++          "line": 1301,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1302,
++          "line": 1319,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1311,
++          "line": 1328,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1333,
++          "line": 1350,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1360,
++          "line": 1377,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1399,
++          "line": 1416,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1425,
++          "line": 1442,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1466,
++          "line": 1483,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1572,
++          "line": 1589,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1662,
++          "line": 1679,
+           "column": 11
+         },
+         {
+@@ -1111,7 +1121,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 192,
++          "line": 237,
+           "column": 12
+         }
+       ]
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 32c0b6b..6adf692 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -1,7 +1,7 @@
+ {
+   "schema_version": 1,
+   "status": "reviewed_candidate_existing_semantics",
+-  "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++  "source_registry_sha256": "dcf006674554c35a343addb053cc05cb6446d7e5039da3defe764bfaeb3a6afa",
+   "source_sha256": {
+     "canonical/ast.go": "dab6832615d55d77a32a573b5a7d4a650821dc2f2d4bdb31033b5ce15df96dea",
+     "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+@@ -13,13 +13,13 @@
+     "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
+     "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+     "canonical/parser.go": "70509b899433149d7d076f528c3e18fbdabfac2f8b89446c210ea0e5e3136501",
+-    "canonical/renewal.go": "0127f7ca09977bf4b06c77fbb23a4fb1bece698431b180973e9b8db0849e2a20",
++    "canonical/renewal.go": "5d836ba4e1d54b3e0135747c0b7f6c2d2edadc67a2618b4c0b3824168d667e1e",
+     "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+     "canonical/validate.go": "a6866b7c31d510c1e258287d9358d66d2a2343508f36a8082bea667869e89ee6",
+     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-    "compiler/canonical_bridge.go": "9df157b9d7e1e44945ae53bea1057b9ccb8ac5691f8b1f6bb9a466bb90c5fb42",
++    "compiler/canonical_bridge.go": "b261ae9bac295db7d75f7be06264c15a20f13e333579e9b81e4c8a0c6b1e3bb5",
+     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+     "compiler/canonical_consequence_admission.go": "739f357ea65ae0bef08b16854221a71a25abb0af84f12dabe32fa87bac85eeec",
+     "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
+@@ -33,7 +33,7 @@
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+-    "compiler/renewal_preview.go": "36ce41443593ce55ba8f5897d79b3040335389b6e6df7ecec54d8f3a5adbd698",
++    "compiler/renewal_preview.go": "532650af4c9197ba2ad223bde08ebded0d2ea8d3685e80ae166914b2e67d7181",
+     "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095"
+   },
+   "identities": [
+@@ -197,7 +197,7 @@
+       "meaning": "Execution quota, invocation depth, integer, fraction, TEXT or structured resource limit",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 15,
++      "source_reference_count": 16,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -350,7 +350,7 @@
+       "meaning": "Host lifetime failure at execution or governed effect boundary",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 7,
++      "source_reference_count": 8,
+       "omen_recovery": "not_eligible"
+     },
+     {

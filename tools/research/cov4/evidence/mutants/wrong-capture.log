@@ -1,0 +1,5 @@
+--- FAIL: TestCOV4Mixed (0.27s)
+    cov4_qualification_test.go:108: observed {value:false code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:53 polls:82 calls:0 returned:true} expected {value:true code: cause: source: output: span:{Start:{Offset:0 Line:0 Column:0} End:{Offset:0 Line:0 Column:0}} steps:75 polls:116 calls:0 returned:true}
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.315s
+FAIL

@@ -1,0 +1,9 @@
+=== RUN   TestSYS1BinaryRecord
+    canonical_bytes_test.go:40: SYS1_BINARY_RECORD_PASS source-level typed WORK parameter/return/capture and independent retained aliases
+--- PASS: TestSYS1BinaryRecord (0.00s)
+=== RUN   TestSYS1WidthAndBoundary
+    canonical_bytes_test.go:57: fixture.sic:7:14: C1-R003: BYTES width or selector out of range
+--- FAIL: TestSYS1WidthAndBoundary (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.006s
+FAIL

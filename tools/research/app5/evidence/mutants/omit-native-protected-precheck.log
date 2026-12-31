@@ -1,0 +1,5 @@
+--- FAIL: TestAPP5ProtectionProvenanceAndPolls (0.00s)
+    native_data_test.go:151: protected dependency FIELD a 3 :0:0: C1-R021: protected extraction requires governed admission
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.021s
+FAIL

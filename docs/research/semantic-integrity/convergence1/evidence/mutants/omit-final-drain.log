@@ -1,0 +1,6 @@
+=== RUN   TestCONVERGENCEBudgetAndLong
+    renewal_convergence_test.go:178: budget lim=10 reads=1 {Kind:historical-simulated-slot-journal Steps:10 Generations:1 AcceptedSlots:1 CommittedSlots:0 VisibleEvents:1 Chunks:0 HeadSHA256:0000000000000000000000000000000000000000000000000000000000000000 Status:committed Tail:[{Sequence:1 Visible:true RenewalEvent:{Generation:1 Text:<redacted fixture payload> Accepted:<redacted fixture time> Deadline:<redacted fixture time>}}] TailSlots:1}
+--- FAIL: TestCONVERGENCEBudgetAndLong (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.022s
+FAIL

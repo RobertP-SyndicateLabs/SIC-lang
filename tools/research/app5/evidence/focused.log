@@ -1,0 +1,18 @@
+=== RUN   TestAPP5DataFormsAndCompatibility
+    native_data_test.go:47: APP5_CONTEXTUAL 24 historical name/mutation cases, 11 malformed/domain refusals
+--- PASS: TestAPP5DataFormsAndCompatibility (0.01s)
+=== RUN   TestAPP5DecimalAndBounds
+    native_data_test.go:111: APP5_BOUNDARIES 15 malformed decimals, exact/excess lexical/node/byte/depth, Unicode, 32 concurrent immutable appends
+--- PASS: TestAPP5DecimalAndBounds (0.19s)
+=== RUN   TestAPP5ProtectionProvenanceAndPolls
+    native_data_test.go:188: APP5_PREFIX FIELD charges=3 polls=6
+    native_data_test.go:188: APP5_PREFIX APPEND charges=3 polls=8
+    native_data_test.go:188: APP5_PREFIX SPLIT charges=3 polls=11
+    native_data_test.go:188: APP5_PREFIX DECIMAL charges=2 polls=12
+    native_data_test.go:211: APP5_PROVENANCE protected and stale operand refusal, exact budget and lifetime prefixes, 15 checked-tree protected gates
+--- PASS: TestAPP5ProtectionProvenanceAndPolls (0.00s)
+=== RUN   TestAPP5InvoiceStream
+    native_data_test.go:252: APP5_STREAM exact 349 budget cutoffs; old route refusal pre-input and 6 no-partial-output malformed rows
+--- PASS: TestAPP5InvoiceStream (0.46s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.691s

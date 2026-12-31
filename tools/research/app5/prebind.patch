@@ -1,0 +1,1321 @@
+diff --git a/canonical/ast.go b/canonical/ast.go
+index 4266a66..f532c97 100644
+--- a/canonical/ast.go
++++ b/canonical/ast.go
+@@ -132,6 +132,7 @@ const StructuredExtractionExpression ExpressionKind = "STRUCTURED_EXTRACTION"
+ const CollectionCountExpression ExpressionKind = "COLLECTION_COUNT"
+ const CollectionKeysExpression ExpressionKind = "COLLECTION_KEYS"
+ const CollectionMergeExpression ExpressionKind = "COLLECTION_MERGE"
++const NativeDataExpression ExpressionKind = "NATIVE_DATA"
+ const JSONInscriptionExpression ExpressionKind = "JSON_INSCRIPTION"
+ 
+ const (
+diff --git a/canonical/consequence_route.go b/canonical/consequence_route.go
+index 672efbc..49ee09d 100644
+--- a/canonical/consequence_route.go
++++ b/canonical/consequence_route.go
+@@ -29,6 +29,11 @@ func annotateConsequenceRoute(e *Expression) {
+ 		route |= RouteFraction
+ 	case StructuredExtractionExpression, CollectionCountExpression, CollectionKeysExpression, CollectionMergeExpression:
+ 		route |= RouteExtraction
++	case NativeDataExpression:
++		route |= RouteExtraction
++		if e.Operator == "DECIMAL" {
++			route |= RouteFraction
++		}
+ 	case JSONInterpretationExpression, JSONInscriptionExpression, JSONRefinementExpression:
+ 		route |= RouteJSON
+ 	case BinaryExpression:
+diff --git a/canonical/expression.go b/canonical/expression.go
+index de27096..25a5ae1 100644
+--- a/canonical/expression.go
++++ b/canonical/expression.go
+@@ -525,6 +525,23 @@ func (p *structuralParser) prefix(
+ func (p *structuralParser) primary() *Expression {
+ 	if p.at(Identifier) && p.index+1 < len(p.tokens) && p.tokens[p.index+1].Kind == LParen {
+ 		name := strings.ToUpper(p.current().Value)
++		if NativeDataArity(name) > 0 {
++			start := p.take().Span.Start
++			p.expect(LParen)
++			p.groups++
++			first := p.expression(1)
++			var left, right *Expression
++			if NativeDataArity(name) == 1 {
++				right = first
++			} else {
++				p.expect(Comma)
++				left, right = first, p.expression(1)
++			}
++			p.skipLines()
++			end := p.expect(RParen).Span.End
++			p.groups--
++			return &Expression{Kind: NativeDataExpression, Operator: name, Left: left, Right: right, Span: Span{Start: start, End: end}}
++		}
+ 		switch name {
+ 		case "EXALT":
+ 			name = "UPPER"
+diff --git a/canonical/grammar.ebnf b/canonical/grammar.ebnf
+index b979af1..c12755a 100644
+--- a/canonical/grammar.ebnf
++++ b/canonical/grammar.ebnf
+@@ -243,9 +243,15 @@ primary =
+     | "(", expression, ")"
+     | ("INTEGER" | "TEXT"), "(", expression, ")"
+     | text_function, "(", expression, ")"
++    | native_data_function
+     | "OBSERVE", string_literal
+     | "OMEN", string_literal, "IS", "PRESENT" ;
+ 
++native_data_function =
++    "DECIMAL", "(", expression, ")"
++    | ("FIELD" | "APPEND" | "SPLIT"), "(", expression, ",", expression, ")" ;
++(* APP.5 candidate only; contextual names keep ordinary identifiers. *)
++
+ text_function =
+     "UPPER" | "LOWER" | "TRIM" | "LENGTH" | "EXALT" | "HUMBLE" ;
+ 
+diff --git a/canonical/text_operations.go b/canonical/text_operations.go
+index 8c09b0b..e507a6c 100644
+--- a/canonical/text_operations.go
++++ b/canonical/text_operations.go
+@@ -1,5 +1,17 @@
+ package canonical
+ 
++// NativeDataArity identifies proposed contextual parenthesized data operations.
++// Bare identifiers and ordinary mutations are unaffected.
++func NativeDataArity(name string) int {
++	switch name {
++	case "DECIMAL":
++		return 1
++	case "FIELD", "APPEND", "SPLIT":
++		return 2
++	}
++	return 0
++}
++
+ // TextOperationArity identifies the initial contextual TEXT functions.
+ // Names are not globally reserved identifiers.
+ func TextOperationArity(name string) int {
+diff --git a/canonical/validate.go b/canonical/validate.go
+index 978de5c..e20db0b 100644
+--- a/canonical/validate.go
++++ b/canonical/validate.go
+@@ -856,6 +856,38 @@ func (v *semanticValidator) validateExpression(
+ 			v.fail(InvalidSemanticNode, e.Span, "unsupported inscription domain")
+ 		}
+ 
++	case NativeDataExpression:
++		arity := NativeDataArity(e.Operator)
++		if arity == 0 || (arity == 1 && e.Left != nil) || (arity == 2 && e.Left == nil) {
++			v.fail(InvalidSemanticNode, e.Span, "invalid native data operation")
++		}
++		var left string
++		if arity == 2 {
++			left = v.expression(e.Left, scope, depth+1)
++		}
++		right := v.expression(e.Right, scope, depth+1)
++		switch e.Operator {
++		case "DECIMAL":
++			v.requireType(right, "TEXT", e.Right.Span)
++			return "FRACTION"
++		case "SPLIT":
++			v.requireType(left, "TEXT", e.Left.Span)
++			v.requireType(right, "TEXT", e.Right.Span)
++			return "LITANY"
++		case "FIELD", "APPEND":
++			switch right {
++			case "CODEX", "LITANY", "VOID", "TEXT", "INTEGER", "BOOLEAN":
++			default:
++				v.fail(InvalidSemanticNode, e.Right.Span, "native member requires JSON domain")
++			}
++			if e.Operator == "FIELD" {
++				v.requireType(left, "TEXT", e.Left.Span)
++				return "CODEX"
++			}
++			v.requireType(left, "LITANY", e.Left.Span)
++			return "LITANY"
++		}
++
+ 	case CollectionCountExpression:
+ 		domain := v.expression(e.Right, scope, depth+1)
+ 		if domain != "CODEX" && domain != "LITANY" {
+diff --git a/cli/main.go b/cli/main.go
+index df61d82..43ca57d 100644
+--- a/cli/main.go
++++ b/cli/main.go
+@@ -56,6 +56,8 @@ func main() {
+ 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
+ 	case "renewal-preview":
+ 		os.Exit(renewalPreviewCLI(args, os.Stdout, os.Stderr))
++	case "stream-data-preview":
++		os.Exit(streamCLIProfile(args, os.Stdin, os.Stdout, os.Stderr, true))
+ 	case "stream":
+ 		os.Exit(streamCLI(args, os.Stdin, os.Stdout, os.Stderr))
+ 	case "run":
+diff --git a/cli/stream.go b/cli/stream.go
+index 1638ff5..51f4a86 100644
+--- a/cli/stream.go
++++ b/cli/stream.go
+@@ -31,6 +31,13 @@ func streamRegular(path string) (*os.File, error) {
+ 	return f, nil
+ }
+ func streamCLI(args []string, stdin *os.File, stdout, stderr io.Writer) int {
++	return streamCLIProfile(args, stdin, stdout, stderr, false)
++}
++func streamCLIProfile(args []string, stdin *os.File, stdout, stderr io.Writer, data bool) int {
++	command := "stream"
++	if data {
++		command = "stream-data-preview"
++	}
+ 	if len(args) < 1 || len(args) > 2 || args[0] == "--help" || args[0] == "-h" {
+ 		usage := stderr
+ 		status := 1
+@@ -38,7 +45,7 @@ func streamCLI(args []string, stdin *os.File, stdout, stderr io.Writer) int {
+ 			usage = stdout
+ 			status = 0
+ 		}
+-		fmt.Fprintln(usage, "usage: sic stream <manuscript.sic> [input.jsonl]")
++		fmt.Fprintf(usage, "usage: sic %s <manuscript.sic> [input.jsonl]\n", command)
+ 		fmt.Fprintln(usage, "       Omit input.jsonl to read LF-terminated JSONL from stdin.")
+ 		return status
+ 	}
+@@ -65,11 +72,15 @@ func streamCLI(args []string, stdin *os.File, stdout, stderr io.Writer) int {
+ 			}
+ 			defer input.Close()
+ 		}
+-		_, err = compiler.ExecuteCanonicalJSONL(ctx, string(source), args[0], streamCLIReader{ctx, input}, stdout)
++		execute := compiler.ExecuteCanonicalJSONL
++		if data {
++			execute = compiler.ExecuteCanonicalDataJSONL
++		}
++		_, err = execute(ctx, string(source), args[0], streamCLIReader{ctx, input}, stdout)
+ 		return err
+ 	}
+ 	if err := run(); err != nil {
+-		fmt.Fprintln(stderr, "[SIC] stream:", err)
++		fmt.Fprintln(stderr, "[SIC] "+command+":", err)
+ 		return runExitStatus(err)
+ 	}
+ 	return 0
+diff --git a/compiler/canonical_bridge.go b/compiler/canonical_bridge.go
+index 1d908f8..db1f86d 100644
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -1322,6 +1322,27 @@ func (e *canonicalExecutor) expressionValueCore(
+ 		}
+ 		return valueFromText(result)
+ 
++	case canonical.NativeDataExpression:
++		var protected bool
++		var left sicValue
++		if expression.Left != nil {
++			left = e.expressionValue(expression.Left, frame, &protected)
++		}
++		right := e.expressionValue(expression.Right, frame, &protected)
++		if protected {
++			e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
++		}
++		check := func() { e.checkLifetime(expression.Span) }
++		result, err := evaluateNativeData(expression.Operator, left, right, check)
++		check()
++		if err != nil {
++			if errors.Is(err, errStructuredLimit) || errors.Is(err, errIntegerLimit) || errors.Is(err, errFractionLimit) {
++				e.fail("C1-R001", expression.Span, fmt.Errorf("structured resource limit exceeded"))
++			}
++			e.fail("C1-R003", expression.Span, fmt.Errorf("native data operand or representation invalid"))
++		}
++		return result
++
+ 	case canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression:
+ 		var protected bool
+ 		var left sicValue
+diff --git a/compiler/canonical_consequence_admission.go b/compiler/canonical_consequence_admission.go
+index 5830d47..25d6455 100644
+--- a/compiler/canonical_consequence_admission.go
++++ b/compiler/canonical_consequence_admission.go
+@@ -95,7 +95,8 @@ func canonicalProtectedExtraction(expression *canonical.Expression, frame *canon
+ 	if (expression.Kind == canonical.StructuredExtractionExpression ||
+ 		expression.Kind == canonical.CollectionCountExpression ||
+ 		expression.Kind == canonical.CollectionKeysExpression ||
+-		expression.Kind == canonical.CollectionMergeExpression) &&
++		expression.Kind == canonical.CollectionMergeExpression ||
++		expression.Kind == canonical.NativeDataExpression) &&
+ 		canonicalProtectedDependency(expression, frame) {
+ 		return true
+ 	}
+diff --git a/compiler/canonical_control_admission.go b/compiler/canonical_control_admission.go
+index f60d81a..673e427 100644
+--- a/compiler/canonical_control_admission.go
++++ b/compiler/canonical_control_admission.go
+@@ -50,7 +50,7 @@ func canonicalProtectedDependency(
+ 			frame,
+ 		)
+ 
+-	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression, canonical.CollectionMergeExpression:
++	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.FractionExpression, canonical.CollectionMergeExpression, canonical.NativeDataExpression:
+ 		return canonicalProtectedDependency(
+ 			expression.Left,
+ 			frame,
+diff --git a/compiler/canonical_fraction.go b/compiler/canonical_fraction.go
+index efde8d3..64ec25a 100644
+--- a/compiler/canonical_fraction.go
++++ b/compiler/canonical_fraction.go
+@@ -17,6 +17,10 @@ func canonicalFractionDependency(expression *canonical.Expression, frame *canoni
+ 	switch expression.Kind {
+ 	case canonical.FractionExpression, canonical.ExactIntegerExpression:
+ 		return true
++	case canonical.NativeDataExpression:
++		if expression.Operator == "DECIMAL" {
++			return true
++		}
+ 	case canonical.ReferenceExpression:
+ 		_, entry, ok := frame.resolve(expression.Value)
+ 		return ok && entry.canonical != nil && entry.canonical.kind == valueFraction
+diff --git a/compiler/canonical_stream.go b/compiler/canonical_stream.go
+index 21981b9..29f0348 100644
+--- a/compiler/canonical_stream.go
++++ b/compiler/canonical_stream.go
+@@ -41,7 +41,15 @@ func (streamNoEffects) Write([]byte) (int, error) { return 0, errStreamEffect }
+ func ExecuteCanonicalJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer) (StreamStats, error) {
+ 	return executeCanonicalJSONL(ctx, source, name, input, output, streamLimits{StreamMaxRecords, StreamMaxInputBytes, StreamMaxWorkSteps, StreamMaxTotalSteps})
+ }
+-func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer, limits streamLimits) (stats StreamStats, err error) {
++
++// ExecuteCanonicalDataJSONL is an explicit research profile with native data operations.
++func ExecuteCanonicalDataJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer) (StreamStats, error) {
++	return executeCanonicalJSONLProfile(ctx, source, name, input, output, streamLimits{StreamMaxRecords, StreamMaxInputBytes, StreamMaxWorkSteps, StreamMaxTotalSteps}, true)
++}
++func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer, limits streamLimits) (StreamStats, error) {
++	return executeCanonicalJSONLProfile(ctx, source, name, input, output, limits, false)
++}
++func executeCanonicalJSONLProfile(ctx context.Context, source, name string, input io.Reader, output io.Writer, limits streamLimits, data bool) (stats StreamStats, err error) {
+ 	life := newExecutionLifetime(ctx)
+ 	if input == nil || output == nil {
+ 		return stats, fmt.Errorf("stream requires an input reader and output writer")
+@@ -59,7 +67,7 @@ func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Re
+ 	if canonical.HasRenewal(m) {
+ 		return stats, fmt.Errorf("renewal manuscript is excluded from stream")
+ 	}
+-	works, err := streamAdmit(m)
++	works, err := streamAdmitProfile(m, data)
+ 	if err != nil {
+ 		return stats, err
+ 	}
+@@ -200,10 +208,13 @@ func streamState(v sicValue) error {
+ 	return nil
+ }
+ func streamAdmit(m *canonical.Manuscript) (map[string]*canonical.Undertaking, error) {
++	return streamAdmitProfile(m, false)
++}
++func streamAdmitProfile(m *canonical.Manuscript, data bool) (map[string]*canonical.Undertaking, error) {
+ 	works := make(map[string]*canonical.Undertaking, len(m.Works))
+ 	for i := range m.Works {
+ 		w := &m.Works[i]
+-		if w.BroadContext || len(w.RequiredContext) > 0 || w.Sealed || w.SealToken != "" || len(w.Context) > 0 || !streamPassage(w.Body) {
++		if w.BroadContext || len(w.RequiredContext) > 0 || w.Sealed || w.SealToken != "" || len(w.Context) > 0 || !streamPassageProfile(w.Body, data) {
+ 			return nil, fmt.Errorf("stream profile excludes WORK %s at line %d", w.Name, w.Span.Start.Line)
+ 		}
+ 		for _, p := range w.Parameters {
+@@ -236,7 +247,7 @@ func streamAdmit(m *canonical.Manuscript) (map[string]*canonical.Undertaking, er
+ // Conservative allowlist covers every WORK including unreachable definitions;
+ // excludes host effects, protected/lifetime/authority/context operations,
+ // observation, concurrent execution, and interception of failures.
+-func streamPassage(body []canonical.Instruction) bool {
++func streamPassageProfile(body []canonical.Instruction, data bool) bool {
+ 	for i := range body {
+ 		x := &body[i]
+ 		if x.Invisible || x.Ephemeral || x.BroadContext || x.Seal != nil || x.Altar != nil || len(x.Context) > 0 || len(x.Recovery) > 0 {
+@@ -250,36 +261,42 @@ func streamPassage(body []canonical.Instruction) bool {
+ 		if x.Kind == canonical.Invocation && (x.Name == "MAIN" || x.Name == "Begin" || x.Name == "Accumulate" || x.Name == "Conclude") {
+ 			return false
+ 		}
+-		if x.Expression != nil && !streamExpression(x.Expression) {
++		if x.Expression != nil && !streamExpressionProfile(x.Expression, data) {
+ 			return false
+ 		}
+ 		for _, arg := range x.Arguments {
+-			if !streamExpression(arg) {
++			if !streamExpressionProfile(arg, data) {
+ 				return false
+ 			}
+ 		}
+-		if !streamPassage(x.Body) {
++		if !streamPassageProfile(x.Body, data) {
+ 			return false
+ 		}
+ 		for _, branch := range x.Branches {
+-			if (branch.Condition != nil && !streamExpression(branch.Condition)) || !streamPassage(branch.Body) {
++			if (branch.Condition != nil && !streamExpressionProfile(branch.Condition, data)) || !streamPassageProfile(branch.Body, data) {
+ 				return false
+ 			}
+ 		}
+ 	}
+ 	return true
+ }
+-func streamExpression(x *canonical.Expression) bool {
++func streamExpressionProfile(x *canonical.Expression, data bool) bool {
+ 	if x == nil {
+ 		return false
+ 	}
+ 	switch x.Kind {
++	case canonical.NativeDataExpression:
++		return data && (x.Left == nil || streamExpressionProfile(x.Left, data)) && streamExpressionProfile(x.Right, data)
++	case canonical.FractionExpression:
++		return data && streamExpressionProfile(x.Left, data) && streamExpressionProfile(x.Right, data)
++	case canonical.ExactIntegerExpression:
++		return data && x.Left == nil && streamExpressionProfile(x.Right, data)
+ 	case canonical.IntegerExpression, canonical.TextExpression, canonical.BooleanExpression, canonical.ReferenceExpression:
+ 		return x.Left == nil && x.Right == nil
+ 	case canonical.UnaryExpression, canonical.TextRealizationExpression, canonical.TextOperationExpression, canonical.JSONInterpretationExpression, canonical.JSONInscriptionExpression, canonical.JSONRefinementExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression:
+-		return x.Left == nil && streamExpression(x.Right)
++		return x.Left == nil && streamExpressionProfile(x.Right, data)
+ 	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.CollectionMergeExpression:
+-		return streamExpression(x.Left) && streamExpression(x.Right)
++		return streamExpressionProfile(x.Left, data) && streamExpressionProfile(x.Right, data)
+ 	default:
+ 		return false
+ 	}
+diff --git a/compiler/native_data.go b/compiler/native_data.go
+new file mode 100644
+index 0000000..d9fb637
+--- /dev/null
++++ b/compiler/native_data.go
+@@ -0,0 +1,133 @@
++package compiler
++
++import (
++	"math/big"
++	"strings"
++	"unicode/utf8"
++)
++
++// Research profile bounds conversion work before arbitrary-precision parsing.
++// This is an explicit candidate bound, not the general INTEGER ceiling.
++const nativeDecimalMaxBytes = 4096
++
++func evaluateNativeData(operation string, left, right sicValue, check func()) (sicValue, error) {
++	check()
++	switch operation {
++	case "FIELD":
++		key, ok := left.asText()
++		if !ok || !utf8.ValidString(key) {
++			return sicValue{}, errStructuredDomain
++		}
++		return takeStructuredCodex([]structuredField{{name: key, value: right}})
++	case "APPEND":
++		if left.kind != valueLitany || left.structured == nil {
++			return sicValue{}, errStructuredDomain
++		}
++		old := left.structured
++		s := &structuredValue{depth: old.depth, nodes: old.nodes, bytes: old.bytes}
++		if err := s.include(right, 0); err != nil {
++			return sicValue{}, err
++		}
++		s.items = make([]sicValue, len(old.items)+1)
++		for i, v := range old.items {
++			check()
++			s.items[i] = v
++		}
++		s.items[len(old.items)] = right
++		return sicValue{kind: valueLitany, structured: s}, nil
++	case "SPLIT":
++		source, ok := left.asText()
++		sep, ok2 := right.asText()
++		if !ok || !ok2 || len(sep) > utf8.UTFMax || !utf8.ValidString(sep) || utf8.RuneCountInString(sep) != 1 {
++			return sicValue{}, errStructuredDomain
++		}
++		delim, w := utf8.DecodeRuneInString(sep)
++		s := &structuredValue{depth: 1, nodes: 1}
++		add := func(text string) error {
++			v := valueFromText(strings.Clone(text))
++			if err := s.include(v, 0); err != nil {
++				return err
++			}
++			s.items = append(s.items, v)
++			return nil
++		}
++		start := 0
++		for i := 0; i < len(source); {
++			check()
++			r, width := utf8.DecodeRuneInString(source[i:])
++			if r == utf8.RuneError && width == 1 {
++				return sicValue{}, errStructuredDomain
++			}
++			if r == delim {
++				if err := add(source[start:i]); err != nil {
++					return sicValue{}, err
++				}
++				start = i + w
++			}
++			i += width
++		}
++		if err := add(source[start:]); err != nil {
++			return sicValue{}, err
++		}
++		return sicValue{kind: valueLitany, structured: s}, nil
++	case "DECIMAL":
++		raw, ok := right.asText()
++		if !ok {
++			return sicValue{}, errStructuredDomain
++		}
++		f, err := parseNativeDecimal(raw, check)
++		if err != nil {
++			return sicValue{}, err
++		}
++		return valueFromFraction(f)
++	default:
++		return sicValue{}, errStructuredDomain
++	}
++}
++
++// Exactly [+-]?[0-9]+(\.[0-9]+)?; no whitespace, exponent, locale,
++// floating point, or implicit coercion. All digits are scanned before parsing.
++func parseNativeDecimal(raw string, check func()) (sicFraction, error) {
++	if len(raw) > nativeDecimalMaxBytes {
++		return sicFraction{}, errFractionLimit
++	}
++	if len(raw) == 0 {
++		return sicFraction{}, errFractionInvalid
++	}
++	negative := raw[0] == '-'
++	if negative || raw[0] == '+' {
++		raw = raw[1:]
++	}
++	dot := -1
++	for i, b := range []byte(raw) {
++		check()
++		if b == '.' && dot < 0 && i > 0 && i < len(raw)-1 {
++			dot = i
++			continue
++		}
++		if b < '0' || b > '9' {
++			return sicFraction{}, errFractionInvalid
++		}
++	}
++	if len(raw) == 0 {
++		return sicFraction{}, errFractionInvalid
++	}
++	scale := 0
++	digits := raw
++	if dot >= 0 {
++		scale = len(raw) - dot - 1
++		digits = raw[:dot] + raw[dot+1:]
++	}
++	n, ok := new(big.Int).SetString(digits, 10)
++	if !ok {
++		return sicFraction{}, errFractionInvalid
++	}
++	if negative {
++		n.Neg(n)
++	}
++	d := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(scale)), nil)
++	check()
++	f, err := fractionFromRat(new(big.Rat).SetFrac(n, d))
++	check()
++	return f, err
++}
+diff --git a/compiler/native_data_test.go b/compiler/native_data_test.go
+new file mode 100644
+index 0000000..ee89247
+--- /dev/null
++++ b/compiler/native_data_test.go
+@@ -0,0 +1,253 @@
++package compiler
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++)
++
++func TestAPP5DataFormsAndCompatibility(t *testing.T) {
++	canonicalExecuteFixture(t, canonicalFixture(`
++SIGIL field BE 2
++SIGIL append BE 3
++SIGIL split BE 4
++SIGIL decimal BE 5
++field BECOMES field + 1
++append BECOMES append + 1
++split BECOMES split + 1
++decimal BECOMES decimal + 1
++SAY: field + append + split + decimal
++SAY: TEXT(FRACTION decimal OVER 2)
++SAY: TEXT(DECIMAL("+000.0100"))
++SAY: TEXT(DECIMAL("-0.00"))
++SIGIL prior BE SPLIT("α🪶🪶β🪶", "🪶")
++SIGIL next BE APPEND(prior, FIELD("新",TRUE))
++SAY: INSCRIBE prior AS JSON
++SAY: INSCRIBE next AS JSON
++`), "18\n3/1\n1/100\n0/1\n[\"α\",\"\",\"β\",\"\"]\n[\"α\",\"\",\"β\",\"\",{\"新\":true}]\n")
++	for _, word := range []string{"field", "FIELD", "Field", "append", "APPEND", "Append", "split", "SPLIT", "Split", "decimal", "DECIMAL", "Decimal"} {
++		for _, gap := range []string{"\n", "\n\n"} {
++			source := fmt.Sprintf("SIGIL %s BE 2\nSAY: %s%s%s BECOMES 3\nSAY: %s", word, word, gap, word, word)
++			canonicalExecuteFixture(t, canonicalFixture(source), "2\n3\n")
++		}
++	}
++	for _, x := range []string{`FIELD("x")`, `FIELD("x",1,2)`, `DECIMAL("1","2")`, `SPLIT("a",)`, `APPEND(,1)`, `SPLIT(1,";")`, `DECIMAL(1)`, `FIELD(0,TRUE)`, `FIELD("x",DECIMAL("1"))`, `APPEND("list",1)`, `APPEND(SPLIT("a","|"),DECIMAL("1"))`} {
++		if _, err := canonical.Check(canonicalFixture("SIGIL result BE "+x), "invalid.sic"); err == nil {
++			t.Fatal("admitted", x)
++		}
++	}
++	t.Log("APP5_CONTEXTUAL 24 historical name/mutation cases, 11 malformed/domain refusals")
++}
++func TestAPP5DecimalAndBounds(t *testing.T) {
++	for _, s := range []string{"", "+", "-", ".1", "1.", "1..2", "1e2", "1,2", "１２.３", " 1", "1 ", "1/2", "--1", "+ -1", "∞"} {
++		_, err := parseNativeDecimal(s, func() {})
++		if !errors.Is(err, errFractionInvalid) {
++			t.Fatal("unexpected acceptance", s, err)
++		}
++	}
++	if _, err := parseNativeDecimal(strings.Repeat("9", nativeDecimalMaxBytes), func() {}); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := parseNativeDecimal(strings.Repeat("9", nativeDecimalMaxBytes+1), func() {}); !errors.Is(err, errFractionLimit) {
++		t.Fatal(err)
++	}
++	eval := func(op string, a, b sicValue) (sicValue, error) { return evaluateNativeData(op, a, b, func() {}) }
++	for _, n := range []int{structuredMaxNodes - 2, structuredMaxNodes - 1} {
++		l, err := eval("SPLIT", valueFromText(strings.Repeat("|", n)), valueFromText("|"))
++		if n == structuredMaxNodes-2 {
++			if err != nil || l.structured.nodes != structuredMaxNodes {
++				t.Fatal("exact nodes", err)
++			}
++			if _, err := eval("APPEND", l, valueFromVoid()); !errors.Is(err, errStructuredLimit) {
++				t.Fatal("excess append", err)
++			}
++		} else if !errors.Is(err, errStructuredLimit) {
++			t.Fatal("excess split", err)
++		}
++	}
++	for _, n := range []int{structuredMaxBytes, structuredMaxBytes + 1} {
++		v, err := eval("FIELD", valueFromText(strings.Repeat("a", n)), valueFromText(""))
++		if n == structuredMaxBytes {
++			if err != nil || v.structured.bytes != n {
++				t.Fatal(err)
++			}
++		} else if !errors.Is(err, errStructuredLimit) {
++			t.Fatal(err)
++		}
++	}
++	deep := q36JSON(t, strings.Repeat("[", structuredMaxDepth-1)+"0"+strings.Repeat("]", structuredMaxDepth-1))
++	if _, err := eval("APPEND", q36JSON(t, "[]"), deep); !errors.Is(err, errStructuredLimit) {
++		t.Fatal("depth", err)
++	}
++	for _, sep := range []string{"", "ab", "é", "\xff"} {
++		if _, err := eval("SPLIT", valueFromText("a"), valueFromText(sep)); !errors.Is(err, errStructuredDomain) {
++			t.Fatal("sep", sep, err)
++		}
++	}
++	if _, err := eval("SPLIT", valueFromText("\xff"), valueFromText("|")); !errors.Is(err, errStructuredDomain) {
++		t.Fatal(err)
++	}
++	old := q36JSON(t, "[1,true,null]")
++	var wg sync.WaitGroup
++	for i := 0; i < 32; i++ {
++		wg.Add(1)
++		go func(n int) {
++			defer wg.Done()
++			v, err := eval("APPEND", old, valueFromInt64(int64(n)))
++			if err != nil || len(v.structured.items) != 4 || len(old.structured.items) != 3 {
++				t.Error("ownership", err)
++			}
++		}(i)
++	}
++	wg.Wait()
++	t.Log("APP5_BOUNDARIES 15 malformed decimals, exact/excess lexical/node/byte/depth, Unicode, 32 concurrent immutable appends")
++}
++func TestAPP5ProtectionProvenanceAndPolls(t *testing.T) {
++	now := time.Now()
++	old := newObservationMetadata("SIMULATED", now.Add(-time.Minute), time.Second, true)
++	for _, tc := range []struct {
++		op      string
++		a, b    sicValue
++		charges int
++	}{
++		{"FIELD", valueFromText("x"), valueFromInt64(1), 3},
++		{"APPEND", q36JSON(t, "[1,2]"), valueFromInt64(3), 3},
++		{"SPLIT", valueFromText("a|b|c"), valueFromText("|"), 3},
++		{"DECIMAL", sicValue{}, valueFromText("12.30"), 2},
++	} {
++		x := &canonical.Expression{Kind: canonical.NativeDataExpression, Operator: tc.op, Right: q36Ref("b")}
++		if tc.charges == 3 {
++			x.Left = q36Ref("a")
++		}
++		frame := func() *canonicalFrame {
++			f := newCanonicalFrame(nil)
++			if tc.charges == 3 {
++				storeSigilBinding(f.sigils, "a", canonicalEntry(tc.a), false)
++			}
++			storeSigilBinding(f.sigils, "b", canonicalEntry(tc.b), false)
++			return f
++		}
++		for _, side := range []string{"a", "b"} {
++			if side == "a" && tc.charges == 2 {
++				continue
++			}
++			f := frame()
++			v := tc.b
++			if side == "a" {
++				v = tc.a
++			}
++			storeSigilBinding(f.sigils, side, canonicalEntry(v), true)
++			e := &canonicalExecutor{}
++			r, err := q36Run(e, x, f)
++			if err == nil || err.Code != "C1-R021" || e.steps != 0 || r.value.kind != valueInvalid {
++				t.Fatal("protected dependency", tc.op, side, e.steps, err)
++			}
++		}
++		f := frame()
++		b := tc.b
++		b.observation = old
++		storeSigilBinding(f.sigils, "b", canonicalEntry(b), false)
++		e := &canonicalExecutor{}
++		r, err := q36Run(e, x, f)
++		if err != nil || !q36Same(r.value.observation, old) || !q36Same(e.reachabilityObservation, old) || !errors.Is(e.valueObservationPublicationError(valueFromText("independent"), now), errObservationStale) {
++			t.Fatal("provenance", tc.op, err)
++		}
++		for cap := 0; cap < tc.charges; cap++ {
++			e := &canonicalExecutor{boundedSteps: true, stepAllowance: cap}
++			r, err := q36Run(e, x, frame())
++			if err == nil || err.Code != "C1-R001" || e.steps != cap || r.value.kind != valueInvalid {
++				t.Fatal("budget", tc.op, cap, err)
++			}
++		}
++		ctx, cancel := context.WithCancel(context.Background())
++		poll := &app3PollingContext{Context: ctx, cancel: cancel}
++		e = &canonicalExecutor{lifetime: newExecutionLifetime(poll), boundedSteps: true, stepAllowance: tc.charges}
++		r, err = q36Run(e, x, frame())
++		cancel()
++		if err != nil || e.steps != tc.charges || r.value.kind == valueInvalid {
++			t.Fatal("charges", tc.op, err)
++		}
++		for at := 1; at <= poll.calls; at++ {
++			ctx, cancel := context.WithCancel(context.Background())
++			p := &app3PollingContext{Context: ctx, cancel: cancel, at: at}
++			e := &canonicalExecutor{lifetime: newExecutionLifetime(p), boundedSteps: true, stepAllowance: tc.charges}
++			r, err := q36Run(e, x, frame())
++			cancel()
++			if err == nil || err.Code != "C1-R018" || r.value.kind != valueInvalid {
++				t.Fatal("cancel", tc.op, at, err)
++			}
++		}
++		t.Logf("APP5_PREFIX %s charges=%d polls=%d", tc.op, tc.charges, poll.calls)
++	}
++	// Checked tree: pre-evaluation route rules also refuse protected malformed data.
++	for _, raw := range []string{"1.00", "bad"} {
++		src := canonicalFixture(fmt.Sprintf("INVISIBLE SIGIL secret BE %q\nSAY: TEXT(DECIMAL(secret))", raw))
++		var out bytes.Buffer
++		err := ExecuteCanonical(src, "protected.sic", &out)
++		var fail *CanonicalRuntimeError
++		if !errors.As(err, &fail) || fail.Code != "C1-R021" || out.Len() != 0 {
++			t.Fatal(err, &out)
++		}
++	}
++	for _, value := range []string{"", "hidden", "x|y"} {
++		for _, expr := range []string{`FIELD(secret,1 / 0)`, `FIELD("k",secret)`, `APPEND(MANIFEST "[]" AS JSON TO YIELD LITANY,secret)`, `SPLIT(secret,"|")`, `SPLIT("a",secret)`} {
++			src := canonicalFixture(fmt.Sprintf("INVISIBLE SIGIL secret BE %q\nSIGIL result BE %s\nSAY: \"never\"", value, expr))
++			var out bytes.Buffer
++			err := ExecuteCanonical(src, "secret.sic", &out)
++			var fail *CanonicalRuntimeError
++			if !errors.As(err, &fail) || fail.Code != "C1-R021" || out.Len() != 0 {
++				t.Fatal(expr, err, &out)
++			}
++		}
++	}
++	t.Log("APP5_PROVENANCE protected and stale operand refusal, exact budget and lifetime prefixes, 15 checked-tree protected gates")
++}
++func TestAPP5InvoiceStream(t *testing.T) {
++	source, err := os.ReadFile("../examples/invoice_data_preview.sic")
++	if err != nil {
++		t.Fatal(err)
++	}
++	input := "{\"invoice\":\"α|12.30| Freight \"}\n{\"invoice\":\"β|-1.25| RETAIL\"}\n"
++	var out bytes.Buffer
++	stats, err := ExecuteCanonicalDataJSONL(nil, string(source), "invoice.sic", strings.NewReader(input), &out)
++	if err != nil || stats.Records != 2 || out.String() != "{\"count\":2,\"refunds\":1,\"tags\":[\"freight\",\"retail\"],\"total_cents\":1105}\n" {
++		t.Fatal(stats, err, &out)
++	}
++	out.Reset()
++	pre := false
++	if _, err := ExecuteCanonicalJSONL(nil, string(source), "old.sic", streamReaderFunc(func([]byte) (int, error) { pre = true; return 0, errors.New("read") }), &out); err == nil || pre || out.Len() != 0 {
++		t.Fatal("old profile", err)
++	}
++	for _, bad := range []string{"{\"invoice\":\"x|.1|a\"}\n", "{\"invoice\":\"x|1.001|a\"}\n", "{\"invoice\":\"α|1|a\"}\n", "{\"invoice\":1.0}\n", "{\"invoice\":\"x|3|a\",\"extra\":1}\n", "{\"invoice\":\"x|3|\"}\n"} {
++		out.Reset()
++		_, err := ExecuteCanonicalDataJSONL(nil, string(source), "bad.sic", strings.NewReader(input+bad), &out)
++		if err == nil || out.Len() != 0 {
++			t.Fatal("partial output", bad, err, &out)
++		}
++	}
++	out.Reset()
++	for cap := 0; cap <= stats.WorkSteps; cap++ {
++		s, err := executeCanonicalJSONLProfile(nil, string(source), "cut.sic", strings.NewReader(input), &out, streamLimits{2, len(input), StreamMaxWorkSteps, cap}, true)
++		if s.WorkSteps != cap || (cap < stats.WorkSteps) != (err != nil) || (cap < stats.WorkSteps && out.Len() != 0) {
++			t.Fatal("stream cut", cap, s, err, &out)
++		}
++		out.Reset()
++	}
++	// Existing admitted program agrees in both stream profiles.
++	oldinput := "{\"n\":3}\n{\"n\":-1}\n"
++	var a, b bytes.Buffer
++	sa, ea := ExecuteCanonicalJSONL(nil, streamFixture, "same.sic", strings.NewReader(oldinput), &a)
++	sb, eb := ExecuteCanonicalDataJSONL(nil, streamFixture, "same.sic", strings.NewReader(oldinput), &b)
++	if ea != nil || eb != nil || sa != sb || a.String() != b.String() {
++		t.Fatal(sa, sb, ea, eb)
++	}
++	t.Logf("APP5_STREAM exact %d budget cutoffs; old route refusal pre-input and 6 no-partial-output malformed rows", stats.WorkSteps+1)
++}
+diff --git a/compiler/observation_resource_consequence.go b/compiler/observation_resource_consequence.go
+index 3450d99..bef979f 100644
+--- a/compiler/observation_resource_consequence.go
++++ b/compiler/observation_resource_consequence.go
+@@ -16,7 +16,7 @@ func observationExpressionCanAffectContinuation(expression *canonical.Expression
+ 		canonical.JSONRefinementExpression,
+ 		canonical.JSONInterpretationExpression,
+ 		canonical.JSONInscriptionExpression,
+-		canonical.StructuredExtractionExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression:
++		canonical.StructuredExtractionExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression, canonical.NativeDataExpression:
+ 		return true
+ 	case canonical.UnaryExpression:
+ 		return expression.Operator == canonical.OpNegate
+diff --git a/docs/NATIVE_DATA_PREVIEW.md b/docs/NATIVE_DATA_PREVIEW.md
+new file mode 100644
+index 0000000..6de67e3
+--- /dev/null
++++ b/docs/NATIVE_DATA_PREVIEW.md
+@@ -0,0 +1,45 @@
++# APP.5 native data research candidate (not adopted)
++
++Provisional contextual expressions, only recognized with an immediate opening
++parenthesis. These are executable research spellings, not approved linguistic
++design or production activation:
++
++* `FIELD(key, value)` constructs a one-member CODEX. Key is valid TEXT, exact
++  Unicode scalar sequence; the value is one existing ordinary JSON domain.
++  Use existing MERGE for immutable insert/replace, with right precedence.
++* `APPEND(list, value)` constructs a new LITANY, preserving order and the
++  unmodified original; value is one existing ordinary JSON domain.
++* `SPLIT(text, delimiter)` splits on exactly one Unicode scalar; an empty
++  segment is preserved at every boundary, including an empty input. No quoting,
++  CSV parser, regular expression, or Unicode normalization is inferred.
++* `DECIMAL(text)` converts the exact spelling `[+-]?[0-9]+(\.[0-9]+)?`
++  to reduced FRACTION. No exponent, whitespace, locale, non-ASCII digit,
++  floating-point, or approximation. The explicit source-text ceiling is 4,096
++  bytes, distinct from the 65,536-bit retained numeric component ceiling.
++
++These operations are static CHECK candidates of the normal canonical grammar.
++They require wholly ordinary operands; protected dependencies are refused
++before evaluation, and existing observation metadata and consequential
++continuation rules propagate. Both operands run in source order and each AST
++node retains its canonical entry charge; scans/copy loops poll lifetime.
++Structured byte/node/depth limits remain unchanged. Neither fractions in JSON
++nor decimal JSON wire numbers become admissible.
++
++`sic stream-data-preview <manuscript.sic> [input.jsonl]` is a distinct,
++explicit host-granted bounded research route. It widens only the stream
++expression allowlist to these data operations and temporary FRACTION
++construction/conversion; original stream admission and all input/output/
++state/cancellation limits remain intact. No new I/O authority, effects,
++protected state, observations, or execution route fallback.
++
++The invoice specimen uses an explicitly delimited, synthetic JSONL field
++`"invoice":"ID|amount|tag"`. Trim and lower-case normalization, duplicate
++invoice detection, exact signed cents, and bounded aggregate decisions live
++inside SIC. Python is only a test oracle. The prototype deliberately refuses
++non-integral cents rather than rounding silently. One empty initial state
++literal is decoded, but additions/updates do not serialize state to JSON
++and reparse it. The pipeline is not a production financial platform.
++
++Existing profile boundaries remain: Runic, renewal preview, and ordinary
++stream cannot silently acquire this new data route. The normal run route
++executes only the explicit canonical manuscript with its existing authority.
+diff --git a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+index 1cb35dc..e465c0a 100644
+--- a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
++++ b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+@@ -201,37 +201,42 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1349,
++          "line": 1340,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1411,
++          "line": 1370,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1436,
++          "line": 1432,
++          "column": 12
++        },
++        {
++          "file": "compiler/canonical_bridge.go",
++          "line": 1457,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1450,
++          "line": 1471,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1488,
++          "line": 1509,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1532,
++          "line": 1553,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1708,
++          "line": 1729,
+           "column": 6
+         },
+         {
+@@ -241,7 +246,7 @@
+         },
+         {
+           "file": "compiler/canonical_fraction.go",
+-          "line": 32,
++          "line": 36,
+           "column": 11
+         },
+         {
+@@ -388,62 +393,67 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1351,
++          "line": 1342,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1368,
++          "line": 1372,
++          "column": 11
++        },
++        {
++          "file": "compiler/canonical_bridge.go",
++          "line": 1389,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1377,
++          "line": 1398,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1387,
++          "line": 1408,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1403,
++          "line": 1424,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1428,
++          "line": 1449,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1443,
++          "line": 1464,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1470,
++          "line": 1491,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1477,
++          "line": 1498,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1576,
++          "line": 1597,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1672,
++          "line": 1693,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1684,
++          "line": 1705,
+           "column": 5
+         },
+         {
+@@ -458,17 +468,17 @@
+         },
+         {
+           "file": "compiler/canonical_fraction.go",
+-          "line": 38,
++          "line": 42,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_fraction.go",
+-          "line": 47,
++          "line": 51,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_fraction.go",
+-          "line": 63,
++          "line": 67,
+           "column": 11
+         },
+         {
+@@ -504,7 +514,7 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1558,
++          "line": 1579,
+           "column": 10
+         },
+         {
+@@ -653,32 +663,32 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1372,
++          "line": 1393,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1384,
++          "line": 1405,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1391,
++          "line": 1412,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1413,
++          "line": 1434,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1416,
++          "line": 1437,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1433,
++          "line": 1454,
+           "column": 11
+         }
+       ]
+@@ -704,17 +714,17 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1447,
++          "line": 1468,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1602,
++          "line": 1623,
+           "column": 3
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1755,
++          "line": 1776,
+           "column": 4
+         },
+         {
+@@ -729,7 +739,7 @@
+         },
+         {
+           "file": "compiler/canonical_fraction.go",
+-          "line": 80,
++          "line": 84,
+           "column": 10
+         },
+         {
+@@ -750,7 +760,7 @@
+         },
+         {
+           "file": "compiler/canonical_fraction.go",
+-          "line": 34,
++          "line": 38,
+           "column": 10
+         }
+       ]
+@@ -863,7 +873,7 @@
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 175,
++          "line": 176,
+           "column": 21
+         },
+         {
+@@ -1036,57 +1046,62 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1360,
++          "line": 1354,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1399,
++          "line": 1381,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1425,
++          "line": 1420,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1466,
++          "line": 1446,
++          "column": 11
++        },
++        {
++          "file": "compiler/canonical_bridge.go",
++          "line": 1487,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1572,
++          "line": 1593,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1662,
++          "line": 1683,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 125,
++          "line": 126,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 130,
++          "line": 131,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 134,
++          "line": 135,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 139,
++          "line": 140,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_consequence_admission.go",
+-          "line": 149,
++          "line": 150,
+           "column": 4
+         },
+         {
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 32c0b6b..a56062e 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -1,12 +1,12 @@
+ {
+   "schema_version": 1,
+   "status": "reviewed_candidate_existing_semantics",
+-  "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++  "source_registry_sha256": "99234c90159286210e0a962a063705f9f8b4b10cf19c0442adb9c312f190c4ef",
+   "source_sha256": {
+-    "canonical/ast.go": "dab6832615d55d77a32a573b5a7d4a650821dc2f2d4bdb31033b5ce15df96dea",
+-    "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
++    "canonical/ast.go": "8fec3e49037878bddc46a24c091f4e9eac9bf625a66066f4b6f3687d7ba14241",
++    "canonical/consequence_route.go": "32fae3ad45167781d895cb5c4b04ca32011905f91cb9cab43ffc8622b018a5ec",
+     "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+-    "canonical/expression.go": "1e13c15f3d585ebd47b61cf141426bc72a36225f4d44a85552ada4e2b2e6ba9b",
++    "canonical/expression.go": "048324577a9f544ed18933b746a1c722edffd27f728566fbf6aef6cf7bd99f3b",
+     "canonical/guard_plan.go": "2b81e570f614a634c2dc3a0224225086621e4b387a7be3b525322c59f30a6670",
+     "canonical/lexer.go": "dec0c806545eb66f4c0770ba30eaf0427b6c18001b095436f384ce5276f22ae3",
+     "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+@@ -14,18 +14,18 @@
+     "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+     "canonical/parser.go": "70509b899433149d7d076f528c3e18fbdabfac2f8b89446c210ea0e5e3136501",
+     "canonical/renewal.go": "0127f7ca09977bf4b06c77fbb23a4fb1bece698431b180973e9b8db0849e2a20",
+-    "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
++    "canonical/text_operations.go": "1b10122fdfdf585e1c614027c7a6495119c6b3962792914031ae633ed68815b1",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+-    "canonical/validate.go": "a6866b7c31d510c1e258287d9358d66d2a2343508f36a8082bea667869e89ee6",
++    "canonical/validate.go": "e4c989028b280c9b1d42c7040a9dbb572c9ac13215365e532e4de28ccd17fe88",
+     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-    "compiler/canonical_bridge.go": "9df157b9d7e1e44945ae53bea1057b9ccb8ac5691f8b1f6bb9a466bb90c5fb42",
++    "compiler/canonical_bridge.go": "eb95a584c2f740a686c92c93e1c3e8a1ad7d8794ee5823dc5718f3345e113f78",
+     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+-    "compiler/canonical_consequence_admission.go": "739f357ea65ae0bef08b16854221a71a25abb0af84f12dabe32fa87bac85eeec",
++    "compiler/canonical_consequence_admission.go": "28133edb4e9f4f066efc6c4fb7125d8a2a90b8856c012f1433af505132808ed0",
+     "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
+-    "compiler/canonical_control_admission.go": "432677f720dc58273b863e7a1c9a0cad9ca01ce430378f34507081906bd8f578",
++    "compiler/canonical_control_admission.go": "a9fc24f7906eb1011ab279b78207e162d18750e2222eea3f336f193a8f9950da",
+     "compiler/canonical_coordination.go": "4fed5156480073111b8c1106107d456119651ebbd7dce0f7b8d5128f17d3a74e",
+-    "compiler/canonical_fraction.go": "1c91b59772aba924415f77425200f8f9afbc8830772b10523f255e7f27957f4a",
++    "compiler/canonical_fraction.go": "6fc46e83e3ac53b7b5e05d97060a9a38f3a17fc7a6162dd8e1df8167358defc7",
+     "compiler/canonical_network.go": "525899467854fe70082ea1a0ec249170c0c5010187fa5bbc16ba5ecdc50153dc",
+     "compiler/canonical_observation.go": "75c819d5829fd130cfe79e49143842723f44d3d09102d2636f6f0ce7001268d3",
+     "compiler/canonical_protected_effects.go": "4049778d3d63701f25ca96447a0f68daa6b7e1d4fe6cb04b2a00cb0e79ae65fd",
+@@ -197,7 +197,7 @@
+       "meaning": "Execution quota, invocation depth, integer, fraction, TEXT or structured resource limit",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 15,
++      "source_reference_count": 16,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -215,7 +215,7 @@
+       "meaning": "Invalid runtime value, domain, type, rendering, conversion or contextual write",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 37,
++      "source_reference_count": 38,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -377,7 +377,7 @@
+       "meaning": "Protected computation, control or effect not admitted by governed contract",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 20,
++      "source_reference_count": 21,
+       "omen_recovery": "not_eligible"
+     },
+     {
+diff --git a/examples/invoice_data_preview.sic b/examples/invoice_data_preview.sic
+new file mode 100644
+index 0000000..cbf1d05
+--- /dev/null
++++ b/examples/invoice_data_preview.sic
+@@ -0,0 +1,69 @@
++LANGUAGE "SIC 1.0".
++GRAMMAR CANONICAL.
++SCROLL InvoiceDataPreview.
++MODE CHANT.
++PROFILE CIVIL.
++
++WORK Begin
++    MUST YIELD CODEX:
++    BESTOW MANIFEST "{\"count\":0,\"total_cents\":0,\"refunds\":0,\"seen\":{},\"tags\":[]}" AS JSON TO YIELD CODEX
++CEASE WORK.
++
++WORK Accumulate
++    WITH SIGIL state AS CODEX, SIGIL row AS CODEX
++    MUST YIELD CODEX:
++    DISCERN COUNT row DOES NOT EQUAL 1:
++        RAISE OMEN "unexpected_row"
++    CEASE DISCERN
++    SIGIL fields BE SPLIT(EXTRACT "invoice" FROM row TO YIELD TEXT, "|")
++    DISCERN COUNT fields DOES NOT EQUAL 3:
++        RAISE OMEN "unexpected_fields"
++    CEASE DISCERN
++    SIGIL invoiceId BE TRIM(EXTRACT 0 FROM fields TO YIELD TEXT)
++    SIGIL price BE DECIMAL(TRIM(EXTRACT 1 FROM fields TO YIELD TEXT))
++    SIGIL tag BE LOWER(TRIM(EXTRACT 2 FROM fields TO YIELD TEXT))
++    DISCERN LENGTH(invoiceId) < 1 OR LENGTH(invoiceId) > 48 OR LENGTH(tag) < 1 OR LENGTH(tag) > 24:
++        RAISE OMEN "invalid_field_length"
++    CEASE DISCERN
++    SIGIL cents BE INTEGER(price * (FRACTION 100 OVER 1))
++    DISCERN cents < -100000000 OR cents > 100000000:
++        RAISE OMEN "outside_invoice_profile"
++    CEASE DISCERN
++    SIGIL earlier BE EXTRACT "seen" FROM state TO YIELD CODEX
++    SIGIL seen BE MERGE earlier WITH FIELD(invoiceId, TRUE)
++    DISCERN COUNT seen DOES NOT EQUAL (COUNT earlier) + 1:
++        RAISE OMEN "duplicate_invoice"
++    CEASE DISCERN
++    SIGIL records BE EXTRACT "count" FROM state TO YIELD INTEGER
++    DISCERN records >= 100:
++        RAISE OMEN "invoice_capacity"
++    CEASE DISCERN
++    SIGIL total BE EXTRACT "total_cents" FROM state TO YIELD INTEGER
++    SIGIL refunds BE EXTRACT "refunds" FROM state TO YIELD INTEGER
++    DISCERN cents < 0:
++        refunds BECOMES refunds + 1
++    CEASE DISCERN
++    SIGIL tags BE APPEND(EXTRACT "tags" FROM state TO YIELD LITANY,tag)
++    SIGIL next BE MERGE state WITH FIELD("count",records + 1)
++    next BECOMES MERGE next WITH FIELD("total_cents",total + cents)
++    next BECOMES MERGE next WITH FIELD("refunds",refunds)
++    next BECOMES MERGE next WITH FIELD("seen",seen)
++    next BECOMES MERGE next WITH FIELD("tags",tags)
++    BESTOW next
++CEASE WORK.
++
++WORK Conclude
++    WITH SIGIL state AS CODEX
++    MUST YIELD TEXT:
++    SIGIL records BE EXTRACT "count" FROM state TO YIELD INTEGER
++    SIGIL total BE EXTRACT "total_cents" FROM state TO YIELD INTEGER
++    SIGIL refunds BE EXTRACT "refunds" FROM state TO YIELD INTEGER
++    SIGIL tags BE EXTRACT "tags" FROM state TO YIELD LITANY
++    SIGIL result BE MERGE FIELD("count",records) WITH FIELD("total_cents",total)
++    result BECOMES MERGE result WITH FIELD("refunds",refunds)
++    result BECOMES MERGE result WITH FIELD("tags",tags)
++    BESTOW INSCRIBE result AS JSON
++CEASE WORK.
++
++WORK MAIN:
++CEASE WORK.

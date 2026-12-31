@@ -1,0 +1,47 @@
+H7 commit=2eaefab9e28bcbe50ccc5c13dc95c0fc262736c6 tree=84ad7987e6445482b8b048c407fa1b44b7e7d8b3
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.018s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.012s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.009s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	0.009s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.016s [no tests to run]
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+H7_INTEGRATED_PASS cpu=1 tests=14
+H7_INTEGRATED_PASS cpu=4 tests=14
+commit=2eaefab9e28bcbe50ccc5c13dc95c0fc262736c6 tree=84ad7987e6445482b8b048c407fa1b44b7e7d8b3
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+H67_UNAUTHORIZED_REMOVAL_DETECTED
+H67_DUPLICATE_DETECTED
+H67_REPLACEMENT_DETECTED
+H67_RETAIN_ALL / H68_CORPUS_INVENTORY_PASS
+H68_NAMED_CONTRACTS_PASS 21 DECOYS_REJECTED
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.051s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.020s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	92.534s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	3.942s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.129s
+H66_PROCESS_CASES_PASS=12
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.228s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.085s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	272.719s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	45.538s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	2.034s
+H68_QUALIFICATION_PASS commit=2eaefab9e28bcbe50ccc5c13dc95c0fc262736c6 race=1
+H7_AUTOMATED_PASS revision=2eaefab9e28bcbe50ccc5c13dc95c0fc262736c6 race=1 review=pending

@@ -1,0 +1,6 @@
+=== RUN   TestCONVERGENCEScheduledOptionalTransfer
+    convergence_overlay_test.go:62: silent payload in untransferred audit
+--- FAIL: TestCONVERGENCEScheduledOptionalTransfer (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.009s
+FAIL

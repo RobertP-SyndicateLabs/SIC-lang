@@ -1,0 +1,5 @@
+--- FAIL: TestAPP5ProtectionProvenanceAndPolls (0.00s)
+    native_data_test.go:161: provenance FIELD <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.121s
+FAIL

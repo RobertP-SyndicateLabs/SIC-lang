@@ -1,0 +1,11 @@
+=== RUN   TestCONVERGENCEFullBudgetOracle
+    convergence_overlay_test.go:26: CONVERGENCE_FULL_TRUTH_BUDGET_ORACLE 792
+--- PASS: TestCONVERGENCEFullBudgetOracle (0.57s)
+=== RUN   TestCONVERGENCEPairedConsumerSchedules
+    convergence_overlay_test.go:41: CONVERGENCE_PAIRED_CONSUMER_SCHEDULES_PASS
+--- PASS: TestCONVERGENCEPairedConsumerSchedules (0.01s)
+=== RUN   TestCONVERGENCEClaimLockDelay
+    convergence_overlay_test.go:53: CONVERGENCE_LOCKED_CANCEL_PASS
+--- PASS: TestCONVERGENCEClaimLockDelay (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.615s

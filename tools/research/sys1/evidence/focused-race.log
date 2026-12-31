@@ -1,0 +1,23 @@
+=== RUN   TestSYS1BinaryRecord
+    canonical_bytes_test.go:40: SYS1_BINARY_RECORD_PASS source-level typed WORK parameter/return/capture and independent retained aliases
+--- PASS: TestSYS1BinaryRecord (0.00s)
+=== RUN   TestSYS1WidthAndBoundary
+    canonical_bytes_test.go:71: SYS1_WIDTH_BOUNDARY_PASS 11 positive 14 runtime-invalid
+--- PASS: TestSYS1WidthAndBoundary (0.01s)
+=== RUN   TestSYS1StaticAndCompatibility
+    canonical_bytes_test.go:93: SYS1_STATIC_COMPAT_PASS 10 static negatives and 24 contextual identifier mutations after SUMMON
+--- PASS: TestSYS1StaticAndCompatibility (0.01s)
+=== RUN   TestSYS1ResourcesAndCancellation
+    canonical_bytes_test.go:153: SYS1_RESOURCE_CANCELLATION_PASS exact ceiling, overflow, cancellation probes in six bulk operations
+--- PASS: TestSYS1ResourcesAndCancellation (0.00s)
+=== RUN   TestSYS1ProtectionAndObservation
+    canonical_bytes_test.go:191: SYS1_PROTECTION_OBSERVATION_PASS no payload-dependent validation, stale publication refused
+--- PASS: TestSYS1ProtectionAndObservation (0.20s)
+=== RUN   TestSYS1Accounting
+    canonical_bytes_test.go:220: SYS1_BUDGET_PASS 10 exact structural logical cutoffs
+--- PASS: TestSYS1Accounting (0.00s)
+=== RUN   TestSYS1SupplementOwnershipAndMetadata
+    sys1_supplement_test.go:43: SYS1_SUPPLEMENT_OWNERSHIP_METADATA_PASS both slices copied; two observations combined and reachability retained
+--- PASS: TestSYS1SupplementOwnershipAndMetadata (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.300s

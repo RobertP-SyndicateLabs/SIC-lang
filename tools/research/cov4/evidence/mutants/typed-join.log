@@ -1,0 +1,5 @@
+--- FAIL: TestCOV4FlowMutants (0.03s)
+    cov4_qualification_test.go:346: inconsistent typed join admitted
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.070s
+FAIL

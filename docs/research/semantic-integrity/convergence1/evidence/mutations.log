@@ -1,0 +1,14 @@
+CONVERGENCE_MUTANT_CAUGHT visible-only-reservation LogicalSchedules
+CONVERGENCE_MUTANT_CAUGHT visible-only-retirement LogicalSchedules
+CONVERGENCE_MUTANT_CAUGHT dependent-transfer-failure ScheduledOptionalTransfer
+CONVERGENCE_MUTANT_CAUGHT variable-width ActualPairs
+CONVERGENCE_MUTANT_CAUGHT omit-gap-count OwnedClaims
+CONVERGENCE_MUTANT_CAUGHT leak-silent-tail ScheduledOptionalTransfer
+CONVERGENCE_MUTANT_CAUGHT ignore-expired-claim ClaimPredicates
+CONVERGENCE_MUTANT_CAUGHT claim-refunds-capacity ClaimPredicates
+CONVERGENCE_MUTANT_CAUGHT omit-final-drain BudgetAndLong
+Traceback (most recent call last):
+  File "/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/../packet/mutants.py", line 25, in <module>
+    assert q.returncode!=0 and ('--- FAIL: TestCONVERGENCE'+test).encode() in q.stdout and b'[build failed]' not in q.stdout,(name,q.returncode,q.stdout[-700:])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('ignore-transfer-failure', 1, b'ewalConvergence({0xbb3b70?, 0x108c9e0?}, {0xa79668a0000, 0x28c}, {0xb229b2, 0x8}, {{{0xbaf360, 0xa796694e1b0}}, {0xb231a1, 0x9}, ...}, ...)\n\t/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_preview.go:324 +0xbbd\ngithub.com/RobertP-SyndicateLabs/SIC-lang/compiler.startRenewalConvergence.func1()\n\t/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_convergence.go:219 +0x74\ncreated by github.com/RobertP-SyndicateLabs/SIC-lang/compiler.startRenewalConvergence in goroutine 21\n\t/workspace/scratch/3f9ef23f10d3/convergence-study/qualified/compiler/renewal_convergence.go:218 +0x305\nFAIL\tgithub.com/RobertP-SyndicateLabs/SIC-lang/compiler\t0.027s\nFAIL\n')

@@ -1,0 +1,5 @@
+--- FAIL: TestAPP5DecimalAndBounds (0.23s)
+    native_data_test.go:70: excess append <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.285s
+FAIL

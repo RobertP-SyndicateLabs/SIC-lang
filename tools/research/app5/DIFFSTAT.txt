@@ -1,0 +1,25 @@
+ canonical/ast.go                                   |   1 +
+ canonical/consequence_route.go                     |   5 +
+ canonical/expression.go                            |  17 ++
+ canonical/grammar.ebnf                             |   6 +
+ canonical/text_operations.go                       |  12 +
+ canonical/validate.go                              |  32 +++
+ cli/main.go                                        |   2 +
+ cli/stream.go                                      |  17 +-
+ compiler/canonical_bridge.go                       |  21 ++
+ compiler/canonical_consequence_admission.go        |   3 +-
+ compiler/canonical_control_admission.go            |   2 +-
+ compiler/canonical_fraction.go                     |   4 +
+ compiler/canonical_stream.go                       |  39 +++-
+ compiler/native_data.go                            | 133 +++++++++++
+ compiler/native_data_test.go                       | 253 +++++++++++++++++++++
+ compiler/observation_resource_consequence.go       |   2 +-
+ docs/NATIVE_DATA_PREVIEW.md                        |  45 ++++
+ docs/aic/schemas/check-request.schema.json         |   6 +-
+ docs/aic/schemas/check-response.schema.json        |  30 +--
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  | 109 +++++----
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |  26 +--
+ examples/invoice_data_preview.sic                  |  69 ++++++
+ internal/aic/aic.go                                |   4 +-
+ internal/aic/capabilities.json                     |  45 ++--
+ 24 files changed, 765 insertions(+), 118 deletions(-)

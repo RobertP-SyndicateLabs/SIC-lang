@@ -1,0 +1,6 @@
+=== RUN   TestCONVERGENCEClaimPredicates
+    renewal_convergence_test.go:302: {Kind:historical-simulated-telemetry Sequence:2 Generation:3 Claim:fresh-at-owned-claim Text:<redacted fixture payload> Accepted:<redacted fixture time> Claimed:<redacted fixture time> Deadline:<redacted fixture time> GapStart:0 MissedVisible:0 SilentSlots:0} <nil>
+--- FAIL: TestCONVERGENCEClaimPredicates (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.010s
+FAIL

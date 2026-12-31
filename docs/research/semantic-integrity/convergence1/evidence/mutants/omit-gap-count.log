@@ -1,0 +1,6 @@
+=== RUN   TestCONVERGENCEOwnedClaims
+    renewal_convergence_test.go:271: gap {Kind:historical-telemetry-gap Sequence:8 Generation:0 Claim:audit-not-alert Text:<redacted fixture payload> Accepted:<redacted fixture time> Claimed:<redacted fixture time> Deadline:<nil> GapStart:2 MissedVisible:0 SilentSlots:2} <nil>
+--- FAIL: TestCONVERGENCEOwnedClaims (0.30s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.310s
+FAIL

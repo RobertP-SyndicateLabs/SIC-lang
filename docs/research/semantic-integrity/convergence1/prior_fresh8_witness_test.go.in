@@ -1,0 +1,250 @@
+package compiler
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"math/rand"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+type fresh8WitnessEvent struct {
+	Generation uint64 `json:"g"`
+	Text       string `json:"text"`
+	Dependent  bool   `json:"dependent"`
+}
+type fresh8WitnessRow struct {
+	Variant     string               `json:"variant"`
+	Mask        int                  `json:"mask"`
+	Limit       int                  `json:"limit"`
+	Steps       int                  `json:"steps"`
+	Reads       int                  `json:"reads"`
+	Generations uint64               `json:"generations"`
+	Code        string               `json:"code"`
+	Diagnostic  string               `json:"diagnostic"`
+	Events      []fresh8WitnessEvent `json:"events"`
+}
+
+func TestFRESH8PacketWitness(t *testing.T) {
+	variants := []string{"balanced"}
+	if os.Getenv("FRESH8_ONE_SIDED") == "1" {
+		variants = append(variants, "one-sided")
+	}
+	for _, variant := range variants {
+		src := canonicalTestHeader + renewalMonitorBody
+		if variant == "one-sided" {
+			src = strings.Replace(src, " OTHERWISE:\n   SAY: \"WAIT\"", "", 1)
+		}
+		for mask := 0; mask < 8; mask++ {
+			rv := []int{100000, 300000, 300000, 300000}
+			for j := 0; j < 3; j++ {
+				if mask&(1<<j) != 0 {
+					rv[j+1]++
+				}
+			}
+			for limit := 0; limit <= 98; limit++ {
+				r, f, e := renewalFixture(context.Background(), src, rv, 5*time.Second, limit, nil)
+				row := fresh8WitnessRow{Variant: variant, Mask: mask, Limit: limit, Steps: r.Steps, Reads: f.reads, Generations: r.Generations, Code: codeForRenewal(e), Diagnostic: fmt.Sprint(e), Events: []fresh8WitnessEvent{}}
+				for _, a := range r.Events {
+					if a.Deadline != nil && !a.Accepted.Before(*a.Deadline) {
+						t.Fatal("expiry")
+					}
+					row.Events = append(row.Events, fresh8WitnessEvent{a.Generation, a.Text, a.Deadline != nil})
+				}
+				raw, err := json.Marshal(row)
+				if err != nil {
+					t.Fatal(err)
+				}
+				fmt.Printf("FRESH8_ROW %s\n", raw)
+			}
+		}
+	}
+}
+
+func TestFRESH8PacketDomainAndOrdinary(t *testing.T) {
+	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
+	src := canonicalTestHeader + `
+WORK Assess WITH SIGIL x AS INTEGER:
+ SIGIL sample BE OBSERVE "memory.available"
+ DISCERN sample IS GREATER THAN 1:
+   SAY: "literal"
+   SAY: x / -1
+   SAY: TEXT(x) + " suffix"
+ CEASE DISCERN
+CEASE WORK.
+WORK MAIN:
+ SIGIL old BE OBSERVE "memory.available"
+ SIGIL max BE ` + max + `
+ SIGIL min BE -max
+ SUMMON WORK Assess WITH SIGIL max RENEWING OBSERVATIONS
+ SUMMON WORK Assess WITH SIGIL min RENEWING OBSERVATIONS
+ SAY: "DONE"
+CEASE WORK.
+`
+	trueReadings, falseReadings := []int{1, 2, 2}, []int{1, 1, 1}
+	makeFixture := func(rv []int, limit int, ctx context.Context, age time.Duration, hook func(uint64)) (RenewalReport, *renewalFixtureFS, error) {
+		return renewalFixture(ctx, src, rv, age, limit, hook)
+	}
+	l, lf, le := makeFixture(trueReadings, canonicalMaxSteps, context.Background(), 5*time.Second, nil)
+	r, rf, re := makeFixture(falseReadings, canonicalMaxSteps, context.Background(), 5*time.Second, nil)
+	want := []string{"literal", "-" + max, max + " suffix", "literal", max, "-" + max + " suffix", "DONE"}
+	if le != nil || re != nil || lf.reads != 3 || rf.reads != 3 || l.Steps != r.Steps || len(l.Events) != 7 || len(r.Events) != 1 || r.Events[0].Text != "DONE" {
+		t.Fatalf("domain outcomes %v %v steps=%d/%d count=%d/%d", le, re, l.Steps, r.Steps, len(l.Events), len(r.Events))
+	}
+	for j, e := range l.Events {
+		if e.Text != want[j] {
+			t.Fatalf("full domain event %d", j)
+		}
+	}
+	for cut := 0; cut <= l.Steps+1; cut++ {
+		a, af, ae := makeFixture(trueReadings, cut, context.Background(), 5*time.Second, nil)
+		b, bf, be := makeFixture(falseReadings, cut, context.Background(), 5*time.Second, nil)
+		if a.Steps != b.Steps || a.Generations != b.Generations || af.reads != bf.reads || fmt.Sprint(ae) != fmt.Sprint(be) {
+			t.Fatalf("domain cutoff %d", cut)
+		}
+		if cut >= l.Steps {
+			if len(b.Events) != 1 || b.Events[0].Text != "DONE" {
+				t.Fatal("completion")
+			}
+		} else if len(b.Events) != 0 {
+			t.Fatal("silent leaked")
+		}
+	}
+	for _, mode := range []string{"cancel", "expire"} {
+		for slot := 1; slot <= 6; slot++ {
+			var prevSteps, prevReads int
+			for _, rv := range [][]int{trueReadings, falseReadings} {
+				ctx, cancel := context.WithCancel(context.Background())
+				hooks := 0
+				out, fs, err := makeFixture(rv, canonicalMaxSteps, ctx, 250*time.Millisecond, func(uint64) {
+					hooks++
+					if hooks == slot {
+						if mode == "cancel" {
+							cancel()
+						} else {
+							time.Sleep(300 * time.Millisecond)
+						}
+					}
+				})
+				cancel()
+				wantCode := "C1-R018"
+				if mode == "expire" {
+					wantCode = "C1-R020"
+				}
+				if codeForRenewal(err) != wantCode || hooks != slot {
+					t.Fatalf("slot %d %s %v hooks=%d", slot, mode, err, hooks)
+				}
+				if prevSteps == 0 {
+					prevSteps, prevReads = out.Steps, fs.reads
+					if len(out.Events) != slot-1 {
+						t.Fatal("visible prefix")
+					}
+				} else if prevSteps != out.Steps || prevReads != fs.reads || len(out.Events) != 0 {
+					t.Fatal("silent prefix")
+				}
+			}
+		}
+	}
+
+	// Prepare independent historical slots so each of the six optional
+	// actions in turn sits immediately beyond the fixed capacity.
+	for slot := 1; slot <= 6; slot++ {
+		prefix := RenewalMaxEvents - slot + 1
+		padder := fmt.Sprintf("SIGIL counter BE 0\n REPEAT WHILE counter IS LESS THAN %d:\n SAY: \"padding\"\n counter BECOMES counter + 1\n CEASE REPEAT\n SUMMON WORK Assess WITH SIGIL max", prefix)
+		padded := strings.Replace(src, "SUMMON WORK Assess WITH SIGIL max", padder, 1)
+		var beforeSteps, beforeReads int
+		for _, rv := range [][]int{trueReadings, falseReadings} {
+			hooks := 0
+			out, provider, err := renewalFixture(context.Background(), padded, rv, 5*time.Second, canonicalMaxSteps, func(uint64) { hooks++ })
+			if codeForRenewal(err) != "C1-R001" || hooks != RenewalMaxEvents || !strings.Contains(err.Error(), "historical report capacity exceeded") {
+				t.Fatalf("capacity slot %d code=%v hooks=%d", slot, err, hooks)
+			}
+			if beforeSteps == 0 {
+				beforeSteps, beforeReads = out.Steps, provider.reads
+				if len(out.Events) != RenewalMaxEvents {
+					t.Fatal("visible capacity prefix")
+				}
+			} else if beforeSteps != out.Steps || beforeReads != provider.reads || len(out.Events) != prefix {
+				t.Fatalf("silent capacity slot %d changed continuation/visible prefix", slot)
+			}
+		}
+	}
+	var output bytes.Buffer
+	ordinary := canonicalTestHeader + `
+WORK MAIN:
+ SIGIL x BE 0
+ DISCERN x IS GREATER THAN 1:
+   SAY: 1 / 0
+ CEASE DISCERN
+ SAY: "DONE"
+CEASE WORK.
+`
+	if err := ExecuteCanonical(ordinary, "ordinary.sic", &output); err != nil || output.String() != "DONE\n" {
+		t.Fatalf("ordinary false must skip: %v %q", err, output.String())
+	}
+	t.Logf("FRESH8_PACKET_DOMAIN_PASS full signed domain; %d cutoffs; 24 slot-specific lifetime + 12 capacity cases; ordinary false skipped", l.Steps+2)
+}
+
+func TestFRESH8PacketGeneratedPairs(t *testing.T) {
+	rng := rand.New(rand.NewSource(527))
+	displays := []string{
+		"SAY: \"literal\"",
+		"SAY: available",
+		"SAY: available / 7",
+		"SAY: \"prefix \" + TEXT(available)",
+		"SAY: TEXT(available / -11) + \" suffix\"",
+		"SAY: available - available",
+		"SAY: available + 0",
+	}
+	count := 0
+	for j := 0; j < 1024; j++ {
+		threshold := 100 + rng.Intn(1000000)
+		cycles := 1 + rng.Intn(4)
+		actionCount := 1 + rng.Intn(5)
+		lines := make([]string, actionCount)
+		for k := range lines {
+			lines[k] = displays[rng.Intn(len(displays))]
+		}
+		src := canonicalTestHeader + strings.Replace(renewalMonitorBody, " OTHERWISE:\n   SAY: \"WAIT\"", "", 1)
+		src = strings.Replace(src, "SAY: \"START\"", strings.Join(lines, "\n "), 1)
+		src = strings.Replace(src, "threshold BE 300000", fmt.Sprintf("threshold BE %d", threshold), 1)
+		src = strings.Replace(src, "LESS THAN 3", fmt.Sprintf("LESS THAN %d", cycles), 1)
+		x := make([]int, cycles+1)
+		for k := range x {
+			x[k] = rng.Intn(2 * threshold)
+		}
+		index := rng.Intn(len(x))
+		y := append([]int(nil), x...)
+		x[index], y[index] = threshold-1, threshold+1
+		complete, _, e := renewalFixture(context.Background(), src, x, 5*time.Second, canonicalMaxSteps, nil)
+		if e != nil {
+			t.Fatalf("generated %d no complete outcome: %v", j, e)
+		}
+		for _, cap := range []int{rng.Intn(complete.Steps + 1), complete.Steps} {
+			l, lf, le := renewalFixture(context.Background(), src, x, 5*time.Second, cap, nil)
+			r, rf, re := renewalFixture(context.Background(), src, y, 5*time.Second, cap, nil)
+			if fmt.Sprint(le) != fmt.Sprint(re) || l.Steps != r.Steps || l.Generations != r.Generations || lf.reads != rf.reads {
+				t.Fatalf("generated %d budget %d continuation %v %v", j, cap, le, re)
+			}
+			normalize := func(z RenewalReport) string {
+				var rows []string
+				for _, a := range z.Events {
+					if a.Generation != uint64(index+1) || a.Deadline == nil {
+						rows = append(rows, fmt.Sprintf("%d:%s", a.Generation, a.Text))
+					}
+				}
+				return fmt.Sprint(rows)
+			}
+			if normalize(l) != normalize(r) {
+				t.Fatalf("generated %d budget %d earlier or later events differ", j, cap)
+			}
+			count++
+		}
+	}
+	t.Logf("FRESH8_PACKET_GENERATED_PAIRS_PASS seed=527 manuscripts=1024 pairs=%d", count)
+}

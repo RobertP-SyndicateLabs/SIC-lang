@@ -1,0 +1,22 @@
+ canonical/ast.go                                   |   1 +
+ canonical/byte_operations.go                       |  66 ++++++
+ canonical/consequence_route.go                     |   2 +-
+ canonical/expression.go                            |  20 ++
+ canonical/grammar.ebnf                             |  11 +-
+ canonical/parser.go                                |   2 +-
+ canonical/validate.go                              |  28 ++-
+ compiler/canonical_bridge.go                       |   5 +
+ compiler/canonical_bytes.go                        | 189 ++++++++++++++++++
+ compiler/canonical_bytes_test.go                   | 221 +++++++++++++++++++++
+ compiler/canonical_consequence_admission.go        |   2 +-
+ compiler/canonical_control_admission.go            |   2 +-
+ compiler/observation_resource_consequence.go       |   2 +-
+ compiler/value.go                                  |   3 +-
+ docs/BYTES_RESEARCH.md                             |  41 ++++
+ docs/aic/schemas/check-request.schema.json         |   6 +-
+ docs/aic/schemas/check-response.schema.json        |  30 +--
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  | 198 +++++++++---------
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |  26 +--
+ internal/aic/aic.go                                |   4 +-
+ internal/aic/capabilities.json                     |  43 ++--
+ 21 files changed, 750 insertions(+), 152 deletions(-)

@@ -1,0 +1,4 @@
+Candidate 35ca5729393a4b06e3e2736ad50ef6b78b91116f
+Tree 4ec44da1fb9ea26f61828c9d3e9c228678dae9d9
+Go 1.26.4 Linux AMD64 CGO=1
+Candidate vet, build and clean checkout passed after H7

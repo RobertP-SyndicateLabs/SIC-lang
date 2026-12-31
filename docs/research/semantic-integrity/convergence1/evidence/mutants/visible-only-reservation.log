@@ -1,0 +1,6 @@
+=== RUN   TestCONVERGENCELogicalSchedules
+    renewal_convergence_test.go:56: dependent capacity cap=1 p=0 d=0 [0 0 0 0] [1 1 1 1] [true true true true] [true true true true]
+--- FAIL: TestCONVERGENCELogicalSchedules (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.007s
+FAIL

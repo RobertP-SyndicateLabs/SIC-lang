@@ -1,0 +1,17 @@
+canonical/renewal.go
+cli/main.go
+cli/renewal_convergence.go
+compiler/canonical_bridge.go
+compiler/renewal_convergence.go
+compiler/renewal_convergence_test.go
+compiler/renewal_one_sided_test.go
+compiler/renewal_preview.go
+compiler/renewal_preview_test.go
+docs/RENEWAL_CONVERGENCE_RESEARCH.md
+docs/RENEWAL_PREVIEW.md
+docs/aic/schemas/check-request.schema.json
+docs/aic/schemas/check-response.schema.json
+docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+internal/aic/aic.go
+internal/aic/capabilities.json

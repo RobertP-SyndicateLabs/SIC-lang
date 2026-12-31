@@ -1,0 +1,20 @@
+=== RUN   TestCONVERGENCELogicalSchedules
+    renewal_convergence_test.go:72: CONVERGENCE_SCHEDULE_PAIRS 384 including capacity-one reserve and retire
+--- PASS: TestCONVERGENCELogicalSchedules (0.02s)
+=== RUN   TestCONVERGENCEActualPairs
+    renewal_convergence_test.go:162: CONVERGENCE_ACTUAL_PAIRS 72 source-level cap/quota/transfer-failure pairs
+--- PASS: TestCONVERGENCEActualPairs (0.10s)
+=== RUN   TestCONVERGENCEBudgetAndLong
+    renewal_convergence_test.go:207: CONVERGENCE_LONG 1202 fixed logical slots in 10 chunks; same 15619 charges opposite decisions
+--- PASS: TestCONVERGENCEBudgetAndLong (0.28s)
+=== RUN   TestCONVERGENCEFixedWidthAndLifetime
+    renewal_convergence_test.go:249: CONVERGENCE_FIXED_WIDTH_LIFETIME_PASS
+--- PASS: TestCONVERGENCEFixedWidthAndLifetime (0.31s)
+=== RUN   TestCONVERGENCEOwnedClaims
+    renewal_convergence_test.go:280: CONVERGENCE_OWNED_LIVE_BEFORE_COMPLETION
+--- PASS: TestCONVERGENCEOwnedClaims (0.31s)
+=== RUN   TestCONVERGENCEClaimPredicates
+    renewal_convergence_test.go:321: CONVERGENCE_CLAIM_PREDICATES retired expired silent independent no refund
+--- PASS: TestCONVERGENCEClaimPredicates (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.078s

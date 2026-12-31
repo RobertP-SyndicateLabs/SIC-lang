@@ -1,0 +1,4 @@
+AIC_MAINTAINED_PROCESS_PARITY 118 exact CLI comparisons: 40 pass, 78 canonical refusal; 57 malformed/stale/unsupported controls
+AIC_MAINTAINED_REGISTRY_MATCH 31 static identities; 33 registry source hashes
+AIC_MAINTAINED_FIXED_LABEL_SPAN_AND_NONEXECUTION_PASS
+process_rows_sha256 6cb5da85dcba70363ff1c155f5a738da1c9b4f2a7aa72a998f2e6f44b7f520f7

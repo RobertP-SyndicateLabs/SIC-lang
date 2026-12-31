@@ -1,0 +1,9 @@
+=== RUN   TestSYS1BinaryRecord
+    canonical_bytes_test.go:39: output "4d31\n42\n4294967294\n100\n4d31002afeffffff0000000000000064\n4d3100\n16\ntrue\nfalse\n"; expected "4d31\n42\n-2\n100\n4d31002afeffffff0000000000000064\n4d3100\n16\ntrue\nfalse\n"
+--- FAIL: TestSYS1BinaryRecord (0.00s)
+=== RUN   TestSYS1WidthAndBoundary
+    canonical_bytes_test.go:57: output "9223372036854775808\n"; expected "-9223372036854775808\n"
+--- FAIL: TestSYS1WidthAndBoundary (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.022s
+FAIL

@@ -1,0 +1,5 @@
+--- FAIL: TestCOV4TypedShapes (0.00s)
+    cov4_qualification_test.go:190: 0 false true <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.007s
+FAIL

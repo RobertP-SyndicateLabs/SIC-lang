@@ -1,0 +1,6 @@
+tree 5253fd3b8a2d520d27ab915a047c34c6cf01b4f7
+parent 5e346d7125f367e3ea2890ce1bf01167160fb0c1
+author SIC research <research@example.invalid> 1798737302 -0500
+committer SIC research <research@example.invalid> 1798737302 -0500
+
+SYS.1 isolated bounded bytes and explicit fixed-width binary operations

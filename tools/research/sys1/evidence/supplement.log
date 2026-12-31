@@ -1,0 +1,5 @@
+=== RUN   TestSYS1SupplementOwnershipAndMetadata
+    sys1_supplement_test.go:42: SYS1_SUPPLEMENT_OWNERSHIP_METADATA_PASS both slices copied; two observations combined and reachability retained
+--- PASS: TestSYS1SupplementOwnershipAndMetadata (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.006s

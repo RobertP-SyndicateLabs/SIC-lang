@@ -1,0 +1,202 @@
+diff --git a/docs/aic/schemas/check-request.schema.json b/docs/aic/schemas/check-request.schema.json
+index 0ca7513..2eb8c0c 100644
+--- a/docs/aic/schemas/check-request.schema.json
++++ b/docs/aic/schemas/check-request.schema.json
+@@ -8,13 +8,13 @@
+       "const": "sic-aic/1"
+     },
+     "baseline_commit": {
+-      "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++      "const": "4a63ca8254a2e45ff40625931dba29fbff029710"
+     },
+     "baseline_tree": {
+-      "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++      "const": "44990aea086237cd6800f0494b275659f4b68a7a"
+     },
+     "manifest_sha256": {
+-      "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++      "const": "ef0a6bce354e596fbae9f07c4b639552167c0851886dda3f43b0594f1349d0a2"
+     },
+     "operation": {
+       "const": "check"
+diff --git a/docs/aic/schemas/check-response.schema.json b/docs/aic/schemas/check-response.schema.json
+index 101a30c..a48c862 100644
+--- a/docs/aic/schemas/check-response.schema.json
++++ b/docs/aic/schemas/check-response.schema.json
+@@ -10,13 +10,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "4a63ca8254a2e45ff40625931dba29fbff029710"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "44990aea086237cd6800f0494b275659f4b68a7a"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "ef0a6bce354e596fbae9f07c4b639552167c0851886dda3f43b0594f1349d0a2"
+         },
+         "status": {
+           "const": "check_passed"
+@@ -50,13 +50,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "4a63ca8254a2e45ff40625931dba29fbff029710"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "44990aea086237cd6800f0494b275659f4b68a7a"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "ef0a6bce354e596fbae9f07c4b639552167c0851886dda3f43b0594f1349d0a2"
+         },
+         "status": {
+           "const": "check_refused"
+@@ -290,13 +290,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "4a63ca8254a2e45ff40625931dba29fbff029710"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "44990aea086237cd6800f0494b275659f4b68a7a"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "ef0a6bce354e596fbae9f07c4b639552167c0851886dda3f43b0594f1349d0a2"
+         },
+         "status": {
+           "const": "request_error"
+@@ -324,13 +324,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "4a63ca8254a2e45ff40625931dba29fbff029710"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "44990aea086237cd6800f0494b275659f4b68a7a"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "ef0a6bce354e596fbae9f07c4b639552167c0851886dda3f43b0594f1349d0a2"
+         },
+         "status": {
+           "const": "unsupported_request"
+@@ -358,13 +358,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "4a63ca8254a2e45ff40625931dba29fbff029710"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "44990aea086237cd6800f0494b275659f4b68a7a"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "ef0a6bce354e596fbae9f07c4b639552167c0851886dda3f43b0594f1349d0a2"
+         },
+         "status": {
+           "const": "tool_error"
+diff --git a/internal/aic/aic.go b/internal/aic/aic.go
+index caafeca..77e3135 100644
+--- a/internal/aic/aic.go
++++ b/internal/aic/aic.go
+@@ -16,8 +16,8 @@ import (
+ 
+ const (
+ 	version     = "sic-aic/1"
+-	commit      = "43aa49843881bd3f8612d7d61ad7aca8f4443873"
+-	tree        = "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++	commit      = "4a63ca8254a2e45ff40625931dba29fbff029710"
++	tree        = "44990aea086237cd6800f0494b275659f4b68a7a"
+ 	sourceLabel = "manuscript"
+ 	maxRequest  = 6 * 1024 * 1024
+ 	maxSource   = 4*1024*1024 + 1
+diff --git a/internal/aic/capabilities.json b/internal/aic/capabilities.json
+index e756de2..f2538b9 100644
+--- a/internal/aic/capabilities.json
++++ b/internal/aic/capabilities.json
+@@ -1,14 +1,14 @@
+ {
+   "schema_version": "sic-aic/1",
+   "research_status": "local_read_only_interface",
+-  "baseline_commit": "43aa49843881bd3f8612d7d61ad7aca8f4443873",
+-  "baseline_tree": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad",
++  "baseline_commit": "4a63ca8254a2e45ff40625931dba29fbff029710",
++  "baseline_tree": "44990aea086237cd6800f0494b275659f4b68a7a",
+   "diagnostic_registry": {
+     "path": "docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json",
+-    "sha256": "af0e5ba6c5bffd9bae252a0276e1c16659e55caab2ac38876e5beba08df99de1",
++    "sha256": "08efe4dfc8c1ee67c151176a632777021c2bf7e9158435807235f8526c91780e",
+     "status": "reviewed_candidate_existing_semantics",
+-    "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
+-    "source_fingerprint_count": 32,
++    "source_registry_sha256": "913a9753506d456b6acd31dd8bfc2ce22c8602bf6ecb9e60a28c3395a4c5c8e0",
++    "source_fingerprint_count": 33,
+     "identity_count": 53
+   },
+   "operations": {
+@@ -285,15 +285,16 @@
+       "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+       "canonical/validate.go": "a6866b7c31d510c1e258287d9358d66d2a2343508f36a8082bea667869e89ee6",
+       "cli/canonical_inspection.go": "96e3d8b5fb8eb1dd0bc4c9ffc0242d9a4cbfc607ed44ff07ef8f5f436e8be2ac",
+-      "cli/main.go": "a1a7a613c2005c169795b0293b5aab1847042bfcd4f285af7ec540e2254244b6",
++      "cli/main.go": "05eca58ac87fb1d7ef0c0887910b72a7ec68478e0d1b493009ae63de35cc7e53",
+       "cli/renewal_preview.go": "ece6ca6c47d52d3a59ef011b7af89a0ddc22505e99f117503b9d2be95e0e590d",
+       "cli/runic_nested.go": "d66d4710d2750f38e00cd60f8341b3d4291f51279a905da178ade282f363ec1c",
+       "cli/runic_preview.go": "f53e8e5f2ec5bb2afba65a37ea633430ea7795e1956b3633aca662a9fa464a96",
++      "cli/runic_typed_research.go": "be05642c827339c34c4920392124fd7ee53061a499eddd088deaac1f541b9d06",
+       "cli/stream.go": "5d8bba12dc7768a21377ffab4ec87c545f744c715e644dfdefe0d883aab7c07d",
+       "compiler/binding_lifetime.go": "e292d5e1b22063423e30d061242bdb021aea00ba916c723562f225d898b8016d",
+       "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+       "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-      "compiler/canonical_bridge.go": "9df157b9d7e1e44945ae53bea1057b9ccb8ac5691f8b1f6bb9a466bb90c5fb42",
++      "compiler/canonical_bridge.go": "3147556bafa6e460a740cea84936883fb579802aa638a8d05eede5df25d527d0",
+       "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+       "compiler/canonical_cli_lifetime.go": "347089b2cf3db9cd8f9bc122d0b97d97b7b7d557e152efb244f81b5653e5713c",
+       "compiler/canonical_consequence_admission.go": "739f357ea65ae0bef08b16854221a71a25abb0af84f12dabe32fa87bac85eeec",
+@@ -319,6 +320,9 @@
+       "compiler/cov2b_records.go": "46db02f4a3d77ba040d300b516aa985df12ea48715eb23ee8cd8737983923e49",
+       "compiler/cov2b_source.go": "5fafc1ce04fe76d7288f16848f247213bfadd141460eacbbe78abf8cc2fb3253",
+       "compiler/cov2c_evaluator.go": "6b809f0464b3dd66afe2753efbec3d4f9ecfedd0b720fee15758ca1368cbaeea",
++      "compiler/cov4_evaluator.go": "54fac9d291795a5c20b0c8c7a2f61c2599aa1c87073a24134093f8c8cd08e5e6",
++      "compiler/cov4_records.go": "6dd209a9682c816b6797209b07d1da1afbb1935d9ed175d0d07535d3627006b1",
++      "compiler/cov4_source.go": "8870c96398e08798d6b9183db522b660cccb4c068297bc3f5627d1a4a6b821ca",
+       "compiler/diagnostic_observation.go": "c1203cef95cbc9d857ba17b4562581efbcf3e636de4279359f8873323e5e7954",
+       "compiler/execution_lifetime.go": "e84756284575b347602f303614bd1ddb2d8a967c43ced6c864044b843b7ac2c7",
+       "compiler/fraction.go": "49c6d7d5266a70e26e6b0b186c0282d107d4d388dc717591b19296a8b2c5f742",
+@@ -364,6 +368,7 @@
+       "compiler/runic_preview_fidelity.go": "2f41254f9aa3b8cd081f00a9945072495da7a44516782c99026fc96199e53971",
+       "compiler/runic_preview_lowering.go": "b4d34e7c61a0fa6b948863cb97d0cbc08fd0c559733becfe14184798cd34fca2",
+       "compiler/runic_preview_structural.go": "20751c73e19ab75b8f98fc6ed08be05597d47a6a0c52e310bab2254a991da94e",
++      "compiler/runic_typed_research.go": "23dd08675889233199c59671e3f2b5d90f273eaad762e2f4bfb927cc376b8f29",
+       "compiler/runtime.go": "68410e6de61cb06c9427d84ec57491fa50038c02de495f57f72846149641286a",
+       "compiler/storage.go": "29ab9234c26b90fb015ae1e52e14ba0241b4e3988b462bc93c38d3087320fa4b",
+       "compiler/storage_compact.go": "7ccda0862ac04bca264c02dcbf418e0420c9dfd8f9c0dc60c509f6026fc8d91b",
+@@ -379,12 +384,12 @@
+       "docs/COLLECTION_PROFILE.md": "b159915008c9db6b629560a1e533b96801eac87d1e8445685c2e8d9d1328d9db",
+       "docs/RENEWAL_PREVIEW.md": "73a39f4b8b41aa4a9515d6cf30da16245b09a9160058db80bf77414a82226718",
+       "docs/RUNIC_PREVIEW.md": "1ca737c60ac6188c52642cec33d993753799e201b42149653e5ddaa5205c51c5",
++      "docs/RUNIC_TYPED_RESEARCH.md": "7b3f38ffe747b2a3803edfe4c126a388f0f617bbaab5c2403f6dd10f13b24daa",
+       "docs/STREAM_PROFILE.md": "4bfdf5a10d3ec53c8476a9a19fde156f20970c544fce791fb25852a711277539",
+-      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "913a9753506d456b6acd31dd8bfc2ce22c8602bf6ecb9e60a28c3395a4c5c8e0",
+       "docs/language-design/H62_DOMAIN_CONTRACT.json": "677a9f4eee76f0de8b0246f0cc975f2ef1aa6ccfa9a85d3db5b896bceea558ed",
+       "docs/language-design/H62_DOMAIN_CONTRACT.md": "9587b1ac34601d99077eaaa9d72b817d72304cdf6cb66d4c81cb2a3fd92befae",
+-      "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170",
+-      "docs/RUNIC_TYPED_RESEARCH.md": "7b3f38ffe747b2a3803edfe4c126a388f0f617bbaab5c2403f6dd10f13b24daa"
++      "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170"
+     },
+     "authority_note": "The precise compiler and CLI sources, grammar and semantic contracts are pinned to the reviewed pre-rebind source snapshot. Historical isolated-candidate labels in H62 do not override these exact commitments. Runtime eligibility is independent of static CHECK.",
+     "runic_nested_preview": "Explicit sic runic-nested named ordinary INTEGER WORK; acyclic reachable calls and ordinary return captures, exact add/subtract/multiply/negation/quotient/remainder (truncation toward zero, dividend-signed remainder, zero-divisor refusal), comparisons, branches and loops. Transient compound guards combine BOOLEAN literals and admitted INTEGER comparisons using AND, OR and NOT: short-circuit skips RHS execution/charges, but both operands undergo static CHECK and independent source/flow admission. Reached operands retain source diagnostics, numerical ceiling and cancellation/budget ordering. Complete manuscript CHECK required; MAIN is not executed by named selection; no automatic fallback.",
