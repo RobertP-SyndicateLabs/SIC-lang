@@ -798,8 +798,11 @@ func (p *structuralParser) invocation() Instruction {
 
 	saved := p.index
 	p.skipLines()
-	// Contextual words remain identifiers everywhere else.
-	if p.at(Identifier) && strings.EqualFold(p.current().Value, "RENEWING") {
+	// A later-line mutation is an existing instruction, not a renewal
+	// clause. Keep its newline available to the invocation boundary.
+	// Same-line malformed renewal clauses still fail explicitly.
+	if p.at(Identifier) && strings.EqualFold(p.current().Value, "RENEWING") &&
+		!(p.index != saved && p.becomesMutation()) {
 		p.take()
 		p.skipLines()
 		if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "OBSERVATIONS") {
