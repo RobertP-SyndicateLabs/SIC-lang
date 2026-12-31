@@ -1,0 +1,65 @@
+=== RUN   TestSYS1BinaryRecord
+    canonical_bytes_test.go:40: SYS1_BINARY_RECORD_PASS source-level typed WORK parameter/return/capture and independent retained aliases
+--- PASS: TestSYS1BinaryRecord (0.00s)
+=== RUN   TestSYS1WidthAndBoundary
+    canonical_bytes_test.go:71: SYS1_WIDTH_BOUNDARY_PASS 11 positive 14 runtime-invalid
+--- PASS: TestSYS1WidthAndBoundary (0.00s)
+=== RUN   TestSYS1StaticAndCompatibility
+    canonical_bytes_test.go:93: SYS1_STATIC_COMPAT_PASS 10 static negatives and 24 contextual identifier mutations after SUMMON
+--- PASS: TestSYS1StaticAndCompatibility (0.00s)
+=== RUN   TestSYS1ResourcesAndCancellation
+    canonical_bytes_test.go:153: SYS1_RESOURCE_CANCELLATION_PASS exact ceiling, overflow, cancellation probes in six bulk operations
+--- PASS: TestSYS1ResourcesAndCancellation (0.00s)
+=== RUN   TestSYS1ProtectionAndObservation
+    canonical_bytes_test.go:191: SYS1_PROTECTION_OBSERVATION_PASS no payload-dependent validation, stale publication refused
+--- PASS: TestSYS1ProtectionAndObservation (0.22s)
+=== RUN   TestSYS1Accounting
+    canonical_bytes_test.go:220: SYS1_BUDGET_PASS 10 exact structural logical cutoffs
+--- PASS: TestSYS1Accounting (0.00s)
+=== RUN   TestCombinedCapabilityContextual
+    combined_capability_research_test.go:54: COMBINED_CONTEXTUAL_CASES 1512
+--- PASS: TestCombinedCapabilityContextual (0.07s)
+=== RUN   TestCombinedCapabilityComposition
+    combined_capability_research_test.go:85: COMBINED_COMPOSITION_PASS one positive, seven domain negatives, eight protected precedence probes
+--- PASS: TestCombinedCapabilityComposition (0.00s)
+=== RUN   TestGrammar9Parity
+    grammar9_research_test.go:121: GRAMMAR9_PARITY pairs=49 prefixes=886
+--- PASS: TestGrammar9Parity (0.01s)
+=== RUN   TestGrammar9Names
+    grammar9_research_test.go:138: GRAMMAR9_NAMES 207
+--- PASS: TestGrammar9Names (0.01s)
+=== RUN   TestGrammar9Malformed
+    grammar9_research_test.go:146: GRAMMAR9_MALFORMED 10 refused
+--- PASS: TestGrammar9Malformed (0.00s)
+=== RUN   TestGrammar9Protected
+    grammar9_research_test.go:174: GRAMMAR9_PROTECTED 32 refusals
+--- PASS: TestGrammar9Protected (0.00s)
+=== RUN   TestGrammar9SacredBoundaries
+    grammar9_research_test.go:210: SACRED_BOUNDARIES 20 malformed/alias refusals, 2 inherited JSON forms
+--- PASS: TestGrammar9SacredBoundaries (0.00s)
+=== RUN   TestGrammar9SacredProvenance
+    grammar9_research_test.go:239: SACRED_PROVENANCE 8 protected, 1 stale refused
+--- PASS: TestGrammar9SacredProvenance (0.20s)
+=== RUN   TestGrammar9SacredExtraction
+    grammar9_research_test.go:250: SACRED_EXTRACT_DRAW_SHED 6 legacy cases
+--- PASS: TestGrammar9SacredExtraction (0.00s)
+=== RUN   TestGrammar9CompactAliasesRefused
+--- PASS: TestGrammar9CompactAliasesRefused (0.00s)
+=== RUN   TestAPP5DataFormsAndCompatibility
+    native_data_test.go:47: APP5_CONTEXTUAL 24 historical name/mutation cases, 11 malformed/domain refusals
+--- PASS: TestAPP5DataFormsAndCompatibility (0.00s)
+=== RUN   TestAPP5DecimalAndBounds
+    native_data_test.go:111: APP5_BOUNDARIES 15 malformed decimals, exact/excess lexical/node/byte/depth, Unicode, 32 concurrent immutable appends
+--- PASS: TestAPP5DecimalAndBounds (0.07s)
+=== RUN   TestAPP5ProtectionProvenanceAndPolls
+    native_data_test.go:188: APP5_PREFIX FIELD charges=3 polls=6
+    native_data_test.go:188: APP5_PREFIX APPEND charges=3 polls=8
+    native_data_test.go:188: APP5_PREFIX SPLIT charges=3 polls=11
+    native_data_test.go:188: APP5_PREFIX DECIMAL charges=2 polls=12
+    native_data_test.go:211: APP5_PROVENANCE protected and stale operand refusal, exact budget and lifetime prefixes, 15 checked-tree protected gates
+--- PASS: TestAPP5ProtectionProvenanceAndPolls (0.00s)
+=== RUN   TestAPP5InvoiceStream
+    native_data_test.go:252: APP5_STREAM exact 349 budget cutoffs; old route refusal pre-input and 6 no-partial-output malformed rows
+--- PASS: TestAPP5InvoiceStream (0.21s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.827s
