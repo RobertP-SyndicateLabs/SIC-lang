@@ -1,0 +1,11 @@
+PUBLICATION=8d9d7059f1fb2e394d1134b2501da21f46738e40
+CANDIDATE=6e270c615eb866539f1cf55f7fddee55d2783f43
+CANDIDATE_TREE=74dce856804b7e7d916855a3ef7adc803350f65b
+go version go1.26.4 android/arm64
+android
+arm64
+1
+Python 3.13.13
+4eafb908b163c4025d67e0c9b22ff0ee0e55c755d3d0ad1180c7bb4067fec248  results/sic
+9bdd3a2ee9356f15f6ef0d7c5453b0240e63cea9ff98f778e1eb9382b174ab71  results/app4/sic
+7d59794a50fe864915400a819a8ab9d826e253db238251f6f017a6b30e86995e  results/aic/process-rows.jsonl
