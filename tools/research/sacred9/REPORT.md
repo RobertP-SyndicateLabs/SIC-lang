@@ -1,0 +1,21 @@
+# SACRED.9 — isolated experimental grammar
+Frozen COMBINED.9 1219ab135e218d38c89d2ed1af4ebe0a98c3bf57 / b64d9d16487605540f2cf6ecbf97bcee15797261. No adoption, no public grammar or authority pin changes.
+Proposed forms: ENSHRINE key WITH value; AUGMENT list WITH value; SUNDER text AT delimiter; MANIFEST text AS DECIMAL TO YIELD FRACTION; INSCRIBE value AS SIGNED/UNSIGNED width BIT [BIG/LITTLE ENDIAN]; MANIFEST bytes AS SIGNED/UNSIGNED width BIT [BIG/LITTLE ENDIAN] TO YIELD INTEGER; MANIFEST text AS HEX TO YIELD BYTES; INSCRIBE bytes AS HEX; COUNT OCTETS IN bytes; DRAW FROM bytes FIRST count OCTETS; SHED FROM bytes FIRST count OCTETS; CONJOIN a WITH b; MATCH OCTETS a WITH b.
+Source-first DRAW/SHED instead of initial count-first preserves inherited operand evaluation order and makes read/failure/cancellation order visible; compound source/count must be grouped. Explicit FROM lookahead must not consume EXTRACT draw FROM r TO YIELD INTEGER. No new aliases; compact prototype calls remain only as frozen candidate research comparator, not proposed public aliases. Existing INTERPRET JSON is preserved, new representations only under MANIFEST. Full qualification pending.
+
+## Exact recovered qualification — PASS as isolated parser research
+
+The original cloud executor disconnected and rolled back after focused tests passed; the source-only private checkpoint (6,011 bytes, SHA-256 7028e68ee2bd9524009c85595e1a766c7bdae8cc19c537b5148b9dc49492fef3) was restored. SOURCE-REPORT.md preserves that checkpoint's preliminary description; the new evidence is the controlling result. The patch applied to the frozen COMBINED.9 commit reconstructs exact trial tree 307382d453f8f2aee04418ba681f6e7a8ec60807 (two files, 419 added lines). New Go 1.26.4 Linux execution on that exact tree:
+
+- 49 paired expressions, 886 exact budget/cancellation prefix comparisons including double-failing operands.
+- 207 contextual names and six EXTRACT DRAW/SHED legacy cases on both the frozen combined and trial trees; all 1,512 inherited cases.
+- 32 prior protected and eight additional protected refusals, one stale refusal; 10 malformed plus 20 malformed/alias refusals, two inherited JSON forms. Cross-family composition and negative probes preserved.
+- Full ordinary canonical and compiler test packages, focused race and go vet ./... passed. No full H7/H68/AIC authority pins rebind or Android qualification in this trial. Main and frozen COMBINED.9 unchanged.
+
+## Design disposition
+
+Literary and arcane, but exact, professional and pronounceable. ENSHRINE constructs a singleton CODEX, without any promise of sealing or authority; AUGMENT produces a new LITANY, not mutation; SUNDER splits on exactly one Unicode scalar, retains empty parts. INSCRIBE and MANIFEST extend existing serialization and interpretation, not new synonym words. Their prior JSON routes remain unchanged; new interpretation forms do not silently extend INTERPRET. Full fixed-width representation retains exact signedness, width and byte order. Explicit COUNT OCTETS avoids confusing bytes with text length; DRAW/SHED source-first makes failure and cancellation order visible. CONJOIN concatenates immutable bytes; MATCH OCTETS tests exact byte equality, not a pattern. First compound operands are grouped; prefix precedence and enclosing delimiters are part of the contract. No new general reserved keyword, speculative execution or type-directed fallback.
+
+Compact prototype expressions remain as research comparators in this trial. They are not adopted public aliases. Before a controlled Integration IX PR: settle exact spellings, remove unapproved research aliases, update normative grammar and actual examples, refresh H60/H61/AIC identities, rerun all four combined application/route/mutation oracles and complete H7/H68 Linux ordinary/race and physical Fold. A standalone native binary I/O contract is still a separate design topic, not granted by this grammar.
+
+The reproduction wrapper reconstructs the frozen published COMBINED.9 commit and applies the source patch, runs focused tests on both candidate and base, vet, canonical/compiler ordinary regressions and focused Linux race. Wrapper syntax checked; constituent commands executed after restoration. Entire assembled wrapper not yet rerun end-to-end. No production activation or public grammar adoption.

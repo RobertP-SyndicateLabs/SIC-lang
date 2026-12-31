@@ -1,0 +1,457 @@
+diff --git a/canonical/expression.go b/canonical/expression.go
+index 3ace3386..ddcebf9c 100644
+--- a/canonical/expression.go
++++ b/canonical/expression.go
+@@ -327,10 +327,157 @@ func (p *structuralParser) collectionPrefixStart(name string, following expressi
+ 	return p.followingMatches(next, following) && p.operandCanStart(next+1)
+ }
+ 
++// grammar9 experimental literary operators use structural lookahead only.
++func (p *structuralParser) grammar9Delimited(name, delimiter string) bool {
++	if !p.contextualTextWord(0, name) || p.index+2 >= len(p.tokens) {
++		return false
++	}
++	n := p.index + 1
++	switch p.tokens[n].Kind {
++	case Identifier, Integer, Text:
++		n++
++	case LParen:
++		depth := 0
++		for ; n < len(p.tokens); n++ {
++			if p.tokens[n].Kind == LParen {
++				depth++
++			}
++			if depth == 1 && p.tokens[n].Kind == Comma {
++				return false
++			}
++			if p.tokens[n].Kind == RParen {
++				depth--
++				if depth == 0 {
++					n++
++					break
++				}
++			}
++		}
++	default:
++		return false
++	}
++	return n < len(p.tokens) && (p.tokens[n].Kind == Identifier || p.tokens[n].Kind == Keyword) && strings.EqualFold(p.tokens[n].Value, delimiter)
++}
++func (p *structuralParser) grammar9Word(name string) {
++	if !p.contextualTextWord(0, name) {
++		p.fail(ExpectedToken, "expected "+name)
++	}
++	p.take()
++}
++
++// sacred9Width consumes a fully specified technical representation.
++func (p *structuralParser) sacred9Width(op string) string {
++	sign := "U"
++	if p.contextualTextWord(0, "SIGNED") {
++		sign = "I"
++		p.take()
++	} else {
++		p.grammar9Word("UNSIGNED")
++	}
++	width := p.expect(Integer).Value
++	p.grammar9Word("BIT")
++	endian := ""
++	switch width {
++	case "8":
++	case "16", "32", "64":
++		if p.contextualTextWord(0, "BIG") {
++			endian = "BE"
++			p.take()
++		} else {
++			endian = "LE"
++			p.grammar9Word("LITTLE")
++		}
++		p.grammar9Word("ENDIAN")
++	default:
++		p.fail(InvalidExpression, "expected width 8, 16, 32 or 64")
++	}
++	return op + sign + width + endian
++}
++func (p *structuralParser) grammar9Literary(following expressionFollowing) *Expression {
++	for _, pair := range [][3]string{{"ENSHRINE", "WITH", "FIELD"}, {"AUGMENT", "WITH", "APPEND"}, {"SUNDER", "AT", "SPLIT"}, {"CONJOIN", "WITH", "JOINBYTES"}} {
++		if !p.grammar9Delimited(pair[0], pair[1]) {
++			continue
++		}
++		start := p.take().Span.Start
++		first := p.primary()
++		p.grammar9Word(pair[1])
++		second := p.expressionFollowedBy(7, following)
++		kind := NativeDataExpression
++		if pair[0] == "CONJOIN" {
++			kind = ByteOperationExpression
++		}
++		return &Expression{Kind: kind, Operator: pair[2], Left: first, Right: second, Span: p.span(start)}
++	}
++	if p.contextualTextWord(0, "COUNT") && p.contextualTextWord(1, "OCTETS") && p.contextualTextWord(2, "IN") {
++		start := p.take().Span.Start
++		p.take()
++		p.take()
++		right := p.expressionFollowedBy(7, following)
++		return &Expression{Kind: ByteOperationExpression, Operator: "BYTECOUNT", Right: right, Span: p.span(start)}
++	}
++	for _, pair := range [][2]string{{"DRAW", "TAKEBYTES"}, {"SHED", "DROPBYTES"}} {
++		// Source-first grammar matches the inherited operation evaluation order.
++		if !p.contextualTextWord(0, pair[0]) || !p.contextualTextWord(1, "FROM") {
++			continue
++		}
++		if following == followFrom {
++			// A bare DRAW/SHED selector followed by EXTRACT's delimiter stays ordinary.
++			// Claim only if the source atom is followed by FIRST.
++			n := p.index + 2
++			if n >= len(p.tokens) {
++				continue
++			}
++			switch p.tokens[n].Kind {
++			case Identifier, Integer, Text:
++				n++
++			case LParen:
++				depth := 0
++				for ; n < len(p.tokens); n++ {
++					if p.tokens[n].Kind == LParen {
++						depth++
++					}
++					if p.tokens[n].Kind == RParen {
++						depth--
++						if depth == 0 {
++							n++
++							break
++						}
++					}
++				}
++			default:
++				continue
++			}
++			if !p.contextualTextWord(n-p.index, "FIRST") {
++				continue
++			}
++		}
++		start := p.take().Span.Start
++		p.take()
++		source := p.primary()
++		p.grammar9Word("FIRST")
++		count := p.primary()
++		p.grammar9Word("OCTETS")
++		return &Expression{Kind: ByteOperationExpression, Operator: pair[1], Left: source, Right: count, Span: p.span(start)}
++	}
++	if p.contextualTextWord(0, "MATCH") && p.contextualTextWord(1, "OCTETS") {
++		start := p.take().Span.Start
++		p.take()
++		first := p.primary()
++		p.grammar9Word("WITH")
++		second := p.expressionFollowedBy(7, following)
++		return &Expression{Kind: ByteOperationExpression, Operator: "BYTEEQUAL", Left: first, Right: second, Span: p.span(start)}
++	}
++	return nil
++}
++
+ func (p *structuralParser) prefix(
+ 	minimum int,
+ 	following expressionFollowing,
+ ) *Expression {
++	if trial := p.grammar9Literary(following); trial != nil {
++		return trial
++	}
++
+ 	if p.word("OMEN") {
+ 		start := p.take().Span.Start
+ 		name := p.expect(Text).Value
+@@ -375,6 +522,14 @@ func (p *structuralParser) prefix(
+ 		start := p.take().Span.Start
+ 		right := p.expression(7)
+ 		p.expectWord("AS")
++		if p.contextualTextWord(0, "HEX") {
++			p.take()
++			return &Expression{Kind: ByteOperationExpression, Operator: "HEXTEXT", Right: right, Span: p.span(start)}
++		}
++		if p.contextualTextWord(0, "SIGNED") || p.contextualTextWord(0, "UNSIGNED") {
++			op := p.sacred9Width("PACK")
++			return &Expression{Kind: ByteOperationExpression, Operator: op, Right: right, Span: p.span(start)}
++		}
+ 		if !p.contextualTextWord(0, "JSON") {
+ 			p.fail(ExpectedToken, "expected JSON representation")
+ 		}
+@@ -430,9 +585,31 @@ func (p *structuralParser) prefix(
+ 	// a declared result domain. Preserve ordinary identifier references.
+ 	if p.structuredPrefixStart("MANIFEST", false) ||
+ 		p.structuredPrefixStart("INTERPRET", false) {
++		manifest := p.contextualTextWord(0, "MANIFEST")
+ 		start := p.take().Span.Start
+ 		right := p.expression(7)
+ 		p.expectWord("AS")
++		if manifest && p.contextualTextWord(0, "HEX") {
++			p.take()
++			p.expectWord("TO")
++			p.expectWord("YIELD")
++			p.grammar9Word("BYTES")
++			return &Expression{Kind: ByteOperationExpression, Operator: "OCTETS", Right: right, Span: p.span(start)}
++		}
++		if manifest && (p.contextualTextWord(0, "SIGNED") || p.contextualTextWord(0, "UNSIGNED")) {
++			op := p.sacred9Width("UNPACK")
++			p.expectWord("TO")
++			p.expectWord("YIELD")
++			p.grammar9Word("INTEGER")
++			return &Expression{Kind: ByteOperationExpression, Operator: op, Right: right, Span: p.span(start)}
++		}
++		if manifest && p.contextualTextWord(0, "DECIMAL") {
++			p.take()
++			p.expectWord("TO")
++			p.expectWord("YIELD")
++			p.grammar9Word("FRACTION")
++			return &Expression{Kind: NativeDataExpression, Operator: "DECIMAL", Right: right, Span: p.span(start)}
++		}
+ 		if !p.contextualTextWord(0, "JSON") {
+ 			p.fail(ExpectedToken, "expected JSON representation")
+ 		}
+diff --git a/compiler/grammar9_research_test.go b/compiler/grammar9_research_test.go
+new file mode 100644
+index 00000000..9cd09a5d
+--- /dev/null
++++ b/compiler/grammar9_research_test.go
+@@ -0,0 +1,242 @@
++package compiler
++
++import (
++	"bytes"
++	"context"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++	"strings"
++	"testing"
++	"time"
++)
++
++func grammar9Pairs() [][2]string {
++	pairs := [][2]string{
++		{`HEXTEXT(TAKEBYTES(OCTETS("01"),1/0))`, `INSCRIBE (DRAW FROM (MANIFEST "01" AS HEX TO YIELD BYTES) FIRST (1/0) OCTETS) AS HEX`},
++		{`HEXTEXT(TAKEBYTES(OCTETS("z"),1/0))`, `INSCRIBE (DRAW FROM (MANIFEST "z" AS HEX TO YIELD BYTES) FIRST (1/0) OCTETS) AS HEX`},
++		{`HEXTEXT(DROPBYTES(OCTETS("z"),1/0))`, `INSCRIBE (SHED FROM (MANIFEST "z" AS HEX TO YIELD BYTES) FIRST (1/0) OCTETS) AS HEX`},
++		{`HEXTEXT(DROPBYTES(OCTETS("01"),1/0))`, `INSCRIBE (SHED FROM (MANIFEST "01" AS HEX TO YIELD BYTES) FIRST (1/0) OCTETS) AS HEX`},
++		{`HEXTEXT(OCTETS("0102"))`, `INSCRIBE (MANIFEST "0102" AS HEX TO YIELD BYTES) AS HEX`},
++		{`TEXT(BYTECOUNT(OCTETS("0102")))`, `TEXT(COUNT OCTETS IN (MANIFEST "0102" AS HEX TO YIELD BYTES))`},
++		{`HEXTEXT(TAKEBYTES(OCTETS("0102"),1))`, `INSCRIBE (DRAW FROM (MANIFEST "0102" AS HEX TO YIELD BYTES) FIRST 1 OCTETS) AS HEX`},
++		{`HEXTEXT(DROPBYTES(OCTETS("0102"),1))`, `INSCRIBE (SHED FROM (MANIFEST "0102" AS HEX TO YIELD BYTES) FIRST 1 OCTETS) AS HEX`},
++		{`HEXTEXT(JOINBYTES(OCTETS("01"),OCTETS("02")))`, `INSCRIBE (CONJOIN (MANIFEST "01" AS HEX TO YIELD BYTES) WITH (MANIFEST "02" AS HEX TO YIELD BYTES)) AS HEX`},
++		{`BYTEEQUAL(OCTETS("01"),OCTETS("02"))`, `MATCH OCTETS (MANIFEST "01" AS HEX TO YIELD BYTES) WITH (MANIFEST "02" AS HEX TO YIELD BYTES)`},
++		{`INSCRIBE (MERGE FIELD("a",1) WITH FIELD("b",2)) AS JSON`, `INSCRIBE (MERGE (ENSHRINE "a" WITH 1) WITH (ENSHRINE "b" WITH 2)) AS JSON`},
++		{`INSCRIBE FIELD("key",7) AS JSON`, `INSCRIBE (ENSHRINE "key" WITH 7) AS JSON`},
++		{`INSCRIBE APPEND(SPLIT("a|b","|"), "c") AS JSON`, `INSCRIBE (AUGMENT (SUNDER "a|b" AT "|") WITH "c") AS JSON`},
++		{`INSCRIBE SPLIT("a||b","|") AS JSON`, `INSCRIBE (SUNDER "a||b" AT "|") AS JSON`},
++		{`TEXT(DECIMAL("-12.50"))`, `TEXT(MANIFEST "-12.50" AS DECIMAL TO YIELD FRACTION)`},
++		{`TEXT(DECIMAL("bad"))`, `TEXT(MANIFEST "bad" AS DECIMAL TO YIELD FRACTION)`},
++		{`HEXTEXT(PACKU16BE(INTEGER(DECIMAL("258.00"))))`, `HEXTEXT(INSCRIBE (INTEGER(MANIFEST "258.00" AS DECIMAL TO YIELD FRACTION)) AS UNSIGNED 16 BIT BIG ENDIAN)`},
++		{`HEXTEXT(PACKU8(256))`, `HEXTEXT(INSCRIBE 256 AS UNSIGNED 8 BIT)`},
++		{`TEXT(UNPACKI32LE(TAKEBYTES(DROPBYTES(OCTETS("4d31002afeffffff"),4),4)))`, `TEXT(MANIFEST (TAKEBYTES(DROPBYTES(OCTETS("4d31002afeffffff"),4),4)) AS SIGNED 32 BIT LITTLE ENDIAN TO YIELD INTEGER)`},
++		{`HEXTEXT(PACKU16BE(1 + 257))`, `HEXTEXT(INSCRIBE (1 + 257) AS UNSIGNED 16 BIT BIG ENDIAN)`},
++		{`TEXT(FRACTION UNPACKU8(OCTETS("08")) OVER 2)`, `TEXT(FRACTION (MANIFEST (OCTETS("08")) AS UNSIGNED 8 BIT TO YIELD INTEGER) OVER 2)`},
++	}
++	for _, sig := range []string{"I", "U"} {
++		sign := "SIGNED"
++		if sig == "U" {
++			sign = "UNSIGNED"
++		}
++		for _, w := range []string{"8", "16", "32", "64"} {
++			for _, en := range []string{"BE", "LE"} {
++				suffix, phrase := en, " BIG ENDIAN"
++				if en == "LE" {
++					phrase = " LITTLE ENDIAN"
++				}
++				if w == "8" {
++					if en == "LE" {
++						continue
++					}
++					suffix, phrase = "", ""
++				}
++				packed := fmt.Sprintf("PACK%s%s%s(7)", sig, w, suffix)
++				literary := fmt.Sprintf("INSCRIBE 7 AS %s %s BIT%s", sign, w, phrase)
++				pairs = append(pairs, [2]string{"HEXTEXT(" + packed + ")", "HEXTEXT(" + literary + ")"}, [2]string{fmt.Sprintf("TEXT(UNPACK%s%s%s(%s))", sig, w, suffix, packed), fmt.Sprintf("TEXT(MANIFEST (%s) AS %s %s BIT%s TO YIELD INTEGER)", literary, sign, w, phrase)})
++			}
++		}
++	}
++	return pairs
++}
++func TestGrammar9Parity(t *testing.T) {
++	n := 0
++	for _, pair := range grammar9Pairs() {
++		xs := make([]*canonical.Expression, 2)
++		for i, expr := range pair {
++			m, e := canonical.Check(canonicalFixture("SAY: "+expr), "grammar9.sic")
++			if e != nil {
++				t.Fatalf("%s: %v", expr, e)
++			}
++			xs[i] = m.Works[0].Body[0].Expression
++		}
++		type result struct {
++			v, code      string
++			steps, polls int
++		}
++		run := func(x *canonical.Expression, cap, at int) result {
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			poll := &app3PollingContext{Context: ctx, cancel: cancel, at: at}
++			e := &canonicalExecutor{boundedSteps: true, stepAllowance: cap, lifetime: newExecutionLifetime(poll)}
++			o, f := q36Run(e, x, newCanonicalFrame(nil))
++			r := result{steps: e.steps, polls: poll.calls}
++			if f != nil {
++				r.code = f.Code
++			} else {
++				v, ve := o.value.render()
++				if ve != nil {
++					t.Fatal(ve)
++				}
++				r.v = v
++			}
++			return r
++		}
++		base := run(xs[0], 1000, 0)
++		if got := run(xs[1], 1000, 0); got != base {
++			t.Fatalf("%q: %+v %+v", pair, base, got)
++		}
++		for cap := 0; cap <= base.steps; cap++ {
++			if a, b := run(xs[0], cap, 0), run(xs[1], cap, 0); a != b {
++				t.Fatalf("budget %d %q: %+v %+v", cap, pair, a, b)
++			}
++			n++
++		}
++		for at := 1; at <= base.polls; at++ {
++			if a, b := run(xs[0], 1000, at), run(xs[1], 1000, at); a != b {
++				t.Fatalf("poll %d %q: %+v %+v", at, pair, a, b)
++			}
++			n++
++		}
++	}
++	t.Logf("GRAMMAR9_PARITY pairs=%d prefixes=%d", len(grammar9Pairs()), n)
++}
++func TestGrammar9Names(t *testing.T) {
++	names := []string{"enshrine", "augment", "sunder", "conjoin", "draw", "shed", "first", "octets", "match", "count", "in", "hex", "pack", "unpack", "signed", "unsigned", "bit", "big", "little", "endian", "decimal", "manifest", "interpret"}
++	n := 0
++	for _, name := range names {
++		for _, s := range []string{name, strings.ToUpper(name), strings.ToUpper(name[:1]) + name[1:]} {
++			for _, gap := range []string{"\n", "\n\n", "\n \n"} {
++				src := canonicalTestHeader + "WORK P:\n SAY: 7\nCEASE WORK.\nWORK MAIN:\n SIGIL " + s + " BE 7\n SUMMON WORK P" + gap + " " + s + " BECOMES 8\n SAY: TEXT(FRACTION (" + s + ") OVER 2)\n SAY: " + s + "\nCEASE WORK.\n"
++				var out bytes.Buffer
++				if e := ExecuteCanonical(src, "legacy.sic", &out); e != nil || out.String() != "7\n4/1\n8\n" {
++					t.Fatalf("%s: %q %v", s, out.String(), e)
++				}
++				n++
++			}
++		}
++	}
++	t.Logf("GRAMMAR9_NAMES %d", n)
++}
++func TestGrammar9Malformed(t *testing.T) {
++	for _, s := range []string{`ENSHRINE "key" WITH`, `AUGMENT (SPLIT("a","|")) WITH`, `SUNDER "a" FROM "|"`, `INSCRIBE 1 AS SIGNED 7 BIT`, `INSCRIBE 1 AS SIGNED 16 BIT`, `INSCRIBE 1 AS SIGNED 8 BIT BIG ENDIAN`, `INSCRIBE 1 AS 8 BIT`, `INSCRIBE (1 + 2) AS UNSIGNED 16 BIT BIG`, `MANIFEST "1" AS DECIMAL TO YIELD INTEGER`, `MANIFEST (OCTETS("01")) AS UNSIGNED 8`} {
++		if _, e := canonical.Check(canonicalFixture("SIGIL result BE "+s), "bad.sic"); e == nil {
++			t.Fatal("accepted", s)
++		}
++	}
++	t.Log("GRAMMAR9_MALFORMED 10 refused")
++}
++func TestGrammar9Protected(t *testing.T) {
++	pairs := [][2]string{
++		{`TEXT(DECIMAL(secret))`, `TEXT(MANIFEST secret AS DECIMAL TO YIELD FRACTION)`},
++		{`FIELD(secret,1/0)`, `ENSHRINE secret WITH (1/0)`},
++		{`FIELD("k",secret)`, `ENSHRINE "k" WITH secret`},
++		{`APPEND(SPLIT("a","|"),secret)`, `AUGMENT (SUNDER "a" AT "|") WITH secret`},
++		{`SPLIT(secret,"|")`, `SUNDER secret AT "|"`},
++		{`SPLIT("a",secret)`, `SUNDER "a" AT secret`},
++		{`PACKU8(INTEGER(DECIMAL(secret)))`, `INSCRIBE (INTEGER(MANIFEST secret AS DECIMAL TO YIELD FRACTION)) AS UNSIGNED 8 BIT`},
++		{`UNPACKU8(OCTETS(secret))`, `MANIFEST (OCTETS(secret)) AS UNSIGNED 8 BIT TO YIELD INTEGER`},
++	}
++	n := 0
++	for _, p := range pairs {
++		for _, v := range []string{"12", "bad"} {
++			for _, x := range p {
++				src := canonicalFixture(fmt.Sprintf("INVISIBLE SIGIL secret BE %q\nSIGIL result BE %s\nSAY: 1", v, x))
++				var out bytes.Buffer
++				e := ExecuteCanonical(src, "protected.sic", &out)
++				rt, ok := e.(*CanonicalRuntimeError)
++				if !ok || rt.Code != "C1-R021" || out.Len() != 0 {
++					t.Fatalf("%s: %v %q", x, e, out.String())
++				}
++				n++
++			}
++		}
++	}
++	t.Logf("GRAMMAR9_PROTECTED %d refusals", n)
++}
++
++func TestGrammar9SacredBoundaries(t *testing.T) {
++	for _, e := range []string{
++		`MANIFEST "12.5" AS HEX TO YIELD FRACTION`,
++		`INTERPRET "12.5" AS DECIMAL TO YIELD FRACTION`,
++		`INTERPRET "01" AS HEX TO YIELD BYTES`,
++		`INTERPRET (OCTETS("01")) AS UNSIGNED 8 BIT TO YIELD INTEGER`,
++		`INSCRIBE 1 AS UNSIGNED 8 BIT LITTLE ENDIAN`,
++		`INSCRIBE 1 AS SIGNED 32 BIT`,
++		`MANIFEST (OCTETS("01")) AS UNSIGNED 8 BIT`,
++		`MATCH OCTETS (OCTETS("01")) WITH`,
++		`DRAW FIRST 1 OCTETS`,
++		`DRAW FIRST 1 OCTETS FROM (OCTETS("01"))`,
++		`SHED FIRST 1 OCTETS FROM (OCTETS("01"))`,
++		`DRAW FROM (OCTETS("01")) FIRST 1`,
++		`SHED FIRST 1 OCTETS FROM`,
++		`COUNT OCTETS IN`,
++		`CONJOIN (OCTETS("01")) WITH`,
++		`PACK 1 AS SIGNED 8 BIT`,
++		`UNPACK (OCTETS("01")) AS UNSIGNED 8 BIT`,
++		`FIELD "x" WITH 1`,
++		`EXTEND (SPLIT("a","|")) WITH "x"`,
++		`SPLIT "a" AT "|"`,
++	} {
++		if _, err := canonical.Check(canonicalFixture("SIGIL result BE "+e), "bad.sic"); err == nil {
++			t.Fatal("accepted", e)
++		}
++	}
++	for _, e := range []string{`INSCRIBE (MANIFEST "1" AS JSON TO YIELD INTEGER) AS JSON`, `INSCRIBE (INTERPRET "1" AS JSON TO YIELD INTEGER) AS JSON`} {
++		var out bytes.Buffer
++		if err := ExecuteCanonical(canonicalFixture("SAY: "+e), "json.sic", &out); err != nil || out.String() != "1\n" {
++			t.Fatalf("%s: %v %q", e, err, out.String())
++		}
++	}
++	t.Log("SACRED_BOUNDARIES 20 malformed/alias refusals, 2 inherited JSON forms")
++}
++func TestGrammar9SacredProvenance(t *testing.T) {
++	for _, s := range []string{"00", "zz"} {
++		for _, e := range []string{
++			`COUNT OCTETS IN (MANIFEST secret AS HEX TO YIELD BYTES)`,
++			`INSCRIBE (CONJOIN (MANIFEST "z" AS HEX TO YIELD BYTES) WITH (MANIFEST secret AS HEX TO YIELD BYTES)) AS HEX`,
++			`INSCRIBE (DRAW FROM (MANIFEST secret AS HEX TO YIELD BYTES) FIRST 1 OCTETS) AS HEX`,
++			`MATCH OCTETS (MANIFEST "z" AS HEX TO YIELD BYTES) WITH (MANIFEST secret AS HEX TO YIELD BYTES)`,
++		} {
++			var out bytes.Buffer
++			err := ExecuteCanonical(canonicalFixture(fmt.Sprintf("INVISIBLE SIGIL secret BE %q\nSAY: %s", s, e)), "protected.sic", &out)
++			rt, ok := err.(*CanonicalRuntimeError)
++			if !ok || rt.Code != "C1-R021" || out.Len() != 0 {
++				t.Fatalf("%s: %v %q", e, err, out.String())
++			}
++		}
++	}
++	fs := &observationCountingFS{FS: observationFixture()}
++	auth := testObservationAuthorization(fs)
++	auth.maximumAge = 100 * time.Millisecond
++	ctx := withObservationScope(context.Background(), auth)
++	source := canonicalFixture("SIGIL reading BE OBSERVE \"memory.available\"\nSIGIL wire BE INSCRIBE reading AS UNSIGNED 64 BIT BIG ENDIAN\nAWAIT 200 MILLISECONDS\nSAY: MANIFEST wire AS UNSIGNED 64 BIT BIG ENDIAN TO YIELD INTEGER")
++	var out bytes.Buffer
++	err := ExecuteCanonicalContext(ctx, source, "stale.sic", &out)
++	rt, ok := err.(*CanonicalRuntimeError)
++	if !ok || rt.Code != "C1-R020" || out.Len() != 0 {
++		t.Fatalf("stale: %v %q", err, out.String())
++	}
++	t.Log("SACRED_PROVENANCE 8 protected, 1 stale refused")
++}
++
++func TestGrammar9SacredExtraction(t *testing.T) {
++	for _, name := range []string{"draw", "shed", "DRAW", "SHED", "Draw", "Shed"} {
++		src := canonicalFixture("SIGIL " + name + " BE \"x\"\nSIGIL r BE FIELD(\"x\",7)\nSAY: EXTRACT " + name + " FROM r TO YIELD INTEGER")
++		var out bytes.Buffer
++		if err := ExecuteCanonical(src, "legacy.sic", &out); err != nil || out.String() != "7\n" {
++			t.Fatalf("%s: %v %q", name, err, out.String())
++		}
++	}
++	t.Log("SACRED_EXTRACT_DRAW_SHED 6 legacy cases")
++}

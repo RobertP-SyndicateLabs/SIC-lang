@@ -1,0 +1,8 @@
+=== RUN   TestGrammar9Names
+    grammar9_research_test.go:129: GRAMMAR9_NAMES 207
+--- PASS: TestGrammar9Names (0.01s)
+=== RUN   TestGrammar9SacredExtraction
+    grammar9_research_test.go:241: SACRED_EXTRACT_DRAW_SHED 6 legacy cases
+--- PASS: TestGrammar9SacredExtraction (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.024s
