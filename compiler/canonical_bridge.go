@@ -235,6 +235,10 @@ func executeCanonicalWithOwner(
 		return err
 	}
 
+	if canonical.HasRenewal(manuscript) {
+		return fmt.Errorf("renewal manuscript requires explicit renewal-preview; no ordinary execution")
+	}
+
 	if output == nil {
 		return fmt.Errorf("canonical output writer is required")
 	}

@@ -117,6 +117,7 @@ func Check(source, name string) (
 	}()
 
 	validator.manuscript(manuscript)
+	validator.validateRenewalProfile(manuscript)
 
 	return manuscript, nil
 }

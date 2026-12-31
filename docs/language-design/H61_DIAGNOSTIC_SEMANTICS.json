@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "status": "reviewed_candidate_existing_semantics",
-  "source_registry_sha256": "0c7192581446f0667bfe0fcf23441e0f42a2e8a6160bc7de2883415840aa9351",
+  "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
   "source_sha256": {
-    "canonical/ast.go": "b91fc12e0c64c74e3505afbe25f66d8daaa9f208c38783d10455620ffbc7a8e5",
+    "canonical/ast.go": "dab6832615d55d77a32a573b5a7d4a650821dc2f2d4bdb31033b5ce15df96dea",
     "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
     "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
     "canonical/expression.go": "1e13c15f3d585ebd47b61cf141426bc72a36225f4d44a85552ada4e2b2e6ba9b",
@@ -12,13 +12,14 @@
     "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
     "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
     "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
-    "canonical/parser.go": "f47a4126d1d1439e91c2c8fba8aea4e7d169d48111d3ae5899321e4e97992b2d",
+    "canonical/parser.go": "70509b899433149d7d076f528c3e18fbdabfac2f8b89446c210ea0e5e3136501",
+    "canonical/renewal.go": "0127f7ca09977bf4b06c77fbb23a4fb1bece698431b180973e9b8db0849e2a20",
     "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
-    "canonical/validate.go": "9a8f53644953bdc1c2e53595254a9ed0f79b5bbe6265b1988d6c3c8ed6d6dc9b",
+    "canonical/validate.go": "a6866b7c31d510c1e258287d9358d66d2a2343508f36a8082bea667869e89ee6",
     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
-    "compiler/canonical_bridge.go": "57aa4f94ffaee29f7df1ff1231eb509827a4cb8f6a82032fce6fbe72fe23a135",
+    "compiler/canonical_bridge.go": "9df157b9d7e1e44945ae53bea1057b9ccb8ac5691f8b1f6bb9a466bb90c5fb42",
     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
     "compiler/canonical_consequence_admission.go": "739f357ea65ae0bef08b16854221a71a25abb0af84f12dabe32fa87bac85eeec",
     "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
@@ -32,6 +33,7 @@
     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+    "compiler/renewal_preview.go": "36ce41443593ce55ba8f5897d79b3040335389b6e6df7ecec54d8f3a5adbd698",
     "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095"
   },
   "identities": [
@@ -195,7 +197,7 @@
       "meaning": "Execution quota, invocation depth, integer, fraction, TEXT or structured resource limit",
       "representation": "CanonicalRuntimeError",
       "declaration_symbols": [],
-      "source_reference_count": 14,
+      "source_reference_count": 15,
       "omen_recovery": "not_eligible"
     },
     {
@@ -213,7 +215,7 @@
       "meaning": "Invalid runtime value, domain, type, rendering, conversion or contextual write",
       "representation": "CanonicalRuntimeError",
       "declaration_symbols": [],
-      "source_reference_count": 36,
+      "source_reference_count": 37,
       "omen_recovery": "not_eligible"
     },
     {
@@ -366,7 +368,7 @@
       "meaning": "Observation authority, acquisition, provenance, freshness or publication failure",
       "representation": "CanonicalRuntimeError",
       "declaration_symbols": [],
-      "source_reference_count": 7,
+      "source_reference_count": 17,
       "omen_recovery": "not_eligible"
     },
     {
@@ -375,7 +377,7 @@
       "meaning": "Protected computation, control or effect not admitted by governed contract",
       "representation": "CanonicalRuntimeError",
       "declaration_symbols": [],
-      "source_reference_count": 19,
+      "source_reference_count": 20,
       "omen_recovery": "not_eligible"
     },
     {

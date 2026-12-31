@@ -106,7 +106,10 @@ invocation =
     [ soft_lines, argument_clause ],
     [ soft_lines, seal_clause ],
     [ soft_lines, context_argument_clause ],
+    [ soft_lines, renewal_clause ],
     [ soft_lines, result_clause ] ;
+
+renewal_clause = "RENEWING", soft_lines, "OBSERVATIONS" ;
 
 argument_clause =
     "WITH", soft_lines, argument,
