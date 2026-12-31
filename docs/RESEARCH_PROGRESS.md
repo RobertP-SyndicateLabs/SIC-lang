@@ -1,6 +1,6 @@
 # SIC-Lang research progress and evidence index
 
-**Historical snapshot: December 26, 2026.** For more recent maintained integrations, see [current state](development/CURRENT_STATE.md). This is a reader-facing index, not a
+**Supplemented December 31, 2026.** For maintained integrations, see [current state](development/CURRENT_STATE.md). The earlier December 26 research snapshot is retained below. This is a reader-facing index, not a
 normative specification, production integration decision, or release.
 
 The stable reference for the integrated canonical Gate H runtime is
@@ -16,7 +16,24 @@ assuming the moving branch is identical to a recorded experiment.
 The maintained runtime and all qualified historical references remain
 separate from the experimental research routes.
 
-## Integration I and latest research
+## December 31 research and qualification supplements
+
+The following qualified research packets are distinct from maintained runtime
+qualification:
+
+| Packet | Scope and evidence |
+|---|---|
+| FRESH.7 / APP.4 | [Renewal research](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/661f69044af23adbce6ae0a46e6d290f61efbc86/docs/research/semantic-integrity/fresh7/REPORT.md) and [monitor qualification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/661f69044af23adbce6ae0a46e6d290f61efbc86/tools/research/app4/REPORT.md). A corrected implementation of the bounded renewal preview was adopted in VIII; see its [corrected qualification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/8d9d7059f1fb2e394d1134b2501da21f46738e40/tools/integration-viii/contextual-compatibility/REPORT.md). The original packet remains historical. |
+| Interop.2 | [Cross-language source-generation qualification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/661f69044af23adbce6ae0a46e6d290f61efbc86/docs/research/interoperability/interop2/REPORT.md): 35 fixed manuscripts, 74,798 outcomes per Python and Go target; no general translator or production activation. |
+| FV.1i | [Governed composed WORK correspondence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/661f69044af23adbce6ae0a46e6d290f61efbc86/docs/research/formal-verification/fv1i/REPORT.md): 83,043 bounded governed outcome comparisons; not a general compiler proof. |
+
+The [original physical Fold campaign](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/644db09e8e4841d3b6039d8d5eac433341584c77/tools/integration-viii/fold/REPORT.md)
+records physical correctness for the four packets; the corrected VIII
+candidate has its own [physical evidence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/a1457c4ca96f36cbbfc225ce3ecb1a0a7fbe6694/tools/integration-viii/contextual-fold/REPORT.md).
+Neither Android race qualification nor Android Lean proof replay was run.
+No new performance conclusion follows from those correctness campaigns.
+
+## Integration I and December 26 research
 
 The [final disposition](../tools/integration-i/FINAL_DISPOSITION.md) records
 the exact qualified I-A and I-B trees, physical Galaxy Fold correctness,

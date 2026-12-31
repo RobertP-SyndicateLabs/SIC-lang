@@ -1626,3 +1626,25 @@ experimental alternatives.
 
 Continue toward architectural unification, Runic
 representation and faithful Distillation.
+
+## Integration VIII — explicit bounded renewal
+
+Status: integrated preview, not general semantic adoption.
+
+Creator approved the contextual invocation-site phrase
+`RENEWING OBSERVATIONS` and separately authorized the
+controlled corrected Integration VIII merge. The explicit
+`sic renewal-preview` route is maintained; ordinary routes
+do not implicitly renew or execute renewal manuscripts.
+
+Preserve ordinary contextual mutation recognition at a
+new line following invocation. Preserve cumulative accounting,
+retirement of old observation-dependent bindings and the
+separate authority boundary for simulated history. The
+balanced-branch restrictions and report capacity are current
+profile bounds, not permanent language design requirements.
+
+See [current state](CURRENT_STATE.md) and the retained
+[preview contract](../RENEWAL_PREVIEW.md). One-sided decisions,
+live publication and longer-running execution require separate
+qualification before adoption.

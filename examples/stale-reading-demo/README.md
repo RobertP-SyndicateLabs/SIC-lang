@@ -34,8 +34,12 @@ reading's age and refuses to act on it once it is too old.
 - That SIC is faster, or safer in every way.
 - That SIC is flexible here. The 5-second limit is built in, and a program
   can't change it.
-- Recovery. Once a reading expires, that SIC run can't take a new one.
-  You have to run the program again. The Python script could just re-read.
+- Recovery in the ordinary execution route used here. Once a reading
+  expires, that SIC run can't take a new one. You have to run the program
+  again. The Python script could just re-read. Integration VIII maintains
+  a separate [explicit bounded renewal preview](../../docs/RENEWAL_PREVIEW.md);
+  it is not used in this demo and provides simulated historical events,
+  not general recovery or a job executor.
 - Protection for any data source. SIC does this only for its built-in
   observations, such as memory. It does not do it for ordinary input.
 
