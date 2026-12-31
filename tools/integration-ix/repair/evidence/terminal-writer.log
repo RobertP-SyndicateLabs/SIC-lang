@@ -1,0 +1,10 @@
+=== RUN   TestIXTerminalTelemetryWriter
+    ix_terminal_test.go:18: IX_FINAL_TELEMETRY_WRITE_FAILURE_AND_BLOCKED_READER_PASS
+--- PASS: TestIXTerminalTelemetryWriter (0.02s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.025s
+=== RUN   TestIXTerminalTelemetryWriter
+    ix_terminal_test.go:18: IX_FINAL_TELEMETRY_WRITE_FAILURE_AND_BLOCKED_READER_PASS
+--- PASS: TestIXTerminalTelemetryWriter (0.04s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.086s

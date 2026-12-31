@@ -1,0 +1,9 @@
+SYS1_MUTANT_CAUGHT signed-lower-bound
+SYS1_MUTANT_CAUGHT signed-decode
+SYS1_MUTANT_CAUGHT little-endian-decode
+SYS1_MUTANT_CAUGHT byte-ceiling
+SYS1_MUTANT_CAUGHT skip-bulk-polls
+SYS1_MUTANT_CAUGHT skip-protected-precheck
+SYS1_MUTANT_CAUGHT retain-slice-alias
+SYS1_MUTANT_CAUGHT omit-observation-consequence
+SYS1_MUTANTS_PASS 8

@@ -1,0 +1,3 @@
+CONVERGENCE_INDEPENDENT_SCHEDULE_ORACLE equal divergent 0 pairs 384
+CONVERGENCE_INDEPENDENT_SCHEDULE_ORACLE visible-only-reserve divergent 192 pairs 384
+CONVERGENCE_INDEPENDENT_SCHEDULE_ORACLE visible-only-retire divergent 272 pairs 384

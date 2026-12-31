@@ -1,0 +1,415 @@
+diff --git a/canonical/expression.go b/canonical/expression.go
+index 108f6a1..b13f5c7 100644
+--- a/canonical/expression.go
++++ b/canonical/expression.go
+@@ -393,6 +393,56 @@ func (p *structuralParser) sacred9Width(op string) string {
+ 	}
+ 	return op + sign + width + endian
+ }
++
++// grammar9SliceAtomEnd matches the bounded primary shape used by DRAW/SHED
++// lookahead. A parenthesized operand may contain any expression.
++func (p *structuralParser) grammar9SliceAtomEnd(n int) (int, bool) {
++	if n >= len(p.tokens) {
++		return n, false
++	}
++	switch p.tokens[n].Kind {
++	case Integer, Text, Identifier:
++		// Preserve primary's unary text calls and OBSERVE metric form.
++		name := strings.ToUpper(p.tokens[n].Value)
++		if n+1 < len(p.tokens) && p.tokens[n+1].Kind == LParen {
++			switch name {
++			case "EXALT", "HUMBLE":
++				return p.grammar9SliceAtomEnd(n + 1)
++			}
++			if TextOperationArity(name) == 1 {
++				return p.grammar9SliceAtomEnd(n + 1)
++			}
++		}
++		if name == "OBSERVE" && n+1 < len(p.tokens) && p.tokens[n+1].Kind == Text {
++			return n + 2, true
++		}
++		return n + 1, true
++	case Keyword:
++		switch p.tokens[n].Value {
++		case "TEXT", "INTEGER":
++			if n+1 < len(p.tokens) && p.tokens[n+1].Kind == LParen {
++				return p.grammar9SliceAtomEnd(n + 1)
++			}
++		case "TRUE", "FALSE":
++			return n + 1, true
++		}
++	case LParen:
++		depth := 0
++		for ; n < len(p.tokens); n++ {
++			switch p.tokens[n].Kind {
++			case LParen:
++				depth++
++			case RParen:
++				depth--
++				if depth == 0 {
++					return n + 1, true
++				}
++			}
++		}
++	}
++	return n, false
++}
++
+ func (p *structuralParser) grammar9Literary(following expressionFollowing) *Expression {
+ 	for _, pair := range [][3]string{{"ENSHRINE", "WITH", "FIELD"}, {"AUGMENT", "WITH", "APPEND"}, {"SUNDER", "AT", "SPLIT"}, {"CONJOIN", "WITH", "JOINBYTES"}} {
+ 		if !p.grammar9Delimited(pair[0], pair[1]) {
+@@ -422,32 +472,16 @@ func (p *structuralParser) grammar9Literary(following expressionFollowing) *Expr
+ 		}
+ 		if following == followFrom {
+ 			// A bare DRAW/SHED selector followed by EXTRACT's delimiter stays ordinary.
+-			// Claim only if the source atom is followed by FIRST.
+-			n := p.index + 2
+-			if n >= len(p.tokens) {
+-				continue
+-			}
+-			switch p.tokens[n].Kind {
+-			case Identifier, Integer, Text:
+-				n++
+-			case LParen:
+-				depth := 0
+-				for ; n < len(p.tokens); n++ {
+-					if p.tokens[n].Kind == LParen {
+-						depth++
+-					}
+-					if p.tokens[n].Kind == RParen {
+-						depth--
+-						if depth == 0 {
+-							n++
+-							break
+-						}
+-					}
+-				}
+-			default:
++			// Claim only the complete source FIRST count OCTETS structure;
++			// a record expression such as MERGE first WITH second is not a slice.
++			n, ok := p.grammar9SliceAtomEnd(p.index + 2)
++			if !ok || !p.contextualTextWord(n-p.index, "FIRST") ||
++				p.contextualTextWord(n+1-p.index, "FROM") ||
++				p.contextualTextWord(n+1-p.index, "OVER") {
+ 				continue
+ 			}
+-			if !p.contextualTextWord(n-p.index, "FIRST") {
++			n, ok = p.grammar9SliceAtomEnd(n + 1)
++			if !ok || !p.contextualTextWord(n-p.index, "OCTETS") {
+ 				continue
+ 			}
+ 		}
+diff --git a/canonical/grammar.ebnf b/canonical/grammar.ebnf
+index 695eafa..e3da323 100644
+--- a/canonical/grammar.ebnf
++++ b/canonical/grammar.ebnf
+@@ -256,7 +256,7 @@ primary =
+     | "OBSERVE", string_literal
+     | "OMEN", string_literal, "IS", "PRESENT" ;
+ 
+-representation = ("SIGNED" | "UNSIGNED"), 
++representation = ("SIGNED" | "UNSIGNED"),
+     ( "8", "BIT" | ("16" | "32" | "64"), "BIT", ("BIG" | "LITTLE"), "ENDIAN" ) ;
+ (* These names are contextual; group compound first operands explicitly.
+    No compact research call spellings are admitted. *)
+diff --git a/canonical/validate.go b/canonical/validate.go
+index 929d6f5..5b0ce20 100644
+--- a/canonical/validate.go
++++ b/canonical/validate.go
+@@ -571,7 +571,7 @@ func (v *semanticValidator) instruction(
+ 
+ 	case Communication, DiagnosticObservation:
+ 		if v.expression(instruction.Expression, scope, 0) == "BYTES" {
+-			v.fail(InvalidSemanticNode, instruction.Span, "BYTES output requires explicit HEXTEXT")
++			v.fail(InvalidSemanticNode, instruction.Span, "BYTES output requires explicit INSCRIBE ... AS HEX")
+ 		}
+ 
+ 	case Failure:
+@@ -1075,7 +1075,7 @@ func (v *semanticValidator) validateExpression(
+ 
+ 		case OpEqual, OpNotEqual:
+ 			if left == "BYTES" || right == "BYTES" {
+-				v.fail(InvalidSemanticNode, e.Span, "BYTES equality requires explicit BYTEEQUAL")
++				v.fail(InvalidSemanticNode, e.Span, "BYTES equality requires explicit MATCH OCTETS ... WITH ...")
+ 			}
+ 			v.requireType(right, left, e.Right.Span)
+ 			return "BOOLEAN"
+diff --git a/compiler/grammar9_research_test.go b/compiler/grammar9_research_test.go
+index 0f44fa0..eaeb0c1 100644
+--- a/compiler/grammar9_research_test.go
++++ b/compiler/grammar9_research_test.go
+@@ -276,3 +276,37 @@ func TestGrammar9CompactAliasesRefused(t *testing.T) {
+ 		}
+ 	}
+ }
++
++func TestGrammar9AdjacentFirstIdentifier(t *testing.T) {
++	n := 0
++	for _, name := range []string{"draw", "Draw", "DRAW", "dRaW", "shed", "Shed", "SHED", "sHeD"} {
++		for _, first := range []string{"first", "First", "FIRST", "fIrSt"} {
++			for _, merge := range []string{"MERGE", "merge", "MeRgE"} {
++				for _, from := range []string{"FROM", "from", "FrOm"} {
++					for _, selector := range []string{name, "(" + name + ")"} {
++						src := canonicalFixture(fmt.Sprintf("SIGIL %s BE \"a\"\nSIGIL %s BE MANIFEST \"{\\\"a\\\":1}\" AS JSON TO YIELD CODEX\nSIGIL second BE MANIFEST \"{}\" AS JSON TO YIELD CODEX\nSAY: EXTRACT %s %s %s %s WITH second TO YIELD INTEGER", name, first, selector, from, merge, first))
++						var out bytes.Buffer
++						if err := ExecuteCanonical(src, "compat.sic", &out); err != nil || out.String() != "1\n" {
++							t.Fatalf("%s: %v %q", src, err, out.String())
++						}
++						n++
++					}
++				}
++			}
++		}
++	}
++	t.Logf("GRAMMAR9_ADJACENT_FIRST_COMPAT %d", n)
++}
++
++func TestGrammar9RepairedDiagnostics(t *testing.T) {
++	for _, c := range []struct{ statement, diagnostic string }{
++		{`SAY: MANIFEST "01" AS HEX TO YIELD BYTES`, "INSCRIBE ... AS HEX"},
++		{`SIGIL x BE MANIFEST "01" AS HEX TO YIELD BYTES
++SAY: x EQUALS x`, "MATCH OCTETS ... WITH ..."},
++	} {
++		_, err := canonical.Check(canonicalFixture(c.statement), "diag.sic")
++		if err == nil || !strings.Contains(err.Error(), c.diagnostic) {
++			t.Fatalf("%s: %v", c.statement, err)
++		}
++	}
++}
+diff --git a/compiler/renewal_convergence.go b/compiler/renewal_convergence.go
+index 0e2392c..8be1e94 100644
+--- a/compiler/renewal_convergence.go
++++ b/compiler/renewal_convergence.go
+@@ -194,6 +194,8 @@ type ConvergenceSession struct {
+ 	ctx                             context.Context
+ 	changed, done                   chan struct{}
+ 	buffer                          convergenceBuffer
++	finalPending                    []convergenceSlot // unread committed terminal slots only
++	finalBase                       int               // absolute index of first retained terminal slot
+ 	journal                         convergenceJournal
+ 	quota                           int
+ 	generation                      uint64
+@@ -221,7 +223,7 @@ func startRenewalConvergence(ctx context.Context, source, name, directory string
+ 		// A successful transfer retires all slots equally. Failed transfer leaves
+ 		// bounded private tail; no retry. Scope validity is irrelevant to history.
+ 		if s.journal.failure == nil && s.buffer.accepted > 0 {
+-			if x := s.transferLocked(len(s.buffer.pending)); x != nil {
++			if x := s.finalTransferLocked(); x != nil {
+ 				err = errors.Join(err, x)
+ 			}
+ 		}
+@@ -249,6 +251,40 @@ func cloneConvergenceEvent(e RenewalEvent) RenewalEvent {
+ 	return e
+ }
+ 
++// Final transfer commits history immediately without waiting for telemetry.
++// Keep only the unread terminal chunk claimable, independent of journal
++// retirement. Next still applies the same lifetime and generation predicates.
++// Regular transfers (and their bounded gap) remain unchanged.
++func (s *ConvergenceSession) finalTransferLocked() error {
++	start := max(s.cursor, s.buffer.retired)
++	unread := append([]convergenceSlot(nil), s.buffer.pending[start-s.buffer.retired:]...)
++	if err := s.journal.transfer(&s.buffer, len(s.buffer.pending)); err != nil {
++		return err
++	}
++	s.finalBase, s.finalPending = start, unread
++	return nil
++}
++
++func (s *ConvergenceSession) claimSlot(pos int) convergenceSlot {
++	if pos < s.buffer.retired {
++		return s.finalPending[pos-s.finalBase]
++	}
++	return s.buffer.pending[pos-s.buffer.retired]
++}
++
++func (s *ConvergenceSession) advanceCursor(end int) {
++	if s.cursor < s.buffer.retired {
++		n := min(end, s.buffer.retired) - s.cursor
++		clear(s.finalPending[:n])
++		s.finalPending = s.finalPending[n:]
++		s.finalBase += n
++		if len(s.finalPending) == 0 {
++			s.finalPending = nil
++		}
++	}
++	s.cursor = end
++}
++
+ // transferLocked advances telemetry cursor only after the historical prefix
+ // is committed. Unread retired-visible and deliberately silent slots are
+ // accounted separately in a single bounded metadata gap.
+@@ -307,7 +343,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
+ 			s.mu.Unlock()
+ 			return ConvergenceReceipt{}, err
+ 		}
+-		if s.cursor < s.buffer.retired {
++		if s.cursor < s.buffer.retired && (s.cursor != s.finalBase || len(s.finalPending) != s.buffer.retired-s.finalBase) {
+ 			panic("unaccounted telemetry retirement")
+ 		}
+ 		if s.gapStart != 0 {
+@@ -325,7 +361,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
+ 			return r, nil
+ 		}
+ 		for s.cursor < s.buffer.accepted {
+-			x := s.buffer.pending[s.cursor-s.buffer.retired]
++			x := s.claimSlot(s.cursor)
+ 			if err := s.ctx.Err(); err != nil {
+ 				s.mu.Unlock()
+ 				return ConvergenceReceipt{}, err
+@@ -337,7 +373,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
+ 			if !x.visible {
+ 				start := s.cursor + 1
+ 				end := s.cursor
+-				for end < s.buffer.accepted && !s.buffer.pending[end-s.buffer.retired].visible {
++				for end < s.buffer.accepted && !s.claimSlot(end).visible {
+ 					end++
+ 				}
+ 				r := ConvergenceReceipt{Kind: "historical-telemetry-gap", Sequence: end, GapStart: start, SilentSlots: end - start + 1, Claim: "audit-not-alert", Claimed: time.Now()}
+@@ -349,7 +385,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
+ 					s.mu.Unlock()
+ 					return ConvergenceReceipt{}, err
+ 				}
+-				s.cursor = end
++				s.advanceCursor(end)
+ 				s.mu.Unlock()
+ 				return r, nil
+ 			}
+@@ -378,7 +414,7 @@ func (s *ConvergenceSession) Next(ctx context.Context) (ConvergenceReceipt, erro
+ 				s.mu.Unlock()
+ 				return ConvergenceReceipt{}, err
+ 			}
+-			s.cursor++
++			s.advanceCursor(s.cursor + 1)
+ 			s.mu.Unlock()
+ 			return r, nil
+ 		}
+diff --git a/compiler/renewal_convergence_test.go b/compiler/renewal_convergence_test.go
+index 0bfbfb6..cd33a3e 100644
+--- a/compiler/renewal_convergence_test.go
++++ b/compiler/renewal_convergence_test.go
+@@ -250,7 +250,7 @@ func TestCONVERGENCEFixedWidthAndLifetime(t *testing.T) {
+ }
+ func TestCONVERGENCEOwnedClaims(t *testing.T) {
+ 	src := strings.Replace(fresh8Source(), "AWAIT 0 MILLISECONDS", "AWAIT 100 MILLISECONDS", 1)
+-	s, _, d := fixtureConvergence(context.Background(), t, src, []int{100000, 300000, 400000, 300000}, 8, 8, canonicalMaxSteps, 0, nil)
++	s, _, d := fixtureConvergence(context.Background(), t, src, []int{100000, 300000, 400000, 300000}, 8, 4, canonicalMaxSteps, 0, nil)
+ 	ctx, stop := context.WithTimeout(context.Background(), time.Second)
+ 	defer stop()
+ 	first, e := s.Next(ctx)
+@@ -267,11 +267,20 @@ func TestCONVERGENCEOwnedClaims(t *testing.T) {
+ 		t.Fatalf("%+v %v", r, e)
+ 	}
+ 	gap, err := s.Next(ctx)
+-	if err != nil || gap.Kind != "historical-telemetry-gap" || gap.GapStart != 2 || gap.Sequence != 8 || gap.MissedVisible != 5 || gap.SilentSlots != 2 || gap.Text != nil {
++	if err != nil || gap.Kind != "historical-telemetry-gap" || gap.GapStart != 2 || gap.Sequence != 4 || gap.MissedVisible != 2 || gap.SilentSlots != 1 || gap.Text != nil {
+ 		t.Fatalf("gap %+v %v", gap, err)
+ 	}
++	for i, want := range []string{"retired", "fresh-at-owned-claim", "audit-not-alert", "independent"} {
++		x, err := s.Next(ctx)
++		if err != nil || x.Sequence != i+5 || x.Claim != want || ((i == 0 || i == 2) != (x.Text == nil)) {
++			t.Fatalf("terminal receipt %+v %v", x, err)
++		}
++	}
+ 	if _, e = s.Next(ctx); !errors.Is(e, io.EOF) {
+-		t.Fatal("retired queue must not emit payload")
++		t.Fatal("terminal queue must drain exactly once")
++	}
++	if s.finalPending != nil || s.buffer.retired != 8 || s.buffer.accepted != 8 {
++		t.Fatal("terminal claims retained capacity or altered commit")
+ 	}
+ 	slots := auditConvergence(t, d, r)
+ 	if slots[2].visible || !slots[4].visible || slots[6].visible {
+@@ -320,3 +329,51 @@ func TestCONVERGENCEClaimPredicates(t *testing.T) {
+ 	}
+ 	t.Log("CONVERGENCE_CLAIM_PREDICATES retired expired silent independent no refund")
+ }
++
++func TestCONVERGENCEFinalClaims(t *testing.T) {
++	now := time.Now()
++	future := now.Add(time.Minute)
++	past := now.Add(-time.Second)
++	for _, failure := range []bool{false, true} {
++		dir := t.TempDir()
++		s := &ConvergenceSession{ctx: context.Background(), buffer: newConvergenceBuffer(5), generation: 3, completed: true, journal: convergenceJournal{directory: dir}}
++		if failure {
++			s.journal.failAt = 1
++		}
++		for _, x := range []convergenceSlot{
++			{RenewalEvent{1, "old", now, &future}, true},
++			{RenewalEvent{3, "expired", now.Add(-time.Minute), &past}, true},
++			{RenewalEvent{3, "", now, &future}, false},
++			{RenewalEvent{3, "fresh", now, &future}, true},
++			{RenewalEvent{3, "DONE", now, nil}, true},
++		} {
++			if !s.buffer.reserve(x) {
++				t.Fatal("fixture")
++			}
++		}
++		if err := s.finalTransferLocked(); (err != nil) != failure {
++			t.Fatalf("transfer %v", err)
++		}
++		if s.buffer.accepted != 5 || (s.buffer.retired == 5) == failure {
++			t.Fatal("history accounting")
++		}
++		cancelCtx, cancel := context.WithCancel(context.Background())
++		cancel()
++		if _, err := s.Next(cancelCtx); !errors.Is(err, context.Canceled) || s.cursor != 0 {
++			t.Fatal("cancel consumed terminal claim")
++		}
++		for i, want := range []string{"retired", "expired", "audit-not-alert", "fresh-at-owned-claim", "independent"} {
++			r, e := s.Next(context.Background())
++			if e != nil || r.Sequence != i+1 || r.Claim != want || ((i < 3) != (r.Text == nil)) {
++				t.Fatalf("failure=%v receipt %+v %v", failure, r, e)
++			}
++		}
++		if _, e := s.Next(context.Background()); !errors.Is(e, io.EOF) {
++			t.Fatal("duplicate terminal claim")
++		}
++		if len(s.finalPending) != 0 || s.buffer.accepted != 5 {
++			t.Fatal("terminal drain mutated history")
++		}
++	}
++	t.Log("CONVERGENCE_TERMINAL_CLAIMS_COMMIT_FAILURE_CANCEL_EXPIRY_PASS")
++}
+diff --git a/docs/RENEWAL_CONVERGENCE_RESEARCH.md b/docs/RENEWAL_CONVERGENCE_RESEARCH.md
+index 6a132b9..75768ad 100644
+--- a/docs/RENEWAL_CONVERGENCE_RESEARCH.md
++++ b/docs/RENEWAL_CONVERGENCE_RESEARCH.md
+@@ -6,10 +6,10 @@ The explicit `sic renewal-convergence-research <manuscript.sic> <new-private-dir
+ 
+ Every logical SAY slot is reserved, charged and checked even when its one-sided decision is false. A visible slot carries the historical simulated SAY text; a silent slot has no payload. The producer retains up to 128 pending logical slots, and may drain only a contiguous FIFO prefix through its own cooperative local directory transfer. The consumer never refunds producer capacity. Each successful transfer retires every committed logical slot, not just visible records. The host-selected cumulative quota is 1–32,768 slots; neither transfers nor claims replenish it or the existing 1,000,000-step budget. Every candidate acceptance after transfer rechecks lifetime and observation freshness. A cancelled or expired scope cannot commit a new action. Final evidence transfer concerns already accepted history, even after failure/cancellation.
+ 
+-The disk slot format is fixed-width, binary, big endian: 64-byte chunk header (magic SICCV001, ordinal, first sequence, count, preceding chunk SHA-256), followed by the specified count of 24,576-byte slots. Each contains sequence, generation, signed Unix-nanosecond acceptance/deadline values, deadline and visibility flags, length, payload and zero padding. Silent slot length is zero and payload absent; a visible empty string is distinguished by the visibility flag. The byte extent is identical for equal logical slot counts, even a maximal escaped text payload. Files are private mode 0600 under an exclusively created 0700 directory, written to an exclusive temporary path and renamed atomically within the same cooperative directory. Successful rename retires the prefix and clears retained payload/metadata references; failure aborts without retry, retaining exact bounded pending tail slot audit and committed chain head in the report. Actual device timing, filesystem allocation/sparsity/compression, disk faults, hostile host/path mutation, fsync/power-loss durability, and exactly-once cross-process recovery are not guaranteed. A fixed deterministic transfer fault schedule is evidence for logical noninterference only.
++The disk slot format is fixed-width, binary, big endian: 64-byte chunk header (magic SICCV001, ordinal, first sequence, count, preceding chunk SHA-256), followed by the specified count of 24,576-byte slots. Each contains sequence, generation, signed Unix-nanosecond acceptance/deadline values, deadline and visibility flags, length, payload and zero padding. Silent slot length is zero and payload absent; a visible empty string is distinguished by the visibility flag. The byte extent is identical for equal logical slot counts, even a maximal escaped text payload. Files are private mode 0600 under an exclusively created 0700 directory, written to an exclusive temporary path and renamed atomically within the same cooperative directory. Successful rename retires the prefix; ordinary transfers clear retained payload/metadata references, while final transfer preserves only the unread terminal chunk for claims; failure aborts without retry, retaining exact bounded pending tail slot audit and committed chain head in the report. Actual device timing, filesystem allocation/sparsity/compression, disk faults, hostile host/path mutation, fsync/power-loss durability, and exactly-once cross-process recovery are not guaranteed. A fixed deterministic transfer fault schedule is evidence for logical noninterference only.
+ 
+-The session allows live historical claims concurrently with the producer, with serialized generation marker and lifetime/freshness gates. Expired or retired visible claims carry no text. Silent slots produce only metadata gaps explicitly labeled audit-not-alert; unread visible slots retired by producer are counted separately in gaps, with start/end logical ordinals. A gap is never an alert. A slow reader can miss live payloads; committed historical journal is distinct. The consumer cannot affect producer quota, charges, continuation or retirement through claim acknowledgement. Arbitrary stdout delivery may block, fail or partially write. The adapter stops attempting writes on first error, does not retry and does not cancel producer merely because a prior telemetry message failed; it waits for producer completion. Explicit host lifetime cancellation remains available. No arbitrary external writer, actual recipient freshness, external action, rollback, confidentiality of historical observations or physical timing noninterference is claimed.
++The session allows live historical claims concurrently with the producer, with serialized generation marker and lifetime/freshness gates. Expired or retired visible claims carry no text. Silent slots produce only metadata gaps explicitly labeled audit-not-alert; unread visible slots retired by ordinary (nonterminal) transfers are counted separately in gaps, with start/end logical ordinals. A gap is never an alert. At final transfer, history commits immediately and at most one unread terminal chunk remains claimable without waiting on the reader. Its receipts still require current generation, valid deadline and uncancelled lifetime; independent completion remains claimable. A slow reader can miss live payloads; committed historical journal is distinct. The consumer cannot affect producer quota, charges, continuation or retirement through claim acknowledgement. Arbitrary stdout delivery may block, fail or partially write. The adapter stops attempting writes on first error, does not retry and does not cancel producer merely because a prior telemetry message failed; it waits for producer completion. Explicit host lifetime cancellation remains available. No arbitrary external writer, actual recipient freshness, external action, rollback, confidentiality of historical observations or physical timing noninterference is claimed.
+ 
+ ## Bounds
+ 
+-Fixed maximum slot quota (approximately 805 MiB maximum journal bytes plus headers); 128 retained slot records and one temporary fixed-size encoder buffer, plus bounded canonical state. No accumulated slice of retired payloads; tail only on failed transfer. Host consumers may retain copies independently and must respect their own resource constraints. All three underlying research packets remain independent historical qualifications.
++Fixed maximum slot quota (approximately 805 MiB maximum journal bytes plus headers); 128 pending slot records and one temporary fixed-size encoder buffer, plus bounded canonical state. Final transfer makes a bounded shallow copy of at most 128 unread terminal slots, then clears the producer buffer; claims clear these references as consumed. No accumulated slice of retired payloads; tail only on failed transfer. Host consumers may retain copies independently and must respect their own resource constraints. All three underlying research packets remain independent historical qualifications.
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 4d3eda9..add4989 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -7,7 +7,7 @@
+     "canonical/byte_operations.go": "87c893dcd985bfae761e72b1f1145ec00c643899478256eea1266238a9b05b26",
+     "canonical/consequence_route.go": "b7952e29ba7b2571a0bc4f0f2787c6b55447c5bb912db1e11af0f5471e88d4e5",
+     "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+-    "canonical/expression.go": "05a37a13008ec0a93e63ee327d14aa4d9075a31c1cad5e12b75e1b1619f25f85",
++    "canonical/expression.go": "7d2ef6f528cf431f70e47dcb01f4c46d4d81a76f4fc5ca9d99903f5743b458f4",
+     "canonical/guard_plan.go": "2b81e570f614a634c2dc3a0224225086621e4b387a7be3b525322c59f30a6670",
+     "canonical/lexer.go": "dec0c806545eb66f4c0770ba30eaf0427b6c18001b095436f384ce5276f22ae3",
+     "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+@@ -17,7 +17,7 @@
+     "canonical/renewal.go": "5d836ba4e1d54b3e0135747c0b7f6c2d2edadc67a2618b4c0b3824168d667e1e",
+     "canonical/text_operations.go": "1b10122fdfdf585e1c614027c7a6495119c6b3962792914031ae633ed68815b1",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+-    "canonical/validate.go": "8c8d3570569c0fb0b3b6ac472e9ede64459223b6d3200e2d986bf6b6ab736dda",
++    "canonical/validate.go": "757727de9ba998d916582f54c0c7fda46033eb4adb46659b8c6000ae111a4282",
+     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+     "compiler/canonical_bridge.go": "62d2df28101d5aa45b64f9a0ccd2e6e155bcf2780ac5bb7228f9708ee7895942",

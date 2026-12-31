@@ -1,0 +1,764 @@
+./CHANGED_PATHS: OK
+./DIFFSTAT.txt: OK
+./binding.patch: OK
+./candidate.commit: OK
+./candidate.txt: OK
+./compatibility.py: OK
+./convergence-cli.py: OK
+./convergence-mutants.py: OK
+./convergence_overlay_test.go.in: OK
+./corrected-full.patch: OK
+./monitor.sic: OK
+./prebind.commit: OK
+./prebind.patch: OK
+./prebind.txt: OK
+./prior-ix/CHANGED_PATHS: OK
+./prior-ix/DIFFSTAT.txt: OK
+./prior-ix/IX.patch: OK
+./prior-ix/REPORT.md: OK
+./prior-ix/adapters/aic_bytes.py: OK
+./prior-ix/adapters/alias-check.py: OK
+./prior-ix/adapters/binary-record.sic: OK
+./prior-ix/adapters/cli-adapt.py: OK
+./prior-ix/adapters/frozen-names.go.in: OK
+./prior-ix/adapters/monitor.sic: OK
+./prior-ix/adapters/qualify-aic.py: OK
+./prior-ix/adapters/translate.py: OK
+./prior-ix/adapters/verify-parity.py: OK
+./prior-ix/adapters/verify-prior.py: OK
+./prior-ix/binding.patch: OK
+./prior-ix/candidate.commit: OK
+./prior-ix/candidate.txt: OK
+./prior-ix/cross-routes.py: OK
+./prior-ix/evidence/adapt.jsonl: OK
+./prior-ix/evidence/aic-all-prior.log: OK
+./prior-ix/evidence/aic-parity.log: OK
+./prior-ix/evidence/aic.log: OK
+./prior-ix/evidence/alias-check.log: OK
+./prior-ix/evidence/app5-noexec.log: OK
+./prior-ix/evidence/app5-oracle.log: OK
+./prior-ix/evidence/convergence-cli.log: OK
+./prior-ix/evidence/convergence-noexec.log: OK
+./prior-ix/evidence/convergence-schedule.log: OK
+./prior-ix/evidence/cov4-cli.log: OK
+./prior-ix/evidence/cross-routes.log: OK
+./prior-ix/evidence/focused-first.log: OK
+./prior-ix/evidence/focused-race.log: OK
+./prior-ix/evidence/focused.log: OK
+./prior-ix/evidence/fresh8-prior-cli.log: OK
+./prior-ix/evidence/frozen-contextual-first.log: OK
+./prior-ix/evidence/frozen-contextual.log: OK
+./prior-ix/evidence/frozen-digest.log: OK
+./prior-ix/evidence/h7.log: OK
+./prior-ix/evidence/mutations-app5.log: OK
+./prior-ix/evidence/mutations-convergence.log: OK
+./prior-ix/evidence/mutations-cov4.log: OK
+./prior-ix/evidence/mutations-sys1.log: OK
+./prior-ix/evidence/process-rows.jsonl: OK
+./prior-ix/evidence/rebind.log: OK
+./prior-ix/evidence/reconstruction.log: OK
+./prior-ix/evidence/schema.log: OK
+./prior-ix/evidence/status.txt: OK
+./prior-ix/evidence/sys1-aic-static.log: OK
+./prior-ix/evidence/sys1-full-octet.log: OK
+./prior-ix/evidence/sys1-oracle.log: OK
+./prior-ix/evidence/sys1-route.log: OK
+./prior-ix/evidence/sys1-rows.jsonl: OK
+./prior-ix/evidence/vet.log: OK
+./prior-ix/ids.txt: OK
+./prior-ix/mutants/app5.py: OK
+./prior-ix/mutants/supplement_test.go.in: OK
+./prior-ix/mutants/sys1.py: OK
+./prior-ix/prebind.commit: OK
+./prior-ix/prebind.patch: OK
+./prior-ix/prebind.txt: OK
+./prior-ix/refresh_manifest.py: OK
+./prior-ix/reproduce.sh: OK
+./prior-ix/sacred-prebind.patch: OK
+./prior-ix/translate.py: OK
+./repair.patch: OK
+./reproduce.sh: OK
+./terminal.py: OK
+./verify-ix.py: OK
+./CHANGED_PATHS: OK
+./CONVERGENCE.patch: OK
+./DIFFSTAT: OK
+./REPORT.md: OK
+./aic_nonexecution.py: OK
+./base-aic-rows.jsonl: OK
+./binding.patch: OK
+./candidate.commit: OK
+./candidate.txt: OK
+./cli_oracle.py: OK
+./compare-aic.py: OK
+./convergence_overlay_test.go.in: OK
+./evidence/aic-nonexecution.log: OK
+./evidence/aic-parity.log: OK
+./evidence/aic.log: OK
+./evidence/cli-final.log: OK
+./evidence/focused.log: OK
+./evidence/h7-corrected.log: OK
+./evidence/h7-race.log: OK
+./evidence/identity-reconstruction.log: OK
+./evidence/mutants-final.log: OK
+./evidence/mutants/claim-refunds-capacity.log: OK
+./evidence/mutants/dependent-transfer-failure.log: OK
+./evidence/mutants/ignore-expired-claim.log: OK
+./evidence/mutants/ignore-transfer-failure.log: OK
+./evidence/mutants/leak-silent-tail.log: OK
+./evidence/mutants/omit-final-drain.log: OK
+./evidence/mutants/omit-gap-count.log: OK
+./evidence/mutants/variable-width.log: OK
+./evidence/mutants/visible-only-reservation.log: OK
+./evidence/mutants/visible-only-retirement.log: OK
+./evidence/mutations-final.log: OK
+./evidence/mutations.log: OK
+./evidence/overlay-race.log: OK
+./evidence/overlay.log: OK
+./evidence/pins.log: OK
+./evidence/prior-cli.log: OK
+./evidence/prior-fresh8-overlay.log: OK
+./evidence/process-rows.jsonl: OK
+./evidence/schedule-oracle.log: OK
+./evidence/schema.log: OK
+./evidence/vet.log: OK
+./monitor.sic: OK
+./mutants.py: OK
+./prebind.commit: OK
+./prebind.patch: OK
+./prebind.txt: OK
+./prior_cli.py: OK
+./prior_fresh8_witness_test.go.in: OK
+./qualify-aic.py: OK
+./refresh_manifest.py: OK
+./reproduce.sh: OK
+./schedule_oracle.py: OK
+./validate-schemas.py: OK
+./APP5.patch: OK
+./CHANGED_PATHS: OK
+./DIFFSTAT.txt: OK
+./GRAMMAR_PROPOSAL.md: OK
+./REPORT.md: OK
+./aic-base-reference.jsonl: OK
+./aic_no_exec.py: OK
+./aic_parity.py: OK
+./binding.patch: OK
+./candidate.commit: OK
+./candidate.txt: OK
+./evidence/aic-parity.log: OK
+./evidence/aic.log: OK
+./evidence/cli-oracle.log: OK
+./evidence/focused.log: OK
+./evidence/h7-race.log: OK
+./evidence/identity.log: OK
+./evidence/mutants/append-ceiling.log: OK
+./evidence/mutants/append-overwrites-old-prefix.log: OK
+./evidence/mutants/decimal-scale.log: OK
+./evidence/mutants/decimal-sign.log: OK
+./evidence/mutants/omit-native-protected-precheck.log: OK
+./evidence/mutants/omit-native-provenance.log: OK
+./evidence/mutants/silent-empty-segment.log: OK
+./evidence/mutants/weaken-old-stream-admission.log: OK
+./evidence/mutations.log: OK
+./evidence/process-rows.jsonl: OK
+./evidence/schema.log: OK
+./monitor.sic: OK
+./mutations.py: OK
+./oracle.py: OK
+./prebind.commit: OK
+./prebind.patch: OK
+./prebind.txt: OK
+./qualify-aic.py: OK
+./refresh_manifest.py: OK
+./reproduce.sh: OK
+./validate-schemas.py: OK
+./CHANGED_PATHS: OK
+./COV4.patch: OK
+./DIFFSTAT: OK
+./REPORT.md: OK
+./base-aic-reference.jsonl: OK
+./binding.patch: OK
+./candidate.commit: OK
+./candidate.txt: OK
+./cli.py: OK
+./compare-aic.py: OK
+./evidence/aic-parity.log: OK
+./evidence/aic.log: OK
+./evidence/cli.log: OK
+./evidence/focused.log: OK
+./evidence/h7-race.log: OK
+./evidence/mutants/and-polarity.log: OK
+./evidence/mutants/equality-invert.log: OK
+./evidence/mutants/false-literal.log: OK
+./evidence/mutants/mutation-poll.log: OK
+./evidence/mutants/not-identity.log: OK
+./evidence/mutants/or-polarity.log: OK
+./evidence/mutants/post-call-poll.log: OK
+./evidence/mutants/typed-join.log: OK
+./evidence/mutants/wrong-capture.log: OK
+./evidence/mutations.log: OK
+./evidence/process-rows.jsonl: OK
+./evidence/schema.log: OK
+./evidence/status.log: OK
+./evidence/vet.log: OK
+./mixed.sic: OK
+./monitor.sic: OK
+./mutations.py: OK
+./prebind.commit: OK
+./prebind.patch: OK
+./prebind.txt: OK
+./qualify-aic.py: OK
+./reconstruction.log: OK
+./refresh_manifest.py: OK
+./reproduce.sh: OK
+./validate-schemas.py: OK
+./CHANGED_PATHS: OK
+./DIFFSTAT: OK
+./GRAMMAR_IO_PROPOSAL.md: OK
+./REPORT.md: OK
+./SYS1.patch: OK
+./aic_bytes.py: OK
+./base-aic-rows.jsonl: OK
+./binary-record.sic: OK
+./binding.patch: OK
+./candidate.commit: OK
+./candidate.txt: OK
+./compare-aic.py: OK
+./evidence/aic-parity.log: OK
+./evidence/aic-sys1.log: OK
+./evidence/aic.log: OK
+./evidence/cli-oracle.log: OK
+./evidence/cli-rows.jsonl: OK
+./evidence/focused-race.log: OK
+./evidence/focused.log: OK
+./evidence/full-octet.log: OK
+./evidence/h7-race.log: OK
+./evidence/mutants/byte-ceiling.log: OK
+./evidence/mutants/little-endian-decode.log: OK
+./evidence/mutants/omit-observation-consequence.log: OK
+./evidence/mutants/retain-slice-alias.log: OK
+./evidence/mutants/signed-decode.log: OK
+./evidence/mutants/signed-lower-bound.log: OK
+./evidence/mutants/skip-bulk-polls.log: OK
+./evidence/mutants/skip-protected-precheck.log: OK
+./evidence/mutations.log: OK
+./evidence/process-rows.jsonl: OK
+./evidence/reconstruction.log: OK
+./evidence/route.log: OK
+./evidence/schema.log: OK
+./evidence/status.txt: OK
+./evidence/supplement.log: OK
+./evidence/vet-build.log: OK
+./full_octet.py: OK
+./monitor.sic: OK
+./mutants.py: OK
+./oracle.py: OK
+./prebind.commit: OK
+./prebind.patch: OK
+./prebind.txt: OK
+./qualify-aic.py: OK
+./refresh_manifest.py: OK
+./reproduce.sh: OK
+./route_controls.py: OK
+./supplement_test.go.in: OK
+./validate-schemas.py: OK
+./CHANGED_PATHS: OK
+./COMBINED9.patch: OK
+./DIFFSTAT: OK
+./REPORT.md: OK
+./all-aic-parity.py: OK
+./binding.patch: OK
+./candidate.commit: OK
+./candidate.txt: OK
+./cross-routes.py: OK
+./evidence/aic-parity.log: OK
+./evidence/aic.log: OK
+./evidence/all-aic-parity.log: OK
+./evidence/app5-noexec.log: OK
+./evidence/app5-oracle.log: OK
+./evidence/contextual-base.log: OK
+./evidence/convergence-cli.log: OK
+./evidence/convergence-noexec.log: OK
+./evidence/convergence-schedule.log: OK
+./evidence/cov4-cli.log: OK
+./evidence/cross-routes.log: OK
+./evidence/focused-race.log: OK
+./evidence/focused.log: OK
+./evidence/fresh8-prior-cli.log: OK
+./evidence/h7.log: OK
+./evidence/mutations-app5.log: OK
+./evidence/mutations-convergence.log: OK
+./evidence/mutations-cov4.log: OK
+./evidence/mutations-sys1.log: OK
+./evidence/process-rows.jsonl: OK
+./evidence/rebind.log: OK
+./evidence/reconstruction.log: OK
+./evidence/schema.log: OK
+./evidence/status.txt: OK
+./evidence/sys1-aic-static.log: OK
+./evidence/sys1-full-octet.log: OK
+./evidence/sys1-oracle.log: OK
+./evidence/sys1-route.log: OK
+./evidence/sys1-rows.jsonl: OK
+./evidence/vet.log: OK
+./identity.txt: OK
+./mutants/app5.py: OK
+./mutants/supplement_test.go.in: OK
+./mutants/sys1.py: OK
+./prebind.commit: OK
+./prebind.patch: OK
+./prebind.txt: OK
+./refresh_manifest.py: OK
+./reproduce.sh: OK
+Cloning into '<PRIVATE_WORKSPACE>/qualification/work'...
+done.
+HEAD is now at 5e346d7 Docs: reconcile Integration VIII maintained preview (#15)
+HEAD is now at 167ea73 Research: coexistence of four independently qualified SIC capability candidates
+HEAD is now at 1219ab1 Research: bind combined capability candidate to exact reviewed source
+Cloning into '<PRIVATE_WORKSPACE>/qualification/frozen'...
+done.
+HEAD is now at 1219ab1 Research: bind combined capability candidate to exact reviewed source
+Warning: you are leaving 2 commits behind, not connected to
+any of your branches:
+
+  1219ab1 Research: bind combined capability candidate to exact reviewed source
+  167ea73 Research: coexistence of four independently qualified SIC capability candidates
+
+If you want to keep them by creating a new branch, this may be a good time
+to do so with:
+
+ git branch <new-branch-name> 1219ab1
+
+HEAD is now at 6160402 Integration IX: sacred manuscript grammar and four qualified capability previews
+HEAD is now at 05315b5 Integration IX: restore contextual extraction and terminal live claims
+HEAD is now at 31fa423 Rebind Integration IX correction diagnostic and AIC commitments
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+AIC_MANIFEST_CHECK 130 authorities 31 static identities ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8
+AIC_MANIFEST_ALREADY_EXACT
+DIAGNOSTIC_REGISTRY_SOURCE_MATCH
+H7 commit=31fa423ec61a14fc4fa3ab87e972457bd947fc22 tree=0ba90bf28df4f0129e211b371dc56841a6611012
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.005s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.010s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.012s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	0.012s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.005s [no tests to run]
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+H7_INTEGRATED_PASS cpu=1 tests=14
+H7_INTEGRATED_PASS cpu=4 tests=14
+commit=31fa423ec61a14fc4fa3ab87e972457bd947fc22 tree=0ba90bf28df4f0129e211b371dc56841a6611012
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+H67_UNAUTHORIZED_REMOVAL_DETECTED
+H67_DUPLICATE_DETECTED
+H67_REPLACEMENT_DETECTED
+H67_RETAIN_ALL / H68_CORPUS_INVENTORY_PASS
+H68_NAMED_CONTRACTS_PASS 21 DECOYS_REJECTED
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.033s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.022s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	77.714s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	3.719s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.113s
+H66_PROCESS_CASES_PASS=12
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.223s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.046s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	183.967s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	24.126s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	1.663s
+H68_QUALIFICATION_PASS commit=31fa423ec61a14fc4fa3ab87e972457bd947fc22 race=1
+H7_AUTOMATED_PASS revision=31fa423ec61a14fc4fa3ab87e972457bd947fc22 race=1 review=pending
+=== RUN   TestGrammar9Names
+    grammar9_research_test.go:138: GRAMMAR9_NAMES 207
+--- PASS: TestGrammar9Names (0.01s)
+=== RUN   TestGrammar9SacredExtraction
+    grammar9_research_test.go:250: SACRED_EXTRACT_DRAW_SHED 6 legacy cases
+--- PASS: TestGrammar9SacredExtraction (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.012s
+=== RUN   TestSYS1BinaryRecord
+    canonical_bytes_test.go:40: SYS1_BINARY_RECORD_PASS source-level typed WORK parameter/return/capture and independent retained aliases
+--- PASS: TestSYS1BinaryRecord (0.00s)
+=== RUN   TestSYS1WidthAndBoundary
+    canonical_bytes_test.go:71: SYS1_WIDTH_BOUNDARY_PASS 11 positive 14 runtime-invalid
+--- PASS: TestSYS1WidthAndBoundary (0.00s)
+=== RUN   TestSYS1StaticAndCompatibility
+    canonical_bytes_test.go:93: SYS1_STATIC_COMPAT_PASS 10 static negatives and 24 contextual identifier mutations after SUMMON
+--- PASS: TestSYS1StaticAndCompatibility (0.00s)
+=== RUN   TestSYS1ResourcesAndCancellation
+    canonical_bytes_test.go:153: SYS1_RESOURCE_CANCELLATION_PASS exact ceiling, overflow, cancellation probes in six bulk operations
+--- PASS: TestSYS1ResourcesAndCancellation (0.00s)
+=== RUN   TestSYS1ProtectionAndObservation
+    canonical_bytes_test.go:191: SYS1_PROTECTION_OBSERVATION_PASS no payload-dependent validation, stale publication refused
+--- PASS: TestSYS1ProtectionAndObservation (0.20s)
+=== RUN   TestSYS1Accounting
+    canonical_bytes_test.go:220: SYS1_BUDGET_PASS 10 exact structural logical cutoffs
+--- PASS: TestSYS1Accounting (0.00s)
+=== RUN   TestCombinedCapabilityContextual
+    combined_capability_research_test.go:54: COMBINED_CONTEXTUAL_CASES 1512
+--- PASS: TestCombinedCapabilityContextual (0.05s)
+=== RUN   TestCombinedCapabilityComposition
+    combined_capability_research_test.go:85: COMBINED_COMPOSITION_PASS one positive, seven domain negatives, eight protected precedence probes
+--- PASS: TestCombinedCapabilityComposition (0.00s)
+=== RUN   TestCONVERGENCEFullBudgetOracle
+    convergence_overlay_test.go:26: CONVERGENCE_FULL_TRUTH_BUDGET_ORACLE 792
+--- PASS: TestCONVERGENCEFullBudgetOracle (0.54s)
+=== RUN   TestCONVERGENCEPairedConsumerSchedules
+    convergence_overlay_test.go:41: CONVERGENCE_PAIRED_CONSUMER_SCHEDULES_PASS
+--- PASS: TestCONVERGENCEPairedConsumerSchedules (0.01s)
+=== RUN   TestCONVERGENCEClaimLockDelay
+    convergence_overlay_test.go:53: CONVERGENCE_LOCKED_CANCEL_PASS
+--- PASS: TestCONVERGENCEClaimLockDelay (0.00s)
+=== RUN   TestCONVERGENCEScheduledOptionalTransfer
+    convergence_overlay_test.go:68: CONVERGENCE_OPTIONAL_SLOT_TRANSFER_PAIRS 12
+--- PASS: TestCONVERGENCEScheduledOptionalTransfer (0.03s)
+=== RUN   TestCOV4Mixed
+    cov4_qualification_test.go:124: COV4_MIXED 18 source-level cases 29488 exact budget+cancel prefixes
+--- PASS: TestCOV4Mixed (0.61s)
+=== RUN   TestCOV4TypedShapes
+    cov4_qualification_test.go:198: COV4_TYPED_SHAPES Boolean equality/negation/branch local scope/Boolean literal argument and INTEGER result
+--- PASS: TestCOV4TypedShapes (0.03s)
+=== RUN   TestCOV4Admission
+    cov4_qualification_test.go:255: COV4_ADMISSION 681 mutated numeric/version/type fields refused
+--- PASS: TestCOV4Admission (0.12s)
+=== RUN   TestCOV4Concurrent
+--- PASS: TestCOV4Concurrent (0.00s)
+=== RUN   TestCOV4Generated
+    cov4_qualification_test.go:308: COV4_GENERATED 128 varied manuscripts 1152 independent truth/model comparisons
+--- PASS: TestCOV4Generated (0.12s)
+=== RUN   TestCOV4FlowMutants
+    cov4_qualification_test.go:355: COV4_DIRECT_FLOW 658 malformed flow substitutions refused; exact wrong-domain join and bind refused
+--- PASS: TestCOV4FlowMutants (0.02s)
+=== RUN   TestCOV4WideAndLegacy
+    cov4_qualification_test.go:395: COV4_WIDE_AND_V3_PARITY exact wide-ceiling, short circuit, v3 ordinary integer differential
+--- PASS: TestCOV4WideAndLegacy (1.76s)
+=== RUN   TestFRESH8PacketDomainAndOrdinary
+    fresh8_packet_witness_test.go:190: FRESH8_PACKET_DOMAIN_PASS full signed domain; 54 cutoffs; 24 slot-specific lifetime + 12 capacity cases; ordinary false skipped
+--- PASS: TestFRESH8PacketDomainAndOrdinary (4.74s)
+=== RUN   TestFRESH8PacketGeneratedPairs
+    fresh8_packet_witness_test.go:249: FRESH8_PACKET_GENERATED_PAIRS_PASS seed=527 manuscripts=1024 pairs=2048
+--- PASS: TestFRESH8PacketGeneratedPairs (1.08s)
+=== RUN   TestGrammar9Parity
+    grammar9_research_test.go:121: GRAMMAR9_PARITY pairs=49 prefixes=886
+--- PASS: TestGrammar9Parity (0.01s)
+=== RUN   TestGrammar9Names
+    grammar9_research_test.go:138: GRAMMAR9_NAMES 207
+--- PASS: TestGrammar9Names (0.01s)
+=== RUN   TestGrammar9Malformed
+    grammar9_research_test.go:146: GRAMMAR9_MALFORMED 10 refused
+--- PASS: TestGrammar9Malformed (0.00s)
+=== RUN   TestGrammar9Protected
+    grammar9_research_test.go:174: GRAMMAR9_PROTECTED 32 refusals
+--- PASS: TestGrammar9Protected (0.00s)
+=== RUN   TestGrammar9SacredBoundaries
+    grammar9_research_test.go:210: SACRED_BOUNDARIES 20 malformed/alias refusals, 2 inherited JSON forms
+--- PASS: TestGrammar9SacredBoundaries (0.00s)
+=== RUN   TestGrammar9SacredProvenance
+    grammar9_research_test.go:239: SACRED_PROVENANCE 8 protected, 1 stale refused
+--- PASS: TestGrammar9SacredProvenance (0.20s)
+=== RUN   TestGrammar9SacredExtraction
+    grammar9_research_test.go:250: SACRED_EXTRACT_DRAW_SHED 6 legacy cases
+--- PASS: TestGrammar9SacredExtraction (0.00s)
+=== RUN   TestGrammar9CompactAliasesRefused
+--- PASS: TestGrammar9CompactAliasesRefused (0.00s)
+=== RUN   TestGrammar9AdjacentFirstIdentifier
+    grammar9_research_test.go:298: GRAMMAR9_ADJACENT_FIRST_COMPAT 576
+--- PASS: TestGrammar9AdjacentFirstIdentifier (0.02s)
+=== RUN   TestGrammar9RepairedDiagnostics
+--- PASS: TestGrammar9RepairedDiagnostics (0.00s)
+=== RUN   TestAPP5DataFormsAndCompatibility
+    native_data_test.go:47: APP5_CONTEXTUAL 24 historical name/mutation cases, 11 malformed/domain refusals
+--- PASS: TestAPP5DataFormsAndCompatibility (0.00s)
+=== RUN   TestAPP5DecimalAndBounds
+    native_data_test.go:111: APP5_BOUNDARIES 15 malformed decimals, exact/excess lexical/node/byte/depth, Unicode, 32 concurrent immutable appends
+--- PASS: TestAPP5DecimalAndBounds (0.08s)
+=== RUN   TestAPP5ProtectionProvenanceAndPolls
+    native_data_test.go:188: APP5_PREFIX FIELD charges=3 polls=6
+    native_data_test.go:188: APP5_PREFIX APPEND charges=3 polls=8
+    native_data_test.go:188: APP5_PREFIX SPLIT charges=3 polls=11
+    native_data_test.go:188: APP5_PREFIX DECIMAL charges=2 polls=12
+    native_data_test.go:211: APP5_PROVENANCE protected and stale operand refusal, exact budget and lifetime prefixes, 15 checked-tree protected gates
+--- PASS: TestAPP5ProtectionProvenanceAndPolls (0.00s)
+=== RUN   TestAPP5InvoiceStream
+    native_data_test.go:252: APP5_STREAM exact 349 budget cutoffs; old route refusal pre-input and 6 no-partial-output malformed rows
+--- PASS: TestAPP5InvoiceStream (0.13s)
+=== RUN   TestCONVERGENCELogicalSchedules
+    renewal_convergence_test.go:72: CONVERGENCE_SCHEDULE_PAIRS 384 including capacity-one reserve and retire
+--- PASS: TestCONVERGENCELogicalSchedules (0.01s)
+=== RUN   TestCONVERGENCEActualPairs
+    renewal_convergence_test.go:162: CONVERGENCE_ACTUAL_PAIRS 72 source-level cap/quota/transfer-failure pairs
+--- PASS: TestCONVERGENCEActualPairs (0.10s)
+=== RUN   TestCONVERGENCEBudgetAndLong
+    renewal_convergence_test.go:207: CONVERGENCE_LONG 1202 fixed logical slots in 10 chunks; same 15619 charges opposite decisions
+--- PASS: TestCONVERGENCEBudgetAndLong (0.25s)
+=== RUN   TestCONVERGENCEFixedWidthAndLifetime
+    renewal_convergence_test.go:249: CONVERGENCE_FIXED_WIDTH_LIFETIME_PASS
+--- PASS: TestCONVERGENCEFixedWidthAndLifetime (0.31s)
+=== RUN   TestCONVERGENCEOwnedClaims
+    renewal_convergence_test.go:289: CONVERGENCE_OWNED_LIVE_BEFORE_COMPLETION
+--- PASS: TestCONVERGENCEOwnedClaims (0.32s)
+=== RUN   TestCONVERGENCEClaimPredicates
+    renewal_convergence_test.go:330: CONVERGENCE_CLAIM_PREDICATES retired expired silent independent no refund
+--- PASS: TestCONVERGENCEClaimPredicates (0.00s)
+=== RUN   TestCONVERGENCEFinalClaims
+    renewal_convergence_test.go:378: CONVERGENCE_TERMINAL_CLAIMS_COMMIT_FAILURE_CANCEL_EXPIRY_PASS
+--- PASS: TestCONVERGENCEFinalClaims (0.00s)
+=== RUN   TestSYS1SupplementOwnershipAndMetadata
+    sys1_supplement_test.go:43: SYS1_SUPPLEMENT_OWNERSHIP_METADATA_PASS both slices copied; two observations combined and reachability retained
+--- PASS: TestSYS1SupplementOwnershipAndMetadata (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	10.802s
+=== RUN   TestSYS1BinaryRecord
+    canonical_bytes_test.go:40: SYS1_BINARY_RECORD_PASS source-level typed WORK parameter/return/capture and independent retained aliases
+--- PASS: TestSYS1BinaryRecord (0.00s)
+=== RUN   TestSYS1WidthAndBoundary
+    canonical_bytes_test.go:71: SYS1_WIDTH_BOUNDARY_PASS 11 positive 14 runtime-invalid
+--- PASS: TestSYS1WidthAndBoundary (0.01s)
+=== RUN   TestSYS1StaticAndCompatibility
+    canonical_bytes_test.go:93: SYS1_STATIC_COMPAT_PASS 10 static negatives and 24 contextual identifier mutations after SUMMON
+--- PASS: TestSYS1StaticAndCompatibility (0.01s)
+=== RUN   TestSYS1ResourcesAndCancellation
+    canonical_bytes_test.go:153: SYS1_RESOURCE_CANCELLATION_PASS exact ceiling, overflow, cancellation probes in six bulk operations
+--- PASS: TestSYS1ResourcesAndCancellation (0.00s)
+=== RUN   TestSYS1ProtectionAndObservation
+    canonical_bytes_test.go:191: SYS1_PROTECTION_OBSERVATION_PASS no payload-dependent validation, stale publication refused
+--- PASS: TestSYS1ProtectionAndObservation (0.20s)
+=== RUN   TestSYS1Accounting
+    canonical_bytes_test.go:220: SYS1_BUDGET_PASS 10 exact structural logical cutoffs
+--- PASS: TestSYS1Accounting (0.00s)
+=== RUN   TestCombinedCapabilityContextual
+    combined_capability_research_test.go:54: COMBINED_CONTEXTUAL_CASES 1512
+--- PASS: TestCombinedCapabilityContextual (0.29s)
+=== RUN   TestCombinedCapabilityComposition
+    combined_capability_research_test.go:85: COMBINED_COMPOSITION_PASS one positive, seven domain negatives, eight protected precedence probes
+--- PASS: TestCombinedCapabilityComposition (0.00s)
+=== RUN   TestCONVERGENCEFullBudgetOracle
+    convergence_overlay_test.go:26: CONVERGENCE_FULL_TRUTH_BUDGET_ORACLE 792
+--- PASS: TestCONVERGENCEFullBudgetOracle (2.05s)
+=== RUN   TestCONVERGENCEPairedConsumerSchedules
+    convergence_overlay_test.go:41: CONVERGENCE_PAIRED_CONSUMER_SCHEDULES_PASS
+--- PASS: TestCONVERGENCEPairedConsumerSchedules (0.02s)
+=== RUN   TestCONVERGENCEClaimLockDelay
+    convergence_overlay_test.go:53: CONVERGENCE_LOCKED_CANCEL_PASS
+--- PASS: TestCONVERGENCEClaimLockDelay (0.00s)
+=== RUN   TestCONVERGENCEScheduledOptionalTransfer
+    convergence_overlay_test.go:68: CONVERGENCE_OPTIONAL_SLOT_TRANSFER_PAIRS 12
+--- PASS: TestCONVERGENCEScheduledOptionalTransfer (0.09s)
+=== RUN   TestCOV4Mixed
+    cov4_qualification_test.go:124: COV4_MIXED 18 source-level cases 29488 exact budget+cancel prefixes
+--- PASS: TestCOV4Mixed (5.48s)
+=== RUN   TestCOV4TypedShapes
+    cov4_qualification_test.go:198: COV4_TYPED_SHAPES Boolean equality/negation/branch local scope/Boolean literal argument and INTEGER result
+--- PASS: TestCOV4TypedShapes (0.16s)
+=== RUN   TestCOV4Admission
+    cov4_qualification_test.go:255: COV4_ADMISSION 681 mutated numeric/version/type fields refused
+--- PASS: TestCOV4Admission (0.75s)
+=== RUN   TestCOV4Concurrent
+--- PASS: TestCOV4Concurrent (0.01s)
+=== RUN   TestCOV4Generated
+    cov4_qualification_test.go:308: COV4_GENERATED 128 varied manuscripts 1152 independent truth/model comparisons
+--- PASS: TestCOV4Generated (1.41s)
+=== RUN   TestCOV4FlowMutants
+    cov4_qualification_test.go:355: COV4_DIRECT_FLOW 658 malformed flow substitutions refused; exact wrong-domain join and bind refused
+--- PASS: TestCOV4FlowMutants (0.10s)
+=== RUN   TestCOV4WideAndLegacy
+    cov4_qualification_test.go:395: COV4_WIDE_AND_V3_PARITY exact wide-ceiling, short circuit, v3 ordinary integer differential
+--- PASS: TestCOV4WideAndLegacy (3.11s)
+=== RUN   TestFRESH8PacketDomainAndOrdinary
+    fresh8_packet_witness_test.go:190: FRESH8_PACKET_DOMAIN_PASS full signed domain; 54 cutoffs; 24 slot-specific lifetime + 12 capacity cases; ordinary false skipped
+--- PASS: TestFRESH8PacketDomainAndOrdinary (5.65s)
+=== RUN   TestFRESH8PacketGeneratedPairs
+    fresh8_packet_witness_test.go:249: FRESH8_PACKET_GENERATED_PAIRS_PASS seed=527 manuscripts=1024 pairs=2048
+--- PASS: TestFRESH8PacketGeneratedPairs (4.37s)
+=== RUN   TestGrammar9Parity
+    grammar9_research_test.go:121: GRAMMAR9_PARITY pairs=49 prefixes=886
+--- PASS: TestGrammar9Parity (0.06s)
+=== RUN   TestGrammar9Names
+    grammar9_research_test.go:138: GRAMMAR9_NAMES 207
+--- PASS: TestGrammar9Names (0.03s)
+=== RUN   TestGrammar9Malformed
+    grammar9_research_test.go:146: GRAMMAR9_MALFORMED 10 refused
+--- PASS: TestGrammar9Malformed (0.00s)
+=== RUN   TestGrammar9Protected
+    grammar9_research_test.go:174: GRAMMAR9_PROTECTED 32 refusals
+--- PASS: TestGrammar9Protected (0.01s)
+=== RUN   TestGrammar9SacredBoundaries
+    grammar9_research_test.go:210: SACRED_BOUNDARIES 20 malformed/alias refusals, 2 inherited JSON forms
+--- PASS: TestGrammar9SacredBoundaries (0.00s)
+=== RUN   TestGrammar9SacredProvenance
+    grammar9_research_test.go:239: SACRED_PROVENANCE 8 protected, 1 stale refused
+--- PASS: TestGrammar9SacredProvenance (0.20s)
+=== RUN   TestGrammar9SacredExtraction
+    grammar9_research_test.go:250: SACRED_EXTRACT_DRAW_SHED 6 legacy cases
+--- PASS: TestGrammar9SacredExtraction (0.00s)
+=== RUN   TestGrammar9CompactAliasesRefused
+--- PASS: TestGrammar9CompactAliasesRefused (0.00s)
+=== RUN   TestGrammar9AdjacentFirstIdentifier
+    grammar9_research_test.go:298: GRAMMAR9_ADJACENT_FIRST_COMPAT 576
+--- PASS: TestGrammar9AdjacentFirstIdentifier (0.11s)
+=== RUN   TestGrammar9RepairedDiagnostics
+--- PASS: TestGrammar9RepairedDiagnostics (0.00s)
+=== RUN   TestAPP5DataFormsAndCompatibility
+    native_data_test.go:47: APP5_CONTEXTUAL 24 historical name/mutation cases, 11 malformed/domain refusals
+--- PASS: TestAPP5DataFormsAndCompatibility (0.00s)
+=== RUN   TestAPP5DecimalAndBounds
+    native_data_test.go:111: APP5_BOUNDARIES 15 malformed decimals, exact/excess lexical/node/byte/depth, Unicode, 32 concurrent immutable appends
+--- PASS: TestAPP5DecimalAndBounds (0.27s)
+=== RUN   TestAPP5ProtectionProvenanceAndPolls
+    native_data_test.go:188: APP5_PREFIX FIELD charges=3 polls=6
+    native_data_test.go:188: APP5_PREFIX APPEND charges=3 polls=8
+    native_data_test.go:188: APP5_PREFIX SPLIT charges=3 polls=11
+    native_data_test.go:188: APP5_PREFIX DECIMAL charges=2 polls=12
+    native_data_test.go:211: APP5_PROVENANCE protected and stale operand refusal, exact budget and lifetime prefixes, 15 checked-tree protected gates
+--- PASS: TestAPP5ProtectionProvenanceAndPolls (0.01s)
+=== RUN   TestAPP5InvoiceStream
+    native_data_test.go:252: APP5_STREAM exact 349 budget cutoffs; old route refusal pre-input and 6 no-partial-output malformed rows
+--- PASS: TestAPP5InvoiceStream (1.00s)
+=== RUN   TestCONVERGENCELogicalSchedules
+    renewal_convergence_test.go:72: CONVERGENCE_SCHEDULE_PAIRS 384 including capacity-one reserve and retire
+--- PASS: TestCONVERGENCELogicalSchedules (0.04s)
+=== RUN   TestCONVERGENCEActualPairs
+    renewal_convergence_test.go:162: CONVERGENCE_ACTUAL_PAIRS 72 source-level cap/quota/transfer-failure pairs
+--- PASS: TestCONVERGENCEActualPairs (0.35s)
+=== RUN   TestCONVERGENCEBudgetAndLong
+    renewal_convergence_test.go:207: CONVERGENCE_LONG 1202 fixed logical slots in 10 chunks; same 15619 charges opposite decisions
+--- PASS: TestCONVERGENCEBudgetAndLong (1.26s)
+=== RUN   TestCONVERGENCEFixedWidthAndLifetime
+    renewal_convergence_test.go:249: CONVERGENCE_FIXED_WIDTH_LIFETIME_PASS
+--- PASS: TestCONVERGENCEFixedWidthAndLifetime (0.37s)
+=== RUN   TestCONVERGENCEOwnedClaims
+    renewal_convergence_test.go:289: CONVERGENCE_OWNED_LIVE_BEFORE_COMPLETION
+--- PASS: TestCONVERGENCEOwnedClaims (0.32s)
+=== RUN   TestCONVERGENCEClaimPredicates
+    renewal_convergence_test.go:330: CONVERGENCE_CLAIM_PREDICATES retired expired silent independent no refund
+--- PASS: TestCONVERGENCEClaimPredicates (0.00s)
+=== RUN   TestCONVERGENCEFinalClaims
+    renewal_convergence_test.go:378: CONVERGENCE_TERMINAL_CLAIMS_COMMIT_FAILURE_CANCEL_EXPIRY_PASS
+--- PASS: TestCONVERGENCEFinalClaims (0.00s)
+=== RUN   TestSYS1SupplementOwnershipAndMetadata
+    sys1_supplement_test.go:43: SYS1_SUPPLEMENT_OWNERSHIP_METADATA_PASS both slices copied; two observations combined and reachability retained
+--- PASS: TestSYS1SupplementOwnershipAndMetadata (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	28.822s
+CONVERGENCE_CLI visible slots 1202 visible 1202 steps 15619 chunks 10
+CONVERGENCE_CLI silent slots 1202 visible 602 steps 15619 chunks 10
+CONVERGENCE_CLI long slots 5002 visible 2502 steps 65019 chunks 40
+CONVERGENCE_REAL_WAITS_EARLY_CLAIM_PASS
+CONVERGENCE_REAL_SIGINT_PREFIX_PASS
+CONVERGENCE_OLD_ROUTES_AND_ADMISSION_PASS
+CONVERGENCE_KERNEL_TRANSFER_FAILURE_PASS visible
+CONVERGENCE_REAL_OUTPUT_FAILURE_PRODUCER_COMPLETED_PASS visible
+CONVERGENCE_KERNEL_TRANSFER_FAILURE_PASS silent
+CONVERGENCE_REAL_OUTPUT_FAILURE_PRODUCER_COMPLETED_PASS silent
+CONVERGENCE_CLI_ORACLE_PASS
+IX_REPAIR_ADJACENT_COMPATIBILITY [576, 288, 576]
+IX_REPAIR_TERMINAL_CLI_PASS old_final_both 0 corrected_final_both 40
+CONVERGENCE_INDEPENDENT_SCHEDULE_ORACLE equal divergent 0 pairs 384
+CONVERGENCE_INDEPENDENT_SCHEDULE_ORACLE visible-only-reserve divergent 192 pairs 384
+CONVERGENCE_INDEPENDENT_SCHEDULE_ORACLE visible-only-retire divergent 272 pairs 384
+FRESH8_CLI_PASS true steps=97 generations=4 events=8 four_routes_refused
+FRESH8_CLI_PASS false steps=97 generations=4 events=5 four_routes_refused
+FRESH8_CLI_PASS after-expiry steps=97 generations=4 events=5 four_routes_refused
+FRESH8_ORDINARY_UNCHANGED
+APP5_DECIMAL_CLI_ORACLE_PASS 519 a40441aad199171979a157838bf8fbd0b13f6baccd33b0e029d001aec758dec6
+APP5_DECIMAL_CLI_REFUSALS 17
+APP5_NATIVE_COLLECTION_CLI_ORACLE_PASS 256 original/new pairs
+APP5_INVOICE_CLI_ORACLE_PASS datasets=96 rows= 2375 digest eaee35e84761549f392f7789401878745ca86b7caa16cd512531d463c7abbb80
+APP5_INVOICE_CLI_REFUSALS 18 all no partial stdout
+APP5_LEGACY_CLI_IDENTIFIER_PARITY 72
+APP5_ROUTE_PARITY PASS
+APP5_INDEPENDENT_CLI_ORACLE_PASS
+COV4_CLI_CAPABILITY_REFUSALS 10
+COV4_AIC_NO_EXECUTION_PASS 2
+COV4_CLI_ORACLE_PASS 50 exact canonical/v4/reference outputs, v3 refusals, 7 strict host negatives and static precedence
+SYS1_CLI_NUMERIC_ORACLE_PASS 3584 conversions; 56 width/range refusals
+SYS1_CLI_COLLECTION_ORACLE_PASS 1280
+SYS1_CLI_RESOURCE_AND_INVALID_PASS 14
+SYS1_CLI_CONTEXTUAL_PARITY_PASS 24
+SYS1_CLI_BINARY_RECORD_AND_RUNIC_REFUSAL_PASS
+SYS1_CLI_ORACLE_PASS 109 ceb90424d4343bd86b12232e87358665297866e24c3ef11a77a9f832beb9adc7
+SYS1_ROUTE_CONTROLS_PASS stream parity, unsupported byte stream pre-input refusal, renewal refusal
+SYS1_FULL_OCTET_DOMAIN_PASS 1024
+COMBINED_CROSS_ROUTE_PASS 22 required refusals and 2 preserved stream successes
+IX_FROZEN_VALID_COMPACT_ALIASES_REFUSED 39
+SYS1_AIC_STATIC_NO_EXECUTION_PASS 6
+AIC_MAINTAINED_PROCESS_PARITY 123 exact CLI comparisons: 42 pass, 81 canonical refusal; 57 malformed/stale/unsupported controls
+AIC_MAINTAINED_REGISTRY_MATCH 31 static identities; 35 registry source hashes
+AIC_MAINTAINED_FIXED_LABEL_SPAN_AND_NONEXECUTION_PASS
+process_rows_sha256 ba19b926e87a69291d33c3ddc692d0e3019223f94f2358d2610a2800fb1a3b3d
+IX_AIC_HISTORICAL_EXACT 175 changed 5
+IX_PRIOR_PACKET_PARITY convergence1 175
+IX_PRIOR_PACKET_PARITY app5 180
+IX_PRIOR_PACKET_PARITY cov4 175
+IX_PRIOR_PACKET_PARITY sys1 175
+IX_ALL_PRIOR_PACKET_PARITY_PASS 700 historical exact; 5 prototype source changes preserve outcome IDs
+IX_REPAIR_AIC_PRIOR_EXACT 180
+jsonschema 4.26.0
+AIC_MAINTAINED_SCHEMA_SELF_AND_RESPONSE_VALIDATION_PASS 180; 6 negative schema witnesses
+APP5_AIC_NO_EXECUTION_PASS 2
+CONVERGENCE_AIC_NO_EXECUTION_PASS 2
+IX_ADAPTER_PARITY 148 138
+APP5_MUTANT_CAUGHT decimal-sign
+APP5_MUTANT_CAUGHT decimal-scale
+APP5_MUTANT_CAUGHT silent-empty-segment
+APP5_MUTANT_CAUGHT append-overwrites-old-prefix
+APP5_MUTANT_CAUGHT append-ceiling
+APP5_MUTANT_CAUGHT omit-native-protected-precheck
+APP5_MUTANT_CAUGHT omit-native-provenance
+APP5_MUTANT_CAUGHT weaken-old-stream-admission
+APP5_MUTANTS_PASS 8
+SYS1_MUTANT_CAUGHT signed-lower-bound
+SYS1_MUTANT_CAUGHT signed-decode
+SYS1_MUTANT_CAUGHT little-endian-decode
+SYS1_MUTANT_CAUGHT byte-ceiling
+SYS1_MUTANT_CAUGHT skip-bulk-polls
+SYS1_MUTANT_CAUGHT skip-protected-precheck
+SYS1_MUTANT_CAUGHT retain-slice-alias
+SYS1_MUTANT_CAUGHT omit-observation-consequence
+SYS1_MUTANTS_PASS 8
+COV4_EXECUTED_MUTANT_CAUGHT and-polarity
+COV4_EXECUTED_MUTANT_CAUGHT or-polarity
+COV4_EXECUTED_MUTANT_CAUGHT not-identity
+COV4_EXECUTED_MUTANT_CAUGHT equality-invert
+COV4_EXECUTED_MUTANT_CAUGHT false-literal
+COV4_EXECUTED_MUTANT_CAUGHT mutation-poll
+COV4_EXECUTED_MUTANT_CAUGHT post-call-poll
+COV4_EXECUTED_MUTANT_CAUGHT wrong-capture
+COV4_EXECUTED_MUTANT_CAUGHT typed-join
+COV4_MUTANTS_PASS 9
+CONVERGENCE_MUTANT_CAUGHT final-claims-discarded FinalClaims
+CONVERGENCE_MUTANT_CAUGHT final-retired-authority FinalClaims
+CONVERGENCE_MUTANT_CAUGHT final-expired-authority FinalClaims
+CONVERGENCE_MUTANT_CAUGHT visible-only-reservation LogicalSchedules
+CONVERGENCE_MUTANT_CAUGHT visible-only-retirement LogicalSchedules
+CONVERGENCE_MUTANT_CAUGHT dependent-transfer-failure ScheduledOptionalTransfer
+CONVERGENCE_MUTANT_CAUGHT variable-width ActualPairs
+CONVERGENCE_MUTANT_CAUGHT omit-gap-count OwnedClaims
+CONVERGENCE_MUTANT_CAUGHT leak-silent-tail ScheduledOptionalTransfer
+CONVERGENCE_MUTANT_CAUGHT ignore-expired-claim ClaimPredicates
+CONVERGENCE_MUTANT_CAUGHT claim-refunds-capacity ClaimPredicates
+CONVERGENCE_MUTANT_CAUGHT omit-final-drain BudgetAndLong
+CONVERGENCE_MUTANT_CAUGHT ignore-transfer-failure ActualPairs
+CONVERGENCE_MUTANTS_PASS 13
+2c88d4801fa361b4ef53cf37ca0dd9997175f5c755f2c7ebc76ba87cee3d9b9c  <PRIVATE_WORKSPACE>/qualification/sic
+ba19b926e87a69291d33c3ddc692d0e3019223f94f2358d2610a2800fb1a3b3d  <PRIVATE_WORKSPACE>/qualification/aic/process-rows.jsonl
+INTEGRATION9_REPAIR_REPRODUCTION_PASS

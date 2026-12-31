@@ -1,0 +1,6 @@
+=== RUN   TestGrammar9Parity
+    grammar9_research_test.go:117: FROZEN_COMPACT_DIGEST 0658b8e9647f86b68a9dadb0e3b2c503d3d3c0a914b8f89f86bde57875135757
+    grammar9_research_test.go:118: GRAMMAR9_PARITY pairs=49 prefixes=886
+--- PASS: TestGrammar9Parity (0.01s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.023s

@@ -1,0 +1,14 @@
+CONVERGENCE_MUTANT_CAUGHT final-claims-discarded FinalClaims
+CONVERGENCE_MUTANT_CAUGHT final-retired-authority FinalClaims
+CONVERGENCE_MUTANT_CAUGHT final-expired-authority FinalClaims
+CONVERGENCE_MUTANT_CAUGHT visible-only-reservation LogicalSchedules
+CONVERGENCE_MUTANT_CAUGHT visible-only-retirement LogicalSchedules
+CONVERGENCE_MUTANT_CAUGHT dependent-transfer-failure ScheduledOptionalTransfer
+CONVERGENCE_MUTANT_CAUGHT variable-width ActualPairs
+CONVERGENCE_MUTANT_CAUGHT omit-gap-count OwnedClaims
+CONVERGENCE_MUTANT_CAUGHT leak-silent-tail ScheduledOptionalTransfer
+CONVERGENCE_MUTANT_CAUGHT ignore-expired-claim ClaimPredicates
+CONVERGENCE_MUTANT_CAUGHT claim-refunds-capacity ClaimPredicates
+CONVERGENCE_MUTANT_CAUGHT omit-final-drain BudgetAndLong
+CONVERGENCE_MUTANT_CAUGHT ignore-transfer-failure ActualPairs
+CONVERGENCE_MUTANTS_PASS 13

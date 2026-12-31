@@ -1,0 +1,19 @@
+package main
+import("bytes";"encoding/binary";"encoding/json";"errors";"os";"path/filepath";"strings";"testing";"time")
+type terminalFailWriter struct{seq int;seen bool;callsAfter int}
+func(w *terminalFailWriter)Write(p []byte)(int,error){if w.seen{w.callsAfter++;return 0,errors.New("unexpected retry")};var h struct{Sequence int `json:"sequence"`};if err:=json.Unmarshal(p,&h);err!=nil{return 0,err};if h.Sequence==w.seq{w.seen=true;return 0,errors.New("intentional final telemetry write failure")};return len(p),nil}
+type firstBlockedWriter struct{started,release chan struct{};first bool}
+func(w *firstBlockedWriter)Write(p []byte)(int,error){if !w.first{w.first=true;close(w.started);<-w.release};return len(p),nil}
+func assertFinalJournal(t *testing.T,dir string){t.Helper();files,err:=filepath.Glob(filepath.Join(dir,"slots-*.bin"));if err!=nil||len(files)!=1{t.Fatalf("journal paths %v %v",files,err)};data,err:=os.ReadFile(files[0]);if err!=nil||len(data)!=64+8*24576||binary.BigEndian.Uint32(data[24:])!=8{t.Fatal("incomplete final journal")}}
+func TestIXTerminalTelemetryWriter(t *testing.T){
+ raw,err:=os.ReadFile(os.Getenv("IX_MONITOR"));if err!=nil{t.Fatal(err)}
+ src:=strings.ReplaceAll(strings.ReplaceAll(string(raw),"threshold BE 300000","threshold BE 0"),"AWAIT 1 SECONDS","AWAIT 0 SECONDS")
+ for _,seq:=range []int{7,8}{root:=t.TempDir();p:=filepath.Join(root,"m.sic");dir:=filepath.Join(root,"journal");if err:=os.WriteFile(p,[]byte(src),0600);err!=nil{t.Fatal(err)};w:=&terminalFailWriter{seq:seq};var stderr bytes.Buffer;status:=renewalConvergenceCLI([]string{p,dir,"8"},w,&stderr);if status!=1||!w.seen||w.callsAfter!=0||!strings.Contains(stderr.String(),"intentional final telemetry write failure"){t.Fatalf("seq %d: status %d seen %v retry %d %s",seq,status,w.seen,w.callsAfter,stderr.String())};assertFinalJournal(t,dir)}
+ root:=t.TempDir();p:=filepath.Join(root,"m.sic");dir:=filepath.Join(root,"journal");if err:=os.WriteFile(p,[]byte(src),0600);err!=nil{t.Fatal(err)}
+ w:=&firstBlockedWriter{started:make(chan struct{}),release:make(chan struct{})};done:=make(chan int,1);var stderr bytes.Buffer
+ defer func(){select{case <-w.release:default:close(w.release)}}()
+ go func(){done<-renewalConvergenceCLI([]string{p,dir,"8"},w,&stderr)}()
+ select{case <-w.started:case <-time.After(5*time.Second):t.Fatal("writer not reached")}
+ deadline:=time.Now().Add(5*time.Second);for{if _,err:=os.Stat(filepath.Join(dir,"slots-000001.bin"));err==nil{break};if time.Now().After(deadline){t.Fatal("producer waited on blocked reader")};time.Sleep(5*time.Millisecond)}
+ assertFinalJournal(t,dir);close(w.release);select{case status:=<-done:if status!=0{t.Fatalf("status %d %s",status,stderr.String())};case <-time.After(5*time.Second):t.Fatal("reader did not finish after release")};t.Log("IX_FINAL_TELEMETRY_WRITE_FAILURE_AND_BLOCKED_READER_PASS")
+}

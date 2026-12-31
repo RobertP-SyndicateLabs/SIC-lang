@@ -1,0 +1,5 @@
+IX_PRIOR_PACKET_PARITY convergence1 175
+IX_PRIOR_PACKET_PARITY app5 180
+IX_PRIOR_PACKET_PARITY cov4 175
+IX_PRIOR_PACKET_PARITY sys1 175
+IX_ALL_PRIOR_PACKET_PARITY_PASS 700 historical exact; 5 prototype source changes preserve outcome IDs

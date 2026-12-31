@@ -1,0 +1,12 @@
+M	canonical/expression.go
+M	canonical/grammar.ebnf
+M	canonical/validate.go
+M	compiler/grammar9_research_test.go
+M	compiler/renewal_convergence.go
+M	compiler/renewal_convergence_test.go
+M	docs/RENEWAL_CONVERGENCE_RESEARCH.md
+M	docs/aic/schemas/check-request.schema.json
+M	docs/aic/schemas/check-response.schema.json
+M	docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+M	internal/aic/aic.go
+M	internal/aic/capabilities.json

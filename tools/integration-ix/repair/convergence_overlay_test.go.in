@@ -1,0 +1,69 @@
+package compiler
+
+import (
+ "context"
+ "os"
+ "reflect"
+ "testing"
+ "time"
+)
+func TestCONVERGENCEFullBudgetOracle(t *testing.T){
+ for mask:=0;mask<8;mask++ {
+  for limit:=0;limit<=98;limit++ {
+   rv:=[]int{100000,300000,300000,300000}
+   for j:=0;j<3;j++ {if mask&(1<<j)!=0{rv[j+1]=300001}}
+   s,f,d:=fixtureConvergence(context.Background(),t,fresh8Source(),rv,9,3,limit,0,nil)
+   r,e:=s.Wait()
+   wantReads,wantSlots,wantVisible,wantGens:=0,0,0,0
+   for _,p:=range []int{5,24,50,76}{if limit>=p{wantReads++}}
+   for _,p:=range []int{0,21,47,73}{if limit>=p{wantGens++}}
+   for i,p:=range []int{10,29,35,55,61,81,87,97}{if limit>=p{wantSlots++;if i==0||i==7||i%2==1||mask&(1<<((i-2)/2))!=0{wantVisible++}}}
+   if r.AcceptedSlots!=wantSlots||r.CommittedSlots!=wantSlots||r.Generations!=uint64(wantGens)||r.Steps!=min(limit,97)||r.VisibleEvents!=wantVisible||f.reads!=wantReads||(limit<97 && codeForRenewal(e)!="C1-R001")||(limit>=97&&e!=nil){t.Fatalf("mask=%d limit=%d reads=%d %+v expected %d %d %d %d, %v",mask,limit,f.reads,r,wantSlots,wantVisible,wantReads,wantGens,e)}
+   if wantSlots>0{auditConvergence(t,d,r)}
+   if err:=os.RemoveAll(d);err!=nil{t.Fatal(err)}
+  }
+ }
+ t.Log("CONVERGENCE_FULL_TRUTH_BUDGET_ORACLE 792")
+}
+// Both output consumer schedules are independent of producer accounting;
+// opposite branch choices have same logical retirement at capacity one.
+func TestCONVERGENCEPairedConsumerSchedules(t *testing.T){
+ for _,drain:=range []bool{false,true}{
+  var before ConvergenceReport
+  for idx,read:=range []int{300000,300001}{
+   s,_,d:=fixtureConvergence(context.Background(),t,fresh8Source(),[]int{100000,read,400000,400000},8,1,canonicalMaxSteps,0,nil)
+   if drain{for{if _,e:=s.Next(context.Background());e!=nil{break}}}
+   r,e:=s.Wait();if e!=nil{t.Fatal(e)}
+   auditConvergence(t,d,r)
+   if idx==0{before=r}else if !reflect.DeepEqual([]int{before.Steps,before.AcceptedSlots,before.Chunks},[]int{r.Steps,r.AcceptedSlots,r.Chunks}){t.Fatal("consumer dependence")}
+  }
+ }
+ t.Log("CONVERGENCE_PAIRED_CONSUMER_SCHEDULES_PASS")
+}
+func TestCONVERGENCEClaimLockDelay(t *testing.T){
+ ctx,stop:=context.WithCancel(context.Background());defer stop()
+ now:=time.Now();deadline:=now.Add(time.Second)
+ s:=&ConvergenceSession{ctx:ctx,buffer:newConvergenceBuffer(2),generation:1,completed:true}
+ s.buffer.reserve(convergenceSlot{RenewalEvent{1,"payload",now,&deadline},true})
+ s.mu.Lock()
+ done:=make(chan error,1)
+ go func(){_,e:=s.Next(context.Background());done<-e}()
+ stop();s.mu.Unlock()
+ if e:=<-done;e!=context.Canceled||s.cursor!=0{t.Fatalf("claim after cancellation %v",e)}
+ t.Log("CONVERGENCE_LOCKED_CANCEL_PASS")
+}
+func TestCONVERGENCEScheduledOptionalTransfer(t *testing.T){
+ for _,cap:=range []int{1,2,3}{
+  for fail:=3;fail<=6;fail++{
+   var same ConvergenceReport;var status string;reads:=0
+   for i,old:=range []int{300000,300001}{
+    s,f,d:=fixtureConvergence(context.Background(),t,fresh8Source(),[]int{100000,old,400000,300000},8,cap,canonicalMaxSteps,fail,nil)
+    r,e:=s.Wait();if r.AcceptedSlots!=r.CommittedSlots+r.TailSlots||r.TailSlots!=len(r.Tail){t.Fatal("tail accounting")}
+    for _,a:=range r.Tail{if !a.Visible&&a.Text!=""{t.Fatal("silent payload in untransferred audit")}}
+    if r.CommittedSlots>0{auditConvergence(t,d,r)}
+    if i==0{same,status,reads=r,codeForRenewal(e),f.reads}else if same.AcceptedSlots!=r.AcceptedSlots||same.CommittedSlots!=r.CommittedSlots||same.TailSlots!=r.TailSlots||same.Steps!=r.Steps||same.Generations!=r.Generations||status!=codeForRenewal(e)||reads!=f.reads{t.Fatalf("dependent transfer cap=%d failure=%d %+v %+v",cap,fail,same,r)}
+   }
+  }
+ }
+ t.Log("CONVERGENCE_OPTIONAL_SLOT_TRANSFER_PAIRS 12")
+}
