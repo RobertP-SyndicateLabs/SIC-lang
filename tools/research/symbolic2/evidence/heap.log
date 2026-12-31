@@ -1,0 +1,28 @@
+=== RUN   TestSymbolic2RetainedMemory
+    symbolic2_research_test.go:1070: HEAP,nested,decode,source,0,256,8945
+    symbolic2_research_test.go:1070: HEAP,nested,decode,source,1,256,8925
+    symbolic2_research_test.go:1070: HEAP,nested,decode,source,2,256,8925
+    symbolic2_research_test.go:1070: HEAP,nested,decode,packed,0,256,10389
+    symbolic2_research_test.go:1070: HEAP,nested,decode,packed,1,256,10389
+    symbolic2_research_test.go:1070: HEAP,nested,decode,packed,2,256,10389
+    symbolic2_research_test.go:1070: HEAP,nested,decode,delta,0,256,10397
+    symbolic2_research_test.go:1070: HEAP,nested,decode,delta,1,256,10397
+    symbolic2_research_test.go:1070: HEAP,nested,decode,delta,2,256,10397
+    symbolic2_research_test.go:1070: HEAP,nested,decode,dictionary,0,256,10397
+    symbolic2_research_test.go:1070: HEAP,nested,decode,dictionary,1,256,10397
+    symbolic2_research_test.go:1070: HEAP,nested,decode,dictionary,2,256,10397
+    symbolic2_research_test.go:1070: HEAP,nested,admit,source,0,256,19352
+    symbolic2_research_test.go:1070: HEAP,nested,admit,source,1,256,19350
+    symbolic2_research_test.go:1070: HEAP,nested,admit,source,2,256,19351
+    symbolic2_research_test.go:1070: HEAP,nested,admit,packed,0,256,19356
+    symbolic2_research_test.go:1070: HEAP,nested,admit,packed,1,256,19359
+    symbolic2_research_test.go:1070: HEAP,nested,admit,packed,2,256,19358
+    symbolic2_research_test.go:1070: HEAP,nested,admit,delta,0,256,19366
+    symbolic2_research_test.go:1070: HEAP,nested,admit,delta,1,256,19366
+    symbolic2_research_test.go:1070: HEAP,nested,admit,delta,2,256,19366
+    symbolic2_research_test.go:1070: HEAP,nested,admit,dictionary,0,256,19366
+    symbolic2_research_test.go:1070: HEAP,nested,admit,dictionary,1,256,19366
+    symbolic2_research_test.go:1070: HEAP,nested,admit,dictionary,2,256,19366
+--- PASS: TestSymbolic2RetainedMemory (1.79s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.801s

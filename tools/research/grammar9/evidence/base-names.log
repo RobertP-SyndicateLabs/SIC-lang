@@ -1,0 +1,5 @@
+=== RUN   TestGrammar9Names
+    grammar9_research_test.go:118: GRAMMAR9_NAMES 126
+--- PASS: TestGrammar9Names (0.01s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.029s

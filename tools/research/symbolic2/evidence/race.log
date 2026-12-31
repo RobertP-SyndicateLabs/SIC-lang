@@ -1,0 +1,14 @@
+=== RUN   TestSymbolic2Qualification
+    symbolic2_research_test.go:707: SYMBOLIC2_QUALIFICATION fixtures=64 roundtrips=192 full_fingerprints=6336 malformed_stale=3072 lossy_encode_refused=576
+--- PASS: TestSymbolic2Qualification (4.71s)
+=== RUN   TestSymbolic2TargetedRefusals
+    symbolic2_research_test.go:941: SYMBOLIC2_TARGETED_REFUSED packed 3
+    symbolic2_research_test.go:941: SYMBOLIC2_TARGETED_REFUSED delta 3
+    symbolic2_research_test.go:941: SYMBOLIC2_TARGETED_REFUSED dictionary 3
+--- PASS: TestSymbolic2TargetedRefusals (0.00s)
+=== RUN   TestSymbolic2CanonicalMetadataRefusals
+    symbolic2_research_test.go:1122: SYMBOLIC2_METADATA_REFUSALS delta 6
+    symbolic2_research_test.go:1122: SYMBOLIC2_METADATA_REFUSALS dictionary 7
+--- PASS: TestSymbolic2CanonicalMetadataRefusals (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	5.739s

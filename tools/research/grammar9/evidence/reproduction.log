@@ -1,0 +1,20 @@
+    grammar9_research_test.go:118: GRAMMAR9_NAMES 126
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.011s
+    combined_capability_research_test.go:54: COMBINED_CONTEXTUAL_CASES 1512
+    combined_capability_research_test.go:85: COMBINED_COMPOSITION_PASS one positive, seven domain negatives, eight protected precedence probes
+    grammar9_research_test.go:101: GRAMMAR9_PARITY pairs=39 prefixes=686
+    grammar9_research_test.go:118: GRAMMAR9_NAMES 126
+    grammar9_research_test.go:126: GRAMMAR9_MALFORMED 10 refused
+    grammar9_research_test.go:154: GRAMMAR9_PROTECTED 32 refusals
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.074s
+    combined_capability_research_test.go:54: COMBINED_CONTEXTUAL_CASES 1512
+    combined_capability_research_test.go:85: COMBINED_COMPOSITION_PASS one positive, seven domain negatives, eight protected precedence probes
+    grammar9_research_test.go:101: GRAMMAR9_PARITY pairs=39 prefixes=686
+    grammar9_research_test.go:118: GRAMMAR9_NAMES 126
+    grammar9_research_test.go:126: GRAMMAR9_MALFORMED 10 refused
+    grammar9_research_test.go:154: GRAMMAR9_PROTECTED 32 refusals
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.484s
+GRAMMAR9_REPRODUCTION_PASS

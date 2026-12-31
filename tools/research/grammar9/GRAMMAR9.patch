@@ -1,0 +1,272 @@
+diff --git a/canonical/expression.go b/canonical/expression.go
+index 3ace338..16ad7e2 100644
+--- a/canonical/expression.go
++++ b/canonical/expression.go
+@@ -327,10 +327,92 @@ func (p *structuralParser) collectionPrefixStart(name string, following expressi
+ 	return p.followingMatches(next, following) && p.operandCanStart(next+1)
+ }
+ 
++// grammar9 experimental literary operators use structural lookahead only.
++func (p *structuralParser) grammar9Delimited(name, delimiter string) bool {
++	if !p.contextualTextWord(0, name) || p.index+2 >= len(p.tokens) {
++		return false
++	}
++	n := p.index + 1
++	switch p.tokens[n].Kind {
++	case Identifier, Integer, Text:
++		n++
++	case LParen:
++		depth := 0
++		for ; n < len(p.tokens); n++ {
++			if p.tokens[n].Kind == LParen {
++				depth++
++			}
++			if depth == 1 && p.tokens[n].Kind == Comma {
++				return false
++			}
++			if p.tokens[n].Kind == RParen {
++				depth--
++				if depth == 0 {
++					n++
++					break
++				}
++			}
++		}
++	default:
++		return false
++	}
++	return n < len(p.tokens) && (p.tokens[n].Kind == Identifier || p.tokens[n].Kind == Keyword) && strings.EqualFold(p.tokens[n].Value, delimiter)
++}
++func (p *structuralParser) grammar9Word(name string) {
++	if !p.contextualTextWord(0, name) {
++		p.fail(ExpectedToken, "expected "+name)
++	}
++	p.take()
++}
++func (p *structuralParser) grammar9Literary(following expressionFollowing) *Expression {
++	for _, pair := range [][3]string{{"FIELD", "WITH", "FIELD"}, {"EXTEND", "WITH", "APPEND"}, {"SPLIT", "AT", "SPLIT"}, {"PACK", "AS", "PACK"}, {"UNPACK", "AS", "UNPACK"}} {
++		if !p.grammar9Delimited(pair[0], pair[1]) {
++			continue
++		}
++		start := p.take().Span.Start
++		first := p.primary()
++		p.grammar9Word(pair[1])
++		if pair[0] == "PACK" || pair[0] == "UNPACK" {
++			sign := "U"
++			if p.contextualTextWord(0, "SIGNED") {
++				sign = "I"
++				p.take()
++			} else {
++				p.grammar9Word("UNSIGNED")
++			}
++			width := p.expect(Integer).Value
++			p.grammar9Word("BIT")
++			endian := ""
++			switch width {
++			case "8":
++			case "16", "32", "64":
++				if p.contextualTextWord(0, "BIG") {
++					endian = "BE"
++					p.take()
++				} else {
++					p.grammar9Word("LITTLE")
++					endian = "LE"
++				}
++				p.grammar9Word("ENDIAN")
++			default:
++				p.fail(InvalidExpression, "expected width 8, 16, 32 or 64")
++			}
++			return &Expression{Kind: ByteOperationExpression, Operator: pair[2] + sign + width + endian, Right: first, Span: p.span(start)}
++		}
++		second := p.expressionFollowedBy(7, following)
++		return &Expression{Kind: NativeDataExpression, Operator: pair[2], Left: first, Right: second, Span: p.span(start)}
++	}
++	return nil
++}
++
+ func (p *structuralParser) prefix(
+ 	minimum int,
+ 	following expressionFollowing,
+ ) *Expression {
++	if trial := p.grammar9Literary(following); trial != nil {
++		return trial
++	}
++
+ 	if p.word("OMEN") {
+ 		start := p.take().Span.Start
+ 		name := p.expect(Text).Value
+@@ -433,6 +515,13 @@ func (p *structuralParser) prefix(
+ 		start := p.take().Span.Start
+ 		right := p.expression(7)
+ 		p.expectWord("AS")
++		if p.contextualTextWord(0, "DECIMAL") {
++			p.take()
++			p.expectWord("TO")
++			p.expectWord("YIELD")
++			p.grammar9Word("FRACTION")
++			return &Expression{Kind: NativeDataExpression, Operator: "DECIMAL", Right: right, Span: p.span(start)}
++		}
+ 		if !p.contextualTextWord(0, "JSON") {
+ 			p.fail(ExpectedToken, "expected JSON representation")
+ 		}
+diff --git a/compiler/grammar9_research_test.go b/compiler/grammar9_research_test.go
+new file mode 100644
+index 0000000..1ee9921
+--- /dev/null
++++ b/compiler/grammar9_research_test.go
+@@ -0,0 +1,155 @@
++package compiler
++
++import (
++	"bytes"
++	"context"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++	"strings"
++	"testing"
++)
++
++func grammar9Pairs() [][2]string {
++	pairs := [][2]string{
++		{`INSCRIBE (MERGE FIELD("a",1) WITH FIELD("b",2)) AS JSON`, `INSCRIBE (MERGE (FIELD "a" WITH 1) WITH (FIELD "b" WITH 2)) AS JSON`},
++		{`INSCRIBE FIELD("key",7) AS JSON`, `INSCRIBE (FIELD "key" WITH 7) AS JSON`},
++		{`INSCRIBE APPEND(SPLIT("a|b","|"), "c") AS JSON`, `INSCRIBE (EXTEND (SPLIT "a|b" AT "|") WITH "c") AS JSON`},
++		{`INSCRIBE SPLIT("a||b","|") AS JSON`, `INSCRIBE (SPLIT "a||b" AT "|") AS JSON`},
++		{`TEXT(DECIMAL("-12.50"))`, `TEXT(MANIFEST "-12.50" AS DECIMAL TO YIELD FRACTION)`},
++		{`TEXT(DECIMAL("bad"))`, `TEXT(MANIFEST "bad" AS DECIMAL TO YIELD FRACTION)`},
++		{`HEXTEXT(PACKU16BE(INTEGER(DECIMAL("258.00"))))`, `HEXTEXT(PACK (INTEGER(MANIFEST "258.00" AS DECIMAL TO YIELD FRACTION)) AS UNSIGNED 16 BIT BIG ENDIAN)`},
++		{`HEXTEXT(PACKU8(256))`, `HEXTEXT(PACK 256 AS UNSIGNED 8 BIT)`},
++		{`TEXT(UNPACKI32LE(TAKEBYTES(DROPBYTES(OCTETS("4d31002afeffffff"),4),4)))`, `TEXT(UNPACK (TAKEBYTES(DROPBYTES(OCTETS("4d31002afeffffff"),4),4)) AS SIGNED 32 BIT LITTLE ENDIAN)`},
++		{`HEXTEXT(PACKU16BE(1 + 257))`, `HEXTEXT(PACK (1 + 257) AS UNSIGNED 16 BIT BIG ENDIAN)`},
++		{`TEXT(FRACTION UNPACKU8(OCTETS("08")) OVER 2)`, `TEXT(FRACTION (UNPACK (OCTETS("08")) AS UNSIGNED 8 BIT) OVER 2)`},
++	}
++	for _, sig := range []string{"I", "U"} {
++		sign := "SIGNED"
++		if sig == "U" {
++			sign = "UNSIGNED"
++		}
++		for _, w := range []string{"8", "16", "32", "64"} {
++			for _, en := range []string{"BE", "LE"} {
++				suffix, phrase := en, " BIG ENDIAN"
++				if en == "LE" {
++					phrase = " LITTLE ENDIAN"
++				}
++				if w == "8" {
++					if en == "LE" {
++						continue
++					}
++					suffix, phrase = "", ""
++				}
++				packed := fmt.Sprintf("PACK%s%s%s(7)", sig, w, suffix)
++				literary := fmt.Sprintf("PACK 7 AS %s %s BIT%s", sign, w, phrase)
++				pairs = append(pairs, [2]string{"HEXTEXT(" + packed + ")", "HEXTEXT(" + literary + ")"}, [2]string{fmt.Sprintf("TEXT(UNPACK%s%s%s(%s))", sig, w, suffix, packed), fmt.Sprintf("TEXT(UNPACK (%s) AS %s %s BIT%s)", literary, sign, w, phrase)})
++			}
++		}
++	}
++	return pairs
++}
++func TestGrammar9Parity(t *testing.T) {
++	n := 0
++	for _, pair := range grammar9Pairs() {
++		xs := make([]*canonical.Expression, 2)
++		for i, expr := range pair {
++			m, e := canonical.Check(canonicalFixture("SAY: "+expr), "grammar9.sic")
++			if e != nil {
++				t.Fatalf("%s: %v", expr, e)
++			}
++			xs[i] = m.Works[0].Body[0].Expression
++		}
++		type result struct {
++			v, code      string
++			steps, polls int
++		}
++		run := func(x *canonical.Expression, cap, at int) result {
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			poll := &app3PollingContext{Context: ctx, cancel: cancel, at: at}
++			e := &canonicalExecutor{boundedSteps: true, stepAllowance: cap, lifetime: newExecutionLifetime(poll)}
++			o, f := q36Run(e, x, newCanonicalFrame(nil))
++			r := result{steps: e.steps, polls: poll.calls}
++			if f != nil {
++				r.code = f.Code
++			} else {
++				v, ve := o.value.render()
++				if ve != nil {
++					t.Fatal(ve)
++				}
++				r.v = v
++			}
++			return r
++		}
++		base := run(xs[0], 1000, 0)
++		if got := run(xs[1], 1000, 0); got != base {
++			t.Fatalf("%q: %+v %+v", pair, base, got)
++		}
++		for cap := 0; cap <= base.steps; cap++ {
++			if a, b := run(xs[0], cap, 0), run(xs[1], cap, 0); a != b {
++				t.Fatalf("budget %d %q: %+v %+v", cap, pair, a, b)
++			}
++			n++
++		}
++		for at := 1; at <= base.polls; at++ {
++			if a, b := run(xs[0], 1000, at), run(xs[1], 1000, at); a != b {
++				t.Fatalf("poll %d %q: %+v %+v", at, pair, a, b)
++			}
++			n++
++		}
++	}
++	t.Logf("GRAMMAR9_PARITY pairs=%d prefixes=%d", len(grammar9Pairs()), n)
++}
++func TestGrammar9Names(t *testing.T) {
++	names := []string{"field", "extend", "split", "pack", "unpack", "signed", "unsigned", "bit", "big", "little", "endian", "decimal", "manifest", "interpret"}
++	n := 0
++	for _, name := range names {
++		for _, s := range []string{name, strings.ToUpper(name), strings.ToUpper(name[:1]) + name[1:]} {
++			for _, gap := range []string{"\n", "\n\n", "\n \n"} {
++				src := canonicalTestHeader + "WORK P:\n SAY: 7\nCEASE WORK.\nWORK MAIN:\n SIGIL " + s + " BE 7\n SUMMON WORK P" + gap + " " + s + " BECOMES 8\n SAY: TEXT(FRACTION (" + s + ") OVER 2)\n SAY: " + s + "\nCEASE WORK.\n"
++				var out bytes.Buffer
++				if e := ExecuteCanonical(src, "legacy.sic", &out); e != nil || out.String() != "7\n4/1\n8\n" {
++					t.Fatalf("%s: %q %v", s, out.String(), e)
++				}
++				n++
++			}
++		}
++	}
++	t.Logf("GRAMMAR9_NAMES %d", n)
++}
++func TestGrammar9Malformed(t *testing.T) {
++	for _, s := range []string{`FIELD "key" WITH`, `EXTEND (SPLIT("a","|")) WITH`, `SPLIT "a" FROM "|"`, `PACK 1 AS SIGNED 7 BIT`, `PACK 1 AS SIGNED 16 BIT`, `PACK 1 AS SIGNED 8 BIT BIG ENDIAN`, `PACK 1 AS 8 BIT`, `PACK (1 + 2) AS UNSIGNED 16 BIT BIG`, `MANIFEST "1" AS DECIMAL TO YIELD INTEGER`, `UNPACK (OCTETS("01")) AS UNSIGNED 8`} {
++		if _, e := canonical.Check(canonicalFixture("SIGIL result BE "+s), "bad.sic"); e == nil {
++			t.Fatal("accepted", s)
++		}
++	}
++	t.Log("GRAMMAR9_MALFORMED 10 refused")
++}
++func TestGrammar9Protected(t *testing.T) {
++	pairs := [][2]string{
++		{`TEXT(DECIMAL(secret))`, `TEXT(MANIFEST secret AS DECIMAL TO YIELD FRACTION)`},
++		{`FIELD(secret,1/0)`, `FIELD secret WITH (1/0)`},
++		{`FIELD("k",secret)`, `FIELD "k" WITH secret`},
++		{`APPEND(SPLIT("a","|"),secret)`, `EXTEND (SPLIT "a" AT "|") WITH secret`},
++		{`SPLIT(secret,"|")`, `SPLIT secret AT "|"`},
++		{`SPLIT("a",secret)`, `SPLIT "a" AT secret`},
++		{`PACKU8(INTEGER(DECIMAL(secret)))`, `PACK (INTEGER(MANIFEST secret AS DECIMAL TO YIELD FRACTION)) AS UNSIGNED 8 BIT`},
++		{`UNPACKU8(OCTETS(secret))`, `UNPACK (OCTETS(secret)) AS UNSIGNED 8 BIT`},
++	}
++	n := 0
++	for _, p := range pairs {
++		for _, v := range []string{"12", "bad"} {
++			for _, x := range p {
++				src := canonicalFixture(fmt.Sprintf("INVISIBLE SIGIL secret BE %q\nSIGIL result BE %s\nSAY: 1", v, x))
++				var out bytes.Buffer
++				e := ExecuteCanonical(src, "protected.sic", &out)
++				rt, ok := e.(*CanonicalRuntimeError)
++				if !ok || rt.Code != "C1-R021" || out.Len() != 0 {
++					t.Fatalf("%s: %v %q", x, e, out.String())
++				}
++				n++
++			}
++		}
++	}
++	t.Logf("GRAMMAR9_PROTECTED %d refusals", n)
++}
