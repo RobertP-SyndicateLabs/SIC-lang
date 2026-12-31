@@ -1,0 +1,6 @@
+=== RUN   TestLIVE1SupplementalWakeup
+    live_wakeup_overlay_test.go:37: committed event did not wake waiting consumer
+--- FAIL: TestLIVE1SupplementalWakeup (2.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.027s
+FAIL

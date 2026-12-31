@@ -1,0 +1,6 @@
+--- FAIL: TestRenewalJournalFinalBoundary (0.31s)
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=129 mode=cancel accepted=128 committed=128 tail=0
+    renewal_journal_test.go:281: expire <nil> {RenewalReport:{Kind:historical-simulated-journal Steps:3919 Generations:151 Events:[]} AcceptedEvents:302 CommittedEvents:302 Chunks:3 HeadSHA256:b9f60aa080cbdf6f6a327d996ebe34a98f3375ea105d830a388d4de19033bc8a EventLimit:4096 ChunkEvents:128 JournalStatus:committed}
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.324s
+FAIL

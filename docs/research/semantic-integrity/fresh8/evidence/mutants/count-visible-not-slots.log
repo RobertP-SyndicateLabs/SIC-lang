@@ -1,0 +1,6 @@
+=== RUN   TestFRESH8LifetimeCapacityAndProvider
+    renewal_one_sided_test.go:160: capacity 300000 <nil> reads=601 hooks=1202 events=602
+--- FAIL: TestFRESH8LifetimeCapacityAndProvider (1.22s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.233s
+FAIL

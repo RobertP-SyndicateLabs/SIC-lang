@@ -1,0 +1,14 @@
+=== RUN   TestFRESH8Budget
+    renewal_one_sided_test.go:80: FRESH8_BUDGET 792 exact independently derived truth/cutoff combinations
+--- PASS: TestFRESH8Budget (0.08s)
+=== RUN   TestFRESH8EarlierChoiceDoesNotSteer
+    renewal_one_sided_test.go:115: FRESH8_PAIRS 975
+--- PASS: TestFRESH8EarlierChoiceDoesNotSteer (0.17s)
+=== RUN   TestFRESH8LifetimeCapacityAndProvider
+    renewal_one_sided_test.go:179: FRESH8_ACTION_CAPACITY_PROVIDER_PASS exact capacity steps=13321
+--- PASS: TestFRESH8LifetimeCapacityAndProvider (1.23s)
+=== RUN   TestFRESH8MultipleActionsAndMixedSites
+    renewal_one_sided_test.go:207: FRESH8_MIXED_AND_NEGATIVES_PASS steps=187
+--- PASS: TestFRESH8MultipleActionsAndMixedSites (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.488s

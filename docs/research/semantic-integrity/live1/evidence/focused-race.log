@@ -1,0 +1,50 @@
+=== RUN   TestLIVE1ExactHistoricalBudget
+    renewal_live_test.go:80: LIVE1_BUDGET_PARITY 98 cutoffs, original canonical accounting and history; retired payloads suppressed
+--- PASS: TestLIVE1ExactHistoricalBudget (0.41s)
+=== RUN   TestLIVE1BeforeCompletionAndRetirement
+    renewal_live_test.go:139: LIVE1_CLAIM_BEFORE_COMPLETION and scope retirement, no replay
+--- PASS: TestLIVE1BeforeCompletionAndRetirement (0.00s)
+=== RUN   TestLIVE1LockDelayExpiresAndCancel
+=== RUN   TestLIVE1LockDelayExpiresAndCancel/expire
+    renewal_live_test.go:188: LIVE1_LOCK_DELAY mode=expire code=C1-R020 accepted=1 reads=1
+=== RUN   TestLIVE1LockDelayExpiresAndCancel/cancel
+    renewal_live_test.go:188: LIVE1_LOCK_DELAY mode=cancel code=C1-R018 accepted=1 reads=1
+--- PASS: TestLIVE1LockDelayExpiresAndCancel (0.32s)
+    --- PASS: TestLIVE1LockDelayExpiresAndCancel/expire (0.32s)
+    --- PASS: TestLIVE1LockDelayExpiresAndCancel/cancel (0.00s)
+=== RUN   TestLIVE1ConsumerClockLifetimeAndCopy
+    renewal_live_test.go:234: LIVE1_CLAIM_PREDICATES retired, expired, future, empty, independent, context checks, metadata copy
+--- PASS: TestLIVE1ConsumerClockLifetimeAndCopy (0.00s)
+=== RUN   TestLIVE1ProviderRefusalAndNoConsumer
+    renewal_live_test.go:271: LIVE1_NO_CONSUMER completion/refusal independent of reader, preserved 1024 cap and accepted history
+--- PASS: TestLIVE1ProviderRefusalAndNoConsumer (0.09s)
+=== RUN   TestLIVE1ConcurrentClaims
+    renewal_live_test.go:317: LIVE1_CONCURRENT_CLAIMS 32 readers, 142 exactly-once claim sequences
+--- PASS: TestLIVE1ConcurrentClaims (0.02s)
+=== RUN   TestLIVE1RetiredReadingPairs
+    renewal_live_test.go:348: LIVE1_RETIRED_PAIRED_CLAIMS 75 changed-old pairs, identical delivered text/status/sequence after retirement
+--- PASS: TestLIVE1RetiredReadingPairs (0.22s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.096s
+=== RUN   TestLIVE1TelemetryNoRetry
+=== RUN   TestLIVE1TelemetryNoRetry/partial-error
+    renewal_live_test.go:69: LIVE1_WRITER_FAILURE mode=partial-error writes=1 exposed=96 cancellation requested no retry
+=== RUN   TestLIVE1TelemetryNoRetry/short-nil
+    renewal_live_test.go:69: LIVE1_WRITER_FAILURE mode=short-nil writes=1 exposed=96 cancellation requested no retry
+=== RUN   TestLIVE1TelemetryNoRetry/zero-error
+    renewal_live_test.go:69: LIVE1_WRITER_FAILURE mode=zero-error writes=1 exposed=0 cancellation requested no retry
+=== RUN   TestLIVE1TelemetryNoRetry/full-error
+    renewal_live_test.go:69: LIVE1_WRITER_FAILURE mode=full-error writes=1 exposed=193 cancellation requested no retry
+--- PASS: TestLIVE1TelemetryNoRetry (0.00s)
+    --- PASS: TestLIVE1TelemetryNoRetry/partial-error (0.00s)
+    --- PASS: TestLIVE1TelemetryNoRetry/short-nil (0.00s)
+    --- PASS: TestLIVE1TelemetryNoRetry/zero-error (0.00s)
+    --- PASS: TestLIVE1TelemetryNoRetry/full-error (0.00s)
+=== RUN   TestLIVE1ArbitraryWriterCounterexample
+    renewal_live_test.go:178: LIVE1_BLOCKED_WRITER: accepted historical receipt physically written after expiry; engine completed independently; no actual-sink freshness guarantee
+--- PASS: TestLIVE1ArbitraryWriterCounterexample (6.01s)
+=== RUN   TestLIVE1CancelWhileWriterBlocked
+    renewal_live_test.go:233: LIVE1_BLOCKED_CANCEL engine canceled, one historical event retained, no second write, physical write still uninterruptible until release
+--- PASS: TestLIVE1CancelWhileWriterBlocked (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	7.069s

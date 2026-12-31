@@ -1,0 +1,5 @@
+--- FAIL: TestRenewalJournalAdmissionOwnership (0.00s)
+    renewal_journal_test.go:332: admission <nil> {RenewalReport:{Kind:historical-simulated-journal Steps:97 Generations:4 Events:[]} AcceptedEvents:8 CommittedEvents:8 Chunks:1 HeadSHA256:745c1920da623edc1acfbb76292da1e08f00bc0672417e17a0e3748fe299b9c9 EventLimit:4096 ChunkEvents:128 JournalStatus:committed}
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.007s
+FAIL

@@ -1,0 +1,8 @@
+=== RUN   TestLIVE1TelemetryNoRetry
+=== RUN   TestLIVE1TelemetryNoRetry/partial-error
+    renewal_live_test.go:67: status1 writes2 next1 wait1 canceled context canceled "[SIC] historical telemetry write: failed after prefix\n"
+--- FAIL: TestLIVE1TelemetryNoRetry (0.00s)
+    --- FAIL: TestLIVE1TelemetryNoRetry/partial-error (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.012s
+FAIL

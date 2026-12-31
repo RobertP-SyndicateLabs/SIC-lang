@@ -1,0 +1,1375 @@
+diff --git a/cli/main.go b/cli/main.go
+index df61d82..accd64c 100644
+--- a/cli/main.go
++++ b/cli/main.go
+@@ -54,6 +54,8 @@ func main() {
+ 		os.Exit(runicNestedCLI(args, os.Stdout, os.Stderr))
+ 	case "runic":
+ 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
++	case "renewal-live-research":
++		os.Exit(renewalLiveCLI(args, os.Stdout, os.Stderr))
+ 	case "renewal-preview":
+ 		os.Exit(renewalPreviewCLI(args, os.Stdout, os.Stderr))
+ 	case "stream":
+diff --git a/cli/renewal_live.go b/cli/renewal_live.go
+new file mode 100644
+index 0000000..a69ad7b
+--- /dev/null
++++ b/cli/renewal_live.go
+@@ -0,0 +1,112 @@
++package main
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"io"
++	"os"
++	"os/signal"
++	"syscall"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
++)
++
++// renewalLiveCLI exposes historical telemetry during execution. stdout is
++// deliberately not an action sink. An arbitrary writer may block, fail or
++// partially write; even valid bytes cannot attest actual receiver freshness.
++func renewalLiveCLI(args []string, stdout, stderr io.Writer) int {
++	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
++		fmt.Fprintln(stdout, "usage: sic renewal-live-research <manuscript.sic> (historical telemetry only, not live action authority)")
++		return 0
++	}
++	if len(args) != 1 {
++		fmt.Fprintln(stderr, "usage: sic renewal-live-research <manuscript.sic>")
++		return 1
++	}
++	f, err := streamRegular(args[0])
++	if err != nil {
++		fmt.Fprintln(stderr, "[SIC] renewal live research:", err)
++		return 1
++	}
++	defer f.Close()
++	data, err := io.ReadAll(io.LimitReader(f, compiler.StreamMaxSourceBytes+1))
++	if err != nil || len(data) > compiler.StreamMaxSourceBytes {
++		fmt.Fprintln(stderr, "[SIC] renewal live research: invalid manuscript size/read")
++		return 1
++	}
++	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
++	defer stop()
++	session := compiler.StartRenewalLive(ctx, string(data), args[0])
++	return writeRenewalTelemetry(ctx, stop, session, stdout, stderr)
++}
++
++type renewalLiveReader interface {
++	Next(context.Context) (compiler.RenewalLiveReceipt, error)
++	Wait() (compiler.RenewalReport, error)
++}
++
++func writeTelemetryFrame(stdout io.Writer, value any) error {
++	// Encode privately, then exactly one write. Never retry partial writes:
++	// a retry may duplicate already exposed bytes or revive old telemetry.
++	data, err := json.Marshal(value)
++	if err != nil {
++		return err
++	}
++	data = append(data, '\n')
++	n, err := stdout.Write(data)
++	if err != nil {
++		return err
++	}
++	if n != len(data) {
++		return io.ErrShortWrite
++	}
++	return nil
++}
++
++func writeRenewalTelemetry(ctx context.Context, stop context.CancelFunc, session renewalLiveReader, stdout, stderr io.Writer) int {
++	for {
++		receipt, err := session.Next(ctx)
++		if err == io.EOF {
++			break
++		}
++		if err != nil {
++			stop()
++			_, _ = session.Wait()
++			fmt.Fprintln(stderr, "[SIC] telemetry claim:", err)
++			return runExitStatus(err)
++		}
++		if err = ctx.Err(); err != nil {
++			stop()
++			_, _ = session.Wait()
++			return runExitStatus(err)
++		}
++		if err = writeTelemetryFrame(stdout, receipt); err != nil {
++			stop()
++			_, _ = session.Wait()
++			fmt.Fprintln(stderr, "[SIC] historical telemetry write:", err)
++			return 1
++		}
++	}
++	report, err := session.Wait()
++	status := "completed"
++	if err != nil {
++		status = "refused"
++	}
++	summary := struct {
++		Kind           string `json:"kind"`
++		Status         string `json:"status"`
++		AcceptedEvents int    `json:"accepted_events"`
++		Generations    uint64 `json:"generations"`
++		Steps          int    `json:"steps"`
++	}{"historical-telemetry-summary", status, len(report.Events), report.Generations, report.Steps}
++	if werr := writeTelemetryFrame(stdout, summary); werr != nil {
++		fmt.Fprintln(stderr, "[SIC] historical telemetry summary write:", werr)
++		return 1
++	}
++	if err != nil {
++		fmt.Fprintln(stderr, "[SIC] renewal live research:", err)
++		return runExitStatus(err)
++	}
++	return 0
++}
+diff --git a/cli/renewal_live_test.go b/cli/renewal_live_test.go
+new file mode 100644
+index 0000000..c7bd0df
+--- /dev/null
++++ b/cli/renewal_live_test.go
+@@ -0,0 +1,234 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
++)
++
++type liveFakeReader struct{ next, wait int }
++
++func (f *liveFakeReader) Next(context.Context) (compiler.RenewalLiveReceipt, error) {
++	f.next++
++	if f.next > 1 {
++		return compiler.RenewalLiveReceipt{}, io.EOF
++	}
++	s := "a sample"
++	return compiler.RenewalLiveReceipt{Kind: "historical-simulated-telemetry", Sequence: 1, Generation: 1, Claim: "independent", Text: &s}, nil
++}
++func (f *liveFakeReader) Wait() (compiler.RenewalReport, error) {
++	f.wait++
++	return compiler.RenewalReport{Events: []compiler.RenewalEvent{{Text: "accepted"}}, Generations: 1, Steps: 3}, nil
++}
++
++type liveBadWriter struct {
++	mode    string
++	calls   int
++	exposed int
++}
++
++func (w *liveBadWriter) Write(p []byte) (int, error) {
++	w.calls++
++	switch w.mode {
++	case "partial-error":
++		w.exposed += len(p) / 2
++		return len(p) / 2, errors.New("failed after prefix")
++	case "short-nil":
++		w.exposed += len(p) / 2
++		return len(p) / 2, nil
++	case "zero-error":
++		return 0, errors.New("failed")
++	case "full-error":
++		w.exposed += len(p)
++		return len(p), errors.New("failed after all")
++	default:
++		panic("bad test mode")
++	}
++}
++
++func TestLIVE1TelemetryNoRetry(t *testing.T) {
++	for _, mode := range []string{"partial-error", "short-nil", "zero-error", "full-error"} {
++		t.Run(mode, func(t *testing.T) {
++			w := &liveBadWriter{mode: mode}
++			f := &liveFakeReader{}
++			var stderr bytes.Buffer
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			status := writeRenewalTelemetry(ctx, cancel, f, w, &stderr)
++			if status != 1 || w.calls != 1 || f.next != 1 || f.wait != 1 || ctx.Err() == nil || !strings.Contains(stderr.String(), "historical telemetry write") {
++				t.Fatalf("status%d writes%d next%d wait%d canceled %v %q", status, w.calls, f.next, f.wait, ctx.Err(), stderr.String())
++			}
++			t.Logf("LIVE1_WRITER_FAILURE mode=%s writes=1 exposed=%d cancellation requested no retry", mode, w.exposed)
++		})
++	}
++}
++
++const liveCLISource = `LANGUAGE "SIC 1.0".
++GRAMMAR CANONICAL.
++SCROLL LiveQualification.
++MODE CHANT.
++PROFILE CIVIL.
++WORK Show:
++ SIGIL current BE OBSERVE "memory.available"
++ SAY: current
++CEASE WORK.
++WORK MAIN:
++ SIGIL first BE OBSERVE "memory.available"
++ SAY: first
++ AWAIT 6 SECONDS
++ SUMMON WORK Show RENEWING OBSERVATIONS
++ SAY: "DONE"
++CEASE WORK.
++`
++
++type liveBlockedWriter struct {
++	entered chan []byte
++	release chan struct{}
++	n       int
++	buffer  bytes.Buffer
++}
++
++func (w *liveBlockedWriter) Write(p []byte) (int, error) {
++	w.n++
++	if w.n == 1 {
++		w.entered <- append([]byte(nil), p...)
++		<-w.release
++	}
++	return w.buffer.Write(p)
++}
++func TestLIVE1ArbitraryWriterCounterexample(t *testing.T) {
++	if testing.Short() {
++		t.Skip("real six-second renewal wait")
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	s := compiler.StartRenewalLive(ctx, liveCLISource, "live-counterexample.sic")
++	w := &liveBlockedWriter{entered: make(chan []byte, 1), release: make(chan struct{})}
++	defer func() {
++		select {
++		case <-w.release:
++		default:
++			close(w.release)
++		}
++	}()
++	var stderr bytes.Buffer
++	finished := make(chan int, 1)
++	go func() { finished <- writeRenewalTelemetry(ctx, cancel, s, w, &stderr) }()
++	var frame []byte
++	select {
++	case frame = <-w.entered:
++	case <-time.After(15 * time.Second):
++		t.Fatal("writer never called")
++	}
++	var receipt compiler.RenewalLiveReceipt
++	if e := json.Unmarshal(frame, &receipt); e != nil {
++		t.Fatal(e)
++	}
++	if receipt.Claim != "fresh-at-owned-claim" || receipt.Text == nil || receipt.Deadline == nil || receipt.Claimed.After(*receipt.Deadline) {
++		t.Fatal(receipt)
++	}
++	// The executor finishes despite a blocked writer; no worker/queue leak in
++	// the engine. Receipt delayed beyond its deadline proves stdout isn't a
++	// transactional sink. The command cannot retract a blocked physical write.
++	done := make(chan error, 1)
++	go func() {
++		report, err := s.Wait()
++		if err != nil || len(report.Events) != 3 || report.Generations != 2 {
++			done <- fmt.Errorf("%+v %v", report, err)
++			return
++		}
++		done <- nil
++	}()
++	select {
++	case e := <-done:
++		if e != nil {
++			t.Fatal(e)
++		}
++	case <-time.After(15 * time.Second):
++		t.Fatal("producer blocked by consumer")
++	}
++	if !time.Now().After(*receipt.Deadline) {
++		t.Fatal("counterexample did not cross deadline")
++	}
++	select {
++	case <-finished:
++		t.Fatal("writer unexpectedly finished before release")
++	default:
++	}
++	close(w.release)
++	select {
++	case status := <-finished:
++		if status != 0 {
++			t.Fatal(status, stderr.String())
++		}
++	case <-time.After(10 * time.Second):
++		t.Fatal("writer failed to resume")
++	}
++	if !bytes.HasPrefix(w.buffer.Bytes(), frame) || !strings.Contains(w.buffer.String(), "historical-simulated-telemetry") {
++		t.Fatal(w.buffer.String())
++	}
++	t.Log("LIVE1_BLOCKED_WRITER: accepted historical receipt physically written after expiry; engine completed independently; no actual-sink freshness guarantee")
++}
++
++func TestLIVE1CancelWhileWriterBlocked(t *testing.T) {
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	s := compiler.StartRenewalLive(ctx, liveCLISource, "live-cancel.sic")
++	w := &liveBlockedWriter{entered: make(chan []byte, 1), release: make(chan struct{})}
++	defer func() {
++		select {
++		case <-w.release:
++		default:
++			close(w.release)
++		}
++	}()
++	var stderr bytes.Buffer
++	finished := make(chan int, 1)
++	go func() { finished <- writeRenewalTelemetry(ctx, cancel, s, w, &stderr) }()
++	select {
++	case <-w.entered:
++	case <-time.After(10 * time.Second):
++		t.Fatal("writer never called")
++	}
++	cancel()
++	done := make(chan error, 1)
++	go func() {
++		r, e := s.Wait()
++		if !errors.Is(e, context.Canceled) || len(r.Events) != 1 || r.Generations != 1 {
++			done <- fmt.Errorf("%+v %v", r, e)
++			return
++		}
++		done <- nil
++	}()
++	select {
++	case e := <-done:
++		if e != nil {
++			t.Fatal(e)
++		}
++	case <-time.After(10 * time.Second):
++		t.Fatal("cancel did not stop engine")
++	}
++	select {
++	case <-finished:
++		t.Fatal("arbitrary writer unexpectedly interruptible")
++	default:
++	}
++	close(w.release)
++	select {
++	case status := <-finished:
++		if status != 130 || w.n != 1 {
++			t.Fatal(status, w.n, stderr.String())
++		}
++	case <-time.After(10 * time.Second):
++		t.Fatal("cancelled writer did not return")
++	}
++	t.Log("LIVE1_BLOCKED_CANCEL engine canceled, one historical event retained, no second write, physical write still uninterruptible until release")
++}
+diff --git a/compiler/renewal_live.go b/compiler/renewal_live.go
+new file mode 100644
+index 0000000..feb6608
+--- /dev/null
++++ b/compiler/renewal_live.go
+@@ -0,0 +1,160 @@
++package compiler
++
++import (
++	"context"
++	"io"
++	"os"
++	"sync"
++	"time"
++)
++
++// RenewalLiveReceipt describes an owned telemetry claim, never a permission
++// to act. Claim is an observation of the boundary at Claimed, not a promise
++// about caller processing, transport, or actual external receipt. Retired or
++// expired events disclose no payload through this lane; the historical report
++// remains separately available. The sequence is one-based and never reused.
++type RenewalLiveReceipt struct {
++	Kind       string     `json:"kind"`
++	Sequence   int        `json:"sequence"`
++	Generation uint64     `json:"generation"`
++	Claim      string     `json:"claim"`
++	Text       *string    `json:"text,omitempty"`
++	Accepted   time.Time  `json:"accepted"`
++	Claimed    time.Time  `json:"claimed"`
++	Deadline   *time.Time `json:"deadline"`
++}
++
++// RenewalLiveSession owns the same bounded accepted ledger as the historical
++// execution. The private mutex orders publication, scope retirement, claims,
++// and completion. Consumers never execute under this lock or enqueue writes.
++// The session is not copyable; construct it with StartRenewalLive.
++type RenewalLiveSession struct {
++	mu         sync.Mutex
++	ctx        context.Context
++	changed    chan struct{}
++	done       chan struct{}
++	events     []RenewalEvent
++	generation uint64
++	cursor     int
++	completed  bool
++	report     RenewalReport
++	err        error
++}
++
++// StartRenewalLive is explicit experimental authority for memory observation,
++// as renewal-preview is. No external callback or writer is given to the
++// executor. The returned session reports live historical telemetry only.
++func StartRenewalLive(ctx context.Context, source, name string) *RenewalLiveSession {
++	return startRenewalLive(ctx, source, name, observationAuthorization{provider: observationProvider{filesystem: os.DirFS("/")}, provenance: "MEASURED", maximumAge: observationMaximumAge}, canonicalMaxSteps, nil)
++}
++
++func startRenewalLive(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) *RenewalLiveSession {
++	if ctx == nil {
++		ctx = context.Background()
++	}
++	s := &RenewalLiveSession{ctx: ctx, changed: make(chan struct{}), done: make(chan struct{})}
++	go func() {
++		report, err := executeRenewalPreviewWithLive(ctx, source, name, auth, limit, hook, s)
++		s.mu.Lock()
++		s.report, s.err, s.completed = report, err, true
++		close(s.done)
++		s.notifyLocked()
++		s.mu.Unlock()
++	}()
++	return s
++}
++
++func (s *RenewalLiveSession) notifyLocked() {
++	close(s.changed)
++	s.changed = make(chan struct{})
++}
++
++func cloneRenewalTime(p *time.Time) *time.Time {
++	if p == nil {
++		return nil
++	}
++	t := *p
++	return &t
++}
++
++// Next claims at most one record once, in ledger order. A waiting consumer's
++// own cancellation stops its wait, not execution. The session's original
++// lifetime cancellation stops claims, even when records remain in history.
++// After acquiring the lock, validate retirement/deadline/cancellation before
++// advancing a cursor. No write, callback, or user-defined lock follows that
++// boundary. On EOF, use Wait for the completed report and execution status.
++func (s *RenewalLiveSession) Next(ctx context.Context) (RenewalLiveReceipt, error) {
++	if ctx == nil {
++		ctx = context.Background()
++	}
++	for {
++		s.mu.Lock()
++		if err := s.ctx.Err(); err != nil {
++			s.mu.Unlock()
++			return RenewalLiveReceipt{}, err
++		}
++		if err := ctx.Err(); err != nil {
++			s.mu.Unlock()
++			return RenewalLiveReceipt{}, err
++		}
++		if s.cursor < len(s.events) {
++			a := s.events[s.cursor]
++			receipt := RenewalLiveReceipt{Kind: "historical-simulated-telemetry", Sequence: s.cursor + 1, Generation: a.Generation, Accepted: a.Accepted, Deadline: cloneRenewalTime(a.Deadline)}
++			now := time.Now()
++			receipt.Claimed = now
++			switch {
++			case a.Deadline == nil:
++				receipt.Claim = "independent"
++			case a.Generation != s.generation:
++				receipt.Claim = "retired"
++			case now.Before(a.Accepted) || now.After(*a.Deadline):
++				receipt.Claim = "expired"
++			default:
++				receipt.Claim = "fresh-at-owned-claim"
++			}
++			if receipt.Claim == "independent" || receipt.Claim == "fresh-at-owned-claim" {
++				t := a.Text
++				receipt.Text = &t
++			}
++			// Last cancellation check before advancing the cursor. A later
++			// cancellation cannot revoke a previously claimed historic event.
++			if err := s.ctx.Err(); err != nil {
++				s.mu.Unlock()
++				return RenewalLiveReceipt{}, err
++			}
++			if err := ctx.Err(); err != nil {
++				s.mu.Unlock()
++				return RenewalLiveReceipt{}, err
++			}
++			s.cursor++
++			s.mu.Unlock()
++			return receipt, nil
++		}
++		if s.completed {
++			s.mu.Unlock()
++			return RenewalLiveReceipt{}, io.EOF
++		}
++		changed := s.changed
++		s.mu.Unlock()
++		select {
++		case <-changed:
++		case <-s.ctx.Done():
++		case <-ctx.Done():
++		}
++	}
++}
++
++// Wait returns the stable historical report even on provider, budget, or
++// cancellation failure. Copies of event metadata prevent caller mutation
++// from modifying the internal ledger, later claims, or another Wait result.
++func (s *RenewalLiveSession) Wait() (RenewalReport, error) {
++	<-s.done
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	r := s.report
++	r.Events = append(make([]RenewalEvent, 0, len(r.Events)), r.Events...)
++	for j := range r.Events {
++		r.Events[j].Deadline = cloneRenewalTime(r.Events[j].Deadline)
++	}
++	return r, s.err
++}
+diff --git a/compiler/renewal_live_test.go b/compiler/renewal_live_test.go
+new file mode 100644
+index 0000000..bd70cee
+--- /dev/null
++++ b/compiler/renewal_live_test.go
+@@ -0,0 +1,349 @@
++package compiler
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"reflect"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++func liveFixture(ctx context.Context, source string, readings []int, age time.Duration, limit int, hook func(uint64)) (*RenewalLiveSession, *renewalFixtureFS) {
++	f := &renewalFixtureFS{readings: readings}
++	return startRenewalLive(ctx, source, "live-research.sic", observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: age}, limit, hook), f
++}
++
++func testGate(t *testing.T, ch <-chan struct{}) {
++	t.Helper()
++	select {
++	case <-ch:
++	case <-time.After(10 * time.Second):
++		t.Fatal("gate timeout")
++	}
++}
++
++func takeReceipt(t *testing.T, s *RenewalLiveSession) RenewalLiveReceipt {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	r, err := s.Next(ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return r
++}
++
++func TestLIVE1ExactHistoricalBudget(t *testing.T) {
++	source := canonicalTestHeader + renewalMonitorBody
++	for lim := 0; lim <= 97; lim++ {
++		readings := []int{100000, 900000, 100000, 800000}
++		old, of, oe := renewalFixture(context.Background(), source, readings, 5*time.Second, lim, nil)
++		s, f := liveFixture(context.Background(), source, readings, 5*time.Second, lim, nil)
++		r, e := s.Wait()
++		if r.Kind != old.Kind || r.Steps != old.Steps || r.Generations != old.Generations || len(r.Events) != len(old.Events) || f.reads != of.reads || codeForRenewal(e) != codeForRenewal(oe) {
++			t.Fatalf("budget %d differs", lim)
++		}
++		for j, ev := range r.Events {
++			want := old.Events[j]
++			if ev.Text != want.Text || ev.Generation != want.Generation || (ev.Deadline == nil) != (want.Deadline == nil) {
++				t.Fatalf("history %d/%d differs", lim, j)
++			}
++			if ev.Deadline != nil && ev.Accepted.After(*ev.Deadline) {
++				t.Fatal("late acceptance")
++			}
++			claim := takeReceipt(t, s)
++			if claim.Sequence != j+1 || claim.Generation != ev.Generation || !claim.Accepted.Equal(ev.Accepted) || claim.Kind != "historical-simulated-telemetry" || claim.Claimed.Before(ev.Accepted) {
++				t.Fatalf("claim identity: %+v", claim)
++			}
++			if ev.Deadline == nil {
++				if claim.Claim != "independent" || claim.Text == nil || *claim.Text != ev.Text {
++					t.Fatalf("independent %+v", claim)
++				}
++			} else if ev.Generation != r.Generations {
++				if claim.Claim != "retired" || claim.Text != nil {
++					t.Fatalf("retired %+v", claim)
++				}
++			} else {
++				if claim.Claim != "fresh-at-owned-claim" || claim.Text == nil || *claim.Text != ev.Text || claim.Claimed.After(*claim.Deadline) {
++					t.Fatalf("fresh %+v", claim)
++				}
++			}
++		}
++		if _, err := s.Next(context.Background()); err != io.EOF {
++			t.Fatal("repeat/nonterminal claim", err)
++		}
++	}
++	t.Log("LIVE1_BUDGET_PARITY 98 cutoffs, original canonical accounting and history; retired payloads suppressed")
++}
++
++func TestLIVE1BeforeCompletionAndRetirement(t *testing.T) {
++	// Gate the second SAY in generation 1. Claim the first whilst the live
++	// program is paused, then allow renewal and obtain no replay of it.
++	source := canonicalTestHeader + strings.Replace(renewalMonitorBody, " SIGIL cycles BE 0", " SAY: free\n SIGIL cycles BE 0", 1)
++	entered := make(chan struct{})
++	release := make(chan struct{})
++	n := 0
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	s, _ := liveFixture(ctx, source, []int{100000, 900000, 100000, 800000}, 5*time.Second, canonicalMaxSteps, func(uint64) {
++		n++
++		if n == 2 {
++			close(entered)
++			<-release
++		}
++	})
++	defer func() {
++		select {
++		case <-release:
++		default:
++			close(release)
++		}
++	}()
++	testGate(t, entered)
++	r := takeReceipt(t, s)
++	if r.Sequence != 1 || r.Generation != 1 || r.Claim != "fresh-at-owned-claim" || r.Text == nil || *r.Text != "free memory (kB): 100000" {
++		t.Fatal(r)
++	}
++	select {
++	case <-s.done:
++		t.Fatal("claim only after completion")
++	default:
++	}
++	// Cancel only a waiting reader; no cursor consumption or producer cancel.
++	gone, stop := context.WithCancel(context.Background())
++	stop()
++	if _, e := s.Next(gone); !errors.Is(e, context.Canceled) {
++		t.Fatal(e)
++	}
++	close(release)
++	report, e := s.Wait()
++	if e != nil || len(report.Events) != 9 || report.Generations != 4 || report.Steps != 99 {
++		t.Fatalf("%+v %v", report, e)
++	}
++	prior := takeReceipt(t, s)
++	if prior.Sequence != 2 || prior.Claim != "retired" || prior.Text != nil {
++		t.Fatal(prior)
++	}
++	for seq := 3; seq <= 9; seq++ {
++		if r := takeReceipt(t, s); r.Sequence != seq {
++			t.Fatal(r)
++		}
++	}
++	if _, e := s.Next(context.Background()); e != io.EOF {
++		t.Fatal(e)
++	}
++	t.Log("LIVE1_CLAIM_BEFORE_COMPLETION and scope retirement, no replay")
++}
++
++func TestLIVE1LockDelayExpiresAndCancel(t *testing.T) {
++	// The second publication waits on the owned mutex after earlier checks.
++	// Time or cancellation crosses while queued: no fresh acceptance escapes.
++	source := canonicalTestHeader + strings.Replace(renewalMonitorBody, " SIGIL cycles BE 0", " SAY: free\n SIGIL cycles BE 0", 1)
++	for _, mode := range []string{"expire", "cancel"} {
++		t.Run(mode, func(t *testing.T) {
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			entered := make(chan struct{})
++			release := make(chan struct{})
++			n := 0
++			s, f := liveFixture(ctx, source, []int{100000, 900000, 100000, 800000}, 300*time.Millisecond, canonicalMaxSteps, func(uint64) {
++				n++
++				if n == 2 {
++					close(entered)
++					<-release
++				}
++			})
++			testGate(t, entered)
++			s.mu.Lock()
++			deadline := *s.events[0].Deadline
++			close(release)
++			if mode == "expire" {
++				time.Sleep(time.Until(deadline) + 20*time.Millisecond)
++			} else {
++				cancel()
++			}
++			s.mu.Unlock()
++			r, e := s.Wait()
++			want := "C1-R020"
++			if mode == "cancel" {
++				want = "C1-R018"
++			}
++			if codeForRenewal(e) != want || len(r.Events) != 1 || f.reads != 1 {
++				t.Fatalf("%+v %v", r, e)
++			}
++			if mode == "expire" {
++				c := takeReceipt(t, s)
++				if c.Claim != "expired" || c.Text != nil {
++					t.Fatal(c)
++				}
++			} else {
++				if _, e = s.Next(context.Background()); !errors.Is(e, context.Canceled) {
++					t.Fatal(e)
++				}
++			}
++			t.Logf("LIVE1_LOCK_DELAY mode=%s code=%s accepted=1 reads=1", mode, want)
++		})
++	}
++}
++
++func TestLIVE1ConsumerClockLifetimeAndCopy(t *testing.T) {
++	// Isolate every claim predicate/ordering without relying on wall-clock
++	// proximity. Constructors below are test-only, no public forged sink.
++	now := time.Now()
++	past := now.Add(-time.Hour)
++	future := now.Add(time.Hour)
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	s := &RenewalLiveSession{ctx: ctx, changed: make(chan struct{}), done: make(chan struct{}), generation: 2, completed: true, events: []RenewalEvent{
++		{1, "retired", past, &future}, {2, "expired", past, &past}, {2, "future", future, &future}, {2, "", past, &future}, {1, "independent", past, nil},
++	}}
++	for j, want := range []string{"retired", "expired", "expired", "fresh-at-owned-claim", "independent"} {
++		r := takeReceipt(t, s)
++		if r.Claim != want || r.Sequence != j+1 || (r.Text != nil) != (j >= 3) {
++			t.Fatal(r, j)
++		}
++		if r.Deadline != nil {
++			*r.Deadline = time.Time{}
++			if s.events[j].Deadline.IsZero() {
++				t.Fatal("alias")
++			}
++		}
++	}
++	if _, e := s.Next(context.Background()); e != io.EOF {
++		t.Fatal(e)
++	}
++	// Cancellation between entry and lock acquisition cannot take a record.
++	s.cursor = 0
++	s.mu.Lock()
++	consumer, stop := context.WithCancel(context.Background())
++	ch := make(chan error, 1)
++	go func() { _, e := s.Next(consumer); ch <- e }()
++	stop()
++	s.mu.Unlock()
++	if err := <-ch; !errors.Is(err, context.Canceled) || s.cursor != 0 {
++		t.Fatal(err, s.cursor)
++	}
++	cancel()
++	if _, e := s.Next(context.Background()); !errors.Is(e, context.Canceled) || s.cursor != 0 {
++		t.Fatal(e, s.cursor)
++	}
++	t.Log("LIVE1_CLAIM_PREDICATES retired, expired, future, empty, independent, context checks, metadata copy")
++}
++
++func TestLIVE1ProviderRefusalAndNoConsumer(t *testing.T) {
++	source := canonicalTestHeader + renewalMonitorBody
++	f := &renewalFixtureFS{readings: []int{100000, 900000, 100000, 800000}, failAt: 3}
++	s := startRenewalLive(context.Background(), source, "live.sic", observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: 5 * time.Second}, canonicalMaxSteps, nil)
++	r, e := s.Wait()
++	if codeForRenewal(e) != "C1-R020" || len(r.Events) != 3 || f.reads != 3 {
++		t.Fatalf("%+v %v", r, e)
++	}
++	copy1 := r.Events[0]
++	*r.Events[0].Deadline = time.Time{}
++	r.Events[0].Text = "changed"
++	r2, _ := s.Wait()
++	if r2.Events[0].Text != copy1.Text || r2.Events[0].Deadline.IsZero() {
++		t.Fatal(r2.Events[0])
++	}
++	for j := 0; j < 3; j++ {
++		if c := takeReceipt(t, s); c.Sequence != j+1 || c.Claim != "retired" || c.Text != nil {
++			t.Fatal(c)
++		}
++	}
++	if _, e := s.Next(context.Background()); e != io.EOF {
++		t.Fatal(e)
++	}
++	long := canonicalTestHeader + strings.Replace(renewalMonitorBody, "LESS THAN 3", "LESS THAN 600", 1)
++	samples := make([]int, 601)
++	for j := range samples {
++		samples[j] = 500000
++	}
++	s, f = liveFixture(context.Background(), long, samples, 5*time.Second, canonicalMaxSteps, nil)
++	testGate(t, s.done)
++	r, e = s.Wait()
++	if codeForRenewal(e) != "C1-R001" || len(r.Events) != RenewalMaxEvents || r.Generations != 513 || r.Steps != 13321 {
++		t.Fatalf("cap preserved steps=%d generations=%d events=%d %v", r.Steps, r.Generations, len(r.Events), e)
++	}
++	t.Log("LIVE1_NO_CONSUMER completion/refusal independent of reader, preserved 1024 cap and accepted history")
++}
++
++func TestLIVE1ConcurrentClaims(t *testing.T) {
++	source := canonicalTestHeader + strings.Replace(renewalMonitorBody, "LESS THAN 3", "LESS THAN 70", 1)
++	samples := make([]int, 71)
++	for j := range samples {
++		samples[j] = 500000
++	}
++	s, _ := liveFixture(context.Background(), source, samples, 5*time.Second, canonicalMaxSteps, nil)
++	results := make(chan int, 142)
++	var wg sync.WaitGroup
++	for j := 0; j < 32; j++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			for {
++				q, e := s.Next(context.Background())
++				if e == io.EOF {
++					return
++				}
++				if e != nil {
++					t.Error(e)
++					return
++				}
++				if q.Text != nil && q.Deadline != nil && q.Claimed.After(*q.Deadline) {
++					t.Error("expired claimed payload")
++				}
++				results <- q.Sequence
++			}
++		}()
++	}
++	wg.Wait()
++	close(results)
++	seen := map[int]int{}
++	for j := range results {
++		seen[j]++
++	}
++	want := map[int]int{}
++	for j := 1; j <= 142; j++ {
++		want[j] = 1
++	}
++	report, e := s.Wait()
++	if !reflect.DeepEqual(seen, want) || e != nil || len(report.Events) != 142 {
++		t.Fatal(fmt.Sprint(seen), e)
++	}
++	t.Log("LIVE1_CONCURRENT_CLAIMS 32 readers, 142 exactly-once claim sequences")
++}
++
++func TestLIVE1RetiredReadingPairs(t *testing.T) {
++	src := canonicalTestHeader + renewalMonitorBody
++	rv := []int{1, 299999, 300000, 300001, 900000}
++	pairs := 0
++	for k := 0; k < 3; k++ {
++		for _, a := range rv {
++			for _, b := range rv {
++				left := []int{100000, 900000, 100000, 800000}
++				right := append([]int(nil), left...)
++				left[k] = a
++				right[k] = b
++				l, lf := liveFixture(context.Background(), src, left, 5*time.Second, canonicalMaxSteps, nil)
++				r, rf := liveFixture(context.Background(), src, right, 5*time.Second, canonicalMaxSteps, nil)
++				lr, le := l.Wait()
++				rr, re := r.Wait()
++				if le != nil || re != nil || lf.reads != 4 || rf.reads != 4 || lr.Steps != rr.Steps || len(lr.Events) != len(rr.Events) || lr.Generations != rr.Generations {
++					t.Fatal(le, re)
++				}
++				for j := 0; j < len(lr.Events); j++ {
++					a, b := takeReceipt(t, l), takeReceipt(t, r)
++					if a.Sequence != b.Sequence || a.Generation != b.Generation || a.Claim != b.Claim || !reflect.DeepEqual(a.Text, b.Text) {
++						t.Fatal(k, j, a, b)
++					}
++				}
++				pairs++
++			}
++		}
++	}
++	t.Logf("LIVE1_RETIRED_PAIRED_CLAIMS %d changed-old pairs, identical delivered text/status/sequence after retirement", pairs)
++}
+diff --git a/compiler/renewal_preview.go b/compiler/renewal_preview.go
+index 9eb4568..bf32031 100644
+--- a/compiler/renewal_preview.go
++++ b/compiler/renewal_preview.go
+@@ -44,6 +44,7 @@ type renewalExecution struct {
+ 	report RenewalReport
+ 	// Fixture-only interference at the final simulated-action boundary.
+ 	beforeAccept func(uint64)
++	live         *RenewalLiveSession // optional owned research telemetry session
+ }
+ type renewalWriter struct {
+ 	s     *renewalExecution
+@@ -64,6 +65,12 @@ func (s *renewalExecution) accept(text string, dependent bool, span canonical.Sp
+ 	if s.beforeAccept != nil {
+ 		s.beforeAccept(s.report.Generations)
+ 	}
++	// The optional mailbox lock covers acceptance and consumer claims. No
++	// caller callback or I/O runs under it. Recheck after acquisition.
++	if s.live != nil {
++		s.live.mu.Lock()
++		defer s.live.mu.Unlock()
++	}
+ 	e.checkLifetime(span)
+ 	var deadline *time.Time
+ 	if dependent {
+@@ -86,6 +93,10 @@ func (s *renewalExecution) accept(text string, dependent bool, span canonical.Sp
+ 	}
+ 	e.checkLifetime(span)
+ 	s.report.Events = append(s.report.Events, RenewalEvent{s.report.Generations, strings.TrimSuffix(text, "\n"), now, deadline})
++	if s.live != nil {
++		s.live.events = s.report.Events
++		s.live.notifyLocked()
++	}
+ }
+ func (s *renewalExecution) scopeValid() bool {
+ 	q := activeObservationScope(s.e.lifetime.ctx)
+@@ -108,8 +119,19 @@ func (s *renewalExecution) newScope() {
+ 	// Always derive directly from the original lifetime, never the retired
+ 	// context. Thus context-chain length is independent of generations.
+ 	e := s.e
++	if s.live != nil {
++		s.live.mu.Lock()
++		defer s.live.mu.Unlock()
++	}
++	// The generation marker and retirement of the old executor scope
++	// share the mailbox critical section.
++	e.observation = nil
++	e.expressionObservation = nil
+ 	e.lifetime = newExecutionLifetime(withObservationScope(s.base, &s.auth))
+ 	s.report.Generations++
++	if s.live != nil {
++		s.live.generation = s.report.Generations
++	}
+ 	activeObservationScope(e.lifetime.ctx).generation = s.report.Generations
+ }
+ func renewalOrdinaryValue(a canonicalArgument) bool {
+@@ -147,8 +169,6 @@ func (s *renewalExecution) invoke(i canonical.Instruction) {
+ 			}
+ 		}
+ 		// Retired scope is immutable and no chain/list retains its payload.
+-		e.observation = nil
+-		e.expressionObservation = nil
+ 		s.newScope()
+ 	}
+ 	// Canonical invocation owns its local frame and accounting. The checked
+@@ -224,6 +244,10 @@ func (s *renewalExecution) passage(body []canonical.Instruction) {
+ 	}
+ }
+ func executeRenewalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) (report RenewalReport, err error) {
++	return executeRenewalPreviewWithLive(ctx, source, name, auth, limit, hook, nil)
++}
++
++func executeRenewalPreviewWithLive(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64), live *RenewalLiveSession) (report RenewalReport, err error) {
+ 	report = RenewalReport{Kind: "historical-simulated-actions", Events: []RenewalEvent{}}
+ 	if ctx == nil {
+ 		ctx = context.Background()
+@@ -246,7 +270,7 @@ func executeRenewalPreview(ctx context.Context, source, name string, auth observ
+ 		w := &m.Works[j]
+ 		e.works[w.Name] = w
+ 	}
+-	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook}
++	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook, live: live}
+ 	s.report.Events = make([]RenewalEvent, 0, RenewalMaxEvents)
+ 	e.output = renewalWriter{s: s}
+ 	defer func() {
+diff --git a/docs/RENEWAL_LIVE_RESEARCH.md b/docs/RENEWAL_LIVE_RESEARCH.md
+new file mode 100644
+index 0000000..7246548
+--- /dev/null
++++ b/docs/RENEWAL_LIVE_RESEARCH.md
+@@ -0,0 +1,75 @@
++# LIVE.1 — owned historical telemetry during observation renewal (isolated research)
++
++This candidate is not a maintained or production route. Use `sic
++renewal-live-research <manuscript.sic>` only on the isolated research binary.
++The existing `sic renewal-preview` route, ordinary `run`, `stream` and both
++Runic routes retain their original admission and outputs. No grammar or
++observation provider expansion, one-sided decisions, arbitrary external
++actions, or longer-running ledger has been added here.
++
++## Two different boundaries
++
++1. **Acceptance:** the same private bounded historical ledger accepts a simulated
++   SAY. A single producer owns the canonical executor. In this research route,
++   a private mailbox lock orders append, current generation advancement, claim
++   and completion. The final lifetime and dependent freshness checks occur
++   *after acquiring* the lock, before append. No caller writer receives action
++   authority. A stale or cancelled queued acceptance does not append.
++2. **Claim:** a consumer takes one accepted record, in monotonic sequence order,
++   at an owned handoff. The lifetime and waiting consumer context are checked
++   after lock acquisition and again immediately before cursor advance. A
++   dependent payload is only supplied if its generation is current and its
++   deadline has not passed at the sampled claim instant. An old generation or
++   expired record yields metadata only with `claim: retired` or `expired`;
++   independent historical events have `claim: independent`. A delivered current
++   historical event says `fresh-at-owned-claim`; this is **never** a permission
++   to start a job, a live capability, or a guarantee of receiver freshness.
++   Cancellation stops all further claims. Explicit lifetime, observation source,
++   and normal canonical semantics remain unchanged. Cooperative standard Go
++   contexts and platform memory provider are assumed; arbitrary hostile Go
++   implementations of context/provider are outside the guarantee.
++
++An independent historical message has a null deadline. Claiming an expired or
++retired record consumes its sequence exactly once but preserves the original
++accepted event in the report. `Wait()` returns an owned copy of the stable
++report after execution, even on cancellation/refusal. There is no replay,
++re-authorizing old values, old scope chain, extra payload copy in the queued
++mailbox, or acknowledgement-based scheduler coupling. `Next()` can wait for an
++available record; the caller's cancellation affects only that wait. The
++original run context governs execution and claims. Multiple callers compete
++for one cursor; return order across concurrent callers is not guaranteed.
++There is no asynchronous publisher worker per event. One goroutine executes
++one session. The existing 1,024-event capacity and per-event bound apply even
++if no consumer drains records; no new logical charges are introduced. No
++physical scheduling/latency or constant-time claim is made.
++
++## CLI wire and its limit
++
++The explicit experimental CLI writes LF-terminated JSON frames *while the
++program executes*. A receipt has `kind: historical-simulated-telemetry`, a
++one-based sequence, generation, acceptance and claim timestamps, claim status,
++nullable deadline, and text only for independent or fresh-at-owned-claim
++records. The completed/refused summary has kind `historical-telemetry-summary`
++with status, accepted event count, generations and cumulative steps; it does
++not repeat payload. The original historical-preview CLI remains available for
++the complete ledger. The external CLI stream is not itself the acceptance or
++claim boundary; its entire wire is labeled historical telemetry. A consumer
++may receive a frame too late even if that frame was fresh at the owned claim.
++A partial write or write error aborts the adapter, requests execution
++cancellation, and is never retried (already exposed bytes cannot be revoked).
++No arbitrary `io.Writer` callback runs inside the mailbox lock or executes
++from the canonical evaluator.
++
++A blocked physical writer cannot be forcibly interrupted by this adapter.
++It can expose a prefix, or a whole frame, after the claim expires or after
++cancellation. An actual externally timed action would need a cooperative
++transactional destination capable of validating deadline, cancellation,
++and current authority **at its commit point**, with an explicit publication and
++failure contract. No generic physical I/O atomicity, exactly-once delivery,
++receiver freshness, guaranteed cancellation latency, or rollback is asserted.
++The controlled blocked-writer and cancellation tests demonstrate this limit
++rather than obscure it with a worker timeout. The bounded executor can finish
++or cancel independently of blocked historical output, and its report remains
++available through the session API; the synchronous adapter cannot exit until
++that writer returns. Execution also inherits existing cooperative host-provider
++and lifetime limitations. This is not general live effect support.
+diff --git a/docs/aic/schemas/check-request.schema.json b/docs/aic/schemas/check-request.schema.json
+index 0ca7513..87c15be 100644
+--- a/docs/aic/schemas/check-request.schema.json
++++ b/docs/aic/schemas/check-request.schema.json
+@@ -8,13 +8,13 @@
+       "const": "sic-aic/1"
+     },
+     "baseline_commit": {
+-      "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++      "const": "5bf04339fd2649debbde23498473774e59f3d06b"
+     },
+     "baseline_tree": {
+-      "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++      "const": "85e2b3137f06c6a3d3d3e7b7fdaa258292f98fe1"
+     },
+     "manifest_sha256": {
+-      "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++      "const": "becc9e5410c808f781b0a752a363ff0f51b72817e2c62ebd86abaa02e01fcfe2"
+     },
+     "operation": {
+       "const": "check"
+diff --git a/docs/aic/schemas/check-response.schema.json b/docs/aic/schemas/check-response.schema.json
+index 101a30c..5f03fa4 100644
+--- a/docs/aic/schemas/check-response.schema.json
++++ b/docs/aic/schemas/check-response.schema.json
+@@ -10,13 +10,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "5bf04339fd2649debbde23498473774e59f3d06b"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "85e2b3137f06c6a3d3d3e7b7fdaa258292f98fe1"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "becc9e5410c808f781b0a752a363ff0f51b72817e2c62ebd86abaa02e01fcfe2"
+         },
+         "status": {
+           "const": "check_passed"
+@@ -50,13 +50,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "5bf04339fd2649debbde23498473774e59f3d06b"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "85e2b3137f06c6a3d3d3e7b7fdaa258292f98fe1"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "becc9e5410c808f781b0a752a363ff0f51b72817e2c62ebd86abaa02e01fcfe2"
+         },
+         "status": {
+           "const": "check_refused"
+@@ -290,13 +290,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "5bf04339fd2649debbde23498473774e59f3d06b"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "85e2b3137f06c6a3d3d3e7b7fdaa258292f98fe1"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "becc9e5410c808f781b0a752a363ff0f51b72817e2c62ebd86abaa02e01fcfe2"
+         },
+         "status": {
+           "const": "request_error"
+@@ -324,13 +324,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "5bf04339fd2649debbde23498473774e59f3d06b"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "85e2b3137f06c6a3d3d3e7b7fdaa258292f98fe1"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "becc9e5410c808f781b0a752a363ff0f51b72817e2c62ebd86abaa02e01fcfe2"
+         },
+         "status": {
+           "const": "unsupported_request"
+@@ -358,13 +358,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "5bf04339fd2649debbde23498473774e59f3d06b"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "85e2b3137f06c6a3d3d3e7b7fdaa258292f98fe1"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "becc9e5410c808f781b0a752a363ff0f51b72817e2c62ebd86abaa02e01fcfe2"
+         },
+         "status": {
+           "const": "tool_error"
+diff --git a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+index 1cb35dc..8da7fe2 100644
+--- a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
++++ b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+@@ -251,7 +251,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 62,
++          "line": 63,
+           "column": 10
+         }
+       ]
+@@ -483,7 +483,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 196,
++          "line": 216,
+           "column": 12
+         }
+       ]
+@@ -960,52 +960,52 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 71,
++          "line": 78,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 74,
++          "line": 81,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 84,
++          "line": 91,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 122,
++          "line": 144,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 129,
++          "line": 151,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 134,
++          "line": 156,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 143,
++          "line": 165,
+           "column": 12
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 162,
++          "line": 182,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 180,
++          "line": 200,
+           "column": 13
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 219,
++          "line": 239,
+           "column": 12
+         }
+       ]
+@@ -1111,7 +1111,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 192,
++          "line": 212,
+           "column": 12
+         }
+       ]
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 32c0b6b..f639882 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -1,7 +1,7 @@
+ {
+   "schema_version": 1,
+   "status": "reviewed_candidate_existing_semantics",
+-  "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++  "source_registry_sha256": "497af0fd55c2132fc3d19ac0af790dfa75fc95f0194512743b541285ba00e194",
+   "source_sha256": {
+     "canonical/ast.go": "dab6832615d55d77a32a573b5a7d4a650821dc2f2d4bdb31033b5ce15df96dea",
+     "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+@@ -33,7 +33,7 @@
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+-    "compiler/renewal_preview.go": "36ce41443593ce55ba8f5897d79b3040335389b6e6df7ecec54d8f3a5adbd698",
++    "compiler/renewal_preview.go": "3e6dbca49876f454c30f4386d2cd9c516c7db0ab4817cb0645ad1b6467bada40",
+     "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095"
+   },
+   "identities": [
+diff --git a/internal/aic/aic.go b/internal/aic/aic.go
+index caafeca..4348714 100644
+--- a/internal/aic/aic.go
++++ b/internal/aic/aic.go
+@@ -16,8 +16,8 @@ import (
+ 
+ const (
+ 	version     = "sic-aic/1"
+-	commit      = "43aa49843881bd3f8612d7d61ad7aca8f4443873"
+-	tree        = "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++	commit      = "5bf04339fd2649debbde23498473774e59f3d06b"
++	tree        = "85e2b3137f06c6a3d3d3e7b7fdaa258292f98fe1"
+ 	sourceLabel = "manuscript"
+ 	maxRequest  = 6 * 1024 * 1024
+ 	maxSource   = 4*1024*1024 + 1
+diff --git a/internal/aic/capabilities.json b/internal/aic/capabilities.json
+index 70930fc..6cde1dc 100644
+--- a/internal/aic/capabilities.json
++++ b/internal/aic/capabilities.json
+@@ -1,13 +1,13 @@
+ {
+   "schema_version": "sic-aic/1",
+   "research_status": "local_read_only_interface",
+-  "baseline_commit": "43aa49843881bd3f8612d7d61ad7aca8f4443873",
+-  "baseline_tree": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad",
++  "baseline_commit": "5bf04339fd2649debbde23498473774e59f3d06b",
++  "baseline_tree": "85e2b3137f06c6a3d3d3e7b7fdaa258292f98fe1",
+   "diagnostic_registry": {
+     "path": "docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json",
+-    "sha256": "af0e5ba6c5bffd9bae252a0276e1c16659e55caab2ac38876e5beba08df99de1",
++    "sha256": "834a4035ddaaede28a7b24a27a69d51123055c8845337849244694d35aae7178",
+     "status": "reviewed_candidate_existing_semantics",
+-    "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++    "source_registry_sha256": "497af0fd55c2132fc3d19ac0af790dfa75fc95f0194512743b541285ba00e194",
+     "source_fingerprint_count": 32,
+     "identity_count": 53
+   },
+@@ -285,7 +285,8 @@
+       "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+       "canonical/validate.go": "a6866b7c31d510c1e258287d9358d66d2a2343508f36a8082bea667869e89ee6",
+       "cli/canonical_inspection.go": "96e3d8b5fb8eb1dd0bc4c9ffc0242d9a4cbfc607ed44ff07ef8f5f436e8be2ac",
+-      "cli/main.go": "a1a7a613c2005c169795b0293b5aab1847042bfcd4f285af7ec540e2254244b6",
++      "cli/main.go": "932ced01d7dc92c5bd9798ba73a238f834094a4184627da3692b25937cb761c1",
++      "cli/renewal_live.go": "c98b004c0d2a6aa085221ce1d424fdd5af301170e16333d134a5370c3762c7aa",
+       "cli/renewal_preview.go": "ece6ca6c47d52d3a59ef011b7af89a0ddc22505e99f117503b9d2be95e0e590d",
+       "cli/runic_nested.go": "d66d4710d2750f38e00cd60f8341b3d4291f51279a905da178ade282f363ec1c",
+       "cli/runic_preview.go": "f53e8e5f2ec5bb2afba65a37ea633430ea7795e1956b3633aca662a9fa464a96",
+@@ -356,7 +357,8 @@
+       "compiler/ownership.go": "646a98f99493f3dd4a7c194a0877ed8c733b23ede6b997802d8b773c7ddef80d",
+       "compiler/parser.go": "4b255c34971a8f99a823cc73b81ec3edae43f2e4c16264495d2177d61243f37d",
+       "compiler/queued_publication.go": "3394b963e7bda9e9158586198159cda38cc25b598b5de6c5aa5393c035fc4014",
+-      "compiler/renewal_preview.go": "36ce41443593ce55ba8f5897d79b3040335389b6e6df7ecec54d8f3a5adbd698",
++      "compiler/renewal_live.go": "d0e6f7e4a3821a032f5f3119cfebe3ed65e0e2a5e248d96fc8bb3b1e476108fa",
++      "compiler/renewal_preview.go": "3e6dbca49876f454c30f4386d2cd9c516c7db0ab4817cb0645ad1b6467bada40",
+       "compiler/runic_nested.go": "99bcbbba00c6e9236d11915a7190a991240a999c6523eee23838286f10a5c993",
+       "compiler/runic_preview.go": "ec0ffc1612530d226a893eca04fb689d28c4f9c33d64c979bb02be8449c7ca83",
+       "compiler/runic_preview_codec.go": "5f3479ec1aed2ac3bc2edfb8b1c53edb061b6da376756b2d571806821fa8071b",
+@@ -377,10 +379,11 @@
+       "compiler/tokens.go": "d878ddd6ff1c40f78e871d5b30be78621fcb60f3f8240ed4b1255e0ceddd0faa",
+       "compiler/value.go": "3a863b20eabd01bab6f19b2e96051c5f9ab3d28b0d3e274ea732c9c118582b6d",
+       "docs/COLLECTION_PROFILE.md": "b159915008c9db6b629560a1e533b96801eac87d1e8445685c2e8d9d1328d9db",
++      "docs/RENEWAL_LIVE_RESEARCH.md": "b79ee9dbdb92efd90a31e462501899f22a1bffea52e4ec90a858576dcf3452ca",
+       "docs/RENEWAL_PREVIEW.md": "73a39f4b8b41aa4a9515d6cf30da16245b09a9160058db80bf77414a82226718",
+       "docs/RUNIC_PREVIEW.md": "1ca737c60ac6188c52642cec33d993753799e201b42149653e5ddaa5205c51c5",
+       "docs/STREAM_PROFILE.md": "4bfdf5a10d3ec53c8476a9a19fde156f20970c544fce791fb25852a711277539",
+-      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "497af0fd55c2132fc3d19ac0af790dfa75fc95f0194512743b541285ba00e194",
+       "docs/language-design/H62_DOMAIN_CONTRACT.json": "677a9f4eee76f0de8b0246f0cc975f2ef1aa6ccfa9a85d3db5b896bceea558ed",
+       "docs/language-design/H62_DOMAIN_CONTRACT.md": "9587b1ac34601d99077eaaa9d72b817d72304cdf6cb66d4c81cb2a3fd92befae",
+       "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170"
+@@ -448,6 +451,11 @@
+       "limits": "1 MiB source, canonical 1000000 cumulative logical charges, at most 1024 historical simulated SAY events, bounded text; unchanged 5-second provider maximum age.",
+       "exclusions": "No live external actions, arbitrary writer authority, captures, sealed/context/protected operations, general provider or loop composition.",
+       "admission": "CHECK is static syntax/type/profile validation only, not execution, provider availability, action freshness or authority certification."
++    },
++    "live_telemetry_research": {
++      "command": "sic renewal-live-research <manuscript.sic>",
++      "scope": "Isolated experimental route; owned bounded historical telemetry claims during renewal. Current generation and freshness/cancellation checked at owned handoff; retired/expired payload suppressed. Existing renewal profile and historical route unchanged.",
++      "exclusions": "Not a live capability or receiver freshness guarantee; arbitrary writer can block or expose partial/late historical bytes. No real external action, stronger confidentiality, changed capacity, or general provider claim."
+     }
+   },
+   "privacy_and_authority": "Only caller-submitted source bytes, not paths, accepted. No files/network/environment reads initiated by requests, no scripts, execution, model instructions, permissions or dispatch. Exact diagnostic messages are data, not guidance. Source-derived metadata including digest should be handled as private if needed.",
+@@ -457,7 +465,7 @@
+     "semantic_constraints": "JSON Schema describes serialized shape; duplicate exact keys, raw byte limits, hash matching and canonical base64 restrictions are enforced by actual process before CHECK."
+   },
+   "diagnostic_privacy": "Exact canonical Diagnostic.Message is retained without redaction; current audited message construction does not include arbitrary source lexemes, literals or file names. Tested sentinels do not leak. Diagnostic code, location, work count, classification and source digest still reveal source-derived information. Do not send sensitive manuscripts to untrusted hosts/models.",
+-  "research_revision": "AIC.1c Integration VII contextual compatibility requalification",
++  "research_revision": "AIC Integration VIII based LIVE.1 isolated telemetry research",
+   "qualification_identity": "The baseline fields identify the qualified language/runtime source snapshot before this additive adapter. They are not a claimed self-referential binary or repository commit identity; the manifest hash binds this exact capability object. Repository qualification checks the current authority file hashes. Rediscover after any revision.",
+   "cli": {
+     "capabilities": "sic aic capabilities",

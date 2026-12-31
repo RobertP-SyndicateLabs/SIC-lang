@@ -1,0 +1,12 @@
+MUTANT_EXECUTED_CAUGHT retain-payload
+MUTANT_EXECUTED_CAUGHT lose-prefix-count
+MUTANT_EXECUTED_CAUGHT wrong-previous-hash
+MUTANT_EXECUTED_CAUGHT reset-quota
+MUTANT_EXECUTED_CAUGHT ignore-transfer-failure
+MUTANT_EXECUTED_CAUGHT discard-tail-on-failure
+MUTANT_EXECUTED_CAUGHT omit-final-drain
+MUTANT_EXECUTED_CAUGHT omit-chunk-drain
+MUTANT_EXECUTED_CAUGHT lose-exclusive-ownership
+MUTANT_EXECUTED_CAUGHT omit-final-lifetime
+MUTANT_EXECUTED_CAUGHT omit-final-freshness
+RENEWAL_JOURNAL_MUTATIONS_PASS 11

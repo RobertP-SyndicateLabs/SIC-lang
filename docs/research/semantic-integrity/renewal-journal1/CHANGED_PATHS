@@ -1,0 +1,12 @@
+M	cli/main.go
+A	cli/renewal_journal.go
+A	compiler/renewal_journal.go
+A	compiler/renewal_journal_test.go
+M	compiler/renewal_preview.go
+A	docs/RENEWAL_JOURNAL_PREVIEW.md
+M	docs/aic/schemas/check-request.schema.json
+M	docs/aic/schemas/check-response.schema.json
+M	docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+M	docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+M	internal/aic/aic.go
+M	internal/aic/capabilities.json

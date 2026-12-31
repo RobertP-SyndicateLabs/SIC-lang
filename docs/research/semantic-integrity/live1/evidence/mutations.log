@@ -1,0 +1,13 @@
+LIVE1_MUTANT_CAUGHT ignore-retirement
+LIVE1_MUTANT_CAUGHT ignore-deadline
+LIVE1_MUTANT_CAUGHT ignore-future
+LIVE1_MUTANT_CAUGHT repeat-cursor
+LIVE1_MUTANT_CAUGHT alias-claim-deadline
+LIVE1_MUTANT_CAUGHT alias-wait-deadline
+LIVE1_MUTANT_CAUGHT skip-original-lifetime
+LIVE1_MUTANT_CAUGHT skip-reader-lifetime
+LIVE1_MUTANT_CAUGHT omit-accept-notification
+LIVE1_MUTANT_CAUGHT omit-generation-publication
+LIVE1_MUTANT_CAUGHT ignore-short-write
+LIVE1_MUTANT_CAUGHT retry-partial-write
+LIVE1_MUTANTS_PASS 12

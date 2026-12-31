@@ -1,0 +1,6 @@
+=== RUN   TestFRESH8MultipleActionsAndMixedSites
+    renewal_one_sided_test.go:204: bad admission "SAY: available + 1" fresh7.sic:8:21: C1-R020: observation unavailable: proc/meminfo
+--- FAIL: TestFRESH8MultipleActionsAndMixedSites (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.022s
+FAIL

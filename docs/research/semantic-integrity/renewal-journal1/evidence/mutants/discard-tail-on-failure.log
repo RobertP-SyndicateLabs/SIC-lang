@@ -1,0 +1,7 @@
+--- FAIL: TestRenewalJournalFinalBoundary (0.31s)
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=129 mode=cancel accepted=128 committed=128 tail=0
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=129 mode=expire accepted=128 committed=128 tail=0
+    renewal_journal_test.go:288: failed batch committed or lost
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.325s
+FAIL

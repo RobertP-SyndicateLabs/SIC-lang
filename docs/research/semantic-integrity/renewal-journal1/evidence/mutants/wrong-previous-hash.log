@@ -1,0 +1,7 @@
+--- FAIL: TestRenewalJournalLong (0.01s)
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=0 reads=1 steps=19 events=2 chunks=1 pending_capacity=128
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=63 reads=64 steps=1657 events=128 chunks=1 pending_capacity=128
+    renewal_journal_test.go:156: bad chunk 2
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.015s
+FAIL

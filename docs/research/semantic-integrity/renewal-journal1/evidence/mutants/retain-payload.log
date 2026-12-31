@@ -1,0 +1,5 @@
+--- FAIL: TestRenewalJournalOldRouteParity (0.00s)
+    renewal_journal_test.go:428: old payload retained in backing slice
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.014s
+FAIL

@@ -1,0 +1,6 @@
+=== RUN   TestLIVE1ConsumerClockLifetimeAndCopy
+    renewal_live_test.go:232: <nil> 1
+--- FAIL: TestLIVE1ConsumerClockLifetimeAndCopy (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.013s
+FAIL

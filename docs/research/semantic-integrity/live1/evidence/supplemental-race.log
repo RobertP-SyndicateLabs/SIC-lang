@@ -1,0 +1,5 @@
+=== RUN   TestLIVE1SupplementalWakeup
+    live_wakeup_overlay_test.go:41: LIVE1_SUPPLEMENTAL_WAKEUP waiting consumer notified at acceptance, before completion
+--- PASS: TestLIVE1SupplementalWakeup (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.059s

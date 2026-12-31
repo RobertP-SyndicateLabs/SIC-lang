@@ -1,0 +1,42 @@
+package compiler
+
+import (
+ "context"
+ "strings"
+ "sync"
+ "testing"
+ "time"
+)
+
+type liveWakeContext struct {
+ context.Context
+ waiting chan struct{}
+ once sync.Once
+}
+func (c *liveWakeContext) Done() <-chan struct{} {
+ c.once.Do(func(){close(c.waiting)})
+ return c.Context.Done()
+}
+
+// The observer's Done method signals that Next has released the mailbox lock
+// and entered its blocking select. The producer then commits precisely one
+// record and pauses before another. Only the publication notification can wake
+// the waiter; completion is deliberately unavailable.
+func TestLIVE1SupplementalWakeup(t *testing.T) {
+ source:=canonicalTestHeader+strings.Replace(renewalMonitorBody," SIGIL cycles BE 0"," SAY: free\n SIGIL cycles BE 0",1)
+ gate1:=make(chan struct{});gate2:=make(chan struct{});entered:=make(chan struct{});entered2:=make(chan struct{});n:=0
+ ctx,cancel:=context.WithCancel(context.Background());defer cancel()
+ s,_:=liveFixture(ctx,source,[]int{100000,900000,100000,800000},5*time.Second,canonicalMaxSteps,func(uint64){n++;switch n{case 1:close(entered);<-gate1;case 2:close(entered2);<-gate2}})
+ defer func(){select{case <-gate1:default:close(gate1)};select{case <-gate2:default:close(gate2)}}()
+ testGate(t,entered)
+ waitctx,stop:=context.WithTimeout(context.Background(),3*time.Second);defer stop()
+ w:=&liveWakeContext{Context:waitctx,waiting:make(chan struct{})}
+ result:=make(chan RenewalLiveReceipt,1);errch:=make(chan error,1)
+ go func(){r,e:=s.Next(w);if e!=nil{errch<-e;return};result<-r}()
+ testGate(t,w.waiting);close(gate1);testGate(t,entered2)
+ select{case r:=<-result:if r.Sequence!=1||r.Claim!="fresh-at-owned-claim"||r.Text==nil{t.Fatal(r)};case e:=<-errch:t.Fatal(e);case <-time.After(2*time.Second):t.Fatal("committed event did not wake waiting consumer")}
+ select{case <-s.done:t.Fatal("producer unexpectedly finished");default:}
+ close(gate2)
+ if _,e:=s.Wait();e!=nil{t.Fatal(e)}
+ t.Log("LIVE1_SUPPLEMENTAL_WAKEUP waiting consumer notified at acceptance, before completion")
+}

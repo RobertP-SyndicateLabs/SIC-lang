@@ -1,0 +1,5 @@
+--- FAIL: TestRenewalJournalFinalBoundary (0.00s)
+    renewal_journal_test.go:302: receipt mismatch {RenewalReport:{Kind:historical-simulated-journal Steps:1673 Generations:65 Events:[]} AcceptedEvents:129 CommittedEvents:129 Chunks:2 HeadSHA256:1fe055fe81360fb2b66f4554eaf04e71dc1aa16401ca52e5985de243438acda3 EventLimit:4096 ChunkEvents:128 JournalStatus:committed} expected=128 cap=128
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.010s
+FAIL

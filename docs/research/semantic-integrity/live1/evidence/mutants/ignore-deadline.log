@@ -1,0 +1,6 @@
+=== RUN   TestLIVE1ConsumerClockLifetimeAndCopy
+    renewal_live_test.go:207: {historical-simulated-telemetry 2 2 fresh-at-owned-claim 0x335a8c1540 2026-12-31 10:02:14.105628055 -0500 EST m=-3599.998937497 2026-12-31 11:02:14.105676328 -0500 EST m=+0.001110776 2026-12-31 10:02:14.105628055 -0500 EST m=-3599.998937497} 1
+--- FAIL: TestLIVE1ConsumerClockLifetimeAndCopy (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.004s
+FAIL

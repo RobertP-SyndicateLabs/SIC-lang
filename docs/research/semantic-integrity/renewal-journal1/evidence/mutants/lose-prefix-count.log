@@ -1,0 +1,5 @@
+--- FAIL: TestRenewalJournalOldRouteParity (0.00s)
+    renewal_journal_test.go:422: route disagreement cycles 0 <nil> <nil>
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.028s
+FAIL

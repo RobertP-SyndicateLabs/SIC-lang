@@ -1,0 +1,6 @@
+=== RUN   TestFRESH8LifetimeCapacityAndProvider
+    renewal_one_sided_test.go:140: cancel 300000 fresh7.sic:9:2: C1-R018: context canceled n=3 reads=3 {Kind:historical-simulated-actions Steps:55 Generations:3 Events:[{Generation:1 Text:free memory (kB): 100000 Accepted:2026-12-31 11:00:20.764151165 -0500 EST m=+0.001952185 Deadline:2026-12-31 11:00:21.26412129 -0500 EST m=+0.501922320} {Generation:2 Text:free memory (kB): 300000 Accepted:2026-12-31 11:00:20.764221481 -0500 EST m=+0.002022511 Deadline:2026-12-31 11:00:21.26416803 -0500 EST m=+0.501969050}]}
+--- FAIL: TestFRESH8LifetimeCapacityAndProvider (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.014s
+FAIL

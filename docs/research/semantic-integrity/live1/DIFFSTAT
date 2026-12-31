@@ -1,0 +1,14 @@
+ cli/main.go                                        |   2 +
+ cli/renewal_live.go                                | 112 +++++++
+ cli/renewal_live_test.go                           | 234 ++++++++++++++
+ compiler/renewal_live.go                           | 160 ++++++++++
+ compiler/renewal_live_test.go                      | 349 +++++++++++++++++++++
+ compiler/renewal_preview.go                        |  30 +-
+ docs/RENEWAL_LIVE_RESEARCH.md                      |  75 +++++
+ docs/aic/schemas/check-request.schema.json         |   6 +-
+ docs/aic/schemas/check-response.schema.json        |  30 +-
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  |  26 +-
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |   4 +-
+ internal/aic/aic.go                                |   4 +-
+ internal/aic/capabilities.json                     |  24 +-
+ 13 files changed, 1010 insertions(+), 46 deletions(-)

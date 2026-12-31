@@ -1,0 +1,796 @@
+diff --git a/canonical/renewal.go b/canonical/renewal.go
+index 7f5a1fc..fa2ae6c 100644
+--- a/canonical/renewal.go
++++ b/canonical/renewal.go
+@@ -236,10 +236,16 @@ func (v *semanticValidator) renewalTarget(w *Undertaking, span Span) {
+ 				v.renewalReject(i.Span, "target SAY must be proven total")
+ 			}
+ 		case Conditional:
+-			if len(i.Branches) != 2 || i.Branches[1].Condition != nil || !renewalComparison(i.Branches[0].Condition, b) {
+-				v.renewalReject(i.Span, "target decision requires one total INTEGER comparison and OTHERWISE")
++			if (len(i.Branches) != 1 && len(i.Branches) != 2) || (len(i.Branches) == 2 && i.Branches[1].Condition != nil) || !renewalComparison(i.Branches[0].Condition, b) {
++				v.renewalReject(i.Span, "target decision requires one total INTEGER comparison and optional OTHERWISE")
+ 			}
+ 			l := v.renewalBranch(i.Branches[0].Body, b)
++			// For a one-sided decision the private preview evaluates the same
++			// total display checks and reserves the same historical slots on
++			// both choices. The false choice publishes no event.
++			if len(i.Branches) == 1 {
++				continue
++			}
+ 			r := v.renewalBranch(i.Branches[1].Body, b)
+ 			if !slices.Equal(l, r) {
+ 				v.renewalReject(i.Span, "decision branches require equal per-action logical charges and count")
+diff --git a/compiler/canonical_bridge.go b/compiler/canonical_bridge.go
+index 1d908f8..7b51af3 100644
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -1109,6 +1109,23 @@ func (e *canonicalExecutor) instruction(
+ 				}
+ 				selected = e.boolean(condition.value, branch.Span)
+ 			}
++			// Explicit renewal preview alone may admit a one-sided decision.
++			// On the false side evaluate its proven-total private SAY path
++			// with exactly the same charges, checks and virtual slot usage;
++			// the owned historical sink suppresses the records. No external
++			// writer can enter this route. Preserve all continuation gates.
++			if w, ok := e.output.(renewalWriter); ok && len(instruction.Branches) == 1 && !selected {
++				func() {
++					previous := w.s.suppressDecisionActions
++					w.s.suppressDecisionActions = true
++					defer func() { w.s.suppressDecisionActions = previous }()
++					e.passage(branch.Body, newCanonicalFrame(frame))
++				}()
++				if converges {
++					e.controlObservation = incoming
++				}
++				return canonicalResult{}
++			}
+ 			if selected {
+ 				result := e.passage(branch.Body, newCanonicalFrame(frame))
+ 				if converges && !result.returned {
+diff --git a/compiler/renewal_one_sided_test.go b/compiler/renewal_one_sided_test.go
+new file mode 100644
+index 0000000..06f3bd9
+--- /dev/null
++++ b/compiler/renewal_one_sided_test.go
+@@ -0,0 +1,208 @@
++package compiler
++
++import (
++	"context"
++	"fmt"
++	"strings"
++	"testing"
++	"time"
++)
++
++func fresh8Source() string {
++	return canonicalTestHeader + strings.Replace(renewalMonitorBody, " OTHERWISE:\n   SAY: \"WAIT\"", "", 1)
++}
++func fresh8Texts(r RenewalReport) []string {
++	out := make([]string, 0, len(r.Events))
++	for _, e := range r.Events {
++		out = append(out, e.Text)
++	}
++	return out
++}
++func TestFRESH8Budget(t *testing.T) {
++	source := fresh8Source()
++	readPoints := []int{5, 24, 50, 76}
++	generationPoints := []int{0, 21, 47, 73}
++	// Baseline FRESH.7 costs are unchanged, including optional SAY slots.
++	// Enumerate all 8 truth vectors independently, including exact threshold.
++	for mask := 0; mask < 8; mask++ {
++		rv := []int{100000, 300000, 300000, 300000}
++		for j := 0; j < 3; j++ {
++			if mask&(1<<j) != 0 {
++				rv[j+1] = 300001
++			}
++		}
++		for limit := 0; limit <= 98; limit++ {
++			r, f, e := renewalFixture(context.Background(), source, rv, 5*time.Second, limit, nil)
++			wantReads, wantGens := 0, 0
++			for _, p := range readPoints {
++				if limit >= p {
++					wantReads++
++				}
++			}
++			for _, p := range generationPoints {
++				if limit >= p {
++					wantGens++
++				}
++			}
++			want := []string{}
++			if limit >= 10 {
++				want = append(want, "free memory (kB): 100000")
++			}
++			for j, p := range []int{29, 55, 81} {
++				if limit >= p {
++					want = append(want, fmt.Sprintf("free memory (kB): %d", rv[j+1]))
++				}
++				if limit >= p+6 && mask&(1<<j) != 0 {
++					want = append(want, "START")
++				}
++			}
++			if limit >= 97 {
++				want = append(want, "DONE")
++			}
++			wantCode, wantSteps := "C1-R001", limit
++			if limit >= 97 {
++				wantCode, wantSteps = "success", 97
++			}
++			if codeForRenewal(e) != wantCode || r.Steps != wantSteps || f.reads != wantReads || int(r.Generations) != wantGens || fmt.Sprint(fresh8Texts(r)) != fmt.Sprint(want) {
++				t.Fatalf("mask=%d limit=%d %v reads=%d %+v; wanted steps=%d reads=%d generations=%d events=%v code=%s", mask, limit, e, f.reads, r, wantSteps, wantReads, wantGens, want, wantCode)
++			}
++			for _, a := range r.Events {
++				if a.Text == "DONE" {
++					if a.Deadline != nil {
++						t.Fatal("independent marked")
++					}
++				} else if a.Deadline == nil || !a.Accepted.Before(*a.Deadline) {
++					t.Fatal("missing or expired authority")
++				}
++			}
++		}
++	}
++	t.Log("FRESH8_BUDGET 792 exact independently derived truth/cutoff combinations")
++}
++func TestFRESH8EarlierChoiceDoesNotSteer(t *testing.T) {
++	source := fresh8Source()
++	count := 0
++	values := []int{1, 299999, 300000, 300001, 9999999}
++	for replaced := 0; replaced < 3; replaced++ {
++		for _, a := range values {
++			for _, b := range values {
++				x := []int{100000, 400000, 200000, 800000}
++				y := append([]int(nil), x...)
++				x[replaced], y[replaced] = a, b
++				for _, limit := range []int{0, 5, 29, 34, 35, 47, 55, 61, 73, 81, 87, 96, 97} {
++					l, lf, le := renewalFixture(context.Background(), source, x, 5*time.Second, limit, nil)
++					r, rf, re := renewalFixture(context.Background(), source, y, 5*time.Second, limit, nil)
++					if l.Steps != r.Steps || l.Generations != r.Generations || lf.reads != rf.reads || codeForRenewal(le) != codeForRenewal(re) {
++						t.Fatalf("changed continuation %v %v", le, re)
++					}
++					after := func(report RenewalReport) string {
++						var res []string
++						for _, e := range report.Events {
++							if e.Generation > uint64(replaced+1) || e.Text == "DONE" {
++								res = append(res, fmt.Sprintf("%d:%s", e.Generation, e.Text))
++							}
++						}
++						return fmt.Sprint(res)
++					}
++					if after(l) != after(r) {
++						t.Fatalf("changed later text %q %q", after(l), after(r))
++					}
++					count++
++				}
++			}
++		}
++	}
++	t.Logf("FRESH8_PAIRS %d", count)
++}
++func TestFRESH8LifetimeCapacityAndProvider(t *testing.T) {
++	source := fresh8Source()
++	for _, mode := range []string{"cancel", "expire"} {
++		for _, reading := range []int{300000, 300001} {
++			ctx, cancel := context.WithCancel(context.Background())
++			n := 0
++			hook := func(g uint64) {
++				n++
++				if n == 3 {
++					if mode == "cancel" {
++						cancel()
++					} else {
++						time.Sleep(600 * time.Millisecond)
++					}
++				}
++			}
++			r, f, e := renewalFixture(ctx, source, []int{100000, reading, 200000, 800000}, 500*time.Millisecond, canonicalMaxSteps, hook)
++			cancel()
++			want := "C1-R018"
++			if mode == "expire" {
++				want = "C1-R020"
++			}
++			if codeForRenewal(e) != want || r.Steps != 35 || n != 3 || f.reads != 2 || len(r.Events) != 2 {
++				t.Fatalf("%s %d %v n=%d reads=%d %+v", mode, reading, e, n, f.reads, r)
++			}
++		}
++	}
++	// Both sides consume the same bounded virtual slot. If slots were
++	// counted only by visible events, the false program could continue.
++	long := strings.Replace(source, "LESS THAN 3", "LESS THAN 600", 1)
++	var steps int
++	for _, reading := range []int{300000, 300001} {
++		rv := make([]int, 601)
++		for j := range rv {
++			rv[j] = reading
++		}
++		n := 0
++		r, f, e := renewalFixture(context.Background(), long, rv, 5*time.Second, canonicalMaxSteps, func(_ uint64) { n++ })
++		expectedEvents := 513
++		if reading > 300000 {
++			expectedEvents = 1024
++		}
++		if codeForRenewal(e) != "C1-R001" || f.reads != 513 || r.Generations != 513 || n != 1024 || len(r.Events) != expectedEvents {
++			t.Fatalf("capacity %d %v reads=%d hooks=%d events=%d", reading, e, f.reads, n, len(r.Events))
++		}
++		if steps == 0 {
++			steps = r.Steps
++		} else if steps != r.Steps {
++			t.Fatal("capacity changed continuation accounting")
++		}
++	}
++	for _, reading := range []int{300000, 300001} {
++		f := &renewalFixtureFS{readings: []int{100000, reading, 200000, 800000}, failAt: 3}
++		r, e := executeRenewalPreview(context.Background(), source, "fresh8.sic", observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: 5 * time.Second}, canonicalMaxSteps, nil)
++		n := 2
++		if reading > 300000 {
++			n++
++		}
++		if codeForRenewal(e) != "C1-R020" || f.reads != 3 || len(r.Events) != n || r.Generations != 3 {
++			t.Fatalf("provider %d %v %+v", reading, e, r)
++		}
++	}
++	t.Logf("FRESH8_ACTION_CAPACITY_PROVIDER_PASS exact capacity steps=%d", steps)
++}
++func TestFRESH8MultipleActionsAndMixedSites(t *testing.T) {
++	source := strings.Replace(fresh8Source(), "SAY: \"START\"", "SAY: \"START\"\n   SAY: TEXT(available / 1024) + \" MiB\"", 1)
++	source = strings.Replace(source, "SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS", "SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS\n    SUMMON WORK Assess WITH SIGIL threshold", 1)
++	var steps int
++	for _, reading := range []int{300000, 300001} {
++		r, f, e := renewalFixture(context.Background(), source, []int{100000, reading, reading, reading}, 5*time.Second, canonicalMaxSteps, nil)
++		want := 8
++		if reading > 300000 {
++			want = 20
++		}
++		if e != nil || f.reads != 4 || r.Generations != 4 || len(r.Events) != want || r.Events[len(r.Events)-1].Text != "DONE" {
++			t.Fatalf("mixed %d %v reads=%d %+v", reading, e, f.reads, r)
++		}
++		if steps == 0 {
++			steps = r.Steps
++		} else if steps != r.Steps {
++			t.Fatal("mixed accounting")
++		}
++	}
++	for _, replacement := range []string{"SAY: available + 1", "SAY: available / 0", "AWAIT 1 SECONDS", "available BECOMES 0", "SAY: 1 / available", "DISCERN available IS GREATER THAN threshold:\n SAY: \"nested\"\n CEASE DISCERN"} {
++		bad := strings.Replace(fresh8Source(), "SAY: \"START\"", replacement, 1)
++		r, f, e := renewalFixture(context.Background(), bad, []int{100000}, 5*time.Second, canonicalMaxSteps, nil)
++		if e == nil || f.reads != 0 || len(r.Events) != 0 {
++			t.Fatalf("bad admission %q %v", replacement, e)
++		}
++	}
++	t.Logf("FRESH8_MIXED_AND_NEGATIVES_PASS steps=%d", steps)
++}
+diff --git a/compiler/renewal_preview.go b/compiler/renewal_preview.go
+index 9eb4568..af15f24 100644
+--- a/compiler/renewal_preview.go
++++ b/compiler/renewal_preview.go
+@@ -42,6 +42,10 @@ type renewalExecution struct {
+ 	e      *canonicalExecutor
+ 	frame  *canonicalFrame
+ 	report RenewalReport
++	// Count all committed historical slots, including suppressed one-sided SAYs.
++	// Slot capacity must not become an observation-dependent continuation limit.
++	slots                   int
++	suppressDecisionActions bool
+ 	// Fixture-only interference at the final simulated-action boundary.
+ 	beforeAccept func(uint64)
+ }
+@@ -58,7 +62,7 @@ func (w renewalWriter) Write(p []byte) (int, error) {
+ }
+ func (s *renewalExecution) accept(text string, dependent bool, span canonical.Span) {
+ 	e := s.e
+-	if len(s.report.Events) >= RenewalMaxEvents || len(text) > renewalMaxEventBytes {
++	if s.slots >= RenewalMaxEvents || len(text) > renewalMaxEventBytes {
+ 		e.fail("C1-R001", span, fmt.Errorf("renewal historical report capacity exceeded"))
+ 	}
+ 	if s.beforeAccept != nil {
+@@ -85,7 +89,10 @@ func (s *renewalExecution) accept(text string, dependent bool, span canonical.Sp
+ 		}
+ 	}
+ 	e.checkLifetime(span)
+-	s.report.Events = append(s.report.Events, RenewalEvent{s.report.Generations, strings.TrimSuffix(text, "\n"), now, deadline})
++	s.slots++
++	if !s.suppressDecisionActions {
++		s.report.Events = append(s.report.Events, RenewalEvent{s.report.Generations, strings.TrimSuffix(text, "\n"), now, deadline})
++	}
+ }
+ func (s *renewalExecution) scopeValid() bool {
+ 	q := activeObservationScope(s.e.lifetime.ctx)
+diff --git a/compiler/renewal_preview_test.go b/compiler/renewal_preview_test.go
+index 151e0fe..743c068 100644
+--- a/compiler/renewal_preview_test.go
++++ b/compiler/renewal_preview_test.go
+@@ -164,7 +164,6 @@ func TestFRESH7StaticAdmission(t *testing.T) {
+ 		{"mutation", "cycles BECOMES cycles + 1", "free BECOMES 0", "retired observation"},
+ 		{"target-no-observe", "SIGIL available BE OBSERVE \"memory.available\"", "SIGIL available BE 0", "begin"},
+ 		{"target-effect", "SAY: \"START\"", "AWAIT 1 SECONDS", "total simulated"},
+-		{"missing-otherwise", " OTHERWISE:\n   SAY: \"WAIT\"", "", "OTHERWISE"},
+ 		{"nested-renew", "SAY: \"START\"", "SUMMON WORK Assess WITH SIGIL threshold RENEWING OBSERVATIONS", "only directly"},
+ 		{"target-divisor", "SAY: \"WAIT\"", "SAY: available / 0", "total simulated"},
+ 		{"main-overflow", "SAY: \"free memory (kB): \" + TEXT(free)", "SIGIL bad BE free + 1", "must be total"},
+diff --git a/docs/RENEWAL_PREVIEW.md b/docs/RENEWAL_PREVIEW.md
+index b79a5ed..5cf6a07 100644
+--- a/docs/RENEWAL_PREVIEW.md
++++ b/docs/RENEWAL_PREVIEW.md
+@@ -1,4 +1,4 @@
+-# FRESH.7 observation renewal preview (candidate)
++# FRESH.8 observation renewal preview (isolated candidate)
+ 
+ This isolated candidate adds a contextual invocation suffix to Canonical SIC:
+ 
+@@ -40,10 +40,17 @@ or other effect is admitted in this profile.
+ 
+ Target WORKs begin with ordinary memory observation and take only
+ ordinary INTEGER parameters; they return nothing and contain only
+-proved-total INTEGER establishments, total SAY displays and balanced
+-two-way INTEGER decisions. Their branches must have equal action count
+-and per-action logical charges. This blocks budget-derived differences
+-in subsequent successful continuation. No blanket discharge of caller
++proved-total INTEGER establishments, total SAY displays and ordinary
++INTEGER decisions. Two-way decisions still require equal per-action
++logical charges and count. A one-sided DISCERN needs no OTHERWISE;
++its true branch emits historical SAY records, and its false branch
++emits none. Every branch instruction must remain a proven-total SAY.
++Both choices execute the same private display calculations and final
++freshness/cancellation checks, consuming identical logical steps and
++historical slots. The false choice does not publish placeholder text.
++This preserves budget and capacity independence of continuation.
++A silent decision can therefore refuse if freshness expires or a
++logical limit is reached, exactly as its visible counterpart can. No blanket discharge of caller
+ control, failure consequences, or expired bindings occurs. Arbitrary
+ addition/overflow and variable divisors are not assumed total. Internal
+ totality remains conservatively restricted to atomic INTEGER values,
+@@ -55,7 +62,8 @@ The original host lifetime and canonical cumulative one-million logical
+ step cap govern every generation. A distinct scope is derived directly
+ from that lifetime for each explicit renewal; no chain of old contexts
+ or frames accumulates. The historical simulation report is limited to
+-1,024 actions, independently of their payload, and each rendered text
++1,024 logical historical slots, irrespective of whether a one-sided
++decision actually displays each record and independently of their payload, and each rendered text
+ has a fixed worst-case bound (4,096 literal bytes plus largest supported
+ signed INTEGER rendering). This bounds report memory separately from
+ logical renewal count; it is not the former 64-renewal limit. The
+diff --git a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+index 1cb35dc..75aaf93 100644
+--- a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
++++ b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+@@ -191,47 +191,47 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1213,
++          "line": 1230,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1319,
++          "line": 1336,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1349,
++          "line": 1366,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1411,
++          "line": 1428,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1436,
++          "line": 1453,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1450,
++          "line": 1467,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1488,
++          "line": 1505,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1532,
++          "line": 1549,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1708,
++          "line": 1725,
+           "column": 6
+         },
+         {
+@@ -251,7 +251,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 62,
++          "line": 66,
+           "column": 10
+         }
+       ]
+@@ -363,87 +363,87 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1179,
++          "line": 1196,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1196,
++          "line": 1213,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1288,
++          "line": 1305,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1293,
++          "line": 1310,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1321,
++          "line": 1338,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1351,
++          "line": 1368,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1368,
++          "line": 1385,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1377,
++          "line": 1394,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1387,
++          "line": 1404,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1403,
++          "line": 1420,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1428,
++          "line": 1445,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1443,
++          "line": 1460,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1470,
++          "line": 1487,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1477,
++          "line": 1494,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1576,
++          "line": 1593,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1672,
++          "line": 1689,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1684,
++          "line": 1701,
+           "column": 5
+         },
+         {
+@@ -483,7 +483,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 196,
++          "line": 203,
+           "column": 12
+         }
+       ]
+@@ -504,7 +504,7 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1558,
++          "line": 1575,
+           "column": 10
+         },
+         {
+@@ -653,32 +653,32 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1372,
++          "line": 1389,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1384,
++          "line": 1401,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1391,
++          "line": 1408,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1413,
++          "line": 1430,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1416,
++          "line": 1433,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1433,
++          "line": 1450,
+           "column": 11
+         }
+       ]
+@@ -699,22 +699,22 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1162,
++          "line": 1179,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1447,
++          "line": 1464,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1602,
++          "line": 1619,
+           "column": 3
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1755,
++          "line": 1772,
+           "column": 4
+         },
+         {
+@@ -745,7 +745,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1211,
++          "line": 1228,
+           "column": 11
+         },
+         {
+@@ -960,52 +960,52 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 71,
++          "line": 75,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 74,
++          "line": 78,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 84,
++          "line": 88,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 122,
++          "line": 129,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 129,
++          "line": 136,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 134,
++          "line": 141,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 143,
++          "line": 150,
+           "column": 12
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 162,
++          "line": 169,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 180,
++          "line": 187,
+           "column": 13
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 219,
++          "line": 226,
+           "column": 12
+         }
+       ]
+@@ -1016,52 +1016,52 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1284,
++          "line": 1301,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1302,
++          "line": 1319,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1311,
++          "line": 1328,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1333,
++          "line": 1350,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1360,
++          "line": 1377,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1399,
++          "line": 1416,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1425,
++          "line": 1442,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1466,
++          "line": 1483,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1572,
++          "line": 1589,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1662,
++          "line": 1679,
+           "column": 11
+         },
+         {
+@@ -1111,7 +1111,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 192,
++          "line": 199,
+           "column": 12
+         }
+       ]
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 32c0b6b..48fe3f6 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -1,7 +1,7 @@
+ {
+   "schema_version": 1,
+   "status": "reviewed_candidate_existing_semantics",
+-  "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++  "source_registry_sha256": "5a1a24555b44700b58bc6c4b0a989cce5ebea538385dd94d27456cd82fb4461b",
+   "source_sha256": {
+     "canonical/ast.go": "dab6832615d55d77a32a573b5a7d4a650821dc2f2d4bdb31033b5ce15df96dea",
+     "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+@@ -13,13 +13,13 @@
+     "canonical/network_validation.go": "5a89c01f0dd24d16a88c448b63a87a91efe4359b9b97d8383c882ee7470056e9",
+     "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+     "canonical/parser.go": "70509b899433149d7d076f528c3e18fbdabfac2f8b89446c210ea0e5e3136501",
+-    "canonical/renewal.go": "0127f7ca09977bf4b06c77fbb23a4fb1bece698431b180973e9b8db0849e2a20",
++    "canonical/renewal.go": "5d836ba4e1d54b3e0135747c0b7f6c2d2edadc67a2618b4c0b3824168d667e1e",
+     "canonical/text_operations.go": "36e2c84296cc82b3cd0e5cc3424c7d6378421eb836acf8f2cc434b96df01b18d",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+     "canonical/validate.go": "a6866b7c31d510c1e258287d9358d66d2a2343508f36a8082bea667869e89ee6",
+     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-    "compiler/canonical_bridge.go": "9df157b9d7e1e44945ae53bea1057b9ccb8ac5691f8b1f6bb9a466bb90c5fb42",
++    "compiler/canonical_bridge.go": "b261ae9bac295db7d75f7be06264c15a20f13e333579e9b81e4c8a0c6b1e3bb5",
+     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+     "compiler/canonical_consequence_admission.go": "739f357ea65ae0bef08b16854221a71a25abb0af84f12dabe32fa87bac85eeec",
+     "compiler/canonical_context.go": "9c35536ed78243a7b120c2f49adb158a7cac2c6a726e25782327c17728a90f8a",
+@@ -33,7 +33,7 @@
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+-    "compiler/renewal_preview.go": "36ce41443593ce55ba8f5897d79b3040335389b6e6df7ecec54d8f3a5adbd698",
++    "compiler/renewal_preview.go": "e98f1c1e95bae3561c3c682f4e0f6ffa2a22b5b0cfecd6f995aeb22ed9435b0c",
+     "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095"
+   },
+   "identities": [

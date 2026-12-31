@@ -1,0 +1,5 @@
+=== RUN   TestFRESH8PacketDomainAndOrdinary
+    fresh8_packet_witness_test.go:189: FRESH8_PACKET_DOMAIN_PASS full signed domain; 54 cutoffs; 24 slot-specific lifetime + 12 capacity cases; ordinary false skipped
+--- PASS: TestFRESH8PacketDomainAndOrdinary (4.73s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	4.734s

@@ -1,0 +1,39 @@
+=== RUN   TestRenewalJournalLong
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=0 reads=1 steps=19 events=2 chunks=1 pending_capacity=128
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=63 reads=64 steps=1657 events=128 chunks=1 pending_capacity=128
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=64 reads=65 steps=1683 events=130 chunks=2 pending_capacity=128
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=511 reads=512 steps=13305 events=1024 chunks=8 pending_capacity=128
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=512 reads=513 steps=13331 events=1026 chunks=9 pending_capacity=128
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=600 reads=601 steps=15619 events=1202 chunks=10 pending_capacity=128
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=5000 reads=5001 steps=130019 events=10002 chunks=79 pending_capacity=128
+    renewal_journal_test.go:157: RENEWAL_JOURNAL_LONG cycles=16383 reads=16384 steps=425977 events=32768 chunks=256 pending_capacity=128
+--- PASS: TestRenewalJournalLong (7.21s)
+=== RUN   TestRenewalJournalExactCutoffs
+    renewal_journal_test.go:201: RENEWAL_JOURNAL_CUTOFFS budget=75 slots=13
+--- PASS: TestRenewalJournalExactCutoffs (8.43s)
+=== RUN   TestRenewalJournalPairedHistory
+    renewal_journal_test.go:225: RENEWAL_JOURNAL_PAIRED_HISTORY 11
+--- PASS: TestRenewalJournalPairedHistory (3.81s)
+=== RUN   TestRenewalJournalFinalBoundary
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=129 mode=cancel accepted=128 committed=128 tail=0
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=129 mode=expire accepted=128 committed=128 tail=0
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=129 mode=transfer accepted=128 committed=0 tail=128
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=129 mode=final-transfer accepted=129 committed=128 tail=1
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=129 mode=provider accepted=129 committed=129 tail=0
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=257 mode=cancel accepted=256 committed=256 tail=0
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=257 mode=expire accepted=256 committed=256 tail=0
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=257 mode=transfer accepted=256 committed=128 tail=128
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=257 mode=final-transfer accepted=257 committed=256 tail=1
+    renewal_journal_test.go:303: RENEWAL_JOURNAL_BOUNDARY at=257 mode=provider accepted=257 committed=257 tail=0
+--- PASS: TestRenewalJournalFinalBoundary (0.82s)
+=== RUN   TestRenewalJournalAdmissionOwnership
+    renewal_journal_test.go:368: RENEWAL_JOURNAL_OWNERSHIP 16 contenders, one owner; 5 pre-input refusals
+--- PASS: TestRenewalJournalAdmissionOwnership (0.01s)
+=== RUN   TestRenewalJournalMaxPayloadAndRelease
+    renewal_journal_test.go:411: RENEWAL_JOURNAL_MAX_PAYLOAD bytes_per_record=23827 encoded_chunk_upper_bound=18332160 chunks=10 cleared_slots=1280
+--- PASS: TestRenewalJournalMaxPayloadAndRelease (8.86s)
+=== RUN   TestRenewalJournalOldRouteParity
+    renewal_journal_test.go:430: RENEWAL_JOURNAL_OLD_ROUTE_PARITY 4
+--- PASS: TestRenewalJournalOldRouteParity (0.41s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	30.651s

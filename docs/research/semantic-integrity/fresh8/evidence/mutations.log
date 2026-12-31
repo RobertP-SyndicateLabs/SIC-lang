@@ -1,0 +1,7 @@
+FRESH8_MUTANT_CAUGHT skip-silent-accounting Budget
+FRESH8_MUTANT_CAUGHT leak-suppressed-text Budget
+FRESH8_MUTANT_CAUGHT count-visible-not-slots LifetimeCapacityAndProvider
+FRESH8_MUTANT_CAUGHT omit-silent-final-gates LifetimeCapacityAndProvider
+FRESH8_MUTANT_CAUGHT omit-restore-suppression Budget
+FRESH8_MUTANT_CAUGHT admit-unsafe-displays MultipleActionsAndMixedSites
+FRESH8_MUTANTS_PASS 6

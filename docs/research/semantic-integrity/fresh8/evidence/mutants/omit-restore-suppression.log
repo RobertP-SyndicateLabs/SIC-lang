@@ -1,0 +1,6 @@
+=== RUN   TestFRESH8Budget
+    renewal_one_sided_test.go:67: mask=0 limit=55 fresh7.sic:10:2: C1-R001: execution step limit exceeded reads=3 {Kind:historical-simulated-actions Steps:55 Generations:3 Events:[{Generation:1 Text:free memory (kB): 100000 Accepted:2026-12-31 11:00:31.627965654 -0500 EST m=+0.008400962 Deadline:2026-12-31 11:00:36.627960406 -0500 EST m=+5.008395714} {Generation:2 Text:free memory (kB): 300000 Accepted:2026-12-31 11:00:31.627973546 -0500 EST m=+0.008408854 Deadline:2026-12-31 11:00:36.62796954 -0500 EST m=+5.008404848}]}; wanted steps=55 reads=3 generations=3 events=[free memory (kB): 100000 free memory (kB): 300000 free memory (kB): 300000] code=C1-R001
+--- FAIL: TestFRESH8Budget (0.01s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.015s
+FAIL

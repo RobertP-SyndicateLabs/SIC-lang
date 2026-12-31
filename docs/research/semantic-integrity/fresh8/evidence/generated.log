@@ -1,0 +1,5 @@
+=== RUN   TestFRESH8PacketGeneratedPairs
+    fresh8_packet_witness_test.go:249: FRESH8_PACKET_GENERATED_PAIRS_PASS seed=527 manuscripts=1024 pairs=2048
+--- PASS: TestFRESH8PacketGeneratedPairs (1.49s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.492s

@@ -1,0 +1,1185 @@
+diff --git a/cli/main.go b/cli/main.go
+index df61d82..a614968 100644
+--- a/cli/main.go
++++ b/cli/main.go
+@@ -54,6 +54,8 @@ func main() {
+ 		os.Exit(runicNestedCLI(args, os.Stdout, os.Stderr))
+ 	case "runic":
+ 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
++	case "renewal-journal-preview":
++		os.Exit(renewalJournalCLI(args, os.Stdout, os.Stderr))
+ 	case "renewal-preview":
+ 		os.Exit(renewalPreviewCLI(args, os.Stdout, os.Stderr))
+ 	case "stream":
+diff --git a/cli/renewal_journal.go b/cli/renewal_journal.go
+new file mode 100644
+index 0000000..7b35eee
+--- /dev/null
++++ b/cli/renewal_journal.go
+@@ -0,0 +1,56 @@
++package main
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"io"
++	"os"
++	"os/signal"
++	"strconv"
++	"syscall"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
++)
++
++func renewalJournalCLI(args []string, stdout, stderr io.Writer) int {
++	const usage = "usage: sic renewal-journal-preview <manuscript.sic> <new-private-directory> <max-events>"
++	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
++		fmt.Fprintln(stdout, usage)
++		return 0
++	}
++	if len(args) != 3 {
++		fmt.Fprintln(stderr, usage)
++		return 1
++	}
++	maxEvents, err := strconv.Atoi(args[2])
++	if err != nil || maxEvents < 1 || maxEvents > compiler.RenewalJournalMaxEvents {
++		fmt.Fprintln(stderr, "[SIC] renewal journal: invalid event limit")
++		return 1
++	}
++	f, err := streamRegular(args[0])
++	if err != nil {
++		fmt.Fprintln(stderr, "[SIC] renewal journal:", err)
++		return 1
++	}
++	defer f.Close()
++	data, err := io.ReadAll(io.LimitReader(f, compiler.StreamMaxSourceBytes+1))
++	if err != nil || len(data) > compiler.StreamMaxSourceBytes {
++		fmt.Fprintln(stderr, "[SIC] renewal journal: invalid manuscript size/read")
++		return 1
++	}
++	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
++	defer stop()
++	result, err := compiler.ExecuteRenewalJournalPreview(ctx, string(data), args[0], args[1], maxEvents)
++	// Receipt reports already-accepted historical events and committed chunks.
++	// On transfer failure any uncommitted bounded tail remains in this report.
++	if writeErr := json.NewEncoder(stdout).Encode(result); writeErr != nil {
++		fmt.Fprintln(stderr, "[SIC] renewal journal receipt:", writeErr)
++		return 1
++	}
++	if err != nil {
++		fmt.Fprintln(stderr, "[SIC] renewal journal:", err)
++		return runExitStatus(err)
++	}
++	return 0
++}
+diff --git a/compiler/renewal_journal.go b/compiler/renewal_journal.go
+new file mode 100644
+index 0000000..fa48cca
+--- /dev/null
++++ b/compiler/renewal_journal.go
+@@ -0,0 +1,153 @@
++package compiler
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"strings"
++)
++
++const RenewalJournalChunkEvents = 128
++const RenewalJournalMaxEvents = 32768
++
++// RenewalJournalReport separates committed historical chunks from an
++// untransferred tail. Events is that tail, never a live action capability.
++// The caller must preserve the report together with the directory.
++type RenewalJournalReport struct {
++	RenewalReport
++	AcceptedEvents  int    `json:"accepted_events"`
++	CommittedEvents int    `json:"committed_events"`
++	Chunks          int    `json:"chunks"`
++	HeadSHA256      string `json:"head_sha256"`
++	EventLimit      int    `json:"event_limit"`
++	ChunkEvents     int    `json:"chunk_events"`
++	JournalStatus   string `json:"journal_status"`
++}
++
++type renewalJournalOptions struct {
++	directory string
++	maxEvents int
++}
++
++type renewalJournal struct {
++	options   renewalJournalOptions
++	committed int
++	chunks    int
++	head      string
++	failure   error
++}
++
++type renewalJournalChunk struct {
++	Kind           string         `json:"kind"`
++	Sequence       int            `json:"sequence"`
++	FirstEvent     int            `json:"first_event"`
++	PreviousSHA256 string         `json:"previous_sha256"`
++	Events         []RenewalEvent `json:"events"`
++}
++
++type renewalJournalAbort struct{ error }
++
++// ExecuteRenewalJournalPreview is an isolated historical-evidence preview.
++// The host explicitly grants a new private directory and a finite event-slot
++// budget. No caller writer, callback or external action is authorized.
++// Local cooperative filesystem semantics are required; crash recovery and
++// hostile directory mutation are outside this contract.
++func ExecuteRenewalJournalPreview(ctx context.Context, source, name, directory string, maxEvents int) (RenewalJournalReport, error) {
++	return executeRenewalJournalPreview(ctx, source, name, observationAuthorization{
++		provider: observationProvider{filesystem: os.DirFS("/")}, provenance: "MEASURED", maximumAge: observationMaximumAge,
++	}, canonicalMaxSteps, nil, renewalJournalOptions{directory, maxEvents})
++}
++
++func executeRenewalJournalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64), options renewalJournalOptions) (RenewalJournalReport, error) {
++	report, journal, err := executeRenewal(ctx, source, name, auth, limit, hook, &options)
++	result := RenewalJournalReport{RenewalReport: report, EventLimit: options.maxEvents, ChunkEvents: RenewalJournalChunkEvents}
++	result.Kind = "historical-simulated-journal"
++	result.JournalStatus = "not-created"
++	result.HeadSHA256 = strings.Repeat("0", 64)
++	if journal != nil {
++		result.AcceptedEvents = journal.committed + len(report.Events)
++		result.CommittedEvents = journal.committed
++		result.Chunks = journal.chunks
++		result.HeadSHA256 = journal.head
++		result.JournalStatus = "committed"
++		if journal.failure != nil {
++			result.JournalStatus = "transfer-failed"
++		}
++	}
++	return result, err
++}
++
++func openRenewalJournal(options renewalJournalOptions) (*renewalJournal, error) {
++	if options.maxEvents < 1 || options.maxEvents > RenewalJournalMaxEvents || options.directory == "" {
++		return nil, errors.New("invalid renewal journal options")
++	}
++	if err := os.Mkdir(options.directory, 0700); err != nil {
++		return nil, fmt.Errorf("create private renewal journal: %w", err)
++	}
++	return &renewalJournal{options: options, head: strings.Repeat("0", 64)}, nil
++}
++
++// drain transfers a bounded immutable historical prefix. It is legal after
++// expiration/cancellation because it cannot authorize a new action. There is
++// no retry: on failure the committed prefix and untouched pending tail remain
++// distinct. On success, erase all pointers to consumed record payloads.
++func (j *renewalJournal) drain(events *[]RenewalEvent) error {
++	if j.failure != nil {
++		return j.failure
++	}
++	if len(*events) == 0 {
++		return nil
++	}
++	if err := j.writeChunk(*events); err != nil {
++		j.failure = fmt.Errorf("renewal journal transfer: %w", err)
++		return j.failure
++	}
++	j.committed += len(*events)
++	j.chunks++
++	clear(*events)
++	*events = (*events)[:0]
++	return nil
++}
++
++func (j *renewalJournal) writeChunk(events []RenewalEvent) error {
++	if len(events) > RenewalJournalChunkEvents || j.committed+len(events) > j.options.maxEvents {
++		return fmt.Errorf("journal chunk exceeds declared capacity")
++	}
++	filename := fmt.Sprintf("chunk-%06d.json", j.chunks+1)
++	final := filepath.Join(j.options.directory, filename)
++	temporary := final + ".pending"
++	if _, err := os.Lstat(final); !os.IsNotExist(err) {
++		return fmt.Errorf("journal destination unexpectedly exists or inaccessible: %s", filename)
++	}
++	f, err := os.OpenFile(temporary, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
++	if err != nil {
++		return err
++	}
++	owned := true
++	defer func() {
++		if owned {
++			_ = os.Remove(temporary)
++		}
++	}()
++	hash := sha256.New()
++	chunk := renewalJournalChunk{"historical-simulated-actions-chunk", j.chunks + 1, j.committed + 1, j.head, events}
++	writeErr := json.NewEncoder(io.MultiWriter(f, hash)).Encode(chunk)
++	closeErr := f.Close()
++	if err := errors.Join(writeErr, closeErr); err != nil {
++		return err
++	}
++	// Atomic rename is the cooperative same-directory transfer point.
++	// Nothing fallible follows it before scalar prefix state is advanced.
++	if err := os.Rename(temporary, final); err != nil {
++		return err
++	}
++	owned = false
++	j.head = hex.EncodeToString(hash.Sum(nil))
++	return nil
++}
+diff --git a/compiler/renewal_journal_test.go b/compiler/renewal_journal_test.go
+new file mode 100644
+index 0000000..00ec79a
+--- /dev/null
++++ b/compiler/renewal_journal_test.go
+@@ -0,0 +1,431 @@
++package compiler
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++type journalEventCheck struct {
++	generation uint64
++	text       string
++	dependent  bool
++}
++
++func monitorJournalSource(cycles int) string {
++	return canonicalTestHeader + strings.Replace(renewalMonitorBody, "LESS THAN 3", fmt.Sprintf("LESS THAN %d", cycles), 1)
++}
++func journalTestReadings(cycles int) []int {
++	out := make([]int, cycles+1)
++	for i := range out {
++		out[i] = 299998 + i%5
++	}
++	return out
++}
++func journalFixture(ctx context.Context, src, dir string, readings []int, age time.Duration, budget, slots int, hook func(uint64), failAt int) (RenewalJournalReport, *renewalFixtureFS, error) {
++	f := &renewalFixtureFS{readings: readings, failAt: failAt}
++	r, e := executeRenewalJournalPreview(ctx, src, "journal.sic", observationAuthorization{provider: observationProvider{filesystem: f}, provenance: "SIMULATED", maximumAge: age}, budget, hook, renewalJournalOptions{dir, slots})
++	return r, f, e
++}
++
++func journalExpected(readings []int) ([]journalEventCheck, []int, []int, []int) {
++	readPoints := []int{5}
++	generationPoints := []int{0}
++	eventPoints := []int{10}
++	events := []journalEventCheck{{1, fmt.Sprintf("free memory (kB): %d", readings[0]), true}}
++	for i, v := range readings[1:] {
++		g := uint64(i + 2)
++		readPoints = append(readPoints, 24+26*i)
++		generationPoints = append(generationPoints, 21+26*i)
++		eventPoints = append(eventPoints, 29+26*i, 35+26*i)
++		decision := "WAIT"
++		if v > 300000 {
++			decision = "START"
++		}
++		events = append(events, journalEventCheck{g, fmt.Sprintf("free memory (kB): %d", v), true}, journalEventCheck{g, decision, true})
++	}
++	events = append(events, journalEventCheck{uint64(len(readings)), "DONE", false})
++	eventPoints = append(eventPoints, 19+26*(len(readings)-1))
++	return events, eventPoints, readPoints, generationPoints
++}
++
++func countCutoff(points []int, cutoff int) (n int) {
++	for _, p := range points {
++		if cutoff >= p {
++			n++
++		}
++	}
++	return
++}
++
++// Independently reads committed chunks in sequence and validates each link,
++// complete event prefix, final receipt, and deadline. Test collector is NOT
++// subject to executor memory limits (which are checked separately).
++func journalVerify(t *testing.T, dir string, r RenewalJournalReport, expected []journalEventCheck) []journalEventCheck {
++	t.Helper()
++	if len(r.Events) > RenewalJournalChunkEvents || cap(r.Events) != RenewalJournalChunkEvents || r.AcceptedEvents != len(expected) || r.AcceptedEvents != r.CommittedEvents+len(r.Events) || r.ChunkEvents != RenewalJournalChunkEvents {
++		t.Fatalf("receipt mismatch %+v expected=%d cap=%d", r, len(expected), cap(r.Events))
++	}
++	if r.JournalStatus == "committed" && len(r.Events) != 0 {
++		t.Fatal("undrained tail")
++	}
++	if r.JournalStatus == "committed" && r.Chunks != (r.CommittedEvents+RenewalJournalChunkEvents-1)/RenewalJournalChunkEvents {
++		t.Fatal("wrong count")
++	}
++	if r.JournalStatus == "committed" {
++		files, err := os.ReadDir(dir)
++		if err != nil || len(files) != r.Chunks {
++			t.Fatalf("unexpected directory %v %v", files, err)
++		}
++	}
++	// Detect retained pointers in unused portion of backing slice.
++	for _, unused := range r.Events[:cap(r.Events)][len(r.Events):] {
++		if unused.Text != "" || unused.Deadline != nil || unused.Generation != 0 || !unused.Accepted.IsZero() {
++			t.Fatal("old payload retained in backing slice")
++		}
++	}
++	var recovered []RenewalEvent
++	prev := strings.Repeat("0", 64)
++	for i := 1; i <= r.Chunks; i++ {
++		path := filepath.Join(dir, fmt.Sprintf("chunk-%06d.json", i))
++		b, e := os.ReadFile(path)
++		if e != nil {
++			t.Fatal(e)
++		}
++		var c struct {
++			Kind                 string         `json:"kind"`
++			Sequence, FirstEvent int            // FirstEvent decoded separately below.
++			First                int            `json:"first_event"`
++			Previous             string         `json:"previous_sha256"`
++			Events               []RenewalEvent `json:"events"`
++		}
++		if e = json.Unmarshal(b, &c); e != nil {
++			t.Fatal(e)
++		}
++		if c.Kind != "historical-simulated-actions-chunk" || c.Sequence != i || c.First != len(recovered)+1 || c.Previous != prev || len(c.Events) < 1 || len(c.Events) > RenewalJournalChunkEvents || (i < r.Chunks && len(c.Events) != RenewalJournalChunkEvents) {
++			t.Fatalf("bad chunk %d", i)
++		}
++		info, e := os.Stat(path)
++		if e != nil || info.Mode().Perm() != 0600 {
++			t.Fatalf("file privacy %v %v", info, e)
++		}
++		recovered = append(recovered, c.Events...)
++		h := sha256.Sum256(b)
++		prev = hex.EncodeToString(h[:])
++	}
++	if len(recovered) != r.CommittedEvents || prev != r.HeadSHA256 {
++		t.Fatal("prefix witness mismatch")
++	}
++	recovered = append(recovered, r.Events...)
++	actual := make([]journalEventCheck, len(recovered))
++	for i, event := range recovered {
++		actual[i] = journalEventCheck{event.Generation, event.Text, event.Deadline != nil}
++		if event.Accepted.IsZero() || event.Deadline != nil && !event.Accepted.Before(*event.Deadline) {
++			t.Fatalf("late/empty accepted timestamp at %d", i)
++		}
++		if i > 0 && event.Accepted.Before(recovered[i-1].Accepted) {
++			t.Fatal("reordered acceptance")
++		}
++	}
++	if !reflect.DeepEqual(actual, expected) && !(len(actual) == 0 && len(expected) == 0) {
++		t.Fatalf("history mismatch actual=%d wanted=%d", len(actual), len(expected))
++	}
++	return actual
++}
++
++func TestRenewalJournalLong(t *testing.T) {
++	for _, cycles := range []int{0, 63, 64, 511, 512, 600, 5000, 16383} {
++		src := monitorJournalSource(cycles)
++		readings := journalTestReadings(cycles)
++		dir := filepath.Join(t.TempDir(), "history")
++		r, f, e := journalFixture(context.Background(), src, dir, readings, 5*time.Second, canonicalMaxSteps, RenewalJournalMaxEvents, nil, 0)
++		expected, _, _, _ := journalExpected(readings)
++		if e != nil || r.Steps != 19+26*cycles || f.reads != cycles+1 || r.Generations != uint64(cycles+1) || r.JournalStatus != "committed" {
++			t.Fatalf("cycles %d: %v reads=%d %+v", cycles, e, f.reads, r)
++		}
++		journalVerify(t, dir, r, expected)
++		t.Logf("RENEWAL_JOURNAL_LONG cycles=%d reads=%d steps=%d events=%d chunks=%d pending_capacity=%d", cycles, f.reads, r.Steps, r.AcceptedEvents, r.Chunks, cap(r.Events))
++	}
++}
++
++func TestRenewalJournalExactCutoffs(t *testing.T) {
++	cycles := 600
++	src := monitorJournalSource(cycles)
++	readings := journalTestReadings(cycles)
++	expected, eventPoints, readPoints, generationPoints := journalExpected(readings)
++	done := 19 + 26*cycles
++	cutoffs := map[int]bool{0: true, 1: true, done: true, done - 1: true, done + 1: true}
++	for _, i := range []int{1, 127, 128, 129, 130, 255, 256, 257, 1023, 1024, 1025, 1199, 1200, 1201} {
++		for d := -2; d <= 2; d++ {
++			cutoffs[eventPoints[i-1]+d] = true
++		}
++	}
++	for budget := range cutoffs {
++		dir := filepath.Join(t.TempDir(), "history")
++		r, f, e := journalFixture(context.Background(), src, dir, readings, 5*time.Second, budget, RenewalJournalMaxEvents, nil, 0)
++		consumed := min(budget, done)
++		wantCode := "C1-R001"
++		if budget >= done {
++			wantCode = "success"
++		}
++		wantEvents := countCutoff(eventPoints, consumed)
++		if codeForRenewal(e) != wantCode || r.Steps != consumed || f.reads != countCutoff(readPoints, consumed) || int(r.Generations) != countCutoff(generationPoints, consumed) {
++			t.Fatalf("cutoff %d: %v reads%d %+v", budget, e, f.reads, r)
++		}
++		journalVerify(t, dir, r, expected[:wantEvents])
++	}
++	for _, slots := range []int{1, 127, 128, 129, 255, 256, 257, 1023, 1024, 1025, 1201, 1202, 1203} {
++		dir := filepath.Join(t.TempDir(), "history")
++		r, f, e := journalFixture(context.Background(), src, dir, readings, 5*time.Second, canonicalMaxSteps, slots, nil, 0)
++		consumed := done
++		wantCode := "success"
++		if slots < len(expected) {
++			consumed = eventPoints[slots]
++			wantCode = "C1-R001"
++		}
++		if codeForRenewal(e) != wantCode || r.Steps != consumed || f.reads != countCutoff(readPoints, consumed) || int(r.Generations) != countCutoff(generationPoints, consumed) {
++			t.Fatalf("slots %d: %v reads%d %+v", slots, e, f.reads, r)
++		}
++		journalVerify(t, dir, r, expected[:min(slots, len(expected))])
++	}
++	t.Logf("RENEWAL_JOURNAL_CUTOFFS budget=%d slots=13", len(cutoffs))
++}
++
++func TestRenewalJournalPairedHistory(t *testing.T) {
++	src := monitorJournalSource(600)
++	for _, index := range []int{0, 1, 62, 63, 64, 127, 128, 511, 512, 599, 600} {
++		left, right := journalTestReadings(600), journalTestReadings(600)
++		left[index], right[index] = 1, 900000
++		var histories [2][]journalEventCheck
++		for k, readings := range [][]int{left, right} {
++			dir := filepath.Join(t.TempDir(), "history")
++			r, f, e := journalFixture(context.Background(), src, dir, readings, 5*time.Second, canonicalMaxSteps, 4096, nil, 0)
++			expected, _, _, _ := journalExpected(readings)
++			if e != nil || f.reads != 601 || r.Steps != 15619 || r.Chunks != 10 {
++				t.Fatalf("pair %v %+v", e, r)
++			}
++			histories[k] = journalVerify(t, dir, r, expected)
++		}
++		for i, v := range histories[0] {
++			if v.generation != uint64(index+1) && v != histories[1][i] {
++				t.Fatalf("old reading influenced later history index %d", i)
++			}
++		}
++	}
++	t.Log("RENEWAL_JOURNAL_PAIRED_HISTORY 11")
++}
++
++func TestRenewalJournalFinalBoundary(t *testing.T) {
++	src := monitorJournalSource(150)
++	readings := journalTestReadings(150)
++	expected, eventPoints, _, _ := journalExpected(readings)
++	// Event 129 is accepted only after the first chunk drains. Event 257
++	// crosses the second. Both require a new final lifetime/freshness check.
++	for _, at := range []int{129, 257} {
++		for _, mode := range []string{"cancel", "expire", "transfer", "final-transfer", "provider"} {
++			dir := filepath.Join(t.TempDir(), "history")
++			ctx, cancel := context.WithCancel(context.Background())
++			n := 0
++			failAt := 0
++			if mode == "provider" {
++				failAt = (at+1)/2 + 1
++			}
++			chunk := (at-1)/128 + 1
++			if mode == "transfer" {
++				chunk--
++			}
++			blocked := filepath.Join(dir, fmt.Sprintf("chunk-%06d.json.pending", chunk))
++			hook := func(g uint64) {
++				n++
++				if mode == "transfer" && n == at-1 || mode == "final-transfer" && n == at {
++					if e := os.WriteFile(blocked, []byte("collision"), 0600); e != nil {
++						panic(e)
++					}
++				}
++				if n == at+1 && mode == "final-transfer" {
++					cancel()
++				}
++				if n == at {
++					switch mode {
++					case "cancel":
++						cancel()
++					case "expire":
++						time.Sleep(300 * time.Millisecond)
++					}
++				}
++			}
++			age := 5 * time.Second
++			if mode == "expire" {
++				age = 250 * time.Millisecond
++			}
++			r, f, e := journalFixture(ctx, src, dir, readings, age, canonicalMaxSteps, 4096, hook, failAt)
++			cancel()
++			want := at - 1
++			switch mode {
++			case "cancel":
++				if !errors.Is(e, context.Canceled) || codeForRenewal(e) != "C1-R018" || r.Steps != eventPoints[at-1] {
++					t.Fatalf("cancel %v %+v", e, r)
++				}
++			case "expire":
++				if codeForRenewal(e) != "C1-R020" || r.Steps != eventPoints[at-1] {
++					t.Fatalf("expire %v %+v", e, r)
++				}
++			case "transfer", "final-transfer":
++				if e == nil || !strings.Contains(e.Error(), "renewal journal transfer") || r.JournalStatus != "transfer-failed" {
++					t.Fatalf("transfer %v %+v", e, r)
++				}
++				if mode == "transfer" && (r.CommittedEvents != at-129 || len(r.Events) != 128) {
++					t.Fatal("failed batch committed or lost")
++				}
++				if mode == "final-transfer" {
++					want = at
++					if !errors.Is(e, context.Canceled) || r.CommittedEvents != at-1 || len(r.Events) != 1 {
++						t.Fatalf("final transfer %+v", r)
++					}
++				}
++			case "provider":
++				if codeForRenewal(e) != "C1-R020" || f.reads != failAt {
++					t.Fatalf("provider %v reads%d", e, f.reads)
++				}
++				want = 1 + 2*(failAt-2)
++			}
++			journalVerify(t, dir, r, expected[:want])
++			t.Logf("RENEWAL_JOURNAL_BOUNDARY at=%d mode=%s accepted=%d committed=%d tail=%d", at, mode, r.AcceptedEvents, r.CommittedEvents, len(r.Events))
++		}
++	}
++}
++
++func TestRenewalJournalAdmissionOwnership(t *testing.T) {
++	root := t.TempDir()
++	dir := filepath.Join(root, "owner")
++	if e := os.Mkdir(dir, 0700); e != nil {
++		t.Fatal(e)
++	}
++	path := filepath.Join(dir, "irreplaceable")
++	if e := os.WriteFile(path, []byte("preserve"), 0600); e != nil {
++		t.Fatal(e)
++	}
++	src := monitorJournalSource(3)
++	readings := journalTestReadings(3)
++	for _, tc := range []struct {
++		d, src string
++		slots  int
++	}{
++		{dir, src, 4096},
++		{filepath.Join(root, "bad1"), src, 0},
++		{filepath.Join(root, "bad2"), src, RenewalJournalMaxEvents + 1},
++		{filepath.Join(root, "bad3"), "malformed SIC", 4096},
++		{filepath.Join(root, "bad4"), strings.ReplaceAll(src, "RENEWING OBSERVATIONS", ""), 4096},
++	} {
++		r, f, e := journalFixture(context.Background(), tc.src, tc.d, readings, 5*time.Second, canonicalMaxSteps, tc.slots, nil, 0)
++		if e == nil || f.reads != 0 || r.JournalStatus != "not-created" || r.AcceptedEvents != 0 {
++			t.Fatalf("admission %v %+v", e, r)
++		}
++		if tc.d != dir {
++			if _, e := os.Stat(tc.d); !os.IsNotExist(e) {
++				t.Fatal("pre-admission effect")
++			}
++		}
++	}
++	if b, e := os.ReadFile(path); e != nil || string(b) != "preserve" {
++		t.Fatal("ownership violation")
++	}
++	var wg sync.WaitGroup
++	outcomes := make(chan bool, 16)
++	shared := filepath.Join(root, "shared")
++	for i := 0; i < 16; i++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			r, f, e := journalFixture(context.Background(), src, shared, readings, 5*time.Second, canonicalMaxSteps, 4096, nil, 0)
++			if e != nil && (r.AcceptedEvents != 0 || f.reads != 0) {
++				t.Error("losing contender executed")
++			}
++			outcomes <- e == nil
++		}()
++	}
++	wg.Wait()
++	close(outcomes)
++	wins := 0
++	for won := range outcomes {
++		if won {
++			wins++
++		}
++	}
++	if wins != 1 {
++		t.Fatalf("shared ownership winners=%d", wins)
++	}
++	t.Log("RENEWAL_JOURNAL_OWNERSHIP 16 contenders, one owner; 5 pre-input refusals")
++}
++
++func TestRenewalJournalMaxPayloadAndRelease(t *testing.T) {
++	// Independently exercise storage boundary with the maximum admitted byte
++	// width. This storage-only test includes control bytes to force worst-
++	// case JSON escaping; the language itself may admit fewer forms.
++	root := filepath.Join(t.TempDir(), "history")
++	const rounds = 10
++	j, e := openRenewalJournal(renewalJournalOptions{root, rounds * RenewalJournalChunkEvents})
++	if e != nil {
++		t.Fatal(e)
++	}
++	pending := make([]RenewalEvent, RenewalJournalChunkEvents)
++	maxFileBytes := RenewalJournalChunkEvents*(6*renewalMaxEventBytes+256) + 256
++	for n := 0; n < rounds; n++ {
++		pending = pending[:cap(pending)]
++		for i := range pending {
++			stamp := time.Now()
++			expiry := stamp.Add(time.Second)
++			payload := strings.Repeat("\x01", renewalMaxEventBytes-3) + fmt.Sprintf("%03d", i)
++			pending[i] = RenewalEvent{uint64(n + 1), payload, stamp, &expiry}
++		}
++		if e := j.drain(&pending); e != nil {
++			t.Fatal(e)
++		}
++		if cap(pending) != RenewalJournalChunkEvents || len(pending) != 0 {
++			t.Fatal("capacity not stable")
++		}
++		for _, ev := range pending[:cap(pending)] {
++			if ev.Text != "" || ev.Deadline != nil || ev.Generation != 0 || !ev.Accepted.IsZero() {
++				t.Fatal("retained payload")
++			}
++		}
++		path := filepath.Join(root, fmt.Sprintf("chunk-%06d.json", n+1))
++		stat, e := os.Stat(path)
++		if e != nil || stat.Size() > int64(maxFileBytes) {
++			t.Fatalf("file bound %v %v", stat, e)
++		}
++	}
++	if j.committed != rounds*RenewalJournalChunkEvents || j.chunks != rounds {
++		t.Fatal("lost payload")
++	}
++	t.Logf("RENEWAL_JOURNAL_MAX_PAYLOAD bytes_per_record=%d encoded_chunk_upper_bound=%d chunks=%d cleared_slots=%d", renewalMaxEventBytes, maxFileBytes, rounds, rounds*RenewalJournalChunkEvents)
++}
++
++func TestRenewalJournalOldRouteParity(t *testing.T) {
++	for _, cycles := range []int{0, 3, 64, 511} {
++		src := monitorJournalSource(cycles)
++		readings := journalTestReadings(cycles)
++		dir := filepath.Join(t.TempDir(), "history")
++		j, jf, je := journalFixture(context.Background(), src, dir, readings, 5*time.Second, canonicalMaxSteps, RenewalMaxEvents, nil, 0)
++		original, of, oe := renewalFixture(context.Background(), src, readings, 5*time.Second, canonicalMaxSteps, nil)
++		if je != nil || oe != nil || j.Steps != original.Steps || j.Generations != original.Generations || jf.reads != of.reads || j.AcceptedEvents != len(original.Events) {
++			t.Fatalf("route disagreement cycles %d %v %v", cycles, je, oe)
++		}
++		expected := make([]journalEventCheck, len(original.Events))
++		for i, ev := range original.Events {
++			expected[i] = journalEventCheck{ev.Generation, ev.Text, ev.Deadline != nil}
++		}
++		journalVerify(t, dir, j, expected)
++	}
++	t.Log("RENEWAL_JOURNAL_OLD_ROUTE_PARITY 4")
++}
+diff --git a/compiler/renewal_preview.go b/compiler/renewal_preview.go
+index 9eb4568..de75c73 100644
+--- a/compiler/renewal_preview.go
++++ b/compiler/renewal_preview.go
+@@ -2,6 +2,7 @@ package compiler
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"os"
+@@ -44,6 +45,7 @@ type renewalExecution struct {
+ 	report RenewalReport
+ 	// Fixture-only interference at the final simulated-action boundary.
+ 	beforeAccept func(uint64)
++	journal      *renewalJournal
+ }
+ type renewalWriter struct {
+ 	s     *renewalExecution
+@@ -58,9 +60,18 @@ func (w renewalWriter) Write(p []byte) (int, error) {
+ }
+ func (s *renewalExecution) accept(text string, dependent bool, span canonical.Span) {
+ 	e := s.e
+-	if len(s.report.Events) >= RenewalMaxEvents || len(text) > renewalMaxEventBytes {
++	capacityExceeded := len(s.report.Events) >= RenewalMaxEvents
++	if s.journal != nil {
++		capacityExceeded = s.journal.committed+len(s.report.Events) >= s.journal.options.maxEvents
++	}
++	if capacityExceeded || len(text) > renewalMaxEventBytes {
+ 		e.fail("C1-R001", span, fmt.Errorf("renewal historical report capacity exceeded"))
+ 	}
++	if s.journal != nil && len(s.report.Events) == RenewalJournalChunkEvents {
++		if err := s.journal.drain(&s.report.Events); err != nil {
++			panic(renewalJournalAbort{err})
++		}
++	}
+ 	if s.beforeAccept != nil {
+ 		s.beforeAccept(s.report.Generations)
+ 	}
+@@ -223,7 +234,12 @@ func (s *renewalExecution) passage(body []canonical.Instruction) {
+ 		}
+ 	}
+ }
+-func executeRenewalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) (report RenewalReport, err error) {
++func executeRenewalPreview(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64)) (RenewalReport, error) {
++	report, _, err := executeRenewal(ctx, source, name, auth, limit, hook, nil)
++	return report, err
++}
++
++func executeRenewal(ctx context.Context, source, name string, auth observationAuthorization, limit int, hook func(uint64), options *renewalJournalOptions) (report RenewalReport, journal *renewalJournal, err error) {
+ 	report = RenewalReport{Kind: "historical-simulated-actions", Events: []RenewalEvent{}}
+ 	if ctx == nil {
+ 		ctx = context.Background()
+@@ -232,37 +248,61 @@ func executeRenewalPreview(ctx context.Context, source, name string, auth observ
+ 		return
+ 	}
+ 	if len(source) > StreamMaxSourceBytes || limit < 0 || limit > canonicalMaxSteps || auth.provider.filesystem == nil || auth.maximumAge <= 0 || (auth.provenance != "MEASURED" && auth.provenance != "SIMULATED") {
+-		return report, fmt.Errorf("invalid renewal preview input or authority")
++		return report, nil, fmt.Errorf("invalid renewal preview input or authority")
+ 	}
+ 	m, err := canonical.Check(source, name)
+ 	if err != nil {
+-		return report, err
++		return report, nil, err
+ 	}
+ 	if !canonical.HasRenewal(m) {
+-		return report, fmt.Errorf("explicit RENEWING OBSERVATIONS clause required")
++		return report, nil, fmt.Errorf("explicit RENEWING OBSERVATIONS clause required")
+ 	}
+ 	e := &canonicalExecutor{ownsCheckedTree: true, boundedSteps: true, stepAllowance: limit, name: name, works: map[string]*canonical.Undertaking{}, calls: 1, output: io.Discard}
+ 	for j := range m.Works {
+ 		w := &m.Works[j]
+ 		e.works[w.Name] = w
+ 	}
+-	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook}
+-	s.report.Events = make([]RenewalEvent, 0, RenewalMaxEvents)
++	if options != nil {
++		journal, err = openRenewalJournal(*options)
++		if err != nil {
++			return
++		}
++	}
++	s := &renewalExecution{base: ctx, auth: auth, e: e, frame: newCanonicalFrame(nil), report: report, beforeAccept: hook, journal: journal}
++	capacity := RenewalMaxEvents
++	if journal != nil {
++		capacity = RenewalJournalChunkEvents
++	}
++	s.report.Events = make([]RenewalEvent, 0, capacity)
+ 	e.output = renewalWriter{s: s}
+ 	defer func() {
+-		s.report.Steps = e.steps
+-		report = s.report
+ 		if p := recover(); p != nil {
+-			if a, ok := p.(canonicalAbort); ok {
++			switch a := p.(type) {
++			case canonicalAbort:
+ 				err = a.err
+-				return
++			case renewalJournalAbort:
++				err = a.error
++			default:
++				panic(p)
+ 			}
+-			panic(p)
+ 		}
++		s.report.Steps = e.steps
++		// Final historical transfer does not exercise observation authority
++		// and is permitted even when the execution refused or was canceled.
++		if journal != nil && journal.failure == nil {
++			if transferErr := journal.drain(&s.report.Events); transferErr != nil {
++				if err != nil {
++					err = errors.Join(err, transferErr)
++				} else {
++					err = transferErr
++				}
++			}
++		}
++		report = s.report
+ 	}()
+ 	s.newScope()
+ 	main := e.works["MAIN"]
+ 	e.tick(main.Span)
+ 	s.passage(main.Body)
+-	return s.report, ctx.Err()
++	return s.report, journal, ctx.Err()
+ }
+diff --git a/docs/RENEWAL_JOURNAL_PREVIEW.md b/docs/RENEWAL_JOURNAL_PREVIEW.md
+new file mode 100644
+index 0000000..6556267
+--- /dev/null
++++ b/docs/RENEWAL_JOURNAL_PREVIEW.md
+@@ -0,0 +1,65 @@
++# Historical renewal journal preview (isolated research)
++
++This preview is a bounded historical-evidence extension of the existing
++observation-renewal profile, not a live action executor or ordinary SIC route.
++It does not alter the grammar, CHECK admission rules, observation provider,
++five-second age, action acceptance, or cumulative 1,000,000 logical charge cap.
++The maintained `sic renewal-preview` remains capped at 1,024 historical events.
++
++The isolated research CLI is:
++
++```
++sic renewal-journal-preview <manuscript.sic> <new-private-directory> <max-events>
++```
++
++A new directory is exclusively created after CHECK; the host explicitly
++grants a finite total event-slot quota from 1 through 32,768. The directory
++must not already exist. The event quota charges accepted events, not bytes
++or renewal count. It is independent of the logical step budget and
++cannot be replenished by renewal or by transferring a chunk. No caller
++writer/callback, network service, or real external action is granted.
++
++Only 128 historical records are pending in the executor at once. Before a
++new action when that buffer is full, the accepted history is transferred to
++a bounded chunk (files `chunk-000001.json`, etc.) in the host-owned directory.
++Each chunk records sequence, 1-based first event, the prior chunk SHA-256
++(all zeroes initially), and exact ordered historical events. A same-directory
++temporary file with exclusive creation is encoded, closed, then renamed.
++Only after successful rename does the executor advance its committed prefix
++and clear all consumed slice entries (including text/deadline references).
++No previous records, hashes, frames, or contexts are retained in a list.
++The host archive necessarily grows with the number and size of records.
++
++These writes transfer historical evidence only. They do not require or
++renew previously held observations. Before accepting another action the
++existing lifetime, dependency and final freshness checks apply after the
++transfer. On normal completion, cancellation, or canonical refusal the
++remaining historical tail is drained even if its deadlines have passed.
++A transfer failure aborts without retry: the report distinguishes the
++committed prefix from the bounded untransferred tail. It never marks a
++failed transfer committed. Failure during final drain is combined with
++an earlier execution failure if both occurred.
++
++The terminal JSON receipt adds accepted_events, committed_events, chunks,
++head_sha256, event_limit, chunk_events and journal_status to the ordinary
++report. Its events field is **only** the untransferred tail. Consumers must
++verify chunk sequence, ordinal, hash chain, actual payload lengths and
++receipt, and preserve the receipt plus the directory as one evidence set.
++The digest is a consistency witness, not authentication or authority.
++External writers can fail/block; if the final receipt is lost, an
++untransferred tail may also be lost. This is not crash-safe exactly-once
++delivery. The host must preserve the returned receipt on transfer failure.
++
++The current source bound is 1 MiB; admitted rendered text is at most
++23,827 bytes and a conservative encoded chunk upper bound is 18,332,160
++bytes (6x escaping plus envelope allowances). The executor's history
++payload has a fixed 128-record bound; transient JSON encoding buffers
++also scale only to one bounded chunk. The explicit event quota bounds
++the maximum archive size, not actual free disk space. The archive can
++consume substantial disk with maximum-width text; no claim about total
++process RSS, real-time latency, asynchronous filesystem interruption,
++persistent durability, hostile concurrent filesystem writes, external
++actuation, or indefinite daemon operation is made. This research
++requires a cooperative private local filesystem; no recovery/resume or
++tamper-proof guarantee is established. Historical text is sensitive
++user-owned evidence and should not be exposed as current instructions.
+diff --git a/docs/aic/schemas/check-request.schema.json b/docs/aic/schemas/check-request.schema.json
+index 0ca7513..887966b 100644
+--- a/docs/aic/schemas/check-request.schema.json
++++ b/docs/aic/schemas/check-request.schema.json
+@@ -8,13 +8,13 @@
+       "const": "sic-aic/1"
+     },
+     "baseline_commit": {
+-      "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++      "const": "8f34ad14011fb1ac603b945013664fb60f7cf1c0"
+     },
+     "baseline_tree": {
+-      "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++      "const": "47da07c9176b4cb7ff23f40717bd7a7691e25061"
+     },
+     "manifest_sha256": {
+-      "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++      "const": "770dc55912f4221c23d7b470c2b9917825528c0a53b10b6b86a6819080c5e6ef"
+     },
+     "operation": {
+       "const": "check"
+diff --git a/docs/aic/schemas/check-response.schema.json b/docs/aic/schemas/check-response.schema.json
+index 101a30c..f6b62bc 100644
+--- a/docs/aic/schemas/check-response.schema.json
++++ b/docs/aic/schemas/check-response.schema.json
+@@ -10,13 +10,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "8f34ad14011fb1ac603b945013664fb60f7cf1c0"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "47da07c9176b4cb7ff23f40717bd7a7691e25061"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "770dc55912f4221c23d7b470c2b9917825528c0a53b10b6b86a6819080c5e6ef"
+         },
+         "status": {
+           "const": "check_passed"
+@@ -50,13 +50,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "8f34ad14011fb1ac603b945013664fb60f7cf1c0"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "47da07c9176b4cb7ff23f40717bd7a7691e25061"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "770dc55912f4221c23d7b470c2b9917825528c0a53b10b6b86a6819080c5e6ef"
+         },
+         "status": {
+           "const": "check_refused"
+@@ -290,13 +290,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "8f34ad14011fb1ac603b945013664fb60f7cf1c0"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "47da07c9176b4cb7ff23f40717bd7a7691e25061"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "770dc55912f4221c23d7b470c2b9917825528c0a53b10b6b86a6819080c5e6ef"
+         },
+         "status": {
+           "const": "request_error"
+@@ -324,13 +324,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "8f34ad14011fb1ac603b945013664fb60f7cf1c0"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "47da07c9176b4cb7ff23f40717bd7a7691e25061"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "770dc55912f4221c23d7b470c2b9917825528c0a53b10b6b86a6819080c5e6ef"
+         },
+         "status": {
+           "const": "unsupported_request"
+@@ -358,13 +358,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
++          "const": "8f34ad14011fb1ac603b945013664fb60f7cf1c0"
+         },
+         "baseline_tree": {
+-          "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++          "const": "47da07c9176b4cb7ff23f40717bd7a7691e25061"
+         },
+         "manifest_sha256": {
+-          "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
++          "const": "770dc55912f4221c23d7b470c2b9917825528c0a53b10b6b86a6819080c5e6ef"
+         },
+         "status": {
+           "const": "tool_error"
+diff --git a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+index 1cb35dc..03b970a 100644
+--- a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
++++ b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+@@ -251,7 +251,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 62,
++          "line": 68,
+           "column": 10
+         }
+       ]
+@@ -483,7 +483,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 196,
++          "line": 207,
+           "column": 12
+         }
+       ]
+@@ -960,52 +960,52 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 71,
++          "line": 82,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 74,
++          "line": 85,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 84,
++          "line": 95,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 122,
++          "line": 133,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 129,
++          "line": 140,
+           "column": 11
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 134,
++          "line": 145,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 143,
++          "line": 154,
+           "column": 12
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 162,
++          "line": 173,
+           "column": 10
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 180,
++          "line": 191,
+           "column": 13
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 219,
++          "line": 230,
+           "column": 12
+         }
+       ]
+@@ -1111,7 +1111,7 @@
+         },
+         {
+           "file": "compiler/renewal_preview.go",
+-          "line": 192,
++          "line": 203,
+           "column": 12
+         }
+       ]
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index 32c0b6b..806cf6a 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -1,7 +1,7 @@
+ {
+   "schema_version": 1,
+   "status": "reviewed_candidate_existing_semantics",
+-  "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++  "source_registry_sha256": "5d7cdd769bc0e6193ae7fedc33ba2bd905f670e7e02fecb95c056db845e73116",
+   "source_sha256": {
+     "canonical/ast.go": "dab6832615d55d77a32a573b5a7d4a650821dc2f2d4bdb31033b5ce15df96dea",
+     "canonical/consequence_route.go": "50790a6c95bed135be7facdf55ec78ac8dec108473cb521f15c4ef5c23fdb38b",
+@@ -33,7 +33,7 @@
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+-    "compiler/renewal_preview.go": "36ce41443593ce55ba8f5897d79b3040335389b6e6df7ecec54d8f3a5adbd698",
++    "compiler/renewal_preview.go": "8d9be310eee24f480333602da94ecf6182bda91c308d3bc0e45c3a23877054fd",
+     "compiler/runic_preview_evaluator.go": "51692e2a8c84717cf4211ff57a8a1397dd387be9d7e8cb8bcdc35493f64e2095"
+   },
+   "identities": [
+diff --git a/internal/aic/aic.go b/internal/aic/aic.go
+index caafeca..84ead63 100644
+--- a/internal/aic/aic.go
++++ b/internal/aic/aic.go
+@@ -16,8 +16,8 @@ import (
+ 
+ const (
+ 	version     = "sic-aic/1"
+-	commit      = "43aa49843881bd3f8612d7d61ad7aca8f4443873"
+-	tree        = "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
++	commit      = "8f34ad14011fb1ac603b945013664fb60f7cf1c0"
++	tree        = "47da07c9176b4cb7ff23f40717bd7a7691e25061"
+ 	sourceLabel = "manuscript"
+ 	maxRequest  = 6 * 1024 * 1024
+ 	maxSource   = 4*1024*1024 + 1
+diff --git a/internal/aic/capabilities.json b/internal/aic/capabilities.json
+index 70930fc..5a21c44 100644
+--- a/internal/aic/capabilities.json
++++ b/internal/aic/capabilities.json
+@@ -1,13 +1,13 @@
+ {
+   "schema_version": "sic-aic/1",
+   "research_status": "local_read_only_interface",
+-  "baseline_commit": "43aa49843881bd3f8612d7d61ad7aca8f4443873",
+-  "baseline_tree": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad",
++  "baseline_commit": "8f34ad14011fb1ac603b945013664fb60f7cf1c0",
++  "baseline_tree": "47da07c9176b4cb7ff23f40717bd7a7691e25061",
+   "diagnostic_registry": {
+     "path": "docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json",
+-    "sha256": "af0e5ba6c5bffd9bae252a0276e1c16659e55caab2ac38876e5beba08df99de1",
++    "sha256": "77d2dc0761b2c39366593dbbac449cf17026474a6b46bbd7406cb85b26b3d7ea",
+     "status": "reviewed_candidate_existing_semantics",
+-    "source_registry_sha256": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++    "source_registry_sha256": "5d7cdd769bc0e6193ae7fedc33ba2bd905f670e7e02fecb95c056db845e73116",
+     "source_fingerprint_count": 32,
+     "identity_count": 53
+   },
+@@ -285,7 +285,8 @@
+       "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+       "canonical/validate.go": "a6866b7c31d510c1e258287d9358d66d2a2343508f36a8082bea667869e89ee6",
+       "cli/canonical_inspection.go": "96e3d8b5fb8eb1dd0bc4c9ffc0242d9a4cbfc607ed44ff07ef8f5f436e8be2ac",
+-      "cli/main.go": "a1a7a613c2005c169795b0293b5aab1847042bfcd4f285af7ec540e2254244b6",
++      "cli/main.go": "cdd308dc5878d85aceb1e1b21a96ffa201f06fb51cde99b5ac1ddf7e65ed1344",
++      "cli/renewal_journal.go": "9716da9f52243f305c6ea0ab63ab599cb0ad92a2011ba80a02de102fcf64cb41",
+       "cli/renewal_preview.go": "ece6ca6c47d52d3a59ef011b7af89a0ddc22505e99f117503b9d2be95e0e590d",
+       "cli/runic_nested.go": "d66d4710d2750f38e00cd60f8341b3d4291f51279a905da178ade282f363ec1c",
+       "cli/runic_preview.go": "f53e8e5f2ec5bb2afba65a37ea633430ea7795e1956b3633aca662a9fa464a96",
+@@ -356,7 +357,8 @@
+       "compiler/ownership.go": "646a98f99493f3dd4a7c194a0877ed8c733b23ede6b997802d8b773c7ddef80d",
+       "compiler/parser.go": "4b255c34971a8f99a823cc73b81ec3edae43f2e4c16264495d2177d61243f37d",
+       "compiler/queued_publication.go": "3394b963e7bda9e9158586198159cda38cc25b598b5de6c5aa5393c035fc4014",
+-      "compiler/renewal_preview.go": "36ce41443593ce55ba8f5897d79b3040335389b6e6df7ecec54d8f3a5adbd698",
++      "compiler/renewal_journal.go": "fc14b79ab8e62b3fa7b2c6b08575cc5dddfc98d76a98a53587d51ec680917e1d",
++      "compiler/renewal_preview.go": "8d9be310eee24f480333602da94ecf6182bda91c308d3bc0e45c3a23877054fd",
+       "compiler/runic_nested.go": "99bcbbba00c6e9236d11915a7190a991240a999c6523eee23838286f10a5c993",
+       "compiler/runic_preview.go": "ec0ffc1612530d226a893eca04fb689d28c4f9c33d64c979bb02be8449c7ca83",
+       "compiler/runic_preview_codec.go": "5f3479ec1aed2ac3bc2edfb8b1c53edb061b6da376756b2d571806821fa8071b",
+@@ -380,7 +382,7 @@
+       "docs/RENEWAL_PREVIEW.md": "73a39f4b8b41aa4a9515d6cf30da16245b09a9160058db80bf77414a82226718",
+       "docs/RUNIC_PREVIEW.md": "1ca737c60ac6188c52642cec33d993753799e201b42149653e5ddaa5205c51c5",
+       "docs/STREAM_PROFILE.md": "4bfdf5a10d3ec53c8476a9a19fde156f20970c544fce791fb25852a711277539",
+-      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "ce35645e993569e530729ddae5140d4a95f18b8d2b1f1ae4872a7f5db35a26be",
++      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "5d7cdd769bc0e6193ae7fedc33ba2bd905f670e7e02fecb95c056db845e73116",
+       "docs/language-design/H62_DOMAIN_CONTRACT.json": "677a9f4eee76f0de8b0246f0cc975f2ef1aa6ccfa9a85d3db5b896bceea558ed",
+       "docs/language-design/H62_DOMAIN_CONTRACT.md": "9587b1ac34601d99077eaaa9d72b817d72304cdf6cb66d4c81cb2a3fd92befae",
+       "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170"
+@@ -448,6 +450,14 @@
+       "limits": "1 MiB source, canonical 1000000 cumulative logical charges, at most 1024 historical simulated SAY events, bounded text; unchanged 5-second provider maximum age.",
+       "exclusions": "No live external actions, arbitrary writer authority, captures, sealed/context/protected operations, general provider or loop composition.",
+       "admission": "CHECK is static syntax/type/profile validation only, not execution, provider availability, action freshness or authority certification."
++    },
++    "renewal_journal_preview": {
++      "command": "sic renewal-journal-preview <manuscript.sic> <new-private-directory> <max-events>",
++      "status": "isolated research candidate",
++      "scope": "Historical evidence only; unchanged renewal CHECK profile and runtime authority. No live actions or caller callback.",
++      "limits": "Explicit host event quota 1..32768; 128 pending records; unchanged canonical step and observation limits.",
++      "transfer": "Exclusive private local directory, bounded ordered hash-chained chunks; returned receipt records committed prefix and untransferred tail on failure. No durable exactly-once guarantee.",
++      "admission": "Not assessed by AIC. Static CHECK does not authorize directory writes or attest history."
+     }
+   },
+   "privacy_and_authority": "Only caller-submitted source bytes, not paths, accepted. No files/network/environment reads initiated by requests, no scripts, execution, model instructions, permissions or dispatch. Exact diagnostic messages are data, not guidance. Source-derived metadata including digest should be handled as private if needed.",
+@@ -457,7 +467,7 @@
+     "semantic_constraints": "JSON Schema describes serialized shape; duplicate exact keys, raw byte limits, hash matching and canonical base64 restrictions are enforced by actual process before CHECK."
+   },
+   "diagnostic_privacy": "Exact canonical Diagnostic.Message is retained without redaction; current audited message construction does not include arbitrary source lexemes, literals or file names. Tested sentinels do not leak. Diagnostic code, location, work count, classification and source digest still reveal source-derived information. Do not send sensitive manuscripts to untrusted hosts/models.",
+-  "research_revision": "AIC.1c Integration VII contextual compatibility requalification",
++  "research_revision": "AIC binding for isolated renewal journal research",
+   "qualification_identity": "The baseline fields identify the qualified language/runtime source snapshot before this additive adapter. They are not a claimed self-referential binary or repository commit identity; the manifest hash binds this exact capability object. Repository qualification checks the current authority file hashes. Rediscover after any revision.",
+   "cli": {
+     "capabilities": "sic aic capabilities",

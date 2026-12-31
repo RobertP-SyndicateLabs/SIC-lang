@@ -1,0 +1,13 @@
+ canonical/renewal.go                               |  10 +-
+ compiler/canonical_bridge.go                       |  17 ++
+ compiler/renewal_one_sided_test.go                 | 208 +++++++++++++++++++++
+ compiler/renewal_preview.go                        |  11 +-
+ compiler/renewal_preview_test.go                   |   1 -
+ docs/RENEWAL_PREVIEW.md                            |  20 +-
+ docs/aic/schemas/check-request.schema.json         |   6 +-
+ docs/aic/schemas/check-response.schema.json        |  30 +--
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  | 122 ++++++------
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |   8 +-
+ internal/aic/aic.go                                |   4 +-
+ internal/aic/capabilities.json                     |  24 +--
+ 12 files changed, 353 insertions(+), 108 deletions(-)

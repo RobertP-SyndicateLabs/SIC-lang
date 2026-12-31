@@ -1,0 +1,4 @@
+FRESH8_CLI_PASS true steps=97 generations=4 events=8 four_routes_refused
+FRESH8_CLI_PASS false steps=97 generations=4 events=5 four_routes_refused
+FRESH8_CLI_PASS after-expiry steps=97 generations=4 events=5 four_routes_refused
+FRESH8_ORDINARY_UNCHANGED

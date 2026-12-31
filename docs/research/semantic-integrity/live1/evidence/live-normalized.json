@@ -1,0 +1,24 @@
+{
+  "claims": [
+    "fresh-at-owned-claim",
+    "fresh-at-owned-claim",
+    "fresh-at-owned-claim",
+    "independent"
+  ],
+  "duration_at_least_six_seconds": true,
+  "early_first_frame": true,
+  "generations": [
+    1,
+    2,
+    2,
+    2
+  ],
+  "real_decision_matches_threshold": true,
+  "summary": {
+    "accepted_events": 4,
+    "generations": 2,
+    "kind": "historical-telemetry-summary",
+    "status": "completed",
+    "steps": 30
+  }
+}

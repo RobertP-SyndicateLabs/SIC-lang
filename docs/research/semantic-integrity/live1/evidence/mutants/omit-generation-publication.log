@@ -1,0 +1,6 @@
+=== RUN   TestLIVE1ExactHistoricalBudget
+    renewal_live_test.go:72: fresh {Kind:historical-simulated-telemetry Sequence:1 Generation:1 Claim:retired Text:<nil> Accepted:2026-12-31 11:04:16.729581654 -0500 EST m=+0.004964468 Claimed:2026-12-31 11:04:16.729613723 -0500 EST m=+0.004996537 Deadline:2026-12-31 11:04:21.729577448 -0500 EST m=+5.004960362}
+--- FAIL: TestLIVE1ExactHistoricalBudget (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.014s
+FAIL

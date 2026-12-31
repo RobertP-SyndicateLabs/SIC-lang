@@ -1,0 +1,8 @@
+=== RUN   TestLIVE1TelemetryNoRetry
+=== RUN   TestLIVE1TelemetryNoRetry/short-nil
+    renewal_live_test.go:67: status0 writes2 next2 wait1 canceled <nil> ""
+--- FAIL: TestLIVE1TelemetryNoRetry (0.00s)
+    --- FAIL: TestLIVE1TelemetryNoRetry/short-nil (0.00s)
+FAIL
+FAIL	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.010s
+FAIL

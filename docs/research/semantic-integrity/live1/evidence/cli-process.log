@@ -1,0 +1,6 @@
+LIVE1_CLI_EARLY_FRAME_PASS 4 events / 2 generations; first frame before completion; decision matches real memory
+LIVE1_CLI_SIGINT_PASS historical_first_frame_retained no_next_frame
+LIVE1_CLI_ROUTES_PRESERVED ordinary execution and 4 renewal-route refusals exact
+LIVE1_CLI_HISTORICAL_PARITY preserved kind/count/gens/steps and decisions on independent real snapshots
+LIVE1_CLI_PREINPUT_REFUSALS 7; no false completed summary or telemetry
+LIVE1_CLI_PASS
