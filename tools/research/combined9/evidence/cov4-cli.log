@@ -1,0 +1,3 @@
+COV4_CLI_CAPABILITY_REFUSALS 10
+COV4_AIC_NO_EXECUTION_PASS 2
+COV4_CLI_ORACLE_PASS 50 exact canonical/v4/reference outputs, v3 refusals, 7 strict host negatives and static precedence

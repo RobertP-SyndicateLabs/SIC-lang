@@ -1,0 +1,9 @@
+APP5_MUTANT_CAUGHT decimal-sign
+APP5_MUTANT_CAUGHT decimal-scale
+APP5_MUTANT_CAUGHT silent-empty-segment
+APP5_MUTANT_CAUGHT append-overwrites-old-prefix
+APP5_MUTANT_CAUGHT append-ceiling
+APP5_MUTANT_CAUGHT omit-native-protected-precheck
+APP5_MUTANT_CAUGHT omit-native-provenance
+APP5_MUTANT_CAUGHT weaken-old-stream-admission
+APP5_MUTANTS_PASS 8

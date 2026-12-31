@@ -1,0 +1,5 @@
+=== RUN   TestCombinedCapabilityContextual
+    combined_capability_research_test.go:54: COMBINED_CONTEXTUAL_CASES 1512
+--- PASS: TestCombinedCapabilityContextual (0.06s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.070s
