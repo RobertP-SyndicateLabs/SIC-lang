@@ -226,6 +226,9 @@ func r1Lower(source, file, name string) (*canonical.Manuscript, r1Plan, error) {
 
 // This is called only with private source-checked trees in R.1c research.
 func r1LowerChecked(source, name string, m *canonical.Manuscript) (*canonical.Manuscript, r1Plan, error) {
+	if canonical.HasRenewal(m) {
+		return nil, r1Plan{}, r1Unsupported{"renewal manuscript"}
+	}
 	var work *canonical.Undertaking
 	for i := range m.Works {
 		if m.Works[i].Name == name {

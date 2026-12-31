@@ -56,6 +56,9 @@ func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Re
 	if err != nil {
 		return stats, err
 	}
+	if canonical.HasRenewal(m) {
+		return stats, fmt.Errorf("renewal manuscript is excluded from stream")
+	}
 	works, err := streamAdmit(m)
 	if err != nil {
 		return stats, err

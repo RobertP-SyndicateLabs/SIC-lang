@@ -796,6 +796,20 @@ func (p *structuralParser) invocation() Instruction {
 		}
 	}
 
+	saved := p.index
+	p.skipLines()
+	// Contextual words remain identifiers everywhere else.
+	if p.at(Identifier) && strings.EqualFold(p.current().Value, "RENEWING") {
+		p.take()
+		p.skipLines()
+		if !p.at(Identifier) || !strings.EqualFold(p.current().Value, "OBSERVATIONS") {
+			p.fail(ExpectedToken, "expected OBSERVATIONS after RENEWING")
+		}
+		p.take()
+		result.RenewObservations = true
+	} else {
+		p.index = saved
+	}
 	if p.optionalWord("TO") {
 		p.expectWord("YIELD")
 		p.expectWord("SIGIL")

@@ -54,6 +54,8 @@ func main() {
 		os.Exit(runicNestedCLI(args, os.Stdout, os.Stderr))
 	case "runic":
 		os.Exit(runicPreviewCLI(args, os.Stdout, os.Stderr))
+	case "renewal-preview":
+		os.Exit(renewalPreviewCLI(args, os.Stdout, os.Stderr))
 	case "stream":
 		os.Exit(streamCLI(args, os.Stdin, os.Stdout, os.Stderr))
 	case "run":

@@ -17,6 +17,10 @@ type queuedPublication struct {
 }
 
 func (e *canonicalExecutor) publicationWriter(span canonical.Span, value sicValue) io.Writer {
+	if w, ok := e.output.(renewalWriter); ok {
+		w.span, w.value = span, value
+		return w
+	}
 	w, ok := e.output.(*canonicalSynchronizedWriter)
 	if !ok {
 		return e.output

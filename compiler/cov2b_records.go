@@ -118,6 +118,9 @@ func cov2bProduce(src, file, name string) (cov2bBundle, error) {
 	if e != nil {
 		return cov2bBundle{}, e
 	}
+	if canonical.HasRenewal(m) {
+		return cov2bBundle{}, cov2bBad("renewal manuscript")
+	}
 	if len(src) > cov2MaxSource {
 		return cov2bBundle{}, cov2bBad("source bounds")
 	}
@@ -285,6 +288,9 @@ func cov2bAdmit(src, file, name string, submitted cov2bBundle) (cov2bBundle, err
 	m, e := canonical.Check(src, file)
 	if e != nil {
 		return cov2bBundle{}, e
+	}
+	if canonical.HasRenewal(m) {
+		return cov2bBundle{}, cov2bBad("renewal manuscript")
 	}
 	if len(src) > cov2MaxSource {
 		return cov2bBundle{}, cov2bBad("source bounds")

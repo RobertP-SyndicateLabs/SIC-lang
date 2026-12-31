@@ -91,22 +91,23 @@ type AltarRoute struct {
 }
 
 type Instruction struct {
-	BroadContext bool
-	Altar        *AltarDeclaration
-	Recovery     []Instruction
-	Seal         *Expression
-	Invisible    bool
-	Ephemeral    bool
-	Kind         InstructionKind
-	Name         string
-	Type         string
-	Expression   *Expression
-	Arguments    []*Expression
-	Context      []ContextReference
-	Capture      string
-	Branches     []Branch
-	Body         []Instruction
-	Span         Span
+	RenewObservations bool // explicit contextual invocation clause
+	BroadContext      bool
+	Altar             *AltarDeclaration
+	Recovery          []Instruction
+	Seal              *Expression
+	Invisible         bool
+	Ephemeral         bool
+	Kind              InstructionKind
+	Name              string
+	Type              string
+	Expression        *Expression
+	Arguments         []*Expression
+	Context           []ContextReference
+	Capture           string
+	Branches          []Branch
+	Body              []Instruction
+	Span              Span
 }
 
 // A nil Condition identifies a final OTHERWISE branch.

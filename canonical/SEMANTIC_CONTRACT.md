@@ -520,3 +520,12 @@ language-wide requirements.
 
 Compatible-host race qualification and complete runtime
 consolidation remain outstanding.
+
+### Candidate bounded observation renewal
+
+The contextual invocation clause `RENEWING OBSERVATIONS` is admitted by
+CHECK only under the explicit bounded renewal preview profile documented
+in [RENEWAL_PREVIEW.md](../docs/RENEWAL_PREVIEW.md). Ordinary execution
+must refuse such a manuscript before effects; existing observation
+semantics and the default execution route are unchanged. Retired-name
+checking is a profile obligation, not general scope mutation semantics.
