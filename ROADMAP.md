@@ -43,6 +43,12 @@ the exact candidate before explicit integration decisions.
    vocabulary/features; preserve existing networking/ALTAR regression and
    bounded resource/HTTP integrity. Concurrency does not imply rollback of
    external effects. Broaden formal correspondence alongside implementation.
+   Extend the maintained bounded renewal preview through separate qualifications:
+   one-sided decisions without budget/cancellation or capacity leakage; governed
+   live publication with explicit freshness, failure and delivery boundaries;
+   longer-running execution with bounded retained resources and cumulative charges.
+   Old observations must not reacquire authority. None of these extensions
+   authorizes arbitrary external effects.
 4. **Deliver independently checked semantic interoperability.** Investigate
    bounded cross-language source generation with exact arithmetic and
    governed effect, budget, cancellation, refusal, publication and provenance

@@ -5,6 +5,25 @@ releases. The [current implementation ledger](docs/development/CURRENT_STATE.md)
 identifies the pinned integration revisions; the historical qualification
 reports retain the exact scope and evidence.
 
+## Integration VIII — explicit bounded observation renewal preview
+
+- Invocation-site `RENEWING OBSERVATIONS` selects independent memory
+  observation scope acquisition even after an earlier scope expires.
+- Explicit `sic renewal-preview` supports bounded loops and balanced
+  simulated decisions, while retaining cumulative accounting, cancellation
+  and retirement of old observed bindings.
+- The JSON report contains historical accepted events rather than live output
+  or authority to effect external actions. The fixed five-second age policy
+  and 1,024-event history bound remain; existing execution routes refuse
+  renewal-bearing manuscripts before effects.
+- Corrected contextual mutation parsing before merge: new-line
+  `renewing BECOMES` after ordinary invocation remains an assignment, with
+  separate multiline-renewal and malformed-clause behavior retained.
+- Merged as [PR #14](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/14)
+  at `00141f3`, exact corrected tree `74dce856`; physical Android correctness
+  and [Linux main CI race qualification](https://github.com/RobertP-SyndicateLabs/SIC-lang/actions/runs/52992509058)
+  passed separately. See the [preview contract](docs/RENEWAL_PREVIEW.md).
+
 ## Integration VII — native collections, nested guards and local AIC CHECK
 
 - Ordinary immutable collection COUNT, KEYS and shallow right-wins MERGE;
@@ -13,7 +32,7 @@ reports retain the exact scope and evidence.
 - Explicit local machine-readable capabilities and static CHECK; no AI calls,
   runtime selection, production-native backend or skill distribution.
 - Merged as [PR #10](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/10) at `5bf42de` on the exact Fold-qualified candidate tree.
-- Known contextual identifier compatibility issue is recorded in the current-state ledger; a separate correction is pending.
+- Follow-up [PR #11](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/11) reconciled maintenance/grammar/AIC authority; [PR #12](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/12) corrected measured contextual identifier collisions, with remaining ambiguous forms documented in the current-state ledger. [PR #13](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/13) delivered the stale-reading example.
 
 ## Integration VI — bounded native JSONL streaming
 

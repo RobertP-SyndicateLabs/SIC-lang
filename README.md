@@ -24,10 +24,11 @@ not launch one. The checked-in example explains the current limitations.
 
 | Layer | Standing |
 |---|---|
-| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration VII consolidation |
+| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration VIII consolidation |
 | Canonical language | Implemented bounded subset, selected explicitly with `GRAMMAR CANONICAL` |
 | Optimized canonical runtime | Qualified canonical consolidation (I-A) |
 | Runic | Qualified experimental opt-in single and acyclic nested INTEGER WORK previews |
+| Observation renewal | Explicit bounded `sic renewal-preview`; simulated historical events only |
 | RuneCode, native backends and cross-language distillation | Research/design objectives; not released |
 | Broad public release | Pending Creator-defined gates |
 
@@ -163,6 +164,33 @@ typed state, and publishes a final TEXT result only after successful EOF.
 The admission and resource limits are defined in the [stream guide](docs/STREAM_PROFILE.md).
 It does not authorize network requests, protected-value streaming, general
 filesystem access or arbitrary effectful execution.
+
+## Try the explicit observation renewal preview
+
+Integration VIII adds the invocation-site clause:
+
+```sic
+SUMMON WORK Reassess
+    WITH SIGIL threshold
+    RENEWING OBSERVATIONS
+```
+
+The bounded profile can explicitly acquire a fresh host-memory observation
+even after the previous one expires, then make another simulated decision
+within a bounded loop. The earlier observation and its authority are not
+revived. Ordinary invocations do not implicitly renew.
+
+Use `sic renewal-preview <manuscript.sic>` on a manuscript admitted by
+the [renewal preview contract](docs/RENEWAL_PREVIEW.md). The CLI explicitly
+grants the memory provider and returns a historical JSON report; it does
+not emit live recommendations, start jobs or authorize subsequent actions.
+The five-second freshness policy, cumulative step budget, balanced decision
+branches and 1,024 historical-event limit remain in force. Ordinary
+`sic run`, `sic stream` and both Runic routes refuse renewal-bearing
+manuscripts before execution; there is no silent fallback.
+
+[Integration VIII qualification and compatibility repair](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/14) ·
+[Physical Fold evidence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/a1457c4ca96f36cbbfc225ce3ecb1a0a7fbe6694/tools/integration-viii/contextual-fold/REPORT.md)
 
 ## Local machine-readable language checking
 
