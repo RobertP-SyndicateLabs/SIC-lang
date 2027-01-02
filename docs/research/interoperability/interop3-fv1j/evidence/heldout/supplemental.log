@@ -1,0 +1,4 @@
+INTEROP3_CALL_MUTANT_CAUGHT py swap_same_domain_arguments 4
+INTEROP3_CALL_MUTANT_CAUGHT py omit_nested_post_call_poll 46
+INTEROP3_CALL_MUTANT_CAUGHT go swap_same_domain_arguments 4
+INTEROP3_CALL_MUTANT_CAUGHT go omit_nested_post_call_poll 46

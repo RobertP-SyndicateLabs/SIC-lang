@@ -1,0 +1,17 @@
+ cli/main.go                                        |   2 +
+ cli/runic_fraction_research.go                     |  44 ++
+ compiler/canonical_bridge.go                       |   5 +-
+ compiler/cov5_evaluator.go                         | 328 +++++++++
+ compiler/cov5_fraction_test.go                     | 447 ++++++++++++
+ compiler/cov5_legacy_test.go                       | 418 +++++++++++
+ compiler/cov5_records.go                           | 810 +++++++++++++++++++++
+ compiler/cov5_source.go                            | 789 ++++++++++++++++++++
+ compiler/runic_fraction_research.go                | 108 +++
+ docs/RUNIC_FRACTION_RESEARCH.md                    |  43 ++
+ docs/aic/schemas/check-request.schema.json         |   6 +-
+ docs/aic/schemas/check-response.schema.json        |  30 +-
+ docs/language-design/H60_DIAGNOSTIC_REGISTRY.json  | 203 +++---
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |   9 +-
+ internal/aic/aic.go                                |   4 +-
+ internal/aic/capabilities.json                     |  24 +-
+ 16 files changed, 3142 insertions(+), 128 deletions(-)

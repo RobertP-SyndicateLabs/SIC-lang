@@ -1,0 +1,197 @@
+diff --git a/docs/aic/schemas/check-request.schema.json b/docs/aic/schemas/check-request.schema.json
+index a9977fd..e570953 100644
+--- a/docs/aic/schemas/check-request.schema.json
++++ b/docs/aic/schemas/check-request.schema.json
+@@ -8,13 +8,13 @@
+       "const": "sic-aic/1"
+     },
+     "baseline_commit": {
+-      "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++      "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+     },
+     "baseline_tree": {
+-      "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++      "const": "c825939b7955913b34253136865ecb19cb4112fc"
+     },
+     "manifest_sha256": {
+-      "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++      "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+     },
+     "operation": {
+       "const": "check"
+diff --git a/docs/aic/schemas/check-response.schema.json b/docs/aic/schemas/check-response.schema.json
+index d31e4de..8303d77 100644
+--- a/docs/aic/schemas/check-response.schema.json
++++ b/docs/aic/schemas/check-response.schema.json
+@@ -10,13 +10,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "check_passed"
+@@ -50,13 +50,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "check_refused"
+@@ -290,13 +290,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "request_error"
+@@ -324,13 +324,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "unsupported_request"
+@@ -358,13 +358,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "tool_error"
+diff --git a/internal/aic/aic.go b/internal/aic/aic.go
+index 8757f72..16f4081 100644
+--- a/internal/aic/aic.go
++++ b/internal/aic/aic.go
+@@ -16,8 +16,8 @@ import (
+ 
+ const (
+ 	version     = "sic-aic/1"
+-	commit      = "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
+-	tree        = "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++	commit      = "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
++	tree        = "c825939b7955913b34253136865ecb19cb4112fc"
+ 	sourceLabel = "manuscript"
+ 	maxRequest  = 6 * 1024 * 1024
+ 	maxSource   = 4*1024*1024 + 1
+diff --git a/internal/aic/capabilities.json b/internal/aic/capabilities.json
+index 00492b1..c567894 100644
+--- a/internal/aic/capabilities.json
++++ b/internal/aic/capabilities.json
+@@ -1,14 +1,14 @@
+ {
+   "schema_version": "sic-aic/1",
+   "research_status": "local_read_only_interface",
+-  "baseline_commit": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4",
+-  "baseline_tree": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3",
++  "baseline_commit": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163",
++  "baseline_tree": "c825939b7955913b34253136865ecb19cb4112fc",
+   "diagnostic_registry": {
+     "path": "docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json",
+-    "sha256": "d5f619a023f90de55a83c51e3e4155a74bf5e4baf738a7b11e0a0441b8b8b1da",
++    "sha256": "c92546cc68dbd0f9d6e11656415418b8f8344c14fd5fc38447f94f9583af66fe",
+     "status": "reviewed_candidate_existing_semantics",
+-    "source_registry_sha256": "4e3b3cbcca0909c8b55dc80fb5155e80047d153d2a6022cfce5c1a2aad176544",
+-    "source_fingerprint_count": 35,
++    "source_registry_sha256": "93ef528991cb910221cd5c0778db534c21ef6c6d945d40bf825602642c881ad7",
++    "source_fingerprint_count": 36,
+     "identity_count": 53
+   },
+   "operations": {
+@@ -290,9 +290,10 @@
+       "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+       "canonical/validate.go": "757727de9ba998d916582f54c0c7fda46033eb4adb46659b8c6000ae111a4282",
+       "cli/canonical_inspection.go": "96e3d8b5fb8eb1dd0bc4c9ffc0242d9a4cbfc607ed44ff07ef8f5f436e8be2ac",
+-      "cli/main.go": "7a16756ab1d47e7c02295beff632b16297fb197caa9380153550074ba843f3d4",
++      "cli/main.go": "6ae52fac1443b65de50e6aa5d799c65457a704110338d1cba6f2f8ba53424e5b",
+       "cli/renewal_convergence.go": "59001bb4661aff0ecaaaeb46049f48e1886a3c2266fc280a112bd9a3da4b3dde",
+       "cli/renewal_preview.go": "ece6ca6c47d52d3a59ef011b7af89a0ddc22505e99f117503b9d2be95e0e590d",
++      "cli/runic_fraction_research.go": "f80e4ecd2d4ddb77aa2c5bdf8b913b737f1a351bca5c14826ee687e3cd296dbb",
+       "cli/runic_nested.go": "d66d4710d2750f38e00cd60f8341b3d4291f51279a905da178ade282f363ec1c",
+       "cli/runic_preview.go": "f53e8e5f2ec5bb2afba65a37ea633430ea7795e1956b3633aca662a9fa464a96",
+       "cli/runic_typed_research.go": "be05642c827339c34c4920392124fd7ee53061a499eddd088deaac1f541b9d06",
+@@ -300,7 +301,7 @@
+       "compiler/binding_lifetime.go": "e292d5e1b22063423e30d061242bdb021aea00ba916c723562f225d898b8016d",
+       "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+       "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-      "compiler/canonical_bridge.go": "62d2df28101d5aa45b64f9a0ccd2e6e155bcf2780ac5bb7228f9708ee7895942",
++      "compiler/canonical_bridge.go": "616680b13b86afa6a452a7cd6ee03d01ad80b184641da3966861f374a90b94bd",
+       "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+       "compiler/canonical_bytes.go": "1a770562227e43b3b884e257fbd117ce3aae8350c4ea0aa2090679d25205ee9c",
+       "compiler/canonical_cli_lifetime.go": "347089b2cf3db9cd8f9bc122d0b97d97b7b7d557e152efb244f81b5653e5713c",
+@@ -330,6 +331,9 @@
+       "compiler/cov4_evaluator.go": "54fac9d291795a5c20b0c8c7a2f61c2599aa1c87073a24134093f8c8cd08e5e6",
+       "compiler/cov4_records.go": "6dd209a9682c816b6797209b07d1da1afbb1935d9ed175d0d07535d3627006b1",
+       "compiler/cov4_source.go": "8870c96398e08798d6b9183db522b660cccb4c068297bc3f5627d1a4a6b821ca",
++      "compiler/cov5_evaluator.go": "7067341beedaa8f484c63b1c5b355e902b6a0cffa8ac931dbd80722e23c13020",
++      "compiler/cov5_records.go": "c21507866d68dfddcad9273dabacc3ddb672e5a7eac5ceb9f22563df3352c3a4",
++      "compiler/cov5_source.go": "cdb8774eda5fc620a7f0d63e6f47c5912e20cd3ec86496149dc26cd04b8044f1",
+       "compiler/diagnostic_observation.go": "c1203cef95cbc9d857ba17b4562581efbcf3e636de4279359f8873323e5e7954",
+       "compiler/execution_lifetime.go": "e84756284575b347602f303614bd1ddb2d8a967c43ced6c864044b843b7ac2c7",
+       "compiler/fraction.go": "49c6d7d5266a70e26e6b0b186c0282d107d4d388dc717591b19296a8b2c5f742",
+@@ -370,6 +374,7 @@
+       "compiler/queued_publication.go": "3394b963e7bda9e9158586198159cda38cc25b598b5de6c5aa5393c035fc4014",
+       "compiler/renewal_convergence.go": "df81c17a5317e963fbdbd94b1e736650bb5cb80afe2db4ab783f3d01fc4a8f60",
+       "compiler/renewal_preview.go": "532650af4c9197ba2ad223bde08ebded0d2ea8d3685e80ae166914b2e67d7181",
++      "compiler/runic_fraction_research.go": "fc0bfd44e600f68933b1d24816c7577db14a7573eb137611c40b107d4c93fb38",
+       "compiler/runic_nested.go": "99bcbbba00c6e9236d11915a7190a991240a999c6523eee23838286f10a5c993",
+       "compiler/runic_preview.go": "ec0ffc1612530d226a893eca04fb689d28c4f9c33d64c979bb02be8449c7ca83",
+       "compiler/runic_preview_codec.go": "5f3479ec1aed2ac3bc2edfb8b1c53edb061b6da376756b2d571806821fa8071b",
+@@ -398,7 +403,7 @@
+       "docs/RUNIC_PREVIEW.md": "1ca737c60ac6188c52642cec33d993753799e201b42149653e5ddaa5205c51c5",
+       "docs/RUNIC_TYPED_RESEARCH.md": "7b3f38ffe747b2a3803edfe4c126a388f0f617bbaab5c2403f6dd10f13b24daa",
+       "docs/STREAM_PROFILE.md": "4bfdf5a10d3ec53c8476a9a19fde156f20970c544fce791fb25852a711277539",
+-      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "4e3b3cbcca0909c8b55dc80fb5155e80047d153d2a6022cfce5c1a2aad176544",
++      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "93ef528991cb910221cd5c0778db534c21ef6c6d945d40bf825602642c881ad7",
+       "docs/language-design/H62_DOMAIN_CONTRACT.json": "677a9f4eee76f0de8b0246f0cc975f2ef1aa6ccfa9a85d3db5b896bceea558ed",
+       "docs/language-design/H62_DOMAIN_CONTRACT.md": "9587b1ac34601d99077eaaa9d72b817d72304cdf6cb66d4c81cb2a3fd92befae",
+       "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170"

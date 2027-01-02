@@ -1,0 +1,752 @@
+diff --git a/canonical/expression.go b/canonical/expression.go
+index b13f5c7..3bceb8d 100644
+--- a/canonical/expression.go
++++ b/canonical/expression.go
+@@ -742,6 +742,22 @@ func (p *structuralParser) primary() *Expression {
+ 		case "HUMBLE":
+ 			name = "LOWER"
+ 		}
++		// APP.6 research-only two-operand calls; no new reserved words.
++		switch name {
++		case "ORDERROWS", "GROUPROWS", "TOTALROWS":
++			start := p.take().Span.Start
++			p.expect(LParen)
++			p.groups++
++			left := p.expression(1)
++			p.skipLines()
++			p.expect(Comma)
++			p.skipLines()
++			right := p.expression(1)
++			p.skipLines()
++			end := p.expect(RParen).Span.End
++			p.groups--
++			return &Expression{Kind: NativeDataExpression, Operator: name, Left: left, Right: right, Span: Span{Start: start, End: end}}
++		}
+ 		if TextOperationArity(name) == 1 {
+ 			start := p.take().Span.Start
+ 			p.expect(LParen)
+diff --git a/canonical/grammar.ebnf b/canonical/grammar.ebnf
+index e3da323..db489a5 100644
+--- a/canonical/grammar.ebnf
++++ b/canonical/grammar.ebnf
+@@ -253,13 +253,17 @@ primary =
+     | "(", expression, ")"
+     | ("INTEGER" | "TEXT"), "(", expression, ")"
+     | text_function, "(", expression, ")"
++    | row_research_function, "(", expression, ",", expression, ")"
+     | "OBSERVE", string_literal
+     | "OMEN", string_literal, "IS", "PRESENT" ;
+ 
+ representation = ("SIGNED" | "UNSIGNED"),
+     ( "8", "BIT" | ("16" | "32" | "64"), "BIT", ("BIG" | "LITTLE"), "ENDIAN" ) ;
+ (* These names are contextual; group compound first operands explicitly.
+-   No compact research call spellings are admitted. *)
++   Earlier compact research call spellings are not admitted.
++   APP.6 row_research_function spellings are provisional and isolated. *)
++
++row_research_function = "ORDERROWS" | "GROUPROWS" | "TOTALROWS" ;
+ 
+ text_function =
+     "UPPER" | "LOWER" | "TRIM" | "LENGTH" | "EXALT" | "HUMBLE" ;
+diff --git a/canonical/text_operations.go b/canonical/text_operations.go
+index e507a6c..b513296 100644
+--- a/canonical/text_operations.go
++++ b/canonical/text_operations.go
+@@ -6,7 +6,7 @@ func NativeDataArity(name string) int {
+ 	switch name {
+ 	case "DECIMAL":
+ 		return 1
+-	case "FIELD", "APPEND", "SPLIT":
++	case "FIELD", "APPEND", "SPLIT", "ORDERROWS", "GROUPROWS", "TOTALROWS":
+ 		return 2
+ 	}
+ 	return 0
+diff --git a/canonical/validate.go b/canonical/validate.go
+index 5b0ce20..6474674 100644
+--- a/canonical/validate.go
++++ b/canonical/validate.go
+@@ -882,6 +882,17 @@ func (v *semanticValidator) validateExpression(
+ 		}
+ 		right := v.expression(e.Right, scope, depth+1)
+ 		switch e.Operator {
++		case "ORDERROWS", "GROUPROWS", "TOTALROWS":
++			v.requireType(left, "LITANY", e.Left.Span)
++			v.requireType(right, "TEXT", e.Right.Span)
++			switch e.Operator {
++			case "ORDERROWS":
++				return "LITANY"
++			case "GROUPROWS":
++				return "CODEX"
++			default:
++				return "INTEGER"
++			}
+ 		case "DECIMAL":
+ 			v.requireType(right, "TEXT", e.Right.Span)
+ 			return "FRACTION"
+diff --git a/compiler/native_data.go b/compiler/native_data.go
+index d9fb637..5651697 100644
+--- a/compiler/native_data.go
++++ b/compiler/native_data.go
+@@ -13,6 +13,8 @@ const nativeDecimalMaxBytes = 4096
+ func evaluateNativeData(operation string, left, right sicValue, check func()) (sicValue, error) {
+ 	check()
+ 	switch operation {
++	case "ORDERROWS", "GROUPROWS", "TOTALROWS":
++		return evaluateNativeRows(operation, left, right, check)
+ 	case "FIELD":
+ 		key, ok := left.asText()
+ 		if !ok || !utf8.ValidString(key) {
+diff --git a/compiler/native_rows.go b/compiler/native_rows.go
+new file mode 100644
+index 0000000..dd2346e
+--- /dev/null
++++ b/compiler/native_rows.go
+@@ -0,0 +1,139 @@
++package compiler
++
++import (
++	"sort"
++	"unicode/utf8"
++)
++
++// APP.6 candidate bounds are supplemental to canonical structured and
++// exact INTEGER limits. Field names and TEXT order/group keys are bounded
++// in UTF-8 bytes; no locale or Unicode normalization is applied.
++const (
++	nativeRowsMax         = 512
++	nativeRowsMaxKeyBytes = 4096
++)
++
++type nativeRowKey struct {
++	row sicValue
++	key sicValue
++}
++
++func evaluateNativeRows(op string, rows, field sicValue, check func()) (sicValue, error) {
++	name, ok := field.asText()
++	if !ok || !utf8.ValidString(name) || rows.kind != valueLitany || rows.structured == nil {
++		return sicValue{}, errStructuredDomain
++	}
++	if len(name) > nativeRowsMaxKeyBytes || len(rows.structured.items) > nativeRowsMax {
++		return sicValue{}, errStructuredLimit
++	}
++	input := rows.structured.items
++	// Resolve every field exactly once in encounter order. Wrong shape,
++	// missing fields or heterogeneous order keys never emit a prefix.
++	// The temporary entries alias immutable members only.
++	entries := make([]nativeRowKey, 0, len(input))
++	var orderKind valueKind
++	for _, row := range input {
++		check()
++		key, found := row.codexField(name)
++		if !found {
++			return sicValue{}, errStructuredDomain
++		}
++		switch op {
++		case "ORDERROWS":
++			if key.kind != valueInteger && key.kind != valueText {
++				return sicValue{}, errStructuredDomain
++			}
++			if len(entries) == 0 {
++				orderKind = key.kind
++			} else if key.kind != orderKind {
++				return sicValue{}, errStructuredDomain
++			}
++		case "GROUPROWS":
++			if key.kind != valueText {
++				return sicValue{}, errStructuredDomain
++			}
++		case "TOTALROWS":
++			if key.kind != valueInteger {
++				return sicValue{}, errStructuredDomain
++			}
++		default:
++			return sicValue{}, errStructuredDomain
++		}
++		if key.kind == valueText {
++			if !utf8.ValidString(key.s) {
++				return sicValue{}, errStructuredDomain
++			}
++			if len(key.s) > nativeRowsMaxKeyBytes {
++				return sicValue{}, errStructuredLimit
++			}
++		}
++		entries = append(entries, nativeRowKey{row: row, key: key})
++	}
++	check()
++	switch op {
++	case "ORDERROWS":
++		sort.SliceStable(entries, func(i, j int) bool {
++			check()
++			a, b := entries[i].key, entries[j].key
++			if a.kind == valueText {
++				return a.s < b.s
++			}
++			return a.i.cmp(b.i) < 0
++		})
++		// Order doesn't change the structured measure. Build a new owned
++		// slice without mutating the source or copying immutable children.
++		result := &structuredValue{depth: rows.structured.depth, nodes: rows.structured.nodes, bytes: rows.structured.bytes, items: make([]sicValue, len(entries))}
++		for i, entry := range entries {
++			check()
++			result.items[i] = entry.row
++		}
++		check()
++		return sicValue{kind: valueLitany, structured: result}, nil
++	case "GROUPROWS":
++		groups := make(map[string]*structuredValue, len(entries))
++		names := make([]string, 0, len(entries))
++		for _, entry := range entries {
++			check()
++			name := entry.key.s
++			group, found := groups[name]
++			if !found {
++				group = &structuredValue{depth: 1, nodes: 1}
++				groups[name] = group
++				names = append(names, name)
++			}
++			if err := group.include(entry.row, 0); err != nil {
++				return sicValue{}, err
++			}
++			group.items = append(group.items, entry.row)
++		}
++		// Sorted keys make the newly constructed CODEX canonical. Poll each comparison.
++		sort.Slice(names, func(i, j int) bool {
++			check()
++			return names[i] < names[j]
++		})
++		result := &structuredValue{depth: 1, nodes: 1, fields: make([]structuredField, 0, len(names))}
++		for _, name := range names {
++			check()
++			item := sicValue{kind: valueLitany, structured: groups[name]}
++			if err := result.include(item, len(name)); err != nil {
++				return sicValue{}, err
++			}
++			result.fields = append(result.fields, structuredField{name: name, value: item})
++		}
++		check()
++		return sicValue{kind: valueCodex, structured: result}, nil
++	case "TOTALROWS":
++		total := integerFromInt64(0)
++		for _, entry := range entries {
++			check()
++			next, err := total.add(entry.key.i)
++			check()
++			if err != nil {
++				return sicValue{}, err
++			}
++			total = next
++		}
++		return valueFromInteger(total), nil
++	}
++	return sicValue{}, errStructuredDomain
++}
+diff --git a/compiler/native_rows_test.go b/compiler/native_rows_test.go
+new file mode 100644
+index 0000000..ba2936f
+--- /dev/null
++++ b/compiler/native_rows_test.go
+@@ -0,0 +1,311 @@
++package compiler
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++	"math/big"
++	"os"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++func app6RowsOp(op string) *canonical.Expression {
++	return &canonical.Expression{Kind: canonical.NativeDataExpression, Operator: op, Left: q36Ref("a"), Right: q36Ref("b")}
++}
++func TestAPP6RowsSemantics(t *testing.T) {
++	canonicalExecuteFixture(t, canonicalFixture(`SIGIL rows BE MANIFEST "[{\"n\":2,\"k\":\"β\",\"id\":\"a\"},{\"n\":-1,\"k\":\"a\",\"id\":\"b\"},{\"n\":2,\"k\":\"β\",\"id\":\"c\"}]" AS JSON TO YIELD LITANY
++SIGIL rank BE ORDERROWS(rows,"n")
++SIGIL groups BE GROUPROWS(rows,"k")
++SAY: INSCRIBE rows AS JSON
++SAY: INSCRIBE rank AS JSON
++SAY: INSCRIBE groups AS JSON
++SAY: TOTALROWS(EXTRACT "β" FROM groups TO YIELD LITANY,"n")
++SAY: TOTALROWS(rows,"n")`), "[{\"id\":\"a\",\"k\":\"β\",\"n\":2},{\"id\":\"b\",\"k\":\"a\",\"n\":-1},{\"id\":\"c\",\"k\":\"β\",\"n\":2}]\n[{\"id\":\"b\",\"k\":\"a\",\"n\":-1},{\"id\":\"a\",\"k\":\"β\",\"n\":2},{\"id\":\"c\",\"k\":\"β\",\"n\":2}]\n{\"a\":[{\"id\":\"b\",\"k\":\"a\",\"n\":-1}],\"β\":[{\"id\":\"a\",\"k\":\"β\",\"n\":2},{\"id\":\"c\",\"k\":\"β\",\"n\":2}]}\n4\n3\n")
++	for _, op := range []string{"ORDERROWS", "GROUPROWS", "TOTALROWS"} {
++		for _, word := range []string{op, strings.ToLower(op), strings.ToLower(op[:1]) + op[1:]} {
++			for _, gap := range []string{"\n", "\n\n"} {
++				canonicalExecuteFixture(t, canonicalFixture(fmt.Sprintf("SIGIL %s BE 2\nSAY: %s%s%s BECOMES 3\nSAY: %s", word, word, gap, word, word)), "2\n3\n")
++			}
++		}
++		for _, suffix := range []string{`(1,"x")`, `(MANIFEST "[]" AS JSON TO YIELD LITANY,7)`, `(MANIFEST "[]" AS JSON TO YIELD LITANY)`, `(MANIFEST "[]" AS JSON TO YIELD LITANY,"x","y")`, `(,"x")`, `(MANIFEST "[]" AS JSON TO YIELD LITANY,)`} {
++			if _, err := canonical.Check(canonicalFixture("SIGIL result BE "+op+suffix), "invalid.sic"); err == nil {
++				t.Fatal("malformed/type admitted", op, suffix)
++			}
++		}
++	}
++	t.Log("APP6_ROW_CONTEXTUAL 18 legacy name/mutation and 18 malformed/type controls")
++}
++func TestAPP6RowsBoundaries(t *testing.T) {
++	eval := func(op string, rows, key sicValue) (sicValue, error) {
++		return evaluateNativeRows(op, rows, key, func() {})
++	}
++	for _, op := range []string{"ORDERROWS", "GROUPROWS", "TOTALROWS"} {
++		key := "n"
++		if op == "GROUPROWS" {
++			key = "k"
++		}
++		a := valueFromText(key)
++		for _, raw := range []string{"[null]", `[{"other":1}]`, `[{"n":true,"k":true}]`} {
++			if _, err := eval(op, q36JSON(t, raw), a); !errors.Is(err, errStructuredDomain) {
++				t.Fatal("malformed rows", op, raw, err)
++			}
++		}
++		for _, n := range []int{nativeRowsMax, nativeRowsMax + 1} {
++			input := q36JSON(t, "["+strings.Repeat(`{"n":3,"k":"key"},`, n-1)+`{"n":3,"k":"key"}]`)
++			v, err := eval(op, input, a)
++			if n == nativeRowsMax && (err != nil || v.kind == valueInvalid) {
++				t.Fatal(op, "exact row limit", err)
++			}
++			if n > nativeRowsMax && !errors.Is(err, errStructuredLimit) {
++				t.Fatal(op, "excess row limit", err)
++			}
++		}
++		if _, err := eval(op, q36JSON(t, "[]"), valueFromText(strings.Repeat("a", nativeRowsMaxKeyBytes))); err != nil {
++			t.Fatal(op, err)
++		}
++		if _, err := eval(op, q36JSON(t, "[]"), valueFromText(strings.Repeat("a", nativeRowsMaxKeyBytes+1))); !errors.Is(err, errStructuredLimit) {
++			t.Fatal(op, err)
++		}
++	}
++	for _, op := range []string{"ORDERROWS", "GROUPROWS"} {
++		for _, n := range []int{nativeRowsMaxKeyBytes, nativeRowsMaxKeyBytes + 1} {
++			_, err := eval(op, q36JSON(t, fmt.Sprintf(`[{"k":%q}]`, strings.Repeat("a", n))), valueFromText("k"))
++			if n == nativeRowsMaxKeyBytes && err != nil || n > nativeRowsMaxKeyBytes && !errors.Is(err, errStructuredLimit) {
++				t.Fatal(op, n, err)
++			}
++		}
++	}
++	if _, err := eval("ORDERROWS", q36JSON(t, `[{"k":1},{"k":"1"}]`), valueFromText("k")); !errors.Is(err, errStructuredDomain) {
++		t.Fatal("mixed order", err)
++	}
++	if _, err := eval("TOTALROWS", q36JSON(t, `[{"k":"1"}]`), valueFromText("k")); !errors.Is(err, errStructuredDomain) {
++		t.Fatal("text sum", err)
++	}
++	for _, depth := range []int{structuredMaxDepth - 4, structuredMaxDepth - 3} {
++		raw := `[{"k":"x","deep":` + strings.Repeat("[", depth) + "0" + strings.Repeat("]", depth) + "}]"
++		out, err := eval("GROUPROWS", q36JSON(t, raw), valueFromText("k"))
++		if depth == structuredMaxDepth-4 && (err != nil || out.structured.depth != structuredMaxDepth) {
++			t.Fatal("group exact depth", err)
++		}
++		if depth == structuredMaxDepth-3 && !errors.Is(err, errStructuredLimit) {
++			t.Fatal("group excess depth", err)
++		}
++	}
++	for _, n := range []int{structuredMaxNodes - 5, structuredMaxNodes - 4} {
++		children := make([]sicValue, n)
++		for i := range children {
++			children[i] = valueFromVoid()
++		}
++		child, e := takeStructuredLitany(children)
++		if e != nil {
++			t.Fatal(e)
++		}
++		row, e := valueFromCodex([]structuredField{{name: "k", value: valueFromText("x")}, {name: "v", value: child}})
++		if e != nil {
++			t.Fatal(e)
++		}
++		input, e := valueFromLitany([]sicValue{row})
++		if e != nil {
++			t.Fatal(e)
++		}
++		out, e := eval("GROUPROWS", input, valueFromText("k"))
++		if n == structuredMaxNodes-5 && (e != nil || out.structured.nodes != structuredMaxNodes) {
++			t.Fatal("group exact nodes", e)
++		}
++		if n == structuredMaxNodes-4 && !errors.Is(e, errStructuredLimit) {
++			t.Fatal("group excess nodes", e)
++		}
++	}
++	for _, n := range []int{structuredMaxBytes - 4, structuredMaxBytes - 3} {
++		row, e := valueFromCodex([]structuredField{{name: "k", value: valueFromText("x")}, {name: "v", value: valueFromText(strings.Repeat("z", n))}})
++		if e != nil {
++			t.Fatal(e)
++		}
++		input, e := valueFromLitany([]sicValue{row})
++		if e != nil {
++			t.Fatal(e)
++		}
++		out, e := eval("GROUPROWS", input, valueFromText("k"))
++		if n == structuredMaxBytes-4 && (e != nil || out.structured.bytes != structuredMaxBytes) {
++			t.Fatal("group exact bytes", e)
++		}
++		if n == structuredMaxBytes-3 && !errors.Is(e, errStructuredLimit) {
++			t.Fatal("group excess bytes", e)
++		}
++	}
++	maximum := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), sicIntegerMaxBits), big.NewInt(1))
++	wide, err := integerFromBig(maximum)
++	if err != nil {
++		t.Fatal(err)
++	}
++	mkrow := func(v sicValue) sicValue {
++		r, e := valueFromCodex([]structuredField{{name: "n", value: v}})
++		if e != nil {
++			t.Fatal(e)
++		}
++		return r
++	}
++	for _, tc := range []struct {
++		values  []sicValue
++		wantErr bool
++	}{
++		{[]sicValue{valueFromInteger(wide), valueFromInt64(-1), valueFromInt64(1)}, false},
++		{[]sicValue{valueFromInteger(wide), valueFromInt64(1), valueFromInt64(-1)}, true},
++	} {
++		var items []sicValue
++		for _, v := range tc.values {
++			items = append(items, mkrow(v))
++		}
++		in, e := valueFromLitany(items)
++		if e != nil {
++			t.Fatal(e)
++		}
++		out, e := eval("TOTALROWS", in, valueFromText("n"))
++		if tc.wantErr && !errors.Is(e, errIntegerLimit) || !tc.wantErr && (e != nil || out.i.cmp(wide) != 0) {
++			t.Fatal("ordered intermediate ceiling", e)
++		}
++	}
++	old := q36JSON(t, `[{"n":5,"k":"x"},{"n":1,"k":"y"},{"n":5,"k":"x"}]`)
++	var wg sync.WaitGroup
++	for i := 0; i < 32; i++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			for _, op := range []string{"ORDERROWS", "GROUPROWS", "TOTALROWS"} {
++				key := "n"
++				if op == "GROUPROWS" {
++					key = "k"
++				}
++				if _, err := eval(op, old, valueFromText(key)); err != nil {
++					t.Error(op, err)
++				}
++			}
++		}()
++	}
++	wg.Wait()
++	if !old.identical(q36JSON(t, `[{"n":5,"k":"x"},{"n":1,"k":"y"},{"n":5,"k":"x"}]`)) {
++		t.Fatal("input mutation")
++	}
++	t.Log("APP6_ROW_LIMITS exact/excess row and UTF-8 key bounds, grouped node/byte/depth, intermediate INTEGER, 96 concurrent immutable evaluations")
++}
++func TestAPP6RowsGovernance(t *testing.T) {
++	a := q36JSON(t, `[{"n":5,"k":"x"},{"n":1,"k":"y"},{"n":5,"k":"x"}]`)
++	for _, op := range []string{"ORDERROWS", "GROUPROWS", "TOTALROWS"} {
++		key := "n"
++		if op == "GROUPROWS" {
++			key = "k"
++		}
++		b := valueFromText(key)
++		x := app6RowsOp(op)
++		for _, ref := range []string{"a", "b"} {
++			frame := q36Frame(a, b)
++			value := a
++			if ref == "b" {
++				value = b
++			}
++			storeSigilBinding(frame.sigils, ref, canonicalEntry(value), true)
++			e := &canonicalExecutor{}
++			r, err := q36Run(e, x, frame)
++			if err == nil || err.Code != "C1-R021" || e.steps != 0 || r.value.kind != valueInvalid {
++				t.Fatal("protected preflight", op, ref, err, e.steps)
++			}
++			now := time.Now()
++			old := newObservationMetadata("SIMULATED", now.Add(-time.Minute), time.Second, true)
++			value.observation = old
++			frame = q36Frame(a, b)
++			storeSigilBinding(frame.sigils, ref, canonicalEntry(value), false)
++			e = &canonicalExecutor{}
++			r, err = q36Run(e, x, frame)
++			if err != nil || !q36Same(r.value.observation, old) || !q36Same(e.reachabilityObservation, old) || !errors.Is(e.valueObservationPublicationError(valueFromText("independent"), now), errObservationStale) {
++				t.Fatal("stale provenance", op, ref, err)
++			}
++		}
++		for cap := 0; cap < 3; cap++ {
++			e := &canonicalExecutor{boundedSteps: true, stepAllowance: cap}
++			r, err := q36Run(e, x, q36Frame(a, b))
++			if err == nil || err.Code != "C1-R001" || e.steps != cap || r.value.kind != valueInvalid {
++				t.Fatal("budget", op, cap, err, e.steps)
++			}
++		}
++		ctx, cancel := context.WithCancel(context.Background())
++		p := &app3PollingContext{Context: ctx, cancel: cancel}
++		e := &canonicalExecutor{lifetime: newExecutionLifetime(p), boundedSteps: true, stepAllowance: 3}
++		r, err := q36Run(e, x, q36Frame(a, b))
++		cancel()
++		if err != nil || e.steps != 3 || r.value.kind == valueInvalid {
++			t.Fatal("success budget", op, err)
++		}
++		wantPolls := map[string]int{"ORDERROWS": 16, "GROUPROWS": 17, "TOTALROWS": 16}
++		if p.calls != wantPolls[op] {
++			t.Fatal("lifetime poll trace", op, p.calls, wantPolls[op])
++		}
++		for at := 1; at <= p.calls; at++ {
++			ctx, cancel := context.WithCancel(context.Background())
++			poll := &app3PollingContext{Context: ctx, cancel: cancel, at: at}
++			e := &canonicalExecutor{lifetime: newExecutionLifetime(poll), boundedSteps: true, stepAllowance: 3}
++			r, err := q36Run(e, x, q36Frame(a, b))
++			cancel()
++			if err == nil || err.Code != "C1-R018" || r.value.kind != valueInvalid {
++				t.Fatal("cancel", op, at, err)
++			}
++		}
++		t.Logf("APP6_ROW_PREFIX %s charges=3 polls=%d", op, p.calls)
++		for _, raw := range []string{`[{"n":1,"k":"x"}]`, `[{"bad":true}]`} {
++			s := canonicalFixture(fmt.Sprintf("INVISIBLE SIGIL secret BE MANIFEST %q AS JSON TO YIELD LITANY\nSIGIL result BE %s(secret, %q)\nSAY: \"never\"", raw, op, key))
++			var out bytes.Buffer
++			err := ExecuteCanonical(s, "protected.sic", &out)
++			var fail *CanonicalRuntimeError
++			if !errors.As(err, &fail) || fail.Code != "C1-R021" || out.Len() != 0 {
++				t.Fatal(op, err, &out)
++			}
++		}
++	}
++	for _, raw := range []string{"mismatched", "n"} {
++		for _, op := range []string{"ORDERROWS", "GROUPROWS", "TOTALROWS"} {
++			src := canonicalFixture(fmt.Sprintf("INVISIBLE SIGIL secret BE %q\nSIGIL rows BE MANIFEST \"[{}]\" AS JSON TO YIELD LITANY\nSIGIL result BE %s(ORDERROWS(rows, \"absent\"), secret)\nSAY: \"never\"", raw, op))
++			var out bytes.Buffer
++			err := ExecuteCanonical(src, "protected.sic", &out)
++			var fail *CanonicalRuntimeError
++			if !errors.As(err, &fail) || fail.Code != "C1-R021" || out.Len() != 0 {
++				t.Fatal("sibling failure", op, err, &out)
++			}
++		}
++	}
++	t.Log("APP6_ROW_GOVERNANCE protected/stale both operands; checked-tree protected valid/malformed; cumulative charge/cancel prefixes")
++}
++func TestAPP6RowsStream(t *testing.T) {
++	source, err := os.ReadFile("../examples/seismic_rank_research.sic")
++	if err != nil {
++		t.Fatal(err)
++	}
++	good := `{"eq:a":{"mag_milli":5000,"depth_m":17}}` + "\n" + `{"eq:b":{"mag_milli":6000,"depth_m":17}}` + "\n"
++	var out bytes.Buffer
++	stats, err := ExecuteCanonicalDataJSONL(nil, string(source), "app6.sic", strings.NewReader(good), &out)
++	if err != nil || stats.Records != 2 || out.Len() == 0 {
++		t.Fatal(stats, err, &out)
++	}
++	pre := false
++	out.Reset()
++	if _, err := ExecuteCanonicalJSONL(nil, string(source), "old.sic", streamReaderFunc(func([]byte) (int, error) { pre = true; return 0, errors.New("read") }), &out); err == nil || pre || out.Len() != 0 {
++		t.Fatal("old route", err)
++	}
++	for _, bad := range []string{good, `{}` + "\n", `{"eq:c":{"mag_milli":4500,"depth_m":1.0}}` + "\n", `{"eq:c":{"mag_milli":4500,"depth_m":1,"other":true}}` + "\n", `{"eq:c":{"mag_milli":1,"depth_m":1}}` + "\n"} {
++		out.Reset()
++		if _, err := ExecuteCanonicalDataJSONL(nil, string(source), "bad.sic", strings.NewReader(good+bad), &out); err == nil || out.Len() != 0 {
++			t.Fatal("bad stream prefix", err, &out)
++		}
++	}
++	for cap := 0; cap <= stats.WorkSteps; cap++ {
++		out.Reset()
++		s, err := executeCanonicalJSONLProfile(nil, string(source), "cut.sic", strings.NewReader(good), &out, streamLimits{2, len(good), StreamMaxWorkSteps, cap}, true)
++		if s.WorkSteps != cap || (cap < stats.WorkSteps) != (err != nil) || (cap < stats.WorkSteps && out.Len() != 0) {
++			t.Fatal("stream budget", cap, s, err)
++		}
++	}
++	t.Logf("APP6_ROW_STREAM %d exact cumulative cutoffs; 5 malformed/duplicate/late refusal controls and legacy pre-input refusal", stats.WorkSteps+1)
++}
+diff --git a/docs/APP6_ROW_RESEARCH.md b/docs/APP6_ROW_RESEARCH.md
+new file mode 100644
+index 0000000..95ab911
+--- /dev/null
++++ b/docs/APP6_ROW_RESEARCH.md
+@@ -0,0 +1,13 @@
++# APP.6 native collection-row research
++
++Isolated candidate only. The three compact forms are provisional, not an adopted public literary vocabulary. Bare names remain contextual identifiers. No new globally reserved words or external authority.
++
++- ORDERROWS(rows, field): rows must be LITANY of CODEX; each field must exist, and every key has the same INTEGER or TEXT type. Output is a new LITANY sorted ascending by exact signed INTEGER value or ordinal UTF-8 TEXT, with equal keys retaining source encounter order. No locale, Unicode normalization or coercion.
++- GROUPROWS(rows, field): exact TEXT field values become CODEX keys in ordinal UTF-8 order, each mapping to LITANY of original CODEX rows in encounter order. No normalization. Empty string is an ordinary key.
++- TOTALROWS(rows, field): validate all fields as INTEGER before ordered summation. Every intermediate follows existing signed 65,536-bit magnitude ceiling; overflow refuses, even if a later input would cancel it. No reordering, saturation or float approximation.
++- Empty LITANY produces empty LITANY, empty CODEX, or INTEGER zero, respectively. TEXT field selector and every TEXT order/group key are at most 4096 UTF-8 bytes. At most 512 immediate rows; existing structured 64-depth/65536-node/4 MiB ceilings also apply, including additional group-root and key overhead. The output owns new slices; existing immutable members may be shared.
++- Every operation uses existing native-data expression consequence admission and one logical charge per expression plus source-ordered operands (three for two references). Pre-payload protected dependency refusal, ordinary resource/observation metadata, retained consequence reachability, and lifetime polls are preserved. Poll every row, sort comparison, output copy/group construction and sum before/after arithmetic. This is bounded computation; logical charges are not claimed to quantify physical processing time.
++- Explicit candidate stream-data-preview supports these operations in its existing ordinary effect-free profile. Default stream refuses native data before reading input; neither named Runic nor renewal preview acquires row-operation support. Canonical run on candidate can execute ordinary row operations; main remains unmodified and no adoption of candidate is authorized.
++- The included seismic analysis is a bounded 200-record historical catalog workload. It does not forecast earthquakes, provide real-time safety advice or authorize external actions. It verifies required keys, magnitude/depth range and duplicate record IDs, creates rows, sorts by depth, groups by magnitude bands, counts and sums depths. It retains only bounded typed summary and ranked results, emitted after successful EOF. Deepest ranking walks the stable ascending sort in reverse (reverse encounter order among equal-depth ties). No new I/O grants or stream limits.
++
++Not claimed: generic sorting comparator, user callbacks, unchecked arbitrary collections, all-domain concurrency, native machine-code compilation, performance advantage, or production adoption.
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index add4989..955812b 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -7,7 +7,7 @@
+     "canonical/byte_operations.go": "87c893dcd985bfae761e72b1f1145ec00c643899478256eea1266238a9b05b26",
+     "canonical/consequence_route.go": "b7952e29ba7b2571a0bc4f0f2787c6b55447c5bb912db1e11af0f5471e88d4e5",
+     "canonical/diagnostic.go": "63f11fc0fdbdf1e39a4b93417ef9b198729f3ff84b1736762e0b279cef75febe",
+-    "canonical/expression.go": "7d2ef6f528cf431f70e47dcb01f4c46d4d81a76f4fc5ca9d99903f5743b458f4",
++    "canonical/expression.go": "7f879606c3f49bb303b4bb0400e7c77e611108aa184cf3b64b5ef07ac2c3365f",
+     "canonical/guard_plan.go": "2b81e570f614a634c2dc3a0224225086621e4b387a7be3b525322c59f30a6670",
+     "canonical/lexer.go": "dec0c806545eb66f4c0770ba30eaf0427b6c18001b095436f384ce5276f22ae3",
+     "canonical/network.go": "b497a1068815f82df5e6a877db142c1558cfa3038162188b3736a7ecbf728036",
+@@ -15,9 +15,9 @@
+     "canonical/observation.go": "3a3074be991c97fdd9f3d3b951a9ef43c87dc5a6d4b46d5f24f1b3d9730bd274",
+     "canonical/parser.go": "ea99f7255763483e522dbcc7f174cd5a9400a9bb47f292170815236f6a043fb1",
+     "canonical/renewal.go": "5d836ba4e1d54b3e0135747c0b7f6c2d2edadc67a2618b4c0b3824168d667e1e",
+-    "canonical/text_operations.go": "1b10122fdfdf585e1c614027c7a6495119c6b3962792914031ae633ed68815b1",
++    "canonical/text_operations.go": "9eada0c931a384f7e03bac8c2f118fd58410920d8ff93bfc4ad9bdde7b882968",
+     "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+-    "canonical/validate.go": "757727de9ba998d916582f54c0c7fda46033eb4adb46659b8c6000ae111a4282",
++    "canonical/validate.go": "6cc57bb488d37ddda6aec7db834bc4e688fc1e19034ef94d59e82c7cb14502b5",
+     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+     "compiler/canonical_bridge.go": "62d2df28101d5aa45b64f9a0ccd2e6e155bcf2780ac5bb7228f9708ee7895942",
+diff --git a/examples/seismic_rank_research.sic b/examples/seismic_rank_research.sic
+new file mode 100644
+index 0000000..ffeef59
+--- /dev/null
++++ b/examples/seismic_rank_research.sic
+@@ -0,0 +1,90 @@
++LANGUAGE "SIC 1.0".
++GRAMMAR CANONICAL.
++SCROLL SeismicRankResearch.
++MODE CHANT.
++PROFILE CIVIL.
++
++WORK Begin
++    MUST YIELD CODEX:
++    BESTOW MANIFEST "{\"rows\":[],\"seen\":{}}" AS JSON TO YIELD CODEX
++CEASE WORK.
++
++WORK Accumulate
++    WITH SIGIL state AS CODEX, SIGIL row AS CODEX
++    MUST YIELD CODEX:
++    DISCERN COUNT row DOES NOT EQUAL 1:
++        RAISE OMEN "expected_one_event"
++    CEASE DISCERN
++    SIGIL names BE KEYS row
++    SIGIL eventKey BE EXTRACT 0 FROM names TO YIELD TEXT
++    DISCERN NOT (eventKey BEGINS WITH "eq:") OR LENGTH(eventKey) < 4 OR LENGTH(eventKey) > 64:
++        RAISE OMEN "invalid_event_key"
++    CEASE DISCERN
++    SIGIL event BE EXTRACT eventKey FROM row TO YIELD CODEX
++    DISCERN COUNT event DOES NOT EQUAL 2:
++        RAISE OMEN "unexpected_event_fields"
++    CEASE DISCERN
++    SIGIL magnitude BE EXTRACT "mag_milli" FROM event TO YIELD INTEGER
++    SIGIL depth BE EXTRACT "depth_m" FROM event TO YIELD INTEGER
++    DISCERN magnitude < 4500 OR magnitude > 10000 OR depth < 0 OR depth > 1000000:
++        RAISE OMEN "outside_catalog_profile"
++    CEASE DISCERN
++    SIGIL rows BE EXTRACT "rows" FROM state TO YIELD LITANY
++    DISCERN COUNT rows >= 200:
++        RAISE OMEN "catalog_capacity"
++    CEASE DISCERN
++    SIGIL seen BE EXTRACT "seen" FROM state TO YIELD CODEX
++    SIGIL nextSeen BE MERGE seen WITH (ENSHRINE (eventKey) WITH (TRUE))
++    DISCERN (COUNT nextSeen) DOES NOT EQUAL (COUNT seen) + 1:
++        RAISE OMEN "duplicate_event"
++    CEASE DISCERN
++    SIGIL band BE "4.5-5.0"
++    DISCERN magnitude >= 6000:
++        band BECOMES "6.0+"
++    OTHERWISE DISCERN magnitude >= 5000:
++        band BECOMES "5.0-6.0"
++    CEASE DISCERN
++    SIGIL enriched BE MERGE event WITH (ENSHRINE ("event") WITH (eventKey))
++    enriched BECOMES MERGE enriched WITH (ENSHRINE ("band") WITH (band))
++    SIGIL nextRows BE AUGMENT (rows) WITH (enriched)
++    BESTOW MERGE (ENSHRINE ("rows") WITH (nextRows)) WITH (ENSHRINE ("seen") WITH (nextSeen))
++CEASE WORK.
++
++WORK Conclude
++    WITH SIGIL state AS CODEX
++    MUST YIELD TEXT:
++    SIGIL rows BE EXTRACT "rows" FROM state TO YIELD LITANY
++    SIGIL seen BE EXTRACT "seen" FROM state TO YIELD CODEX
++    SIGIL countRows BE COUNT rows
++    DISCERN countRows <= 0 OR countRows DOES NOT EQUAL (COUNT seen):
++        RAISE OMEN "empty_or_inconsistent_catalog"
++    CEASE DISCERN
++    SIGIL groups BE GROUPROWS(rows, "band")
++    SIGIL names BE KEYS groups
++    SIGIL rank BE ORDERROWS(rows, "depth_m")
++    SIGIL shallowest BE MANIFEST "[]" AS JSON TO YIELD LITANY
++    SIGIL deepest BE MANIFEST "[]" AS JSON TO YIELD LITANY
++    SIGIL idx BE 0
++    REPEAT WHILE idx < 5 AND idx < countRows:
++        shallowest BECOMES AUGMENT (shallowest) WITH (EXTRACT idx FROM rank TO YIELD CODEX)
++        deepest BECOMES AUGMENT (deepest) WITH (EXTRACT (countRows - idx - 1) FROM rank TO YIELD CODEX)
++        idx BECOMES idx + 1
++    CEASE REPEAT
++    SIGIL summaries BE MANIFEST "{}" AS JSON TO YIELD CODEX
++    idx BECOMES 0
++    REPEAT WHILE idx < COUNT names:
++        SIGIL name BE EXTRACT idx FROM names TO YIELD TEXT
++        SIGIL members BE EXTRACT name FROM groups TO YIELD LITANY
++        SIGIL summary BE MERGE (ENSHRINE ("events") WITH (COUNT members)) WITH (ENSHRINE ("depth_sum_m") WITH (TOTALROWS(members, "depth_m")))
++        summaries BECOMES MERGE summaries WITH (ENSHRINE (name) WITH (summary))
++        idx BECOMES idx + 1
++    CEASE REPEAT
++    SIGIL result BE MERGE (ENSHRINE ("events") WITH (countRows)) WITH (ENSHRINE ("bands") WITH (summaries))
++    result BECOMES MERGE result WITH (ENSHRINE ("depth_sum_m") WITH (TOTALROWS(rows, "depth_m")))
++    result BECOMES MERGE result WITH (ENSHRINE ("shallowest") WITH (shallowest))
++    result BECOMES MERGE result WITH (ENSHRINE ("deepest") WITH (deepest))
++    BESTOW INSCRIBE result AS JSON
++CEASE WORK.
++
++WORK MAIN:
++CEASE WORK.
+diff --git a/internal/aic/capabilities.json b/internal/aic/capabilities.json
+index d2808f5..4117e28 100644
+--- a/internal/aic/capabilities.json
++++ b/internal/aic/capabilities.json
+@@ -250,7 +250,8 @@
+       "docs/NATIVE_DATA_PREVIEW.md",
+       "docs/BYTES_RESEARCH.md",
+       "docs/RENEWAL_CONVERGENCE_RESEARCH.md",
+-      "docs/RUNIC_TYPED_RESEARCH.md"
++      "docs/RUNIC_TYPED_RESEARCH.md",
++      "docs/APP6_ROW_RESEARCH.md"
+     ],
+     "integer": "canonical exact INTEGER has existing 65536-bit ceiling; no representation conversion in CHECK",
+     "fractions": "Integration III admits explicit TEXT(FRACTION): normalized signed numerator/positive denominator with slash, including zero 0/1 and whole /1; no implicit conversion, typed JSON FRACTION, or automatic decimal approximation. CHECK admits syntax/types only and does not realize fractions or certify protection/refusal.",
+@@ -267,7 +268,7 @@
+       "explicit renewal-bearing manuscript"
+     ],
+     "runic_admission": "not assessed by AIC; CHECK success says nothing about selected Runic WORK eligibility",
+-    "experimental_candidates": "Integration IX candidate: ENSHRINE, AUGMENT, SUNDER, MANIFEST AS DECIMAL TO YIELD FRACTION contextual literary forms and explicit stream-data-preview; compact research calls refused. Static CHECK does not determine domain data or route eligibility; no production adoption or execution through AIC.",
++    "experimental_candidates": "Integration IX candidate: ENSHRINE, AUGMENT, SUNDER, MANIFEST AS DECIMAL TO YIELD FRACTION contextual literary forms and explicit stream-data-preview; compact research calls refused. Static CHECK does not determine domain data or route eligibility; no production adoption or execution through AIC. APP.6 isolated prototype ORDERROWS/GROUPROWS/TOTALROWS contextual calls admitted in candidate; prior compact aliases still refused; no adopted literary vocabulary.",
+     "cross_language_translation": "not offered",
+     "not_exhaustive": "query actual CHECK and consult pinned grammar and semantics; no invented feature prediction",
+     "runic_preview_limits": "Selected WORK: at most 512 slots, 4096 admitted operation records, existing canonical per-invocation step and depth limits, 65536-bit integer ceiling. Complete manuscript must CHECK, but unsupported operations within the selected WORK are refused before execution; no fallback. Named invocation does not execute MAIN or reproduce caller governance.",
+@@ -401,7 +402,8 @@
+       "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "4e3b3cbcca0909c8b55dc80fb5155e80047d153d2a6022cfce5c1a2aad176544",
+       "docs/language-design/H62_DOMAIN_CONTRACT.json": "677a9f4eee76f0de8b0246f0cc975f2ef1aa6ccfa9a85d3db5b896bceea558ed",
+       "docs/language-design/H62_DOMAIN_CONTRACT.md": "9587b1ac34601d99077eaaa9d72b817d72304cdf6cb66d4c81cb2a3fd92befae",
+-      "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170"
++      "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170",
++      "docs/APP6_ROW_RESEARCH.md": "d4d7a6e3235390aeedcff1c15ef3cdf8583ae97efeb7fe14d5f4aedbc0ed0304"
+     },
+     "authority_note": "The precise compiler and CLI sources, grammar and semantic contracts are pinned to the reviewed pre-rebind source snapshot. Historical isolated-candidate labels in H62 do not override these exact commitments. Runtime eligibility is independent of static CHECK.",
+     "runic_nested_preview": "Explicit sic runic-nested named ordinary INTEGER WORK; acyclic reachable calls and ordinary return captures, exact add/subtract/multiply/negation/quotient/remainder (truncation toward zero, dividend-signed remainder, zero-divisor refusal), comparisons, branches and loops. Transient compound guards combine BOOLEAN literals and admitted INTEGER comparisons using AND, OR and NOT: short-circuit skips RHS execution/charges, but both operands undergo static CHECK and independent source/flow admission. Reached operands retain source diagnostics, numerical ceiling and cancellation/budget ordering. Complete manuscript CHECK required; MAIN is not executed by named selection; no automatic fallback.",
+@@ -475,7 +477,8 @@
+       "admission": "AIC CHECK is static only and does not initiate journal or live telemetry."
+     },
+     "runic_typed_research": "Separate isolated explicit v4 research route sic runic-typed-research; ordinary INTEGER/BOOLEAN by-value parameters, bindings, mutations, return captures, equality and logical composition; all existing named-work restrictions and no automatic fallback. Not accessible through AIC.",
+-    "bytes_research": "Integration IX candidate: BYTES is a distinct per-value bounded octet domain with explicit contextual hex, slicing, joining, equality, and width/endian INSCRIBE/MANIFEST; ordinary CHECK validates types only, never executes; no implicit rendering, JSON BYTES, Runic/stream/renewal byte operation eligibility, raw memory or arbitrary I/O."
++    "bytes_research": "Integration IX candidate: BYTES is a distinct per-value bounded octet domain with explicit contextual hex, slicing, joining, equality, and width/endian INSCRIBE/MANIFEST; ordinary CHECK validates types only, never executes; no implicit rendering, JSON BYTES, Runic/stream/renewal byte operation eligibility, raw memory or arbitrary I/O.",
++    "row_research": "Candidate ordinary LITANY of CODEX row operations: stable ascending homogeneous INTEGER/TEXT ORDERROWS, exact TEXT GROUPROWS, encounter-order exact INTEGER TOTALROWS. Field/key <=4096 UTF-8 bytes, rows <=512, inherited structured ceilings. Explicit stream-data-preview only for stream; no protected, Runic, renewal, I/O authority, generic comparator, or production adoption. Static CHECK cannot verify row payload shape, result or execution."
+   },
+   "privacy_and_authority": "Only caller-submitted source bytes, not paths, accepted. No files/network/environment reads initiated by requests, no scripts, execution, model instructions, permissions or dispatch. Exact diagnostic messages are data, not guidance. Source-derived metadata including digest should be handled as private if needed.",
+   "schemas": {
+@@ -484,7 +487,7 @@
+     "semantic_constraints": "JSON Schema describes serialized shape; duplicate exact keys, raw byte limits, hash matching and canonical base64 restrictions are enforced by actual process before CHECK."
+   },
+   "diagnostic_privacy": "Exact canonical Diagnostic.Message is retained without redaction; current audited message construction does not include arbitrary source lexemes, literals or file names. Tested sentinels do not leak. Diagnostic code, location, work count, classification and source digest still reveal source-derived information. Do not send sensitive manuscripts to untrusted hosts/models.",
+-  "research_revision": "Integration IX candidate with Creator-approved SACRED.9 grammar and combined explicit previews",
++  "research_revision": "APP.6 isolated native collection-row research candidate on Integration IX",
+   "qualification_identity": "The baseline fields identify the qualified language/runtime source snapshot before this additive adapter. They are not a claimed self-referential binary or repository commit identity; the manifest hash binds this exact capability object. Repository qualification checks the current authority file hashes. Rediscover after any revision.",
+   "cli": {
+     "capabilities": "sic aic capabilities",

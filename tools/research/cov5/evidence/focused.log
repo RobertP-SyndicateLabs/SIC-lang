@@ -1,0 +1,43 @@
+=== RUN   TestCOV5MixedFraction
+    cov5_fraction_test.go:125: COV5_MIXED_FRACTION 96 independent rational-model outcomes 103254 exact budget/cancel observations
+--- PASS: TestCOV5MixedFraction (2.06s)
+=== RUN   TestCOV5Arithmetic
+    cov5_fraction_test.go:186: COV5_ARITHMETIC 640 independently calculated exact arithmetic/comparison outcomes 3356 canonical prefix observations
+--- PASS: TestCOV5Arithmetic (0.12s)
+=== RUN   TestCOV5WideAndFailures
+    cov5_fraction_test.go:228: COV5_WIDE_AND_FAILURES 11 cases 989 exact prefixes (65536 bit normalization/reduced result ceilings/cross-product comparison/zero/nonwhole/short circuit)
+--- PASS: TestCOV5WideAndFailures (1.60s)
+=== RUN   TestCOV5MalformedFractionRecords
+    cov5_fraction_test.go:291: COV5_MALFORMED_FRACTION_RECORDS 955 corrupted submitted records/header/typed flow refusals
+--- PASS: TestCOV5MalformedFractionRecords (0.10s)
+=== RUN   TestCOV5ConcurrentFraction
+    cov5_fraction_test.go:313: COV5_CONCURRENT_FRACTION 64 independently calculated invocation results
+--- PASS: TestCOV5ConcurrentFraction (0.00s)
+=== RUN   TestCOV5GeneratedFraction
+    cov5_fraction_test.go:371: COV5_GENERATED_FRACTION 576 exact generated model/canonical agreements
+--- PASS: TestCOV5GeneratedFraction (0.16s)
+=== RUN   TestCOV5ProfileRefusals
+    cov5_fraction_test.go:446: COV5_PROFILE_REFUSALS 5 canonical-valid excluded sources, 3 canonical-invalid exact refusals, reciprocal v4/v5 header refusal
+--- PASS: TestCOV5ProfileRefusals (0.00s)
+=== RUN   TestCOV5LegacyMixed
+    cov5_legacy_test.go:146: COV5Legacy_MIXED 18 source-level cases 29488 exact budget+cancel prefixes
+--- PASS: TestCOV5LegacyMixed (0.41s)
+=== RUN   TestCOV5LegacyTypedShapes
+    cov5_legacy_test.go:220: COV5Legacy_TYPED_SHAPES Boolean equality/negation/branch local scope/Boolean literal argument and INTEGER result
+--- PASS: TestCOV5LegacyTypedShapes (0.01s)
+=== RUN   TestCOV5LegacyAdmission
+    cov5_legacy_test.go:277: COV5Legacy_ADMISSION 681 mutated numeric/version/type fields refused
+--- PASS: TestCOV5LegacyAdmission (0.07s)
+=== RUN   TestCOV5LegacyConcurrent
+--- PASS: TestCOV5LegacyConcurrent (0.00s)
+=== RUN   TestCOV5LegacyGenerated
+    cov5_legacy_test.go:330: COV5Legacy_GENERATED 128 varied manuscripts 1152 independent truth/model comparisons
+--- PASS: TestCOV5LegacyGenerated (0.07s)
+=== RUN   TestCOV5LegacyFlowMutants
+    cov5_legacy_test.go:377: COV5Legacy_DIRECT_FLOW 658 malformed flow substitutions refused; exact wrong-domain join and bind refused
+--- PASS: TestCOV5LegacyFlowMutants (0.01s)
+=== RUN   TestCOV5LegacyWideAndLegacy
+    cov5_legacy_test.go:417: COV5Legacy_WIDE_AND_V3_PARITY exact wide-ceiling, short circuit, v3 ordinary integer differential
+--- PASS: TestCOV5LegacyWideAndLegacy (0.90s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	5.535s

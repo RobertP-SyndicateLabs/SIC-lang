@@ -1,0 +1,277 @@
+./FV1f.lean: OK
+./FV1j.lean: OK
+./REPORT.md: OK
+./certificates.py: OK
+./cli.py: OK
+./evidence/Certificates.lean: OK
+./evidence/DECODED.sha256: OK
+./evidence/artifact-bindings.jsonl: OK
+./evidence/artifacts.tar.gz: OK
+./evidence/bundles.jsonl.gz: OK
+./evidence/certificates-checker.log: OK
+./evidence/certificates-lean4lean.log: OK
+./evidence/certificates.log: OK
+./evidence/cli.jsonl: OK
+./evidence/cli.log: OK
+./evidence/foreign.log: OK
+./evidence/heldout/Certificates.lean: OK
+./evidence/heldout/artifact-bindings.jsonl: OK
+./evidence/heldout/artifacts.tar.gz: OK
+./evidence/heldout/bundles.jsonl.gz: OK
+./evidence/heldout/certificates-checker.log: OK
+./evidence/heldout/certificates-lean4lean.log: OK
+./evidence/heldout/certificates.log: OK
+./evidence/heldout/cli.jsonl: OK
+./evidence/heldout/cli.log: OK
+./evidence/heldout/foreign.log: OK
+./evidence/heldout/supplemental.log: OK
+./evidence/heldout/witness.log: OK
+./evidence/lean.log: OK
+./evidence/lean4lean.log: OK
+./evidence/leanchecker.log: OK
+./evidence/negative-proofs.log: OK
+./evidence/regression.log: OK
+./evidence/witness.log: OK
+./fixtures.py: OK
+./fold.sh: OK
+./generator.py: OK
+./heldout.py: OK
+./negative_proofs.py: OK
+./oracle.py: OK
+./proofs.sh: OK
+./qualify.py: OK
+./reproduce.sh: OK
+./runtime.go.in: OK
+./runtime.py.in: OK
+./semantics.py: OK
+./supplemental.py: OK
+./witness_test.go.in: OK
+Cloning into 'REPRODUCTION_WORKSPACE/src'...
+done.
+HEAD is now at 614f541 Integration IX: sacred grammar and four qualified capability previews (#16)
+=== RUN   TestInterop3
+    interop3_test.go:131: INTEROP3_WITNESS 0 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 1 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 2 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 3 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 4 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 5 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 6 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 7 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 8 works=4 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 9 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 10 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 11 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 12 works=3 root=2
+    interop3_test.go:131: INTEROP3_WITNESS 13 works=4 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 14 works=5 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 15 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 16 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 17 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 18 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 19 works=5 root=4
+    interop3_test.go:131: INTEROP3_WITNESS 20 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 21 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 22 works=3 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 23 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 24 works=5 root=2
+    interop3_test.go:131: INTEROP3_WITNESS 25 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 26 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 27 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 28 works=4 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 29 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 30 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 31 works=2 root=0
+    interop3_test.go:139: INTEROP3_ACTUAL specimens=32 works=93 records=7856 outcomes=189770 maintained_span_refusals=7856
+--- PASS: TestInterop3 (11.95s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	11.955s
+=== RUN   TestInterop3
+    interop3_test.go:131: INTEROP3_WITNESS 0 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 1 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 2 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 3 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 4 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 5 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 6 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 7 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 8 works=4 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 9 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 10 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 11 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 12 works=3 root=2
+    interop3_test.go:131: INTEROP3_WITNESS 13 works=4 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 14 works=5 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 15 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 16 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 17 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 18 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 19 works=5 root=4
+    interop3_test.go:131: INTEROP3_WITNESS 20 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 21 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 22 works=3 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 23 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 24 works=5 root=2
+    interop3_test.go:131: INTEROP3_WITNESS 25 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 26 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 27 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 28 works=4 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 29 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 30 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 31 works=2 root=0
+    interop3_test.go:139: INTEROP3_ACTUAL specimens=32 works=93 records=7856 outcomes=189770 maintained_span_refusals=7856
+--- PASS: TestInterop3 (91.63s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	92.653s
+INTEROP3_ARTIFACT_PASS 0 rows 950 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 1 rows 635 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 2 rows 1422 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 3 rows 1948 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 4 rows 4028 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 5 rows 662 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 6 rows 700 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 7 rows 1184 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 8 rows 35076 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 9 rows 2244 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 10 rows 320 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 11 rows 660 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 12 rows 1492 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 13 rows 1578 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 14 rows 4082 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 15 rows 330 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 16 rows 11560 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 17 rows 1272 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 18 rows 2430 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 19 rows 2670 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 20 rows 268 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 21 rows 635 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 22 rows 1304 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 23 rows 1890 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 24 rows 101940 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 25 rows 662 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 26 rows 650 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 27 rows 1242 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 28 rows 2354 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 29 rows 2560 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 30 rows 320 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 31 rows 702 traces_per_target 12
+INTEROP3_OUTCOMES [('INTEGER division by zero', 32), ('INTEGER resource ceiling exceeded', 25), ('context canceled', 96971), ('execution step limit exceeded', 91963), ('success', 779)] TOTAL 189770
+INTEROP3_FOREIGN {'py': 189770, 'go': 189770} TRACE {'py': 384, 'go': 384} TRACE_EVENTS {'py': 62654, 'go': 62654} MALFORMED {'py': 544, 'go': 544}
+INTEROP3_CERTIFICATE_NEGATIVES 13863 RAW_NEGATIVES 224
+INTEROP3_MUTANTS [{"differences": 479, "id": 0, "lang": "py", "name": "budget_before_cancel"}, {"differences": 33, "id": 0, "lang": "py", "name": "omit_host_capture_poll"}, {"differences": 479, "id": 0, "lang": "go", "name": "budget_before_cancel"}, {"differences": 33, "id": 0, "lang": "go", "name": "omit_host_capture_poll"}, {"differences": 169, "id": 1, "lang": "py", "name": "reverse_short_circuit"}, {"differences": 169, "id": 1, "lang": "go", "name": "reverse_short_circuit"}, {"differences": 8, "id": 2, "lang": "py", "name": "wrong_arithmetic"}, {"differences": 8, "id": 2, "lang": "go", "name": "wrong_arithmetic"}, {"differences": 1672, "id": 3, "lang": "py", "name": "omit_expression_poll"}, {"differences": 1672, "id": 3, "lang": "go", "name": "omit_expression_poll"}]
+INTEROP3_TARGET_HASH 4a0b98da549f967d561f08e0138e2705004acd3f43d0715e3a769a6ed6c2e061
+INTEROP3_QUALIFICATION_PASS
+INTEROP3_QUALIFICATION_PASS
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+FV1J_CERTIFICATES 93
+FV1J_NEGATIVE_PROOF_CAUGHT reverse-and
+FV1J_NEGATIVE_PROOF_CAUGHT reverse-or
+FV1J_NEGATIVE_PROOF_CAUGHT omit-parent-charge
+FV1J_PROOF_REPLAY_PASS
+=== RUN   TestInterop3
+    interop3_test.go:131: INTEROP3_WITNESS 0 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 1 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 2 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 3 works=2 root=0
+    interop3_test.go:139: INTEROP3_ACTUAL specimens=4 works=8 records=243 outcomes=1005 maintained_span_refusals=243
+--- PASS: TestInterop3 (0.04s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.051s
+=== RUN   TestInterop3
+    interop3_test.go:131: INTEROP3_WITNESS 0 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 1 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 2 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 3 works=2 root=0
+    interop3_test.go:139: INTEROP3_ACTUAL specimens=4 works=8 records=243 outcomes=1005 maintained_span_refusals=243
+--- PASS: TestInterop3 (0.33s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	1.354s
+INTEROP3_ARTIFACT_PASS 0 rows 43 traces_per_target 5
+INTEROP3_ARTIFACT_PASS 1 rows 192 traces_per_target 7
+INTEROP3_ARTIFACT_PASS 2 rows 226 traces_per_target 8
+INTEROP3_ARTIFACT_PASS 3 rows 544 traces_per_target 8
+INTEROP3_OUTCOMES [('INTEGER division by zero', 4), ('context canceled', 603), ('execution step limit exceeded', 354), ('success', 44)] TOTAL 1005
+INTEROP3_FOREIGN {'py': 1005, 'go': 1005} TRACE {'py': 28, 'go': 28} TRACE_EVENTS {'py': 1009, 'go': 1009} MALFORMED {'py': 24, 'go': 24}
+INTEROP3_CERTIFICATE_NEGATIVES 1284 RAW_NEGATIVES 28
+INTEROP3_MUTANTS []
+INTEROP3_TARGET_HASH e4504f34babddf038b17d4b044b9036a083cfc9d675d1628561d79f43ae83c25
+INTEROP3_QUALIFICATION_PASS
+INTEROP3_CALL_MUTANT_CAUGHT py swap_same_domain_arguments 4
+INTEROP3_CALL_MUTANT_CAUGHT py omit_nested_post_call_poll 46
+INTEROP3_CALL_MUTANT_CAUGHT go swap_same_domain_arguments 4
+INTEROP3_CALL_MUTANT_CAUGHT go omit_nested_post_call_poll 46
+INTEROP3_QUALIFICATION_PASS
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+FV1J_CERTIFICATES 8
+FV1J_NEGATIVE_PROOF_CAUGHT reverse-and
+FV1J_NEGATIVE_PROOF_CAUGHT reverse-or
+FV1J_NEGATIVE_PROOF_CAUGHT omit-parent-charge
+FV1J_PROOF_REPLAY_PASS
+H7 commit=614f54126fe32f0f36cdc6933395a2702ff63637 tree=0ba90bf28df4f0129e211b371dc56841a6611012
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.003s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.004s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.004s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	0.003s [no tests to run]
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.007s [no tests to run]
+H71_PAIR_PASS redaction
+H71_PAIR_PASS protected-divisor
+H71_PAIR_PASS exact
+H71_PAIR_PASS fraction
+H71_PAIR_PASS skipped-failure
+H71_PAIR_PASS prior-output
+H71_PAIR_PASS authority
+H71_PAIR_PASS restoration
+H71_OUTPUT_DRIFT_DETECTED
+H7_SIGINT_AND_REBIND_PASS
+H7_INTEGRATED_PASS cpu=1 tests=14
+H7_INTEGRATED_PASS cpu=4 tests=14
+commit=614f54126fe32f0f36cdc6933395a2702ff63637 tree=0ba90bf28df4f0129e211b371dc56841a6611012
+go version go1.26.4 linux/amd64
+linux
+amd64
+1
+Python 3.12.16
+H67_UNAUTHORIZED_REMOVAL_DETECTED
+H67_DUPLICATE_DETECTED
+H67_REPLACEMENT_DETECTED
+H67_RETAIN_ALL / H68_CORPUS_INVENTORY_PASS
+H68_NAMED_CONTRACTS_PASS 21 DECOYS_REJECTED
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	0.024s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	0.009s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	66.332s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	3.051s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	0.095s
+H66_PROCESS_CASES_PASS=12
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/canonical	1.170s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/cli	1.027s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	159.139s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/internal/aic	21.602s
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/tools/diagnostic_registry	1.503s
+H68_QUALIFICATION_PASS commit=614f54126fe32f0f36cdc6933395a2702ff63637 race=1
+H7_AUTOMATED_PASS revision=614f54126fe32f0f36cdc6933395a2702ff63637 race=1 review=pending
+H7_AUTOMATED_PASS revision=614f54126fe32f0f36cdc6933395a2702ff63637 race=1 review=pending
+H68_QUALIFICATION_PASS commit=614f54126fe32f0f36cdc6933395a2702ff63637 race=1
+INTEROP3_SOURCE_PROFILE_NEGATIVES 10
+INTEROP3_CLI_PASS 96
+INTEROP3_CLI_PASS 11
+evidence/specs.jsonl: OK
+evidence/bundles.jsonl: OK
+evidence/rows.jsonl: OK
+evidence/artifact-bindings.jsonl: OK
+evidence/cli.jsonl: OK
+evidence/foreign.log: OK
+evidence/Certificates.lean: OK
+heldout/specs.jsonl: OK
+heldout/bundles.jsonl: OK
+heldout/rows.jsonl: OK
+heldout/artifact-bindings.jsonl: OK
+heldout/cli.jsonl: OK
+heldout/foreign.log: OK
+heldout/Certificates.lean: OK
+heldout/supplemental.log: OK
+INTEROP3_FV1J_REPRODUCTION_PASS

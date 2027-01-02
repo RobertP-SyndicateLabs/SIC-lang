@@ -1,0 +1,3983 @@
+diff --git a/cli/main.go b/cli/main.go
+index c61ff6b..e9415a8 100644
+--- a/cli/main.go
++++ b/cli/main.go
+@@ -50,6 +50,8 @@ func main() {
+ 		os.Exit(aic.Run(args, os.Stdin, os.Stdout))
+ 	case "build":
+ 		doBuild(args)
++	case "runic-fraction-research":
++		os.Exit(runicFractionResearchCLI(args, os.Stdout, os.Stderr))
+ 	case "runic-typed-research":
+ 		os.Exit(runicTypedResearchCLI(args, os.Stdout, os.Stderr))
+ 	case "runic-nested":
+diff --git a/cli/runic_fraction_research.go b/cli/runic_fraction_research.go
+new file mode 100644
+index 0000000..81262ef
+--- /dev/null
++++ b/cli/runic_fraction_research.go
+@@ -0,0 +1,44 @@
++package main
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"os"
++	"os/signal"
++	"syscall"
++
++	"github.com/RobertP-SyndicateLabs/SIC-lang/compiler"
++)
++
++func runicFractionResearchCLI(args []string, stdout, stderr io.Writer) int {
++	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
++	defer stop()
++	return runicFractionResearchCLIContext(ctx, args, stdout, stderr)
++}
++
++func runicFractionResearchCLIContext(ctx context.Context, args []string, stdout, stderr io.Writer) int {
++	if len(args) < 2 {
++		fmt.Fprintln(stderr, "usage: sic runic-fraction-research <file.sic> <WORK> [typed arguments ...]")
++		return 1
++	}
++	source, err := os.ReadFile(args[0])
++	if err == nil {
++		var p *compiler.RunicFractionResearch
++		p, err = compiler.PrepareRunicFractionResearch(string(source), args[0], args[1])
++		if err != nil {
++			fmt.Fprintln(stderr, "[SIC] Runic fraction research:", runicCLIAdmissionMessage(err))
++			return runExitStatus(err)
++		}
++		var value string
++		value, err = p.Invoke(ctx, args[2:])
++		if err == nil {
++			_, err = fmt.Fprintln(stdout, value)
++		}
++	}
++	if err != nil {
++		fmt.Fprintln(stderr, "[SIC] Runic fraction research:", err)
++		return runExitStatus(err)
++	}
++	return 0
++}
+diff --git a/compiler/canonical_bridge.go b/compiler/canonical_bridge.go
+index c94a6fa..75b4d38 100644
+--- a/compiler/canonical_bridge.go
++++ b/compiler/canonical_bridge.go
+@@ -168,6 +168,7 @@ func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
+ type canonicalResult = executionOutcome
+ 
+ type canonicalExecutor struct {
++	runicFractionResearch   *cov5Plan   // isolated exact fraction research route
+ 	runicTypedResearch      *cov4Plan   // isolated typed research route
+ 	runicNested             *cov2cPlan  // explicit separately admitted nested route
+ 	runicPreview            *r3bPrivate // non-nil only for explicit named-WORK preview
+@@ -558,7 +559,9 @@ func (e *canonicalExecutor) invokeWithContext(
+ 		}
+ 
+ 		var result canonicalResult
+-		if e.runicTypedResearch != nil {
++		if e.runicFractionResearch != nil {
++			result = e.runicFractionResearch.execute(e, work, frame)
++		} else if e.runicTypedResearch != nil {
+ 			result = e.runicTypedResearch.execute(e, work, frame)
+ 		} else if e.runicNested != nil {
+ 			result = e.runicNested.execute(e, work, frame)
+diff --git a/compiler/cov5_evaluator.go b/compiler/cov5_evaluator.go
+new file mode 100644
+index 0000000..663c44d
+--- /dev/null
++++ b/compiler/cov5_evaluator.go
+@@ -0,0 +1,328 @@
++// COV.5 numeric execution for explicitly admitted nested WORK plans.
++package compiler
++
++import (
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++)
++
++type cov5Plan struct {
++	root      *canonical.Undertaking
++	streams   map[*canonical.Undertaking]cov5Work
++	targets   map[int]*canonical.Undertaking
++	constants map[*canonical.Undertaking][]sicInteger
++}
++type cov5Pending struct {
++	anchor       int
++	capture      uint32
++	args         []canonicalArgument
++	arity, phase int
++	result       canonicalResult
++}
++
++func cov5Prepare(src, file, name string) (*cov5Plan, error) {
++	b, err := cov5Produce(src, file, name)
++	if err != nil {
++		return nil, err
++	}
++	b, err = cov5Admit(src, file, name, b)
++	if err != nil {
++		return nil, err
++	}
++	m, err := canonical.Check(src, file)
++	if err != nil {
++		return nil, err
++	}
++	p := &cov5Plan{streams: map[*canonical.Undertaking]cov5Work{}, targets: map[int]*canonical.Undertaking{}, constants: map[*canonical.Undertaking][]sicInteger{}}
++	for _, w := range b.Works {
++		target := &m.Works[w.ID]
++		p.targets[w.ID] = target
++		p.streams[target] = w
++		v := make([]sicInteger, len(w.Code))
++		for i, r := range w.Code {
++			if r.Kind == 4 {
++				n, err := parseInteger(w.Constants[i])
++				if err != nil {
++					return nil, err
++				}
++				v[i] = n
++			}
++		}
++		p.constants[target] = v
++	}
++	p.root = p.targets[b.Root]
++	return p, nil
++}
++func (p *cov5Plan) execute(e *canonicalExecutor, work *canonical.Undertaking, frame *canonicalFrame) canonicalResult {
++	stream, exists := p.streams[work]
++	if !exists {
++		panic("unadmitted work")
++	}
++	var pending *cov5Pending
++	slots := make([]sicValue, stream.Slots)
++	live := make([]bool, stream.Slots)
++	load := func(i int) sicValue {
++		if !live[i] {
++			panic("uninitialized typed slot")
++		}
++		return slots[i]
++	}
++	bind := func(i int, v sicValue) {
++		if live[i] || !canonicalValueMatches(v, stream.Types[i]) {
++			panic("typed bind invariant")
++		}
++		slots[i] = v
++		live[i] = true
++	}
++	for i, param := range work.Parameters {
++		entry, ok, protected := readSigilBinding(frame.sigils, param.Name)
++		if !ok || protected || entry.canonical == nil || entry.canonical.observation != nil {
++			panic("typed parameter authority")
++		}
++		bind(i, *entry.canonical)
++	}
++	stack := make([]sicValue, 0, 16)
++	pop := func() sicValue { v := stack[len(stack)-1]; stack = stack[:len(stack)-1]; return v }
++	isTrue := func(v sicValue) bool {
++		b, ok := v.asBoolean()
++		if !ok {
++			panic("nonboolean condition")
++		}
++		return b
++	}
++	integer := func(v sicValue) sicInteger {
++		n, ok := v.asInteger()
++		if !ok {
++			panic("noninteger arithmetic")
++		}
++		return n
++	}
++
++	fraction := func(v sicValue) sicFraction {
++		n, ok := v.asFraction()
++		if !ok {
++			panic("nonfraction operand")
++		}
++		return n
++	}
++	for pc := 0; pc < len(stream.Code); pc++ {
++		op := stream.Code[pc]
++		span := stream.Spans[op.Span]
++		switch op.Kind {
++		case 1: // r1Charge
++			e.charge(1, span)
++		case 2: // r1Poll
++			e.checkLifetime(span)
++		case 3: // r1History
++			e.checkObservationPublication(span)
++		case 4: // r1Literal
++			stack = append(stack, valueFromInteger(p.constants[work][pc]))
++		case 5: // r1Load
++			stack = append(stack, load(int(op.A)))
++		case 6: // r1Bind
++			bind(int(op.A), pop())
++		case 10: // r2ScopeExit
++			for i := int(op.A); i < int(op.B); i++ {
++				slots[i] = sicValue{}
++				live[i] = false
++			}
++		case 9: // r2Back
++			pc = int(op.B) - 1
++		case 7: // r2MutationBegin
++			load(int(op.A))
++		case 8: // r2MutationCommit
++			next := pop()
++			// Match publishComputedMutation's uncharged lifetime checkpoint.
++			// No assignment occurs on expression error or cancellation here.
++			if err := e.lifetime.err(); err != nil {
++				e.fail("C1-R018", span, err)
++			}
++			if !live[int(op.A)] || !canonicalValueMatches(next, stream.Types[int(op.A)]) {
++				panic("typed mutation invariant")
++			}
++			slots[int(op.A)] = next
++		case 12: // r1Jump
++			pc = int(op.B) - 1
++		case 11: // r1JumpFalse
++			if !isTrue(pop()) {
++				pc = int(op.B) - 1
++			}
++		case 30:
++			if pending != nil || (op.A != 0 && live[op.A-1]) {
++				panic("pending/capture conflict")
++			}
++			pending = &cov5Pending{anchor: pc, capture: op.A, args: make([]canonicalArgument, 0, op.B), arity: int(op.B)}
++		case 31:
++			if pending == nil || pending.phase != 0 || pending.anchor != int(op.A) || len(pending.args) != int(op.B) || len(pending.args) >= pending.arity {
++				panic("stage state")
++			}
++			pending.args = append(pending.args, canonicalArgument{value: pop()})
++		case 32:
++			if pending == nil || pending.phase != 0 || len(pending.args) != pending.arity || int(op.B) != pc+1 {
++				panic("entry state")
++			}
++			target := p.targets[int(op.A)]
++			pending.result = e.invokeWithContext(target, pending.args, span, frame, nil, false)
++			if !pending.result.returned {
++				panic("unreturned result")
++			}
++			pending.args = nil
++			pending.phase = 1
++			pc = int(op.B) - 1
++		case 33:
++			if pending == nil || pending.phase != 1 || pending.anchor != int(op.A) {
++				panic("restore state")
++			}
++			pending.phase = 2
++		case 34:
++			if pending == nil || pending.phase != 2 || pending.anchor != int(op.A) {
++				panic("post state")
++			}
++			e.checkLifetime(span)
++			pending.phase = 3
++		case 35:
++			if pending == nil || pending.phase != 3 || pending.anchor != int(op.A) || pending.capture != op.B {
++				panic("finish state")
++			}
++			if pending.capture != 0 {
++				bind(int(pending.capture-1), pending.result.typedValue())
++			}
++			pending = nil
++		case 36: // guard FALSE
++			stack = append(stack, valueFromBoolean(false))
++		case 37: // guard TRUE
++			stack = append(stack, valueFromBoolean(true))
++		case 38: // guard NOT
++			stack = append(stack, valueFromBoolean(!isTrue(pop())))
++		case 39: // guard AND: false suppresses the right expression
++			v := pop()
++			if !isTrue(v) {
++				stack = append(stack, v)
++				pc = int(op.B) - 1
++			}
++		case 40: // guard OR: true suppresses the right expression
++			v := pop()
++			if isTrue(v) {
++				stack = append(stack, v)
++				pc = int(op.B) - 1
++			}
++		case 13: // r1Return
++			if pending != nil {
++				panic("pending return")
++			}
++			value := pop()
++			e.checkValueObservationPublication(span, value)
++			return typedExecutionReturn(value)
++		case 41:
++			d, n := integer(pop()), integer(pop())
++			f, err := fractionFromIntegers(n, d)
++			stack = append(stack, e.fractionResult(f, err, span))
++		case 42:
++			n, exact := fraction(pop()).exactInteger()
++			e.checkLifetime(span)
++			if !exact {
++				e.fail("C1-R003", span, fmt.Errorf("fraction is not an exact INTEGER"))
++			}
++			stack = append(stack, valueFromInteger(n))
++		case 43:
++			f := fraction(pop())
++			n, err := f.numerator.neg()
++			if err != nil {
++				stack = append(stack, e.fractionResult(sicFraction{}, err, span))
++				continue
++			}
++			f, err = fractionFromIntegers(n, f.denominator)
++			stack = append(stack, e.fractionResult(f, err, span))
++		case 44, 45, 46, 47:
++			r, l := fraction(pop()), fraction(pop())
++			var operation fractionOperation
++			switch op.Kind {
++			case 44:
++				operation = fractionAdd
++			case 45:
++				operation = fractionSubtract
++			case 46:
++				operation = fractionMultiply
++			case 47:
++				operation = fractionDivide
++			}
++			f, err := l.arithmetic(r, operation)
++			stack = append(stack, e.fractionResult(f, err, span))
++		case 48, 49, 50, 51, 52, 53:
++			r, l := fraction(pop()), fraction(pop())
++			c, err := l.compare(r)
++			e.checkLifetime(span)
++			if err != nil {
++				e.fail("C1-R003", span, err)
++			}
++			var verdict bool
++			switch op.Kind {
++			case 48:
++				verdict = c == 0
++			case 49:
++				verdict = c != 0
++			case 50:
++				verdict = c < 0
++			case 51:
++				verdict = c <= 0
++			case 52:
++				verdict = c > 0
++			case 53:
++				verdict = c >= 0
++			}
++			stack = append(stack, valueFromBoolean(verdict))
++		case 14: // r1Op(canonical.OpNegate)
++			n, err := integer(pop()).neg()
++			v := e.integerResult(n, err, span)
++			stack = append(stack, v)
++		default:
++			rightValue, leftValue := pop(), pop()
++			if op.Kind == 18 || op.Kind == 19 {
++				if leftValue.kind != rightValue.kind {
++					panic("cross-domain equality")
++				}
++				equal := leftValue.identical(rightValue)
++				stack = append(stack, valueFromBoolean(equal == (op.Kind == 18)))
++				continue
++			}
++			right, left := integer(rightValue), integer(leftValue)
++			var n sicInteger
++			var err error
++			switch op.Kind {
++			case 15: // r1Op(canonical.OpAdd)
++				n, err = left.add(right)
++			case 16: // r1Op(canonical.OpSubtract)
++				n, err = left.sub(right)
++			case 17: // r1Op(canonical.OpMultiply)
++				n, err = left.mul(right)
++			case 28: // r1Op(canonical.OpDivide)
++				n, err = canonicalIntegerQuotient(left, right)
++			case 29: // r1Op(canonical.OpRemainder)
++				n, err = left.rem(right)
++			case 18: // r1Op(canonical.OpEqual)
++				stack = append(stack, valueFromBoolean(left.cmp(right) == 0))
++				continue
++			case 19: // r1Op(canonical.OpNotEqual)
++				stack = append(stack, valueFromBoolean(left.cmp(right) != 0))
++				continue
++			case 20: // r1Op(canonical.OpLess)
++				stack = append(stack, valueFromBoolean(left.cmp(right) < 0))
++				continue
++			case 21: // r1Op(canonical.OpLessEqual)
++				stack = append(stack, valueFromBoolean(left.cmp(right) <= 0))
++				continue
++			case 22: // r1Op(canonical.OpGreater)
++				stack = append(stack, valueFromBoolean(left.cmp(right) > 0))
++				continue
++			case 23: // r1Op(canonical.OpGreaterEqual)
++				stack = append(stack, valueFromBoolean(left.cmp(right) >= 0))
++				continue
++			default:
++				panic(fmt.Sprintf("unverified numeric operation %d", op.Kind))
++			}
++			v := e.integerResult(n, err, span)
++			stack = append(stack, v)
++		}
++	}
++	return canonicalResult{}
++}
+diff --git a/compiler/cov5_fraction_test.go b/compiler/cov5_fraction_test.go
+new file mode 100644
+index 0000000..95df4ed
+--- /dev/null
++++ b/compiler/cov5_fraction_test.go
+@@ -0,0 +1,447 @@
++package compiler
++
++import (
++	"context"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++	"math/big"
++	"strings"
++	"sync"
++	"testing"
++)
++
++const cov5MixedFraction = `WORK Parent WITH SIGIL gate AS BOOLEAN, SIGIL n AS INTEGER, SIGIL a AS FRACTION, SIGIL b AS FRACTION MUST YIELD FRACTION:
++SIGIL current AS FRACTION BE a
++SIGIL tally BE 0
++REPEAT WHILE gate AND tally < n:
++  SUMMON WORK Step WITH SIGIL current, SIGIL b, SIGIL tally TO YIELD SIGIL next
++  current BECOMES next
++  tally BECOMES tally + 1
++CEASE REPEAT
++DISCERN current < b:
++  SIGIL scoped BE -current
++  BESTOW scoped
++OTHERWISE:
++  BESTOW current
++CEASE DISCERN
++CEASE WORK.
++WORK Step WITH SIGIL current AS FRACTION, SIGIL b AS FRACTION, SIGIL turn AS INTEGER MUST YIELD FRACTION:
++SIGIL ratio BE FRACTION turn OVER 2
++SIGIL good BE (b DOES NOT EQUAL (FRACTION 0 OVER 1)) AND ((current / b) > ratio)
++DISCERN good:
++ BESTOW current - b
++OTHERWISE:
++ BESTOW current + ratio
++CEASE DISCERN
++CEASE WORK.`
++
++func cov5Rat(t *testing.T, s string) *big.Rat {
++	t.Helper()
++	n, d, ok := strings.Cut(s, "/")
++	if !ok {
++		t.Fatal(s)
++	}
++	a, ok := new(big.Int).SetString(n, 10)
++	if !ok {
++		t.Fatal(n)
++	}
++	b, ok := new(big.Int).SetString(d, 10)
++	if !ok || b.Sign() == 0 {
++		t.Fatal(d)
++	}
++	return new(big.Rat).SetFrac(a, b)
++}
++func cov5Render(q *big.Rat) string { return q.Num().String() + "/" + q.Denom().String() }
++func cov5Model(t *testing.T, gate bool, n int, a, b string) string {
++	x, y := cov5Rat(t, a), cov5Rat(t, b)
++	for i := 0; gate && i < n; i++ {
++		ratio := big.NewRat(int64(i), 2)
++		if y.Sign() != 0 && new(big.Rat).Quo(x, y).Cmp(ratio) > 0 {
++			x.Sub(x, y)
++		} else {
++			x.Add(x, ratio)
++		}
++	}
++	if x.Cmp(y) < 0 {
++		x.Neg(x)
++	}
++	return cov5Render(x)
++}
++func cov5ComparePrefix(t *testing.T, src string, args []string, checkAll bool) int {
++	t.Helper()
++	p, err := PrepareRunicFractionResearch(src, cov2File, "Parent")
++	if err != nil {
++		t.Fatal(err)
++	}
++	_, works := cov2Checked(t, src)
++	full := cov5OutcomeRun(t, works["Parent"], works, nil, args, 10000, 0)
++	cov2Require(t, cov5OutcomeRun(t, p.plan.root, nil, p.plan, args, 10000, 0), full)
++	count := 1
++	if checkAll {
++		for b := 0; b <= full.steps+1; b++ {
++			for at := 0; at <= full.polls+1; at++ {
++				cov2Require(t, cov5OutcomeRun(t, p.plan.root, nil, p.plan, args, b, at), cov5OutcomeRun(t, works["Parent"], works, nil, args, b, at))
++				count++
++			}
++		}
++	}
++	return count
++}
++
++func TestCOV5MixedFraction(t *testing.T) {
++	src := cov2Source(cov5MixedFraction)
++	p, err := PrepareRunicFractionResearch(src, cov2File, "Parent")
++	if err != nil {
++		t.Fatal(err)
++	}
++	count, prefix := 0, 0
++	for _, gate := range []bool{false, true} {
++		for _, n := range []int{-1, 0, 1, 2} {
++			for _, a := range []string{"-3/2", "0/-5", "2/-6", "+18/12"} {
++				for _, b := range []string{"-2/3", "0/11", "6/9"} {
++					args := []string{fmt.Sprint(gate), fmt.Sprint(n), a, b}
++					want := cov5Model(t, gate, n, a, b)
++					actual, err := p.Invoke(context.Background(), args)
++					if err != nil || actual != want {
++						t.Fatal(args, actual, want, err)
++					}
++					count++
++					prefix += cov5ComparePrefix(t, src, args, (a == "-3/2" || a == "0/-5") && (n == 0 || n == 2))
++				}
++			}
++		}
++	}
++	for _, bad := range []string{"1", "1//2", "1/", "/1", "1/0", "1/ 2", " 1/2", "1/2 ", "1.0/2", "1/2/3", "true/1", strings.Repeat("0", 40002) + "/1"} {
++		if v, err := p.Invoke(context.Background(), []string{"true", "2", bad, "1/2"}); err == nil || v != "" {
++			t.Fatal("accepted malformed fraction argument", len(bad))
++		}
++	}
++	if _, err := PrepareRunicTypedResearch(src, cov2File, "Parent"); err == nil {
++		t.Fatal("v4 admitted fraction")
++	}
++	if _, err := PrepareRunicNested(src, cov2File, "Parent"); err == nil {
++		t.Fatal("v3 admitted fraction")
++	}
++	t.Logf("COV5_MIXED_FRACTION %d independent rational-model outcomes %d exact budget/cancel observations", count, prefix)
++}
++
++func TestCOV5Arithmetic(t *testing.T) {
++	ops := []string{"+", "-", "*", "/", "EQUALS", "DOES NOT EQUAL", "<", "<=", ">", ">="}
++	values := []string{"-3/2", "1/-3", "0/47", "1/2", "6/12", "9223372036854775807/3", "-9223372036854775808/6", "9223372036854775808/7"}
++	count, prefix := 0, 0
++	for i, op := range ops {
++		ret := "FRACTION"
++		if i >= 4 {
++			ret = "BOOLEAN"
++		}
++		src := cov2Source(fmt.Sprintf("WORK Parent WITH SIGIL a AS FRACTION, SIGIL b AS FRACTION MUST YIELD %s:\nBESTOW a %s b\nCEASE WORK.", ret, op))
++		p, err := PrepareRunicFractionResearch(src, cov2File, "Parent")
++		if err != nil {
++			t.Fatal(op, err)
++		}
++		for j, a := range values {
++			for k, b := range values {
++				x, y := cov5Rat(t, a), cov5Rat(t, b)
++				var want string
++				var fail bool
++				switch i {
++				case 0:
++					want = cov5Render(x.Add(x, y))
++				case 1:
++					want = cov5Render(x.Sub(x, y))
++				case 2:
++					want = cov5Render(x.Mul(x, y))
++				case 3:
++					if y.Sign() == 0 {
++						fail = true
++					} else {
++						want = cov5Render(x.Quo(x, y))
++					}
++				case 4:
++					want = fmt.Sprint(x.Cmp(y) == 0)
++				case 5:
++					want = fmt.Sprint(x.Cmp(y) != 0)
++				case 6:
++					want = fmt.Sprint(x.Cmp(y) < 0)
++				case 7:
++					want = fmt.Sprint(x.Cmp(y) <= 0)
++				case 8:
++					want = fmt.Sprint(x.Cmp(y) > 0)
++				case 9:
++					want = fmt.Sprint(x.Cmp(y) >= 0)
++				}
++				actual, e := p.Invoke(context.Background(), []string{a, b})
++				if fail {
++					if e == nil || actual != "" || !strings.Contains(e.Error(), "exact fraction division by zero") {
++						t.Fatal(op, a, b, actual, e)
++					}
++				} else if e != nil || actual != want {
++					t.Fatal(op, a, b, actual, want, e)
++				}
++				count++
++				prefix += cov5ComparePrefix(t, src, []string{a, b}, j == 0 && k < 3)
++			}
++		}
++	}
++	t.Logf("COV5_ARITHMETIC %d independently calculated exact arithmetic/comparison outcomes %d canonical prefix observations", count, prefix)
++}
++
++func TestCOV5WideAndFailures(t *testing.T) {
++	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
++	maxMinus := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(2)).String()
++	cases := []struct {
++		body         string
++		args         []string
++		result, code string
++	}{
++		{"WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD FRACTION:\nBESTOW FRACTION a OVER b\nCEASE WORK.", []string{"-4", "-6"}, "2/3", ""},
++		{"WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD FRACTION:\nBESTOW FRACTION a OVER b\nCEASE WORK.", []string{"2", "0"}, "", "C1-R010"},
++		{"WORK Parent WITH SIGIL a AS FRACTION MUST YIELD FRACTION:\nBESTOW -a\nCEASE WORK.", []string{max + "/1"}, "-" + max + "/1", ""},
++		{"WORK Parent WITH SIGIL a AS FRACTION MUST YIELD INTEGER:\nBESTOW INTEGER(a)\nCEASE WORK.", []string{"-12/6"}, "-2", ""},
++		{"WORK Parent WITH SIGIL a AS FRACTION MUST YIELD INTEGER:\nBESTOW INTEGER(a)\nCEASE WORK.", []string{"1/3"}, "", "C1-R003"},
++		{"WORK Parent WITH SIGIL a AS FRACTION, SIGIL b AS FRACTION MUST YIELD FRACTION:\nBESTOW a + b\nCEASE WORK.", []string{max + "/1", "1/1"}, "", "C1-R001"},
++		{"WORK Parent WITH SIGIL a AS FRACTION, SIGIL b AS FRACTION MUST YIELD FRACTION:\nBESTOW a * b\nCEASE WORK.", []string{"1/" + max, "1/" + max}, "", "C1-R001"},
++		{"WORK Parent WITH SIGIL a AS FRACTION, SIGIL b AS FRACTION MUST YIELD FRACTION:\nBESTOW a * b\nCEASE WORK.", []string{max + "/1", "1/" + max}, "1/1", ""},
++		{"WORK Parent WITH SIGIL a AS FRACTION, SIGIL b AS FRACTION MUST YIELD BOOLEAN:\nBESTOW a > b\nCEASE WORK.", []string{max + "/" + maxMinus, maxMinus + "/" + max}, "true", ""},
++		{"WORK Parent WITH SIGIL gate AS BOOLEAN, SIGIL a AS FRACTION MUST YIELD BOOLEAN:\nBESTOW gate AND ((a / (FRACTION 0 OVER 1)) > a)\nCEASE WORK.", []string{"false", "1/3"}, "false", ""},
++		{"WORK Parent WITH SIGIL gate AS BOOLEAN, SIGIL a AS FRACTION MUST YIELD BOOLEAN:\nBESTOW gate AND ((a / (FRACTION 0 OVER 1)) > a)\nCEASE WORK.", []string{"true", "1/3"}, "", "C1-R010"},
++	}
++	prefix := 0
++	for i, c := range cases {
++		src := cov2Source(c.body)
++		p, e := PrepareRunicFractionResearch(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(i, e)
++		}
++		actual, e := p.Invoke(context.Background(), c.args)
++		if c.code == "" {
++			if e != nil || actual != c.result {
++				t.Fatal(i, actual, e)
++			}
++		} else {
++			if e == nil || actual != "" || !strings.Contains(e.Error(), c.code) {
++				t.Fatal(i, actual, e)
++			}
++		}
++		prefix += cov5ComparePrefix(t, src, c.args, true)
++	}
++	t.Logf("COV5_WIDE_AND_FAILURES %d cases %d exact prefixes (65536 bit normalization/reduced result ceilings/cross-product comparison/zero/nonwhole/short circuit)", len(cases), prefix)
++}
++
++func TestCOV5MalformedFractionRecords(t *testing.T) {
++	src := cov2Source(cov5MixedFraction)
++	q, e := cov5Produce(src, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	if _, e = cov5Admit(src, cov2File, "Parent", q); e != nil {
++		t.Fatal(e)
++	}
++	count := 0
++	for i, w := range q.Works {
++		for j, r := range w.Code {
++			for _, mut := range []func(*cov5Record){
++				func(x *cov5Record) { x.Kind = 65535 }, func(x *cov5Record) { x.A ^= 1 }, func(x *cov5Record) { x.B ^= 1 }, func(x *cov5Record) { x.Span ^= 1 }, func(x *cov5Record) { x.Reserved = 1 }, func(x *cov5Record) {
++					if r.Kind != 41 {
++						x.Kind = 41
++					} else {
++						x.Kind = 42
++					}
++				},
++			} {
++				x := cov5Own(q)
++				mut(&x.Works[i].Code[j])
++				if _, e = cov5Admit(src, cov2File, "Parent", x); e == nil {
++					t.Fatal("accepted corrupt record", i, j)
++				}
++				count++
++			}
++		}
++	}
++	for _, mut := range []func(*cov5Bundle){
++		func(x *cov5Bundle) { x.Version = 4 }, func(x *cov5Bundle) { x.Policy = cov4Policy }, func(x *cov5Bundle) { x.Source[0] ^= 1 }, func(x *cov5Bundle) { x.Root++ },
++		func(x *cov5Bundle) { x.Works[0].Types[2] = "INTEGER" }, func(x *cov5Bundle) { x.Works[0].Return = "BOOLEAN" }, func(x *cov5Bundle) { x.Works[0].Types[3] = "TEXT" },
++	} {
++		x := cov5Own(q)
++		mut(&x)
++		if _, e = cov5Admit(src, cov2File, "Parent", x); e == nil {
++			t.Fatal("accepted corrupt header/type")
++		}
++		count++
++	}
++	// Direct independent typed flow gate, not source matcher.
++	base := []r1Node{{Op: r1History}, {Op: r1Literal, Literal: "1"}, {Op: r1Literal, Literal: "2"}, {Op: cov5FractionMake}, {Op: r1Return}}
++	p := r1Plan{Code: base, Spans: make([]canonical.Span, len(base))}
++	if e = cov5Flow(p, nil, "FRACTION", nil); e != nil {
++		t.Fatal("control", e)
++	}
++	for _, op := range []r1Op{cov5FractionAdd, cov5FractionEq, cov5FractionExact, cov5FractionNeg, r1Op(canonical.OpAdd)} {
++		p.Code[3].Op = op
++		if e = cov5Flow(p, nil, "FRACTION", nil); e == nil {
++			t.Fatal("direct malformed flow accepted", op)
++		}
++		count++
++	}
++	bad := []r1Node{{Op: r1History}, {Op: r1Literal, Literal: "1"}, {Op: r1Literal, Literal: "2"}, {Op: cov5FractionMake}, {Op: r1Literal, Literal: "2"}, {Op: cov5FractionEq}, {Op: r1Return}}
++	p = r1Plan{Code: bad, Spans: make([]canonical.Span, len(bad))}
++	if e = cov5Flow(p, nil, "BOOLEAN", nil); e == nil {
++		t.Fatal("mixed equality")
++	}
++	count++
++	t.Logf("COV5_MALFORMED_FRACTION_RECORDS %d corrupted submitted records/header/typed flow refusals", count)
++}
++
++func TestCOV5ConcurrentFraction(t *testing.T) {
++	p, e := PrepareRunicFractionResearch(cov2Source(cov5MixedFraction), cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	var wg sync.WaitGroup
++	for i := 0; i < 64; i++ {
++		a := fmt.Sprintf("%d/3", i-32)
++		want := cov5Model(t, true, 2, a, "2/3")
++		wg.Add(1)
++		go func(a, want string) {
++			defer wg.Done()
++			got, e := p.Invoke(context.Background(), []string{"true", "2", a, "2/3"})
++			if e != nil || got != want {
++				t.Errorf("%s: %s %s %v", a, got, want, e)
++			}
++		}(a, want)
++	}
++	wg.Wait()
++	t.Log("COV5_CONCURRENT_FRACTION 64 independently calculated invocation results")
++}
++
++func TestCOV5GeneratedFraction(t *testing.T) {
++	ops := []string{"+", "-", "*", "/"}
++	cases := 0
++	for seed := 0; seed < 64; seed++ {
++		u, v := ops[seed%4], ops[(seed/4)%4]
++		literal := int64(seed%9 + 1)
++		source := cov2Source(fmt.Sprintf(`WORK Parent WITH SIGIL a AS FRACTION, SIGIL b AS FRACTION MUST YIELD FRACTION:
++SIGIL intermediate BE a %s b
++SIGIL ratio BE FRACTION %d OVER 7
++SUMMON WORK Combine WITH SIGIL intermediate, SIGIL ratio TO YIELD SIGIL result
++BESTOW -result
++CEASE WORK.
++WORK Combine WITH SIGIL x AS FRACTION, SIGIL y AS FRACTION MUST YIELD FRACTION:
++BESTOW x %s y
++CEASE WORK.`, u, literal, v))
++		p, e := PrepareRunicFractionResearch(source, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(seed, e)
++		}
++		for _, a := range []string{"-9/4", "0/1", "3/7"} {
++			for _, b := range []string{"-5/8", "2/3", "0/7"} {
++				x, y := cov5Rat(t, a), cov5Rat(t, b)
++				eval := func(z, w *big.Rat, op string) bool {
++					switch op {
++					case "+":
++						z.Add(z, w)
++					case "-":
++						z.Sub(z, w)
++					case "*":
++						z.Mul(z, w)
++					case "/":
++						if w.Sign() == 0 {
++							return false
++						}
++						z.Quo(z, w)
++					}
++					return true
++				}
++				success := eval(x, y, u) && eval(x, big.NewRat(literal, 7), v)
++				got, e := p.Invoke(context.Background(), []string{a, b})
++				if !success {
++					if got != "" || e == nil || !strings.Contains(e.Error(), "exact fraction division by zero") {
++						t.Fatal(seed, a, b, got, e)
++					}
++				} else {
++					want := cov5Render(x.Neg(x))
++					if got != want || e != nil {
++						t.Fatal(seed, a, b, got, want, e)
++					}
++				}
++				cov5ComparePrefix(t, source, []string{a, b}, false)
++				cases++
++			}
++		}
++	}
++	t.Logf("COV5_GENERATED_FRACTION %d exact generated model/canonical agreements", cases)
++}
++
++func TestCOV5ProfileRefusals(t *testing.T) {
++	validExcluded := []string{
++		`WORK Parent WITH SIGIL a AS FRACTION MUST YIELD FRACTION:
++SUMMON WORK Parent WITH SIGIL a TO YIELD SIGIL r
++BESTOW r
++CEASE WORK.`,
++		`WORK Parent MUST YIELD FRACTION:
++SAY: "do not publish"
++BESTOW FRACTION 1 OVER 2
++CEASE WORK.`,
++		`WORK Parent MUST YIELD FRACTION:
++BESTOW MANIFEST "1.25" AS DECIMAL TO YIELD FRACTION
++CEASE WORK.`,
++		`WORK Parent WITH SIGIL a AS FRACTION MUST YIELD TEXT:
++BESTOW TEXT(a)
++CEASE WORK.`,
++		`WORK Parent WITH SIGIL a AS FRACTION MUST YIELD FRACTION:
++SIGIL s BE "unsupported"
++BESTOW a
++CEASE WORK.`,
++	}
++	for j, c := range validExcluded {
++		src := cov2Source(c)
++		if _, e := canonical.Check(src, cov2File); e != nil {
++			t.Fatal("bad exclusion fixture", j, e)
++		}
++		if _, e := PrepareRunicFractionResearch(src, cov2File, "Parent"); e == nil {
++			t.Fatal("out-of-profile accepted", j)
++		}
++	}
++	bad := []string{
++		`WORK Parent WITH SIGIL a AS FRACTION MUST YIELD FRACTION:
++BESTOW a + 1
++CEASE WORK.`,
++		`WORK Parent WITH SIGIL a AS FRACTION MUST YIELD FRACTION:
++BESTOW a % a
++CEASE WORK.`,
++		`WORK Parent WITH SIGIL a AS FRACTION MUST YIELD BOOLEAN:
++BESTOW a EQUALS 1
++CEASE WORK.`,
++	}
++	for j, c := range bad {
++		src := cov2Source(c)
++		_, want := canonical.Check(src, cov2File)
++		_, got := PrepareRunicFractionResearch(src, cov2File, "Parent")
++		if want == nil || got == nil || want.Error() != got.Error() {
++			t.Fatal("canonical refusal changed", j, want, got)
++		}
++	}
++	src := cov2Source(cov2ParentBody)
++	old, e := cov4Produce(src, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	v5, e := cov5Produce(src, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	if old.Version != 4 || v5.Version != 5 || old.Policy == v5.Policy {
++		t.Fatal("version/policy drift")
++	}
++	x := cov5Own(v5)
++	x.Version = old.Version
++	x.Policy = old.Policy
++	if _, e = cov5Admit(src, cov2File, "Parent", x); e == nil {
++		t.Fatal("v4 identity accepted")
++	}
++	old.Version = v5.Version
++	old.Policy = v5.Policy
++	if _, e = cov4Admit(src, cov2File, "Parent", old); e == nil {
++		t.Fatal("v5 identity accepted by v4")
++	}
++	t.Logf("COV5_PROFILE_REFUSALS %d canonical-valid excluded sources, %d canonical-invalid exact refusals, reciprocal v4/v5 header refusal", len(validExcluded), len(bad))
++}
+diff --git a/compiler/cov5_legacy_test.go b/compiler/cov5_legacy_test.go
+new file mode 100644
+index 0000000..c8b2e5f
+--- /dev/null
++++ b/compiler/cov5_legacy_test.go
+@@ -0,0 +1,418 @@
++package compiler
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++	"math/big"
++	"strings"
++	"sync"
++	"testing"
++)
++
++const cov5Mixed = `WORK Parent WITH SIGIL gate AS BOOLEAN, SIGIL x AS INTEGER, SIGIL divisor AS INTEGER MUST YIELD BOOLEAN:
++SIGIL goOn AS BOOLEAN BE gate AND (divisor != 0 AND x / divisor > 0)
++SIGIL tally BE 0
++REPEAT WHILE goOn AND tally < 2:
++ SUMMON WORK Child WITH SIGIL gate, SIGIL tally TO YIELD SIGIL next
++ goOn BECOMES next
++ tally BECOMES tally + 1
++CEASE REPEAT
++DISCERN tally > 0:
++ SUMMON WORK Invert WITH SIGIL goOn TO YIELD SIGIL flag
++ BESTOW flag
++OTHERWISE:
++ BESTOW goOn
++CEASE DISCERN
++CEASE WORK.
++WORK Child WITH SIGIL enabled AS BOOLEAN, SIGIL n AS INTEGER MUST YIELD BOOLEAN:
++BESTOW enabled AND n EQUALS 0
++CEASE WORK.
++WORK Invert WITH SIGIL x AS BOOLEAN MUST YIELD BOOLEAN:
++BESTOW NOT x
++CEASE WORK.`
++
++func cov5OutcomeRun(t *testing.T, w *canonical.Undertaking, works map[string]*canonical.Undertaking, p *cov5Plan, args []string, budget, cut int) (f cov2Outcome) {
++	t.Helper()
++	ctx := &previewPoll{Context: context.Background(), at: cut}
++	life := newExecutionLifetime(ctx)
++	var output bytes.Buffer
++	ex := &canonicalExecutor{ownsCheckedTree: true, name: cov2File, works: works, output: &output, lifetime: life, boundedSteps: true, stepAllowance: budget, runicFractionResearch: p}
++	var failure error
++	defer func() {
++		if x := recover(); x != nil {
++			if a, ok := x.(canonicalAbort); ok {
++				failure = a.err
++			} else {
++				panic(x)
++			}
++		}
++		if failure != nil {
++			f.value = ""
++			f.returned = false
++			f.cause = failure.Error()
++			var a *CanonicalRuntimeError
++			if errors.As(failure, &a) {
++				f.code = a.Code
++				f.cause = a.Cause.Error()
++				f.span = a.Span
++				f.source = a.Source
++			}
++		}
++		f.steps = ex.steps
++		f.polls = ctx.n
++		f.calls = ex.calls
++		f.output = output.String()
++	}()
++	if failure = life.err(); failure != nil {
++		return
++	}
++	typed := make([]canonicalArgument, len(args))
++	for i, val := range args {
++		if w.Parameters[i].Type == "FRACTION" {
++			a, b, ok := strings.Cut(val, "/")
++			if !ok {
++				t.Fatal("fraction fixture")
++			}
++			n, e := parseInteger(a)
++			if e != nil {
++				t.Fatal(e)
++			}
++			d, e := parseInteger(b)
++			if e != nil {
++				t.Fatal(e)
++			}
++			f, e := fractionFromIntegers(n, d)
++			if e != nil {
++				t.Fatal(e)
++			}
++			v, e := valueFromFraction(f)
++			if e != nil {
++				t.Fatal(e)
++			}
++			typed[i] = canonicalArgument{value: v}
++		} else if w.Parameters[i].Type == "BOOLEAN" {
++			typed[i] = canonicalArgument{value: valueFromBoolean(val == "true")}
++		} else {
++			n, e := parseInteger(val)
++			if e != nil {
++				t.Fatal(e)
++			}
++			typed[i] = canonicalArgument{value: valueFromInteger(n)}
++		}
++	}
++	result := ex.invoke(w, typed, w.Span)
++	if !result.returned {
++		panic("missing returned value")
++	}
++	ex.checkLifetime(w.Span)
++	f.returned = true
++	f.value, failure = result.typedValue().render()
++	return
++}
++
++func TestCOV5LegacyMixed(t *testing.T) {
++	src := cov2Source(cov5Mixed)
++	p, e := PrepareRunicFractionResearch(src, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	_, works := cov2Checked(t, src)
++	total := 0
++	for _, gate := range []bool{false, true} {
++		for _, x := range []int{-3, 0, 3} {
++			for _, d := range []int{-2, 0, 2} {
++				args := []string{fmt.Sprint(gate), fmt.Sprint(x), fmt.Sprint(d)}
++				full := cov5OutcomeRun(t, works["Parent"], works, nil, args, 10000, 0)
++				got := cov5OutcomeRun(t, p.plan.root, nil, p.plan, args, 10000, 0)
++				cov2Require(t, got, full)
++				want := gate && d != 0 && x/d > 0
++				// if admitted, two turns force false, then invert; else false
++				actual, err := p.Invoke(context.Background(), args)
++				if err != nil || actual != fmt.Sprint(want) {
++					t.Fatal(actual, want, err)
++				}
++				for b := 0; b <= full.steps+1; b++ {
++					for at := 0; at <= full.polls+1; at++ {
++						cov2Require(t, cov5OutcomeRun(t, p.plan.root, nil, p.plan, args, b, at), cov5OutcomeRun(t, works["Parent"], works, nil, args, b, at))
++						total++
++					}
++				}
++			}
++		}
++	}
++	t.Logf("COV5Legacy_MIXED 18 source-level cases %d exact budget+cancel prefixes", total)
++	// Host Boolean spelling is deliberately strict; legacy route unchanged.
++	for _, bad := range []string{"1", "0", "TRUE", "False", " true", "true ", ""} {
++		if v, e := p.Invoke(context.Background(), []string{bad, "1", "1"}); v != "" || e == nil {
++			t.Fatal("accepted", bad)
++		}
++	}
++	if _, e := PrepareRunicNested(src, cov2File, "Parent"); e == nil {
++		t.Fatal("v3 accepted Boolean domain")
++	}
++}
++
++func TestCOV5LegacyTypedShapes(t *testing.T) {
++	cases := []struct {
++		body string
++		args []string
++		want string
++	}{
++		{`WORK Parent WITH SIGIL a AS BOOLEAN, SIGIL b AS BOOLEAN MUST YIELD BOOLEAN:
++SIGIL eq BE a EQUALS b
++SIGIL xor BE a DOES NOT EQUAL b
++eq BECOMES NOT eq
++BESTOW eq AND xor
++CEASE WORK.`, []string{"true", "false"}, "true"},
++		{`WORK Parent WITH SIGIL n AS INTEGER MUST YIELD INTEGER:
++SIGIL b AS BOOLEAN BE FALSE AND n / 0 > 0
++b BECOMES TRUE OR n % 0 > 0
++SUMMON WORK Select WITH SIGIL b, SIGIL n TO YIELD SIGIL result
++BESTOW result
++CEASE WORK.
++WORK Select WITH SIGIL b AS BOOLEAN, SIGIL n AS INTEGER MUST YIELD INTEGER:
++DISCERN b:
++ BESTOW n + 1
++OTHERWISE:
++ BESTOW n - 1
++CEASE DISCERN
++CEASE WORK.`, []string{"-7"}, "-6"},
++		{`WORK Parent MUST YIELD BOOLEAN:
++SUMMON WORK Child WITH TRUE TO YIELD SIGIL flag
++BESTOW flag
++CEASE WORK.
++WORK Child WITH SIGIL x AS BOOLEAN MUST YIELD BOOLEAN:
++BESTOW x
++CEASE WORK.`, nil, "true"},
++		{`WORK Parent MUST YIELD BOOLEAN:
++SIGIL a BE TRUE
++DISCERN a:
++ SIGIL local BE FALSE
++ a BECOMES local
++OTHERWISE:
++ SIGIL local BE TRUE
++ a BECOMES local
++CEASE DISCERN
++BESTOW a
++CEASE WORK.`, nil, "false"},
++	}
++	for j, c := range cases {
++		src := cov2Source(c.body)
++		p, e := PrepareRunicFractionResearch(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(j, e)
++		}
++		_, works := cov2Checked(t, src)
++		full := cov5OutcomeRun(t, works["Parent"], works, nil, c.args, 10000, 0)
++		actual, err := p.Invoke(context.Background(), c.args)
++		if err != nil || actual != c.want {
++			t.Fatal(j, actual, c.want, err)
++		}
++		for b := 0; b <= full.steps+1; b++ {
++			for at := 0; at <= full.polls+1; at++ {
++				cov2Require(t, cov5OutcomeRun(t, p.plan.root, nil, p.plan, c.args, b, at), cov5OutcomeRun(t, works["Parent"], works, nil, c.args, b, at))
++			}
++		}
++	}
++	t.Log("COV5Legacy_TYPED_SHAPES Boolean equality/negation/branch local scope/Boolean literal argument and INTEGER result")
++}
++
++func TestCOV5LegacyAdmission(t *testing.T) {
++	src := cov2Source(cov5Mixed)
++	q, e := cov5Produce(src, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	if _, e = cov5Admit(src, cov2File, "Parent", q); e != nil {
++		t.Fatal(e)
++	}
++	rejected := 0
++	// Exact source binding, schema and each numeric record identity.
++	for _, mut := range []func(*cov5Bundle){
++		func(x *cov5Bundle) { x.Version = 3 }, func(x *cov5Bundle) { x.Root++ }, func(x *cov5Bundle) { x.Source[0] ^= 1 }, func(x *cov5Bundle) { x.File += "x" },
++		func(x *cov5Bundle) { x.Works[0].Types[0] = "INTEGER" }, func(x *cov5Bundle) { x.Works[0].Return = "INTEGER" },
++	} {
++		x := cov5Own(q)
++		mut(&x)
++		if _, e = cov5Admit(src, cov2File, "Parent", x); e == nil {
++			t.Fatal("header/type mutant accepted")
++		}
++		rejected++
++	}
++	for i, w := range q.Works {
++		for j := range w.Code {
++			for a := 0; a < 5; a++ {
++				x := cov5Own(q)
++				r := &x.Works[i].Code[j]
++				switch a {
++				case 0:
++					r.Kind = 65535
++				case 1:
++					r.A ^= 1
++				case 2:
++					r.B ^= 1
++				case 3:
++					r.Reserved = 1
++				case 4:
++					r.Span ^= 1
++				}
++				if _, e = cov5Admit(src, cov2File, "Parent", x); e == nil {
++					t.Fatal("record mutation accepted", i, j, a)
++				}
++				rejected++
++			}
++		}
++	}
++	// Canonical rejects cross-domain source. V4 must preserve exact diagnosis.
++	for _, bad := range []string{strings.Replace(src, "gate AND", "gate +", 1), strings.Replace(src, "goOn BECOMES next", "goOn BECOMES tally", 1), strings.Replace(src, "WITH SIGIL gate, SIGIL tally", "WITH SIGIL tally, SIGIL gate", 1)} {
++		_, want := canonical.Check(bad, cov2File)
++		_, got := PrepareRunicFractionResearch(bad, cov2File, "Parent")
++		if want == nil || got == nil || want.Error() != got.Error() {
++			t.Fatal(want, got)
++		}
++	}
++	t.Logf("COV5Legacy_ADMISSION %d mutated numeric/version/type fields refused", rejected)
++}
++
++func TestCOV5LegacyConcurrent(t *testing.T) {
++	p, e := PrepareRunicFractionResearch(cov2Source(cov5Mixed), cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	var wg sync.WaitGroup
++	for i := 0; i < 64; i++ {
++		wg.Add(1)
++		go func(i int) {
++			defer wg.Done()
++			in := fmt.Sprint(i%2 == 1)
++			v, err := p.Invoke(context.Background(), []string{in, "7", "1"})
++			if v != in || err != nil {
++				t.Errorf("concurrent %s %v", v, err)
++			}
++		}(i)
++	}
++	wg.Wait()
++}
++
++func TestCOV5LegacyGenerated(t *testing.T) {
++	count := 0
++	for seed := 0; seed < 128; seed++ {
++		f := cov3bGeneratedGuard(seed)
++		src := cov2Source(fmt.Sprintf(`WORK Parent WITH SIGIL a AS INTEGER, SIGIL b AS INTEGER MUST YIELD BOOLEAN:
++SIGIL guard BE %s
++SUMMON WORK Preserve WITH SIGIL guard TO YIELD SIGIL returned
++BESTOW returned
++CEASE WORK.
++WORK Preserve WITH SIGIL t AS BOOLEAN MUST YIELD BOOLEAN:
++BESTOW NOT NOT t
++CEASE WORK.`, f.guard))
++		p, e := PrepareRunicFractionResearch(src, cov2File, "Parent")
++		if e != nil {
++			t.Fatal(seed, e)
++		}
++		_, works := cov2Checked(t, src)
++		for _, a := range []int64{-3, 0, 3} {
++			for _, b := range []int64{-3, 0, 3} {
++				args := []string{fmt.Sprint(a), fmt.Sprint(b)}
++				want, _ := f.truth(a, b)
++				got := cov5OutcomeRun(t, p.plan.root, nil, p.plan, args, 10000, 0)
++				cov2Require(t, got, cov5OutcomeRun(t, works["Parent"], works, nil, args, 10000, 0))
++				if v, e := p.Invoke(context.Background(), args); e != nil || v != fmt.Sprint(want) {
++					t.Fatal(seed, args, v, want, e)
++				}
++				count++
++			}
++		}
++	}
++	t.Logf("COV5Legacy_GENERATED 128 varied manuscripts %d independent truth/model comparisons", count)
++}
++func TestCOV5LegacyFlowMutants(t *testing.T) {
++	q, e := cov5Produce(cov2Source(cov5Mixed), cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	signatures := map[int]cov5Signature{}
++	for _, w := range q.Works {
++		signatures[w.ID] = cov5Signature{w.Types[:w.Parameters], w.Return}
++	}
++	var rejected int
++	for _, w := range q.Works {
++		p, e := cov5Decode(q, w)
++		if e != nil {
++			t.Fatal(e)
++		}
++		if e = cov5Flow(p, w.Types, w.Return, signatures); e != nil {
++			t.Fatal(e)
++		}
++		for i, n := range p.Code {
++			for _, k := range []r1Op{cov3bFalse, r1Op(canonical.OpAdd), r1Op(canonical.OpEqual), r1Return, cov3bNot} {
++				if n.Op == k {
++					continue
++				}
++				x := p
++				x.Code = append([]r1Node(nil), p.Code...)
++				x.Code[i].Op = k
++				if e = cov5Flow(x, w.Types, w.Return, signatures); e != nil {
++					rejected++
++				}
++			}
++		}
++	}
++	// Direct, source-independent adversarial join changes one RHS type.
++	words := []r1Node{{Op: cov3bTrue}, {Op: cov3bAnd, Target: 3}, {Op: r1Literal, Literal: "1"}, {Op: r1Bind, Slot: 0}, {Op: r1History}, {Op: r1Load, Slot: 0}, {Op: r1Return}}
++	p := r1Plan{Slots: 1, Code: words, Spans: make([]canonical.Span, len(words))}
++	if e = cov5Flow(p, []string{"BOOLEAN"}, "BOOLEAN", nil); e == nil {
++		t.Fatal("inconsistent typed join admitted")
++	}
++	p.Code[2] = r1Node{Op: cov3bFalse}
++	if e = cov5Flow(p, []string{"BOOLEAN"}, "BOOLEAN", nil); e != nil {
++		t.Fatal("control not admitted", e)
++	}
++	if e = cov5Flow(p, []string{"INTEGER"}, "INTEGER", nil); e == nil {
++		t.Fatal("cross-domain binding admitted")
++	}
++	t.Logf("COV5Legacy_DIRECT_FLOW %d malformed flow substitutions refused; exact wrong-domain join and bind refused", rejected)
++}
++func TestCOV5LegacyWideAndLegacy(t *testing.T) {
++	src := cov2Source(`WORK Parent WITH SIGIL gate AS BOOLEAN, SIGIL n AS INTEGER MUST YIELD BOOLEAN:
++SIGIL positive BE gate AND n + 1 > 0
++BESTOW positive
++CEASE WORK.`)
++	p, e := PrepareRunicFractionResearch(src, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	_, works := cov2Checked(t, src)
++	big := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 65536), big.NewInt(1)).String()
++	for _, args := range [][]string{{"false", big}, {"true", big}, {"true", "-" + big}} {
++		full := cov5OutcomeRun(t, works["Parent"], works, nil, args, 1000, 0)
++		for b := 0; b <= full.steps+1; b++ {
++			for at := 0; at <= full.polls+1; at++ {
++				cov2Require(t, cov5OutcomeRun(t, p.plan.root, nil, p.plan, args, b, at), cov5OutcomeRun(t, works["Parent"], works, nil, args, b, at))
++			}
++		}
++	}
++	// Existing v3 integer path and v4 agree on actual numeric nested source.
++	source := cov2Source(cov2ParentBody)
++	old, e := PrepareRunicNested(source, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	modern, e := PrepareRunicFractionResearch(source, cov2File, "Parent")
++	if e != nil {
++		t.Fatal(e)
++	}
++	for _, s := range []string{"-5", "0", "7", "9223372036854775808"} {
++		args := []string{s}
++		full := cov2cRun(t, old.plan, args, 1000, 0)
++		for b := 0; b <= full.steps+1; b++ {
++			for at := 0; at <= full.polls+1; at++ {
++				cov2Require(t, cov5OutcomeRun(t, modern.plan.root, nil, modern.plan, args, b, at), cov2cRun(t, old.plan, args, b, at))
++			}
++		}
++	}
++	t.Log("COV5Legacy_WIDE_AND_V3_PARITY exact wide-ceiling, short circuit, v3 ordinary integer differential")
++}
+diff --git a/compiler/cov5_records.go b/compiler/cov5_records.go
+new file mode 100644
+index 0000000..e901d93
+--- /dev/null
++++ b/compiler/cov5_records.go
+@@ -0,0 +1,810 @@
++// COV.5 versioned executable records and admission for the opt-in nested preview.
++package compiler
++
++import (
++	"crypto/sha256"
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++	"math/big"
++	"reflect"
++	"sort"
++)
++
++const (
++	cov5MaxSource = 1 << 20
++	cov5MaxWorks  = 128
++	cov5MaxString = 20000
++	cov5MaxText   = 2 << 20
++
++	cov5Precheck r1Op = "call-precheck"
++	cov5Stage    r1Op = "call-stage"
++	cov5Enter    r1Op = "call-enter"
++	cov5Restore  r1Op = "call-restore"
++	cov5Post     r1Op = "call-post-lifetime"
++	cov5Finish   r1Op = "call-finish"
++	// Version 5 adds exact FRACTION records; never decode v3/v4.
++	cov5Version           uint16 = 5
++	cov5MaxPC                    = 16384
++	cov5MaxAggregateSlots        = 8192
++	cov5Policy                   = "typed-fraction-v5;entry:charge-before-depth/fresh-frame/by-value;return:owned-required/restore-on-all-exits;failure:unwind-without-continuation;success:restore-post-lifetime-finish;host:final-lifetime"
++)
++
++const (
++	cov5FractionMake  r1Op = "fraction-make"
++	cov5FractionExact r1Op = "fraction-exact"
++	cov5FractionNeg   r1Op = "fraction-neg"
++	cov5FractionAdd   r1Op = "fraction-add"
++	cov5FractionSub   r1Op = "fraction-sub"
++	cov5FractionMul   r1Op = "fraction-mul"
++	cov5FractionDiv   r1Op = "fraction-div"
++	cov5FractionEq    r1Op = "fraction-eq"
++	cov5FractionNe    r1Op = "fraction-ne"
++	cov5FractionLt    r1Op = "fraction-lt"
++	cov5FractionLe    r1Op = "fraction-le"
++	cov5FractionGt    r1Op = "fraction-gt"
++	cov5FractionGe    r1Op = "fraction-ge"
++)
++
++type cov5Record struct {
++	Kind, Reserved uint16
++	A, B, Span     uint32
++}
++type cov5Work struct {
++	ID                int
++	Name              string
++	Span              canonical.Span
++	Parameters, Slots int
++	Code              []cov5Record
++	Spans             []canonical.Span
++	Constants         []string
++	Types             []string
++	Return            string
++}
++type cov5Bundle struct {
++	Version                uint16
++	Source                 [32]byte
++	File, RootName, Policy string
++	Root                   int
++	Works                  []cov5Work
++}
++
++func cov5Bad(s string) error { return fmt.Errorf("COV.5: %s", s) }
++func cov5Kind(op r1Op) (uint16, bool) {
++	switch op {
++	case cov5FractionMake:
++		return 41, true
++	case cov5FractionExact:
++		return 42, true
++	case cov5FractionNeg:
++		return 43, true
++	case cov5FractionAdd:
++		return 44, true
++	case cov5FractionSub:
++		return 45, true
++	case cov5FractionMul:
++		return 46, true
++	case cov5FractionDiv:
++		return 47, true
++	case cov5FractionEq:
++		return 48, true
++	case cov5FractionNe:
++		return 49, true
++	case cov5FractionLt:
++		return 50, true
++	case cov5FractionLe:
++		return 51, true
++	case cov5FractionGt:
++		return 52, true
++	case cov5FractionGe:
++		return 53, true
++	case cov5Precheck:
++		return 30, true
++	case cov5Stage:
++		return 31, true
++	case cov5Enter:
++		return 32, true
++	case cov5Restore:
++		return 33, true
++	case cov5Post:
++		return 34, true
++	case cov5Finish:
++		return 35, true
++	case cov3bFalse:
++		return 36, true
++	case cov3bTrue:
++		return 37, true
++	case cov3bNot:
++		return 38, true
++	case cov3bAnd:
++		return 39, true
++	case cov3bOr:
++		return 40, true
++	}
++	return r3bEncodeKind(op)
++}
++
++// Producer traverses the checked source closure in queue order; numeric limits
++// are independent of the previous descriptor storage limit.
++func cov5EncodeWork(src string, m *canonical.Manuscript, id int, targets map[string]int) (cov5Work, error) {
++	w := m.Works[id]
++	if w.Name == "MAIN" || !cov5Domain(w.ReturnType) || w.Sealed || w.SealToken != "" || w.BroadContext || len(w.Context) != 0 || len(w.RequiredContext) != 0 {
++		return cov5Work{}, cov5Bad("producer WORK eligibility")
++	}
++	b := cov5Builder{p: r1Plan{Source: sha256.Sum256([]byte(src)), Work: w.Name, Parameters: len(w.Parameters), Slots: len(w.Parameters)}, targets: targets, works: m.Works, ret: w.ReturnType}
++	env := map[string]int{}
++	for i, p := range w.Parameters {
++		if !cov5Domain(p.Type) || p.ToAlter {
++			return cov5Work{}, cov5Bad("producer parameter eligibility")
++		}
++		env[p.Name] = i
++		b.types = append(b.types, p.Type)
++	}
++	if e := b.body(w.Body, env); e != nil {
++		return cov5Work{}, e
++	}
++	x := cov5Work{ID: id, Name: w.Name, Span: w.Span, Parameters: b.p.Parameters, Slots: b.p.Slots, Spans: b.p.Spans, Code: make([]cov5Record, len(b.p.Code)), Constants: make([]string, len(b.p.Code)), Types: b.types, Return: w.ReturnType}
++	for i, n := range b.p.Code {
++		k, ok := cov5Kind(n.Op)
++		if !ok || n.Slot < 0 || n.Target < 0 || n.Slot > 1<<24 || n.Target > 1<<24 {
++			return cov5Work{}, cov5Bad("encode bounds")
++		}
++		x.Code[i] = cov5Record{Kind: k, A: uint32(n.Slot), B: uint32(n.Target), Span: uint32(i)}
++		x.Constants[i] = n.Literal
++	}
++	return x, nil
++}
++func cov5Produce(src, file, name string) (cov5Bundle, error) {
++	m, e := canonical.Check(src, file)
++	if e != nil {
++		return cov5Bundle{}, e
++	}
++	if canonical.HasRenewal(m) {
++		return cov5Bundle{}, cov5Bad("renewal manuscript")
++	}
++	if len(src) > cov5MaxSource {
++		return cov5Bundle{}, cov5Bad("source bounds")
++	}
++	targets := map[string]int{}
++	for i, w := range m.Works {
++		targets[w.Name] = i
++	}
++	root, ok := targets[name]
++	if !ok {
++		return cov5Bundle{}, cov5Bad("producer missing root")
++	}
++	q := cov5Bundle{Version: cov5Version, Source: sha256.Sum256([]byte(src)), File: file, RootName: name, Root: root, Policy: cov5Policy}
++	seen := map[int]bool{root: true}
++	queue := []int{root}
++	indegrees := map[int]int{root: 0}
++	adj := map[int][]int{}
++	for len(queue) > 0 {
++		id := queue[0]
++		queue = queue[1:]
++		x, e := cov5EncodeWork(src, m, id, targets)
++		if e != nil {
++			return cov5Bundle{}, e
++		}
++		if len(x.Code) > r3bMaxPC || x.Slots > r3bMaxSlots {
++			return cov5Bundle{}, cov5Bad("per-work bounds")
++		}
++		q.Works = append(q.Works, x)
++		for _, r := range x.Code {
++			if r.Kind == 32 {
++				j := int(r.A)
++				adj[id] = append(adj[id], j)
++				indegrees[j]++
++				if !seen[j] {
++					seen[j] = true
++					queue = append(queue, j)
++					if len(seen) > cov5MaxWorks {
++						return cov5Bundle{}, cov5Bad("WORK count")
++					}
++				}
++			}
++		}
++	}
++	// Supplier cycle check via indegree elimination; verifier uses separate DFS.
++	queue = nil
++	for i, n := range indegrees {
++		if n == 0 {
++			queue = append(queue, i)
++		}
++	}
++	n := 0
++	for len(queue) > 0 {
++		i := queue[0]
++		queue = queue[1:]
++		n++
++		for _, j := range adj[i] {
++			indegrees[j]--
++			if indegrees[j] == 0 {
++				queue = append(queue, j)
++			}
++		}
++	}
++	if n != len(q.Works) {
++		return cov5Bundle{}, cov5Bad("producer cycle")
++	}
++	sort.Slice(q.Works, func(i, j int) bool { return q.Works[i].ID < q.Works[j].ID })
++	if e := cov5Shape(q); e != nil {
++		return cov5Bundle{}, e
++	}
++	return q, nil
++}
++func cov5Shape(q cov5Bundle) error {
++	if q.Version != cov5Version || q.Policy != cov5Policy || len(q.Works) == 0 || len(q.Works) > cov5MaxWorks || len(q.File) > cov5MaxString || len(q.RootName) > cov5MaxString || q.Root < 0 {
++		return cov5Bad("header")
++	}
++	pc, slots, bytes, prev := 0, 0, 0, -1
++	for _, w := range q.Works {
++		if w.ID <= prev || len(w.Name) > cov5MaxString || w.Parameters < 0 || w.Parameters > w.Slots || w.Slots > r3bMaxSlots || len(w.Code) == 0 || len(w.Code) > r3bMaxPC || len(w.Spans) != len(w.Code) || len(w.Constants) != len(w.Code) || len(w.Types) != w.Slots || !cov5Domain(w.Return) {
++			return cov5Bad("work shape")
++		}
++		for _, d := range w.Types {
++			if !cov5Domain(d) {
++				return cov5Bad("slot type")
++			}
++		}
++		prev = w.ID
++		pc += len(w.Code)
++		slots += w.Slots
++		if pc > cov5MaxPC || slots > cov5MaxAggregateSlots {
++			return cov5Bad("aggregate executable storage")
++		}
++		for _, c := range w.Constants {
++			if len(c) > cov5MaxString {
++				return cov5Bad("literal length")
++			}
++			bytes += len(c)
++			if bytes > cov5MaxText {
++				return cov5Bad("aggregate constant bytes")
++			}
++		}
++	}
++	return nil
++}
++func cov5Own(q cov5Bundle) cov5Bundle {
++	q.Works = append([]cov5Work(nil), q.Works...)
++	for i := range q.Works {
++		w := &q.Works[i]
++		w.Code = append([]cov5Record(nil), w.Code...)
++		w.Spans = append([]canonical.Span(nil), w.Spans...)
++		w.Constants = append([]string(nil), w.Constants...)
++		w.Types = append([]string(nil), w.Types...)
++	}
++	return q
++}
++
++// Separate numeric decoder; not the producer's encoding table.
++func cov5Decode(q cov5Bundle, w cov5Work) (r1Plan, error) {
++	p := r1Plan{Source: q.Source, Work: w.Name, Parameters: w.Parameters, Slots: w.Slots, Code: make([]r1Node, len(w.Code)), Spans: w.Spans}
++	ordinary := []r1Op{"", r1Charge, r1Poll, r1History, r1Literal, r1Load, r1Bind, r2MutationBegin, r2MutationCommit, r2Back, r2ScopeExit, r1JumpFalse, r1Jump, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual)}
++	for i, r := range w.Code {
++		if r.Reserved != 0 || r.Span != uint32(i) || r.A > 1<<24 || r.B > 1<<24 {
++			return r1Plan{}, cov5Bad("record shape")
++		}
++		n := r1Node{Slot: int(r.A), Target: int(r.B), Literal: w.Constants[i]}
++		if r.Kind >= 1 && r.Kind <= 23 {
++			n.Op = ordinary[r.Kind]
++		} else {
++			switch r.Kind {
++			case 28:
++				n.Op = r1Op(canonical.OpDivide)
++			case 29:
++				n.Op = r1Op(canonical.OpRemainder)
++			case 30:
++				n.Op = cov5Precheck
++			case 31:
++				n.Op = cov5Stage
++			case 32:
++				n.Op = cov5Enter
++			case 33:
++				n.Op = cov5Restore
++			case 34:
++				n.Op = cov5Post
++			case 35:
++				n.Op = cov5Finish
++			case 36:
++				n.Op = cov3bFalse
++			case 37:
++				n.Op = cov3bTrue
++			case 38:
++				n.Op = cov3bNot
++			case 39:
++				n.Op = cov3bAnd
++			case 40:
++				n.Op = cov3bOr
++			case 41:
++				n.Op = cov5FractionMake
++			case 42:
++				n.Op = cov5FractionExact
++			case 43:
++				n.Op = cov5FractionNeg
++			case 44:
++				n.Op = cov5FractionAdd
++			case 45:
++				n.Op = cov5FractionSub
++			case 46:
++				n.Op = cov5FractionMul
++			case 47:
++				n.Op = cov5FractionDiv
++			case 48:
++				n.Op = cov5FractionEq
++			case 49:
++				n.Op = cov5FractionNe
++			case 50:
++				n.Op = cov5FractionLt
++			case 51:
++				n.Op = cov5FractionLe
++			case 52:
++				n.Op = cov5FractionGt
++			case 53:
++				n.Op = cov5FractionGe
++			default:
++				return r1Plan{}, cov5Bad("unknown numeric kind")
++			}
++		}
++		if n.Op == r1Literal {
++			z, ok := new(big.Int).SetString(n.Literal, 10)
++			if !ok || z.String() != n.Literal || z.BitLen() > 65536 {
++				return r1Plan{}, cov5Bad("noncanonical literal")
++			}
++		} else if n.Literal != "" {
++			return r1Plan{}, cov5Bad("unused constant")
++		}
++		p.Code[i] = n
++	}
++	return p, nil
++}
++func cov5Admit(src, file, name string, submitted cov5Bundle) (cov5Bundle, error) {
++	m, e := canonical.Check(src, file)
++	if e != nil {
++		return cov5Bundle{}, e
++	}
++	if canonical.HasRenewal(m) {
++		return cov5Bundle{}, cov5Bad("renewal manuscript")
++	}
++	if len(src) > cov5MaxSource {
++		return cov5Bundle{}, cov5Bad("source bounds")
++	}
++	if e := cov5Shape(submitted); e != nil {
++		return cov5Bundle{}, e
++	}
++	q := cov5Own(submitted)
++	targets := map[string]int{}
++	for i, w := range m.Works {
++		targets[w.Name] = i
++	}
++	root, ok := targets[name]
++	if !ok || q.Source != sha256.Sum256([]byte(src)) || q.File != file || q.RootName != name || q.Root != root {
++		return cov5Bundle{}, cov5Bad("stale root/source")
++	}
++	signatures := map[int]cov5Signature{}
++	for _, w := range q.Works {
++		signatures[w.ID] = cov5Signature{append([]string(nil), w.Types[:w.Parameters]...), w.Return}
++	}
++	adj := map[int][]int{}
++	for _, w := range q.Works {
++		if w.ID >= len(m.Works) {
++			return cov5Bundle{}, cov5Bad("unknown ordinal")
++		}
++		s := m.Works[w.ID]
++		if s.Name != w.Name || s.Span != w.Span || s.Name == "MAIN" || s.ReturnType != w.Return || !cov5Domain(s.ReturnType) || s.Sealed || s.SealToken != "" || s.BroadContext || len(s.Context) != 0 || len(s.RequiredContext) != 0 || len(s.Parameters) != w.Parameters {
++			return cov5Bundle{}, cov5Bad("work authority/signature")
++		}
++		p, e := cov5Decode(q, w)
++		if e != nil {
++			return cov5Bundle{}, e
++		}
++		v := cov5Match{p: p, targets: targets, types: w.Types, works: m.Works, ret: s.ReturnType}
++		for _, param := range s.Parameters {
++			if !cov5Domain(param.Type) || param.ToAlter {
++				return cov5Bundle{}, cov5Bad("parameter authority")
++			}
++			if e = v.declare(param.Name, param.Type); e != nil {
++				return cov5Bundle{}, e
++			}
++		}
++		if e = v.passage(s.Body); e != nil {
++			return cov5Bundle{}, e
++		}
++		if v.pos != len(p.Code) || v.slots != w.Slots {
++			return cov5Bundle{}, cov5Bad("trailing or omitted records/slots")
++		}
++		if e = cov5Flow(p, w.Types, w.Return, signatures); e != nil {
++			return cov5Bundle{}, e
++		}
++		adj[w.ID] = v.edges
++	}
++	// Distinct DFS active-path proof of cycle freedom and exact closure.
++	colors := map[int]uint8{}
++	seen := 0
++	var visit func(int) error
++	visit = func(i int) error {
++		if colors[i] == 1 {
++			return cov5Bad("cycle")
++		}
++		if colors[i] == 2 {
++			return nil
++		}
++		edges, ok := adj[i]
++		if !ok {
++			return cov5Bad("missing executable member")
++		}
++		colors[i] = 1
++		seen++
++		for _, c := range edges {
++			if e := visit(c); e != nil {
++				return e
++			}
++		}
++		colors[i] = 2
++		return nil
++	}
++	if e := visit(root); e != nil {
++		return cov5Bundle{}, e
++	}
++	if seen != len(q.Works) {
++		return cov5Bundle{}, cov5Bad("unreferenced executable member")
++	}
++	regen, err := cov5Produce(src, file, name)
++	if err != nil || !reflect.DeepEqual(regen, q) {
++		return cov5Bundle{}, cov5Bad("exact regeneration")
++	}
++	return q, nil
++}
++
++type cov5Signature struct {
++	params []string
++	ret    string
++}
++
++func cov5Domain(d string) bool { return d == "INTEGER" || d == "BOOLEAN" || d == "FRACTION" }
++func cov5Flow(p r1Plan, types []string, ret string, signatures map[int]cov5Signature) error {
++	bad := cov5Bad
++	if len(p.Code) == 0 || len(p.Spans) != len(p.Code) || p.Slots < 0 || p.Slots > r3bMaxSlots || p.Parameters < 0 || p.Parameters > p.Slots || len(types) != p.Slots || !cov5Domain(ret) {
++		return bad("flow bounds")
++	}
++	interior := map[int]bool{}
++	regions := map[int]int{}
++	anchor := -1
++	for pc, n := range p.Code {
++		if n.Op == cov5Precheck {
++			if anchor >= 0 {
++				return bad("nested pending region")
++			}
++			if pc == 0 || p.Code[pc-1].Op != r1Charge || p.Spans[pc-1] != p.Spans[pc] {
++				return bad("precheck lacks instruction charge")
++			}
++			anchor = pc
++		}
++		if anchor >= 0 && pc > anchor {
++			interior[pc] = true
++			regions[pc] = anchor + 1
++		}
++		if n.Op == cov5Finish {
++			if anchor < 0 || anchor != n.Slot {
++				return bad("unpaired pending region")
++			}
++			anchor = -1
++		}
++		switch n.Op {
++		case r1Load, r1Bind, r2MutationBegin, r2MutationCommit:
++			if n.Slot < 0 || n.Slot >= p.Slots || n.Target != 0 {
++				return bad("slot bounds")
++			}
++		case r2ScopeExit:
++			if n.Slot < p.Parameters || n.Slot > n.Target || n.Target > p.Slots {
++				return bad("scope bounds")
++			}
++		case r1Jump, r1JumpFalse, cov3bAnd, cov3bOr:
++			if n.Slot != 0 || n.Target <= pc || n.Target > len(p.Code) {
++				return bad("forward edge")
++			}
++		case r2Back:
++			if n.Slot != 0 || n.Target < 0 || n.Target >= pc || p.Code[n.Target].Op != r1Charge {
++				return bad("back edge")
++			}
++		case cov5Precheck:
++			if n.Slot < 0 || n.Slot > p.Slots || n.Target < 0 || n.Target > r3bMaxSlots {
++				return bad("capture/arity bounds")
++			}
++		case cov5Stage:
++			if anchor < 0 || n.Slot != anchor || n.Target < 0 || n.Target >= r3bMaxSlots {
++				return bad("stage bounds")
++			}
++		case cov5Enter:
++			if _, ok := signatures[n.Slot]; anchor < 0 || !ok || n.Target != pc+1 || n.Target >= len(p.Code) {
++				return bad("entry bounds")
++			}
++		case cov5Restore, cov5Post:
++			if anchor < 0 || n.Slot != anchor || n.Target != 0 {
++				return bad("restore/post bounds")
++			}
++		case cov5Finish:
++			if n.Slot < 0 || n.Slot >= pc || n.Target < 0 || n.Target > p.Slots {
++				return bad("finish bounds")
++			}
++		case cov5FractionMake, cov5FractionExact, cov5FractionNeg, cov5FractionAdd, cov5FractionSub, cov5FractionMul, cov5FractionDiv, cov5FractionEq, cov5FractionNe, cov5FractionLt, cov5FractionLe, cov5FractionGt, cov5FractionGe, cov3bFalse, cov3bTrue, cov3bNot, r1Charge, r1Poll, r1History, r1Literal, r1Return, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
++			if n.Slot != 0 || n.Target != 0 {
++				return bad("unused operands")
++			}
++		default:
++			return bad("flow operation")
++		}
++	}
++	if anchor >= 0 {
++		return bad("unterminated pending region")
++	}
++	for pc, n := range p.Code {
++		if n.Op == r1Jump || n.Op == r1JumpFalse || n.Op == r2Back || n.Op == cov3bAnd || n.Op == cov3bOr {
++			if (interior[n.Target] || interior[pc]) && !((n.Op == cov3bAnd || n.Op == cov3bOr) && regions[n.Target] != 0 && regions[n.Target] == regions[pc]) || n.Target < len(p.Code) && p.Code[n.Target].Op == cov5Precheck {
++				return bad("edge enters/exits pending region")
++			}
++		}
++	}
++	type state struct {
++		stack                                         string // typed stack, I or B
++		staged                                        string
++		result                                        string
++		mutation, pending, phase, capture, argc, next int
++		history                                       bool
++		init                                          []bool
++	}
++	typ := func(s string) string {
++		if s == "INTEGER" {
++			return "I"
++		}
++		if s == "BOOLEAN" {
++			return "B"
++		}
++		if s == "FRACTION" {
++			return "F"
++		}
++		return "?"
++	}
++	for _, d := range types {
++		if !cov5Domain(d) {
++			return bad("invalid static slot type")
++		}
++	}
++	states := make([]*state, len(p.Code)+1)
++	initial := &state{init: make([]bool, p.Slots), mutation: -1, pending: -1}
++	for i := 0; i < p.Parameters; i++ {
++		initial.init[i] = true
++	}
++	states[0] = initial
++	merge := func(pc int, s state) error {
++		if old := states[pc]; old != nil {
++			if !reflect.DeepEqual(*old, s) {
++				return bad("inconsistent typed join")
++			}
++		} else {
++			s.init = append([]bool(nil), s.init...)
++			states[pc] = &s
++		}
++		return nil
++	}
++	returns := 0
++	for pc, n := range p.Code {
++		prev := states[pc]
++		if prev == nil {
++			continue
++		}
++		s := *prev
++		s.init = append([]bool(nil), prev.init...)
++		pop := func(w string) bool {
++			if len(s.stack) < len(w) || s.stack[len(s.stack)-len(w):] != w {
++				return false
++			}
++			s.stack = s.stack[:len(s.stack)-len(w)]
++			return true
++		}
++		if s.mutation >= 0 && (n.Op == r1Jump || n.Op == r2Back || n.Op == r2ScopeExit || n.Op == r1JumpFalse || n.Op == r1Return || n.Op == r1Bind || n.Op == r1History || n.Op == cov5Precheck) {
++			return bad("interrupted mutation")
++		}
++		if s.pending >= 0 {
++			if s.phase == 1 {
++				switch n.Op {
++				case cov5FractionMake, cov5FractionExact, cov5FractionNeg, cov5FractionAdd, cov5FractionSub, cov5FractionMul, cov5FractionDiv, cov5FractionEq, cov5FractionNe, cov5FractionLt, cov5FractionLe, cov5FractionGt, cov5FractionGe, r1Poll, r1Charge, r1Load, r1Literal, cov3bFalse, cov3bTrue, cov3bNot, cov3bAnd, cov3bOr, r1Op(canonical.OpNegate), r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder), r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual), r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual), cov5Stage, cov5Enter:
++				default:
++					return bad("interrupted typed argument staging")
++				}
++			}
++			if s.phase == 2 && n.Op != cov5Restore || s.phase == 3 && n.Op != cov5Post || s.phase == 4 && n.Op != cov5Finish {
++				return bad("interrupted return/capture obligations")
++			}
++		}
++		switch n.Op {
++		case cov5Precheck:
++			if s.pending != -1 || s.stack != "" || s.history || s.mutation != -1 || n.Slot > 0 && s.init[n.Slot-1] {
++				return bad("precheck state")
++			}
++			s.pending = pc
++			s.phase = 1
++			s.capture = n.Slot
++			s.argc = n.Target
++			s.next = 0
++		case cov5Stage:
++			if s.pending != n.Slot || s.phase != 1 || n.Target != s.next || s.next >= s.argc || len(s.stack) != 1 {
++				return bad("argument order/type shape")
++			}
++			s.staged += s.stack
++			s.stack = ""
++			s.next++
++		case cov5Enter:
++			sig, ok := signatures[n.Slot]
++			argtypes := ""
++			for _, d := range sig.params {
++				argtypes += typ(d)
++			}
++			if !ok || s.phase != 1 || s.pending < 0 || s.next != s.argc || len(sig.params) != s.argc || argtypes != s.staged || s.stack != "" || !cov5Domain(sig.ret) {
++				return bad("typed call entry")
++			}
++			s.phase = 2
++			s.result = typ(sig.ret)
++		case cov5Restore:
++			if s.pending != n.Slot || s.phase != 2 || s.stack != "" {
++				return bad("return restore")
++			}
++			s.phase = 3
++		case cov5Post:
++			if s.pending != n.Slot || s.phase != 3 || s.stack != "" {
++				return bad("post lifetime")
++			}
++			s.phase = 4
++		case cov5Finish:
++			if s.pending != n.Slot || s.phase != 4 || n.Target != s.capture || s.stack != "" {
++				return bad("capture obligations")
++			}
++			if s.capture > 0 {
++				id := s.capture - 1
++				if s.init[id] || typ(types[id]) != s.result {
++					return bad("capture domain")
++				}
++				s.init[id] = true
++			}
++			s.pending = -1
++			s.phase = 0
++			s.capture = 0
++			s.argc = 0
++			s.next = 0
++			s.result = ""
++			s.staged = ""
++		case r1Charge, r1Poll:
++		case r1History:
++			if s.history || s.stack != "" {
++				return bad("duplicated history")
++			}
++			s.history = true
++		case r1Literal:
++			s.stack += "I"
++		case cov3bFalse, cov3bTrue:
++			s.stack += "B"
++		case r1Load:
++			if !s.init[n.Slot] {
++				return bad("uninitialized or escaped binding")
++			}
++			s.stack += typ(types[n.Slot])
++		case r1Bind:
++			if s.init[n.Slot] || !pop(typ(types[n.Slot])) || s.stack != "" || s.history {
++				return bad("binding domain")
++			}
++			s.init[n.Slot] = true
++		case r2MutationBegin:
++			if !s.init[n.Slot] || s.stack != "" || s.history || s.mutation != -1 {
++				return bad("mutation begin")
++			}
++			s.mutation = n.Slot
++		case r2MutationCommit:
++			if !s.init[n.Slot] || !pop(typ(types[n.Slot])) || s.stack != "" || s.history || s.mutation != n.Slot {
++				return bad("mutation commit domain")
++			}
++			s.mutation = -1
++		case cov5FractionMake:
++			if !pop("II") {
++				return bad("fraction constructor operands")
++			}
++			s.stack += "F"
++		case cov5FractionExact:
++			if !pop("F") {
++				return bad("exact extraction operand")
++			}
++			s.stack += "I"
++		case cov5FractionNeg:
++			if !pop("F") {
++				return bad("fraction negation operand")
++			}
++			s.stack += "F"
++		case cov5FractionAdd, cov5FractionSub, cov5FractionMul, cov5FractionDiv:
++			if !pop("FF") {
++				return bad("fraction arithmetic operands")
++			}
++			s.stack += "F"
++		case cov5FractionEq, cov5FractionNe, cov5FractionLt, cov5FractionLe, cov5FractionGt, cov5FractionGe:
++			if !pop("FF") {
++				return bad("fraction comparison operands")
++			}
++			s.stack += "B"
++		case r1Op(canonical.OpNegate):
++			if !pop("I") {
++				return bad("integer unary operand")
++			}
++			s.stack += "I"
++		case r1Op(canonical.OpAdd), r1Op(canonical.OpSubtract), r1Op(canonical.OpMultiply), r1Op(canonical.OpDivide), r1Op(canonical.OpRemainder):
++			if !pop("II") {
++				return bad("integer operands")
++			}
++			s.stack += "I"
++		case r1Op(canonical.OpEqual), r1Op(canonical.OpNotEqual):
++			if !pop("II") && !pop("BB") {
++				return bad("equality domains")
++			}
++			s.stack += "B"
++		case r1Op(canonical.OpLess), r1Op(canonical.OpLessEqual), r1Op(canonical.OpGreater), r1Op(canonical.OpGreaterEqual):
++			if !pop("II") {
++				return bad("integer order operands")
++			}
++			s.stack += "B"
++		case cov3bNot:
++			if !pop("B") {
++				return bad("logical negation")
++			}
++			s.stack += "B"
++		case cov3bAnd, cov3bOr:
++			if !pop("B") {
++				return bad("logical operand")
++			}
++			skip := s
++			skip.stack += "B"
++			if err := merge(n.Target, skip); err != nil {
++				return err
++			}
++		case r1JumpFalse:
++			if !pop("B") || s.stack != "" || s.history {
++				return bad("branch operand")
++			}
++			if err := merge(n.Target, s); err != nil {
++				return err
++			}
++		case r2ScopeExit:
++			if s.stack != "" || s.history || s.mutation != -1 {
++				return bad("scope exit")
++			}
++			for j := n.Slot; j < n.Target; j++ {
++				s.init[j] = false
++			}
++		case r2Back:
++			if s.stack != "" || s.history || s.mutation != -1 || states[n.Target] == nil || !reflect.DeepEqual(*states[n.Target], s) {
++				return bad("cycle mismatch")
++			}
++			continue
++		case r1Jump:
++			if s.stack != "" || s.history {
++				return bad("jump stack")
++			}
++			if err := merge(n.Target, s); err != nil {
++				return err
++			}
++			continue
++		case r1Return:
++			if !s.history || !pop(typ(ret)) || s.stack != "" || s.pending != -1 || s.mutation != -1 {
++				return bad("typed return obligations")
++			}
++			returns++
++			continue
++		default:
++			return bad("unexpected flow record")
++		}
++		if len(s.stack) > r3bMaxPC {
++			return bad("operand stack bound")
++		}
++		if err := merge(pc+1, s); err != nil {
++			return err
++		}
++	}
++	if states[len(p.Code)] != nil || returns == 0 {
++		return bad("reachable fallthrough")
++	}
++	return nil
++}
+diff --git a/compiler/cov5_source.go b/compiler/cov5_source.go
+new file mode 100644
+index 0000000..4b3064e
+--- /dev/null
++++ b/compiler/cov5_source.go
+@@ -0,0 +1,789 @@
++// COV.5 producer and independent consuming matcher for the opt-in nested preview.
++package compiler
++
++import (
++	"fmt"
++	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
++	"math/big"
++)
++
++type cov5Builder struct {
++	p       r1Plan
++	targets map[string]int
++	works   []canonical.Undertaking
++	types   []string
++	ret     string
++}
++
++func (b *cov5Builder) emit(op r1Op, span canonical.Span, slot int, literal string) int {
++	i := len(b.p.Code)
++	b.p.Code = append(b.p.Code, r1Node{Op: op, Slot: slot, Literal: literal})
++	b.p.Spans = append(b.p.Spans, span)
++	return i
++}
++func (b *cov5Builder) expr(x *canonical.Expression, env map[string]int) (string, error) {
++	if x == nil {
++		return "", r1Unsupported{"missing expression"}
++	}
++	b.emit(r1Charge, x.Span, 0, "")
++	switch x.Kind {
++	case canonical.FractionExpression:
++		l, err := b.expr(x.Left, env)
++		if err != nil {
++			return "", err
++		}
++		r, err := b.expr(x.Right, env)
++		if err != nil {
++			return "", err
++		}
++		if l != "INTEGER" || r != "INTEGER" {
++			return "", cov5Bad("fraction constructor operands")
++		}
++		b.emit(cov5FractionMake, x.Span, 0, "")
++		return "FRACTION", nil
++	case canonical.ExactIntegerExpression:
++		operand, err := b.expr(x.Right, env)
++		if err != nil {
++			return "", err
++		}
++		if operand != "FRACTION" {
++			return "", cov5Bad("exact extraction operand")
++		}
++		b.emit(cov5FractionExact, x.Span, 0, "")
++		return "INTEGER", nil
++	case canonical.IntegerExpression:
++		n, err := parseInteger(x.Value)
++		if err != nil {
++			return "", err
++		}
++		b.emit(r1Literal, x.Span, 0, n.String())
++		return "INTEGER", nil
++	case canonical.BooleanExpression:
++		switch x.Value {
++		case "FALSE":
++			b.emit(cov3bFalse, x.Span, 0, "")
++		case "TRUE":
++			b.emit(cov3bTrue, x.Span, 0, "")
++		default:
++			return "", r1Unsupported{"BOOLEAN atom"}
++		}
++		return "BOOLEAN", nil
++	case canonical.ReferenceExpression:
++		id, ok := env[x.Value]
++		if !ok {
++			return "", r1Unsupported{"nonlocal reference"}
++		}
++		b.emit(r1Load, x.Span, id, "")
++		return b.types[id], nil
++	case canonical.UnaryExpression:
++		if x.Operator == canonical.OpNot {
++			operand, err := b.expr(x.Right, env)
++			if err != nil {
++				return "", err
++			}
++			if operand != "BOOLEAN" {
++				return "", r1Unsupported{"NOT operand"}
++			}
++			b.emit(cov3bNot, x.Span, 0, "")
++			return "BOOLEAN", nil
++		}
++		if x.Operator != canonical.OpNegate {
++			break
++		}
++		domain, err := b.expr(x.Right, env)
++		if err != nil {
++			return "", err
++		}
++		if domain == "FRACTION" {
++			b.emit(cov5FractionNeg, x.Span, 0, "")
++			return "FRACTION", nil
++		}
++		if domain != "INTEGER" {
++			break
++		}
++		b.emit(r1Op(x.Operator), x.Span, 0, "")
++		return "INTEGER", nil
++	case canonical.BinaryExpression:
++		if x.Operator == canonical.OpAnd || x.Operator == canonical.OpOr {
++			operand, err := b.expr(x.Left, env)
++			if err != nil {
++				return "", err
++			}
++			if operand != "BOOLEAN" {
++				return "", r1Unsupported{"logical left operand"}
++			}
++			op := cov3bAnd
++			if x.Operator == canonical.OpOr {
++				op = cov3bOr
++			}
++			skip := b.emit(op, x.Span, 0, "")
++			operand, err = b.expr(x.Right, env)
++			if err != nil {
++				return "", err
++			}
++			if operand != "BOOLEAN" {
++				return "", r1Unsupported{"logical right operand"}
++			}
++			b.p.Code[skip].Target = len(b.p.Code)
++			return "BOOLEAN", nil
++		}
++		domain := "INTEGER"
++		switch x.Operator {
++		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
++		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual:
++			domain = "BOOLEAN"
++		default:
++			return "", r1Unsupported{"operator " + x.Operator}
++		}
++		left, err := b.expr(x.Left, env)
++		if err != nil {
++			return "", err
++		}
++		right, err := b.expr(x.Right, env)
++		if err != nil {
++			return "", err
++		}
++		if left == "FRACTION" && right == "FRACTION" {
++			var op r1Op
++			switch x.Operator {
++			case canonical.OpAdd:
++				op = cov5FractionAdd
++			case canonical.OpSubtract:
++				op = cov5FractionSub
++			case canonical.OpMultiply:
++				op = cov5FractionMul
++			case canonical.OpDivide:
++				op = cov5FractionDiv
++			case canonical.OpEqual:
++				op = cov5FractionEq
++			case canonical.OpNotEqual:
++				op = cov5FractionNe
++			case canonical.OpLess:
++				op = cov5FractionLt
++			case canonical.OpLessEqual:
++				op = cov5FractionLe
++			case canonical.OpGreater:
++				op = cov5FractionGt
++			case canonical.OpGreaterEqual:
++				op = cov5FractionGe
++			default:
++				return "", cov5Bad("fraction operator")
++			}
++			b.emit(op, x.Span, 0, "")
++			if domain == "INTEGER" {
++				return "FRACTION", nil
++			}
++			return domain, nil
++		}
++		if (left != "INTEGER" || right != "INTEGER") && !(left == "BOOLEAN" && right == "BOOLEAN" && (x.Operator == canonical.OpEqual || x.Operator == canonical.OpNotEqual)) {
++			break
++		}
++		b.emit(r1Op(x.Operator), x.Span, 0, "")
++		return domain, nil
++	}
++	return "", r1Unsupported{"expression " + string(x.Kind) + "/" + x.Operator}
++}
++func (b *cov5Builder) rooted(x *canonical.Expression, env map[string]int, want string) error {
++	b.emit(r1Poll, x.Span, 0, "")
++	got, err := b.expr(x, env)
++	if err != nil {
++		return err
++	}
++	if want != "" && got != want {
++		return r1Unsupported{"expression domain " + got}
++	}
++	return nil
++}
++func (b *cov5Builder) body(body []canonical.Instruction, env map[string]int) error {
++	for _, in := range body {
++		if in.Invisible || in.Ephemeral || in.BroadContext || in.Seal != nil || len(in.Context) > 0 {
++			return cov5Bad("protected/context/temporary")
++		}
++		b.emit(r1Charge, in.Span, 0, "")
++		switch in.Kind {
++		case canonical.Establishment:
++			if in.Invisible || in.Ephemeral || (in.Type != "" && !cov5Domain(in.Type)) {
++				return r1Unsupported{"binding kind"}
++			}
++			b.emit(r1Poll, in.Expression.Span, 0, "")
++			domain, err := b.expr(in.Expression, env)
++			if err != nil {
++				return err
++			}
++			if in.Type != "" && in.Type != domain {
++				return cov5Bad("binding type")
++			}
++			b.types = append(b.types, domain)
++			slot := b.p.Slots
++			b.p.Slots++
++			env[in.Name] = slot
++			b.emit(r1Bind, in.Span, slot, "")
++		case canonical.Mutation:
++			slot, ok := env[in.Name]
++			if !ok {
++				return r1Unsupported{"nonlocal mutation"}
++			}
++			b.emit(r2MutationBegin, in.Span, slot, "")
++			if err := b.rooted(in.Expression, env, b.types[slot]); err != nil {
++				return err
++			}
++			b.emit(r2MutationCommit, in.Span, slot, "")
++		case canonical.Return:
++			b.emit(r1History, in.Span, 0, "")
++			if err := b.rooted(in.Expression, env, b.ret); err != nil {
++				return err
++			}
++			b.emit(r1Return, in.Span, 0, "")
++		case canonical.Invocation:
++			target, ok := b.targets[in.Name]
++			if !ok {
++				return cov5Bad("unknown target")
++			}
++			capture := 0
++			if in.Capture != "" {
++				if _, exists := env[in.Capture]; exists {
++					return cov5Bad("capture collision")
++				}
++				capture = b.p.Slots + 1
++			}
++			start := b.emit(cov5Precheck, in.Span, capture, "")
++			b.p.Code[start].Target = len(in.Arguments)
++			for j, arg := range in.Arguments {
++				if err := b.rooted(arg, env, b.works[target].Parameters[j].Type); err != nil {
++					return err
++				}
++				stage := b.emit(cov5Stage, arg.Span, start, "")
++				b.p.Code[stage].Target = j
++			}
++			enter := b.emit(cov5Enter, in.Span, target, "")
++			b.p.Code[enter].Target = enter + 1
++			b.emit(cov5Restore, in.Span, start, "")
++			b.emit(cov5Post, in.Span, start, "")
++			finish := b.emit(cov5Finish, in.Span, start, "")
++			b.p.Code[finish].Target = capture
++			if capture != 0 {
++				env[in.Capture] = b.p.Slots
++				b.types = append(b.types, b.works[target].ReturnType)
++				b.p.Slots++
++			}
++		case canonical.Iteration:
++			// Instruction entry was charged above; the back edge excludes it.
++			guard := b.emit(r1Charge, in.Span, 0, "")
++			b.emit(r1Poll, in.Span, 0, "")
++			if err := b.rooted(in.Expression, env, "BOOLEAN"); err != nil {
++				return err
++			}
++			skip := b.emit(r1JumpFalse, in.Span, 0, "")
++			first := b.p.Slots
++			child := make(map[string]int, len(env))
++			for k, v := range env {
++				child[k] = v
++			}
++			if err := b.body(in.Body, child); err != nil {
++				return err
++			}
++			// Include every declaration in the body, including nested scopes.
++			exit := b.emit(r2ScopeExit, in.Span, first, "")
++			b.p.Code[exit].Target = b.p.Slots
++			back := b.emit(r2Back, in.Span, 0, "")
++			b.p.Code[back].Target = guard
++			b.p.Code[skip].Target = len(b.p.Code)
++		case canonical.Conditional:
++			// Ordinary canonical control preflights ALL nonempty guards.
++			for _, branch := range in.Branches {
++				if branch.Condition != nil {
++					b.emit(r1Poll, branch.Span, 0, "")
++				}
++			}
++			var exits []int
++			for _, branch := range in.Branches {
++				next := -1
++				if branch.Condition != nil {
++					b.emit(r1Poll, branch.Span, 0, "")
++					if err := b.rooted(branch.Condition, env, "BOOLEAN"); err != nil {
++						return err
++					}
++					next = b.emit(r1JumpFalse, branch.Span, 0, "")
++				}
++				child := make(map[string]int, len(env))
++				for k, v := range env {
++					child[k] = v
++				}
++				first := b.p.Slots
++				if err := b.body(branch.Body, child); err != nil {
++					return err
++				}
++				if first != b.p.Slots {
++					exit := b.emit(r2ScopeExit, branch.Span, first, "")
++					b.p.Code[exit].Target = b.p.Slots
++				}
++				exits = append(exits, b.emit(r1Jump, branch.Span, 0, ""))
++				if next >= 0 {
++					b.p.Code[next].Target = len(b.p.Code)
++				}
++			}
++			for _, i := range exits {
++				b.p.Code[i].Target = len(b.p.Code)
++			}
++		default:
++			return r1Unsupported{"instruction " + string(in.Kind)}
++		}
++	}
++	return nil
++}
++
++type cov5Match struct {
++	p          r1Plan
++	pos, slots int
++	names      []r1Name
++	targets    map[string]int
++	edges      []int
++	types      []string
++	works      []canonical.Undertaking
++	ret        string
++}
++
++func (v *cov5Match) mismatch(reason string) error {
++	return fmt.Errorf("R.1c source fidelity at operation %d: %s", v.pos, reason)
++}
++func (v *cov5Match) consume(n r1Node, sp canonical.Span) error {
++	if v.pos >= len(v.p.Code) || v.p.Code[v.pos] != n || v.p.Spans[v.pos] != sp {
++		return v.mismatch("operation, operand or provenance mismatch")
++	}
++	v.pos++
++	return nil
++}
++func (v *cov5Match) simple(op r1Op, sp canonical.Span) error { return v.consume(r1Node{Op: op}, sp) }
++func (v *cov5Match) resolve(name string) (int, bool) {
++	for i := len(v.names) - 1; i >= 0; i-- {
++		if v.names[i].name == name {
++			return v.names[i].slot, true
++		}
++	}
++	return 0, false
++}
++func (v *cov5Match) declare(name, domain string) error {
++	if v.slots >= len(v.types) || v.types[v.slots] != domain || !cov5Domain(domain) {
++		return v.mismatch("declared slot type")
++	}
++	if _, ok := v.resolve(name); ok {
++		return v.mismatch("duplicate visible binding")
++	}
++	v.names = append(v.names, r1Name{name, v.slots})
++	v.slots++
++	return nil
++}
++func (v *cov5Match) expr(x *canonical.Expression, want string) error {
++	if x == nil {
++		return v.mismatch("nil operand")
++	}
++	if err := v.simple(r1Charge, x.Span); err != nil {
++		return err
++	}
++	switch x.Kind {
++	case canonical.FractionExpression:
++		if want != "FRACTION" {
++			return v.mismatch("fraction construction domain")
++		}
++		if err := v.expr(x.Left, "INTEGER"); err != nil {
++			return err
++		}
++		if err := v.expr(x.Right, "INTEGER"); err != nil {
++			return err
++		}
++		return v.simple(cov5FractionMake, x.Span)
++	case canonical.ExactIntegerExpression:
++		if want != "INTEGER" {
++			return v.mismatch("exact extraction domain")
++		}
++		if err := v.expr(x.Right, "FRACTION"); err != nil {
++			return err
++		}
++		return v.simple(cov5FractionExact, x.Span)
++	case canonical.IntegerExpression:
++		// Independent mathematical parsing/normalization; no lowering helper.
++		z, ok := new(big.Int).SetString(x.Value, 10)
++		if !ok || z.BitLen() > 65536 || want != "INTEGER" {
++			return v.mismatch("integer literal domain")
++		}
++		return v.consume(r1Node{Op: r1Literal, Literal: z.String()}, x.Span)
++	case canonical.BooleanExpression:
++		if want != "BOOLEAN" {
++			return v.mismatch("BOOLEAN literal domain")
++		}
++		if x.Value == "TRUE" {
++			return v.simple(cov3bTrue, x.Span)
++		}
++		if x.Value == "FALSE" {
++			return v.simple(cov3bFalse, x.Span)
++		}
++		return v.mismatch("BOOLEAN literal spelling")
++	case canonical.ReferenceExpression:
++		slot, ok := v.resolve(x.Value)
++		if !ok || want != v.types[slot] {
++			return v.mismatch("reference identity/domain")
++		}
++		return v.consume(r1Node{Op: r1Load, Slot: slot}, x.Span)
++	case canonical.UnaryExpression:
++		if x.Operator == canonical.OpNot {
++			if want != "BOOLEAN" {
++				return v.mismatch("logical negation domain")
++			}
++			if err := v.expr(x.Right, "BOOLEAN"); err != nil {
++				return err
++			}
++			return v.simple(cov3bNot, x.Span)
++		}
++		if x.Operator == canonical.OpNegate && want == "FRACTION" {
++			if err := v.expr(x.Right, "FRACTION"); err != nil {
++				return err
++			}
++			return v.simple(cov5FractionNeg, x.Span)
++		}
++		if x.Operator != canonical.OpNegate || want != "INTEGER" {
++			return v.mismatch("unary domain")
++		}
++		if err := v.expr(x.Right, "INTEGER"); err != nil {
++			return err
++		}
++		return v.simple(r1Op(canonical.OpNegate), x.Span)
++	case canonical.BinaryExpression:
++		switch x.Operator {
++		case canonical.OpAnd, canonical.OpOr:
++			if want != "BOOLEAN" {
++				return v.mismatch("logical composition domain")
++			}
++			if err := v.expr(x.Left, "BOOLEAN"); err != nil {
++				return err
++			}
++			expected := cov3bOr
++			if x.Operator == canonical.OpAnd {
++				expected = cov3bAnd
++			}
++			edge, err := v.edge(expected, x.Span)
++			if err != nil {
++				return err
++			}
++			if err := v.expr(x.Right, "BOOLEAN"); err != nil {
++				return err
++			}
++			return v.target(edge)
++		}
++		// Independently select the required record through source domains.
++		if v.sourceDomain(x.Left) == "FRACTION" {
++			var op r1Op
++			need := "BOOLEAN"
++			switch x.Operator {
++			case canonical.OpAdd:
++				op = cov5FractionAdd
++				need = "FRACTION"
++			case canonical.OpSubtract:
++				op = cov5FractionSub
++				need = "FRACTION"
++			case canonical.OpMultiply:
++				op = cov5FractionMul
++				need = "FRACTION"
++			case canonical.OpDivide:
++				op = cov5FractionDiv
++				need = "FRACTION"
++			case canonical.OpEqual:
++				op = cov5FractionEq
++			case canonical.OpNotEqual:
++				op = cov5FractionNe
++			case canonical.OpLess:
++				op = cov5FractionLt
++			case canonical.OpLessEqual:
++				op = cov5FractionLe
++			case canonical.OpGreater:
++				op = cov5FractionGt
++			case canonical.OpGreaterEqual:
++				op = cov5FractionGe
++			default:
++				return v.mismatch("fraction operator")
++			}
++			if want != need {
++				return v.mismatch("fraction result domain")
++			}
++			if err := v.expr(x.Left, "FRACTION"); err != nil {
++				return err
++			}
++			if err := v.expr(x.Right, "FRACTION"); err != nil {
++				return err
++			}
++			return v.simple(op, x.Span)
++		}
++		switch x.Operator {
++		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
++			if want != "INTEGER" {
++				return v.mismatch("arithmetic domain")
++			}
++		case canonical.OpEqual, canonical.OpNotEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual:
++			if want != "BOOLEAN" {
++				return v.mismatch("comparison domain")
++			}
++		default:
++			return v.mismatch("unsupported binary operation")
++		}
++		operand := "INTEGER"
++		if x.Operator == canonical.OpEqual || x.Operator == canonical.OpNotEqual {
++			// Independently infer the checked left operand domain from source.
++			if v.sourceDomain(x.Left) == "BOOLEAN" {
++				operand = "BOOLEAN"
++			}
++		}
++		if err := v.expr(x.Left, operand); err != nil {
++			return err
++		}
++		if err := v.expr(x.Right, operand); err != nil {
++			return err
++		}
++		return v.simple(r1Op(x.Operator), x.Span)
++	}
++	return v.mismatch("expression kind")
++}
++func (v *cov5Match) root(x *canonical.Expression, domain string) error {
++	if x == nil {
++		return v.mismatch("missing root")
++	}
++	if err := v.simple(r1Poll, x.Span); err != nil {
++		return err
++	}
++	return v.expr(x, domain)
++}
++
++// Reserve only the position of a submitted branch record. Its eventual target
++// is checked against the position reached by independent source traversal.
++func (v *cov5Match) edge(op r1Op, sp canonical.Span) (int, error) {
++	i := v.pos
++	if i >= len(v.p.Code) {
++		return 0, v.mismatch("missing branch")
++	}
++	actual := v.p.Code[i]
++	if err := v.consume(r1Node{Op: op, Target: actual.Target}, sp); err != nil {
++		return 0, err
++	}
++	return i, nil
++}
++func (v *cov5Match) target(i int) error {
++	if v.p.Code[i].Target != v.pos || v.pos <= i {
++		return v.mismatch("branch target does not match source extent")
++	}
++	return nil
++}
++func (v *cov5Match) passage(body []canonical.Instruction) error {
++	for _, in := range body {
++		if err := v.simple(r1Charge, in.Span); err != nil {
++			return err
++		}
++		if in.Invisible || in.Ephemeral || in.BroadContext || in.Seal != nil || len(in.Context) > 0 {
++			return v.mismatch("protected/context/temporary")
++		}
++		switch in.Kind {
++		case canonical.Establishment:
++			if in.Invisible || in.Ephemeral || (in.Type != "" && !cov5Domain(in.Type)) {
++				return v.mismatch("binding kind")
++			}
++			domain := v.sourceDomain(in.Expression)
++			if !cov5Domain(domain) || in.Type != "" && in.Type != domain {
++				return v.mismatch("binding domain")
++			}
++			if err := v.root(in.Expression, domain); err != nil {
++				return err
++			}
++			if err := v.consume(r1Node{Op: r1Bind, Slot: v.slots}, in.Span); err != nil {
++				return err
++			}
++			if err := v.declare(in.Name, domain); err != nil {
++				return err
++			}
++		case canonical.Mutation:
++			slot, ok := v.resolve(in.Name)
++			if !ok {
++				return v.mismatch("mutation target identity")
++			}
++			if err := v.consume(r1Node{Op: r2MutationBegin, Slot: slot}, in.Span); err != nil {
++				return err
++			}
++			if err := v.root(in.Expression, v.types[slot]); err != nil {
++				return err
++			}
++			if err := v.consume(r1Node{Op: r2MutationCommit, Slot: slot}, in.Span); err != nil {
++				return err
++			}
++		case canonical.Return:
++			if err := v.simple(r1History, in.Span); err != nil {
++				return err
++			}
++			if err := v.root(in.Expression, v.ret); err != nil {
++				return err
++			}
++			// Evaluator BESTOW invokes canonical value publication, including its
++			// second historical check; this instruction cannot be bypassed by a jump.
++			if err := v.simple(r1Return, in.Span); err != nil {
++				return err
++			}
++		case canonical.Invocation:
++			target, present := v.targets[in.Name]
++			if !present {
++				return v.mismatch("call declaration absent")
++			}
++			capSlot := 0
++			if in.Capture != "" {
++				if _, exists := v.resolve(in.Capture); exists {
++					return v.mismatch("capture exists")
++				}
++				capSlot = v.slots + 1
++			}
++			anchor := v.pos
++			if err := v.consume(r1Node{Op: cov5Precheck, Slot: capSlot, Target: len(in.Arguments)}, in.Span); err != nil {
++				return err
++			}
++			for argIndex, expr := range in.Arguments {
++				if err := v.root(expr, v.works[target].Parameters[argIndex].Type); err != nil {
++					return err
++				}
++				if err := v.consume(r1Node{Op: cov5Stage, Slot: anchor, Target: argIndex}, expr.Span); err != nil {
++					return err
++				}
++			}
++			if err := v.consume(r1Node{Op: cov5Enter, Slot: target, Target: v.pos + 1}, in.Span); err != nil {
++				return err
++			}
++			if err := v.consume(r1Node{Op: cov5Restore, Slot: anchor}, in.Span); err != nil {
++				return err
++			}
++			if err := v.consume(r1Node{Op: cov5Post, Slot: anchor}, in.Span); err != nil {
++				return err
++			}
++			if err := v.consume(r1Node{Op: cov5Finish, Slot: anchor, Target: capSlot}, in.Span); err != nil {
++				return err
++			}
++			if capSlot != 0 {
++				if err := v.declare(in.Capture, v.works[target].ReturnType); err != nil {
++					return err
++				}
++			}
++			v.edges = append(v.edges, target)
++		case canonical.Iteration:
++			guard := v.pos
++			if err := v.simple(r1Charge, in.Span); err != nil {
++				return err
++			}
++			if err := v.simple(r1Poll, in.Span); err != nil {
++				return err
++			}
++			if err := v.root(in.Expression, "BOOLEAN"); err != nil {
++				return err
++			}
++			skip, err := v.edge(r1JumpFalse, in.Span)
++			if err != nil {
++				return err
++			}
++			level, first := len(v.names), v.slots
++			if err := v.passage(in.Body); err != nil {
++				return err
++			}
++			v.names = v.names[:level]
++			if err := v.consume(r1Node{Op: r2ScopeExit, Slot: first, Target: v.slots}, in.Span); err != nil {
++				return err
++			}
++			if err := v.consume(r1Node{Op: r2Back, Target: guard}, in.Span); err != nil {
++				return err
++			}
++			if err := v.target(skip); err != nil {
++				return err
++			}
++		case canonical.Conditional:
++			for _, br := range in.Branches {
++				if br.Condition != nil {
++					if err := v.simple(r1Poll, br.Span); err != nil {
++						return err
++					}
++				}
++			}
++			exits := make([]int, 0, len(in.Branches))
++			for _, br := range in.Branches {
++				skip := -1
++				if br.Condition != nil {
++					if err := v.simple(r1Poll, br.Span); err != nil {
++						return err
++					}
++					if err := v.root(br.Condition, "BOOLEAN"); err != nil {
++						return err
++					}
++					var err error
++					skip, err = v.edge(r1JumpFalse, br.Span)
++					if err != nil {
++						return err
++					}
++				}
++				level, first := len(v.names), v.slots
++				if err := v.passage(br.Body); err != nil {
++					return err
++				}
++				v.names = v.names[:level]
++				if first != v.slots {
++					if err := v.consume(r1Node{Op: r2ScopeExit, Slot: first, Target: v.slots}, br.Span); err != nil {
++						return err
++					}
++				}
++				exit, err := v.edge(r1Jump, br.Span)
++				if err != nil {
++					return err
++				}
++				exits = append(exits, exit)
++				if skip >= 0 {
++					if err := v.target(skip); err != nil {
++						return err
++					}
++				}
++			}
++			for _, exit := range exits {
++				if err := v.target(exit); err != nil {
++					return err
++				}
++			}
++		default:
++			return v.mismatch("instruction outside R.1 scope")
++		}
++	}
++	return nil
++}
++
++// Domain inference for the independent consumer, not the producer.
++// Malformed expressions fail at the recursive matching gate below.
++func (v *cov5Match) sourceDomain(x *canonical.Expression) string {
++	if x == nil {
++		return ""
++	}
++	switch x.Kind {
++	case canonical.ReferenceExpression:
++		id, ok := v.resolve(x.Value)
++		if ok {
++			return v.types[id]
++		}
++	case canonical.FractionExpression:
++		return "FRACTION"
++	case canonical.ExactIntegerExpression:
++		return "INTEGER"
++	case canonical.IntegerExpression:
++		return "INTEGER"
++	case canonical.BooleanExpression:
++		return "BOOLEAN"
++	case canonical.UnaryExpression:
++		if x.Operator == canonical.OpNot {
++			return "BOOLEAN"
++		}
++		if x.Operator == canonical.OpNegate {
++			return v.sourceDomain(x.Right)
++		}
++	case canonical.BinaryExpression:
++		switch x.Operator {
++		case canonical.OpAnd, canonical.OpOr, canonical.OpEqual, canonical.OpNotEqual, canonical.OpLess, canonical.OpLessEqual, canonical.OpGreater, canonical.OpGreaterEqual:
++			return "BOOLEAN"
++		case canonical.OpAdd, canonical.OpSubtract, canonical.OpMultiply, canonical.OpDivide, canonical.OpRemainder:
++			return v.sourceDomain(x.Left)
++		}
++	}
++	return ""
++}
+diff --git a/compiler/runic_fraction_research.go b/compiler/runic_fraction_research.go
+new file mode 100644
+index 0000000..4f01860
+--- /dev/null
++++ b/compiler/runic_fraction_research.go
+@@ -0,0 +1,108 @@
++package compiler
++
++import (
++	"context"
++	"fmt"
++	"io"
++	"strings"
++)
++
++// RunicFractionResearch is a privately admitted, opt-in named INTEGER/BOOLEAN/FRACTION WORK.
++// A zero value is not admitted; an admitted value may be invoked concurrently.
++type RunicFractionResearch struct {
++	plan *cov5Plan
++	name string
++}
++
++// PrepareRunicFractionResearch fully checks the manuscript, lowers the selected WORK,
++// copies/decodes the numerical stream and independently verifies the actual
++// private records against regenerated source, fidelity and structural checks.
++// It does not execute MAIN or confer any authority on the named WORK.
++func PrepareRunicFractionResearch(source, file, work string) (*RunicFractionResearch, error) {
++	p, e := cov5Prepare(source, file, work)
++	if e != nil {
++		return nil, e
++	}
++	return &RunicFractionResearch{plan: p, name: file}, nil
++}
++
++// Invoke accepts exact decimal INTEGER or lowercase Boolean inputs, never raw language
++// values, observation-bearing or protected arguments. It returns only the
++// completed exact result, and no effects or automatic canonical fallback.
++func (p *RunicFractionResearch) Invoke(ctx context.Context, args []string) (string, error) {
++	return p.invoke(ctx, args, canonicalMaxSteps)
++}
++func (p *RunicFractionResearch) invoke(ctx context.Context, args []string, budget int) (out string, err error) {
++	life := newExecutionLifetime(ctx)
++	if err = life.err(); err != nil {
++		return "", err
++	}
++	if p == nil || p.plan == nil {
++		return "", fmt.Errorf("Runic fraction research is not admitted")
++	}
++	if len(args) != len(p.plan.root.Parameters) {
++		return "", fmt.Errorf("Runic fraction research typed argument count")
++	}
++	typed := make([]canonicalArgument, len(args))
++	for i, a := range args {
++		switch p.plan.root.Parameters[i].Type {
++		case "INTEGER":
++			v, e := parseInteger(a)
++			if e != nil {
++				return "", fmt.Errorf("Runic fraction argument %d: %w", i+1, e)
++			}
++			typed[i] = canonicalArgument{value: valueFromInteger(v)}
++		case "FRACTION":
++			if len(a) > 2*cov5MaxString+1 {
++				return "", fmt.Errorf("Runic fraction argument %d: pair length", i+1)
++			}
++			n, d, ok := strings.Cut(a, "/")
++			if !ok || n == "" || d == "" {
++				return "", fmt.Errorf("Runic fraction argument %d: signed decimal numerator/denominator required", i+1)
++			}
++			num, e := parseInteger(n)
++			if e != nil {
++				return "", fmt.Errorf("Runic fraction argument %d: %w", i+1, e)
++			}
++			den, e := parseInteger(d)
++			if e != nil {
++				return "", fmt.Errorf("Runic fraction argument %d: %w", i+1, e)
++			}
++			f, e := fractionFromIntegers(num, den)
++			if e != nil {
++				return "", fmt.Errorf("Runic fraction argument %d: %w", i+1, e)
++			}
++			v, e := valueFromFraction(f)
++			if e != nil {
++				return "", fmt.Errorf("Runic fraction argument %d: %w", i+1, e)
++			}
++			typed[i] = canonicalArgument{value: v}
++		case "BOOLEAN":
++			if a != "true" && a != "false" {
++				return "", fmt.Errorf("Runic fraction argument %d: exact Boolean true/false required", i+1)
++			}
++			typed[i] = canonicalArgument{value: valueFromBoolean(a == "true")}
++		default:
++			panic("unadmitted parameter domain")
++		}
++	}
++	e := &canonicalExecutor{ownsCheckedTree: true, name: p.name, output: io.Discard, lifetime: life, boundedSteps: true, stepAllowance: budget, runicFractionResearch: p.plan}
++	defer func() {
++		if x := recover(); x != nil {
++			if f, ok := x.(canonicalAbort); ok {
++				out = ""
++				err = f.err
++				return
++			}
++			panic(x)
++		}
++	}()
++	result := e.invoke(p.plan.root, typed, p.plan.root.Span)
++	v := result.typedValue()
++	if !result.returned || !canonicalValueMatches(v, p.plan.root.ReturnType) {
++		panic("Runic fraction research result invariant")
++	}
++	// Host capture boundary: do not expose a result after observed cancellation.
++	e.checkLifetime(p.plan.root.Span)
++	return v.render()
++}
+diff --git a/docs/RUNIC_FRACTION_RESEARCH.md b/docs/RUNIC_FRACTION_RESEARCH.md
+new file mode 100644
+index 0000000..abdfe24
+--- /dev/null
++++ b/docs/RUNIC_FRACTION_RESEARCH.md
+@@ -0,0 +1,43 @@
++# COV.5 — independently admitted exact FRACTION Runic research
++
++Isolated research candidate, not approved for production or default dispatch.
++No new manuscript grammar. Existing explicit v3 and v4 named routes retain their
++prior domain and authority restrictions.
++
++`sic runic-fraction-research <file.sic> <WORK> [typed arguments ...]` selects
++one ordinary nonsealed/noncontextual named WORK from a complete CHECKed
++canonical manuscript. INTEGER uses the existing exact parser, BOOLEAN is
++exactly `true` or `false`, and FRACTION host arguments are bounded signed decimal
++numerator/denominator pairs such as `-6/8` (no spaces, zero denominator or
++floating-point input). Each integer component is independently bounded to 65,536
++bits; fractions are normalized to a positive denominator and reduced output.
++This is a host argument representation, not a new manuscript literal.
++
++The v5 policy and numeric record identities distinguish FRACTION construction,
++exact integer extraction, negation, four arithmetic operators and six
++comparisons separately from INTEGER and BOOLEAN. Typed stack/slots/parameters/
++return/capture and exact branch joins prevent mixed-domain coercion. Acyclic WORK
++composition, canonical instruction charges, expression charge ordering,
++short-circuit scope, return ownership, cancellation and error provenance are
++preserved. The exact source matcher, numeric decoder, independent typed flow
++checker and producer regeneration must all agree before execution.
++
++The same mathematical primitives implement canonical fraction reduction,
++comparison, ceiling and arithmetic. In particular this is not a second
++independent proof of those primitives. Tests separately compare ordinary
++canonical outcomes, complete budget/cancellation prefix errors, an exact
++math/big.Rat model, and Python Fraction CLI comparisons.
++
++Admitted FRACTION operations are `FRACTION a OVER b`, `INTEGER(f)` for exact
++whole values, unary minus, + - * /, and equality/order comparisons within
++the FRACTION domain. Division by zero or oversized reduced components refuses.
++Construction, arithmetic, comparison and extraction preserve the same lifetime
++check as canonical computation. No decimal TEXT conversions, mixed coercion,
++TEXT/BYTES/collections, recursion, effects, renewal, protected or ephemeral
++bindings, or contextual/sealed/alter-parameter WORKs. AIC remains static CHECK
++only; it does not run or independently admit numerical records.
++
++The bundle is private in-memory numerical evidence, not an exposed wire format,
++native machine code or a performance result. The existing bounded plan storage
++and per-invocation resource/cancellation limits remain in force. No automatic
++fallback or selection.
+diff --git a/docs/aic/schemas/check-request.schema.json b/docs/aic/schemas/check-request.schema.json
+index a9977fd..e570953 100644
+--- a/docs/aic/schemas/check-request.schema.json
++++ b/docs/aic/schemas/check-request.schema.json
+@@ -8,13 +8,13 @@
+       "const": "sic-aic/1"
+     },
+     "baseline_commit": {
+-      "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++      "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+     },
+     "baseline_tree": {
+-      "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++      "const": "c825939b7955913b34253136865ecb19cb4112fc"
+     },
+     "manifest_sha256": {
+-      "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++      "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+     },
+     "operation": {
+       "const": "check"
+diff --git a/docs/aic/schemas/check-response.schema.json b/docs/aic/schemas/check-response.schema.json
+index d31e4de..8303d77 100644
+--- a/docs/aic/schemas/check-response.schema.json
++++ b/docs/aic/schemas/check-response.schema.json
+@@ -10,13 +10,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "check_passed"
+@@ -50,13 +50,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "check_refused"
+@@ -290,13 +290,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "request_error"
+@@ -324,13 +324,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "unsupported_request"
+@@ -358,13 +358,13 @@
+           "const": "sic-aic/1"
+         },
+         "baseline_commit": {
+-          "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
++          "const": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
+         },
+         "baseline_tree": {
+-          "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++          "const": "c825939b7955913b34253136865ecb19cb4112fc"
+         },
+         "manifest_sha256": {
+-          "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
++          "const": "a479ff529e1c52f0c3241a1e3005a9b46efec147e6565b33db507603c4290e40"
+         },
+         "status": {
+           "const": "tool_error"
+diff --git a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+index b0e1609..4947f40 100644
+--- a/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
++++ b/docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+@@ -186,57 +186,57 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 464,
++          "line": 465,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1235,
++          "line": 1238,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1344,
++          "line": 1347,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1365,
++          "line": 1368,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1395,
++          "line": 1398,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1457,
++          "line": 1460,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1482,
++          "line": 1485,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1496,
++          "line": 1499,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1534,
++          "line": 1537,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1578,
++          "line": 1581,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1754,
++          "line": 1757,
+           "column": 6
+         },
+         {
+@@ -277,22 +277,22 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 404,
++          "line": 405,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 540,
++          "line": 541,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 652,
++          "line": 655,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 861,
++          "line": 864,
+           "column": 6
+         },
+         {
+@@ -318,152 +318,152 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 411,
++          "line": 412,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 532,
++          "line": 533,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 588,
++          "line": 591,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 664,
++          "line": 667,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 686,
++          "line": 689,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 692,
++          "line": 695,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 742,
++          "line": 745,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 749,
++          "line": 752,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 886,
++          "line": 889,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 955,
++          "line": 958,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 979,
++          "line": 982,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1071,
++          "line": 1074,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1201,
++          "line": 1204,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1218,
++          "line": 1221,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1310,
++          "line": 1313,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1315,
++          "line": 1318,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1346,
++          "line": 1349,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1367,
++          "line": 1370,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1397,
++          "line": 1400,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1414,
++          "line": 1417,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1423,
++          "line": 1426,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1433,
++          "line": 1436,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1449,
++          "line": 1452,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1474,
++          "line": 1477,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1489,
++          "line": 1492,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1516,
++          "line": 1519,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1523,
++          "line": 1526,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1622,
++          "line": 1625,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1718,
++          "line": 1721,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1730,
++          "line": 1733,
+           "column": 5
+         },
+         {
+@@ -511,6 +511,16 @@
+           "line": 108,
+           "column": 4
+         },
++        {
++          "file": "compiler/cov5_evaluator.go",
++          "line": 224,
++          "column": 12
++        },
++        {
++          "file": "compiler/cov5_evaluator.go",
++          "line": 256,
++          "column": 12
++        },
+         {
+           "file": "compiler/renewal_preview.go",
+           "line": 241,
+@@ -524,17 +534,17 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 433,
++          "line": 434,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 729,
++          "line": 732,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1604,
++          "line": 1607,
+           "column": 10
+         },
+         {
+@@ -550,17 +560,17 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 480,
++          "line": 481,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 515,
++          "line": 516,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 604,
++          "line": 607,
+           "column": 10
+         },
+         {
+@@ -616,17 +626,17 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 577,
++          "line": 580,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 595,
++          "line": 598,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 917,
++          "line": 920,
+           "column": 6
+         },
+         {
+@@ -657,7 +667,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1001,
++          "line": 1004,
+           "column": 5
+         }
+       ]
+@@ -668,47 +678,47 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1017,
++          "line": 1020,
+           "column": 73
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1030,
++          "line": 1033,
+           "column": 8
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1078,
++          "line": 1081,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1418,
++          "line": 1421,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1430,
++          "line": 1433,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1437,
++          "line": 1440,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1459,
++          "line": 1462,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1462,
++          "line": 1465,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1479,
++          "line": 1482,
+           "column": 11
+         }
+       ]
+@@ -719,32 +729,32 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 834,
++          "line": 837,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 843,
++          "line": 846,
+           "column": 6
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1184,
++          "line": 1187,
+           "column": 4
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1493,
++          "line": 1496,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1648,
++          "line": 1651,
+           "column": 3
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1801,
++          "line": 1804,
+           "column": 4
+         },
+         {
+@@ -775,7 +785,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1233,
++          "line": 1236,
+           "column": 11
+         },
+         {
+@@ -791,7 +801,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 675,
++          "line": 678,
+           "column": 6
+         }
+       ]
+@@ -802,7 +812,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 940,
++          "line": 943,
+           "column": 5
+         },
+         {
+@@ -818,12 +828,12 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 505,
++          "line": 506,
+           "column": 5
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1030,
++          "line": 1033,
+           "column": 19
+         }
+       ]
+@@ -834,7 +844,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 762,
++          "line": 765,
+           "column": 5
+         }
+       ]
+@@ -845,7 +855,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 774,
++          "line": 777,
+           "column": 6
+         }
+       ]
+@@ -856,7 +866,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 785,
++          "line": 788,
+           "column": 6
+         }
+       ]
+@@ -867,7 +877,7 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 809,
++          "line": 812,
+           "column": 5
+         }
+       ]
+@@ -878,17 +888,17 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 325,
++          "line": 326,
+           "column": 10
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 754,
++          "line": 757,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 958,
++          "line": 961,
+           "column": 11
+         },
+         {
+@@ -911,6 +921,11 @@
+           "line": 131,
+           "column": 12
+         },
++        {
++          "file": "compiler/cov5_evaluator.go",
++          "line": 138,
++          "column": 12
++        },
+         {
+           "file": "compiler/renewal_preview.go",
+           "line": 150,
+@@ -954,7 +969,7 @@
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 282,
++          "line": 283,
+           "column": 6
+         }
+       ]
+@@ -1056,57 +1071,57 @@
+       "source_references": [
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1306,
++          "line": 1309,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1324,
++          "line": 1327,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1336,
++          "line": 1339,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1358,
++          "line": 1361,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1379,
++          "line": 1382,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1406,
++          "line": 1409,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1445,
++          "line": 1448,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1471,
++          "line": 1474,
+           "column": 11
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1512,
++          "line": 1515,
+           "column": 12
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1618,
++          "line": 1621,
+           "column": 13
+         },
+         {
+           "file": "compiler/canonical_bridge.go",
+-          "line": 1708,
++          "line": 1711,
+           "column": 11
+         },
+         {
+diff --git a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+index add4989..4e50a58 100644
+--- a/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
++++ b/docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+@@ -1,7 +1,7 @@
+ {
+   "schema_version": 1,
+   "status": "reviewed_candidate_existing_semantics",
+-  "source_registry_sha256": "4e3b3cbcca0909c8b55dc80fb5155e80047d153d2a6022cfce5c1a2aad176544",
++  "source_registry_sha256": "93ef528991cb910221cd5c0778db534c21ef6c6d945d40bf825602642c881ad7",
+   "source_sha256": {
+     "canonical/ast.go": "4b0d313a55ec1014e5319af5cb5a4b74b770bd7da6c114a518088f756aa38057",
+     "canonical/byte_operations.go": "87c893dcd985bfae761e72b1f1145ec00c643899478256eea1266238a9b05b26",
+@@ -20,7 +20,7 @@
+     "canonical/validate.go": "757727de9ba998d916582f54c0c7fda46033eb4adb46659b8c6000ae111a4282",
+     "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+     "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-    "compiler/canonical_bridge.go": "62d2df28101d5aa45b64f9a0ccd2e6e155bcf2780ac5bb7228f9708ee7895942",
++    "compiler/canonical_bridge.go": "616680b13b86afa6a452a7cd6ee03d01ad80b184641da3966861f374a90b94bd",
+     "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+     "compiler/canonical_bytes.go": "1a770562227e43b3b884e257fbd117ce3aae8350c4ea0aa2090679d25205ee9c",
+     "compiler/canonical_consequence_admission.go": "95ead89be8dba57529d075421285a0bbfd43e22a03e200790155b46c0830258d",
+@@ -33,6 +33,7 @@
+     "compiler/canonical_protected_effects.go": "4049778d3d63701f25ca96447a0f68daa6b7e1d4fe6cb04b2a00cb0e79ae65fd",
+     "compiler/cov2c_evaluator.go": "6b809f0464b3dd66afe2753efbec3d4f9ecfedd0b720fee15758ca1368cbaeea",
+     "compiler/cov4_evaluator.go": "54fac9d291795a5c20b0c8c7a2f61c2599aa1c87073a24134093f8c8cd08e5e6",
++    "compiler/cov5_evaluator.go": "7067341beedaa8f484c63b1c5b355e902b6a0cffa8ac931dbd80722e23c13020",
+     "compiler/observation_collective_publication.go": "0796203d85c5323933b2dd4d5cc6fee3741a3440c525469cdc4766a43fb269e0",
+     "compiler/observation_publication.go": "2478fee4ed0139e08b567a26d4c06e4dddeca28072cf1ed934280ccda59ccde0",
+     "compiler/observation_scope.go": "977194b449946bdcaed99188ddb365aa1c3b84a072c9671e561374586093659c",
+@@ -218,7 +219,7 @@
+       "meaning": "Invalid runtime value, domain, type, rendering, conversion or contextual write",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 40,
++      "source_reference_count": 42,
+       "omen_recovery": "not_eligible"
+     },
+     {
+@@ -353,7 +354,7 @@
+       "meaning": "Host lifetime failure at execution or governed effect boundary",
+       "representation": "CanonicalRuntimeError",
+       "declaration_symbols": [],
+-      "source_reference_count": 9,
++      "source_reference_count": 10,
+       "omen_recovery": "not_eligible"
+     },
+     {
+diff --git a/internal/aic/aic.go b/internal/aic/aic.go
+index 8757f72..16f4081 100644
+--- a/internal/aic/aic.go
++++ b/internal/aic/aic.go
+@@ -16,8 +16,8 @@ import (
+ 
+ const (
+ 	version     = "sic-aic/1"
+-	commit      = "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
+-	tree        = "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
++	commit      = "eb51adeab6bd12dcb72b7f4c09a65a0079c23163"
++	tree        = "c825939b7955913b34253136865ecb19cb4112fc"
+ 	sourceLabel = "manuscript"
+ 	maxRequest  = 6 * 1024 * 1024
+ 	maxSource   = 4*1024*1024 + 1
+diff --git a/internal/aic/capabilities.json b/internal/aic/capabilities.json
+index d2808f5..c567894 100644
+--- a/internal/aic/capabilities.json
++++ b/internal/aic/capabilities.json
+@@ -1,14 +1,14 @@
+ {
+   "schema_version": "sic-aic/1",
+   "research_status": "local_read_only_interface",
+-  "baseline_commit": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4",
+-  "baseline_tree": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3",
++  "baseline_commit": "eb51adeab6bd12dcb72b7f4c09a65a0079c23163",
++  "baseline_tree": "c825939b7955913b34253136865ecb19cb4112fc",
+   "diagnostic_registry": {
+     "path": "docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json",
+-    "sha256": "d5f619a023f90de55a83c51e3e4155a74bf5e4baf738a7b11e0a0441b8b8b1da",
++    "sha256": "c92546cc68dbd0f9d6e11656415418b8f8344c14fd5fc38447f94f9583af66fe",
+     "status": "reviewed_candidate_existing_semantics",
+-    "source_registry_sha256": "4e3b3cbcca0909c8b55dc80fb5155e80047d153d2a6022cfce5c1a2aad176544",
+-    "source_fingerprint_count": 35,
++    "source_registry_sha256": "93ef528991cb910221cd5c0778db534c21ef6c6d945d40bf825602642c881ad7",
++    "source_fingerprint_count": 36,
+     "identity_count": 53
+   },
+   "operations": {
+@@ -290,9 +290,10 @@
+       "canonical/token.go": "306a56df0590ae47d3b6185c417d4ac214440cd9b899669f42e885557bd607d8",
+       "canonical/validate.go": "757727de9ba998d916582f54c0c7fda46033eb4adb46659b8c6000ae111a4282",
+       "cli/canonical_inspection.go": "96e3d8b5fb8eb1dd0bc4c9ffc0242d9a4cbfc607ed44ff07ef8f5f436e8be2ac",
+-      "cli/main.go": "7a16756ab1d47e7c02295beff632b16297fb197caa9380153550074ba843f3d4",
++      "cli/main.go": "6ae52fac1443b65de50e6aa5d799c65457a704110338d1cba6f2f8ba53424e5b",
+       "cli/renewal_convergence.go": "59001bb4661aff0ecaaaeb46049f48e1886a3c2266fc280a112bd9a3da4b3dde",
+       "cli/renewal_preview.go": "ece6ca6c47d52d3a59ef011b7af89a0ddc22505e99f117503b9d2be95e0e590d",
++      "cli/runic_fraction_research.go": "f80e4ecd2d4ddb77aa2c5bdf8b913b737f1a351bca5c14826ee687e3cd296dbb",
+       "cli/runic_nested.go": "d66d4710d2750f38e00cd60f8341b3d4291f51279a905da178ade282f363ec1c",
+       "cli/runic_preview.go": "f53e8e5f2ec5bb2afba65a37ea633430ea7795e1956b3633aca662a9fa464a96",
+       "cli/runic_typed_research.go": "be05642c827339c34c4920392124fd7ee53061a499eddd088deaac1f541b9d06",
+@@ -300,7 +301,7 @@
+       "compiler/binding_lifetime.go": "e292d5e1b22063423e30d061242bdb021aea00ba916c723562f225d898b8016d",
+       "compiler/canonical_accounting.go": "3968038c50b6a7435e3db9e1768f4d0fa35eb35ca085b87acd551abfcdf23fc1",
+       "compiler/canonical_altar.go": "727621a8041175d0d34bd6120fd5b00e2a988dfc7d5ab56d5b245c21f92732a8",
+-      "compiler/canonical_bridge.go": "62d2df28101d5aa45b64f9a0ccd2e6e155bcf2780ac5bb7228f9708ee7895942",
++      "compiler/canonical_bridge.go": "616680b13b86afa6a452a7cd6ee03d01ad80b184641da3966861f374a90b94bd",
+       "compiler/canonical_broad_context.go": "47c8b465232be68c9eb96598137fca66fe37546c15c1a640c1eff6f10a832a45",
+       "compiler/canonical_bytes.go": "1a770562227e43b3b884e257fbd117ce3aae8350c4ea0aa2090679d25205ee9c",
+       "compiler/canonical_cli_lifetime.go": "347089b2cf3db9cd8f9bc122d0b97d97b7b7d557e152efb244f81b5653e5713c",
+@@ -330,6 +331,9 @@
+       "compiler/cov4_evaluator.go": "54fac9d291795a5c20b0c8c7a2f61c2599aa1c87073a24134093f8c8cd08e5e6",
+       "compiler/cov4_records.go": "6dd209a9682c816b6797209b07d1da1afbb1935d9ed175d0d07535d3627006b1",
+       "compiler/cov4_source.go": "8870c96398e08798d6b9183db522b660cccb4c068297bc3f5627d1a4a6b821ca",
++      "compiler/cov5_evaluator.go": "7067341beedaa8f484c63b1c5b355e902b6a0cffa8ac931dbd80722e23c13020",
++      "compiler/cov5_records.go": "c21507866d68dfddcad9273dabacc3ddb672e5a7eac5ceb9f22563df3352c3a4",
++      "compiler/cov5_source.go": "cdb8774eda5fc620a7f0d63e6f47c5912e20cd3ec86496149dc26cd04b8044f1",
+       "compiler/diagnostic_observation.go": "c1203cef95cbc9d857ba17b4562581efbcf3e636de4279359f8873323e5e7954",
+       "compiler/execution_lifetime.go": "e84756284575b347602f303614bd1ddb2d8a967c43ced6c864044b843b7ac2c7",
+       "compiler/fraction.go": "49c6d7d5266a70e26e6b0b186c0282d107d4d388dc717591b19296a8b2c5f742",
+@@ -370,6 +374,7 @@
+       "compiler/queued_publication.go": "3394b963e7bda9e9158586198159cda38cc25b598b5de6c5aa5393c035fc4014",
+       "compiler/renewal_convergence.go": "df81c17a5317e963fbdbd94b1e736650bb5cb80afe2db4ab783f3d01fc4a8f60",
+       "compiler/renewal_preview.go": "532650af4c9197ba2ad223bde08ebded0d2ea8d3685e80ae166914b2e67d7181",
++      "compiler/runic_fraction_research.go": "fc0bfd44e600f68933b1d24816c7577db14a7573eb137611c40b107d4c93fb38",
+       "compiler/runic_nested.go": "99bcbbba00c6e9236d11915a7190a991240a999c6523eee23838286f10a5c993",
+       "compiler/runic_preview.go": "ec0ffc1612530d226a893eca04fb689d28c4f9c33d64c979bb02be8449c7ca83",
+       "compiler/runic_preview_codec.go": "5f3479ec1aed2ac3bc2edfb8b1c53edb061b6da376756b2d571806821fa8071b",
+@@ -398,7 +403,7 @@
+       "docs/RUNIC_PREVIEW.md": "1ca737c60ac6188c52642cec33d993753799e201b42149653e5ddaa5205c51c5",
+       "docs/RUNIC_TYPED_RESEARCH.md": "7b3f38ffe747b2a3803edfe4c126a388f0f617bbaab5c2403f6dd10f13b24daa",
+       "docs/STREAM_PROFILE.md": "4bfdf5a10d3ec53c8476a9a19fde156f20970c544fce791fb25852a711277539",
+-      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "4e3b3cbcca0909c8b55dc80fb5155e80047d153d2a6022cfce5c1a2aad176544",
++      "docs/language-design/H60_DIAGNOSTIC_REGISTRY.json": "93ef528991cb910221cd5c0778db534c21ef6c6d945d40bf825602642c881ad7",
+       "docs/language-design/H62_DOMAIN_CONTRACT.json": "677a9f4eee76f0de8b0246f0cc975f2ef1aa6ccfa9a85d3db5b896bceea558ed",
+       "docs/language-design/H62_DOMAIN_CONTRACT.md": "9587b1ac34601d99077eaaa9d72b817d72304cdf6cb66d4c81cb2a3fd92befae",
+       "docs/language-design/SEMANTIC_CONTRACT.md": "cb2542f5d3a7976b8b455cc1fe045e263e5ccc497dcbdb814de7310df4011170"
+@@ -475,7 +480,8 @@
+       "admission": "AIC CHECK is static only and does not initiate journal or live telemetry."
+     },
+     "runic_typed_research": "Separate isolated explicit v4 research route sic runic-typed-research; ordinary INTEGER/BOOLEAN by-value parameters, bindings, mutations, return captures, equality and logical composition; all existing named-work restrictions and no automatic fallback. Not accessible through AIC.",
+-    "bytes_research": "Integration IX candidate: BYTES is a distinct per-value bounded octet domain with explicit contextual hex, slicing, joining, equality, and width/endian INSCRIBE/MANIFEST; ordinary CHECK validates types only, never executes; no implicit rendering, JSON BYTES, Runic/stream/renewal byte operation eligibility, raw memory or arbitrary I/O."
++    "bytes_research": "Integration IX candidate: BYTES is a distinct per-value bounded octet domain with explicit contextual hex, slicing, joining, equality, and width/endian INSCRIBE/MANIFEST; ordinary CHECK validates types only, never executes; no implicit rendering, JSON BYTES, Runic/stream/renewal byte operation eligibility, raw memory or arbitrary I/O.",
++    "runic_fraction_research": "Separate explicit v5 candidate sic runic-fraction-research: ordinary INTEGER/BOOLEAN/FRACTION typed by-value acyclic WORKs, exact construction, extraction, arithmetic and comparison; no implicit mixing, protected/contextual/renewal/effectful work, TEXT/BYTES/collections, or fallback. Not accessible through AIC."
+   },
+   "privacy_and_authority": "Only caller-submitted source bytes, not paths, accepted. No files/network/environment reads initiated by requests, no scripts, execution, model instructions, permissions or dispatch. Exact diagnostic messages are data, not guidance. Source-derived metadata including digest should be handled as private if needed.",
+   "schemas": {

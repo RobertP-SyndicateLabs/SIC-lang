@@ -1,0 +1,9 @@
+=== RUN   TestInterop3
+    interop3_test.go:131: INTEROP3_WITNESS 0 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 1 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 2 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 3 works=2 root=0
+    interop3_test.go:139: INTEROP3_ACTUAL specimens=4 works=8 records=243 outcomes=1005 maintained_span_refusals=243
+--- PASS: TestInterop3
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler

@@ -1,0 +1,40 @@
+{"a": "-3/2", "b": "6/9", "canonical": [0, "-5/6\n", ""], "expected": "-5/6", "op": "+", "v5": [0, "-5/6\n", ""]}
+{"a": "0/7", "b": "3/7", "canonical": [0, "3/7\n", ""], "expected": "3/7", "op": "+", "v5": [0, "3/7\n", ""]}
+{"a": "1/2", "b": "6/12", "canonical": [0, "1/1\n", ""], "expected": "1/1", "op": "+", "v5": [0, "1/1\n", ""]}
+{"a": "9223372036854775808/7", "b": "-3/2", "canonical": [0, "18446744073709551595/14\n", ""], "expected": "18446744073709551595/14", "op": "+", "v5": [0, "18446744073709551595/14\n", ""]}
+{"a": "1/3", "b": "0/5", "canonical": [0, "1/3\n", ""], "expected": "1/3", "op": "+", "v5": [0, "1/3\n", ""]}
+{"a": "-3/2", "b": "6/9", "canonical": [0, "-13/6\n", ""], "expected": "-13/6", "op": "-", "v5": [0, "-13/6\n", ""]}
+{"a": "0/7", "b": "3/7", "canonical": [0, "-3/7\n", ""], "expected": "-3/7", "op": "-", "v5": [0, "-3/7\n", ""]}
+{"a": "1/2", "b": "6/12", "canonical": [0, "0/1\n", ""], "expected": "0/1", "op": "-", "v5": [0, "0/1\n", ""]}
+{"a": "9223372036854775808/7", "b": "-3/2", "canonical": [0, "18446744073709551637/14\n", ""], "expected": "18446744073709551637/14", "op": "-", "v5": [0, "18446744073709551637/14\n", ""]}
+{"a": "1/3", "b": "0/5", "canonical": [0, "1/3\n", ""], "expected": "1/3", "op": "-", "v5": [0, "1/3\n", ""]}
+{"a": "-3/2", "b": "6/9", "canonical": [0, "-1/1\n", ""], "expected": "-1/1", "op": "*", "v5": [0, "-1/1\n", ""]}
+{"a": "0/7", "b": "3/7", "canonical": [0, "0/1\n", ""], "expected": "0/1", "op": "*", "v5": [0, "0/1\n", ""]}
+{"a": "1/2", "b": "6/12", "canonical": [0, "1/4\n", ""], "expected": "1/4", "op": "*", "v5": [0, "1/4\n", ""]}
+{"a": "9223372036854775808/7", "b": "-3/2", "canonical": [0, "-13835058055282163712/7\n", ""], "expected": "-13835058055282163712/7", "op": "*", "v5": [0, "-13835058055282163712/7\n", ""]}
+{"a": "1/3", "b": "0/5", "canonical": [0, "0/1\n", ""], "expected": "0/1", "op": "*", "v5": [0, "0/1\n", ""]}
+{"a": "-3/2", "b": "6/9", "canonical": [0, "-9/4\n", ""], "expected": "-9/4", "op": "/", "v5": [0, "-9/4\n", ""]}
+{"a": "0/7", "b": "3/7", "canonical": [0, "0/1\n", ""], "expected": "0/1", "op": "/", "v5": [0, "0/1\n", ""]}
+{"a": "1/2", "b": "6/12", "canonical": [0, "1/1\n", ""], "expected": "1/1", "op": "/", "v5": [0, "1/1\n", ""]}
+{"a": "9223372036854775808/7", "b": "-3/2", "canonical": [0, "-18446744073709551616/21\n", ""], "expected": "-18446744073709551616/21", "op": "/", "v5": [0, "-18446744073709551616/21\n", ""]}
+{"a": "1/3", "b": "0/5", "canonical": [1, "", "[SIC] runtime error: MANUSCRIPT:7:8: C1-R010: exact fraction division by zero\n"], "expected": null, "op": "/", "v5": [1, "", "[SIC] Runic fraction research: MANUSCRIPT:7:8: C1-R010: exact fraction division by zero\n"]}
+{"a": "-3/2", "b": "6/9", "canonical": [0, "false\n", ""], "expected": "false", "op": "EQUALS", "v5": [0, "false\n", ""]}
+{"a": "0/7", "b": "3/7", "canonical": [0, "false\n", ""], "expected": "false", "op": "EQUALS", "v5": [0, "false\n", ""]}
+{"a": "1/2", "b": "6/12", "canonical": [0, "true\n", ""], "expected": "true", "op": "EQUALS", "v5": [0, "true\n", ""]}
+{"a": "9223372036854775808/7", "b": "-3/2", "canonical": [0, "false\n", ""], "expected": "false", "op": "EQUALS", "v5": [0, "false\n", ""]}
+{"a": "1/3", "b": "0/5", "canonical": [0, "false\n", ""], "expected": "false", "op": "EQUALS", "v5": [0, "false\n", ""]}
+{"a": "-3/2", "b": "6/9", "canonical": [0, "true\n", ""], "expected": "true", "op": "DOES NOT EQUAL", "v5": [0, "true\n", ""]}
+{"a": "0/7", "b": "3/7", "canonical": [0, "true\n", ""], "expected": "true", "op": "DOES NOT EQUAL", "v5": [0, "true\n", ""]}
+{"a": "1/2", "b": "6/12", "canonical": [0, "false\n", ""], "expected": "false", "op": "DOES NOT EQUAL", "v5": [0, "false\n", ""]}
+{"a": "9223372036854775808/7", "b": "-3/2", "canonical": [0, "true\n", ""], "expected": "true", "op": "DOES NOT EQUAL", "v5": [0, "true\n", ""]}
+{"a": "1/3", "b": "0/5", "canonical": [0, "true\n", ""], "expected": "true", "op": "DOES NOT EQUAL", "v5": [0, "true\n", ""]}
+{"a": "-3/2", "b": "6/9", "canonical": [0, "true\n", ""], "expected": "true", "op": "<", "v5": [0, "true\n", ""]}
+{"a": "0/7", "b": "3/7", "canonical": [0, "true\n", ""], "expected": "true", "op": "<", "v5": [0, "true\n", ""]}
+{"a": "1/2", "b": "6/12", "canonical": [0, "false\n", ""], "expected": "false", "op": "<", "v5": [0, "false\n", ""]}
+{"a": "9223372036854775808/7", "b": "-3/2", "canonical": [0, "false\n", ""], "expected": "false", "op": "<", "v5": [0, "false\n", ""]}
+{"a": "1/3", "b": "0/5", "canonical": [0, "false\n", ""], "expected": "false", "op": "<", "v5": [0, "false\n", ""]}
+{"a": "-3/2", "b": "6/9", "canonical": [0, "false\n", ""], "expected": "false", "op": ">=", "v5": [0, "false\n", ""]}
+{"a": "0/7", "b": "3/7", "canonical": [0, "false\n", ""], "expected": "false", "op": ">=", "v5": [0, "false\n", ""]}
+{"a": "1/2", "b": "6/12", "canonical": [0, "true\n", ""], "expected": "true", "op": ">=", "v5": [0, "true\n", ""]}
+{"a": "9223372036854775808/7", "b": "-3/2", "canonical": [0, "true\n", ""], "expected": "true", "op": ">=", "v5": [0, "true\n", ""]}
+{"a": "1/3", "b": "0/5", "canonical": [0, "true\n", ""], "expected": "true", "op": ">=", "v5": [0, "true\n", ""]}

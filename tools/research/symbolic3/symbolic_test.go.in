@@ -1,0 +1,1536 @@
+package compiler
+
+import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"math"
+	"math/big"
+	"math/rand"
+	"os"
+	"reflect"
+	"runtime"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+	"unicode/utf8"
+	"unsafe"
+
+	"github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+
+// Experimental transport only. All paths must reconstruct the existing stream
+// exactly and use r3bAdmit, never execute the representation directly.
+const symLimit = 96 << 20
+const symFile = previewFile
+
+var symASCII = map[uint16]string{1: "c", 2: "p", 3: "h", 4: "l", 5: "r", 6: "b", 7: "m", 8: "u", 9: "k", 10: "s", 11: "f", 12: "j", 13: "y", 14: "n", 15: "+", 16: "-", 17: "*", 18: "=", 19: "!", 20: "<", 21: "L", 22: ">", 23: "G", 28: "/", 29: "%"}
+var symUnicode = map[uint16]string{1: "Φ#", 2: "Τ?", 3: "Φ!", 4: "Λ=", 5: "Λ↓", 6: "Λ↑", 7: "Λ{", 8: "Λ}", 9: "Ψ↶", 10: "Λ×", 11: "Ψ?", 12: "Ψ→", 13: "Ω↩", 14: "Δ~", 15: "Δ+", 16: "Δ−", 17: "Δ×", 18: "Ψ=", 19: "Ψ≠", 20: "Ψ<", 21: "Ψ≤", 22: "Ψ>", 23: "Ψ≥", 28: "Δ÷", 29: "Δ%"}
+
+func symReverse(m map[uint16]string) map[string]uint16 {
+	r := make(map[string]uint16, len(m))
+	for k, v := range m {
+		if r[v] != 0 {
+			panic("duplicate symbolic token")
+		}
+		r[v] = k
+	}
+	return r
+}
+
+var symASCIIReverse = symReverse(symASCII)
+var symUnicodeReverse = symReverse(symUnicode)
+var symLanes = []string{"packed", "delta", "dictionary", "offsets", "offset-dictionary"}
+
+func symErr() error { return fmt.Errorf("symbolic transport malformed") }
+func symOperands(k uint16) int {
+	switch k {
+	case 5, 6, 7, 8, 9, 11, 12:
+		return 1
+	case 10:
+		return 2
+	}
+	return 0
+}
+func symCoords(s canonical.Span) []int {
+	return []int{s.Start.Offset, s.Start.Line, s.Start.Column, s.End.Offset, s.End.Line, s.End.Column}
+}
+func symSpan(c [6]int) canonical.Span {
+	return canonical.Span{Start: canonical.Position{Offset: c[0], Line: c[1], Column: c[2]}, End: canonical.Position{Offset: c[3], Line: c[4], Column: c[5]}}
+}
+func symEncode(source string, q r3bStream, lane string) ([]byte, int, error) {
+	if symOffsets(lane) {
+		return sym3Encode(source, q, lane)
+	}
+
+	// Explicit no information loss on reserved fields, span-index, unused constants.
+	if _, e := r3bDecode(q); e != nil {
+		return nil, 0, e
+	}
+	if len(q.Work) == 0 || len(q.Work) > 4096 || !utf8.ValidString(q.Work) {
+		return nil, 0, symErr()
+	}
+	codeBytes := 0
+	if lane == "ascii" || lane == "unicode" {
+		table := symASCII
+		magic := "S1A"
+		if lane == "unicode" {
+			table = symUnicode
+			magic = "S1U"
+		}
+		var b strings.Builder
+		fmt.Fprintf(&b, "%s %d %d %d %x %x %d\n", magic, q.Version, q.Parameters, q.Slots, q.Source, []byte(q.Work), len(q.Code))
+		for i, r := range q.Code {
+			start := b.Len()
+			b.WriteString(table[r.Kind])
+			switch r.Kind {
+			case 5, 6, 7, 8:
+				fmt.Fprintf(&b, " %d", r.A)
+			case 9, 11, 12:
+				fmt.Fprintf(&b, " %d", r.B)
+			case 10:
+				fmt.Fprintf(&b, " %d %d", r.A, r.B)
+			}
+			codeBytes += b.Len() - start
+			for _, v := range symCoords(q.Spans[i]) {
+				if v < 0 {
+					return nil, 0, symErr()
+				}
+				fmt.Fprintf(&b, " %d", v)
+			}
+			if r.Kind == 4 {
+				fmt.Fprintf(&b, " %s", q.Constants[i].String())
+			}
+			b.WriteByte('\n')
+		}
+		return []byte(b.String()), codeBytes, nil
+	}
+	if lane != "fixed" && lane != "packed" && lane != "delta" && lane != "dictionary" {
+		return nil, 0, symErr()
+	}
+	b := []byte("S1F\x00")
+	put := func(v uint64) { b = binary.LittleEndian.AppendUint64(b, v) }
+	if lane != "fixed" {
+		b = []byte("S1P\x00")
+		if lane == "delta" {
+			b = []byte("S2D\x00")
+		}
+		if lane == "dictionary" {
+			b = []byte("S2T\x00")
+		}
+		put = func(v uint64) { b = binary.AppendUvarint(b, v) }
+	}
+	put(uint64(q.Version))
+	put(uint64(q.Parameters))
+	put(uint64(q.Slots))
+	put(uint64(len(q.Code)))
+	b = append(b, q.Source[:]...)
+	put(uint64(len(q.Work)))
+	b = append(b, q.Work...)
+	dict := map[[6]int]uint64{}
+	var prev [6]int
+	for i, r := range q.Code {
+		start := len(b)
+		if lane == "fixed" {
+			b = binary.LittleEndian.AppendUint16(b, r.Kind)
+			b = binary.LittleEndian.AppendUint16(b, r.Reserved)
+			b = binary.LittleEndian.AppendUint32(b, r.A)
+			b = binary.LittleEndian.AppendUint32(b, r.B)
+			b = binary.LittleEndian.AppendUint32(b, r.Span)
+		} else {
+			put(uint64(r.Kind))
+			switch r.Kind {
+			case 5, 6, 7, 8:
+				put(uint64(r.A))
+			case 9, 11, 12:
+				put(uint64(r.B))
+			case 10:
+				put(uint64(r.A))
+				put(uint64(r.B))
+			}
+		}
+		codeBytes += len(b) - start
+		c := [6]int(symCoords(q.Spans[i]))
+		for _, v := range c {
+			if v < 0 {
+				return nil, 0, symErr()
+			}
+		}
+		switch lane {
+		case "dictionary":
+			if id, ok := dict[c]; ok {
+				put(id)
+			} else {
+				put(0)
+				dict[c] = uint64(len(dict) + 1)
+				for _, v := range c {
+					put(uint64(v))
+				}
+			}
+		case "delta":
+			for j, v := range c {
+				d := int64(v) - int64(prev[j])
+				put(uint64(d<<1) ^ uint64(d>>63))
+			}
+			prev = c
+		default:
+			for _, v := range c {
+				put(uint64(v))
+			}
+		}
+		if r.Kind == 4 {
+			if lane == "delta" || lane == "dictionary" {
+				x := q.Constants[i].bigCopy()
+				a := x.Bytes()
+				tag := uint64(len(a)) * 2
+				if x.Sign() < 0 {
+					tag++
+				}
+				put(tag)
+				b = append(b, a...)
+			} else {
+				x := q.Constants[i].String()
+				put(uint64(len(x)))
+				b = append(b, x...)
+			}
+		}
+	}
+	return b, codeBytes, nil
+}
+
+func symNumber(s string, limit uint64) (uint64, error) {
+	if len(s) == 0 || len(s) > 20 || (len(s) > 1 && s[0] == '0') {
+		return 0, symErr()
+	}
+	for i := range s {
+		if s[i] < '0' || s[i] > '9' {
+			return 0, symErr()
+		}
+	}
+	n, e := strconv.ParseUint(s, 10, 64)
+	if e != nil || n > limit {
+		return 0, symErr()
+	}
+	return n, nil
+}
+func symLiteral(s string) (sicInteger, error) {
+	if len(s) == 0 || len(s) > 19730 {
+		return sicInteger{}, symErr()
+	}
+	x, e := parseInteger(s)
+	if e != nil || x.String() != s {
+		return sicInteger{}, symErr()
+	}
+	return x, nil
+}
+func symAlloc(q *r3bStream, n uint64) error {
+	if n == 0 || n > r3bMaxPC || q.Version != r3bVersion || q.Parameters > q.Slots || q.Slots > r3bMaxSlots {
+		return symErr()
+	}
+	q.Code = make([]r3bRecord, n)
+	q.Spans = make([]canonical.Span, n)
+	q.Constants = make([]sicInteger, n)
+	return nil
+}
+func symDecode(source string, in []byte, lane string) (r3bStream, error) {
+	if symOffsets(lane) {
+		return sym3Decode(source, in, lane)
+	}
+
+	var q r3bStream
+	if len(in) == 0 || len(in) > symLimit {
+		return q, symErr()
+	}
+	if lane == "ascii" || lane == "unicode" {
+		magic := "S1A"
+		table := symASCIIReverse
+		if lane == "unicode" {
+			magic = "S1U"
+			table = symUnicodeReverse
+		}
+		// Bound allocation on record count before splitting potentially hostile input.
+		header, rest, ok := strings.Cut(string(in), "\n")
+		if !ok || len(header) > 9000 {
+			return q, symErr()
+		}
+		f := strings.Split(header, " ")
+		if len(f) != 7 || f[0] != magic {
+			return q, symErr()
+		}
+		v, e := symNumber(f[1], math.MaxUint16)
+		if e != nil {
+			return q, e
+		}
+		q.Version = uint16(v)
+		v, e = symNumber(f[2], r3bMaxSlots)
+		if e != nil {
+			return q, e
+		}
+		q.Parameters = uint32(v)
+		v, e = symNumber(f[3], r3bMaxSlots)
+		if e != nil {
+			return q, e
+		}
+		q.Slots = uint32(v)
+		if len(f[4]) != 64 {
+			return q, symErr()
+		}
+		src, e := hex.DecodeString(f[4])
+		if e != nil || hex.EncodeToString(src) != f[4] {
+			return q, symErr()
+		}
+		copy(q.Source[:], src)
+		name, e := hex.DecodeString(f[5])
+		if e != nil || len(name) == 0 || len(name) > 4096 || !utf8.Valid(name) || hex.EncodeToString(name) != f[5] {
+			return q, symErr()
+		}
+		q.Work = string(name)
+		n, e := symNumber(f[6], r3bMaxPC)
+		if e != nil {
+			return q, e
+		}
+		if e = symAlloc(&q, n); e != nil {
+			return q, e
+		}
+		for i := range q.Code {
+			line, remain, ok := strings.Cut(rest, "\n")
+			if !ok || len(line) > 20100 {
+				return q, symErr()
+			}
+			rest = remain
+			a := strings.Split(line, " ")
+			if len(a) < 7 || len(a) > 10 {
+				return q, symErr()
+			}
+			k := table[a[0]]
+			if k == 0 {
+				return q, symErr()
+			}
+			r := r3bRecord{Kind: k, Span: uint32(i)}
+			op := symOperands(k)
+			extra := 0
+			if k == 4 {
+				extra = 1
+			}
+			if len(a) != 7+op+extra {
+				return q, symErr()
+			}
+			if op > 0 {
+				v, e = symNumber(a[1], math.MaxUint32)
+				if e != nil {
+					return q, e
+				}
+				switch k {
+				case 9, 11, 12:
+					r.B = uint32(v)
+				default:
+					r.A = uint32(v)
+				}
+			}
+			if op == 2 {
+				v, e = symNumber(a[2], math.MaxUint32)
+				if e != nil {
+					return q, e
+				}
+				r.B = uint32(v)
+			}
+			var c [6]int
+			for j := range c {
+				v, e = symNumber(a[1+op+j], uint64(math.MaxInt))
+				if e != nil {
+					return q, e
+				}
+				c[j] = int(v)
+			}
+			if k == 4 {
+				x, e := symLiteral(a[len(a)-1])
+				if e != nil {
+					return q, e
+				}
+				q.Constants[i] = x
+			}
+			q.Code[i] = r
+			q.Spans[i] = symSpan(c)
+		}
+		if rest != "" {
+			return q, symErr()
+		}
+		return q, nil
+	}
+	if lane != "fixed" && lane != "packed" && lane != "delta" && lane != "dictionary" {
+		return q, symErr()
+	}
+	magic := "S1F\x00"
+	if lane == "packed" {
+		magic = "S1P\x00"
+	}
+	if lane == "delta" {
+		magic = "S2D\x00"
+	}
+	if lane == "dictionary" {
+		magic = "S2T\x00"
+	}
+	if len(in) < 4 || string(in[:4]) != magic {
+		return q, symErr()
+	}
+	in = in[4:]
+	take := func(n int) ([]byte, error) {
+		if n < 0 || n > len(in) {
+			return nil, symErr()
+		}
+		v := in[:n]
+		in = in[n:]
+		return v, nil
+	}
+	read := func(maximum uint64) (uint64, error) {
+		var v uint64
+		if lane == "fixed" {
+			a, e := take(8)
+			if e != nil {
+				return 0, e
+			}
+			v = binary.LittleEndian.Uint64(a)
+		} else {
+			n := 0
+			v, n = binary.Uvarint(in)
+			if n <= 0 {
+				return 0, symErr()
+			}
+			var buf [10]byte
+			k := binary.PutUvarint(buf[:], v)
+			if k != n || !bytes.Equal(buf[:k], in[:n]) {
+				return 0, symErr()
+			}
+			in = in[n:]
+		}
+		if v > maximum {
+			return 0, symErr()
+		}
+		return v, nil
+	}
+	v, e := read(math.MaxUint16)
+	if e != nil {
+		return q, e
+	}
+	q.Version = uint16(v)
+	v, e = read(r3bMaxSlots)
+	if e != nil {
+		return q, e
+	}
+	q.Parameters = uint32(v)
+	v, e = read(r3bMaxSlots)
+	if e != nil {
+		return q, e
+	}
+	q.Slots = uint32(v)
+	n, e := read(r3bMaxPC)
+	if e != nil {
+		return q, e
+	}
+	a, e := take(32)
+	if e != nil {
+		return q, e
+	}
+	copy(q.Source[:], a)
+	v, e = read(4096)
+	if e != nil || v == 0 {
+		return q, symErr()
+	}
+	a, e = take(int(v))
+	if e != nil || !utf8.Valid(a) {
+		return q, symErr()
+	}
+	q.Work = string(a)
+	if e = symAlloc(&q, n); e != nil {
+		return q, e
+	}
+	dict := make([][6]int, 0)
+	seen := map[[6]int]bool{}
+	var prev [6]int
+	for i := range q.Code {
+		r := r3bRecord{Span: uint32(i)}
+		if lane == "fixed" {
+			a, e := take(16)
+			if e != nil {
+				return q, e
+			}
+			r.Kind = binary.LittleEndian.Uint16(a)
+			r.Reserved = binary.LittleEndian.Uint16(a[2:])
+			r.A = binary.LittleEndian.Uint32(a[4:])
+			r.B = binary.LittleEndian.Uint32(a[8:])
+			r.Span = binary.LittleEndian.Uint32(a[12:])
+		} else {
+			v, e = read(math.MaxUint16)
+			if e != nil {
+				return q, e
+			}
+			r.Kind = uint16(v)
+			switch r.Kind {
+			case 5, 6, 7, 8, 9, 11, 12, 10:
+				v, e = read(math.MaxUint32)
+				if e != nil {
+					return q, e
+				}
+				switch r.Kind {
+				case 9, 11, 12:
+					r.B = uint32(v)
+				default:
+					r.A = uint32(v)
+				}
+				if r.Kind == 10 {
+					v, e = read(math.MaxUint32)
+					if e != nil {
+						return q, e
+					}
+					r.B = uint32(v)
+				}
+			}
+		}
+		if symASCII[r.Kind] == "" {
+			return q, symErr()
+		}
+		var c [6]int
+		switch lane {
+		case "dictionary":
+			id, e := read(uint64(len(dict)))
+			if e != nil {
+				return q, e
+			}
+			if id != 0 {
+				c = dict[id-1]
+			} else {
+				for j := range c {
+					v, e := read(uint64(math.MaxInt))
+					if e != nil {
+						return q, e
+					}
+					c[j] = int(v)
+				}
+				if seen[c] {
+					return q, symErr()
+				}
+				seen[c] = true
+				dict = append(dict, c)
+			}
+		case "delta":
+			for j := range c {
+				v, e := read(math.MaxUint64)
+				if e != nil {
+					return q, e
+				}
+				d := int64(v>>1) ^ -int64(v&1)
+				if d < -int64(prev[j]) || d > int64(math.MaxInt)-int64(prev[j]) {
+					return q, symErr()
+				}
+				c[j] = prev[j] + int(d)
+			}
+			prev = c
+		default:
+			for j := range c {
+				v, e := read(uint64(math.MaxInt))
+				if e != nil {
+					return q, e
+				}
+				c[j] = int(v)
+			}
+		}
+		if r.Kind == 4 {
+			if lane == "delta" || lane == "dictionary" {
+				tag, e := read(16385)
+				if e != nil {
+					return q, e
+				}
+				n := int(tag >> 1)
+				a, e := take(n)
+				if e != nil || (n == 0 && tag != 0) || (n > 0 && a[0] == 0) {
+					return q, symErr()
+				}
+				x := new(big.Int).SetBytes(a)
+				if tag&1 != 0 {
+					x.Neg(x)
+				}
+				z, e := integerFromBig(x)
+				if e != nil {
+					return q, e
+				}
+				q.Constants[i] = z
+			} else {
+				v, e := read(19730)
+				if e != nil {
+					return q, e
+				}
+				a, e := take(int(v))
+				if e != nil {
+					return q, e
+				}
+				x, e := symLiteral(string(a))
+				if e != nil {
+					return q, e
+				}
+				q.Constants[i] = x
+			}
+		}
+		q.Code[i] = r
+		q.Spans[i] = symSpan(c)
+	}
+	if len(in) != 0 {
+		return q, symErr()
+	}
+	return q, nil
+}
+func symAdmit(source string, wire []byte, lane string) (*RunicPreview, error) {
+	q, e := symDecode(source, wire, lane)
+	if e != nil {
+		return nil, e
+	}
+	p, e := r3bAdmit(source, symFile, "Compute", q)
+	if e != nil {
+		return nil, e
+	}
+	return &RunicPreview{plan: p, name: symFile}, nil
+}
+func symMust(t testing.TB, source string) *RunicPreview {
+	t.Helper()
+	p, e := PrepareRunicPreview(source, symFile, "Compute")
+	if e != nil {
+		t.Fatal(e)
+	}
+	return p
+}
+func symFixtures() []r3bFixture {
+	f := r3bFixtures()
+	f = append(f, r3bFixture{"division", r1Source("BESTOW a / b")}, r3bFixture{"remainder", r1Source("BESTOW a % b")})
+	wide := new(big.Int).Lsh(big.NewInt(1), 65535).String()
+	f = append(f, r3bFixture{"full-width", r1Source("BESTOW " + wide)}, r3bFixture{"negative-wide", r1Source("BESTOW -" + strings.Repeat("9", 1024))})
+	return f
+}
+func TestSymbolic3Qualification(t *testing.T) {
+	round, comparisons, rejections, encodedRefusals := 0, 0, 0, 0
+	rng := rand.New(rand.NewSource(527))
+	for _, f := range symFixtures() {
+		p := symMust(t, f.source)
+		ref := previewReference(t, f.source)
+		for _, lane := range symLanes {
+			w, _, e := symEncode(f.source, p.plan.stream, lane)
+			if e != nil {
+				t.Fatal(f.name, lane, e)
+			}
+			q, e := symDecode(f.source, w, lane)
+			if e != nil || !reflect.DeepEqual(q, p.plan.stream) {
+				t.Fatal("roundtrip", f.name, lane, e)
+			}
+			q2, _, e := symEncode(f.source, q, lane)
+			if e != nil || !bytes.Equal(w, q2) {
+				t.Fatal("canonical bytes", f.name, lane, e)
+			}
+			r, e := symAdmit(f.source, w, lane)
+			if e != nil || !reflect.DeepEqual(r.plan.stream, p.plan.stream) {
+				t.Fatal("admit", f.name, lane, e)
+			}
+			round++
+			for _, args := range [][]string{{"2", "3"}, {"-5", "0"}, {"9223372036854775808", "2"}} {
+				expected := previewRun(p.plan, ref, args, 1000, 0, false)
+				got := previewRun(r.plan, r.plan.work, args, 1000, 0, true)
+				if expected != got {
+					t.Fatalf("full fingerprint %s %s %v %v", f.name, lane, expected, got)
+				}
+				comparisons++
+				for _, budget := range []int{0, 1, 5, 20, 100} {
+					expected = previewRun(p.plan, ref, args, budget, 0, false)
+					got = previewRun(r.plan, r.plan.work, args, budget, 0, true)
+					if expected != got {
+						t.Fatal("budget", f.name, lane, budget, expected, got)
+					}
+					comparisons++
+				}
+				for _, at := range []int{1, 2, 6, 20, 50} {
+					expected = previewRun(p.plan, ref, args, 1000, at, false)
+					got = previewRun(r.plan, r.plan.work, args, 1000, at, true)
+					if expected != got {
+						t.Fatal("cancel", f.name, lane, at, expected, got)
+					}
+					comparisons++
+				}
+			}
+			reject := func(a []byte) {
+				t.Helper()
+				v, e := symAdmit(f.source, a, lane)
+				if e == nil || v != nil {
+					t.Fatal("malformed accepted", f.name, lane)
+				}
+				rejections++
+			}
+			reject(nil)
+			reject(w[:len(w)-1])
+			reject(append(append([]byte(nil), w...), 0))
+			for j := 0; j < 8; j++ {
+				v := append([]byte(nil), w...)
+				k := rng.Intn(len(v))
+				v[k] ^= byte(1 + rng.Intn(255))
+				if bytes.Equal(v, w) {
+					t.Fatal("unchanged")
+				}
+				reject(v)
+			}
+			// Well-formed transport but altered provenance: independently maintained
+			// source fidelity must refuse, even if decoder returns an ordinary stream.
+			for _, mut := range []func(*r3bStream){
+				func(q *r3bStream) { q.Source[0] ^= 1 },
+				func(q *r3bStream) { q.Work = "Other" },
+				func(q *r3bStream) { q.Spans[0].Start.Column++ },
+				func(q *r3bStream) { q.Code[0].Kind = 2 },
+				func(q *r3bStream) {
+					q.Spans[0] = canonical.Span{Start: canonical.Position{Offset: 0, Line: 1, Column: 1}, End: canonical.Position{Offset: 0, Line: 1, Column: 1}}
+				},
+			} {
+				altered := r3bClone(q)
+				mut(&altered)
+				aw, _, err := symEncode(f.source, altered, lane)
+				if err != nil {
+					if symOffsets(lane) && (altered.Source != q.Source || !reflect.DeepEqual(altered.Spans, q.Spans)) {
+						encodedRefusals++
+						continue
+					}
+					t.Fatal("semantic control not encodable", f.name, lane, err)
+				}
+				decoded, err := symDecode(f.source, aw, lane)
+				if err != nil || !reflect.DeepEqual(decoded, altered) {
+					t.Fatal("control hidden by decoder")
+				}
+				reject(aw)
+			}
+			if x, e := symAdmit(f.source+"\n", w, lane); e == nil || x != nil {
+				t.Fatal("stale accepted")
+			}
+			rejections++
+			for _, mut := range []func(*r3bStream){func(x *r3bStream) { x.Code[0].Reserved = 1 }, func(x *r3bStream) { x.Code[0].Span++ }, func(x *r3bStream) { x.Constants[0] = integerFromInt64(1) }} {
+				x := r3bClone(q)
+				mut(&x)
+				if _, _, e := symEncode(f.source, x, lane); e == nil {
+					t.Fatal("lossy encode")
+				}
+				encodedRefusals++
+			}
+		}
+	}
+	t.Logf("SYMBOLIC3_QUALIFICATION fixtures=%d roundtrips=%d full_fingerprints=%d malformed_stale=%d lossy_encode_refused=%d", len(symFixtures()), round, comparisons, rejections, encodedRefusals)
+}
+
+func symOwnedSize(q r3bStream) uintptr {
+	n := unsafe.Sizeof(q) + uintptr(len(q.Work)) + uintptr(cap(q.Code))*unsafe.Sizeof(r3bRecord{}) + uintptr(cap(q.Spans))*unsafe.Sizeof(canonical.Span{}) + uintptr(cap(q.Constants))*unsafe.Sizeof(sicInteger{})
+	for _, x := range q.Constants {
+		if x.large != nil {
+			n += unsafe.Sizeof(*x.large) + uintptr(cap(x.large.Bits()))*unsafe.Sizeof(uint(0))
+		}
+	}
+	return n
+}
+func symMeasureFixtures() []r3bFixture {
+	return []r3bFixture{{"subtract", r1Source("BESTOW a - b")}, {"counter", r1Source(r2Counter)}, {"nested", r1Source(r2Nested)}, {"wide", r1Source(r2cWide)}, {"large-literal", r1Source("BESTOW a + " + strings.Repeat("9", 1024))}}
+}
+func TestSymbolic3Sizes(t *testing.T) {
+	for _, f := range symFixtures() {
+		p := symMust(t, f.source)
+		for _, lane := range symLanes {
+			w, code, e := symEncode(f.source, p.plan.stream, lane)
+			if e != nil {
+				t.Fatal(e)
+			}
+			q, e := symDecode(f.source, w, lane)
+			if e != nil {
+				t.Fatal(e)
+			}
+			t.Logf("SIZE,%s,%s,%d,%d,%d,%d,%d,%d,%d", f.name, lane, len(f.source), len(symFile), len(q.Code), len(w), code, len(w)-code, symOwnedSize(q))
+		}
+	}
+}
+
+var symSink any
+
+func TestSymbolic3Measurements(t *testing.T) {
+	if os.Getenv("SIC_SYMBOLIC_MEASURE") == "" {
+		t.Skip("opt-in measurement")
+	}
+	seed := int64(310527)
+	if os.Getenv("SIC_SYMBOLIC_REPLICA") == "2" {
+		seed = 310528
+	}
+	rng := rand.New(rand.NewSource(seed))
+	for _, f := range symMeasureFixtures() {
+		p := symMust(t, f.source)
+		args := []string{"20", "32"}
+		want, e := p.Invoke(context.Background(), args)
+		if e != nil {
+			t.Fatal(e)
+		}
+		wires := map[string][]byte{}
+		privates := map[string]*RunicPreview{"source": p}
+		for _, lane := range symLanes {
+			w, _, e := symEncode(f.source, p.plan.stream, lane)
+			if e != nil {
+				t.Fatal(e)
+			}
+			wires[lane] = w
+			privates[lane], e = symAdmit(f.source, w, lane)
+			if e != nil {
+				t.Fatal(e)
+			}
+		}
+		for _, phase := range []string{"decode", "admit", "fresh", "prepared"} {
+			lanes := append([]string{"source"}, symLanes...)
+			for block := 0; block < 5; block++ {
+				for pos, k := range rng.Perm(len(lanes)) {
+					lane := lanes[k]
+					run := func() {
+						switch phase {
+						case "decode":
+							if lane == "source" {
+								q, e := canonical.Check(f.source, symFile)
+								if e != nil {
+									panic(e)
+								}
+								symSink = q
+							} else {
+								q, e := symDecode(f.source, wires[lane], lane)
+								if e != nil {
+									panic(e)
+								}
+								symSink = q
+							}
+						case "admit":
+							var q *RunicPreview
+							var e error
+							if lane == "source" {
+								q, e = PrepareRunicPreview(f.source, symFile, "Compute")
+							} else {
+								q, e = symAdmit(f.source, wires[lane], lane)
+							}
+							if e != nil {
+								panic(e)
+							}
+							symSink = q
+						case "fresh", "prepared":
+							q := privates[lane]
+							var e error
+							if phase == "fresh" {
+								if lane == "source" {
+									q, e = PrepareRunicPreview(f.source, symFile, "Compute")
+								} else {
+									q, e = symAdmit(f.source, wires[lane], lane)
+								}
+								if e != nil {
+									panic(e)
+								}
+							}
+							v, e := q.Invoke(context.Background(), args)
+							if e != nil || v != want {
+								panic(fmt.Sprintf("result %s %v", v, e))
+							}
+							symSink = v
+						}
+					}
+					for i := 0; i < 3; i++ {
+						run()
+					}
+					// Same fixed work and warmup; GC forced outside timed region.
+					runtime.GC()
+					r := testing.Benchmark(func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							run()
+						}
+					})
+					t.Logf("MEASURE,%s,%s,%d,%d,%s,%d,%.3f,%d,%d", f.name, phase, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+				}
+			}
+		}
+	}
+	runtime.KeepAlive(symSink)
+	t.Logf("SYMBOLIC3_MEASURE_COMPLETE %s", time.Now().UTC().Format("2006-01-02"))
+}
+
+// Independent implementation receives original admitted source and exact field
+// snapshots directly from maintained records, not a roundtrip-derived reference.
+type symOracleRow struct {
+	Name, Source, File, Work, Digest string
+	Version                          uint16
+	Parameters, Slots                uint32
+	Records                          []r3bRecord
+	Coordinates                      [][]int
+	Constants                        []string
+	Wires                            map[string][]byte
+}
+
+func TestSymbolic3WireOracle(t *testing.T) {
+	path := os.Getenv("SIC_SYMBOLIC_WIRES")
+	if path == "" {
+		t.Skip("explicit output")
+	}
+	out, e := os.Create(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer out.Close()
+	g := gzip.NewWriter(out)
+	enc := json.NewEncoder(g)
+	count := 0
+	for _, f := range symFixtures() {
+		q := symMust(t, f.source).plan.stream
+		row := symOracleRow{Name: f.name, Source: f.source, File: symFile, Work: q.Work, Digest: fmt.Sprintf("%x", q.Source), Version: q.Version, Parameters: q.Parameters, Slots: q.Slots, Records: q.Code, Wires: map[string][]byte{}}
+		if got := fmt.Sprintf("%x", sha256.Sum256([]byte(f.source))); got != row.Digest {
+			t.Fatal("source digest", got, row.Digest)
+		}
+		for i := range q.Code {
+			row.Coordinates = append(row.Coordinates, symCoords(q.Spans[i]))
+			row.Constants = append(row.Constants, q.Constants[i].String())
+		}
+		for _, lane := range symLanes {
+			w, _, e := symEncode(f.source, q, lane)
+			if e != nil {
+				t.Fatal(e)
+			}
+			row.Wires[lane] = w
+			count++
+		}
+		if e := enc.Encode(row); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if e := g.Close(); e != nil {
+		t.Fatal(e)
+	}
+	t.Logf("SYMBOLIC3_WIRES %d", count)
+}
+func TestSymbolic3TargetedRefusals(t *testing.T) {
+	src := r1Source("BESTOW a-b")
+	p := symMust(t, src)
+	for _, lane := range symLanes {
+		w, _, e := symEncode(src, p.plan.stream, lane)
+		if e != nil {
+			t.Fatal(e)
+		}
+		cases := [][]byte{}
+		switch lane {
+		case "ascii", "unicode":
+			lines := bytes.Split(w, []byte("\n"))
+			hdr := strings.Split(string(lines[0]), " ")
+			mutate := func(i int, val string) []byte {
+				h := append([]string(nil), hdr...)
+				h[i] = val
+				return append([]byte(strings.Join(h, " ")+"\n"), bytes.Join(lines[1:], []byte("\n"))...)
+			}
+			cases = append(cases, mutate(1, "02"), mutate(6, "4097"), mutate(6, "0"), mutate(2, "513"), mutate(4, "G"+hdr[4][1:]))
+			cases = append(cases, bytes.Replace(w, []byte("\n"), []byte("\r\n"), 1))
+			cases = append(cases, bytes.Replace(w, []byte("\n"), []byte("\n "), 1))
+			if lane == "unicode" {
+				cases = append(cases, bytes.Replace(w, []byte("Δ−"), []byte("Δ-"), 1))
+			}
+		case "fixed":
+			for _, v := range []uint64{0, 4097, math.MaxUint64} {
+				m := append([]byte(nil), w...)
+				binary.LittleEndian.PutUint64(m[28:], v)
+				cases = append(cases, m)
+			}
+			// Record reserved corruption survives transport parsing, is refused by maintained decoder.
+			m := append([]byte(nil), w...)
+			const header = 4 + 32 + 32 + 8
+			m[header+len(p.plan.stream.Work)+2] = 1
+			cases = append(cases, m)
+		case "packed", "delta", "dictionary", "offsets", "offset-dictionary":
+			cases = append(cases, append(append(append([]byte(nil), w[:4]...), 0x82, 0), w[5:]...))
+			m := append([]byte(nil), w...)
+			m[7] = 0
+			cases = append(cases, m)
+			cases = append(cases, append(append(append([]byte(nil), w[:7]...), 0x81, 0x20), w[8:]...))
+		}
+		for _, m := range cases {
+			if bytes.Equal(w, m) {
+				t.Fatal("invalid negative control")
+			}
+			if q, e := symAdmit(src, m, lane); e == nil || q != nil {
+				t.Fatal("targeted accepted", lane)
+			}
+		}
+		t.Logf("SYMBOLIC3_TARGETED_REFUSED %s %d", lane, len(cases))
+	}
+}
+
+// One-time producer and full cold roundtrip costs are a separate lane: the
+// earlier fresh study assumes already-produced wire and canonical source.
+func TestSymbolic3Production(t *testing.T) {
+	if os.Getenv("SIC_SYMBOLIC_MEASURE") == "" {
+		t.Skip("opt-in measurement")
+	}
+	seed := int64(901527)
+	if os.Getenv("SIC_SYMBOLIC_REPLICA") == "2" {
+		seed = 901528
+	}
+	rng := rand.New(rand.NewSource(seed))
+	for _, f := range symMeasureFixtures() {
+		p := symMust(t, f.source)
+		args := []string{"20", "32"}
+		want, e := p.Invoke(context.Background(), args)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, phase := range []string{"encode", "full-roundtrip"} {
+			lanes := append([]string(nil), symLanes...)
+			if phase == "full-roundtrip" {
+				lanes = append(lanes, "source")
+			}
+			for block := 0; block < 5; block++ {
+				for pos, k := range rng.Perm(len(lanes)) {
+					lane := lanes[k]
+					run := func() {
+						if phase == "encode" {
+							w, _, e := symEncode(f.source, p.plan.stream, lane)
+							if e != nil {
+								panic(e)
+							}
+							symSink = w
+							return
+						}
+						q, e := PrepareRunicPreview(f.source, symFile, "Compute")
+						if e != nil {
+							panic(e)
+						}
+						if lane != "source" {
+							w, _, e := symEncode(f.source, q.plan.stream, lane)
+							if e != nil {
+								panic(e)
+							}
+							q, e = symAdmit(f.source, w, lane)
+							if e != nil {
+								panic(e)
+							}
+						}
+						v, e := q.Invoke(context.Background(), args)
+						if e != nil || v != want {
+							panic("production result mismatch")
+						}
+						symSink = v
+					}
+					for i := 0; i < 3; i++ {
+						run()
+					}
+					runtime.GC()
+					r := testing.Benchmark(func(b *testing.B) {
+						b.ReportAllocs()
+						for b.Loop() {
+							run()
+						}
+					})
+					t.Logf("MEASURE,%s,%s,%d,%d,%s,%d,%.3f,%d,%d", f.name, phase, block, pos, lane, r.N, float64(r.T.Nanoseconds())/float64(r.N), r.AllocedBytesPerOp(), r.AllocsPerOp())
+				}
+			}
+		}
+	}
+	runtime.KeepAlive(symSink)
+}
+func TestSymbolic3RetainedMemory(t *testing.T) {
+	if os.Getenv("SIC_SYMBOLIC_MEASURE") == "" {
+		t.Skip("opt-in measurement")
+	}
+	src := r1Source(r2Nested)
+	p := symMust(t, src)
+	const n = 256
+	for _, phase := range []string{"decode", "admit"} {
+		for _, lane := range append([]string{"source"}, symLanes...) {
+			var w []byte
+			var e error
+			if lane != "source" {
+				w, _, e = symEncode(src, p.plan.stream, lane)
+				if e != nil {
+					t.Fatal(e)
+				}
+			}
+			for run := 0; run < 3; run++ {
+				objects := make([]any, n)
+				runtime.GC()
+				var a, b runtime.MemStats
+				runtime.ReadMemStats(&a)
+				for i := range objects {
+					if phase == "decode" {
+						if lane == "source" {
+							q, e := canonical.Check(src, symFile)
+							if e != nil {
+								t.Fatal(e)
+							}
+							objects[i] = q
+						} else {
+							q, e := symDecode(src, w, lane)
+							if e != nil {
+								t.Fatal(e)
+							}
+							objects[i] = q
+						}
+					} else {
+						if lane == "source" {
+							q, e := PrepareRunicPreview(src, symFile, "Compute")
+							if e != nil {
+								t.Fatal(e)
+							}
+							objects[i] = q
+						} else {
+							q, e := symAdmit(src, w, lane)
+							if e != nil {
+								t.Fatal(e)
+							}
+							objects[i] = q
+						}
+					}
+				}
+				runtime.GC()
+				runtime.ReadMemStats(&b)
+				runtime.KeepAlive(objects)
+				runtime.KeepAlive(w)
+				t.Logf("HEAP,nested,%s,%s,%d,%d,%d", phase, lane, run, n, (int64(b.HeapAlloc)-int64(a.HeapAlloc))/n)
+			}
+		}
+	}
+}
+
+func TestSymbolic3CanonicalMetadataRefusals(t *testing.T) {
+	// Hand-built one/two record codec witnesses. They test the transport boundary,
+	// not executable admission; all execution must still pass exact r3bAdmit.
+	head := func(lane string, n byte) []byte {
+		b := []byte("S2D\x00")
+		if lane == "dictionary" {
+			b = []byte("S2T\x00")
+		}
+		b = append(b, byte(r3bVersion), 0, 0, n)
+		b = append(b, make([]byte, 32)...)
+		b = append(b, 1, 'W')
+		return b
+	}
+	// each span is six zeros; delta first position cannot be negative
+	validD := append(head("delta", 1), 4, 0, 0, 0, 0, 0, 0, 2, 9)
+	validT := append(head("dictionary", 1), 4, 0, 0, 0, 0, 0, 0, 0, 2, 9)
+	for lane, w := range map[string][]byte{"delta": validD, "dictionary": validT} {
+		if _, e := symDecode("", w, lane); e != nil {
+			t.Fatal("valid transport", lane, e)
+		}
+		bad := [][]byte{
+			append(append([]byte(nil), w[:len(w)-2]...), 1),    // negative zero
+			append(append([]byte(nil), w[:len(w)-2]...), 2, 0), // leading-zero magnitude
+			append(append([]byte(nil), w[:len(w)-2]...), 4, 0, 9),
+			append(append([]byte(nil), w[:len(w)-2]...), 0x82, 0, 9),    // overlong tag
+			append(append([]byte(nil), w[:len(w)-2]...), 0x82, 0x80, 1), // >8192 bytes
+		}
+		neg := append([]byte(nil), w...)
+		neg[43] = 1
+		bad = append(bad, neg)
+		if lane == "dictionary" {
+			dup := append(head(lane, 2), w[42:]...)
+			dup = append(dup, w[42:]...)
+			bad = append(bad, dup)
+			// same two records represented by first definition then backreference.
+			good := append(head(lane, 2), w[42:]...)
+			good = append(good, 4, 1, 2, 9)
+			if _, e := symDecode("", good, lane); e != nil {
+				t.Fatal("backref", e)
+			}
+		}
+		for i, m := range bad {
+			if _, e := symDecode("", m, lane); e == nil {
+				t.Fatal("noncanonical metadata accepted", lane, i)
+			}
+		}
+		t.Logf("SYMBOLIC3_METADATA_REFUSALS %s %d", lane, len(bad))
+	}
+}
+
+// Source-bound offset codecs; all diagnostic coordinates recovered.
+const sym3SourceLimit = 4 * 1024 * 1024
+
+func symOffsets(lane string) bool { return lane == "offsets" || lane == "offset-dictionary" }
+func sym3Magic(lane string) string {
+	if lane == "offsets" {
+		return "S3O\x00"
+	}
+	return "S3T\x00"
+}
+
+type sym3Pair struct{ start, end int }
+
+func sym3Coordinates(source string, pairs []sym3Pair) ([]canonical.Span, error) {
+	if len(source) > sym3SourceLimit || len(pairs) > r3bMaxPC {
+		return nil, symErr()
+	}
+	pos := map[int]canonical.Position{}
+	keys := make([]int, 0, len(pairs)*2)
+	for _, p := range pairs {
+		if p.start < 0 || p.end < p.start || p.end > len(source) {
+			return nil, symErr()
+		}
+		for _, off := range []int{p.start, p.end} {
+			if _, ok := pos[off]; !ok {
+				keys = append(keys, off)
+				pos[off] = canonical.Position{}
+			}
+		}
+	}
+	sort.Ints(keys)
+	offset, line, col, j := 0, 1, 1, 0
+	for {
+		if j < len(keys) && keys[j] < offset {
+			return nil, symErr()
+		}
+		if j < len(keys) && keys[j] == offset {
+			pos[offset] = canonical.Position{Offset: offset, Line: line, Column: col}
+			j++
+		}
+		if offset == len(source) {
+			break
+		}
+		r, n := utf8.DecodeRuneInString(source[offset:])
+		if r == utf8.RuneError && n == 1 {
+			return nil, symErr()
+		}
+		if r == '\r' {
+			if offset+1 >= len(source) || source[offset+1] != '\n' {
+				return nil, symErr()
+			}
+			n = 2
+			r = '\n'
+		}
+		offset += n
+		if r == '\n' {
+			line++
+			col = 1
+		} else {
+			col++
+		}
+	}
+	if j != len(keys) {
+		return nil, symErr()
+	}
+	spans := make([]canonical.Span, len(pairs))
+	for i, p := range pairs {
+		spans[i] = canonical.Span{Start: pos[p.start], End: pos[p.end]}
+	}
+	return spans, nil
+}
+func sym3Encode(source string, q r3bStream, lane string) ([]byte, int, error) {
+	if len(source) > sym3SourceLimit || sha256.Sum256([]byte(source)) != q.Source {
+		return nil, 0, symErr()
+	}
+	if _, e := r3bDecode(q); e != nil {
+		return nil, 0, e
+	}
+	if len(q.Work) == 0 || len(q.Work) > 4096 || !utf8.ValidString(q.Work) {
+		return nil, 0, symErr()
+	}
+	pairs := make([]sym3Pair, len(q.Spans))
+	for i, s := range q.Spans {
+		pairs[i] = sym3Pair{s.Start.Offset, s.End.Offset}
+	}
+	spans, e := sym3Coordinates(source, pairs)
+	if e != nil || !reflect.DeepEqual(spans, q.Spans) {
+		return nil, 0, symErr()
+	}
+	b := []byte(sym3Magic(lane))
+	put := func(v uint64) { b = binary.AppendUvarint(b, v) }
+	for _, v := range []uint64{uint64(q.Version), uint64(q.Parameters), uint64(q.Slots), uint64(len(q.Code))} {
+		put(v)
+	}
+	b = append(b, q.Source[:]...)
+	put(uint64(len(q.Work)))
+	b = append(b, q.Work...)
+	dict := map[sym3Pair]uint64{}
+	codeBytes := 0
+	for i, r := range q.Code {
+		before := len(b)
+		put(uint64(r.Kind))
+		switch r.Kind {
+		case 5, 6, 7, 8:
+			put(uint64(r.A))
+		case 9, 11, 12:
+			put(uint64(r.B))
+		case 10:
+			put(uint64(r.A))
+			put(uint64(r.B))
+		}
+		codeBytes += len(b) - before
+		p := pairs[i]
+		define := true
+		if lane == "offset-dictionary" {
+			if id, ok := dict[p]; ok {
+				put(id)
+				define = false
+			} else {
+				put(0)
+				dict[p] = uint64(len(dict) + 1)
+			}
+		}
+		if define {
+			put(uint64(p.start))
+			put(uint64(p.end - p.start))
+		}
+		if r.Kind == 4 {
+			x := q.Constants[i].bigCopy()
+			mag := x.Bytes()
+			tag := uint64(len(mag)) * 2
+			if x.Sign() < 0 {
+				tag++
+			}
+			put(tag)
+			b = append(b, mag...)
+		}
+	}
+	if len(b) > symLimit {
+		return nil, 0, symErr()
+	}
+	return b, codeBytes, nil
+}
+func sym3Decode(source string, in []byte, lane string) (r3bStream, error) {
+	var q r3bStream
+	if len(source) > sym3SourceLimit || len(in) < 4 || len(in) > symLimit || string(in[:4]) != sym3Magic(lane) {
+		return q, symErr()
+	}
+	in = in[4:]
+	take := func(n int) ([]byte, error) {
+		if n < 0 || n > len(in) {
+			return nil, symErr()
+		}
+		a := in[:n]
+		in = in[n:]
+		return a, nil
+	}
+	read := func(max uint64) (uint64, error) {
+		v, n := binary.Uvarint(in)
+		if n <= 0 || v > max {
+			return 0, symErr()
+		}
+		var buf [10]byte
+		k := binary.PutUvarint(buf[:], v)
+		if k != n || !bytes.Equal(buf[:k], in[:n]) {
+			return 0, symErr()
+		}
+		in = in[n:]
+		return v, nil
+	}
+	v, e := read(math.MaxUint16)
+	if e != nil {
+		return q, e
+	}
+	q.Version = uint16(v)
+	v, e = read(r3bMaxSlots)
+	if e != nil {
+		return q, e
+	}
+	q.Parameters = uint32(v)
+	v, e = read(r3bMaxSlots)
+	if e != nil {
+		return q, e
+	}
+	q.Slots = uint32(v)
+	n, e := read(r3bMaxPC)
+	if e != nil {
+		return q, e
+	}
+	a, e := take(32)
+	if e != nil {
+		return q, e
+	}
+	copy(q.Source[:], a)
+	if sha256.Sum256([]byte(source)) != q.Source {
+		return q, symErr()
+	}
+	v, e = read(4096)
+	if e != nil || v == 0 {
+		return q, symErr()
+	}
+	a, e = take(int(v))
+	if e != nil || !utf8.Valid(a) {
+		return q, symErr()
+	}
+	q.Work = string(a)
+	if e = symAlloc(&q, n); e != nil {
+		return q, e
+	}
+	pairs := make([]sym3Pair, int(n))
+	dict := make([]sym3Pair, 0)
+	seen := map[sym3Pair]bool{}
+	for i := range q.Code {
+		r := r3bRecord{Span: uint32(i)}
+		v, e = read(math.MaxUint16)
+		if e != nil {
+			return q, e
+		}
+		r.Kind = uint16(v)
+		if symASCII[r.Kind] == "" {
+			return q, symErr()
+		}
+		switch r.Kind {
+		case 5, 6, 7, 8, 9, 10, 11, 12:
+			v, e = read(math.MaxUint32)
+			if e != nil {
+				return q, e
+			}
+			switch r.Kind {
+			case 9, 11, 12:
+				r.B = uint32(v)
+			default:
+				r.A = uint32(v)
+			}
+			if r.Kind == 10 {
+				v, e = read(math.MaxUint32)
+				if e != nil {
+					return q, e
+				}
+				r.B = uint32(v)
+			}
+		}
+		var p sym3Pair
+		var id uint64
+		if lane == "offset-dictionary" {
+			id, e = read(uint64(len(dict)))
+			if e != nil {
+				return q, e
+			}
+		}
+		if id != 0 {
+			p = dict[id-1]
+		} else {
+			start, e := read(uint64(len(source)))
+			if e != nil {
+				return q, e
+			}
+			length, e := read(uint64(len(source)) - start)
+			if e != nil {
+				return q, e
+			}
+			p = sym3Pair{int(start), int(start + length)}
+			if lane == "offset-dictionary" {
+				if seen[p] {
+					return q, symErr()
+				}
+				seen[p] = true
+				dict = append(dict, p)
+			}
+		}
+		pairs[i] = p
+		if r.Kind == 4 {
+			tag, e := read(16385)
+			if e != nil {
+				return q, e
+			}
+			n := int(tag >> 1)
+			a, e := take(n)
+			if e != nil || (n == 0 && tag != 0) || (n > 0 && a[0] == 0) {
+				return q, symErr()
+			}
+			x := new(big.Int).SetBytes(a)
+			if tag&1 != 0 {
+				x.Neg(x)
+			}
+			z, e := integerFromBig(x)
+			if e != nil {
+				return q, e
+			}
+			q.Constants[i] = z
+		}
+		q.Code[i] = r
+	}
+	if len(in) != 0 {
+		return q, symErr()
+	}
+	spans, e := sym3Coordinates(source, pairs)
+	if e != nil {
+		return q, e
+	}
+	q.Spans = spans
+	return q, nil
+}
+
+func TestSymbolic3OffsetMetadata(t *testing.T) {
+	source := "\tα\r\nβ\nγ"
+	pairs := []sym3Pair{{0, 1}, {1, 3}, {3, 5}, {5, 7}, {7, 8}, {8, 10}, {10, 10}}
+	spans, e := sym3Coordinates(source, pairs)
+	want := [][]int{{0, 1, 1, 1, 1, 2}, {1, 1, 2, 3, 1, 3}, {3, 1, 3, 5, 2, 1}, {5, 2, 1, 7, 2, 2}, {7, 2, 2, 8, 3, 1}, {8, 3, 1, 10, 3, 2}, {10, 3, 2, 10, 3, 2}}
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i, s := range spans {
+		if !reflect.DeepEqual(symCoords(s), want[i]) {
+			t.Fatal(i, s, want[i])
+		}
+	}
+	for _, p := range []sym3Pair{{2, 3}, {4, 5}, {9, 10}, {-1, 1}, {1, 0}, {0, 11}} {
+		if _, e := sym3Coordinates(source, []sym3Pair{p}); e == nil {
+			t.Fatal("bad endpoint", p)
+		}
+	}
+	for _, src := range []string{"\xff", "x\r", "\rZ"} {
+		if _, e := sym3Coordinates(src, []sym3Pair{{0, 0}}); e == nil {
+			t.Fatal("bad source")
+		}
+	}
+	for _, lane := range []string{"offsets", "offset-dictionary"} {
+		head := func(n byte) []byte {
+			b := []byte(sym3Magic(lane))
+			b = append(b, byte(r3bVersion), 0, 0, n)
+			d := sha256.Sum256([]byte(source))
+			b = append(b, d[:]...)
+			return append(b, 1, 'W')
+		}
+		rec := []byte{4, 1, 2, 2, 9}
+		if lane == "offset-dictionary" {
+			rec = append([]byte{4, 0}, rec[1:]...)
+		}
+		good := append(head(1), rec...)
+		got, e := sym3Decode(source, good, lane)
+		if e != nil || !reflect.DeepEqual(symCoords(got.Spans[0]), want[1]) {
+			t.Fatal(lane, e)
+		}
+		offIndex := len(head(1)) + 1
+		if lane == "offset-dictionary" {
+			offIndex++
+		}
+		bad := [][]byte{}
+		mutate := func(i int, v byte) []byte { b := append([]byte(nil), good...); b[i] = v; return b }
+		bad = append(bad, mutate(offIndex, 2), mutate(offIndex, 11), mutate(offIndex+1, 3), mutate(offIndex+1, 10),
+			mutate(len(good)-1, 0), append(append([]byte(nil), good[:len(good)-2]...), 1),
+			append(append([]byte(nil), good[:len(good)-2]...), 0x82, 0, 9),
+			mutate(8, good[8]^1), append(append([]byte(nil), good[:offIndex]...), append([]byte{0x81, 0}, good[offIndex+1:]...)...))
+		if lane == "offset-dictionary" {
+			bad = append(bad, mutate(offIndex-1, 1), append(append(head(2), rec...), rec...))
+			back := append(append(head(2), rec...), 4, 1, 2, 9)
+			got, e := sym3Decode(source, back, lane)
+			if e != nil || got.Spans[0] != got.Spans[1] {
+				t.Fatal("backref", e)
+			}
+		}
+		for i, b := range bad {
+			if _, e := sym3Decode(source, b, lane); e == nil {
+				t.Fatal("accepted", lane, i)
+			}
+		}
+		if _, e := sym3Decode(source+"x", good, lane); e == nil {
+			t.Fatal("stale source")
+		}
+		src := strings.ReplaceAll(r1Source("BESTOW a - b"), "\n", "\r\n")
+		src = strings.ReplaceAll(src, "BESTOW", "// αβ 🙂\r\n\tBESTOW")
+		p := symMust(t, src)
+		w, _, e := sym3Encode(src, p.plan.stream, lane)
+		if e != nil {
+			t.Fatal(e)
+		}
+		q, e := sym3Decode(src, w, lane)
+		if e != nil || !reflect.DeepEqual(q, p.plan.stream) {
+			t.Fatal("CRLF actual", e)
+		}
+		if p, e := symAdmit(src, w, lane); e != nil || p == nil {
+			t.Fatal("CRLF admission", e)
+		}
+		t.Logf("SYMBOLIC3_OFFSET_DIRECT_REFUSALS %s %d", lane, len(bad)+1)
+	}
+}

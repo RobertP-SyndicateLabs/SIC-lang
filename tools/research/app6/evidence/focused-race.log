@@ -1,0 +1,17 @@
+=== RUN   TestAPP6RowsSemantics
+    native_rows_test.go:41: APP6_ROW_CONTEXTUAL 18 legacy name/mutation and 18 malformed/type controls
+--- PASS: TestAPP6RowsSemantics (0.01s)
+=== RUN   TestAPP6RowsBoundaries
+    native_rows_test.go:194: APP6_ROW_LIMITS exact/excess row and UTF-8 key bounds, grouped node/byte/depth, intermediate INTEGER, 96 concurrent immutable evaluations
+--- PASS: TestAPP6RowsBoundaries (0.19s)
+=== RUN   TestAPP6RowsGovernance
+    native_rows_test.go:257: APP6_ROW_PREFIX ORDERROWS charges=3 polls=16
+    native_rows_test.go:257: APP6_ROW_PREFIX GROUPROWS charges=3 polls=17
+    native_rows_test.go:257: APP6_ROW_PREFIX TOTALROWS charges=3 polls=16
+    native_rows_test.go:279: APP6_ROW_GOVERNANCE protected/stale both operands; checked-tree protected valid/malformed; cumulative charge/cancel prefixes
+--- PASS: TestAPP6RowsGovernance (0.00s)
+=== RUN   TestAPP6RowsStream
+    native_rows_test.go:310: APP6_ROW_STREAM 463 exact cumulative cutoffs; 5 malformed/duplicate/late refusal controls and legacy pre-input refusal
+--- PASS: TestAPP6RowsStream (1.77s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	2.992s

@@ -1,0 +1,10 @@
+APP6_MUTANT_CAUGHT reverse-order TestAPP6RowsSemantics
+APP6_MUTANT_CAUGHT equal-key-reorder TestAPP6RowsSemantics
+APP6_MUTANT_CAUGHT group-drops-earlier TestAPP6RowsSemantics
+APP6_MUTANT_CAUGHT group-key-order TestAPP6RowsSemantics
+APP6_MUTANT_CAUGHT wrong-aggregation TestAPP6RowsSemantics
+APP6_MUTANT_CAUGHT row-cap-omitted TestAPP6RowsBoundaries
+APP6_MUTANT_CAUGHT group-output-limit TestAPP6RowsBoundaries
+APP6_MUTANT_CAUGHT scan-poll-omitted TestAPP6RowsGovernance
+APP6_MUTANT_CAUGHT protected-preflight-omitted TestAPP6RowsGovernance
+APP6_MUTATION_PASS 9

@@ -1,0 +1,16 @@
+cli/main.go
+cli/runic_fraction_research.go
+compiler/canonical_bridge.go
+compiler/cov5_evaluator.go
+compiler/cov5_fraction_test.go
+compiler/cov5_legacy_test.go
+compiler/cov5_records.go
+compiler/cov5_source.go
+compiler/runic_fraction_research.go
+docs/RUNIC_FRACTION_RESEARCH.md
+docs/aic/schemas/check-request.schema.json
+docs/aic/schemas/check-response.schema.json
+docs/language-design/H60_DIAGNOSTIC_REGISTRY.json
+docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+internal/aic/aic.go
+internal/aic/capabilities.json

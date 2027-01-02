@@ -1,0 +1,90 @@
+LANGUAGE "SIC 1.0".
+GRAMMAR CANONICAL.
+SCROLL SeismicRankResearch.
+MODE CHANT.
+PROFILE CIVIL.
+
+WORK Begin
+    MUST YIELD CODEX:
+    BESTOW MANIFEST "{\"rows\":[],\"seen\":{}}" AS JSON TO YIELD CODEX
+CEASE WORK.
+
+WORK Accumulate
+    WITH SIGIL state AS CODEX, SIGIL row AS CODEX
+    MUST YIELD CODEX:
+    DISCERN COUNT row DOES NOT EQUAL 1:
+        RAISE OMEN "expected_one_event"
+    CEASE DISCERN
+    SIGIL names BE KEYS row
+    SIGIL eventKey BE EXTRACT 0 FROM names TO YIELD TEXT
+    DISCERN NOT (eventKey BEGINS WITH "eq:") OR LENGTH(eventKey) < 4 OR LENGTH(eventKey) > 64:
+        RAISE OMEN "invalid_event_key"
+    CEASE DISCERN
+    SIGIL event BE EXTRACT eventKey FROM row TO YIELD CODEX
+    DISCERN COUNT event DOES NOT EQUAL 2:
+        RAISE OMEN "unexpected_event_fields"
+    CEASE DISCERN
+    SIGIL magnitude BE EXTRACT "mag_milli" FROM event TO YIELD INTEGER
+    SIGIL depth BE EXTRACT "depth_m" FROM event TO YIELD INTEGER
+    DISCERN magnitude < 4500 OR magnitude > 10000 OR depth < 0 OR depth > 1000000:
+        RAISE OMEN "outside_catalog_profile"
+    CEASE DISCERN
+    SIGIL rows BE EXTRACT "rows" FROM state TO YIELD LITANY
+    DISCERN COUNT rows >= 200:
+        RAISE OMEN "catalog_capacity"
+    CEASE DISCERN
+    SIGIL seen BE EXTRACT "seen" FROM state TO YIELD CODEX
+    SIGIL nextSeen BE MERGE seen WITH (ENSHRINE (eventKey) WITH (TRUE))
+    DISCERN (COUNT nextSeen) DOES NOT EQUAL (COUNT seen) + 1:
+        RAISE OMEN "duplicate_event"
+    CEASE DISCERN
+    SIGIL band BE "4.5-5.0"
+    DISCERN magnitude >= 6000:
+        band BECOMES "6.0+"
+    OTHERWISE DISCERN magnitude >= 5000:
+        band BECOMES "5.0-6.0"
+    CEASE DISCERN
+    SIGIL enriched BE MERGE event WITH (ENSHRINE ("event") WITH (eventKey))
+    enriched BECOMES MERGE enriched WITH (ENSHRINE ("band") WITH (band))
+    SIGIL nextRows BE AUGMENT (rows) WITH (enriched)
+    BESTOW MERGE (ENSHRINE ("rows") WITH (nextRows)) WITH (ENSHRINE ("seen") WITH (nextSeen))
+CEASE WORK.
+
+WORK Conclude
+    WITH SIGIL state AS CODEX
+    MUST YIELD TEXT:
+    SIGIL rows BE EXTRACT "rows" FROM state TO YIELD LITANY
+    SIGIL seen BE EXTRACT "seen" FROM state TO YIELD CODEX
+    SIGIL countRows BE COUNT rows
+    DISCERN countRows <= 0 OR countRows DOES NOT EQUAL (COUNT seen):
+        RAISE OMEN "empty_or_inconsistent_catalog"
+    CEASE DISCERN
+    SIGIL groups BE GROUPROWS(rows, "band")
+    SIGIL names BE KEYS groups
+    SIGIL rank BE ORDERROWS(rows, "depth_m")
+    SIGIL shallowest BE MANIFEST "[]" AS JSON TO YIELD LITANY
+    SIGIL deepest BE MANIFEST "[]" AS JSON TO YIELD LITANY
+    SIGIL idx BE 0
+    REPEAT WHILE idx < 5 AND idx < countRows:
+        shallowest BECOMES AUGMENT (shallowest) WITH (EXTRACT idx FROM rank TO YIELD CODEX)
+        deepest BECOMES AUGMENT (deepest) WITH (EXTRACT (countRows - idx - 1) FROM rank TO YIELD CODEX)
+        idx BECOMES idx + 1
+    CEASE REPEAT
+    SIGIL summaries BE MANIFEST "{}" AS JSON TO YIELD CODEX
+    idx BECOMES 0
+    REPEAT WHILE idx < COUNT names:
+        SIGIL name BE EXTRACT idx FROM names TO YIELD TEXT
+        SIGIL members BE EXTRACT name FROM groups TO YIELD LITANY
+        SIGIL summary BE MERGE (ENSHRINE ("events") WITH (COUNT members)) WITH (ENSHRINE ("depth_sum_m") WITH (TOTALROWS(members, "depth_m")))
+        summaries BECOMES MERGE summaries WITH (ENSHRINE (name) WITH (summary))
+        idx BECOMES idx + 1
+    CEASE REPEAT
+    SIGIL result BE MERGE (ENSHRINE ("events") WITH (countRows)) WITH (ENSHRINE ("bands") WITH (summaries))
+    result BECOMES MERGE result WITH (ENSHRINE ("depth_sum_m") WITH (TOTALROWS(rows, "depth_m")))
+    result BECOMES MERGE result WITH (ENSHRINE ("shallowest") WITH (shallowest))
+    result BECOMES MERGE result WITH (ENSHRINE ("deepest") WITH (deepest))
+    BESTOW INSCRIBE result AS JSON
+CEASE WORK.
+
+WORK MAIN:
+CEASE WORK.

@@ -1,0 +1,14 @@
+    symbolic3_research_test.go:723: SYMBOLIC3_QUALIFICATION fixtures=64 roundtrips=320 full_fingerprints=10560 malformed_stale=5184 lossy_encode_refused=1216
+    symbolic3_research_test.go:1534: SYMBOLIC3_OFFSET_DIRECT_REFUSALS offsets 10
+    symbolic3_research_test.go:1534: SYMBOLIC3_OFFSET_DIRECT_REFUSALS offset-dictionary 12
+SYMBOLIC3_INDEPENDENT_WIRE_ORACLE_PASS 64 320 30390 ddee51f0f7ce9a9e743819d71b25cd41135984421155db11898a8803accabf85
+SYMBOLIC3_PRIOR_ALL_FIELDS_AND_THREE_WIRES_EXACT 64
+SYMBOLIC3_MAINTAINED_CLI_PASS
+H7 commit=614f54126fe32f0f36cdc6933395a2702ff63637 tree=0ba90bf28df4f0129e211b371dc56841a6611012
+H68_QUALIFICATION_PASS commit=614f54126fe32f0f36cdc6933395a2702ff63637 race=0
+H7_AUTOMATED_PASS revision=614f54126fe32f0f36cdc6933395a2702ff63637 race=0 review=pending
+    symbolic3_research_test.go:723: SYMBOLIC3_QUALIFICATION fixtures=64 roundtrips=320 full_fingerprints=10560 malformed_stale=5184 lossy_encode_refused=1216
+    symbolic3_research_test.go:1534: SYMBOLIC3_OFFSET_DIRECT_REFUSALS offsets 10
+    symbolic3_research_test.go:1534: SYMBOLIC3_OFFSET_DIRECT_REFUSALS offset-dictionary 12
+SYMBOLIC3_SOURCE_PRESERVATION_PASS
+SYMBOLIC3_REPRODUCTION_PASS

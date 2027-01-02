@@ -1,0 +1,51 @@
+package compiler
+import (
+ "encoding/json"
+ "os"
+ "testing"
+ "context"
+ "strings"
+ "github.com/RobertP-SyndicateLabs/SIC-lang/canonical"
+)
+func TestCOV5RecordWitness(t *testing.T) {
+ source,e:=os.ReadFile(os.Getenv("COV5_RECORD_SOURCE"));if e!=nil{t.Fatal(e)}
+ src:=string(source)
+ q,e:=cov5Produce(src,"record-specimen.sic","Parent");if e!=nil{t.Fatal(e)}
+ owned,e:=cov5Admit(src,"record-specimen.sic","Parent",q);if e!=nil{t.Fatal(e)}
+ payload,e:=json.Marshal(owned);if e!=nil{t.Fatal(e)}
+ payload=append(payload,'\n')
+ if e=os.WriteFile(os.Getenv("COV5_RECORD_OUTPUT"),payload,0600);e!=nil{t.Fatal(e)}
+ p,e:=PrepareRunicFractionResearch(src,"record-specimen.sic","Parent");if e!=nil{t.Fatal(e)}
+ value,e:=p.Invoke(context.Background(),[]string{"7/3","4/5"});if e!=nil{t.Fatal(e)}
+ // quotient=35/12; negative=-28/15; ratio=4/3; result=7/5.
+ // 7/5 + (7/3-4/5) = 44/15.
+ if value!="44/15"{t.Fatal(value)}
+ t.Log("COV5_ACTUAL_ADMITTED_RECORD_WITNESS",len(q.Works),len(payload))
+}
+
+func TestCOV5AuthorityRefusals(t *testing.T){
+    base:=`WORK Parent WITH SIGIL a AS FRACTION MUST YIELD FRACTION:
+SIGIL local BE a
+BESTOW local
+CEASE WORK.`
+    cases:=[]string{
+        strings.Replace(base,"SIGIL local BE","INVISIBLE SIGIL local BE",1),
+        strings.Replace(base,"SIGIL local BE","EPHEMERAL SIGIL local BE",1),
+        strings.Replace(base,"MUST YIELD FRACTION:",`SEALED BY "synthetic" MUST YIELD FRACTION:`,1),
+        `WORK Parent MUST YIELD FRACTION:
+SIGIL x BE FRACTION 1 OVER 2
+SUMMON WORK Child DRAWING UPON VISIBLE SIGILS TO YIELD SIGIL r
+BESTOW r
+CEASE WORK.
+WORK Child DRAWING UPON VISIBLE SIGILS MUST KNOW SIGIL x AS FRACTION TO ALTER MUST YIELD FRACTION:
+x BECOMES x + (FRACTION 1 OVER 2)
+BESTOW x
+CEASE WORK.`,
+    }
+    for i,body:=range cases {
+        src:=cov2Source(body)
+        if _,e:=canonical.Check(src,cov2File);e!=nil {t.Fatal("fixture",i,e)}
+        if _,e:=PrepareRunicFractionResearch(src,cov2File,"Parent");e==nil{t.Fatal("admitted excluded authority",i)}
+    }
+    t.Log("COV5_AUTHORITY_REFUSALS_PASS",len(cases),"protected, temporary, sealed, caller alteration")
+}

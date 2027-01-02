@@ -1,0 +1,92 @@
+CORPUS source 49196 file 1600 source+file+WorkName 51244
+SIZE_TOTAL packed records 6078 wire 81300 code 8219 metadata 73081 decoded_owned_estimate 504184 full_source_bound_bytes 132096
+SIZE_TOTAL delta records 6078 wire 57554 code 8219 metadata 49335 decoded_owned_estimate 504184 full_source_bound_bytes 108350
+SIZE_TOTAL dictionary records 6078 wire 46110 code 8219 metadata 37891 decoded_owned_estimate 504184 full_source_bound_bytes 96906
+SIZE_TOTAL offsets records 6078 wire 38874 code 8219 metadata 30655 decoded_owned_estimate 504184 full_source_bound_bytes 89670
+SIZE_TOTAL offset-dictionary records 6078 wire 33949 code 8219 metadata 25730 decoded_owned_estimate 504184 full_source_bound_bytes 84745
+SESSION measurement1.log rows 600
+PHASE decode source n 25 ns 53743.3 allocated_B 21040 allocs 56 paired_source_ratio 1.0 paired_packed_ratio 0.253 paired_dictionary_ratio 0.129
+PHASE decode packed n 25 ns 24809.6 allocated_B 4632 allocs 5 paired_source_ratio 3.95 paired_packed_ratio 1.0 paired_dictionary_ratio 0.884
+PHASE decode delta n 25 ns 6848.2 allocated_B 3104 allocs 7 paired_source_ratio 5.73 paired_packed_ratio 1.125 paired_dictionary_ratio 1.019
+PHASE decode dictionary n 25 ns 9344.9 allocated_B 5656 allocs 14 paired_source_ratio 7.774 paired_packed_ratio 1.131 paired_dictionary_ratio 1.0
+PHASE decode offsets n 25 ns 16207.1 allocated_B 8136 allocs 15 paired_source_ratio 4.264 paired_packed_ratio 0.832 paired_dictionary_ratio 0.518
+PHASE decode offset-dictionary n 25 ns 20066.5 allocated_B 9040 allocs 21 paired_source_ratio 2.996 paired_packed_ratio 0.699 paired_dictionary_ratio 0.477
+PHASE admit source n 25 ns 335605.0 allocated_B 103043 allocs 298 paired_source_ratio 1.0 paired_packed_ratio 0.688 paired_dictionary_ratio 0.61
+PHASE admit packed n 25 ns 225642.4 allocated_B 70424 allocs 218 paired_source_ratio 1.453 paired_packed_ratio 1.0 paired_dictionary_ratio 0.951
+PHASE admit delta n 25 ns 175545.5 allocated_B 62166 allocs 218 paired_source_ratio 1.602 paired_packed_ratio 1.132 paired_dictionary_ratio 1.09
+PHASE admit dictionary n 25 ns 210914.4 allocated_B 62505 allocs 226 paired_source_ratio 1.64 paired_packed_ratio 1.052 paired_dictionary_ratio 1.0
+PHASE admit offsets n 25 ns 240068.5 allocated_B 64249 allocs 227 paired_source_ratio 1.31 paired_packed_ratio 0.875 paired_dictionary_ratio 0.858
+PHASE admit offset-dictionary n 25 ns 242613.0 allocated_B 64313 allocs 233 paired_source_ratio 1.151 paired_packed_ratio 0.864 paired_dictionary_ratio 0.82
+PHASE fresh source n 25 ns 301616.6 allocated_B 107684 allocs 314 paired_source_ratio 1.0 paired_packed_ratio 0.806 paired_dictionary_ratio 0.604
+PHASE fresh packed n 25 ns 326663.3 allocated_B 75065 allocs 234 paired_source_ratio 1.24 paired_packed_ratio 1.0 paired_dictionary_ratio 0.888
+PHASE fresh delta n 25 ns 173637.2 allocated_B 66801 allocs 227 paired_source_ratio 1.859 paired_packed_ratio 1.288 paired_dictionary_ratio 1.088
+PHASE fresh dictionary n 25 ns 224531.0 allocated_B 67137 allocs 235 paired_source_ratio 1.655 paired_packed_ratio 1.127 paired_dictionary_ratio 1.0
+PHASE fresh offsets n 25 ns 253132.1 allocated_B 68881 allocs 236 paired_source_ratio 1.348 paired_packed_ratio 1.085 paired_dictionary_ratio 1.041
+PHASE fresh offset-dictionary n 25 ns 263149.0 allocated_B 68945 allocs 242 paired_source_ratio 1.018 paired_packed_ratio 0.745 paired_dictionary_ratio 0.71
+PHASE prepared source n 25 ns 10601.0 allocated_B 899 allocs 10 paired_source_ratio 1.0 paired_packed_ratio 0.997 paired_dictionary_ratio 0.897
+PHASE prepared packed n 25 ns 10811.6 allocated_B 899 allocs 10 paired_source_ratio 1.003 paired_packed_ratio 1.0 paired_dictionary_ratio 0.984
+PHASE prepared delta n 25 ns 13909.3 allocated_B 899 allocs 10 paired_source_ratio 0.993 paired_packed_ratio 0.972 paired_dictionary_ratio 0.993
+PHASE prepared dictionary n 25 ns 12768.4 allocated_B 899 allocs 10 paired_source_ratio 1.115 paired_packed_ratio 1.017 paired_dictionary_ratio 1.0
+PHASE prepared offsets n 25 ns 9926.1 allocated_B 899 allocs 10 paired_source_ratio 1.287 paired_packed_ratio 1.182 paired_dictionary_ratio 1.098
+PHASE prepared offset-dictionary n 25 ns 10741.6 allocated_B 899 allocs 10 paired_source_ratio 1.037 paired_packed_ratio 0.987 paired_dictionary_ratio 0.966
+SESSION measurement2.log rows 600
+PHASE decode source n 25 ns 39628.0 allocated_B 21040 allocs 56 paired_source_ratio 1.0 paired_packed_ratio 0.231 paired_dictionary_ratio 0.185
+PHASE decode packed n 25 ns 10805.9 allocated_B 4632 allocs 5 paired_source_ratio 4.333 paired_packed_ratio 1.0 paired_dictionary_ratio 1.036
+PHASE decode delta n 25 ns 6917.7 allocated_B 3104 allocs 7 paired_source_ratio 5.003 paired_packed_ratio 1.122 paired_dictionary_ratio 0.936
+PHASE decode dictionary n 25 ns 5618.3 allocated_B 5656 allocs 14 paired_source_ratio 5.408 paired_packed_ratio 0.965 paired_dictionary_ratio 1.0
+PHASE decode offsets n 25 ns 11523.2 allocated_B 8136 allocs 15 paired_source_ratio 3.222 paired_packed_ratio 0.743 paired_dictionary_ratio 0.469
+PHASE decode offset-dictionary n 25 ns 11871.7 allocated_B 9040 allocs 21 paired_source_ratio 3.112 paired_packed_ratio 0.533 paired_dictionary_ratio 0.434
+PHASE admit source n 25 ns 182267.0 allocated_B 103043 allocs 298 paired_source_ratio 1.0 paired_packed_ratio 0.736 paired_dictionary_ratio 0.723
+PHASE admit packed n 25 ns 152473.1 allocated_B 70433 allocs 218 paired_source_ratio 1.359 paired_packed_ratio 1.0 paired_dictionary_ratio 1.01
+PHASE admit delta n 25 ns 130144.9 allocated_B 62166 allocs 218 paired_source_ratio 1.463 paired_packed_ratio 1.046 paired_dictionary_ratio 0.969
+PHASE admit dictionary n 25 ns 136395.6 allocated_B 62502 allocs 226 paired_source_ratio 1.383 paired_packed_ratio 0.99 paired_dictionary_ratio 1.0
+PHASE admit offsets n 25 ns 100036.8 allocated_B 64246 allocs 227 paired_source_ratio 1.677 paired_packed_ratio 1.006 paired_dictionary_ratio 1.008
+PHASE admit offset-dictionary n 25 ns 112105.0 allocated_B 64313 allocs 233 paired_source_ratio 1.626 paired_packed_ratio 1.033 paired_dictionary_ratio 0.974
+PHASE fresh source n 25 ns 214539.5 allocated_B 107675 allocs 314 paired_source_ratio 1.0 paired_packed_ratio 0.784 paired_dictionary_ratio 0.708
+PHASE fresh packed n 25 ns 147950.4 allocated_B 75056 allocs 234 paired_source_ratio 1.276 paired_packed_ratio 1.0 paired_dictionary_ratio 0.951
+PHASE fresh delta n 25 ns 138106.1 allocated_B 66801 allocs 227 paired_source_ratio 1.402 paired_packed_ratio 1.048 paired_dictionary_ratio 0.989
+PHASE fresh dictionary n 25 ns 134149.1 allocated_B 67137 allocs 235 paired_source_ratio 1.412 paired_packed_ratio 1.052 paired_dictionary_ratio 1.0
+PHASE fresh offsets n 25 ns 172529.8 allocated_B 68881 allocs 236 paired_source_ratio 1.266 paired_packed_ratio 0.989 paired_dictionary_ratio 0.873
+PHASE fresh offset-dictionary n 25 ns 154796.6 allocated_B 68937 allocs 242 paired_source_ratio 1.189 paired_packed_ratio 0.896 paired_dictionary_ratio 0.867
+PHASE prepared source n 25 ns 9601.7 allocated_B 899 allocs 10 paired_source_ratio 1.0 paired_packed_ratio 0.959 paired_dictionary_ratio 0.998
+PHASE prepared packed n 25 ns 9447.8 allocated_B 899 allocs 10 paired_source_ratio 1.043 paired_packed_ratio 1.0 paired_dictionary_ratio 1.082
+PHASE prepared delta n 25 ns 10211.4 allocated_B 899 allocs 10 paired_source_ratio 0.88 paired_packed_ratio 0.959 paired_dictionary_ratio 1.009
+PHASE prepared dictionary n 25 ns 9320.1 allocated_B 899 allocs 10 paired_source_ratio 1.002 paired_packed_ratio 0.924 paired_dictionary_ratio 1.0
+PHASE prepared offsets n 25 ns 9557.1 allocated_B 899 allocs 10 paired_source_ratio 0.894 paired_packed_ratio 0.9 paired_dictionary_ratio 0.909
+PHASE prepared offset-dictionary n 25 ns 9464.7 allocated_B 899 allocs 10 paired_source_ratio 0.926 paired_packed_ratio 0.96 paired_dictionary_ratio 1.016
+SESSION production1.log rows 275
+PHASE encode packed n 25 ns 8358.0 allocated_B 6840 allocs 11 paired_source_ratio - paired_packed_ratio 1.0 paired_dictionary_ratio 1.376
+PHASE encode delta n 25 ns 8172.7 allocated_B 6699 allocs 19 paired_source_ratio - paired_packed_ratio 0.954 paired_dictionary_ratio 1.09
+PHASE encode dictionary n 25 ns 9921.3 allocated_B 6699 allocs 21 paired_source_ratio - paired_packed_ratio 0.727 paired_dictionary_ratio 1.0
+PHASE encode offsets n 25 ns 23962.2 allocated_B 9496 allocs 23 paired_source_ratio - paired_packed_ratio 0.284 paired_dictionary_ratio 0.396
+PHASE encode offset-dictionary n 25 ns 22044.4 allocated_B 9568 allocs 25 paired_source_ratio - paired_packed_ratio 0.305 paired_dictionary_ratio 0.351
+PHASE full-roundtrip source n 25 ns 249050.8 allocated_B 107676 allocs 314 paired_source_ratio 1.0 paired_packed_ratio 1.744 paired_dictionary_ratio 1.861
+PHASE full-roundtrip packed n 25 ns 452051.7 allocated_B 188297 allocs 555 paired_source_ratio 0.573 paired_packed_ratio 1.0 paired_dictionary_ratio 1.052
+PHASE full-roundtrip delta n 25 ns 581023.2 allocated_B 176492 allocs 530 paired_source_ratio 0.517 paired_packed_ratio 0.896 paired_dictionary_ratio 0.884
+PHASE full-roundtrip dictionary n 25 ns 463375.8 allocated_B 176833 allocs 540 paired_source_ratio 0.537 paired_packed_ratio 0.95 paired_dictionary_ratio 1.0
+PHASE full-roundtrip offsets n 25 ns 440405.2 allocated_B 180497 allocs 546 paired_source_ratio 0.56 paired_packed_ratio 0.968 paired_dictionary_ratio 1.034
+PHASE full-roundtrip offset-dictionary n 25 ns 446498.9 allocated_B 180498 allocs 554 paired_source_ratio 0.51 paired_packed_ratio 0.834 paired_dictionary_ratio 0.818
+SESSION production2.log rows 275
+PHASE encode packed n 25 ns 6509.2 allocated_B 6840 allocs 11 paired_source_ratio - paired_packed_ratio 1.0 paired_dictionary_ratio 1.27
+PHASE encode delta n 25 ns 6453.9 allocated_B 6699 allocs 19 paired_source_ratio - paired_packed_ratio 1.084 paired_dictionary_ratio 1.107
+PHASE encode dictionary n 25 ns 8454.2 allocated_B 6699 allocs 21 paired_source_ratio - paired_packed_ratio 0.787 paired_dictionary_ratio 1.0
+PHASE encode offsets n 25 ns 20906.7 allocated_B 9496 allocs 23 paired_source_ratio - paired_packed_ratio 0.282 paired_dictionary_ratio 0.4
+PHASE encode offset-dictionary n 25 ns 21865.5 allocated_B 9568 allocs 25 paired_source_ratio - paired_packed_ratio 0.283 paired_dictionary_ratio 0.352
+PHASE full-roundtrip source n 25 ns 214295.5 allocated_B 107676 allocs 314 paired_source_ratio 1.0 paired_packed_ratio 1.654 paired_dictionary_ratio 1.791
+PHASE full-roundtrip packed n 25 ns 323992.1 allocated_B 188300 allocs 555 paired_source_ratio 0.604 paired_packed_ratio 1.0 paired_dictionary_ratio 1.033
+PHASE full-roundtrip delta n 25 ns 295885.6 allocated_B 176498 allocs 530 paired_source_ratio 0.607 paired_packed_ratio 1.036 paired_dictionary_ratio 0.988
+PHASE full-roundtrip dictionary n 25 ns 274245.6 allocated_B 176834 allocs 540 paired_source_ratio 0.558 paired_packed_ratio 0.968 paired_dictionary_ratio 1.0
+PHASE full-roundtrip offsets n 25 ns 393781.7 allocated_B 180497 allocs 546 paired_source_ratio 0.577 paired_packed_ratio 0.942 paired_dictionary_ratio 0.967
+PHASE full-roundtrip offset-dictionary n 25 ns 301677.2 allocated_B 180502 allocs 554 paired_source_ratio 0.497 paired_packed_ratio 0.933 paired_dictionary_ratio 0.918
+HEAP decode source median_retained_B 8926 observations [8945, 8925, 8926]
+HEAP decode packed median_retained_B 10389 observations [10389, 10389, 10389]
+HEAP decode delta median_retained_B 10397 observations [10397, 10397, 10397]
+HEAP decode dictionary median_retained_B 10397 observations [10397, 10397, 10397]
+HEAP decode offsets median_retained_B 10397 observations [10397, 10397, 10397]
+HEAP decode offset-dictionary median_retained_B 10397 observations [10397, 10397, 10397]
+HEAP admit source median_retained_B 19351 observations [19351, 19351, 19351]
+HEAP admit packed median_retained_B 19355 observations [19355, 19357, 19354]
+HEAP admit delta median_retained_B 19366 observations [19366, 19366, 19367]
+HEAP admit dictionary median_retained_B 19366 observations [19366, 19366, 19366]
+HEAP admit offsets median_retained_B 19367 observations [19367, 19367, 19368]
+HEAP admit offset-dictionary median_retained_B 19366 observations [19366, 19366, 19366]

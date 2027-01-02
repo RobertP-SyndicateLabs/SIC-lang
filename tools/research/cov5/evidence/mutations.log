@@ -1,0 +1,10 @@
+COV5_MUTANT_CAUGHT constructor-reversed WideAndFailures
+COV5_MUTANT_CAUGHT exact-lifetime-omitted WideAndFailures
+COV5_MUTANT_CAUGHT negate-identity WideAndFailures
+COV5_MUTANT_CAUGHT subtract-as-add Arithmetic
+COV5_MUTANT_CAUGHT division-as-multiply Arithmetic
+COV5_MUTANT_CAUGHT comparison-equality-inverted Arithmetic
+COV5_MUTANT_CAUGHT comparison-lifetime-omitted Arithmetic
+COV5_MUTANT_CAUGHT mixed-fraction-equality-flow MalformedFractionRecords
+COV5_MUTANT_CAUGHT producer-wrong-fraction-add Arithmetic
+COV5_COMPILED_MUTANTS_PASS 9

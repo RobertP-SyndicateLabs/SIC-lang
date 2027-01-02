@@ -1,0 +1,37 @@
+=== RUN   TestInterop3
+    interop3_test.go:131: INTEROP3_WITNESS 0 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 1 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 2 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 3 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 4 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 5 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 6 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 7 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 8 works=4 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 9 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 10 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 11 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 12 works=3 root=2
+    interop3_test.go:131: INTEROP3_WITNESS 13 works=4 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 14 works=5 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 15 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 16 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 17 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 18 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 19 works=5 root=4
+    interop3_test.go:131: INTEROP3_WITNESS 20 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 21 works=2 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 22 works=3 root=1
+    interop3_test.go:131: INTEROP3_WITNESS 23 works=4 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 24 works=5 root=2
+    interop3_test.go:131: INTEROP3_WITNESS 25 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 26 works=2 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 27 works=3 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 28 works=4 root=3
+    interop3_test.go:131: INTEROP3_WITNESS 29 works=5 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 30 works=1 root=0
+    interop3_test.go:131: INTEROP3_WITNESS 31 works=2 root=0
+    interop3_test.go:139: INTEROP3_ACTUAL specimens=32 works=93 records=7856 outcomes=189770 maintained_span_refusals=7856
+--- PASS: TestInterop3
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler

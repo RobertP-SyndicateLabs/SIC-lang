@@ -1,0 +1,15 @@
+ canonical/expression.go                            |  16 ++
+ canonical/grammar.ebnf                             |   6 +-
+ canonical/text_operations.go                       |   2 +-
+ canonical/validate.go                              |  11 +
+ compiler/native_data.go                            |   2 +
+ compiler/native_rows.go                            | 139 +++++++++
+ compiler/native_rows_test.go                       | 311 +++++++++++++++++++++
+ docs/APP6_ROW_RESEARCH.md                          |  13 +
+ docs/aic/schemas/check-request.schema.json         |   6 +-
+ docs/aic/schemas/check-response.schema.json        |  30 +-
+ docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json |   6 +-
+ examples/seismic_rank_research.sic                 |  90 ++++++
+ internal/aic/aic.go                                |   4 +-
+ internal/aic/capabilities.json                     |  28 +-
+ 14 files changed, 627 insertions(+), 37 deletions(-)

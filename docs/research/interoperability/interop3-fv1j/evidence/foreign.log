@@ -1,0 +1,38 @@
+INTEROP3_ARTIFACT_PASS 0 rows 950 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 1 rows 635 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 2 rows 1422 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 3 rows 1948 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 4 rows 4028 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 5 rows 662 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 6 rows 700 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 7 rows 1184 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 8 rows 35076 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 9 rows 2244 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 10 rows 320 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 11 rows 660 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 12 rows 1492 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 13 rows 1578 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 14 rows 4082 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 15 rows 330 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 16 rows 11560 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 17 rows 1272 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 18 rows 2430 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 19 rows 2670 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 20 rows 268 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 21 rows 635 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 22 rows 1304 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 23 rows 1890 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 24 rows 101940 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 25 rows 662 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 26 rows 650 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 27 rows 1242 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 28 rows 2354 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 29 rows 2560 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 30 rows 320 traces_per_target 12
+INTEROP3_ARTIFACT_PASS 31 rows 702 traces_per_target 12
+INTEROP3_OUTCOMES [('INTEGER division by zero', 32), ('INTEGER resource ceiling exceeded', 25), ('context canceled', 96971), ('execution step limit exceeded', 91963), ('success', 779)] TOTAL 189770
+INTEROP3_FOREIGN {'py': 189770, 'go': 189770} TRACE {'py': 384, 'go': 384} TRACE_EVENTS {'py': 62654, 'go': 62654} MALFORMED {'py': 544, 'go': 544}
+INTEROP3_CERTIFICATE_NEGATIVES 13863 RAW_NEGATIVES 224
+INTEROP3_MUTANTS [{"differences": 479, "id": 0, "lang": "py", "name": "budget_before_cancel"}, {"differences": 33, "id": 0, "lang": "py", "name": "omit_host_capture_poll"}, {"differences": 479, "id": 0, "lang": "go", "name": "budget_before_cancel"}, {"differences": 33, "id": 0, "lang": "go", "name": "omit_host_capture_poll"}, {"differences": 169, "id": 1, "lang": "py", "name": "reverse_short_circuit"}, {"differences": 169, "id": 1, "lang": "go", "name": "reverse_short_circuit"}, {"differences": 8, "id": 2, "lang": "py", "name": "wrong_arithmetic"}, {"differences": 8, "id": 2, "lang": "go", "name": "wrong_arithmetic"}, {"differences": 1672, "id": 3, "lang": "py", "name": "omit_expression_poll"}, {"differences": 1672, "id": 3, "lang": "go", "name": "omit_expression_poll"}]
+INTEROP3_TARGET_HASH 4a0b98da549f967d561f08e0138e2705004acd3f43d0715e3a769a6ed6c2e061
+INTEROP3_QUALIFICATION_PASS

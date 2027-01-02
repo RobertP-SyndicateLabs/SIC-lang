@@ -1,0 +1,20 @@
+=== RUN   TestSymbolic3Qualification
+    symbolic3_research_test.go:723: SYMBOLIC3_QUALIFICATION fixtures=64 roundtrips=320 full_fingerprints=10560 malformed_stale=5184 lossy_encode_refused=1216
+--- PASS: TestSymbolic3Qualification (9.67s)
+=== RUN   TestSymbolic3TargetedRefusals
+    symbolic3_research_test.go:961: SYMBOLIC3_TARGETED_REFUSED packed 3
+    symbolic3_research_test.go:961: SYMBOLIC3_TARGETED_REFUSED delta 3
+    symbolic3_research_test.go:961: SYMBOLIC3_TARGETED_REFUSED dictionary 3
+    symbolic3_research_test.go:961: SYMBOLIC3_TARGETED_REFUSED offsets 3
+    symbolic3_research_test.go:961: SYMBOLIC3_TARGETED_REFUSED offset-dictionary 3
+--- PASS: TestSymbolic3TargetedRefusals (0.00s)
+=== RUN   TestSymbolic3CanonicalMetadataRefusals
+    symbolic3_research_test.go:1146: SYMBOLIC3_METADATA_REFUSALS delta 6
+    symbolic3_research_test.go:1146: SYMBOLIC3_METADATA_REFUSALS dictionary 7
+--- PASS: TestSymbolic3CanonicalMetadataRefusals (0.00s)
+=== RUN   TestSymbolic3OffsetMetadata
+    symbolic3_research_test.go:1534: SYMBOLIC3_OFFSET_DIRECT_REFUSALS offsets 10
+    symbolic3_research_test.go:1534: SYMBOLIC3_OFFSET_DIRECT_REFUSALS offset-dictionary 12
+--- PASS: TestSymbolic3OffsetMetadata (0.01s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	10.723s

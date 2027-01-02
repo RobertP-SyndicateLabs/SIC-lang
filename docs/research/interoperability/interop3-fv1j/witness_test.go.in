@@ -1,0 +1,140 @@
+package compiler
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+)
+
+type interop3Spec struct {
+	ID     int        `json:"id"`
+	Source string     `json:"source"`
+	Inputs [][]string `json:"inputs"`
+	Grid   []int      `json:"grid"`
+}
+
+func TestInterop3(t *testing.T) {
+	path := os.Getenv("INTEROP3_SPECS")
+	if path == "" {
+		t.Skip("research overlay")
+	}
+	f, e := os.Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	bf, e := os.Create(os.Getenv("INTEROP3_BUNDLES"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer bf.Close()
+	rf, e := os.Create(os.Getenv("INTEROP3_ROWS"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer rf.Close()
+	be, re := json.NewEncoder(bf), json.NewEncoder(rf)
+	scan := bufio.NewScanner(f)
+	scan.Buffer(make([]byte, 65536), 1<<20)
+	specimens, records, compares, worksCount, controls := 0, 0, 0, 0, 0
+	for scan.Scan() {
+		var s interop3Spec
+		if e := json.Unmarshal(scan.Bytes(), &s); e != nil {
+			t.Fatal(e)
+		}
+		if s.ID != specimens {
+			t.Fatal("order")
+		}
+		specimens++
+		_, works := cov2Checked(t, s.Source)
+		b, e := cov4Produce(s.Source, cov2File, "Parent")
+		if e != nil {
+			t.Fatalf("produce %d: %v", s.ID, e)
+		}
+		b, e = cov4Admit(s.Source, cov2File, "Parent", b)
+		if e != nil {
+			t.Fatal(e)
+		}
+		p, e := PrepareRunicTypedResearch(s.Source, cov2File, "Parent")
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, w := range b.Works {
+			if !reflect.DeepEqual(w, p.plan.streams[p.plan.targets[w.ID]]) {
+				t.Fatal("owned plan mismatch")
+			}
+			records += len(w.Code)
+			worksCount++
+		}
+		if e := be.Encode(map[string]any{"id": s.ID, "source": s.Source, "bundle": b}); e != nil {
+			t.Fatal(e)
+		}
+		for wi, w := range b.Works {
+			for j := range w.Code {
+				q := cov4Own(b)
+				q.Works[wi].Code[j].Span ^= 1
+				if _, e := cov4Admit(s.Source, cov2File, "Parent", q); e == nil {
+					t.Fatal("span mutation accepted")
+				}
+				controls++
+			}
+		}
+		for i, args := range s.Inputs {
+			full := cov4OutcomeRun(t, works["Parent"], works, nil, args, 10000, 0)
+			got := cov4OutcomeRun(t, p.plan.root, nil, p.plan, args, 10000, 0)
+			cov2Require(t, got, full)
+			v, e := p.Invoke(t.Context(), args)
+			if full.returned {
+				if e != nil || v != full.value {
+					t.Fatal("public v4", v, e)
+				}
+			} else if e == nil || v != "" {
+				t.Fatal("public refusal", v, e)
+			}
+			cs := [][2]int{{10000, 0}}
+			grid := false
+			for _, idx := range s.Grid {
+				if i == idx {
+					grid = true
+				}
+			}
+			if grid {
+				for b := 0; b <= full.steps+1; b++ {
+					for at := 0; at <= full.polls+1; at++ {
+						cs = append(cs, [2]int{b, at})
+					}
+				}
+			} else if i < 6 {
+				for b := 0; b <= full.steps+1; b++ {
+					cs = append(cs, [2]int{b, 0})
+				}
+				for at := 1; at <= full.polls+1; at++ {
+					cs = append(cs, [2]int{10000, at})
+				}
+			}
+			for _, q := range cs {
+				want := cov4OutcomeRun(t, works["Parent"], works, nil, args, q[0], q[1])
+				got := cov4OutcomeRun(t, p.plan.root, nil, p.plan, args, q[0], q[1])
+				cov2Require(t, got, want)
+				row := cov2Row(fmt.Sprintf("%d/%d", s.ID, i), q[0], q[1], got, want)
+				row["id"] = s.ID
+				row["input_index"] = i
+				if e := re.Encode(row); e != nil {
+					t.Fatal(e)
+				}
+				compares++
+			}
+		}
+		t.Logf("INTEROP3_WITNESS %d works=%d root=%d", s.ID, len(b.Works), b.Root)
+	}
+	if e := scan.Err(); e != nil {
+		t.Fatal(e)
+	}
+	if specimens == 0 {
+		t.Fatal("no specimens")
+	}
+	t.Logf("INTEROP3_ACTUAL specimens=%d works=%d records=%d outcomes=%d maintained_span_refusals=%d", specimens, worksCount, records, compares, controls)
+}

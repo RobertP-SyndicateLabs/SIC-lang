@@ -1,0 +1,14 @@
+M	canonical/expression.go
+M	canonical/grammar.ebnf
+M	canonical/text_operations.go
+M	canonical/validate.go
+M	compiler/native_data.go
+A	compiler/native_rows.go
+A	compiler/native_rows_test.go
+A	docs/APP6_ROW_RESEARCH.md
+M	docs/aic/schemas/check-request.schema.json
+M	docs/aic/schemas/check-response.schema.json
+M	docs/language-design/H61_DIAGNOSTIC_SEMANTICS.json
+A	examples/seismic_rank_research.sic
+M	internal/aic/aic.go
+M	internal/aic/capabilities.json

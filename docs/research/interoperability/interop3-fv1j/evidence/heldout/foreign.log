@@ -1,0 +1,10 @@
+INTEROP3_ARTIFACT_PASS 0 rows 43 traces_per_target 5
+INTEROP3_ARTIFACT_PASS 1 rows 192 traces_per_target 7
+INTEROP3_ARTIFACT_PASS 2 rows 226 traces_per_target 8
+INTEROP3_ARTIFACT_PASS 3 rows 544 traces_per_target 8
+INTEROP3_OUTCOMES [('INTEGER division by zero', 4), ('context canceled', 603), ('execution step limit exceeded', 354), ('success', 44)] TOTAL 1005
+INTEROP3_FOREIGN {'py': 1005, 'go': 1005} TRACE {'py': 28, 'go': 28} TRACE_EVENTS {'py': 1009, 'go': 1009} MALFORMED {'py': 24, 'go': 24}
+INTEROP3_CERTIFICATE_NEGATIVES 1284 RAW_NEGATIVES 28
+INTEROP3_MUTANTS []
+INTEROP3_TARGET_HASH e4504f34babddf038b17d4b044b9036a083cfc9d675d1628561d79f43ae83c25
+INTEROP3_QUALIFICATION_PASS

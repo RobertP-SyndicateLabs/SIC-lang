@@ -1,0 +1,9 @@
+=== RUN   TestCOV5RecordWitness
+    cov5_record_witness_test.go:23: COV5_ACTUAL_ADMITTED_RECORD_WITNESS 2 28718
+--- PASS: TestCOV5RecordWitness (0.00s)
+=== RUN   TestCOV5AuthorityRefusals
+    cov5_record_witness_test.go:50: COV5_AUTHORITY_REFUSALS_PASS 4 protected, temporary, sealed, caller alteration
+--- PASS: TestCOV5AuthorityRefusals (0.00s)
+PASS
+ok  	github.com/RobertP-SyndicateLabs/SIC-lang/compiler	0.008s
+COV5_PRIVATE_RECORD_WITNESS_PASS 2 199 28718 739b2eadf9afb012c5f27893e9a9393e18f5414cef4414b29c5c25518dce3c11 all 13 fraction opcodes
