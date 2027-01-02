@@ -1,4 +1,4 @@
-# FRESH.7 observation renewal preview (candidate)
+# FRESH.8 observation renewal preview (isolated candidate)
 
 This isolated candidate adds a contextual invocation suffix to Canonical SIC:
 
@@ -40,10 +40,17 @@ or other effect is admitted in this profile.
 
 Target WORKs begin with ordinary memory observation and take only
 ordinary INTEGER parameters; they return nothing and contain only
-proved-total INTEGER establishments, total SAY displays and balanced
-two-way INTEGER decisions. Their branches must have equal action count
-and per-action logical charges. This blocks budget-derived differences
-in subsequent successful continuation. No blanket discharge of caller
+proved-total INTEGER establishments, total SAY displays and ordinary
+INTEGER decisions. Two-way decisions still require equal per-action
+logical charges and count. A one-sided DISCERN needs no OTHERWISE;
+its true branch emits historical SAY records, and its false branch
+emits none. Every branch instruction must remain a proven-total SAY.
+Both choices execute the same private display calculations and final
+freshness/cancellation checks, consuming identical logical steps and
+historical slots. The false choice does not publish placeholder text.
+This preserves budget and capacity independence of continuation.
+A silent decision can therefore refuse if freshness expires or a
+logical limit is reached, exactly as its visible counterpart can. No blanket discharge of caller
 control, failure consequences, or expired bindings occurs. Arbitrary
 addition/overflow and variable divisors are not assumed total. Internal
 totality remains conservatively restricted to atomic INTEGER values,
@@ -55,7 +62,8 @@ The original host lifetime and canonical cumulative one-million logical
 step cap govern every generation. A distinct scope is derived directly
 from that lifetime for each explicit renewal; no chain of old contexts
 or frames accumulates. The historical simulation report is limited to
-1,024 actions, independently of their payload, and each rendered text
+1,024 logical historical slots, irrespective of whether a one-sided
+decision actually displays each record and independently of their payload, and each rendered text
 has a fixed worst-case bound (4,096 literal bytes plus largest supported
 signed INTEGER rendering). This bounds report memory separately from
 logical renewal count; it is not the former 64-renewal limit. The

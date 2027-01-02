@@ -17,6 +17,10 @@ func canonicalFractionDependency(expression *canonical.Expression, frame *canoni
 	switch expression.Kind {
 	case canonical.FractionExpression, canonical.ExactIntegerExpression:
 		return true
+	case canonical.NativeDataExpression:
+		if expression.Operator == "DECIMAL" {
+			return true
+		}
 	case canonical.ReferenceExpression:
 		_, entry, ok := frame.resolve(expression.Value)
 		return ok && entry.canonical != nil && entry.canonical.kind == valueFraction

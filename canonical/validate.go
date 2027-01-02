@@ -570,11 +570,9 @@ func (v *semanticValidator) instruction(
 		return true
 
 	case Communication, DiagnosticObservation:
-		v.expression(
-			instruction.Expression,
-			scope,
-			0,
-		)
+		if v.expression(instruction.Expression, scope, 0) == "BYTES" {
+			v.fail(InvalidSemanticNode, instruction.Span, "BYTES output requires explicit INSCRIBE ... AS HEX")
+		}
 
 	case Failure:
 		actual := v.expression(
@@ -847,6 +845,23 @@ func (v *semanticValidator) validateExpression(
 		v.requireType(v.expression(e.Right, scope, depth+1), "INTEGER", e.Right.Span)
 		return "FRACTION"
 
+	case ByteOperationExpression:
+		spec, ok := ByteOperationSpec(e.Operator)
+		if !ok {
+			v.fail(InvalidSemanticNode, e.Span, "unsupported BYTES operation")
+		}
+		first := e.Right
+		if spec.Second != "" {
+			first = e.Left
+		}
+		v.requireType(v.expression(first, scope, depth+1), spec.First, first.Span)
+		if spec.Second != "" {
+			v.requireType(v.expression(e.Right, scope, depth+1), spec.Second, e.Right.Span)
+		} else if e.Left != nil {
+			v.fail(InvalidSemanticNode, e.Span, "unexpected BYTES operand")
+		}
+		return spec.Result
+
 	case JSONInscriptionExpression:
 		actual := v.expression(e.Right, scope, depth+1)
 		switch actual {
@@ -854,6 +869,38 @@ func (v *semanticValidator) validateExpression(
 			return "TEXT"
 		default:
 			v.fail(InvalidSemanticNode, e.Span, "unsupported inscription domain")
+		}
+
+	case NativeDataExpression:
+		arity := NativeDataArity(e.Operator)
+		if arity == 0 || (arity == 1 && e.Left != nil) || (arity == 2 && e.Left == nil) {
+			v.fail(InvalidSemanticNode, e.Span, "invalid native data operation")
+		}
+		var left string
+		if arity == 2 {
+			left = v.expression(e.Left, scope, depth+1)
+		}
+		right := v.expression(e.Right, scope, depth+1)
+		switch e.Operator {
+		case "DECIMAL":
+			v.requireType(right, "TEXT", e.Right.Span)
+			return "FRACTION"
+		case "SPLIT":
+			v.requireType(left, "TEXT", e.Left.Span)
+			v.requireType(right, "TEXT", e.Right.Span)
+			return "LITANY"
+		case "FIELD", "APPEND":
+			switch right {
+			case "CODEX", "LITANY", "VOID", "TEXT", "INTEGER", "BOOLEAN":
+			default:
+				v.fail(InvalidSemanticNode, e.Right.Span, "native member requires JSON domain")
+			}
+			if e.Operator == "FIELD" {
+				v.requireType(left, "TEXT", e.Left.Span)
+				return "CODEX"
+			}
+			v.requireType(left, "LITANY", e.Left.Span)
+			return "LITANY"
 		}
 
 	case CollectionCountExpression:
@@ -1027,6 +1074,9 @@ func (v *semanticValidator) validateExpression(
 			return "BOOLEAN"
 
 		case OpEqual, OpNotEqual:
+			if left == "BYTES" || right == "BYTES" {
+				v.fail(InvalidSemanticNode, e.Span, "BYTES equality requires explicit MATCH OCTETS ... WITH ...")
+			}
 			v.requireType(right, left, e.Right.Span)
 			return "BOOLEAN"
 

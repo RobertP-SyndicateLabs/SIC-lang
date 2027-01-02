@@ -186,53 +186,63 @@
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 461,
+          "line": 464,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1213,
+          "line": 1235,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1319,
+          "line": 1344,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1349,
+          "line": 1365,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1411,
+          "line": 1395,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1436,
+          "line": 1457,
+          "column": 12
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1482,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1450,
+          "line": 1496,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1488,
+          "line": 1534,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1532,
+          "line": 1578,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1708,
+          "line": 1754,
           "column": 6
+        },
+        {
+          "file": "compiler/canonical_bytes.go",
+          "line": 183,
+          "column": 10
         },
         {
           "file": "compiler/canonical_coordination.go",
@@ -241,7 +251,7 @@
         },
         {
           "file": "compiler/canonical_fraction.go",
-          "line": 32,
+          "line": 36,
           "column": 11
         },
         {
@@ -251,8 +261,13 @@
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 62,
+          "line": 71,
           "column": 10
+        },
+        {
+          "file": "compiler/renewal_preview.go",
+          "line": 82,
+          "column": 12
         }
       ]
     },
@@ -262,22 +277,22 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 401,
+          "line": 404,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 537,
+          "line": 540,
           "column": 6
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 647,
+          "line": 652,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 856,
+          "line": 861,
           "column": 6
         },
         {
@@ -303,148 +318,163 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 408,
+          "line": 411,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 529,
+          "line": 532,
           "column": 6
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 583,
+          "line": 588,
           "column": 6
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 659,
+          "line": 664,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 681,
+          "line": 686,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 687,
+          "line": 692,
           "column": 6
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 737,
+          "line": 742,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 744,
+          "line": 749,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 881,
+          "line": 886,
           "column": 6
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 950,
+          "line": 955,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 974,
+          "line": 979,
           "column": 6
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1066,
+          "line": 1071,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1179,
+          "line": 1201,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1196,
+          "line": 1218,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1288,
+          "line": 1310,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1293,
+          "line": 1315,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1321,
+          "line": 1346,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1351,
+          "line": 1367,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1368,
+          "line": 1397,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1414,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1377,
+          "line": 1423,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1387,
+          "line": 1433,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1403,
+          "line": 1449,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1428,
+          "line": 1474,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1443,
+          "line": 1489,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1470,
+          "line": 1516,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1477,
+          "line": 1523,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1576,
+          "line": 1622,
           "column": 13
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1672,
+          "line": 1718,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1684,
+          "line": 1730,
           "column": 5
+        },
+        {
+          "file": "compiler/canonical_bytes.go",
+          "line": 165,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_bytes.go",
+          "line": 186,
+          "column": 10
         },
         {
           "file": "compiler/canonical_context.go",
@@ -458,17 +488,17 @@
         },
         {
           "file": "compiler/canonical_fraction.go",
-          "line": 38,
+          "line": 42,
           "column": 10
         },
         {
           "file": "compiler/canonical_fraction.go",
-          "line": 47,
+          "line": 51,
           "column": 10
         },
         {
           "file": "compiler/canonical_fraction.go",
-          "line": 63,
+          "line": 67,
           "column": 11
         },
         {
@@ -483,7 +513,7 @@
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 196,
+          "line": 241,
           "column": 12
         }
       ]
@@ -494,17 +524,17 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 430,
+          "line": 433,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 724,
+          "line": 729,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1558,
+          "line": 1604,
           "column": 10
         },
         {
@@ -520,17 +550,17 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 477,
+          "line": 480,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 512,
+          "line": 515,
           "column": 10
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 599,
+          "line": 604,
           "column": 10
         },
         {
@@ -586,17 +616,17 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 572,
+          "line": 577,
           "column": 6
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 590,
+          "line": 595,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 912,
+          "line": 917,
           "column": 6
         },
         {
@@ -627,7 +657,7 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 996,
+          "line": 1001,
           "column": 5
         }
       ]
@@ -638,47 +668,47 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1012,
+          "line": 1017,
           "column": 73
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1025,
+          "line": 1030,
           "column": 8
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1073,
+          "line": 1078,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1372,
+          "line": 1418,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1384,
+          "line": 1430,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1391,
+          "line": 1437,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1413,
+          "line": 1459,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1416,
+          "line": 1462,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1433,
+          "line": 1479,
           "column": 11
         }
       ]
@@ -689,32 +719,32 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 829,
+          "line": 834,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 838,
+          "line": 843,
           "column": 6
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1162,
+          "line": 1184,
           "column": 4
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1447,
+          "line": 1493,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1602,
+          "line": 1648,
           "column": 3
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1755,
+          "line": 1801,
           "column": 4
         },
         {
@@ -729,7 +759,7 @@
         },
         {
           "file": "compiler/canonical_fraction.go",
-          "line": 80,
+          "line": 84,
           "column": 10
         },
         {
@@ -745,12 +775,12 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1211,
+          "line": 1233,
           "column": 11
         },
         {
           "file": "compiler/canonical_fraction.go",
-          "line": 34,
+          "line": 38,
           "column": 10
         }
       ]
@@ -761,7 +791,7 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 670,
+          "line": 675,
           "column": 6
         }
       ]
@@ -772,7 +802,7 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 935,
+          "line": 940,
           "column": 5
         },
         {
@@ -788,12 +818,12 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 502,
+          "line": 505,
           "column": 5
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1025,
+          "line": 1030,
           "column": 19
         }
       ]
@@ -804,7 +834,7 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 757,
+          "line": 762,
           "column": 5
         }
       ]
@@ -815,7 +845,7 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 769,
+          "line": 774,
           "column": 6
         }
       ]
@@ -826,7 +856,7 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 780,
+          "line": 785,
           "column": 6
         }
       ]
@@ -837,7 +867,7 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 804,
+          "line": 809,
           "column": 5
         }
       ]
@@ -848,22 +878,22 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 324,
+          "line": 325,
           "column": 10
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 749,
+          "line": 754,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 953,
+          "line": 958,
           "column": 11
         },
         {
           "file": "compiler/canonical_consequence_admission.go",
-          "line": 175,
+          "line": 177,
           "column": 21
         },
         {
@@ -875,6 +905,16 @@
           "file": "compiler/cov2c_evaluator.go",
           "line": 107,
           "column": 12
+        },
+        {
+          "file": "compiler/cov4_evaluator.go",
+          "line": 131,
+          "column": 12
+        },
+        {
+          "file": "compiler/renewal_preview.go",
+          "line": 150,
+          "column": 11
         },
         {
           "file": "compiler/runic_preview_evaluator.go",
@@ -914,7 +954,7 @@
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 281,
+          "line": 282,
           "column": 6
         }
       ]
@@ -960,52 +1000,52 @@
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 71,
+          "line": 90,
           "column": 11
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 74,
+          "line": 93,
           "column": 11
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 84,
+          "line": 103,
           "column": 11
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 122,
+          "line": 169,
           "column": 10
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 129,
+          "line": 176,
           "column": 11
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 134,
+          "line": 181,
           "column": 10
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 143,
+          "line": 190,
           "column": 12
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 162,
+          "line": 207,
           "column": 10
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 180,
+          "line": 225,
           "column": 13
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 219,
+          "line": 264,
           "column": 12
         }
       ]
@@ -1016,77 +1056,87 @@
       "source_references": [
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1284,
+          "line": 1306,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1302,
+          "line": 1324,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1311,
+          "line": 1336,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1333,
+          "line": 1358,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1360,
+          "line": 1379,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1399,
+          "line": 1406,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1425,
+          "line": 1445,
           "column": 11
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1466,
+          "line": 1471,
+          "column": 11
+        },
+        {
+          "file": "compiler/canonical_bridge.go",
+          "line": 1512,
           "column": 12
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1572,
+          "line": 1618,
           "column": 13
         },
         {
           "file": "compiler/canonical_bridge.go",
-          "line": 1662,
+          "line": 1708,
           "column": 11
         },
         {
-          "file": "compiler/canonical_consequence_admission.go",
-          "line": 125,
+          "file": "compiler/canonical_bytes.go",
+          "line": 178,
           "column": 10
         },
         {
           "file": "compiler/canonical_consequence_admission.go",
-          "line": 130,
+          "line": 127,
           "column": 10
         },
         {
           "file": "compiler/canonical_consequence_admission.go",
-          "line": 134,
+          "line": 132,
           "column": 10
         },
         {
           "file": "compiler/canonical_consequence_admission.go",
-          "line": 139,
+          "line": 136,
+          "column": 10
+        },
+        {
+          "file": "compiler/canonical_consequence_admission.go",
+          "line": 141,
           "column": 4
         },
         {
           "file": "compiler/canonical_consequence_admission.go",
-          "line": 149,
+          "line": 151,
           "column": 4
         },
         {
@@ -1111,7 +1161,7 @@
         },
         {
           "file": "compiler/renewal_preview.go",
-          "line": 192,
+          "line": 237,
           "column": 12
         }
       ]

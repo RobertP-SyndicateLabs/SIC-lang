@@ -41,7 +41,15 @@ func (streamNoEffects) Write([]byte) (int, error) { return 0, errStreamEffect }
 func ExecuteCanonicalJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer) (StreamStats, error) {
 	return executeCanonicalJSONL(ctx, source, name, input, output, streamLimits{StreamMaxRecords, StreamMaxInputBytes, StreamMaxWorkSteps, StreamMaxTotalSteps})
 }
-func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer, limits streamLimits) (stats StreamStats, err error) {
+
+// ExecuteCanonicalDataJSONL is an explicit research profile with native data operations.
+func ExecuteCanonicalDataJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer) (StreamStats, error) {
+	return executeCanonicalJSONLProfile(ctx, source, name, input, output, streamLimits{StreamMaxRecords, StreamMaxInputBytes, StreamMaxWorkSteps, StreamMaxTotalSteps}, true)
+}
+func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Reader, output io.Writer, limits streamLimits) (StreamStats, error) {
+	return executeCanonicalJSONLProfile(ctx, source, name, input, output, limits, false)
+}
+func executeCanonicalJSONLProfile(ctx context.Context, source, name string, input io.Reader, output io.Writer, limits streamLimits, data bool) (stats StreamStats, err error) {
 	life := newExecutionLifetime(ctx)
 	if input == nil || output == nil {
 		return stats, fmt.Errorf("stream requires an input reader and output writer")
@@ -59,7 +67,7 @@ func executeCanonicalJSONL(ctx context.Context, source, name string, input io.Re
 	if canonical.HasRenewal(m) {
 		return stats, fmt.Errorf("renewal manuscript is excluded from stream")
 	}
-	works, err := streamAdmit(m)
+	works, err := streamAdmitProfile(m, data)
 	if err != nil {
 		return stats, err
 	}
@@ -200,10 +208,13 @@ func streamState(v sicValue) error {
 	return nil
 }
 func streamAdmit(m *canonical.Manuscript) (map[string]*canonical.Undertaking, error) {
+	return streamAdmitProfile(m, false)
+}
+func streamAdmitProfile(m *canonical.Manuscript, data bool) (map[string]*canonical.Undertaking, error) {
 	works := make(map[string]*canonical.Undertaking, len(m.Works))
 	for i := range m.Works {
 		w := &m.Works[i]
-		if w.BroadContext || len(w.RequiredContext) > 0 || w.Sealed || w.SealToken != "" || len(w.Context) > 0 || !streamPassage(w.Body) {
+		if w.BroadContext || len(w.RequiredContext) > 0 || w.Sealed || w.SealToken != "" || len(w.Context) > 0 || !streamPassageProfile(w.Body, data) {
 			return nil, fmt.Errorf("stream profile excludes WORK %s at line %d", w.Name, w.Span.Start.Line)
 		}
 		for _, p := range w.Parameters {
@@ -236,7 +247,7 @@ func streamAdmit(m *canonical.Manuscript) (map[string]*canonical.Undertaking, er
 // Conservative allowlist covers every WORK including unreachable definitions;
 // excludes host effects, protected/lifetime/authority/context operations,
 // observation, concurrent execution, and interception of failures.
-func streamPassage(body []canonical.Instruction) bool {
+func streamPassageProfile(body []canonical.Instruction, data bool) bool {
 	for i := range body {
 		x := &body[i]
 		if x.Invisible || x.Ephemeral || x.BroadContext || x.Seal != nil || x.Altar != nil || len(x.Context) > 0 || len(x.Recovery) > 0 {
@@ -250,36 +261,42 @@ func streamPassage(body []canonical.Instruction) bool {
 		if x.Kind == canonical.Invocation && (x.Name == "MAIN" || x.Name == "Begin" || x.Name == "Accumulate" || x.Name == "Conclude") {
 			return false
 		}
-		if x.Expression != nil && !streamExpression(x.Expression) {
+		if x.Expression != nil && !streamExpressionProfile(x.Expression, data) {
 			return false
 		}
 		for _, arg := range x.Arguments {
-			if !streamExpression(arg) {
+			if !streamExpressionProfile(arg, data) {
 				return false
 			}
 		}
-		if !streamPassage(x.Body) {
+		if !streamPassageProfile(x.Body, data) {
 			return false
 		}
 		for _, branch := range x.Branches {
-			if (branch.Condition != nil && !streamExpression(branch.Condition)) || !streamPassage(branch.Body) {
+			if (branch.Condition != nil && !streamExpressionProfile(branch.Condition, data)) || !streamPassageProfile(branch.Body, data) {
 				return false
 			}
 		}
 	}
 	return true
 }
-func streamExpression(x *canonical.Expression) bool {
+func streamExpressionProfile(x *canonical.Expression, data bool) bool {
 	if x == nil {
 		return false
 	}
 	switch x.Kind {
+	case canonical.NativeDataExpression:
+		return data && (x.Left == nil || streamExpressionProfile(x.Left, data)) && streamExpressionProfile(x.Right, data)
+	case canonical.FractionExpression:
+		return data && streamExpressionProfile(x.Left, data) && streamExpressionProfile(x.Right, data)
+	case canonical.ExactIntegerExpression:
+		return data && x.Left == nil && streamExpressionProfile(x.Right, data)
 	case canonical.IntegerExpression, canonical.TextExpression, canonical.BooleanExpression, canonical.ReferenceExpression:
 		return x.Left == nil && x.Right == nil
 	case canonical.UnaryExpression, canonical.TextRealizationExpression, canonical.TextOperationExpression, canonical.JSONInterpretationExpression, canonical.JSONInscriptionExpression, canonical.JSONRefinementExpression, canonical.CollectionCountExpression, canonical.CollectionKeysExpression:
-		return x.Left == nil && streamExpression(x.Right)
+		return x.Left == nil && streamExpressionProfile(x.Right, data)
 	case canonical.BinaryExpression, canonical.StructuredExtractionExpression, canonical.CollectionMergeExpression:
-		return streamExpression(x.Left) && streamExpression(x.Right)
+		return streamExpressionProfile(x.Left, data) && streamExpressionProfile(x.Right, data)
 	default:
 		return false
 	}

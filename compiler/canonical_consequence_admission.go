@@ -95,7 +95,9 @@ func canonicalProtectedExtraction(expression *canonical.Expression, frame *canon
 	if (expression.Kind == canonical.StructuredExtractionExpression ||
 		expression.Kind == canonical.CollectionCountExpression ||
 		expression.Kind == canonical.CollectionKeysExpression ||
-		expression.Kind == canonical.CollectionMergeExpression) &&
+		expression.Kind == canonical.CollectionMergeExpression ||
+		expression.Kind == canonical.NativeDataExpression ||
+		expression.Kind == canonical.ByteOperationExpression) &&
 		canonicalProtectedDependency(expression, frame) {
 		return true
 	}

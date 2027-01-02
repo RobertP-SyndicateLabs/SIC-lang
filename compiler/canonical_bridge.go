@@ -168,6 +168,7 @@ func canonicalIntegerQuotient(a, b sicInteger) (sicInteger, error) {
 type canonicalResult = executionOutcome
 
 type canonicalExecutor struct {
+	runicTypedResearch      *cov4Plan   // isolated typed research route
 	runicNested             *cov2cPlan  // explicit separately admitted nested route
 	runicPreview            *r3bPrivate // non-nil only for explicit named-WORK preview
 	ownsCheckedTree         bool
@@ -351,6 +352,8 @@ func canonicalValueMatches(
 	case "BOOLEAN":
 		_, ok := value.asBoolean()
 		return ok
+	case "BYTES":
+		return value.kind == valueBytes && len(value.s) <= canonicalMaxBytes
 	case "CODEX":
 		return value.kind == valueCodex && value.structured != nil
 	case "LITANY":
@@ -555,7 +558,9 @@ func (e *canonicalExecutor) invokeWithContext(
 		}
 
 		var result canonicalResult
-		if e.runicNested != nil {
+		if e.runicTypedResearch != nil {
+			result = e.runicTypedResearch.execute(e, work, frame)
+		} else if e.runicNested != nil {
 			result = e.runicNested.execute(e, work, frame)
 		} else if e.runicPreview != nil {
 			if work != e.runicPreview.work {
@@ -1109,6 +1114,23 @@ func (e *canonicalExecutor) instruction(
 				}
 				selected = e.boolean(condition.value, branch.Span)
 			}
+			// Explicit renewal preview alone may admit a one-sided decision.
+			// On the false side evaluate its proven-total private SAY path
+			// with exactly the same charges, checks and virtual slot usage;
+			// the owned historical sink suppresses the records. No external
+			// writer can enter this route. Preserve all continuation gates.
+			if w, ok := e.output.(renewalWriter); ok && len(instruction.Branches) == 1 && !selected {
+				func() {
+					previous := w.s.suppressDecisionActions
+					w.s.suppressDecisionActions = true
+					defer func() { w.s.suppressDecisionActions = previous }()
+					e.passage(branch.Body, newCanonicalFrame(frame))
+				}()
+				if converges {
+					e.controlObservation = incoming
+				}
+				return canonicalResult{}
+			}
 			if selected {
 				result := e.passage(branch.Body, newCanonicalFrame(frame))
 				if converges && !result.returned {
@@ -1304,6 +1326,9 @@ func (e *canonicalExecutor) expressionValueCore(
 		f, err := fractionFromIntegers(e.integer(left, expression.Left.Span), e.integer(right, expression.Right.Span))
 		return e.fractionResult(f, err, expression.Span)
 
+	case canonical.ByteOperationExpression:
+		return e.byteOperation(expression, frame)
+
 	case canonical.JSONInscriptionExpression:
 		var protected bool
 		operand := e.expressionValue(expression.Right, frame, &protected)
@@ -1321,6 +1346,27 @@ func (e *canonicalExecutor) expressionValueCore(
 			e.fail("C1-R003", expression.Span, fmt.Errorf("unsupported inscription value"))
 		}
 		return valueFromText(result)
+
+	case canonical.NativeDataExpression:
+		var protected bool
+		var left sicValue
+		if expression.Left != nil {
+			left = e.expressionValue(expression.Left, frame, &protected)
+		}
+		right := e.expressionValue(expression.Right, frame, &protected)
+		if protected {
+			e.fail("C1-R021", expression.Span, fmt.Errorf("protected extraction requires governed admission"))
+		}
+		check := func() { e.checkLifetime(expression.Span) }
+		result, err := evaluateNativeData(expression.Operator, left, right, check)
+		check()
+		if err != nil {
+			if errors.Is(err, errStructuredLimit) || errors.Is(err, errIntegerLimit) || errors.Is(err, errFractionLimit) {
+				e.fail("C1-R001", expression.Span, fmt.Errorf("structured resource limit exceeded"))
+			}
+			e.fail("C1-R003", expression.Span, fmt.Errorf("native data operand or representation invalid"))
+		}
+		return result
 
 	case canonical.CollectionCountExpression, canonical.CollectionKeysExpression, canonical.CollectionMergeExpression:
 		var protected bool

@@ -27,8 +27,13 @@ func annotateConsequenceRoute(e *Expression) {
 	switch e.Kind {
 	case ReferenceExpression, FractionExpression, ExactIntegerExpression:
 		route |= RouteFraction
-	case StructuredExtractionExpression, CollectionCountExpression, CollectionKeysExpression, CollectionMergeExpression:
+	case StructuredExtractionExpression, CollectionCountExpression, CollectionKeysExpression, CollectionMergeExpression, ByteOperationExpression:
 		route |= RouteExtraction
+	case NativeDataExpression:
+		route |= RouteExtraction
+		if e.Operator == "DECIMAL" {
+			route |= RouteFraction
+		}
 	case JSONInterpretationExpression, JSONInscriptionExpression, JSONRefinementExpression:
 		route |= RouteJSON
 	case BinaryExpression:

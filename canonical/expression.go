@@ -327,10 +327,191 @@ func (p *structuralParser) collectionPrefixStart(name string, following expressi
 	return p.followingMatches(next, following) && p.operandCanStart(next+1)
 }
 
+// grammar9 experimental literary operators use structural lookahead only.
+func (p *structuralParser) grammar9Delimited(name, delimiter string) bool {
+	if !p.contextualTextWord(0, name) || p.index+2 >= len(p.tokens) {
+		return false
+	}
+	n := p.index + 1
+	switch p.tokens[n].Kind {
+	case Identifier, Integer, Text:
+		n++
+	case LParen:
+		depth := 0
+		for ; n < len(p.tokens); n++ {
+			if p.tokens[n].Kind == LParen {
+				depth++
+			}
+			if depth == 1 && p.tokens[n].Kind == Comma {
+				return false
+			}
+			if p.tokens[n].Kind == RParen {
+				depth--
+				if depth == 0 {
+					n++
+					break
+				}
+			}
+		}
+	default:
+		return false
+	}
+	return n < len(p.tokens) && (p.tokens[n].Kind == Identifier || p.tokens[n].Kind == Keyword) && strings.EqualFold(p.tokens[n].Value, delimiter)
+}
+func (p *structuralParser) grammar9Word(name string) {
+	if !p.contextualTextWord(0, name) {
+		p.fail(ExpectedToken, "expected "+name)
+	}
+	p.take()
+}
+
+// sacred9Width consumes a fully specified technical representation.
+func (p *structuralParser) sacred9Width(op string) string {
+	sign := "U"
+	if p.contextualTextWord(0, "SIGNED") {
+		sign = "I"
+		p.take()
+	} else {
+		p.grammar9Word("UNSIGNED")
+	}
+	width := p.expect(Integer).Value
+	p.grammar9Word("BIT")
+	endian := ""
+	switch width {
+	case "8":
+	case "16", "32", "64":
+		if p.contextualTextWord(0, "BIG") {
+			endian = "BE"
+			p.take()
+		} else {
+			endian = "LE"
+			p.grammar9Word("LITTLE")
+		}
+		p.grammar9Word("ENDIAN")
+	default:
+		p.fail(InvalidExpression, "expected width 8, 16, 32 or 64")
+	}
+	return op + sign + width + endian
+}
+
+// grammar9SliceAtomEnd matches the bounded primary shape used by DRAW/SHED
+// lookahead. A parenthesized operand may contain any expression.
+func (p *structuralParser) grammar9SliceAtomEnd(n int) (int, bool) {
+	if n >= len(p.tokens) {
+		return n, false
+	}
+	switch p.tokens[n].Kind {
+	case Integer, Text, Identifier:
+		// Preserve primary's unary text calls and OBSERVE metric form.
+		name := strings.ToUpper(p.tokens[n].Value)
+		if n+1 < len(p.tokens) && p.tokens[n+1].Kind == LParen {
+			switch name {
+			case "EXALT", "HUMBLE":
+				return p.grammar9SliceAtomEnd(n + 1)
+			}
+			if TextOperationArity(name) == 1 {
+				return p.grammar9SliceAtomEnd(n + 1)
+			}
+		}
+		if name == "OBSERVE" && n+1 < len(p.tokens) && p.tokens[n+1].Kind == Text {
+			return n + 2, true
+		}
+		return n + 1, true
+	case Keyword:
+		switch p.tokens[n].Value {
+		case "TEXT", "INTEGER":
+			if n+1 < len(p.tokens) && p.tokens[n+1].Kind == LParen {
+				return p.grammar9SliceAtomEnd(n + 1)
+			}
+		case "TRUE", "FALSE":
+			return n + 1, true
+		}
+	case LParen:
+		depth := 0
+		for ; n < len(p.tokens); n++ {
+			switch p.tokens[n].Kind {
+			case LParen:
+				depth++
+			case RParen:
+				depth--
+				if depth == 0 {
+					return n + 1, true
+				}
+			}
+		}
+	}
+	return n, false
+}
+
+func (p *structuralParser) grammar9Literary(following expressionFollowing) *Expression {
+	for _, pair := range [][3]string{{"ENSHRINE", "WITH", "FIELD"}, {"AUGMENT", "WITH", "APPEND"}, {"SUNDER", "AT", "SPLIT"}, {"CONJOIN", "WITH", "JOINBYTES"}} {
+		if !p.grammar9Delimited(pair[0], pair[1]) {
+			continue
+		}
+		start := p.take().Span.Start
+		first := p.primary()
+		p.grammar9Word(pair[1])
+		second := p.expressionFollowedBy(7, following)
+		kind := NativeDataExpression
+		if pair[0] == "CONJOIN" {
+			kind = ByteOperationExpression
+		}
+		return &Expression{Kind: kind, Operator: pair[2], Left: first, Right: second, Span: p.span(start)}
+	}
+	if p.contextualTextWord(0, "COUNT") && p.contextualTextWord(1, "OCTETS") && p.contextualTextWord(2, "IN") {
+		start := p.take().Span.Start
+		p.take()
+		p.take()
+		right := p.expressionFollowedBy(7, following)
+		return &Expression{Kind: ByteOperationExpression, Operator: "BYTECOUNT", Right: right, Span: p.span(start)}
+	}
+	for _, pair := range [][2]string{{"DRAW", "TAKEBYTES"}, {"SHED", "DROPBYTES"}} {
+		// Source-first grammar matches the inherited operation evaluation order.
+		if !p.contextualTextWord(0, pair[0]) || !p.contextualTextWord(1, "FROM") {
+			continue
+		}
+		if following == followFrom {
+			// A bare DRAW/SHED selector followed by EXTRACT's delimiter stays ordinary.
+			// Claim only the complete source FIRST count OCTETS structure;
+			// a record expression such as MERGE first WITH second is not a slice.
+			n, ok := p.grammar9SliceAtomEnd(p.index + 2)
+			if !ok || !p.contextualTextWord(n-p.index, "FIRST") ||
+				p.contextualTextWord(n+1-p.index, "FROM") ||
+				p.contextualTextWord(n+1-p.index, "OVER") {
+				continue
+			}
+			n, ok = p.grammar9SliceAtomEnd(n + 1)
+			if !ok || !p.contextualTextWord(n-p.index, "OCTETS") {
+				continue
+			}
+		}
+		start := p.take().Span.Start
+		p.take()
+		source := p.primary()
+		p.grammar9Word("FIRST")
+		count := p.primary()
+		p.grammar9Word("OCTETS")
+		return &Expression{Kind: ByteOperationExpression, Operator: pair[1], Left: source, Right: count, Span: p.span(start)}
+	}
+	if p.contextualTextWord(0, "MATCH") && p.contextualTextWord(1, "OCTETS") {
+		start := p.take().Span.Start
+		p.take()
+		first := p.primary()
+		p.grammar9Word("WITH")
+		second := p.expressionFollowedBy(7, following)
+		return &Expression{Kind: ByteOperationExpression, Operator: "BYTEEQUAL", Left: first, Right: second, Span: p.span(start)}
+	}
+	return nil
+}
+
 func (p *structuralParser) prefix(
 	minimum int,
 	following expressionFollowing,
 ) *Expression {
+	if trial := p.grammar9Literary(following); trial != nil {
+		return trial
+	}
+
 	if p.word("OMEN") {
 		start := p.take().Span.Start
 		name := p.expect(Text).Value
@@ -375,6 +556,14 @@ func (p *structuralParser) prefix(
 		start := p.take().Span.Start
 		right := p.expression(7)
 		p.expectWord("AS")
+		if p.contextualTextWord(0, "HEX") {
+			p.take()
+			return &Expression{Kind: ByteOperationExpression, Operator: "HEXTEXT", Right: right, Span: p.span(start)}
+		}
+		if p.contextualTextWord(0, "SIGNED") || p.contextualTextWord(0, "UNSIGNED") {
+			op := p.sacred9Width("PACK")
+			return &Expression{Kind: ByteOperationExpression, Operator: op, Right: right, Span: p.span(start)}
+		}
 		if !p.contextualTextWord(0, "JSON") {
 			p.fail(ExpectedToken, "expected JSON representation")
 		}
@@ -430,9 +619,31 @@ func (p *structuralParser) prefix(
 	// a declared result domain. Preserve ordinary identifier references.
 	if p.structuredPrefixStart("MANIFEST", false) ||
 		p.structuredPrefixStart("INTERPRET", false) {
+		manifest := p.contextualTextWord(0, "MANIFEST")
 		start := p.take().Span.Start
 		right := p.expression(7)
 		p.expectWord("AS")
+		if manifest && p.contextualTextWord(0, "HEX") {
+			p.take()
+			p.expectWord("TO")
+			p.expectWord("YIELD")
+			p.grammar9Word("BYTES")
+			return &Expression{Kind: ByteOperationExpression, Operator: "OCTETS", Right: right, Span: p.span(start)}
+		}
+		if manifest && (p.contextualTextWord(0, "SIGNED") || p.contextualTextWord(0, "UNSIGNED")) {
+			op := p.sacred9Width("UNPACK")
+			p.expectWord("TO")
+			p.expectWord("YIELD")
+			p.grammar9Word("INTEGER")
+			return &Expression{Kind: ByteOperationExpression, Operator: op, Right: right, Span: p.span(start)}
+		}
+		if manifest && p.contextualTextWord(0, "DECIMAL") {
+			p.take()
+			p.expectWord("TO")
+			p.expectWord("YIELD")
+			p.grammar9Word("FRACTION")
+			return &Expression{Kind: NativeDataExpression, Operator: "DECIMAL", Right: right, Span: p.span(start)}
+		}
 		if !p.contextualTextWord(0, "JSON") {
 			p.fail(ExpectedToken, "expected JSON representation")
 		}

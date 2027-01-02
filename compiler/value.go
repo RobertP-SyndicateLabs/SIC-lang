@@ -20,6 +20,7 @@ const (
 	valueLitany
 	valueVoid
 	valueFraction
+	valueBytes
 )
 
 var errInvalidValue = errors.New(
@@ -177,7 +178,7 @@ func (v sicValue) identical(w sicValue) bool {
 	}
 
 	switch v.kind {
-	case valueText:
+	case valueText, valueBytes:
 		return v.s == w.s
 	case valueInteger:
 		return v.i.cmp(w.i) == 0

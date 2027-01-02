@@ -8,13 +8,13 @@
       "const": "sic-aic/1"
     },
     "baseline_commit": {
-      "const": "43aa49843881bd3f8612d7d61ad7aca8f4443873"
+      "const": "05315b502803c9e2d145c3c3f7d0fa3b5291e1f4"
     },
     "baseline_tree": {
-      "const": "fd12f4166d6fac4801c46c4088a82ab92fc7a4ad"
+      "const": "4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3"
     },
     "manifest_sha256": {
-      "const": "d080205dabc675d48c4362c3995f34814236e153a6a8554ca93b0805f66fe4eb"
+      "const": "ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8"
     },
     "operation": {
       "const": "check"
