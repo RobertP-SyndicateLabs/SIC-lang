@@ -5,6 +5,23 @@ releases. The [current implementation ledger](docs/development/CURRENT_STATE.md)
 identifies the pinned integration revisions; the historical qualification
 reports retain the exact scope and evidence.
 
+## Integration IX — sacred grammar and four bounded capability previews
+
+- Contextual Creator-approved ENSHRINE, AUGMENT, SUNDER and exact DECIMAL
+  MANIFEST; separate widened data-stream route for bounded ordinary JSONL.
+- Immutable BYTES and exact hexadecimal/fixed-width signed/unsigned
+  representation in canonical execution only.
+- Separate independently admitted INTEGER/BOOLEAN typed Runic v4; original
+  Runic routes unchanged.
+- One-sided renewal decisions with equal logical charges/slots, and a
+  separate convergence route for live historical claims and private journal.
+- DRAW/SHED contextual compatibility restored, eligible terminal claims
+  preserved without delaying producer, obsolete BYTES diagnostics corrected.
+- Merged at `614f541`, exact tree `0ba90bf2`; rollback retained.
+  Claude gave GO, Creator explicitly approved proceeding without GPT review.
+  Linux race and physical Fold correctness qualified separately.
+  [Controlled PR](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/16) · [Corrected Linux report](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/dff826d3035ef6c886dfb8e802963724bb9be4d9/tools/integration-ix/repair/REPORT.md) · [Corrected Fold report](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/9fbd0453533132c0cb571f693afcd9cb342ce82a/tools/integration-ix/repair-fold/REPORT.md) · [Post-merge Linux CI](https://github.com/RobertP-SyndicateLabs/SIC-lang/actions/runs/53237772102).
+
 ## Integration VIII — explicit bounded observation renewal preview
 
 - Invocation-site `RENEWING OBSERVATIONS` selects independent memory

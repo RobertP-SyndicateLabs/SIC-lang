@@ -26,8 +26,8 @@ diagnostic output or path names.
 
 Capability discovery itself returns 0 on success. A CHECK pass is not
 execution admission, a proof, a safety decision or authority to act. It
-does not check Runic-specific WORK eligibility or the separate stream
-profile's admission contract, nor execute an actual invocation to test
+does not certify Runic-specific WORK eligibility, stream/data or
+renewal/convergence execution admission, nor execute an invocation to test
 numerical, resource, or governance refusals.
 
 For example a local Python client can call the tool without running any
@@ -79,6 +79,16 @@ reconstruct that historical snapshot from the pinned research checkout
 and its authenticated inputs; clients do not need to fetch that commit
 object. Later requalification may bind a different reviewed snapshot,
 so use the current executable's emitted baseline and manifest values.
+
+On the Integration IX maintained tree, the embedded baseline is reviewed
+prebind commit `05315b502803c9e2d145c3c3f7d0fa3b5291e1f4`,
+tree `4c5c0130287934b6ecdd6dc5aef90a9170d7a4e3`, not the final merged
+tree. Emitted manifest SHA-256:
+`ada90b03338dd7c8b42b9796ace73a3d617af37cc9844fc5558ce8d854212bd8`.
+The [IX corrected qualification](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/dff826d3035ef6c886dfb8e802963724bb9be4d9/tools/integration-ix/repair/REPORT.md) contains exact prebind
+reconstruction and 130 authority fingerprints; [Fold evidence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/9fbd0453533132c0cb571f693afcd9cb342ce82a/tools/integration-ix/repair-fold/REPORT.md)
+records 180 AIC rows byte-identical to Linux. This identifies IX's
+historical binding, not a permanent client constant.
 
 Changes to qualified authority content or the AIC manifest require
 requalification, and clients must rediscover capabilities rather than use

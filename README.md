@@ -24,16 +24,17 @@ not launch one. The checked-in example explains the current limitations.
 
 | Layer | Standing |
 |---|---|
-| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration VIII consolidation |
+| Maintained runtime (`main`) | R4 / C1 canonical developer preview, Integration IX consolidation |
 | Canonical language | Implemented bounded subset, selected explicitly with `GRAMMAR CANONICAL` |
 | Optimized canonical runtime | Qualified canonical consolidation (I-A) |
-| Runic | Qualified experimental opt-in single and acyclic nested INTEGER WORK previews |
-| Observation renewal | Explicit bounded `sic renewal-preview`; simulated historical events only |
+| Runic | Explicit single/nested INTEGER WORK previews; separate v4 INTEGER/BOOLEAN research route |
+| Native data and binary representation | Bounded exact-decimal, immutable collection and BYTES expressions; separate data-stream preview |
+| Observation renewal | Explicit bounded `sic renewal-preview` and separate convergence research route; historical simulated events and live telemetry, not real actions |
 | RuneCode, native backends and cross-language distillation | Research/design objectives; not released |
 | Broad public release | Pending Creator-defined gates |
 
 The maintained runtime is built in Go and still executes SIC manuscripts
-through its Go execution engine. The experimental Runic preview is explicitly selected with `sic runic` or `sic runic-nested`; ordinary `sic run` remains unchanged. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). Integration VI maintains the explicit [canonical JSONL stream profile](docs/STREAM_PROFILE.md) for bounded ordinary record processing through `sic stream`. It is neither general filesystem access nor automatic Runic dispatch.
+through its Go execution engine. The original Runic previews are explicitly selected with `sic runic` or `sic runic-nested`; IX adds a separate typed research route. Ordinary `sic run` remains the default. See [supported preview boundaries and examples](docs/RUNIC_PREVIEW.md). Integration VI maintains the explicit [canonical JSONL stream profile](docs/STREAM_PROFILE.md) for bounded ordinary record processing through `sic stream`. It is neither general filesystem access nor automatic Runic dispatch.
 
 See the [research progress and evidence index](docs/RESEARCH_PROGRESS.md)
 for pinned checkpoints, reproduction instructions and limitations. See the
@@ -146,7 +147,9 @@ substantially slower than canonical; reusing admitted plans is where the
 measured execution advantage appeared in Integration IV. Integration V
 qualifies nested arithmetic correctness, not new speed claims.
 
-Integration VII maintains ordinary immutable `COUNT`, `KEYS` and `MERGE` collection operations and a [historical catalog audit example](docs/COLLECTION_PROFILE.md) using the explicit stream profile. Both Runic routes remain distinct and do not admit these operations.
+Integration VII maintains ordinary immutable `COUNT`, `KEYS` and `MERGE` collection operations and a [historical catalog audit example](docs/COLLECTION_PROFILE.md) using the explicit stream profile. The Runic routes remain distinct and do not admit these operations.
+
+IX adds `sic runic-typed-research <file.sic> <WORK> [typed arguments ...]`, an independently admitted private v4 representation for ordinary named INTEGER/BOOLEAN WORKs with typed bindings, mutation, captures and bounded acyclic calls. The original v3 nested route remains INTEGER-only. Recursion, FRACTION, TEXT, collections, BYTES, sealed/contextual WORKs, protected values and effects remain outside v4. See the [typed Runic contract](docs/RUNIC_TYPED_RESEARCH.md).
 
 ## Process a bounded external dataset
 
@@ -164,6 +167,29 @@ typed state, and publishes a final TEXT result only after successful EOF.
 The admission and resource limits are defined in the [stream guide](docs/STREAM_PROFILE.md).
 It does not authorize network requests, protected-value streaming, general
 filesystem access or arbitrary effectful execution.
+
+## Native data and binary representation
+
+IX admits contextual canonical expressions for exact domains:
+`ENSHRINE key WITH value` constructs a one-member CODEX (not authority or
+sealing); `AUGMENT list WITH value` constructs an immutable LITANY;
+`SUNDER text AT delimiter` splits on one Unicode scalar;
+`MANIFEST text AS DECIMAL TO YIELD FRACTION` converts exact decimal text
+without floating-point approximation.
+
+The separate `sic stream-data-preview <manuscript.sic> [input.jsonl]`
+route admits these data expressions and temporary FRACTION operations in
+the bounded JSONL lifecycle; the original stream allowlist remains.
+The [invoice manuscript](examples/invoice_data_preview.sic) keeps native
+typed state and exact signed cents inside SIC, using synthetic data.
+See [native data preview](docs/NATIVE_DATA_PREVIEW.md).
+
+BYTES is an immutable, bounded octet sequence. Explicit MANIFEST and
+INSCRIBE hexadecimal and fixed-width signed/unsigned endian conversions,
+COUNT OCTETS, source-first DRAW/SHED, CONJOIN and MATCH OCTETS provide
+exact binary representation. No implicit rendering, unchecked integer
+wrapping, pointers, arbitrary I/O or activation in Runic, renewal or
+stream. See [binary representation preview](docs/BYTES_RESEARCH.md).
 
 ## Try the explicit observation renewal preview
 
@@ -184,13 +210,28 @@ Use `sic renewal-preview <manuscript.sic>` on a manuscript admitted by
 the [renewal preview contract](docs/RENEWAL_PREVIEW.md). The CLI explicitly
 grants the memory provider and returns a historical JSON report; it does
 not emit live recommendations, start jobs or authorize subsequent actions.
-The five-second freshness policy, cumulative step budget, balanced decision
-branches and 1,024 historical-event limit remain in force. Ordinary
-`sic run`, `sic stream` and both Runic routes refuse renewal-bearing
+The five-second freshness policy and cumulative step budget remain.
+IX admits proved-total one-sided decisions with identical logical
+charges and slots for silent/visible branches. The preview remains
+bounded to 1,024 logical slots even when some are silent. Ordinary
+`sic run`, both stream routes and Runic routes refuse renewal-bearing
 manuscripts before execution; there is no silent fallback.
 
 [Integration VIII qualification and compatibility repair](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/14) ·
 [Physical Fold evidence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/a1457c4ca96f36cbbfc225ce3ecb1a0a7fbe6694/tools/integration-viii/contextual-fold/REPORT.md)
+
+IX also maintains the separate explicit
+`sic renewal-convergence-research <manuscript.sic> <new-private-directory> <max-logical-slots>`
+route for bounded live historical claims and a private journal
+(1–32,768 cumulative logical slots). Claims remain subject to freshness,
+generation and cancellation. A terminal committed chunk can remain
+claimable independently of producer progress. Slow or failing sinks can
+lose live output; historical journal commitment is not recipient delivery
+or fresh action authority. No arbitrary writer, crash recovery or
+general observation provider is established.
+See the [convergence contract](docs/RENEWAL_CONVERGENCE_RESEARCH.md).
+
+[Controlled PR](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/16) · [Corrected Linux report](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/dff826d3035ef6c886dfb8e802963724bb9be4d9/tools/integration-ix/repair/REPORT.md) · [Corrected Fold report](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/9fbd0453533132c0cb571f693afcd9cb342ce82a/tools/integration-ix/repair-fold/REPORT.md) · [Post-merge Linux CI](https://github.com/RobertP-SyndicateLabs/SIC-lang/actions/runs/53237772102).
 
 ## Local machine-readable language checking
 

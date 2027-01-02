@@ -1648,3 +1648,31 @@ See [current state](CURRENT_STATE.md) and the retained
 [preview contract](../RENEWAL_PREVIEW.md). One-sided decisions,
 live publication and longer-running execution require separate
 qualification before adoption.
+
+## Integration IX — sacred grammar and bounded capability previews
+
+Status: integrated explicit previews on main; no production-wide adoption.
+
+Creator approved precise contextual vocabulary for existing bounded
+semantics, with arcane but professionally readable character. No surplus
+compact aliases or implicit conversions. Preserve immutable BYTES and
+width/range/endian checks. Keep stream-data-preview, typed Runic,
+renewal-preview and convergence as separate admission contracts; no
+silent fallback, default dispatch, source-free execution or external-action grant.
+
+One-sided renewal decisions preserve logical charges, capacity and
+freshness/cancellation checks independent of visibility. Journal
+commitment, historical claims and actual delivery are distinct.
+Final committed history remains claimable only subject to lifetime,
+generation and freshness, independent of producer progress.
+
+The correction addressed three HOLD findings: DRAW/SHED contextual names,
+terminal telemetry visibility and BYTES diagnostic wording. Claude
+independently gave GO; Creator explicitly authorized controlled merge
+without unavailable GPT review. Do not claim both models reviewed it.
+
+Merged [PR #16](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/16) at `614f54126fe32f0f36cdc6933395a2702ff63637`,
+exact tree `0ba90bf28df4f0129e211b371dc56841a6611012`; rollback `dot/pre-integration-ix`.
+See [current state](CURRENT_STATE.md) for the exact Linux and Fold
+evidence and post-merge CI. No general interoperability, superiority,
+AI preference trial or broad release follows.

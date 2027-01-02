@@ -1,6 +1,6 @@
 # SIC-Lang research progress and evidence index
 
-**Supplemented December 31, 2026.** For maintained integrations, see [current state](development/CURRENT_STATE.md). The earlier December 26 research snapshot is retained below. This is a reader-facing index, not a
+**Supplemented January 2, 2027 UTC.** For maintained integrations, see [current state](development/CURRENT_STATE.md). The earlier December 26 research snapshot is retained below. This is a reader-facing index, not a
 normative specification, production integration decision, or release.
 
 The stable reference for the integrated canonical Gate H runtime is
@@ -8,7 +8,7 @@ The stable reference for the integrated canonical Gate H runtime is
 It was integrated following exact-revision qualification, including physical
 Android ARM64 execution. The Integration I consolidation and opt-in preview build on that reference;
 see the [final disposition](../tools/integration-i/FINAL_DISPOSITION.md).
-Other research candidates remain excluded from maintained execution.
+Later controlled integrations add distinct bounded previews; unadopted research remains excluded from maintained execution.
 
 Research takes place on [`dot/optimizations`](https://github.com/RobertP-SyndicateLabs/SIC-lang/tree/dot/optimizations).
 For reproducibility, use the full commit URLs in the index rather than
@@ -32,6 +32,35 @@ records physical correctness for the four packets; the corrected VIII
 candidate has its own [physical evidence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/a1457c4ca96f36cbbfc225ce3ecb1a0a7fbe6694/tools/integration-viii/contextual-fold/REPORT.md).
 Neither Android race qualification nor Android Lean proof replay was run.
 No new performance conclusion follows from those correctness campaigns.
+
+## Integration IX research and corrected disposition
+
+Frozen research packets remain independently reproducible:
+
+| Packet | Evidence |
+|---|---|
+| FRESH.8/LIVE.1/renewal-journal1 | [One-sided decisions](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/95d221c0c5bcdc03c213d1047d2f446486e5e667/docs/research/semantic-integrity/fresh8/REPORT.md), [live claims](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/95d221c0c5bcdc03c213d1047d2f446486e5e667/docs/research/semantic-integrity/live1/REPORT.md), [long history](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/95d221c0c5bcdc03c213d1047d2f446486e5e667/docs/research/semantic-integrity/renewal-journal1/REPORT.md). |
+| CONVERGENCE.1 | [Bounded renewal convergence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/99a3d38c6e5e40ee9eb039e602c1561c0e539acb/docs/research/semantic-integrity/convergence1/REPORT.md). |
+| APP.5 | [Native invoice and exact-decimal witness](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/99a3d38c6e5e40ee9eb039e602c1561c0e539acb/tools/research/app5/REPORT.md). |
+| COV.4 | [Typed v4 INTEGER/BOOLEAN Runic](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/99a3d38c6e5e40ee9eb039e602c1561c0e539acb/tools/research/cov4/REPORT.md). |
+| SYS.1 | [Immutable octet domain and exact conversions](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/99a3d38c6e5e40ee9eb039e602c1561c0e539acb/tools/research/sys1/REPORT.md). |
+| COMBINED.9/SACRED.9 | [Coexistence](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/c57120c9c5b59e10d9263ff07fd4a3747aaa78bb/tools/research/combined9/REPORT.md) and [sacred contextual grammar](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/98f22e99b6b17fbb25201f7344d435f4371b1650/tools/research/sacred9/REPORT.md). |
+| SYMBOLIC.1 | [Lossless transport](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/d35ee7cb86715ae376353e56d6a098c57542407c/tools/research/symbolic1/REPORT.md), 64 manuscripts, packed 81,300 vs fixed 417,553 bytes. |
+| SYMBOLIC.2 | [Lossless metadata](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/0145cd2b51998a02c0de7dbb247372ea48f64e91/tools/research/symbolic2/REPORT.md), dictionary 46,110 vs packed 81,300 bytes; mandatory source-bound payload 96,906 vs source-only 51,244. Retained heap essentially unchanged; cold complete producer/consumer slower than source in measured sample. Not source-free execution or a general speed claim. |
+
+Physical correctness reports: [three renewal packets](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/18ea601088add3f3ab4c20ff10081965afb271b8/tools/research/three-renewal-fold/REPORT.md),
+[four tracks](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/3863517292b8f8d0e28a8c66d753d1684f759023/tools/research/four-capability-fold/REPORT.md),
+[combined/symbolic](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/864467a432ee8f86d5a0b7e603eff04e87ad7755/tools/research/combined-symbolic-fold/REPORT.md),
+[initial IX/SYMBOLIC.2](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/94d25538a824962fbcedaa5d7f4bb5f37af9fe5a/tools/integration-ix/fold/REPORT.md) (superseded IX candidate, distinct SYMBOLIC.2 experiment).
+
+IX adopted corrected bounded CONVERGENCE.1, APP.5, COV.4 and SYS.1 with
+Creator-approved contextual vocabulary. SYMBOLIC.2 remains research.
+Merged main: `614f54126fe32f0f36cdc6933395a2702ff63637`, exact tree `0ba90bf28df4f0129e211b371dc56841a6611012`.
+[Controlled PR](https://github.com/RobertP-SyndicateLabs/SIC-lang/pull/16) · [Corrected Linux report](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/dff826d3035ef6c886dfb8e802963724bb9be4d9/tools/integration-ix/repair/REPORT.md) · [Corrected Fold report](https://github.com/RobertP-SyndicateLabs/SIC-lang/blob/9fbd0453533132c0cb571f693afcd9cb342ce82a/tools/integration-ix/repair-fold/REPORT.md) · [Post-merge Linux CI](https://github.com/RobertP-SyndicateLabs/SIC-lang/actions/runs/53237772102).
+Corrected Linux qualification detects 40 fault controls; authenticated
+Fold correctness is distinct from Linux race, mutation/process-fault or
+performance. Original packets remain historical, and [current state](development/CURRENT_STATE.md)
+defines maintained route scope.
 
 ## Integration I and December 26 research
 
@@ -124,7 +153,9 @@ exact cutoff outcomes, including omission negative controls. Timing needs
 reserved CPU capacity; raw observations are preserved separately so future
 hosts can report real variability.
 
-## What remains to be demonstrated
+## What remains to be demonstrated (December 26 checkpoint)
+
+This historical checkpoint predates VIII–IX; use current state for present scope.
 
 The compact representation is now available in a bounded experimental
 opt-in preview. Broad production adoption, native execution, RuneCode

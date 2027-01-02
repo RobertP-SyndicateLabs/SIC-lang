@@ -23,13 +23,15 @@ the exact candidate before explicit integration decisions.
 
 1. **Broaden practical computation.** Continue native structured data handling,
    collections, TEXT and numerical domains and conversions, compound logic,
-   reusable ordinary operations, file/standard-input workflows within explicit
+   reusable ordinary operations beyond IX’s native data and BYTES previews,
+   file/standard-input workflows within explicit
    resource and authority boundaries. Build practical applications on maintained
    facilities and use their missing capabilities to guide implementation.
 2. **Broaden Runic.** Independent admission, semantic lowering, source
    correspondence, representation precision/portability/versioning, broader
    typed WORK coverage, efficient bounded allocation and preparation, then
-   independently qualified specialization. Keep canonical as the default;
+   independently qualified specialization beyond IX’s bounded INTEGER/BOOLEAN
+   v4 route. Keep canonical as the default;
    never silently fall back or switch execution routes. Preserve the distinct
    roles of Runic and RuneCode. Investigate stack/register execution, visual
    notation (including ASCII accessibility), compact representation and native
@@ -43,12 +45,11 @@ the exact candidate before explicit integration decisions.
    vocabulary/features; preserve existing networking/ALTAR regression and
    bounded resource/HTTP integrity. Concurrency does not imply rollback of
    external effects. Broaden formal correspondence alongside implementation.
-   Extend the maintained bounded renewal preview through separate qualifications:
-   one-sided decisions without budget/cancellation or capacity leakage; governed
-   live publication with explicit freshness, failure and delivery boundaries;
-   longer-running execution with bounded retained resources and cumulative charges.
-   Old observations must not reacquire authority. None of these extensions
-   authorizes arbitrary external effects.
+   Extend bounded renewal beyond IX’s qualified one-sided decisions, live
+   historical claims and private journal to additional observation providers,
+   receipt/failure and persistence boundaries, and broader resource accounting.
+   Old observations must not reacquire authority. Historical claims do not
+   authorize arbitrary external effects.
 4. **Deliver independently checked semantic interoperability.** Investigate
    bounded cross-language source generation with exact arithmetic and
    governed effect, budget, cancellation, refusal, publication and provenance
