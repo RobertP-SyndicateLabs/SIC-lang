@@ -54,6 +54,18 @@ existing reports; keep contribution/reference manifests separate from
 qualification evidence. Share only relevant authorized evidence; remove
 temporary transfer copies only after verifying preserved originals.
 
+## Reconciliation after Integration IX
+
+Authenticate the baseline from current main and the [current state ledger](CURRENT_STATE.md).
+Preserve the rollback checkpoint `dot/pre-integration-ix`, prior
+research manifests, and both original and corrected IX qualification
+records. Use the corrected Fold and Linux qualification for IX, not the
+initial review tree. Hash-bound profile documents retain their historical
+candidate headings; reconcile living status separately without rewriting
+authority fingerprints. Retain canonical default and independent route
+admission. Research pass, candidate publication, controlled merge and
+broad release require separate decisions.
+
 ## Historical recovery records
 
 Earlier full recovery instructions, workspaces, archive identities and
